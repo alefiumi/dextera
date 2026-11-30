@@ -59,6 +59,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   dextera_admin_note, dextera_azzeramenti): v0.96.0, vedi «Gestionale». Online e SQL applicato il 30/11/2026.
   Rilascio 2, revisione online (SQL: staff_role.aree, content_reviews): v0.97.0, vedi «Revisione online». File SQL da applicare dall'autore dopo aver pubblicato l'app.
   Accesso degli account (SQL: dextera_admin_azioni): v0.98.0, vedi «Accesso degli account». Online e SQL applicato il 30/11/2026.
+  Rilascio 3, regole e badge (SQL: dextera_regole_bozza, dextera_regole, righe `dx-…` in badge_classes): v0.99.0, vedi «Regole e badge». File SQL da applicare dall'autore dopo aver pubblicato l'app.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1047,6 +1048,34 @@ Chiesto dall'autore (30/11/2026) per aiutare chi non riesce a entrare. Riquadro 
   security definer con `private.solo_admin()`; le sessioni si leggono con `to_jsonb` (niente dipendenza dalle colonne di una versione di Auth).
   `privacy.html`: una riga nuova. Prove (note delle sessioni): `accesso_rls.mjs` (PGlite, 31) e `accesso.mjs` (Chrome headless, 36: pagina
   admin/ con e senza il file, email con il client implicit, troppe email, scollega, link della password e di conferma che aprono l'app).
+
+## Regole e badge (gestionale, rilascio 3, v0.99.0, file SQL `20261203090000_dextera_regole.sql`)
+Scelte dell'autore (30/11/2026): modificabili tutti i numeri di `content/regole.json` tranne quelli legati al server; per i badge tutto, anche le
+soglie, e badge nuovi; icona = un'emoji. Prima bozza → «Pubblica» del gestionale.
+- **Gestionale** (`admin/` → scheda «Regole e badge», `regHtml()` in `admin.js`): regole raggruppate per sezione con ricerca, valore del file e
+  «modificata»; controllo del valore (`parseRule`: intero se il file ha un intero, niente negativi se il file è positivo, quote da 0 a 1, elenchi
+  separati da `;`, virgola o spazi). Badge del codice: nome, descrizione, emoji, soglia, titolo, attivo (cambiando la soglia il numero nella
+  descrizione si aggiorna); «Rimetti come nel codice». Badge nuovo: tipo da un elenco di 18 (`TIPI_NOMI` in `js/badge-dati.js`) e soglia, id `dx-<nome>`.
+  «Salva bozza», «Pubblica» (finestra con l'elenco di cosa cambia e una nota; salva anche la bozza), versioni con «Torna a questa versione»
+  (crea una versione nuova uguale a quella). Avviso se si esce con modifiche non salvate.
+- **Regole fisse** (`private.regola_fissa()` nello SQL e `FISSA` in `admin.js`, tenerle uguali): `version`, `maestria.max`, `flotta.tetto_giorno`,
+  `flotta.giorni`, `flotta.invio_giorni`, `flotta.equipaggio.*` (min, max, max_per_persona, per_membro), `flotta.sfida.strutture`/`giorni`,
+  `badge.ripassi_del_giorno`, note, `profilo.viste`, `ucbm.simulazione.*` salvo `xp_giusta`: le controllano anche le regole SQL o cambiano il
+  formato del test.
+- **App**: `js/regole.js` chiede `dextera_regole()` (anche senza account, al massimo 1,5 s, insieme alle correzioni in `loadContent()`), copia in
+  `dextera-regole`; `applyRegole()` mette sopra `content/regole.json` solo numeri ed elenchi di numeri su chiavi che esistono già. Senza rete vale
+  la copia; se il server dice «nessuna versione» la copia si toglie. Vale dalla prossima apertura con la rete.
+- **Badge** (`js/badges.js`): ogni badge è «tipo ≥ soglia» (`TIPI`, dati dei 28 di sempre in `js/badge-dati.js`, senza dipendenze, letto anche da
+  `admin/`). L'elenco si ricostruisce quando cambia la versione (`build()`): testi, emoji e soglie cambiate, badge spenti (`attivo: false`: non si
+  assegnano più e non si vedono, salvo a chi li ha già), badge `dx-` nuovi. Chi ha già un badge lo tiene. I `dx-` vanno in `NEW_BADGES` e partono
+  nell'invio a parte come quelli della fase 5.
+- **SQL**: `dextera_regole_bozza` (una riga) e `dextera_regole` (versioni numerate che non cambiano, con nota, chi e quando, `da_versione`), RLS e
+  nessun permesso diretto. `dextera_regole()` pubblica (anon e iscritti); `dextera_admin_regole`, `_salva`, `_pubblica` (hint `dextera_uguale` se non
+  cambia niente), `_ripristina` con `private.solo_admin()`. Il server controlla chiavi, valori, regole fisse e badge (hint `dextera_regol*`,
+  `dextera_badge*`, `dextera_soglia`). `badge_classes` è in comune con BodyMania: le righe di sempre non si toccano, alla pubblicazione si scrivono
+  solo righe `dx-…` (servono a `badge_assertions`); le modifiche ai badge di sempre stanno solo nella versione di Dextera.
+- Prove (note delle sessioni): `regole_rls.mjs` (PGlite, 42) e `regole.mjs` (Chrome headless con un finto Supabase, 49); passano `gestionale.mjs`,
+  `revisioni.mjs`, `accesso.mjs` e le tre prove SQL. `profilo2.mjs` e `flotta2.mjs` falliscono uguali anche sulla 0.98.0 (`setTab` prima della figura).
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

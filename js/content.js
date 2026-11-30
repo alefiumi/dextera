@@ -3,6 +3,7 @@
    e gruppi (GR: ossa raggruppate, lobi e aree del cervello) con i membri (m). */
 import {renderShape} from './shapes.js';
 import {applyCorr,refreshCorr} from './correzioni.js';
+import {applyRegole,refreshRegole} from './regole.js';
 
 // ogni file passa dalle correzioni dei docenti accettate (js/correzioni.js) prima di essere usato
 const getRaw=f=>fetch('content/'+f).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.json();})
@@ -10,9 +11,10 @@ const getRaw=f=>fetch('content/'+f).then(r=>{if(!r.ok)throw new Error(f+': HTTP 
 
 export async function loadContent(){
  // correzioni accettate dopo l'ultima apertura: si chiedono al server insieme all'indice (al massimo 1,5 s; senza rete la copia di prima)
- const corr=refreshCorr(1500);
+ // e regole e badge pubblicati dal gestionale (js/regole.js), nello stesso tempo
+ const corr=refreshCorr(1500),reg=refreshRegole(1500);
  const idx=await getRaw('index.json');
- await corr;
+ await Promise.all([corr,reg]);
  // ?v= dice al service worker di servire tutti i file della stessa versione dell'indice.
  const get=f=>getRaw(f+'?v='+encodeURIComponent(idx.version));
  // file del percorso (fase 1): mappa delle competenze, dati delle lezioni, regole e percorso pubblicato (content/percorsi/)
@@ -26,6 +28,7 @@ export async function loadContent(){
  const CAT=(idx.percorsi||[{id:'base',nome:'Percorso completo',file:'percorsi/base.json'}]).filter(x=>x&&x.id);
  const PERCORSI={};if(perc)PERCORSI[perc.id||'base']=perc;
  await Promise.all(CAT.filter(x=>x.file&&x.file!=='percorsi/base.json').map(async x=>{const d=await opt(x.file);if(d)PERCORSI[x.id]=d;}));
+ if(regole)applyRegole(regole); // numeri cambiati dal gestionale (versione pubblicata)
  const MODS={};
  for(const m of mods){
   const GR=m.groups.map(g=>({...g,group:true}));

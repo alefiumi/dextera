@@ -4,8 +4,9 @@
    La protezione vera è sul server: ogni funzione dextera_admin_* controlla private.e_admin() e un utente normale riceve
    un errore e nessun dato (file supabase/migrations/20261130090000_dextera_gestionale.sql). */
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
+import {BADGE_DATI,TIPI_NOMI} from '../js/badge-dati.js';
 
-const SQL='supabase/migrations/20261130090000_dextera_gestionale.sql',SQL2='supabase/migrations/20261201090000_dextera_revisioni.sql',SQL3='supabase/migrations/20261202090000_dextera_accesso.sql';
+const SQL='supabase/migrations/20261130090000_dextera_gestionale.sql',SQL2='supabase/migrations/20261201090000_dextera_revisioni.sql',SQL3='supabase/migrations/20261202090000_dextera_accesso.sql',SQL4='supabase/migrations/20261203090000_dextera_regole.sql';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dt=s=>{if(!s)return '—';const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString('it',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});};
@@ -17,9 +18,9 @@ const PK='dextera-admin';
 const pref=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){return {};}})();
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V.filt,rf:V.rf}));}catch(e){}};
 
-const V={sb:null,user:null,tab:['segn','rev'].includes(pref.tab)?pref.tab:'utenti',filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
+const V={sb:null,user:null,tab:['segn','rev','reg'].includes(pref.tab)?pref.tab:'utenti',filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
  q:'',res:null,sel:null,det:null,seg:null,conta:null,percorsi:{},busy:false,
- rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null};
+ rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null,rg:null};
 const STATI={aperta:'Aperta',risolta:'Risolta',scartata:'Scartata'};
 const FILT={aperta:'Aperte',risolta:'Risolte',scartata:'Scartate',tutte:'Tutte'};
 const TIPI_G={annuncio:'Annuncio',banner:'Banner',copertina:'Copertina del profilo'};
@@ -31,7 +32,12 @@ const HINT={dextera_admin:'Solo gli amministratori possono farlo.',dextera_ricer
  dextera_se_stesso:'Sul tuo account non puoi farlo: lo fa un altro amministratore.',dextera_area:'Area non valida.',dextera_ruolo:'Ruolo non valido.',
  dextera_trovata:'Non esiste più.',dextera_ops:'Punti dei contenuti non validi.',dextera_valore:'Scrivi il valore da pubblicare.',
  dextera_esito:'Esito non valido.',dextera_versione:'Scrivi la versione dei contenuti.',
- dextera_non_cancellato:'Questo account non è in cancellazione.',dextera_azione:'Azione non valida.'};
+ dextera_non_cancellato:'Questo account non è in cancellazione.',dextera_azione:'Azione non valida.',
+ dextera_regole:'Regole non valide.',dextera_regola:'Nome di regola non valido.',dextera_regola_fissa:'Questa regola la controlla il server: non si cambia qui.',
+ dextera_valore_regola:'Valore non valido: scrivi un numero (o un elenco di numeri separati da virgole).',dextera_badge:'Badge non valido.',
+ dextera_badge_tipo:'Tipo di badge non valido (quello dei badge del codice non si cambia).',dextera_badge_nuovo:'Badge nuovo incompleto: servono nome, descrizione, icona, tipo e soglia.',
+ dextera_soglia:'La soglia è un numero intero da 1 in su.',dextera_badge_testo:'Testo troppo lungo o vuoto (nome fino a 60 caratteri, descrizione fino a 200, icona fino a 16).',
+ dextera_bozza:'Non c\'è una bozza da pubblicare.',dextera_uguale:'Niente da pubblicare: la bozza è uguale all\'ultima versione pubblicata.',dextera_versione_regole:'Questa versione non esiste.'};
 const ERRA={'Invalid login credentials':'Email o password sbagliate.','Email not confirmed':'Conferma prima l\'email: ti abbiamo mandato un link.'};
 function errText(e){
  const m=(e&&e.message)||String(e||'');
@@ -79,6 +85,7 @@ async function checkStaff(){
  if(V.tab==='segn')loadSeg();else loadConta();
  if(V.tab==='rev')loadRev();else loadRconta();
  if(V.tab==='utenti')loadStaff();
+ if(V.tab==='reg')loadReg();
 }
 function showNo(t){
  say('');
@@ -94,8 +101,9 @@ function render(){
  $('vista').innerHTML=`<div class="seg" role="group" aria-label="Sezione">
    <button data-a="tab" data-v="utenti" aria-pressed="${V.tab==='utenti'}">Utenti</button>
    <button data-a="tab" data-v="segn" aria-pressed="${V.tab==='segn'}">Segnalazioni ${V.conta?`<span class="pill" aria-label="${n} aperte">${n}</span>`:''}</button>
-   <button data-a="tab" data-v="rev" aria-pressed="${V.tab==='rev'}">Revisioni ${V.rconta?`<span class="pill" aria-label="${V.rconta.proposta} in attesa">${V.rconta.proposta}</span>`:''}</button></div>
-  <div id="pan">${V.tab==='utenti'?usersHtml():V.tab==='rev'?revHtml():segHtml()}</div>
+   <button data-a="tab" data-v="rev" aria-pressed="${V.tab==='rev'}">Revisioni ${V.rconta?`<span class="pill" aria-label="${V.rconta.proposta} in attesa">${V.rconta.proposta}</span>`:''}</button>
+   <button data-a="tab" data-v="reg" aria-pressed="${V.tab==='reg'}">Regole e badge${V.rg&&V.rg.dirty?' <span class="pill" aria-label="modifiche non salvate">•</span>':''}</button></div>
+  <div id="pan">${V.tab==='utenti'?usersHtml():V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():segHtml()}</div>
   <p class="small mut">Account: ${esc(V.user&&V.user.email||'')} · <button class="btn" data-a="out" style="min-height:36px;padding:4px 10px">Esci (anche dall'app in questo browser)</button></p>`;
 }
 
@@ -516,6 +524,184 @@ async function entrateTutte(){
  await loadRev();say('Segnate come entrate nella versione '+v+'.');
 }
 
+
+/* ---------- regole e badge (rilascio 3, file 20261203090000_dextera_regole.sql) ---------- */
+// Bozza (una sola, sul server) → «Pubblica» → versione numerata che l'app legge con dextera_regole() a ogni apertura con la rete e
+// applica sopra content/regole.json e sui badge del codice (js/regole.js, js/badges.js). «Torna a questa versione» ne crea una uguale.
+// Le regole che il server controlla da solo non compaiono (stesso elenco di private.regola_fissa()).
+const FISSA=k=>['version','maestria.max','flotta.tetto_giorno','flotta.giorni','flotta.invio_giorni','flotta.equipaggio.min','flotta.equipaggio.max',
+ 'flotta.equipaggio.max_per_persona','flotta.equipaggio.per_membro','flotta.sfida.strutture','flotta.sfida.giorni','badge.ripassi_del_giorno'].includes(k)
+ ||/^nota|\.nota$|^profilo\.viste/.test(k)||(k.startsWith('ucbm.simulazione.')&&k!=='ucbm.simulazione.xp_giusta');
+const isNum=v=>typeof v==='number'&&Number.isFinite(v);
+const SEZ={lezione:'Lezione',stelle:'Stelle',maestria:'Maestria',xp:'XP',prova:'Prova «Lo so già»',progetto:'Caso clinico e quiz finale',obiettivo:'Obiettivo del giorno',
+ serie:'Serie di giorni',ripasso:'Ripasso',luce_pianeta:'Luce dei pianeti',esame:'Esame del pianeta',palestra:'Palestra per zone',profilo:'Profilo',flotta:'Flotta',ucbm:'Test UCBM'};
+const BDEF=Object.fromEntries(BADGE_DATI.map(([id,icon,name,desc,tipo,soglia,title])=>[id,{id,icon,name,desc,tipo,soglia,title:title||''}]));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function flatRules(o,p='',out=[]){
+ for(const [k,v] of Object.entries(o||{})){const key=p?p+'.'+k:k;
+  if(v&&typeof v==='object'&&!Array.isArray(v))flatRules(v,key,out);
+  else if(!FISSA(key)&&(isNum(v)||(Array.isArray(v)&&v.length&&v.every(isNum))))out.push({k:key,v});}
+ return out;
+}
+const fmt=v=>Array.isArray(v)?v.join(', '):String(v).replace('.',',');
+function parseRule(def,txt){
+ const d0=Array.isArray(def)?def[0]:def;
+ const one=t=>{t=String(t).trim().replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(t))return null;const n=Number(t);
+  if(Number.isInteger(d0)&&!Number.isInteger(n))return null;   // intero nel file → intero
+  if(d0>=0&&n<0)return null;                                   // positivo nel file → non negativo
+  if(d0>0&&d0<1&&n>1)return null;                              // quota (0,8 = 80%) → da 0 a 1
+  return n>=-1000&&n<=1000000?n:null;};
+ if(!Array.isArray(def))return one(txt);
+ // elenco: numeri separati da «, » o da «;» (la virgola attaccata a una cifra è un decimale)
+ const parts=String(txt).split(/;|,\s+|\s+/).map(x=>x.trim()).filter(Boolean);
+ if(!parts.length||parts.length>20)return null;
+ const vals=parts.map(one);return vals.some(v=>v==null)?null:vals;
+}
+function regHtml(){
+ const R=V.rg;
+ if(R==null)return '<div class="box"><h2>Regole e badge</h2><p class="mut">Carico…</p></div>';
+ if(R.err)return `<div class="box"><h2>Regole e badge</h2><p class="msg err">${esc(R.err)}</p></div>`;
+ const pub=R.versioni[0]||null,pr=pub?.regole||{},pb=pub?.badge||{},q=R.q.trim().toLowerCase();
+ const nR=Object.keys(R.regole).length,nB=Object.keys(R.badge).length;
+ const groups={};for(const e of R.flat){const g=e.k.split('.')[0];(groups[g]=groups[g]||[]).push(e);}
+ const rule=e=>{const cur=e.k in R.regole?R.regole[e.k]:e.v,mod=e.k in R.regole,pv=e.k in pr?pr[e.k]:e.v,id='rk-'+e.k.replace(/\./g,'-');
+  return `<div class="rrow${mod?' mod':''}"><label class="f" for="${id}"><span><code>${esc(e.k)}</code>${mod?' <span class="tag aperta">modificata</span>':''}</span>
+   <input type="text" id="${id}" data-rk="${esc(e.k)}" value="${esc(fmt(cur))}" inputmode="${Array.isArray(e.v)?'text':'decimal'}" autocomplete="off" aria-describedby="${id}-d"></label>
+   <span class="small mut" id="${id}-d">Nel file: ${esc(fmt(e.v))}${!same(pv,e.v)?' · pubblicata: '+esc(fmt(pv)):''}${Array.isArray(e.v)?' · elenco separato da «, »':''}</span></div>`;};
+ const gHtml=Object.entries(groups).map(([g,L])=>{const vis=q?L.filter(e=>e.k.includes(q)):L;if(!vis.length)return '';
+  const nm=vis.filter(e=>e.k in R.regole).length;
+  return `<details class="item"${q||nm?' open':''}><summary><b>${esc(SEZ[g]||g)}</b> <span class="small mut">${vis.length} ${vis.length===1?'numero':'numeri'}${nm?' · '+nm+' modificat'+(nm===1?'o':'i'):''}</span></summary>${vis.map(rule).join('')}</details>`;}).join('');
+ const allB=[...Object.values(BDEF).map(b=>b.id),...Object.keys(R.badge).filter(id=>id.startsWith('dx-'))];
+ const bHtml=allB.map(id=>badgeItem(id,pb)).join('');
+ const vHtml=R.versioni.length?`<ul class="list">${R.versioni.map((v,i)=>`<li class="item"><header><b>Versione ${v.versione}${i===0?' · in uso':''}</b><span class="small mut">${dt(v.il)}${v.da?' · '+esc(v.da):''}</span></header>
+   <p class="small">${Object.keys(v.regole||{}).length} regole e ${Object.keys(v.badge||{}).length} badge cambiati${v.da_versione?' · copia della versione '+v.da_versione:''}${v.nota?' · '+esc(v.nota):''}</p>
+   ${i>0?`<div class="row"><button class="btn" data-a="rgrip" data-v="${v.versione}">Torna a questa versione…</button></div>`:''}</li>`).join('')}</ul>`:'<p class="mut small">Nessuna versione pubblicata: l\'app usa i numeri del file e i badge del codice.</p>';
+ return `<div class="box"><h2>Regole e badge</h2>
+   <p class="small mut">Prepari le modifiche in una bozza; con «Pubblica» diventano una versione numerata che l'app scarica alla prossima apertura con la rete e tiene anche offline. Puoi sempre tornare a una versione di prima.</p>
+   <dl class="kv"><dt>In uso nell'app</dt><dd>${pub?'Versione '+pub.versione+' del '+day(pub.il):'Numeri del file e badge del codice'}</dd>
+    <dt>Bozza</dt><dd>${R.dirty?'<b>Modifiche non salvate</b>':R.bil?'Salvata il '+dt(R.bil)+(R.bda?' da '+esc(R.bda):''):'Vuota'} · ${nR} regole e ${nB} badge cambiati${R.dirty||!pub||!same(R.regole,pr)||!same(R.badge,pb)?'':' (uguale alla versione in uso)'}</dd></dl>
+   <div class="row"><button class="btn" data-a="rgsave"${R.dirty?'':' disabled'}>Salva la bozza</button><button class="btn acc" data-a="rgpub">Pubblica…</button></div></div>
+  <section class="box" aria-labelledby="rg-r"><h2 id="rg-r">Regole</h2>
+   <p class="small mut">I numeri del gioco (oggi in <code>content/regole.json</code>). Lascia il valore del file per non cambiarlo. Non compaiono quelli che controlla il server (tetto dei punti della Flotta, equipaggi, maestria massima, simulazione UCBM).</p>
+   <form id="rgcerca" class="row" role="search"><label class="f">Cerca una regola (es. xp, cuori, ripasso)<input type="search" name="q" value="${esc(R.q)}" maxlength="60" autocomplete="off"></label><button class="btn">Cerca</button></form>
+   ${gHtml||'<p class="mut">Nessuna regola trovata.</p>'}</section>
+  <section class="box" aria-labelledby="rg-b"><h2 id="rg-b">Badge</h2>
+   <p class="small mut">Ogni badge si guadagna quando un conto arriva alla soglia. Chi ha già un badge lo tiene anche se alzi la soglia o lo spegni. Le modifiche valgono solo in Dextera (anche per i badge in comune con BodyMania).</p>
+   ${bHtml}
+   <details class="item" id="rgnew"><summary><b>➕ Nuovo badge</b></summary>
+    <form id="rgnuovo" class="col" style="display:flex;flex-direction:column;gap:8px">
+     <label class="f">Nome<input type="text" name="name" maxlength="60" required></label>
+     <label class="f">Icona (un'emoji)<input type="text" name="icon" maxlength="16" required placeholder="🏅"></label>
+     <label class="f">Che cosa conta<select name="tipo">${Object.entries(TIPI_NOMI).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
+     <label class="f">Soglia (numero intero)<input type="text" name="soglia" inputmode="numeric" required></label>
+     <label class="f">Descrizione (quello che si deve fare)<input type="text" name="desc" maxlength="200" required></label>
+     <label class="f">Titolo per il profilo (facoltativo)<input type="text" name="title" maxlength="60"></label>
+     <div class="row"><button class="btn acc">Aggiungi alla bozza</button></div></form></details></section>
+  <section class="box" aria-labelledby="rg-v"><h2 id="rg-v">Versioni pubblicate</h2>${vHtml}</section>`;
+}
+function badgeItem(id,pb){
+ const R=V.rg,d=BDEF[id],o=R.badge[id]||{},dx=!d,b={...(d||{}),...o},pubHas=id in pb,mod=dx?!same(o,pb[id]||null):Object.keys(o).length>0;
+ const off=b.attivo===false,f=(n,label,extra='')=>`<label class="f">${label}<input type="text" name="${n}" value="${esc(b[n]??'')}" ${extra}></label>`;
+ return `<details class="item"${R.openB===id?' open':''}><summary>${esc(b.icon||'?')} <b>${esc(b.name||id)}</b> <span class="small mut">${esc(TIPI_NOMI[b.tipo]||b.tipo)} ≥ ${N(b.soglia)}</span>
+   ${dx?'<span class="tag">nuovo</span>':''}${mod?' <span class="tag aperta">modificato</span>':''}${off?' <span class="tag scartata">spento</span>':''}</summary>
+  <form class="bform" data-bid="${esc(id)}" style="display:flex;flex-direction:column;gap:8px">
+   <p class="small mut"><code>${esc(id)}</code>${d?' · nel codice: '+esc(d.icon)+' «'+esc(d.name)+'», '+esc(TIPI_NOMI[d.tipo])+' ≥ '+N(d.soglia):''}</p>
+   ${f('icon','Icona','maxlength="16"')}${f('name','Nome','maxlength="60"')}${f('desc','Descrizione','maxlength="200"')}
+   ${dx?`<label class="f">Che cosa conta<select name="tipo">${Object.entries(TIPI_NOMI).map(([k,t])=>`<option value="${k}"${b.tipo===k?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`:''}
+   ${f('soglia','Soglia','inputmode="numeric"')}${f('title','Titolo per il profilo (facoltativo)','maxlength="60"')}
+   <label class="ck"><input type="checkbox" name="attivo"${off?'':' checked'}> Attivo (si può ancora guadagnare)</label>
+   <div class="row">${d&&Object.keys(o).length?'<button type="button" class="btn" data-a="rgbdef">Rimetti come nel codice</button>':''}${dx&&!pubHas?'<button type="button" class="btn bad" data-a="rgbdel">Togli dalla bozza</button>':''}</div>
+   ${dx&&pubHas?'<p class="small mut">È già pubblicato: per non darlo più spegnilo (chi l\'ha preso lo tiene).</p>':''}</form></details>`;
+}
+async function loadReg(){
+ const [r,f]=await Promise.all([V.sb.rpc('dextera_admin_regole'),fetch('../content/regole.json',{cache:'no-cache'}).then(x=>x.json()).catch(()=>null)]);
+ if(r.error){V.rg={err:/PGRST202|Could not find the function|schema cache/i.test((r.error.message||'')+' '+(r.error.code||''))?'Sul server manca il file '+SQL4+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':errText(r.error)};}
+ else if(!f)V.rg={err:'Non riesco a leggere content/regole.json: ricarica la pagina.'};
+ else{const d=r.data||{},b=d.bozza||{};V.rg={flat:flatRules(f),regole:b.regole||{},badge:b.badge||{},bil:b.il,bda:b.da,versioni:d.versioni||[],dirty:false,q:'',openB:null};}
+ if(V.tab==='reg')render();
+}
+const dirty=()=>{V.rg.dirty=true;};
+function ruleInput(inp){
+ const R=V.rg,k=inp.dataset.rk,e=R.flat.find(x=>x.k===k);if(!e)return;
+ const v=parseRule(e.v,inp.value);
+ if(v==null){inp.setAttribute('aria-invalid','true');status('«'+k+'»: valore non valido. '+(Array.isArray(e.v)?'Scrivi numeri separati da «, » (es. 1, 3, 7).':Number.isInteger(e.v)?'Scrivi un numero intero.':'Scrivi un numero'+(e.v>0&&e.v<1?' da 0 a 1':'')+' (con la virgola).'),true);return;}
+ inp.removeAttribute('aria-invalid');
+ if(same(v,e.v))delete R.regole[k];else R.regole[k]=v;
+ dirty();const pos=inp.id;render();const el=document.getElementById(pos);el?.focus();say('«'+k+'» '+(k in R.regole?'cambiata in '+fmt(v):'come nel file')+': ricordati di salvare la bozza.');
+}
+function badgeForm(form,changed){
+ const R=V.rg,id=form.dataset.bid,d=BDEF[id],prev={...(d||{}),...(R.badge[id]||{})};
+ const val=n=>form[n]?form[n].value.trim():undefined,soglia=Number(val('soglia'));
+ if(!Number.isInteger(soglia)||soglia<1){form.soglia.setAttribute('aria-invalid','true');status('La soglia è un numero intero da 1 in su.',true);return;}
+ form.soglia.removeAttribute('aria-invalid');
+ let desc=val('desc');
+ // soglia cambiata e descrizione con il numero di prima: si aggiorna anche il numero nel testo
+ if(changed==='soglia'&&prev.soglia!==soglia&&desc===prev.desc&&new RegExp('\\b'+prev.soglia+'\\b').test(desc))desc=desc.replace(new RegExp('\\b'+prev.soglia+'\\b'),String(soglia));
+ const cur={icon:val('icon'),name:val('name'),desc,soglia,title:val('title')||'',attivo:form.attivo.checked};
+ if(!cur.icon||!cur.name||!cur.desc){status('Icona, nome e descrizione non possono restare vuoti.',true);return;}
+ if(d){const o={};for(const k of ['icon','name','desc','soglia','title'])if(cur[k]!==(d[k]??''))o[k]=cur[k];if(!cur.attivo)o.attivo=false;
+  if(Object.keys(o).length)R.badge[id]=o;else delete R.badge[id];}
+ else{const o={tipo:form.tipo.value,soglia,name:cur.name,desc:cur.desc,icon:cur.icon};if(cur.title)o.title=cur.title;if(!cur.attivo)o.attivo=false;R.badge[id]=o;}
+ R.openB=id;dirty();const fo=document.activeElement?.name;render();
+ const nf=document.querySelector(`.bform[data-bid="${CSS.escape(id)}"]`);nf?.[fo]?.focus();
+ say('Badge «'+cur.name+'» cambiato'+(desc!==val('desc')?' (descrizione aggiornata con la nuova soglia)':'')+': ricordati di salvare la bozza.');
+}
+function newBadge(f){
+ const R=V.rg,name=f.name.value.trim(),soglia=Number(f.soglia.value.trim());
+ if(!name||!f.icon.value.trim()||!f.desc.value.trim()){status('Servono nome, icona e descrizione.',true);return;}
+ if(!Number.isInteger(soglia)||soglia<1){status('La soglia è un numero intero da 1 in su.',true);return;}
+ const slug=name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)||'badge';
+ let id='dx-'+slug,i=2;while(R.badge[id]||BDEF[id])id='dx-'+slug.slice(0,27)+'-'+(i++);
+ const o={tipo:f.tipo.value,soglia,name,desc:f.desc.value.trim(),icon:f.icon.value.trim()};if(f.title.value.trim())o.title=f.title.value.trim();
+ R.badge[id]=o;R.openB=id;dirty();render();document.querySelector(`.bform[data-bid="${CSS.escape(id)}"]`)?.closest('details')?.querySelector('summary')?.focus();
+ say('Badge «'+name+'» aggiunto alla bozza: ricordati di salvare.');
+}
+async function saveReg(quiet){
+ const R=V.rg;say('Salvo la bozza…');
+ const {data,error}=await V.sb.rpc('dextera_admin_regole_salva',{p_regole:R.regole,p_badge:R.badge});
+ if(error){status(errText(error),true);return false;}
+ R.dirty=false;R.bil=data?.il||new Date().toISOString();R.bda=null;render();if(!quiet)say('Bozza salvata. Per farla arrivare nell\'app premi «Pubblica».');return true;
+}
+function diffList(){
+ const R=V.rg,pub=R.versioni[0]||{},pr=pub.regole||{},pb=pub.badge||{},out=[];
+ const keys=new Set([...Object.keys(R.regole),...Object.keys(pr)]);
+ for(const k of keys)if(!same(R.regole[k],pr[k])){const e=R.flat.find(x=>x.k===k),file=e?e.v:undefined;
+  out.push('Regola '+k+': '+fmt(k in pr?pr[k]:file)+' → '+fmt(k in R.regole?R.regole[k]:file));}
+ const ids=new Set([...Object.keys(R.badge),...Object.keys(pb)]);
+ for(const id of ids)if(!same(R.badge[id],pb[id])){const n=(R.badge[id]||pb[id]||{}).name||BDEF[id]?.name||id;
+  out.push((BDEF[id]?'Badge':id in pb?'Badge nuovo':'Badge nuovo (prima volta)')+' «'+n+'»'+(!(id in R.badge)?(BDEF[id]?': di nuovo come nel codice':': tolto'):''));}
+ return out;
+}
+function pubDialog(){
+ const L=diffList(),dlg=$('conferma');
+ dlg.innerHTML=`<form method="dialog"><h2>Pubblicare la bozza?</h2>
+  ${L.length?`<p>Cambia rispetto alla versione in uso:</p><ul>${L.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}${L.length>40?`<li>… e altre ${L.length-40}</li>`:''}</ul>`:'<p>La bozza è uguale alla versione in uso: non c\'è niente da pubblicare.</p>'}
+  <p class="small mut">L'app la usa dalla prossima apertura con la rete. Chi ha già un badge lo tiene.</p>
+  <label class="f">Nota (facoltativa, es. «più XP per il ripasso»)<input type="text" id="pub-nota" maxlength="300" autocomplete="off"></label>
+  <div class="row"><button class="btn" value="no" formnovalidate>Annulla</button><button class="btn acc" value="si"${L.length?'':' disabled'}>Pubblica</button></div></form>`;
+ dlg.onclose=async()=>{if(dlg.returnValue!=='si'){document.querySelector('[data-a=rgpub]')?.focus();return;}
+  const nota=$('pub-nota').value;
+  if(V.rg.dirty&&!await saveReg(true))return;
+  say('Pubblico…');const {data,error}=await V.sb.rpc('dextera_admin_regole_pubblica',{p_nota:nota});
+  if(error){status(errText(error),true);return;}
+  await loadReg();say('Pubblicata la versione '+data+': l\'app la usa dalla prossima apertura con la rete.');document.querySelector('[data-a=rgpub]')?.focus();};
+ dlg.returnValue='';dlg.showModal();
+}
+async function ripristina(v){
+ if(V.rg.dirty&&!confirm('Hai modifiche non salvate nella bozza: tornando alla versione '+v+' si perdono. Continuare?'))return;
+ if(!confirm('Tornare alla versione '+v+'? Si crea una versione nuova uguale alla '+v+' (anche la bozza diventa così) e l\'app la usa dalla prossima apertura con la rete.'))return;
+ say('Torno alla versione '+v+'…');
+ const {data,error}=await V.sb.rpc('dextera_admin_regole_ripristina',{p_versione:Number(v),p_nota:null});
+ if(error){status(errText(error),true);return;}
+ await loadReg();say('Fatto: la versione '+data+' è uguale alla '+v+' ed è quella in uso.');
+}
+addEventListener('beforeunload',e=>{if(V.rg&&V.rg.dirty){e.preventDefault();e.returnValue='';}});
+document.addEventListener('change',e=>{
+ const t=e.target;if(!V.rg||V.tab!=='reg')return;
+ if(t.dataset&&t.dataset.rk){ruleInput(t);return;}
+ const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
+});
+
 /* ---------- eventi (delegati: la pagina si ridisegna spesso) ---------- */
 document.addEventListener('submit',async e=>{
  const f=e.target;
@@ -526,12 +712,15 @@ document.addEventListener('submit',async e=>{
  if(f.id==='cerca'){e.preventDefault();const q=f.q.value.trim();if(q.length<2){status(HINT.dextera_ricerca,true);return;}search(q);return;}
  if(f.id==='ruolo'){e.preventDefault();saveRuolo(f);return;}
  if(f.id==='rcerca'){e.preventDefault();V.rq=f.q.value.trim();loadRev();return;}
+ if(f.id==='rgcerca'){e.preventDefault();V.rg.q=f.q.value;render();document.querySelector('#rgcerca input')?.focus();return;}
+ if(f.id==='rgnuovo'){e.preventDefault();newBadge(f);return;}
+ if(f.classList.contains('bform')){e.preventDefault();return;}
  if(f.dataset.f){e.preventDefault();saveReport(f);}
 });
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b||b.closest('dialog'))return;
  const a=b.dataset.a;
- if(a==='tab'){V.tab=b.dataset.v;savePref();render();if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff)loadStaff();document.querySelector(`[data-a=tab][data-v=${V.tab}]`)?.focus();}
+ if(a==='tab'){V.tab=b.dataset.v;savePref();render();if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();document.querySelector(`[data-a=tab][data-v=${V.tab}]`)?.focus();}
  else if(a==='rfilt'){V.rf=b.dataset.v;savePref();await loadRev();document.querySelector(`[data-a=rfilt][data-v=${V.rf}]`)?.focus();say(RFILT[V.rf]+': '+(V.rev?.length||0)+'.');}
  else if(['racc','rresp','rann','rent'].includes(a))revDialog(V.rev.find(r=>r.id===b.dataset.id),a);
  else if(a==='rcsv')csvAccettate();
@@ -540,8 +729,12 @@ document.addEventListener('click',async e=>{
  else if(a==='user')loadUser(b.dataset.id);
  else if(a==='reset')resetDialog($('amb').value);
  else if(['aconf','aresend','apw','aout','arip'].includes(a))accAction(a);
+ else if(a==='rgsave')saveReg();
+ else if(a==='rgpub')pubDialog();
+ else if(a==='rgrip')ripristina(b.dataset.v);
+ else if(a==='rgbdef'||a==='rgbdel'){const id=b.closest('.bform').dataset.bid;const n=(V.rg.badge[id]||BDEF[id]||{}).name||id;delete V.rg.badge[id];V.rg.openB=a==='rgbdef'?id:null;dirty();render();say(a==='rgbdef'?'«'+n+'» di nuovo come nel codice: ricordati di salvare.':'«'+n+'» tolto dalla bozza: ricordati di salvare.');}
  else if(a==='dec')decideDialog(b.closest('form'),b.dataset.v);
- else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=null;showLogin();}
+ else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=null;showLogin();}
 });
 
 start().catch(e=>status(errText(e),true));

@@ -58,6 +58,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Fase 3 – Gestionale, in 5 rilasci scelti dall'autore il 25/11/2026 (specifica, sezione 11). Rilascio 1, utenti e segnalazioni (SQL: staff_role,
   dextera_admin_note, dextera_azzeramenti): v0.96.0, vedi «Gestionale». Online e SQL applicato il 30/11/2026.
   Rilascio 2, revisione online (SQL: staff_role.aree, content_reviews): v0.97.0, vedi «Revisione online». File SQL da applicare dall'autore dopo aver pubblicato l'app.
+  Accesso degli account (SQL: dextera_admin_azioni): v0.98.0, vedi «Accesso degli account». File SQL da applicare dall'autore dopo aver pubblicato l'app.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1026,6 +1027,26 @@ il docente lavora dalla pagina `revisione/` (con l'accesso), l'amministratore de
 - `privacy.html`: una riga per i dati dei docenti revisori.
 - Prove (cartella delle note di questa sessione): `revisioni_rls.mjs` (PGlite, 74) e `revisioni.mjs` (Chrome headless con un finto Supabase, 56);
   passano `gestionale.mjs` (aggiornata), `gestionale_rls.mjs` e `percorsi.mjs`.
+
+## Accesso degli account (gestionale, v0.98.0, file SQL `20261202090000_dextera_accesso.sql`)
+Chiesto dall'autore (30/11/2026) per aiutare chi non riesce a entrare. Riquadro «Accesso» nella scheda di una persona (`admin/` → Utenti,
+`accHtml()`/`accAction()` in `admin.js`), solo per gli amministratori.
+- Si vede: email confermata, come entra (email e password, Google), se ha una password (mai la password), ultimo accesso, blocco o
+  cancellazione in corso (con la data in cui sparisce), dispositivi collegati (da `auth.sessions`, nome ricavato dallo user agent), registro.
+- Azioni, ognuna con una conferma: conferma l'email a mano (`dextera_admin_conferma_email`), rimanda l'email di conferma, email per una nuova
+  password (o per sceglierne una, per chi entra solo con Google), scollega da tutti i dispositivi (`dextera_admin_scollega`: sessioni e refresh
+  token; non sul proprio account; il token già in mano all'app vale al massimo un'ora), ripristina un account in cancellazione
+  (`dextera_admin_ripristina`, usa `admin.ripristina_account`). Account in comune con BodyMania: conferma e scollegamento valgono anche lì.
+- Le email partono dalla pagina con le funzioni normali di Supabase Auth (`resetPasswordForEmail`, `resend`) da un client a parte con
+  `flowType: 'implicit'` (`mail()`, chiave `dextera-invio`, senza sessione salvata): con PKCE il codice segreto resterebbe nel browser
+  dell'amministratore e il link non funzionerebbe sul telefono della persona. Il link porta all'app (`../`). Poi `dextera_admin_registra`.
+  Piano gratuito: poche email all'ora (messaggio «Troppe email in poco tempo»).
+- App (`client()` in `account.js`): il client PKCE rifiuta i link «implicit» (`#access_token=…`), quindi l'app li toglie dall'indirizzo prima di
+  creare il client e apre la sessione con `setSession`; con `type=recovery` mostra «Scegli una nuova password» come il link dell'app.
+- SQL: tabella `dextera_admin_azioni` (registro: azione, esito, chi, quando; si cancella con l'account), RLS e nessun permesso diretto; funzioni
+  security definer con `private.solo_admin()`; le sessioni si leggono con `to_jsonb` (niente dipendenza dalle colonne di una versione di Auth).
+  `privacy.html`: una riga nuova. Prove (note delle sessioni): `accesso_rls.mjs` (PGlite, 31) e `accesso.mjs` (Chrome headless, 36: pagina
+  admin/ con e senza il file, email con il client implicit, troppe email, scollega, link della password e di conferma che aprono l'app).
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

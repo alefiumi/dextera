@@ -1,10 +1,11 @@
-/* Gestionale di Dextera (fase 3): utenti e segnalazioni (rilascio 1), revisioni dei docenti e ruoli (rilascio 2), solo per gli amministratori.
+/* Gestionale di Dextera (fase 3): utenti e segnalazioni (rilascio 1), revisioni dei docenti e ruoli (rilascio 2),
+   accesso degli account (riquadro «Accesso» nella scheda di una persona), solo per gli amministratori.
    Pagina a sé come revisione/, non è nella copia offline. Usa la stessa sessione dell'app (dextera-auth, stessa origine).
    La protezione vera è sul server: ogni funzione dextera_admin_* controlla private.e_admin() e un utente normale riceve
    un errore e nessun dato (file supabase/migrations/20261130090000_dextera_gestionale.sql). */
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
 
-const SQL='supabase/migrations/20261130090000_dextera_gestionale.sql',SQL2='supabase/migrations/20261201090000_dextera_revisioni.sql';
+const SQL='supabase/migrations/20261130090000_dextera_gestionale.sql',SQL2='supabase/migrations/20261201090000_dextera_revisioni.sql',SQL3='supabase/migrations/20261202090000_dextera_accesso.sql';
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dt=s=>{if(!s)return '—';const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString('it',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});};
@@ -18,7 +19,7 @@ const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V
 
 const V={sb:null,user:null,tab:['segn','rev'].includes(pref.tab)?pref.tab:'utenti',filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
  q:'',res:null,sel:null,det:null,seg:null,conta:null,percorsi:{},busy:false,
- rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null};
+ rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null};
 const STATI={aperta:'Aperta',risolta:'Risolta',scartata:'Scartata'};
 const FILT={aperta:'Aperte',risolta:'Risolte',scartata:'Scartate',tutte:'Tutte'};
 const TIPI_G={annuncio:'Annuncio',banner:'Banner',copertina:'Copertina del profilo'};
@@ -27,9 +28,10 @@ const HINT={dextera_admin:'Solo gli amministratori possono farlo.',dextera_ricer
  dextera_conferma:'Per confermare scrivi AZZERA.',dextera_ambito:'Scegli che cosa azzerare.',dextera_utente:'Questo utente non esiste più.',
  dextera_stato:'Stato non valido.',dextera_deciso:'Questa segnalazione è già stata decisa: la decisione non si cambia.',
  dextera_segnalazione:'Questa segnalazione non esiste più.',dextera_tipo:'Tipo di segnalazione non valido.',
- dextera_se_stesso:'Non puoi cambiare il tuo ruolo: lo fa un altro amministratore.',dextera_area:'Area non valida.',dextera_ruolo:'Ruolo non valido.',
+ dextera_se_stesso:'Sul tuo account non puoi farlo: lo fa un altro amministratore.',dextera_area:'Area non valida.',dextera_ruolo:'Ruolo non valido.',
  dextera_trovata:'Non esiste più.',dextera_ops:'Punti dei contenuti non validi.',dextera_valore:'Scrivi il valore da pubblicare.',
- dextera_esito:'Esito non valido.',dextera_versione:'Scrivi la versione dei contenuti.'};
+ dextera_esito:'Esito non valido.',dextera_versione:'Scrivi la versione dei contenuti.',
+ dextera_non_cancellato:'Questo account non è in cancellazione.',dextera_azione:'Azione non valida.'};
 const ERRA={'Invalid login credentials':'Email o password sbagliate.','Email not confirmed':'Conferma prima l\'email: ti abbiamo mandato un link.'};
 function errText(e){
  const m=(e&&e.message)||String(e||'');
@@ -122,6 +124,7 @@ function detHtml(d){
   <dl class="kv"><dt>Email</dt><dd>${esc(p.email||'—')}</dd><dt>XP totali</dt><dd class="num">${N(p.xp)}</dd>
    <dt>Risposte</dt><dd class="num">${N(p.giuste)} giuste, ${N(p.sbagliate)} sbagliate</dd><dt>Serie</dt><dd class="num">${N(p.serie)} giorni (ultimo: ${day(p.ultimo_giorno)})</dd>
    <dt>Iscritto il</dt><dd>${day(p.iscritto_il)}</dd>${p.cancellato_il?`<dt>Account</dt><dd>In cancellazione dal ${day(p.cancellato_il)}</dd>`:''}${p.admin?'<dt>Ruolo</dt><dd>Amministratore</dd>':''}</dl>
+  ${accHtml()}
   <h3>Progressi per percorso</h3>
   ${pc.length?`<div class="tw"><table><thead><tr><th scope="col">Percorso</th><th scope="col" class="n">XP</th><th scope="col" class="n">Passi fatti</th><th scope="col" class="n">Satelliti accesi ed esami</th><th scope="col">Ultimo progresso</th></tr></thead>
    <tbody>${pc.map(x=>`<tr><th scope="row">${esc(pName(x.percorso))}</th><td class="n">${x.xp==null?'—':N(x.xp)}</td><td class="n">${N(x.passi_fatti)}</td><td class="n">${N(x.nodi_accesi)}</td><td>${day(x.ultimo)}</td></tr>`).join('')}</tbody></table></div>`
@@ -214,7 +217,8 @@ async function search(q){
  document.querySelector('#cerca input')?.focus();
 }
 async function loadUser(id,keep){
- V.sel=id;if(!keep)V.det=null;render();
+ V.sel=id;if(!keep){V.det=null;V.acc=null;}render();
+ loadAcc(id);
  const {data,error}=await V.sb.rpc('dextera_admin_utente',{p_id:id});
  if(error){status(errText(error),true);return;}
  V.det=data;render();
@@ -293,6 +297,82 @@ async function saveRuolo(f){
  if(error){status(errText(error),true);return;}
  await loadStaff();await loadUser(f.dataset.id,true);
  say(ruolo?'Ruolo salvato: '+RUOLI[ruolo].toLowerCase()+'.':'Ruolo tolto.');
+}
+
+
+/* ---------- accesso: per aiutare chi non riesce a entrare (file 20261202090000_dextera_accesso.sql) ---------- */
+// Lo stato viene dal server (dextera_admin_accesso). Le email (nuova password, conferma) partono da qui con le funzioni normali di
+// Supabase Auth, con un client a parte in modalità «implicit»: con il flusso PKCE il codice segreto resterebbe in questo browser e il
+// link non funzionerebbe sul telefono della persona. Il link porta all'app (../), che riconosce l'accesso nell'indirizzo.
+const AZIONI={conferma_email:'Email confermata a mano',email_password:'Mandata l\'email per la password',email_conferma:'Rimandata l\'email di conferma',
+ scollega:'Scollegata da tutti i dispositivi',ripristina:'Account ripristinato'};
+function devName(ua){
+ ua=String(ua||'');if(!ua)return 'Dispositivo sconosciuto';
+ const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Macintosh|Mac OS X/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':/Linux/.test(ua)?'Linux':'';
+ const br=/EdgiOS|Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'';
+ return [os,br].filter(Boolean).join(' · ')||ua.slice(0,60);
+}
+function accHtml(){
+ const a=V.acc;
+ if(a==null)return '<h3>Accesso</h3><p class="mut small">Carico…</p>';
+ if(a.err)return `<h3>Accesso</h3><p class="msg err">${esc(a.err)}</p>`;
+ const m=a.metodi||[],google=m.includes('google'),email=a.password||m.includes('email');
+ const come=email&&google?'Email e password, e Google':google?'Solo Google':email?'Email e password':'—';
+ const ses=a.sessioni||[],fine=a.cancellato_il?new Date(new Date(a.cancellato_il).getTime()+30*864e5).toISOString():null;
+ const btn=(act,t,cls='')=>`<button type="button" class="btn ${cls}" data-a="${act}">${t}</button>`;
+ return `<section aria-labelledby="acc-t"><h3 id="acc-t">Accesso</h3>
+  <dl class="kv">
+   <dt>Email confermata</dt><dd>${a.email_confermata_il?'Sì, il '+day(a.email_confermata_il):'<b>No</b>: non può entrare con email e password finché non la conferma'}</dd>
+   <dt>Come entra</dt><dd>${esc(come)}</dd>
+   <dt>Password</dt><dd>${a.password?'Sì':'No'+(google?' (entra con Google: può aggiungerla nel Profilo o con l\'email qui sotto)':'')}</dd>
+   <dt>Ultimo accesso</dt><dd>${dt(a.ultimo_accesso)}</dd>
+   ${a.cancellato_il?`<dt>Account</dt><dd><b>In cancellazione</b> dal ${day(a.cancellato_il)}: sparisce per sempre il ${day(fine)}</dd>`:a.bloccato_fino?`<dt>Account</dt><dd><b>Bloccato</b></dd>`:''}
+   <dt>Dispositivi collegati</dt><dd>${ses.length?ses.length:'Nessuno'}</dd></dl>
+  ${ses.length?`<ul class="small">${ses.map(x=>`<li>${esc(devName(x.dispositivo))} · usato ${dt(x.usata)}</li>`).join('')}</ul>`:''}
+  ${a.io?'<p class="small mut">È il tuo account.</p>':''}
+  <div class="row" style="flex-wrap:wrap">
+   ${a.email_confermata_il?'':btn('aconf','Conferma l\'email','acc')+btn('aresend','Rimanda l\'email di conferma')}
+   ${a.cancellato_il?btn('arip','Ripristina l\'account','acc'):btn('apw',a.password?'Manda l\'email per una nuova password':'Manda l\'email per scegliere una password')}
+   ${ses.length&&!a.io?btn('aout','Scollega da tutti i dispositivi','bad'):''}
+  </div>
+  <p class="small mut">Le email arrivano da Supabase: se non le trova, controlli nello spam. Con il piano gratuito se ne possono mandare poche all'ora.</p>
+  ${(a.registro||[]).length?`<h4 style="margin:.6em 0 .2em">Azioni sull'account</h4><ul class="small">${a.registro.map(r=>`<li>${esc(AZIONI[r.azione]||r.azione)}${r.esito?' ('+esc(r.esito)+')':''} · ${dt(r.il)}${r.da?' · '+esc(r.da):''}</li>`).join('')}</ul>`:''}
+ </section>`;
+}
+async function loadAcc(id){
+ const {data,error}=await V.sb.rpc('dextera_admin_accesso',{p_id:id});
+ if(V.sel!==id)return;
+ V.acc=error?{err:/PGRST202|Could not find the function|schema cache/i.test((error.message||'')+' '+(error.code||''))?'Sul server manca il file '+SQL3+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':errText(error)}:data;
+ if(V.tab==='utenti'&&V.det)render();
+}
+let mailer=null;
+const mail=()=>mailer||(mailer=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,flowType:'implicit',storageKey:'dextera-invio'}}));
+const appUrl=()=>new URL('../',location.href).href;
+function mailErr(e){const m=(e&&(e.code||'')+' '+(e.message||''))||'';
+ return /rate|429|too many/i.test(m+' '+(e&&e.status))?'Troppe email in poco tempo: Supabase ne manda poche all\'ora con il piano gratuito. Riprova più tardi.':errText(e);}
+async function accAction(act){
+ const a=V.acc,id=V.sel,p=(V.det&&V.det.profilo)||{},who=p.nome||a.email;
+ const focus=()=>{const e=document.querySelector(`[data-a=${act}]`)||document.getElementById('acc-t');if(e){if(e.id==='acc-t')e.tabIndex=-1;e.focus();}};
+ const done=async t=>{await loadAcc(id);say(t);focus();};
+ if(act==='aconf'){if(!confirm('Confermare a mano l\'email di '+who+'? Fallo solo se sei sicuro che l\'indirizzo sia suo.'))return;
+  say('Confermo…');const {data,error}=await V.sb.rpc('dextera_admin_conferma_email',{p_id:id});if(error){status(errText(error),true);return;}
+  await done(data==='gia'?'L\'email era già confermata.':'Email confermata: ora può entrare con email e password.');}
+ else if(act==='aout'){if(!confirm('Scollegare '+who+' da tutti i dispositivi? Vale anche per BodyMania (stesso account). Per rientrare dovrà fare di nuovo l\'accesso (entro un\'ora al massimo).'))return;
+  say('Scollego…');const {data,error}=await V.sb.rpc('dextera_admin_scollega',{p_id:id});if(error){status(errText(error),true);return;}
+  await done('Scollegato da '+N(data)+(data===1?' dispositivo.':' dispositivi.'));}
+ else if(act==='arip'){if(!confirm('Ripristinare l\'account di '+who+'? Potrà entrare di nuovo; le amicizie cancellate non tornano.'))return;
+  say('Ripristino…');const {data,error}=await V.sb.rpc('dextera_admin_ripristina',{p_id:id});if(error){status(errText(error),true);return;}
+  await loadUser(id,true);say(String(data||'Account ripristinato.'));focus();}
+ else if(act==='apw'||act==='aresend'){
+  if(!a.email){status('Questo account non ha un\'email.',true);return;}
+  if(!confirm((act==='apw'?'Mandare a '+a.email+' l\'email per scegliere una nuova password?':'Rimandare a '+a.email+' l\'email di conferma?')))return;
+  say('Mando l\'email…');
+  let error;
+  try{({error}=act==='apw'?await mail().auth.resetPasswordForEmail(a.email,{redirectTo:appUrl()})
+    :await mail().auth.resend({type:'signup',email:a.email,options:{emailRedirectTo:appUrl()}}));}catch(e){error=e;}
+  if(error){status(mailErr(error),true);return;}
+  await V.sb.rpc('dextera_admin_registra',{p_id:id,p_azione:act==='apw'?'email_password':'email_conferma'});
+  await done(act==='apw'?'Email mandata a '+a.email+': il link apre l\'app e chiede la nuova password.':'Email di conferma rimandata a '+a.email+'.');}
 }
 
 /* ---------- revisioni dei docenti (rilascio 2) ---------- */
@@ -459,8 +539,9 @@ document.addEventListener('click',async e=>{
  else if(a==='filt'){V.filt=b.dataset.v;savePref();await loadSeg();document.querySelector(`[data-a=filt][data-v=${V.filt}]`)?.focus();say(FILT[V.filt]+': '+V.seg.errori.length+' errori, '+V.seg.gruppi.length+' dei gruppi.');}
  else if(a==='user')loadUser(b.dataset.id);
  else if(a==='reset')resetDialog($('amb').value);
+ else if(['aconf','aresend','apw','aout','arip'].includes(a))accAction(a);
  else if(a==='dec')decideDialog(b.closest('form'),b.dataset.v);
- else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=null;showLogin();}
+ else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=null;showLogin();}
 });
 
 start().catch(e=>status(errText(e),true));

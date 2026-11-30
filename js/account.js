@@ -37,6 +37,11 @@ function loadLib(){
 async function client(){
  if(A.sb)return A.sb;
  await loadLib();
+ // Link delle email mandate dal gestionale (nuova password, conferma): arrivano con l'accesso nell'indirizzo (#access_token=…, flusso
+ // «implicit», perché il codice PKCE resterebbe nel browser dell'amministratore). Il client PKCE li rifiuta: li togliamo dall'indirizzo
+ // prima di crearlo e apriamo la sessione con setSession. type=recovery → schermata «Scegli una nuova password», come il link dell'app.
+ const h=new URLSearchParams(location.hash.slice(1)),imp=h.get('access_token')&&h.get('refresh_token')?{access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),type:h.get('type')}:null;
+ if(imp)history.replaceState(null,'',location.pathname+location.search);
  A.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:AUTH_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
  A.sb.auth.onAuthStateChange((ev,session)=>{
   // link "Password dimenticata": schermata a tutto schermo per la nuova password (gate.js), non il profilo
@@ -46,6 +51,11 @@ async function client(){
   // "dirty" vale per l'account a cui si riferisce: entrando con un altro account non si porta dietro
   if(changed){const l=lastAccount(),same=l&&l.uid===u.id;A.prevDirty=!!(l&&!same&&l.dirty);setLast({uid:u.id,email:u.email||'',dirty:!!(same&&l.dirty)});setTimeout(()=>sync(true),0);} // fuori dalla callback, come chiede supabase-js
  });
+ if(imp){
+  if(imp.type==='recovery'){A.recovery=true;A.view='';A.msg='';}
+  const {error}=await A.sb.auth.setSession({access_token:imp.access_token,refresh_token:imp.refresh_token}).catch(e=>({error:e}));
+  if(error){A.recovery=false;A.msg='Il link non vale più: chiedine uno nuovo con «Password dimenticata».';}
+ }
  return A.sb;
 }
 

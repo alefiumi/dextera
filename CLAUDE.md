@@ -58,7 +58,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Fase 3 – Gestionale, in 5 rilasci scelti dall'autore il 25/11/2026 (specifica, sezione 11). Rilascio 1, utenti e segnalazioni (SQL: staff_role,
   dextera_admin_note, dextera_azzeramenti): v0.96.0, vedi «Gestionale». Online e SQL applicato il 30/11/2026.
   Rilascio 2, revisione online (SQL: staff_role.aree, content_reviews): v0.97.0, vedi «Revisione online». File SQL da applicare dall'autore dopo aver pubblicato l'app.
-  Accesso degli account (SQL: dextera_admin_azioni): v0.98.0, vedi «Accesso degli account». File SQL da applicare dall'autore dopo aver pubblicato l'app.
+  Accesso degli account (SQL: dextera_admin_azioni): v0.98.0, vedi «Accesso degli account». Online e SQL applicato il 30/11/2026.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

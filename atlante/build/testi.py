@@ -26,6 +26,9 @@ UCBM = sorted(f[:-5] for f in os.listdir(TESTI) if f.startswith('ucbm-') and f.e
 # corsi a quiz del percorso MCB (rilascio 2: Patologia e clinica): testi/mcb-<corso>.json, stesso formato dei file UCBM
 MCB = sorted(f[:-5] for f in os.listdir(TESTI) if f.startswith('mcb-') and f.endswith('.json'))
 TIPI += UCBM + MCB
+# domande scritte nel gestionale per i passi dell'anatomia e riportate nei file (importa_struttura.py): testi/domande.json, se c'è
+DOMANDE = ['domande'] if os.path.exists(os.path.join(TESTI, 'domande.json')) else []
+TIPI += DOMANDE
 STATI = ['da verificare', 'verificato', 'corretto', 'segnalato']
 FONTI = ['Z-Anatomy', 'TA2', 'AI', 'docente', 'lezione']   # lezione: materiale del corso (guida e slide del docente)
 
@@ -309,6 +312,9 @@ def lezioni():
     # corsi a quiz MCB: quesiti q.mcb.<corso>.<argomento>.<n> → voce mcb.<corso>.<argomento>.<n>
     for t in MCB:
         for v in carica(t): voci['q.' + v['id']] = v['id']
+    # domande del gestionale: quesiti q.dx.<satellite>.<n> → voce domanda.dx.<satellite>.<n>
+    for t in DOMANDE:
+        for v in carica(t): voci['q.' + v['id'][8:]] = v['id']
     stati = {}
     for t in TIPI:
         for v in carica(t):
@@ -369,6 +375,38 @@ def quiz(cid, tipi, id_re, qid, nomi, label):
     print(label + ':', len(Q), 'quesiti in', len(passi), 'satelliti')
     return scrivi_versionato(os.path.join(ROOT, 'content', co['quiz']), {'quesiti': Q, 'passi': passi})
 
+def domande():
+    """content/domande.json: domande scritte nel gestionale per i passi dell'anatomia (testi/domande.json, riportate da importa_struttura.py).
+    Voce: id domanda.dx.<satellite>.<n>, passo (id del passo della mappa), dati domanda, opzioni (2–6, la prima giusta), spiegazione,
+    concetto e scritta facoltativi. Nell'app il quesito è q.dx.<satellite>.<n> e sta tra le strutture del suo passo (mappa.json)."""
+    if not DOMANDE: return False
+    M = json.load(open(os.path.join(ROOT, 'content/mappa.json')))
+    passi = {ps['id']: (s['id'], ps) for co in M['corsi'] if not (co.get('quiz') or co['id'] == 'ucbm')
+             for pl in co['pianeti'] for s in pl['satelliti'] for ps in s.get('passi', [])}
+    err = []; Q = {}
+    for v in carica('domande'):
+        i = v['id']; q = 'q.' + i[8:]
+        if not re.match(r'^domanda\.dx\.[a-z0-9-]{1,40}\.\d{2,3}$', i): err.append(f'{i}: id non valido'); continue
+        if v.get('passo') not in passi: err.append(f"{i}: passo {v.get('passo')}"); continue
+        sat, ps = passi[v['passo']]
+        if not isinstance(ps.get('strutture'), list) or q not in ps['strutture']: err.append(f"{i}: non è tra le strutture del passo {v['passo']} in content/mappa.json")
+        o = val(v, 'opzioni') or []
+        if not val(v, 'domanda'): err.append(f'{i}: manca la domanda')
+        if not 2 <= len(o) <= 6 or len({str(x).strip().lower() for x in o}) != len(o): err.append(f'{i}: servono da 2 a 6 opzioni diverse')
+        if not val(v, 'spiegazione'): err.append(f'{i}: manca la spiegazione')
+        x = {'sat': sat, 'p': ps['n'], 'd': val(v, 'domanda'), 'o': o, 'x': val(v, 'spiegazione')}
+        if val(v, 'concetto'): x['c'] = val(v, 'concetto')
+        if val(v, 'scritta'): x['s'] = val(v, 'scritta')
+        if v.get('unita'): x['u'] = v['unita']
+        Q[q] = x
+    if err: raise SystemExit('testi/domande.json non valido:\n  ' + '\n  '.join(err[:30]))
+    print('domande del gestionale:', len(Q))
+    return scrivi_versionato(os.path.join(ROOT, 'content/domande.json'), {'quesiti': Q})
+
+def domande_ids():
+    """id dei quesiti del gestionale che possono stare tra le strutture di un passo dell'anatomia"""
+    return {'q.' + v['id'][8:] for t in DOMANDE for v in carica(t)}
+
 def controlla_percorsi():
     """ogni nodo di content/percorsi/*.json esiste nella mappa, i passi sono del satellite, il caso esiste"""
     d = os.path.join(ROOT, 'content/percorsi')
@@ -427,12 +465,12 @@ def controlla_mappa():
     M = json.load(open(p)); C = json.load(open(os.path.join(ROOT, 'content/corpo.json')))
     D = json.load(open(os.path.join(ROOT, 'atlante/dati.json')))
     ok = {s['id'] for s in C['structures']} | {m['id'] for m in C['muscles']} | {'r.' + slug(l[0]) for l in D['lm']}
-    gr = {g['id'] for g in C['groups']}; usati = set(); err = []
+    gr = {g['id'] for g in C['groups']}; usati = set(); err = []; QD = domande_ids()
     for pl in M['corsi'][0]['pianeti']:
         for s in pl['satelliti']:
             err += [f"{s['id']}: gruppo {g}" for g in s['ossa'] if g not in gr]
             for ps in s['passi']:
-                ids = ps['strutture'] if isinstance(ps['strutture'], list) else []
+                ids = [i for i in (ps['strutture'] if isinstance(ps['strutture'], list) else []) if i not in QD]
                 usati |= set(ids); err += [f"{ps['id']}: {i}" for i in ids if i not in ok]
     manca = sorted(({m['id'] for m in C['muscles']} | {i for g in C['groups'] for i in g['m']}) - usati)
     # corso di neurologia: strutture n.<voce di testi/neuro.json>, figure del cervello 2D esistenti, casi del modulo neuro
@@ -444,7 +482,7 @@ def controlla_mappa():
         for pl in co['pianeti']:
             for s in pl['satelliti']:
                 for ps in s['passi']:
-                    ids = ps['strutture'] if isinstance(ps['strutture'], list) else []
+                    ids = [i for i in (ps['strutture'] if isinstance(ps['strutture'], list) else []) if i not in QD]
                     nu |= {i[2:] for i in ids}; err += [f"{ps['id']}: {i}" for i in ids if not i.startswith('n.') or i[2:] not in nv]
                     err += [f"{ps['id']}: caso {c}" for c in ps.get('casi', []) if c not in nc]
     err += [f"{v['id']}: figura {f}" for v in nv.values() for f in v.get('figura', []) if f not in fig]
@@ -463,7 +501,7 @@ def controlla_mappa():
         for pl in co['pianeti']:
             for s in pl['satelliti']:
                 for ps in s['passi']:
-                    ids = ps['strutture'] if isinstance(ps['strutture'], list) else []
+                    ids = [i for i in (ps['strutture'] if isinstance(ps['strutture'], list) else []) if i not in QD]
                     err += [f"{ps['id']}: {i}" for i in ids if i not in sid or i[2:] not in tor]
                     err += [f"{ps['id']}: caso {c}" for c in ps.get('casi', []) if c not in cs]
     if err or manca: raise SystemExit('content/mappa.json non valido:\n  ' + '\n  '.join((err + ['non in nessun satellite: ' + i for i in manca])[:30]))
@@ -488,6 +526,7 @@ def main():
     changed = lezioni() or changed
     changed = ucbm() or changed
     changed = mcb() or changed
+    changed = domande() or changed
     idx = os.path.join(ROOT, 'content/index.json')
     if changed:
         I = json.load(open(idx)); I['version'] += 1; json.dump(I, open(idx, 'w'), ensure_ascii=False, indent=1); open(idx, 'a').write('\n')

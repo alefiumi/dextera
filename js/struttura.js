@@ -1,7 +1,9 @@
-/* Struttura pubblicata dal gestionale (fase 3, rilascio 5, prima parte): vale sopra content/mappa.json e content/percorsi/*.json.
+/* Struttura pubblicata dal gestionale (fase 3, rilascio 5): vale sopra content/mappa.json, content/percorsi/*.json, i quesiti e i casi clinici.
    Il server (dextera_struttura(), anche senza account) dà l'ultima versione: {numero, struttura: [righe]}, una riga per nodo cambiato:
    {ambito: 'mappa' | <percorso>, id, tipo, dati, nuovo, tolto}. Nella mappa «dati» ha solo i campi cambiati (null = campo tolto) o tutti
-   i campi di un nodo nuovo; in un percorso è il nodo intero. Copia sul telefono in localStorage (dextera-struttura), così vale anche
+   i campi di un nodo nuovo; in un percorso è il nodo intero. Seconda parte: ambito 'domande' (tipo 'domanda', id del quesito, dati = il
+   quesito intero con il passo dove sta: {passo, d, o, x, c?, s?, u?}) e ambito 'casi' (tipo 'caso', id '<modulo>.<caso>', dati = il caso
+   intero: {clues, a, opts, r, mid?, bid?}); tolto = esce dal suo passo / non si usa più. Copia sul telefono in localStorage (dextera-struttura), così vale anche
    offline. applica() non ha dipendenze: la usa anche il gestionale (admin/struttura.js) per l'anteprima e i controlli. Le stesse regole
    sono in atlante/build/importa_struttura.py, che riporta una versione nei file: tenerle uguali. */
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
@@ -32,7 +34,9 @@ const put=(n,d)=>{for(const [k,v] of Object.entries(d||{})){if(k==='genitore')co
 // applica le righe alla mappa e ai percorsi ({id: file del percorso}); restituisce l'elenco dei problemi (righe che non si sono potute
 // applicare: genitore che non c'è, tipo diverso…), vuoto se è andato tutto bene. quiz: ricalcola «in arrivo» dei corsi a quiz (solo
 // nell'app, dove i satelliti hanno già i passi dei file dei quesiti; nei file della mappa non li hanno)
-export function applica(mappa,PERC,righe,{quiz=false}={}){
+// Q: quesiti {id: quesito} (app.UCBM); casi: {corpo, neuro, cuore, polmoni: elenco dei casi del modulo}; senza, le righe di domande e casi
+// si saltano
+export function applica(mappa,PERC,righe,{quiz=false,Q=null,casi=null}={}){
  const err=[];
  if(!mappa||!Array.isArray(righe)||!righe.length)return err;
  const M=righe.filter(r=>r&&r.ambito==='mappa'&&LV[r.tipo]!==undefined).sort((a,b)=>LV[a.tipo]-LV[b.tipo]);
@@ -57,6 +61,30 @@ export function applica(mappa,PERC,righe,{quiz=false}={}){
   if(r.tipo==='corso'&&'in_arrivo' in d)quizIn.add(r.id);
  }
  for(const s of touched)if(Array.isArray(s.passi))s.passi.sort((a,b)=>(a.n??99)-(b.n??99));
+ // domande: il quesito esce dal passo dove stava ed entra in quello di «passo» (sat e numero del passo dal passo)
+ const D=Q?righe.filter(r=>r&&r.ambito==='domande'&&r.tipo==='domanda'):[];
+ if(D.length){
+  const I=indice(mappa),steps=[...I.values()].filter(x=>x.tipo==='passo'&&Array.isArray(x.n.strutture));
+  for(const r of D){
+   const d=r.dati||{},st=r.tolto?null:I.get(d.passo);
+   if(!r.tolto&&(!st||st.tipo!=='passo')){err.push(`${r.id}: il passo «${d.passo}» non c'è`);continue;}
+   if(st&&!Array.isArray(st.n.strutture)){err.push(`${r.id}: il passo «${d.passo}» usa tutte le strutture`);continue;}
+   for(const x of steps){const i=x.n.strutture.indexOf(r.id);if(i>=0)x.n.strutture.splice(i,1);}
+   if(r.tolto){delete Q[r.id];continue;}
+   const q={sat:st.par.id,p:st.n.n};for(const k of ['d','o','x','c','s','u'])if(d[k]!=null)q[k]=JSON.parse(JSON.stringify(d[k]));
+   Q[r.id]=q;st.n.strutture.push(r.id);
+  }
+ }
+ // casi clinici: sostituiti, aggiunti o tolti nell'elenco del loro modulo
+ if(casi)for(const r of righe){
+  if(!r||r.ambito!=='casi'||r.tipo!=='caso')continue;
+  const [mod,id]=String(r.id).split('.'),arr=casi[mod];
+  if(!Array.isArray(arr)){err.push(`${r.id}: modulo «${mod}» senza casi`);continue;}
+  const i=arr.findIndex(c=>c.id===id);
+  if(r.tolto){if(i>=0)arr.splice(i,1);continue;}
+  const c={id,...JSON.parse(JSON.stringify(r.dati||{}))};if(mod==='neuro')c.src='neuro';
+  if(i>=0)arr[i]=c;else arr.push(c);
+ }
  // corsi a quiz: un pianeta senza passi resta «in arrivo», il corso si apre appena un pianeta è pronto (come mergeQuiz in content.js)
  if(quiz&&M.length)for(const c of mappa.corsi||[]){
   if(!c.quiz&&c.id!=='ucbm')continue;
@@ -77,9 +105,9 @@ export function applica(mappa,PERC,righe,{quiz=false}={}){
 }
 
 // applica la versione salvata sul telefono (dopo refreshStruttura); restituisce il numero della versione applicata (0 = nessuna)
-export function applyStruttura(mappa,PERC,cfg=strutturaCfg()){
+export function applyStruttura(mappa,PERC,extra={},cfg=strutturaCfg()){
  if(!cfg.numero||!cfg.struttura.length)return 0;
- const e=applica(mappa,PERC,cfg.struttura,{quiz:true});
+ const e=applica(mappa,PERC,cfg.struttura,{quiz:true,...extra});
  if(e.length)console.warn('Struttura del gestionale:',e);
  return cfg.numero;
 }

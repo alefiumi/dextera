@@ -61,7 +61,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Accesso degli account (SQL: dextera_admin_azioni): v0.98.0, vedi «Accesso degli account». Online e SQL applicato il 30/11/2026.
   Rilascio 3, regole e badge (SQL: dextera_regole_bozza, dextera_regole, righe `dx-…` in badge_classes): v0.99.0, vedi «Regole e badge». Online e SQL applicato il 30/11/2026.
   Rilascio 4, contenuti di studio spenti (SQL: dextera_studia_conf, products, study_items, entitlements): v0.100.0, vedi «Contenuti di studio». Online e SQL applicato il 30/11/2026.
-  Rilascio 5, prima parte, struttura dei corsi e dei percorsi (SQL: nodes, releases): v0.101.0, vedi «Struttura dei corsi». Online e SQL applicato il 01/12/2026. Seconda parte (domande e casi clinici): da fare.
+  Rilascio 5, prima parte, struttura dei corsi e dei percorsi (SQL: nodes, releases): v0.101.0, vedi «Struttura dei corsi». Online e SQL applicato il 01/12/2026. Seconda parte, domande e casi clinici (SQL: controlli di nodes, nessuna tabella nuova): v0.102.0, vedi «Domande e casi». File SQL `20261206090000_dextera_domande.sql` da applicare dall'autore dopo aver pubblicato l'app.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1148,6 +1148,31 @@ si possono creare anche corsi nuovi.
   file, modifica e ritorno uguale ai file, strutture di un passo, corso, pianeta, satellite e passo nuovi, percorsi, errore che blocca, pubblica,
   esporta, versioni e ritorno; app con la versione applicata, lezione del passo nuovo, MCB, offline, 404, nessuna versione, 375 px, tema scuro, dati
   di BodyMania intatti).
+
+## Domande e casi (gestionale, rilascio 5, seconda parte, v0.102.0, file SQL `20261206090000_dextera_domande.sql`)
+Scelte dell'autore (01/12/2026): domande e casi nuovi e anche modifiche e tolte di quelli che ci sono (quesiti UCBM e MCB, casi clinici); stessa bozza,
+stesso «Pubblica» e stesse versioni della struttura; le domande scritte stanno nel loro passo (lezione, quiz finale, ripasso, esame del pianeta).
+- **Righe della bozza** (`nodes`, nessuna tabella nuova): `ambito: 'domande'`, `tipo: 'domanda'`, id dell'app (`q.dx.<satellite>.NN` per le domande
+  dell'anatomia, l'id del quesito per i corsi a quiz, es. `q.bio.chimica.11`); dati `passo` (`<sat>.<n>`), `d`, `o` (la prima è la giusta), `x`,
+  `c`, `s`, `u`. `ambito: 'casi'`, `tipo: 'caso'`, id `<modulo>.<caso>` (`corpo`, `neuro`, `cuore`, `polmoni`); dati `clues`, `a`, `opts`, `r`, `mid`/`bid`.
+  `tolto: true` toglie il quesito dal passo o il caso. Il file SQL cambia solo i controlli di `nodes` (`nodes_tipo_dx`, `nodes_ambito_tipo_dx`,
+  `nodes_id_dx`), `private.nodo_campi` e `private.nodo_valido` (hint `dextera_domanda_id`, `dextera_domanda`, `dextera_caso_id`, `dextera_caso`).
+- **App** (`applica()` in `js/struttura.js`, chiamata da `content.js` con `Q` = `app.UCBM` e `casi` = casi dei moduli e `casi_neuro`): la domanda va in
+  `app.UCBM` e nelle `strutture` del suo passo (tolta da tutti gli altri); i casi si cambiano, aggiungono o tolgono negli elenchi. Le domande `q.`
+  in un passo dell'anatomia funzionano già (`usable()`, `isQ` nella lezione): maestria e ripasso sulla chiave `q.dx.…`.
+- **File**: le domande dell'anatomia stanno in `testi/domande.json` (voce `domanda.dx.<sat>.NN`, tipo `domande` di `testi.py`), che scrive
+  `content/domande.json` `{quesiti}` (caricato da `content.js` insieme ai quesiti dei corsi a quiz); la domanda va anche nelle `strutture` del passo in
+  `mappa.json`. `importa_struttura.py --applica` riporta tutto nei file: quesiti nel loro `testi/ucbm-*`/`mcb-*` (nuovi nel file del satellite),
+  domande in `testi/domande.json`, casi in `testi/casi.json`; valore nuovo = fonte «docente», stato «da verificare»; valore cambiato = stato
+  «corretto» con `verifica.prima`.
+- **Gestionale** (`admin/domande.js`, scheda «Struttura» → «Domande e casi»): corso, satelliti apribili con le domande per passo («+ Domanda»,
+  «Modifica»), domande tolte, casi per modulo («+ Nuovo caso»). Controlli nel modulo: 5 opzioni nei corsi a quiz (almeno 2 nell'anatomia), tutte
+  diverse, concetto nel passo 1 dei corsi a quiz, niente risposte scritte nel passo dei quesiti del test; rimettere una domanda com'è nei file la
+  toglie dalla bozza. Controlli prima di pubblicare (`dqControlli()`): un caso tolto ma usato da un passo o da un percorso blocca «Pubblica».
+  Un `<details>` disegnato già aperto manda «toggle»: si ridisegna solo se lo stato cambia (altrimenti il modulo aperto si svuotava).
+- Prove (note delle sessioni): `domande_rls.mjs` (PGlite, 50) e `domande.mjs` (Chrome headless con un finto Supabase, 51: domanda nuova e modificata,
+  quesito UCBM corretto e rimesso, quesito nuovo e tolto, casi cambiati, nuovi e tolti, errore che blocca, pubblica, file SQL mancante, 375 px, tema
+  scuro; app con la domanda giocata in una lezione, quesito tolto, casi cambiati, nessuna versione, dati di BodyMania intatti).
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

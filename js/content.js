@@ -25,12 +25,16 @@ export async function loadContent(){
  // corsi a quiz (Test UCBM, corsi MCB): il file dei quesiti è in mappa → corso → quiz (senza: ucbm.json per il corso ucbm)
  const QZ={};
  if(mappa)await Promise.all(mappa.corsi.map(async c=>{const f=c.quiz||(c.id==='ucbm'?'ucbm.json':null);const d=f&&await opt(f);if(d){mergeQuiz(c,d);Object.assign(QZ,d.quesiti||{});}}));
+ // domande scritte nel gestionale e riportate nei file per i passi dell'anatomia (testi/domande.json → content/domande.json)
+ const dq=await opt('domande.json');if(dq)Object.assign(QZ,dq.quesiti||{});
  // altri percorsi (fase 6): catalogo in index.json → percorsi [{id, nome, file?, bozza?}]; senza file = «in arrivo»
  const CAT=(idx.percorsi||[{id:'base',nome:'Percorso completo',file:'percorsi/base.json'}]).filter(x=>x&&x.id);
  const PERCORSI={};if(perc)PERCORSI[perc.id||'base']=perc;
  await Promise.all(CAT.filter(x=>x.file&&x.file!=='percorsi/base.json').map(async x=>{const d=await opt(x.file);if(d)PERCORSI[x.id]=d;}));
  // struttura cambiata dal gestionale (versione pubblicata): nomi, ordine, strutture dei passi, nodi nuovi, nodi dei percorsi
- const STR=mappa?applyStruttura(mappa,PERCORSI):0;
+ // e domande e casi clinici (seconda parte del rilascio 5): quesiti in QZ, casi negli elenchi dei moduli e di lezioni.json
+ const cm=id=>mods.find(m=>m.id===id)?.cases;
+ const STR=mappa?applyStruttura(mappa,PERCORSI,{Q:QZ,casi:{corpo:cm('corpo'),neuro:lez?.casi_neuro,cuore:cm('cuore'),polmoni:cm('polmoni')}}):0;
  if(regole)applyRegole(regole); // numeri cambiati dal gestionale (versione pubblicata)
  const MODS={};
  for(const m of mods){

@@ -12,9 +12,16 @@ o tutti quelli di un nodo nuovo, «genitore» sposta il nodo; in un percorso «d
 della versione coincidono con i file e nell'app non cambiano più niente; si possono togliere dalla bozza del gestionale con calma.
 I passi dei corsi a quiz non sono in content/mappa.json (vengono dai file dei quesiti): una riga su un passo di un corso a quiz si
 segnala e non si scrive.
+
+Seconda parte (domande e casi clinici): le righe 'domande' vanno nei file di testi/: un quesito di un corso a quiz nel suo
+testi/ucbm-*.json o testi/mcb-*.json, una domanda scritta per un passo dell'anatomia (q.dx.…) in testi/domande.json (e il suo id tra
+le strutture del passo in content/mappa.json); le righe 'casi' in testi/casi.json. Un campo cambiato prende fonte «docente» e stato
+«corretto», con il valore di prima in verifica.prima; un quesito o un caso nuovo fonte «docente» e stato «da verificare».
 """
-import json, os, sys, subprocess, copy
+import json, os, sys, subprocess, copy, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import testi
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 C = os.path.join(ROOT, 'content')
 
@@ -84,6 +91,19 @@ def applica(mappa, perc, righe):
         if r['tipo'] == 'passo': toccati.append(x[3])
     for s in toccati:
         if isinstance(s.get('passi'), list): s['passi'].sort(key=lambda p: p.get('n', 99))
+    # domande dei passi dell'anatomia: l'id del quesito esce dai passi dove stava ed entra nel passo di «passo» (i passi dei corsi a quiz
+    # non sono nella mappa: quei quesiti vanno solo nei file di testi/, vedi testi_domande)
+    I = indice(mappa)
+    for r in righe:
+        if r.get('ambito') != 'domande' or r.get('tipo') != 'domanda': continue
+        d = r.get('dati') or {}; dest = None if r.get('tolto') else d.get('passo')
+        if dest and is_quiz(mappa, dest.rsplit('.', 1)[0]): dest = 'quiz'
+        x = I.get(dest) if dest and dest != 'quiz' else None
+        if dest and dest != 'quiz' and (not x or x[1] != 'passo' or not isinstance(x[0].get('strutture'), list)):
+            err.append(f"{r['id']}: il passo «{d.get('passo')}» non c'è (o usa tutte le strutture)"); continue
+        for y in I.values():
+            if y[1] == 'passo' and isinstance(y[0].get('strutture'), list) and r['id'] in y[0]['strutture']: y[0]['strutture'].remove(r['id'])
+        if x: x[0]['strutture'].append(r['id'])
     for pid, P in perc.items():
         for r in righe:
             if r.get('ambito') != pid or r.get('tipo') not in LV: continue
@@ -95,6 +115,98 @@ def applica(mappa, perc, righe):
             if i >= 0: P['nodi'][i] = n
             else: P['nodi'].append(n)
     return err
+
+QCAMPI = [('c', 'concetto'), ('d', 'domanda'), ('o', 'opzioni'), ('s', 'scritta'), ('x', 'spiegazione')]
+DOM_TESTA = {'version': 0, 'tipo': 'domande', 'nota': "Domande scritte nel gestionale per i passi dell'anatomia e riportate qui da atlante/build/importa_struttura.py. "
+             "Id domanda.dx.<satellite>.<n> (nell'app q.dx.<satellite>.<n>, tra le strutture del passo in content/mappa.json). La prima opzione è quella giusta.",
+             'campi': {'concetto': 'Concetto (spiegazione prima della domanda)', 'domanda': 'Domanda', 'opzioni': 'Opzioni (la prima è quella giusta)',
+                       'scritta': 'Risposte scritte accettate', 'spiegazione': 'Spiegazione'}, 'voci': []}
+
+def metti(voce, campo, valore, nuovo, prima_n, oggi):
+    """scrive un dato di una voce di testi/: True se è cambiato"""
+    dd = voce.setdefault('dati', {}); old = dd.get(campo)
+    if valore is None or valore == '' or valore == []:
+        return dd.pop(campo, None) is not None
+    if old and old.get('valore') == valore: return False
+    if nuovo or not old: dd[campo] = {'valore': valore, 'fonte': 'docente', 'stato': 'da verificare', 'verifica': None}
+    else: dd[campo] = {'valore': valore, 'fonte': 'docente', 'stato': 'corretto',
+                       'verifica': {'chi': 'gestionale', 'quando': oggi, 'nota': f'dal gestionale, versione {prima_n}', 'prima': old.get('valore')}}
+    return True
+
+def ordina(voce, campi):
+    if 'dati' in voce: voce['dati'] = {k: voce['dati'][k] for k in list(campi) + [k for k in voce['dati'] if k not in campi] if k in voce['dati']}
+
+def testi_domande(righe, mappa, num, oggi, err):
+    """applica le righe 'domande' e 'casi' ai file di testi/ (in memoria): {tipo: oggetto del file} dei file cambiati, più le righe da stampare"""
+    T = {}; out = []
+    def obj(t):
+        if t not in T:
+            T[t] = copy.deepcopy(testi.file_intero(t)) if t in testi.TIPI else copy.deepcopy(DOM_TESTA)
+        return T[t]
+    quizsat = {s['id']: c for c in mappa.get('corsi', []) if c.get('quiz') or c['id'] == 'ucbm' for p in c.get('pianeti', []) for s in p.get('satelliti', [])}
+    QF = testi.UCBM + testi.MCB
+    def trova(q):
+        for t in QF:
+            for v in obj(t)['voci']:
+                if v['id'] in ('ucbm.' + q[2:], q[2:]): return t, v
+        if 'domande' in testi.TIPI or 'domande' in T:
+            for v in obj('domande')['voci']:
+                if v['id'] == 'domanda.' + q[2:]: return 'domande', v
+        return None, None
+    cambiati = set()
+    for r in righe:
+        if r.get('ambito') != 'domande' or r.get('tipo') != 'domanda': continue
+        q = r['id']; d = r.get('dati') or {}; t, v = trova(q)
+        if r.get('tolto'):
+            if v: obj(t)['voci'].remove(v); cambiati.add(t); out.append(f'  - domanda {q} ({t})')
+            continue
+        dest = d.get('passo') or ''; sat, _, n = dest.rpartition('.')
+        if sat in quizsat:
+            if not v:
+                t = next((x for x in QF if any(y.get('sat') == sat for y in obj(x)['voci'])), None)
+                if not t and quizsat[sat].get('quiz'): t = quizsat[sat]['quiz'][:-5] if quizsat[sat]['quiz'][:-5] in QF else None
+                if not t: err.append(f'{q}: non trovo il file di testi/ del satellite {sat}'); continue
+                v = {'id': ('ucbm.' + q[2:]) if t.startswith('ucbm-') else q[2:], 'sat': sat, 'passo': int(n), 'dati': {}}; obj(t)['voci'].append(v); nuovo = True
+            else: nuovo = False
+            v['sat'] = sat; v['passo'] = int(n)
+        else:
+            if not q.startswith('q.dx.'): err.append(f'{q}: in un passo dell\'anatomia vanno solo le domande q.dx.…'); continue
+            if v and t != 'domande': err.append(f'{q}: è un quesito di {t}, non si sposta nell\'anatomia'); continue
+            t = 'domande'; nuovo = not v
+            if not v: v = {'id': 'domanda.' + q[2:], 'passo': dest, 'dati': {}}; obj(t)['voci'].append(v)
+            v['passo'] = dest
+        ch = nuovo
+        for k, campo in QCAMPI: ch = metti(v, campo, d.get(k), nuovo, num, oggi) or ch
+        u = d.get('u')
+        if u and v.get('unita') != u: v['unita'] = u; ch = True
+        if not u and 'unita' in v: v.pop('unita'); ch = True
+        ordina(v, [c for _, c in QCAMPI])
+        if ch: cambiati.add(t); out.append(f"  {'+' if nuovo else '~'} domanda {q} ({t}, passo {dest})")
+    # casi clinici
+    mus = {testi.slug(v['ref']): v['ref'] for v in testi.carica('muscoli')}
+    for r in righe:
+        if r.get('ambito') != 'casi' or r.get('tipo') != 'caso': continue
+        mod, _, cid = r['id'].partition('.'); vid = f'caso.{mod}.{cid}'; d = r.get('dati') or {}
+        C = obj('casi'); v = next((x for x in C['voci'] if x['id'] == vid), None)
+        if r.get('tolto'):
+            if v: C['voci'].remove(v); cambiati.add('casi'); out.append(f'  - caso {r["id"]}')
+            continue
+        nuovo = not v
+        if nuovo: v = {'id': vid, 'modulo': mod, 'caso': cid, 'dati': {}}; C['voci'].append(v)
+        ch = nuovo
+        if d.get('mid'):
+            nm = mus.get(d['mid'])
+            if not nm: err.append(f"{r['id']}: muscolo {d['mid']} sconosciuto"); continue
+            if v.get('muscolo') != nm: v['muscolo'] = nm; v.pop('struttura', None); ch = True
+        elif d.get('bid'):
+            if v.get('struttura') != d['bid']: v['struttura'] = d['bid']; v.pop('muscolo', None); ch = True
+        cl = d.get('clues') or []
+        for i in range(1, 10):
+            ch = metti(v, f'indizio_{i}', cl[i - 1] if i <= len(cl) else None, nuovo, num, oggi) or ch
+        for k, campo in (('a', 'risposta'), ('opts', 'opzioni'), ('r', 'spiegazione')): ch = metti(v, campo, d.get(k), nuovo, num, oggi) or ch
+        ordina(v, [f'indizio_{i}' for i in range(1, 10)] + ['risposta', 'opzioni', 'spiegazione'])
+        if ch: cambiati.add('casi'); out.append(f"  {'+' if nuovo else '~'} caso {r['id']}")
+    return {t: T[t] for t in cambiati}, out
 
 # content/mappa.json è scritta con un rientro di uno spazio e le foglie (elenchi di valori, oggetti di soli valori) su una riga
 def _leaf(v): return not isinstance(v, (dict, list))
@@ -121,14 +233,17 @@ def main():
     perc = {pid: json.load(open(os.path.join(C, f))) for pid, f in files.items()}
     m0, p0 = copy.deepcopy(mappa), copy.deepcopy(perc)
     altri = sorted({r.get('ambito') for r in righe} - {'mappa'} - set(files))
+    altri = [a for a in altri if a not in ('domande', 'casi')]
     err = applica(mappa, perc, righe)
+    oggi = (V.get('il') or datetime.date.today().isoformat())[:10]
+    TX, txt = testi_domande(righe, mappa, V.get('numero', '?'), oggi, err)
     print(f"Versione {V.get('numero', '?')} del gestionale ({V.get('il', '')[:10]}): {len(righe)} righe.")
     for e in err: print('  ! ' + e)
     for a in altri: print(f'  ! percorso «{a}» non è nel catalogo di content/index.json: righe saltate')
     cambiati = []
     if mappa != m0: cambiati.append('mappa.json')
     cambiati += [files[pid] for pid in perc if perc[pid] != p0[pid]]
-    if not cambiati:
+    if not cambiati and not TX:
         print('Niente da cambiare: i file sono già come la versione.'); return
     I0, I1 = indice(m0), indice(mappa)
     for k in sorted(set(I0) | set(I1)):
@@ -143,8 +258,12 @@ def main():
         a = {n['id']: n for n in p0[pid]['nodi']}; b = {n['id']: n for n in perc[pid]['nodi']}
         d = [f'+{k}' for k in b if k not in a] + [f'-{k}' for k in a if k not in b] + [f'~{k}' for k in b if k in a and a[k] != b[k]]
         if d: print(f'  percorso {pid}: ' + ' '.join(d))
+    for x in txt: print(x)
+    tutti = cambiati + ['testi/' + t + '.json' for t in sorted(TX)]
     if '--applica' not in sys.argv:
-        print('\nFile che cambierebbero: ' + ', '.join(cambiati) + '. Per scriverli aggiungi --applica.'); return
+        print('\nFile che cambierebbero: ' + ', '.join(tutti) + '. Per scriverli aggiungi --applica.'); return
+    for t, o in TX.items():
+        o['version'] = o.get('version', 0) + 1; testi.scrivi_file(t, o)
     if 'mappa.json' in cambiati:
         mappa['version'] = m0.get('version', 0) + 1
         open(os.path.join(C, 'mappa.json'), 'w', encoding='utf-8').write(dump_mappa(mappa) + '\n')
@@ -154,9 +273,10 @@ def main():
         if isinstance(P.get('mappa'), dict): P['mappa']['version'] = mappa.get('version')
         P['rilascio'] = {'numero': V.get('numero'), 'pubblicato_il': (V.get('il') or '')[:10], 'da': 'gestionale'}
         open(os.path.join(C, files[pid]), 'w', encoding='utf-8').write(json.dumps(P, ensure_ascii=False, indent=1) + '\n')
+    if 'domande' in TX and 'domande.json' not in idx.get('files', []): idx.setdefault('files', []).append('domande.json')
     idx['version'] = idx.get('version', 0) + 1
     open(os.path.join(C, 'index.json'), 'w', encoding='utf-8').write(json.dumps(idx, ensure_ascii=False, indent=1) + '\n')
-    print('\nScritti: ' + ', '.join(cambiati) + f" e content/index.json (contenuti {idx['version']}). Controllo tutto con testi.py…")
+    print('\nScritti: ' + ', '.join(tutti) + f" e content/index.json (contenuti {idx['version']}). Controllo tutto con testi.py…")
     subprocess.run([sys.executable, os.path.join(HERE, 'testi.py')], check=True)
 
 if __name__ == '__main__':

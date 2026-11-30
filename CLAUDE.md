@@ -57,6 +57,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Corso di neurologia: contenuti (primo rilascio) e corso giocabile (v0.81.0, vedi «Corso di neurologia giocabile»), Palestra sul cervello (v0.82.0), gioco 3D (v0.83.0).
 - Fase 3 – Gestionale, in 5 rilasci scelti dall'autore il 25/11/2026 (specifica, sezione 11). Rilascio 1, utenti e segnalazioni (SQL: staff_role,
   dextera_admin_note, dextera_azzeramenti): v0.96.0, vedi «Gestionale». Online e SQL applicato il 30/11/2026.
+  Rilascio 2, revisione online (SQL: staff_role.aree, content_reviews): v0.97.0, vedi «Revisione online». File SQL da applicare dall'autore dopo aver pubblicato l'app.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -991,6 +992,40 @@ chi ha fatto l'accesso nell'app entra subito; altrimenti email e password (con G
   progressi, azzeramenti, segnalazioni, RLS, nessun update senza where) e `gestionale.mjs` (Chrome headless con un finto Supabase, 58: accesso,
   utente normale e revisore senza dati, file SQL mancante, ricerca, scheda, conferma dell'azzeramento, segnalazioni, tema scuro, niente scorrimento
   di lato a 375 px, azzeramento sul telefono per percorso e tutto, ospite, dati e cache di BodyMania intatti).
+
+## Revisione online (fase 3, rilascio 2, v0.97.0, file SQL `20261201090000_dextera_revisioni.sql`)
+Scelte dell'autore (30/11/2026): le correzioni accettate **valgono subito nell'app**; l'area di un docente è un **limite vero** (sul server);
+il docente lavora dalla pagina `revisione/` (con l'accesso), l'amministratore decide nella scheda «Revisioni» di `admin/`.
+- **Ruoli**: `staff_role.aree` (tipi di `testi/`: muscoli, ossa, …, mcb-apparati). `private.tipo_dato()` ricava il tipo dal prefisso dell'id del
+  dato (`muscolo.` → muscoli, `mcb.pat.` → mcb-patologia…); il revisore può proporre solo nei suoi tipi, l'amministratore ovunque. Ruoli dati
+  dal gestionale (Utenti → scheda della persona → «Ruolo nel gestionale», `dextera_admin_ruolo`; non si cambia il proprio ruolo); elenco
+  «Docenti e amministratori» (`dextera_admin_staff`).
+- **`content_reviews`**: storico di ogni proposta (dato, tipo, azione `verificato`/`correzione`/`sbagliato`, valore visto `prima`, valore proposto,
+  nota, docente e nome, date), poi la decisione: `accettata` (esito `verificato`/`corretto`/`segnalato`, valore pubblicato `finale`, punti `ops`),
+  `respinta`, `annullata`, `ritirata` (dal docente); `versione` = contenuti in cui è entrata in `testi/`. Una sola proposta aperta per docente e
+  dato. Nessun accesso diretto: `dextera_rev_invia`, `dextera_rev_ritira`, `dextera_rev_mie` (docente), `dextera_admin_revisioni`,
+  `dextera_admin_revisione` (amministratore), `dextera_correzioni()` (anche anon: accettate e non entrate, con `ops`).
+- **Dove finisce ogni dato**: `testi.py` scrive `content/fonti.json` (`{files, d: {id del dato: [[file, ...percorso]]}}`, ~1,3 MB, solo per il
+  gestionale, non è nella copia offline): `val()` restituisce il valore con l'id del dato (`_Str`/`_Lst`) e `registra()` annota dove compare in
+  ogni file scritto (`scrivi_versionato`, `atlante/dati.json`; `contenuti_2d` usa il `dati.json` in memoria, `DATI_MEM`). Copre quasi tutti i dati
+  (mancano 22 che non compaiono nei contenuti, es. `osso.teeth.nome`). Un valore trasformato (refusi di TA2) non si annota.
+- **Accettare** (finestra in `admin/`): l'amministratore sceglie verificato, corretto (con il valore da pubblicare, modificabile) o segnalato;
+  la pagina calcola `ops`: per ogni punto di `fonti.json` `{f, p, prima: valore di testi/, v: nuovo}` più lo stato del dato in
+  `content/lezioni.json` → `stati` (`['corretto', data]`, `['verificato', data]`, `['segnalato']`, che toglie la struttura dalle lezioni).
+- **App** (`js/correzioni.js`, in `APP_FILES`): `loadContent()` chiede `dextera_correzioni()` insieme all'indice (al massimo 1,5 s, fetch con la
+  chiave pubblica, senza account), salva la copia in `dextera-correzioni` e applica gli `ops` a ogni file (`applyCorr`); l'atlante 3D li applica a
+  `dati.json`. Un punto con `prima` si cambia solo se il valore è ancora quello: quando la correzione entra in `testi/` il punto si salta da solo.
+  Senza rete o senza il file SQL resta la copia di prima. Una correzione accettata vale dalla prossima apertura dell'app con la rete.
+- **Fissarle in `testi/`**: in «Revisioni → Accettate» «Esporta per testi/ (CSV)» (formato di `importa_revisione.py`: giusto/sbagliato,
+  correzione, revisore, data); dopo `importa_revisione.py --applica` e la pubblicazione, «Segna tutte come entrate…» con la versione dei contenuti.
+- **`revisione/`**: box «Sei un docente con un account?» (email e password; con Google si accede dall'app). Con il ruolo, ogni Giusto/Sbagliato
+  (e la correzione, dopo una pausa di 1,2 s) va al server; togliere il segno ritira la proposta; i dati fuori area sono in sola lettura; sotto
+  ogni dato lo stato della proposta (in attesa, accettata, non accettata con la nota) e la correzione già in vigore. Senza rete: coda in
+  `dextera-revisione-coda`, parte al ritorno della rete. Da un altro dispositivo le segnature tornano dal server. Senza accesso come prima (CSV).
+  Elenco dei tipi completato con i corsi MCB.
+- `privacy.html`: una riga per i dati dei docenti revisori.
+- Prove (cartella delle note di questa sessione): `revisioni_rls.mjs` (PGlite, 74) e `revisioni.mjs` (Chrome headless con un finto Supabase, 56);
+  passano `gestionale.mjs` (aggiornata), `gestionale_rls.mjs` e `percorsi.mjs`.
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

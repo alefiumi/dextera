@@ -80,6 +80,13 @@ label.ck{display:flex;gap:6px;align-items:center;font-size:.9rem}
  .print-box{display:inline-block!important;width:1em;height:1em;border:1px solid #000;margin-right:4px}
 }
 .print-box{display:none}
+.srv:empty{display:none}.srv{margin:4px 0 0}
+.s-wait{color:var(--warn)}.s-ok{color:var(--ok);font-weight:600}.s-no{color:var(--bad)}
+.pub{margin:4px 0 0;color:var(--ok)}
+#online form{align-items:flex-end}#online label.f{display:flex;flex-direction:column;gap:3px;flex:1 1 12rem}
+#online input{min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.esito button:disabled{opacity:.45;cursor:not-allowed}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -90,7 +97,9 @@ label.ck{display:flex;gap:6px;align-items:center;font-size:.9rem}
  </div>
  <p>Qui ci sono tutti i dati anatomici dell'app, divisi per satellite del percorso. Molti testi li ha scritti un'intelligenza
   artificiale a memoria: per ogni dato segna <b>Giusto</b> o <b>Sbagliato</b> e, se serve, scrivi la correzione.
-  Non serve un account: le risposte restano salvate in questo browser finché non le esporti in un file CSV da mandare all'autore.</p>
+  Senza account le risposte restano salvate in questo browser finché non le esporti in un file CSV da mandare all'autore;
+  i docenti con un account di revisore possono accedere qui sotto e le segnature arrivano direttamente all'autore.</p>
+ <div class="box noprint" id="online" aria-label="Accesso dei docenti"><p class="mut">Controllo l'accesso…</p></div>
  <div class="box noprint">
   <div class="row">
    <label class="f" style="flex:2 1 14rem">Il tuo nome (facoltativo: compare nel file solo se lo scrivi)

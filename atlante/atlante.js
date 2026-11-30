@@ -5,6 +5,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {OutlineEffect} from 'three/addons/effects/OutlineEffect.js';
+import {applyCorr} from '../js/correzioni.js';  // correzioni dei docenti accettate (copia dell'app, stessa origine)
 
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -39,6 +40,7 @@ controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
 
 /* ---------- dati e nomi ---------- */
 const DATA=await fetch('dati.json').then(r=>r.json());
+applyCorr('atlante/dati.json',DATA);
 const baseOf=n=>n.replace(/\.(?:[oe]\d*[rl]|[rl]|[a-z])$/,'');
 const sideOf=n=>(n.match(/\.(?:[oe]\d*)?([rl])$/)||[,''])[1];
 // origine o inserzione: dai dati (corretti dove la fonte li scambia), altrimenti dal suffisso del nome

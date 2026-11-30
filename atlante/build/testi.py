@@ -34,9 +34,36 @@ def carica(tipo):
     """voci di testi/<tipo>.json (con 'correzioni' le correzioni alla fonte)"""
     if tipo not in _cache: _cache[tipo] = json.load(open(os.path.join(TESTI, tipo + '.json')))
     return _cache[tipo]['voci']
+# Ogni valore letto da val() porta con sé l'id del suo dato (<voce>.<campo>): scrivendo i file generati si annota dove finisce
+# (content/fonti.json). Il gestionale lo usa quando l'amministratore accetta la correzione di un docente: salva i punti esatti
+# dei contenuti da cambiare, e l'app li corregge al caricamento (js/correzioni.js) finché la correzione non entra in testi/.
+class _Str(str): pass
+class _Lst(list): pass
+def _tag(x, did):
+    if isinstance(x, str): t = _Str(x)
+    elif isinstance(x, list): t = _Lst(x)
+    else: return x
+    t.did = did; return t
 def val(voce, campo, default=None):
     d = voce.get('dati', {}).get(campo)
-    return d['valore'] if d else default
+    return _tag(d['valore'], voce['id'] + '.' + campo) if d else default
+FONTI_MAP = {}
+def registra(rel, obj, path=()):
+    """annota in FONTI_MAP i valori di testi/ dentro obj (file rel, percorso delle chiavi)"""
+    if isinstance(obj, (_Str, _Lst)): FONTI_MAP.setdefault(obj.did, []).append([rel, *path]); return
+    if isinstance(obj, dict):
+        for k, v in obj.items(): registra(rel, v, path + (k,))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj): registra(rel, v, path + (i,))
+def scrivi_fonti():
+    files = sorted({p[0] for L in FONTI_MAP.values() for p in L})
+    fi = {f: i for i, f in enumerate(files)}
+    out = {'files': files, 'd': {d: [[fi[p[0]], *p[1:]] for p in L] for d, L in sorted(FONTI_MAP.items())}}
+    path = os.path.join(ROOT, 'content/fonti.json')
+    try: old = json.load(open(path))
+    except Exception: old = None
+    if old != out: json.dump(out, open(path, 'w'), ensure_ascii=False, separators=(',', ':')); print('scritto content/fonti.json')
+DATI_MEM = None
 def per_ref(tipo):
     return {v['ref']: v for v in carica(tipo)}
 def scrivi_file(tipo, obj):
@@ -183,7 +210,7 @@ def casi(modulo):
     out = []
     for v in carica('casi'):
         if v['modulo'] != modulo: continue
-        c = {'id': v['caso'], 'clues': [val(v, 'indizio_%d' % i) for i in range(1, 10) if val(v, 'indizio_%d' % i)], 'a': val(v, 'risposta'), 'opts': list(val(v, 'opzioni'))}
+        c = {'id': v['caso'], 'clues': [val(v, 'indizio_%d' % i) for i in range(1, 10) if val(v, 'indizio_%d' % i)], 'a': val(v, 'risposta'), 'opts': _tag(list(val(v, 'opzioni')), v['id'] + '.opzioni')}
         if v.get('muscolo'): c['mid'] = v['muscolo']
         if v.get('struttura'): c['bid'] = v['struttura']
         c['r'] = val(v, 'spiegazione'); out.append(c)
@@ -211,6 +238,7 @@ def scrivi_versionato(path, obj, **dump):
     """scrive obj; se il contenuto è cambiato aumenta 'version' (altrimenti tiene quella di prima). True se cambiato."""
     try: old = json.load(open(path))
     except Exception: old = None
+    registra(os.path.relpath(path, ROOT), obj)
     changed = old is None or _senza_versione(old) != _senza_versione(obj)
     obj = {'version': ((old or {}).get('version', 0) + 1) if changed else old.get('version', 1), **_senza_versione(obj)}
     if changed: json.dump(obj, open(path, 'w'), ensure_ascii=False, **(dump or {'separators': (',', ':')}))
@@ -446,6 +474,7 @@ def main():
     path = os.path.join(ROOT, 'atlante/dati.json')
     D = json.load(open(path)); before = json.dumps(D, sort_keys=True)
     applica(D)
+    global DATI_MEM; DATI_MEM = D; registra('atlante/dati.json', D)
     if json.dumps(D, sort_keys=True) != before:
         json.dump(D, open(path, 'w'), ensure_ascii=False, separators=(',', ':')); print('scritto atlante/dati.json')
     else: print('atlante/dati.json invariato')
@@ -464,9 +493,11 @@ def main():
         I = json.load(open(idx)); I['version'] += 1; json.dump(I, open(idx, 'w'), ensure_ascii=False, indent=1); open(idx, 'a').write('\n')
         print('contenuti cambiati: content/index.json alla versione', I['version'])
     else: print('contenuti invariati')
+    scrivi_fonti()
     controlla_mappa()
     controlla_percorsi()
 
 if __name__ == '__main__':
     sys.path.insert(0, HERE)
-    main()
+    import testi   # un solo modulo: contenuti_2d importa testi e annota nella stessa FONTI_MAP
+    testi.main()

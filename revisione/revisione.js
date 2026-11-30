@@ -1,8 +1,13 @@
 /* Pagina di revisione dei testi anatomici (sezione 12 della specifica). Legge testi/*.json e content/mappa.json,
    mostra ogni dato con fonte e stato, diviso per satellite; il docente segna Giusto/Sbagliato e scrive la correzione.
    Le risposte restano in questo browser (localStorage, chiave dextera-revisione) e si esportano in CSV per
-   atlante/build/importa_revisione.py. Nessun account, nessun invio in rete. */
-const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia'];
+   atlante/build/importa_revisione.py. Nessun account, nessun invio in rete.
+   Docenti con un account di revisore (gestionale, rilascio 2): con l'accesso ogni segnatura va al server come proposta
+   (dextera_rev_invia), solo nelle loro aree (il server rifiuta le altre); l'amministratore la accetta nella pagina admin/ e da lì
+   vale subito nell'app. Senza accesso la pagina funziona come prima. */
+import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
+import {refreshCorr,corrList} from '../js/correzioni.js';
+const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia','mcb-terapie','mcb-scienze','mcb-igiene','mcb-apparati'];
 // test d'ingresso UCBM (fase 6): quesiti per materia (testi/ucbm-<materia>.json); ogni voce è un quesito, mostrato anche come lo vede lo studente
 const PASSO_Q={1:'Concetti',2:'Applicazione',3:'Quesiti del test'};
 // corsi a quiz del percorso MCB (testi/mcb-<corso>.json): stesso formato, il passo 3 si chiama «Quesiti d'esame»
@@ -71,7 +76,7 @@ async function carica(){
    const dati=v.dati?Object.entries(v.dati):[['motivo',{valore:v.motivo,fonte:v.fonte,stato:v.stato,verifica:v.verifica}]];
    for(const [c,d] of dati){
     const id=v.dati?v.id+'.'+c:v.id;
-    const x={id,voce,campo:c,etichetta:(F.campi||{})[c]||(c==='motivo'?'Motivo':c),valore:testo(d.valore),lista:Array.isArray(d.valore),fonte:d.fonte,stato:d.stato,verifica:d.verifica,nota:d.nota||''};
+    const x={id,voce,campo:c,etichetta:(F.campi||{})[c]||(c==='motivo'?'Motivo':c),valore:testo(d.valore),raw:d.valore??null,lista:Array.isArray(d.valore),fonte:d.fonte,stato:d.stato,verifica:d.verifica,nota:d.nota||''};
     voce.dati.push(x);DATI.push(x);
    }
    VOCI.push(voce);
@@ -116,12 +121,14 @@ function gruppi(f){
 // ---------------------------------------------------------------- disegno
 function datoHtml(x){
  const r=R.esiti[x.id]||{},ver=x.verifica&&x.verifica.quando?` · verificato il ${esc(x.verifica.quando)}`:'';
+ const off=!puo(x),dis=off?' disabled':'';
  return `<div class="dato ${r.e==='giusto'?'ok':r.e==='sbagliato'?'no':''}" data-id="${esc(x.id)}">
   <div class="k">${esc(x.etichetta)}</div>
   <div class="v"><div class="t"><span class="print-box"></span>${esc(x.valore)||'<i class="mut">(vuoto)</i>'}</div>
    ${x.nota?`<p class="nota">ℹ️ ${esc(x.nota)}</p>`:''}<div class="tags"><span class="tag">fonte: ${esc(x.fonte)}</span><span class="tag s-${slug(x.stato)}">${esc(x.stato)}${ver}</span>
-    <span class="esito"><button class="ok" data-e="giusto" aria-pressed="${r.e==='giusto'}">Giusto</button><button class="no" data-e="sbagliato" aria-pressed="${r.e==='sbagliato'}">Sbagliato</button></span></div>
-   <div class="corr">${r.e==='sbagliato'?corrHtml(x,r):''}</div></div></div>`;
+    <span class="esito"><button class="ok" data-e="giusto" aria-pressed="${r.e==='giusto'}"${dis}>Giusto</button><button class="no" data-e="sbagliato" aria-pressed="${r.e==='sbagliato'}"${dis}>Sbagliato</button></span></div>
+   ${pubHtml(x)}<p class="srv small" aria-live="polite">${off?'<span class="mut">Fuori dalle tue aree: puoi solo leggerlo.</span>':srvHtml(x.id)}</p>
+   <div class="corr">${r.e==='sbagliato'&&!off?corrHtml(x,r):''}</div></div></div>`;
 }
 const corrHtml=(x,r)=>`<textarea data-k="c" aria-label="Correzione" placeholder="${x.lista?'Valore giusto (elementi separati da |)':'Valore giusto, se lo sai'}">${esc(r.c??'')}</textarea>
  <textarea data-k="n" aria-label="Nota" placeholder="Nota o fonte (atlante, pagina…), facoltativa">${esc(r.n??'')}</textarea>`;
@@ -218,7 +225,7 @@ $('lista').addEventListener('click',e=>{
  if(e.target.id==='more'){shown+=PAG;disegna();return;}
  const tt=e.target.closest('[data-tutto]');
  if(tt){const v=VOCI.find(x=>x.id===tt.dataset.tutto);let n=0;
-  for(const x of v.dati)if(!R.esiti[x.id]?.e){R.esiti[x.id]={e:'giusto',t:oggi()};n++;}
+  for(const x of v.dati)if(!R.esiti[x.id]?.e&&puo(x)){R.esiti[x.id]={e:'giusto',t:oggi()};n++;invia(x.id,0);}
   salva();const y=scrollY;disegna();scrollTo(0,y);
   $('conta').textContent+=n?` · segnati ${n} dati di «${v.nome}»`:'';return;}
  const b=e.target.closest('[data-e]');if(!b)return;
@@ -232,11 +239,13 @@ $('lista').addEventListener('click',e=>{
  rifaiCaso(row);
  if(nr.e==='sbagliato')row.querySelector('textarea').focus();
  avanzamento();
+ invia(id,0);
 });
 $('lista').addEventListener('input',e=>{
  const k=e.target.dataset.k;if(!k)return;const id=e.target.closest('.dato').dataset.id;
  R.esiti[id]={...R.esiti[id],[k]:e.target.value};salva();
  if(k==='c')rifaiCaso(e.target);
+ invia(id,1200);   // mentre si scrive, si invia dopo una pausa
 });
 for(const id of ['f-sat','f-stato','f-fonte','f-todo'])$(id).addEventListener('change',()=>{shown=PAG;disegna();});
 let tq;$('f-q').addEventListener('input',()=>{clearTimeout(tq);tq=setTimeout(()=>{shown=PAG;disegna();},250);});
@@ -254,5 +263,145 @@ $('esporta-tutto').addEventListener('click',()=>{
 });
 $('stampa').addEventListener('click',()=>{shown=1e9;disegna();setTimeout(()=>window.print(),50);});
 
+// ---------------------------------------------------------------- docenti con un account (revisione online)
+// ON: ruolo e aree di chi ha fatto l'accesso (null = senza account, come prima); SRV: la mia ultima proposta per dato;
+// PEND: dati da inviare (anche se manca la rete: restano in dextera-revisione-coda e partono appena si può)
+const QK=KEY+'-coda';
+let SB=null,ON=null,USER=null,SRV={},PEND={};
+try{PEND=JSON.parse(localStorage.getItem(QK)||'{}')||{};}catch(e){}
+const salvaCoda=()=>{try{localStorage.setItem(QK,JSON.stringify(PEND));}catch(e){}};
+const NOMI_T={ossa:'Ossa',reperi:'Reperi',muscoli:'Muscoli',encefalo:'Encefalo',
+ 'nervi-cranici':'Nervi cranici',torace:'Cuore, vasi e polmoni',gruppi:'Gruppi',casi:'Casi clinici',neuro:'Neurologia',correzioni:'Correzioni alla fonte',
+ 'ucbm-biologia':'UCBM Biologia','ucbm-chimica':'UCBM Chimica','ucbm-fisica':'UCBM Fisica','mcb-patologia':'MCB Patologia',
+ 'mcb-terapie':'MCB Terapie','mcb-scienze':'MCB Scienze','mcb-igiene':'MCB Igiene','mcb-apparati':'MCB Altri apparati'};
+const HINT={dextera_area:'È fuori dalle tue aree.',dextera_revisore:'Questo account non è un docente revisore.',
+ dextera_valore:'Scrivi il valore giusto.',dextera_dato:'Dato sconosciuto.',dextera_troppe:'Hai troppe proposte in attesa.'};
+// posso segnare questo dato? senza account sempre (resta nel browser); con l'account solo nelle mie aree
+const puo=x=>!ON||ON.ruolo==='admin'||(ON.aree||[]).includes(x.voce.tipo);
+const giorno=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('it',{day:'numeric',month:'short',year:'numeric'});};
+function srvHtml(id){
+ if(!ON)return '';
+ if(PEND[id])return `<span class="s-wait">⏳ Da inviare${PEND[id]!==1?': '+esc(PEND[id]):''}</span>`;
+ const r=SRV[id];if(!r)return '';
+ if(r.stato==='proposta')return `<span class="s-wait">Inviata all'autore il ${giorno(r.aggiornato_il)}: in attesa</span>`;
+ if(r.stato==='accettata')return `<span class="s-ok">✓ Accettata il ${giorno(r.deciso_il)}${r.nota_admin?': '+esc(r.nota_admin):''}</span>`;
+ if(r.stato==='respinta')return `<span class="s-no">Non accettata${r.nota_admin?': '+esc(r.nota_admin):''}</span>`;
+ if(r.stato==='annullata')return '<span class="mut">Accettata e poi annullata dall\'autore</span>';
+ return '';
+}
+// correzione già accettata e in vigore nell'app (anche di un altro docente), prima che entri in testi/
+function pubHtml(x){
+ const c=corrList().filter(c=>c.dato===x.id).pop();if(!c)return '';
+ if(c.esito==='corretto')return `<p class="pub small">✓ Nell'app vale già la correzione accettata il ${giorno(c.t)}: <b>${esc(testo(c.finale))}</b></p>`;
+ if(c.esito==='verificato')return `<p class="pub small">✓ Verificato da un docente il ${giorno(c.t)}</p>`;
+ return `<p class="pub small">⚠️ Segnalato da un docente il ${giorno(c.t)}: nell'app è tolto dalle lezioni finché non è corretto</p>`;
+}
+// valore proposto: gli elenchi si dividono a «|»; nelle risposte scritte dei quesiti i numeri restano numeri
+function valoreDi(x,c){
+ if(!x.lista)return c.trim();
+ let l=c.split('|').map(t=>t.trim()).filter(Boolean);
+ if(x.campo==='scritta')l=l.map(t=>/^[-+]?\d+([.,]\d+)?$/.test(t)?Number(t.replace(',','.')):t);
+ return l;
+}
+const tmr={};
+function invia(id,ms){
+ if(!ON)return;
+ const x=DATI.find(d=>d.id===id);if(!x||!puo(x))return;
+ PEND[id]=1;salvaCoda();aggiorna(id);
+ clearTimeout(tmr[id]);tmr[id]=setTimeout(()=>manda(id),ms);
+}
+async function manda(id){
+ if(!SB||!ON)return;
+ const x=DATI.find(d=>d.id===id),r=R.esiti[id]||{};
+ try{
+  let res;
+  if(!r.e)res=await SB.rpc('dextera_rev_ritira',{p_dato:id});
+  else{
+   const c=(r.c||'').trim(),az=r.e==='giusto'?'verificato':c?'correzione':'sbagliato';
+   res=await SB.rpc('dextera_rev_invia',{p_dato:id,p_azione:az,p_prima:x.raw,p_valore:az==='correzione'?valoreDi(x,c):null,p_nota:(r.n||'').trim()||null});
+  }
+  if(res.error)throw res.error;
+  if(r.e)SRV[id]=res.data;else delete SRV[id];
+  delete PEND[id];
+ }catch(e){
+  const m=e&&HINT[e.hint]||(/fetch|network|load failed/i.test(e?.message||'')?'manca la rete, riprovo':e?.message||'errore');
+  PEND[id]=m;
+  if(e&&HINT[e.hint])delete PEND[id];   // errore definitivo: non si riprova
+  if(e&&HINT[e.hint])$('online-msg').textContent=HINT[e.hint];
+ }
+ salvaCoda();aggiorna(id);
+}
+async function svuota(){for(const id of Object.keys(PEND))await manda(id);}
+function aggiorna(id){const row=document.querySelector(`.dato[data-id="${CSS.escape(id)}"] .srv`);if(row){const x=DATI.find(d=>d.id===id);row.innerHTML=x&&!puo(x)?'':srvHtml(id);}}
+function onlineHtml(msg){
+ const b=$('online');
+ if(ON)b.innerHTML=`<p><b>Sei collegato come ${esc(ON.nome||USER?.email||'')}</b> · ${ON.ruolo==='admin'?'amministratore: puoi segnare tutti i dati':'docente revisore'}${ON.ruolo!=='admin'?`<br><span class="small">Le tue aree: ${(ON.aree||[]).length?ON.aree.map(t=>esc(NOMI_T[t]||t)).join(', '):'<b>nessuna ancora</b> (chiedi all\'autore di assegnartele)'}</span>`:''}</p>
+  <p class="small">Ogni dato che segni va subito all'autore, che lo accetta o no; quando lo accetta vale nell'app. Gli altri dati puoi solo leggerli.</p>
+  <p class="small" id="online-msg" role="status">${esc(msg||'')}</p>
+  <div class="row"><button class="btn" id="out">Esci</button></div>`;
+ else if(USER)b.innerHTML=`<p>Sei collegato come ${esc(USER.email||'')}, ma questo account non è un docente revisore: le risposte restano in questo browser, come senza account.</p>
+  <p class="small" id="online-msg" role="status">${esc(msg||'')}</p><div class="row"><button class="btn" id="out">Esci</button></div>`;
+ else b.innerHTML=`<p><b>Sei un docente con un account?</b> Accedi: le tue segnature arrivano direttamente all'autore, senza file da mandare.</p>
+  <form class="row" id="acc"><label class="f">Email<input type="email" name="email" autocomplete="username" required></label>
+   <label class="f">Password<input type="password" name="pw" autocomplete="current-password" required></label>
+   <button class="btn acc">Accedi</button></form>
+  <p class="small" id="online-msg" role="status">${esc(msg||'')}</p>
+  <p class="small mut">Entri con Google? Accedi dall'app in questo browser (<a href="../">apri l'app</a>) e poi ricarica questa pagina.</p>`;
+}
+function libreria(){
+ if(window.supabase)return Promise.resolve();
+ return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='../vendor/supabase.js';sc.onload=ok;sc.onerror=()=>ko(new Error('libreria non caricata'));document.head.appendChild(sc);});
+}
+async function client(){
+ await libreria();
+ SB??=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'dextera-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'pkce'}});
+ return SB;
+}
+// all'avvio: se in questo browser c'è già la sessione dell'app, si entra da soli
+async function avviaOnline(){
+ if(!SUPABASE_URL||!SUPABASE_KEY){$('online').hidden=true;return;}
+ let c=null;try{c=localStorage.getItem('dextera-auth');}catch(e){}
+ if(!c){onlineHtml();return;}
+ try{await client();const {data}=await SB.auth.getSession();USER=data.session?.user||null;}catch(e){USER=null;}
+ await ruolo();
+}
+async function ruolo(msg){
+ ON=null;
+ if(USER){
+  const {data,error}=await SB.rpc('dextera_staff');
+  if(!error&&data&&(data.ruolo==='revisore'||data.ruolo==='admin'))ON=data;
+  if(ON){
+   const m=await SB.rpc('dextera_rev_mie');
+   if(!m.error){SRV={};for(const r of [...m.data].reverse())SRV[r.dato]=r;
+    // le segnature fatte da un altro dispositivo tornano qui (le proposte aperte e decise sono quelle del server)
+    for(const [id,r] of Object.entries(SRV))if(!PEND[id]&&r.stato!=='annullata')
+     R.esiti[id]={...R.esiti[id],e:r.azione==='verificato'?'giusto':'sbagliato',c:r.azione==='correzione'?testo(r.valore):'',n:r.nota||'',t:(r.aggiornato_il||'').slice(0,10)};
+    salva();}
+   await svuota();
+  }
+ }
+ onlineHtml(msg);
+ if(VOCI.length)disegna();
+}
+$('online').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target,m=$('online-msg');m.textContent='Accesso…';
+ try{
+  await client();
+  const {data,error}=await SB.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
+  if(error)throw error;
+  USER=data.user;await ruolo();
+ }catch(err){$('online-msg').textContent=/Invalid login/.test(err.message)?'Email o password sbagliate.':/not confirmed/i.test(err.message)?'Conferma prima l\'email.':'Accesso non riuscito: '+err.message;}
+});
+$('online').addEventListener('click',async e=>{
+ if(e.target.id!=='out')return;
+ if(!confirm('Esci da questo account? Uscirai anche dall\'app in questo browser.'))return;
+ try{await SB.auth.signOut();}catch(err){}
+ USER=null;ON=null;SRV={};onlineHtml();disegna();
+});
+addEventListener('online',()=>{if(ON)svuota();});
+
+// correzioni accettate in vigore nell'app (si mostrano sotto il dato)
+refreshCorr().then(c=>{if(c&&VOCI.length)disegna();});
+avviaOnline();
 carica().then(()=>{$('nome').value=R.nome||'';opzioni();disegna();})
  .catch(e=>{$('lista').innerHTML=`<p>Non riesco a caricare i dati: ${esc(e.message)}. Apri la pagina dal sito dell'app, con la connessione.</p>`;});

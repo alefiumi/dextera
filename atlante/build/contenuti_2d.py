@@ -20,7 +20,7 @@ import testi
 P = D = NAMES = DESC = MUS = None
 def load(p):
     global P, D, NAMES, DESC, MUS
-    P = json.load(open(p)); D = json.load(open(os.path.join(ROOT, 'atlante/dati.json')))
+    P = json.load(open(p)); D = testi.DATI_MEM or json.load(open(os.path.join(ROOT, 'atlante/dati.json')))  # da testi.py: con l'id dei dati (content/fonti.json)
     NAMES, DESC, MUS = D['names'], D['desc'], D['mus']
 
 def slug(s):

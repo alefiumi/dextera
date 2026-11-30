@@ -2,11 +2,17 @@
    Ogni modulo ha strutture singole (B: ossa, giri…) con le forme per ogni vista (s.a anteriore, s.p posteriore) e il gruppo (g),
    e gruppi (GR: ossa raggruppate, lobi e aree del cervello) con i membri (m). */
 import {renderShape} from './shapes.js';
+import {applyCorr,refreshCorr} from './correzioni.js';
 
-const getRaw=f=>fetch('content/'+f).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.json();});
+// ogni file passa dalle correzioni dei docenti accettate (js/correzioni.js) prima di essere usato
+const getRaw=f=>fetch('content/'+f).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.json();})
+ .then(j=>{applyCorr('content/'+f.split('?')[0],j);return j;});
 
 export async function loadContent(){
+ // correzioni accettate dopo l'ultima apertura: si chiedono al server insieme all'indice (al massimo 1,5 s; senza rete la copia di prima)
+ const corr=refreshCorr(1500);
  const idx=await getRaw('index.json');
+ await corr;
  // ?v= dice al service worker di servire tutti i file della stessa versione dell'indice.
  const get=f=>getRaw(f+'?v='+encodeURIComponent(idx.version));
  // file del percorso (fase 1): mappa delle competenze, dati delle lezioni, regole e percorso pubblicato (content/percorsi/)

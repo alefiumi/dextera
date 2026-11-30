@@ -61,6 +61,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Accesso degli account (SQL: dextera_admin_azioni): v0.98.0, vedi «Accesso degli account». Online e SQL applicato il 30/11/2026.
   Rilascio 3, regole e badge (SQL: dextera_regole_bozza, dextera_regole, righe `dx-…` in badge_classes): v0.99.0, vedi «Regole e badge». Online e SQL applicato il 30/11/2026.
   Rilascio 4, contenuti di studio spenti (SQL: dextera_studia_conf, products, study_items, entitlements): v0.100.0, vedi «Contenuti di studio». Online e SQL applicato il 30/11/2026.
+  Rilascio 5, prima parte, struttura dei corsi e dei percorsi (SQL: nodes, releases): v0.101.0, vedi «Struttura dei corsi». File SQL da applicare dall'autore dopo aver pubblicato l'app. Seconda parte (domande e casi clinici): da fare.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1117,6 +1118,36 @@ il segno «visto» di un video lo mettono docenti e amministratori.
 - Prove (note delle sessioni): `studia_rls.mjs` (PGlite, 69) e `studia.mjs` (Chrome headless con un finto Supabase, 76: app spenta, anteprima
   dello staff, accesa, testo, video con e senza rete, a pagamento, richiamo, «Rivedi», offline, file mancante; gestionale: modulo, video e visto,
   prodotti, accendi, accessi; 375 px, tema scuro, dati di BodyMania intatti).
+
+## Struttura dei corsi (gestionale, rilascio 5, prima parte, v0.101.0, file SQL `20261205090000_dextera_struttura.sql`)
+Scelte dell'autore (01/12/2026): rilascio 5 in due parti (prima la struttura, poi domande e casi clinici); versioni nel database come le regole;
+si possono creare anche corsi nuovi.
+- **Modello**: la bozza è un insieme di righe `{ambito: 'mappa' | <percorso>, id, tipo, dati, nuovo, tolto}`, una per nodo cambiato. Nella mappa
+  «dati» ha solo i campi cambiati (null = campo tolto) o tutti i campi di un nodo nuovo; `genitore` sposta il nodo; in un percorso «dati» è il nodo
+  intero (`genitore` null per un corso, come nei file). «Pubblica» copia le righe in una versione (`releases`); tornare a una versione ne crea una
+  nuova uguale e rimette la bozza come quella. Una riga uguale ai file non cambia niente.
+- **App** (`js/struttura.js`, in `APP_FILES`): `refreshStruttura()` chiede `dextera_struttura()` (anche senza account, al massimo 1,5 s, insieme a
+  correzioni e regole in `loadContent()`), copia in `dextera-struttura`; `applyStruttura()` applica le righe dopo `mergeQuiz` e prima di `applyRegole`
+  (`applica()`, che per i corsi a quiz ricalcola «in arrivo»). Senza rete o senza il file SQL (404) vale la copia; se il server dice «nessuna
+  versione» la copia si toglie. Vale dalla prossima apertura con la rete. `app.STR` = numero della versione applicata.
+- **Gestionale** (`admin/struttura.js`, scheda «Struttura»): mappa dei corsi (corso → pianeta → satellite → passo, con «Modifica», «+ Pianeta»,
+  «+ Satellite», «+ Passo», «+ Nuovo corso» e i nodi tolti nella bozza) e una vista per percorso (incluso o no, ordine, passi, caso, caso dell'esame,
+  ospite). Passi: strutture aggiunte per nome (elenco dai moduli), domande, giochi, casi; un passo nuovo prende i valori dal modello del tipo. Controlli
+  prima di pubblicare (`controlli()`): errori (id doppi, strutture o casi che non esistono, nodo nel percorso senza il suo genitore…) che bloccano
+  «Pubblica» e avvisi (corso o pianeta senza figli, passo senza strutture). «Pubblica…» con l'elenco di cosa cambia e una nota; versioni con
+  «Torna a questa versione»; «Esporta per i file (JSON)». Attenzione: nel modulo c'è un campo `name="id"`, che nasconde `form.id`: per riconoscere
+  il modulo si usa `getAttribute('id')`.
+- **Riportare nei file**: `python3 atlante/build/importa_struttura.py versione.json` mostra cosa cambia; con `--applica` scrive `content/mappa.json`
+  e `content/percorsi/*.json` (con `rilascio` {numero, pubblicato_il, da}), aumenta le versioni e `content/index.json` e lancia `testi.py`. Stesse
+  regole di `applica()` in `js/struttura.js`: tenerle uguali. I passi dei corsi a quiz vengono dai file dei quesiti: si segnalano e non si scrivono.
+- **SQL**: `nodes` (bozza, chiave `ambito, id`) e `releases` (versioni numerate che non cambiano, nota, chi e quando, `da_numero`), RLS e nessun permesso
+  diretto. `dextera_struttura()` pubblica (anon e iscritti); `dextera_admin_struttura`, `_nodo_salva` (campi ammessi per tipo in
+  `private.nodo_campi`, controlli in `private.nodo_valido`, al massimo 3000 righe), `_nodo_togli`, `_struttura_pubblica` (hint `dextera_uguale`),
+  `_struttura_ripristina`, `_struttura_versione` con `private.solo_admin()`. Nessun `update` senza `where`. Si applica **dopo** aver pubblicato la 0.101.0.
+- Prove (note delle sessioni): `struttura_rls.mjs` (PGlite, 73) e `struttura.mjs` (Chrome headless con un finto Supabase, 62: gestionale con e senza il
+  file, modifica e ritorno uguale ai file, strutture di un passo, corso, pianeta, satellite e passo nuovi, percorsi, errore che blocca, pubblica,
+  esporta, versioni e ritorno; app con la versione applicata, lezione del passo nuovo, MCB, offline, 404, nessuna versione, 375 px, tema scuro, dati
+  di BodyMania intatti).
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

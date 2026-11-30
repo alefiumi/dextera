@@ -1,0 +1,104 @@
+/* Struttura pubblicata dal gestionale (fase 3, rilascio 5, prima parte): vale sopra content/mappa.json e content/percorsi/*.json.
+   Il server (dextera_struttura(), anche senza account) dà l'ultima versione: {numero, struttura: [righe]}, una riga per nodo cambiato:
+   {ambito: 'mappa' | <percorso>, id, tipo, dati, nuovo, tolto}. Nella mappa «dati» ha solo i campi cambiati (null = campo tolto) o tutti
+   i campi di un nodo nuovo; in un percorso è il nodo intero. Copia sul telefono in localStorage (dextera-struttura), così vale anche
+   offline. applica() non ha dipendenze: la usa anche il gestionale (admin/struttura.js) per l'anteprima e i controlli. Le stesse regole
+   sono in atlante/build/importa_struttura.py, che riporta una versione nei file: tenerle uguali. */
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
+
+const KEY='dextera-struttura';
+let mem=null;
+export function strutturaCfg(){
+ if(mem)return mem;
+ try{const c=JSON.parse(localStorage.getItem(KEY)||'null');mem=c&&typeof c==='object'&&Array.isArray(c.struttura)?c:{numero:0,struttura:[]};}
+ catch(e){mem={numero:0,struttura:[]};}
+ return mem;
+}
+
+const LV={corso:0,pianeta:1,satellite:2,passo:3};
+const KIDS={corso:'pianeti',pianeta:'satelliti',satellite:'passi'};
+const UP=['','corso','pianeta','satellite'];
+// indice dei nodi della mappa: id → {n: nodo, tipo, arr: elenco che lo contiene, par: genitore}
+export function indice(mappa){
+ const I=new Map();
+ for(const c of mappa.corsi||[]){I.set(c.id,{n:c,tipo:'corso',arr:mappa.corsi,par:null});
+  for(const p of c.pianeti||[]){I.set(p.id,{n:p,tipo:'pianeta',arr:c.pianeti,par:c});
+   for(const s of p.satelliti||[]){I.set(s.id,{n:s,tipo:'satellite',arr:p.satelliti,par:p});
+    for(const ps of s.passi||[])I.set(ps.id,{n:ps,tipo:'passo',arr:s.passi,par:s});}}}
+ return I;
+}
+const put=(n,d)=>{for(const [k,v] of Object.entries(d||{})){if(k==='genitore')continue;if(v===null)delete n[k];else n[k]=JSON.parse(JSON.stringify(v));}};
+
+// applica le righe alla mappa e ai percorsi ({id: file del percorso}); restituisce l'elenco dei problemi (righe che non si sono potute
+// applicare: genitore che non c'è, tipo diverso…), vuoto se è andato tutto bene. quiz: ricalcola «in arrivo» dei corsi a quiz (solo
+// nell'app, dove i satelliti hanno già i passi dei file dei quesiti; nei file della mappa non li hanno)
+export function applica(mappa,PERC,righe,{quiz=false}={}){
+ const err=[];
+ if(!mappa||!Array.isArray(righe)||!righe.length)return err;
+ const M=righe.filter(r=>r&&r.ambito==='mappa'&&LV[r.tipo]!==undefined).sort((a,b)=>LV[a.tipo]-LV[b.tipo]);
+ const quizIn=new Set(),touched=new Set();
+ for(const r of M){
+  const I=indice(mappa),x=I.get(r.id),d=r.dati||{};
+  if(r.tolto){if(x){x.arr.splice(x.arr.indexOf(x.n),1);}continue;}
+  if(x&&x.tipo!==r.tipo){err.push(`${r.id}: nella mappa è un ${x.tipo}, non un ${r.tipo}`);continue;}
+  if(d.genitore!==undefined&&r.tipo!=='corso'){
+   const g=I.get(d.genitore);
+   if(!g||g.tipo!==UP[LV[r.tipo]]){err.push(`${r.id}: il genitore «${d.genitore}» non c'è nella mappa`);continue;}
+   const arr=g.n[KIDS[g.tipo]]||(g.n[KIDS[g.tipo]]=[]);
+   if(x&&x.arr!==arr){x.arr.splice(x.arr.indexOf(x.n),1);arr.push(x.n);}
+   if(!x){const n={id:r.id};put(n,d);if(KIDS[r.tipo])n[KIDS[r.tipo]]=[];arr.push(n);if(r.tipo==='passo')touched.add(g.n);continue;}
+   if(r.tipo==='passo')touched.add(g.n);
+  }else if(!x){
+   if(r.tipo!=='corso'){err.push(`${r.id}: nodo nuovo senza genitore`);continue;}
+   const n={id:r.id};put(n,d);n.pianeti=[];(mappa.corsi||(mappa.corsi=[])).push(n);continue;
+  }
+  put(x.n,d);
+  if(r.tipo==='passo')touched.add(x.par);
+  if(r.tipo==='corso'&&'in_arrivo' in d)quizIn.add(r.id);
+ }
+ for(const s of touched)if(Array.isArray(s.passi))s.passi.sort((a,b)=>(a.n??99)-(b.n??99));
+ // corsi a quiz: un pianeta senza passi resta «in arrivo», il corso si apre appena un pianeta è pronto (come mergeQuiz in content.js)
+ if(quiz&&M.length)for(const c of mappa.corsi||[]){
+  if(!c.quiz&&c.id!=='ucbm')continue;
+  for(const p of c.pianeti||[]){if((p.satelliti||[]).some(s=>(s.passi||[]).length))delete p.in_arrivo;else p.in_arrivo=true;}
+  if(!quizIn.has(c.id)){if((c.pianeti||[]).some(p=>!p.in_arrivo))delete c.in_arrivo;else c.in_arrivo=true;}
+ }
+ for(const [pid,P] of Object.entries(PERC||{})){
+  if(!P||!Array.isArray(P.nodi))continue;
+  for(const r of righe){
+   if(!r||r.ambito!==pid||LV[r.tipo]===undefined)continue;
+   const i=P.nodi.findIndex(n=>n.id===r.id);
+   if(r.tolto){if(i>=0)P.nodi.splice(i,1);continue;}
+   const n={id:r.id,tipo:r.tipo,...JSON.parse(JSON.stringify(r.dati||{}))};
+   if(i>=0)P.nodi[i]=n;else P.nodi.push(n);
+  }
+ }
+ return err;
+}
+
+// applica la versione salvata sul telefono (dopo refreshStruttura); restituisce il numero della versione applicata (0 = nessuna)
+export function applyStruttura(mappa,PERC,cfg=strutturaCfg()){
+ if(!cfg.numero||!cfg.struttura.length)return 0;
+ const e=applica(mappa,PERC,cfg.struttura,{quiz:true});
+ if(e.length)console.warn('Struttura del gestionale:',e);
+ return cfg.numero;
+}
+
+// rilegge l'ultima versione dal server; true se è cambiata
+export async function refreshStruttura(ms=1500){
+ if(!SUPABASE_URL||!SUPABASE_KEY)return false;
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
+ try{
+  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/dextera_struttura',{method:'POST',signal:ac.signal,
+   headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:'{}'});
+  if(!r.ok)return false;   // senza il file SQL (404) resta la copia di prima
+  const c=await r.json();
+  const prima=strutturaCfg().numero||0;
+  if(c===null){if(prima){try{localStorage.removeItem(KEY);}catch(e){}mem={numero:0,struttura:[]};return true;}return false;}
+  if(!c||typeof c!=='object'||!Array.isArray(c.struttura))return false;
+  mem={numero:c.numero||0,struttura:c.struttura};
+  try{localStorage.setItem(KEY,JSON.stringify({...mem,t:Date.now()}));}catch(e){}
+  return mem.numero!==prima;
+ }catch(e){return false;}
+ finally{clearTimeout(tm);}
+}

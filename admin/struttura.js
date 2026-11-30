@@ -1,0 +1,438 @@
+/* Gestionale, rilascio 5, prima parte: struttura dei corsi e dei percorsi (scheda «Struttura», file 20261205090000_dextera_struttura.sql).
+   La base sono i file del repository (content/mappa.json, content/percorsi/*.json); il gestionale scrive una bozza nel database (tabella
+   nodes, una riga per nodo cambiato), «Pubblica» crea una versione numerata (releases) che l'app scarica e applica sopra i file, anche
+   offline (js/struttura.js). Si può tornare a una versione di prima ed esportare una versione per riportarla nei file
+   (atlante/build/importa_struttura.py). Domande e casi clinici arrivano nella seconda parte del rilascio 5. */
+import {applica,indice} from '../js/struttura.js';
+
+export const SQL6='supabase/migrations/20261205090000_dextera_struttura.sql';
+let H=null; // {V, $, esc, day, status, say, errText, render}
+export const initStruttura=h=>{H=h;};
+const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
+const errS=e=>missing(e)?'Sul server manca il file '+SQL6+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
+export const STRUTTURA_HINT={dextera_nodo:'Dati del nodo non validi.',dextera_nodo_id:'Id non valido: lettere minuscole, numeri e trattini (massimo 40); per un passo «<satellite>.<numero>».',
+ dextera_nodo_campo:'Questo campo non si può cambiare dal gestionale.',dextera_nodo_nome:'Il nome va da 1 a 120 caratteri.',
+ dextera_nodo_nuovo:'Nodo nuovo incompleto: servono il nome e il genitore (per un passo anche numero e tipo, per un corso il modulo).',
+ dextera_nodo_troppi:'La bozza ha già 3000 nodi: pubblica o togli qualcosa.',dextera_versione_struttura:'Questa versione non esiste.'};
+
+/* ---------- file del repository (letti solo qui) ---------- */
+const J=f=>fetch('../content/'+f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.json();});
+const clone=o=>JSON.parse(JSON.stringify(o));
+const F={mappa:null,perc:{},cat:[],lez:null,mod:{}};
+async function files(){
+ if(F.mappa)return;
+ const [idx,m,lez]=await Promise.all([J('index.json'),J('mappa.json'),J('lezioni.json')]);
+ F.cat=(idx.percorsi||[]).filter(x=>x.file);F.mappa=m;F.lez=lez;
+ await Promise.all(F.cat.map(async x=>{F.perc[x.id]=await J(x.file);}));
+}
+const isQuiz=c=>!!(c&&(c.quiz||c.id==='ucbm'));
+const MODS=[['corpo','Apparato muscolo-scheletrico (figura del corpo)'],['cervello','Neurologia (figura del cervello)'],['cuore','Cuore e vasi (figura del cuore)'],['polmoni','Respiratorio (figura dei polmoni)'],['quiz','Corso a quiz (le domande arrivano con la seconda parte)']];
+const TIPI={corpo:['ossa','reperi','muscoli','connessioni','funzione','progetto'],cervello:['strutture','dove','funzione','lesione','connessioni','progetto'],
+ cuore:['strutture','descrizione','progetto'],polmoni:['strutture','descrizione','progetto']};
+const TNOME={ossa:'Ossa',reperi:'Reperi',muscoli:'Muscoli',connessioni:'Connessioni',funzione:'Funzione',progetto:'Caso clinico',strutture:'Strutture',dove:'Dove si trova',
+ lesione:'Se si danneggia',descrizione:'Descrizione'};
+// strutture che un passo può avere, con il nome italiano: {id: nome}
+async function modulo(mod){
+ if(F.mod[mod])return F.mod[mod];
+ const r={st:{},mu:{},re:{},ne:{},casi:[]};
+ if(mod==='cervello'){for(const [id,x] of Object.entries(F.lez.neuro||{}))r.ne[id]=x.n;r.casi=(F.lez.casi_neuro||[]).map(c=>({id:c.id,a:c.a}));}
+ else if(mod){const m=await J(mod+'.json');for(const x of m.structures||[])r.st[x.id]=x.n;for(const x of m.muscles||[])r.mu[x.id]=x.n;r.casi=(m.cases||[]).map(c=>({id:c.id,a:c.a}));
+  if(mod==='corpo')for(const [id,x] of Object.entries(F.lez.reperi||{}))r.re[id]=x.n;}
+ return F.mod[mod]=r;
+}
+// strutture adatte al tipo di passo
+function scelta(mod,tipo){
+ const M=F.mod[mod];if(!M)return {};
+ if(mod==='cervello')return M.ne;
+ if(mod==='corpo'){if(tipo==='ossa')return Object.fromEntries(Object.entries(M.st).filter(([k])=>k.startsWith('o.')));if(tipo==='reperi')return M.re;return M.mu;}
+ return M.st;
+}
+const tutteNomi=mod=>{const M=F.mod[mod];return M?{...M.st,...M.mu,...M.re,...M.ne}:{};};
+
+/* ---------- bozza applicata ai file ---------- */
+const S=()=>H.V.sx;
+const rowsOf=()=>S()?.bozza||[];
+const rowOf=(amb,id)=>rowsOf().find(r=>r.ambito===amb&&r.id===id);
+// struttura come la vedrà l'app: file + bozza (oppure + una versione)
+function vista(righe=rowsOf()){
+ const m=clone(F.mappa),p=clone(F.perc);
+ const err=applica(m,p,righe.map(r=>({ambito:r.ambito,id:r.id,tipo:r.tipo,dati:r.dati,nuovo:r.nuovo,tolto:r.tolto})));
+ return {m,p,err,I:indice(m)};
+}
+const corsoDi=(I,id)=>{let x=I.get(id);while(x&&x.par)x=I.get(x.par.id);return x?x.n:null;};
+const rawI=()=>F._ri||(F._ri=indice(F.mappa));
+
+/* ---------- caricamento ---------- */
+export async function loadStruttura(){
+ const V=H.V;
+ try{await files();}catch(e){V.sx={err:'Non riesco a leggere i file dei contenuti: '+e.message};if(V.tab==='str')H.render();return;}
+ const {data,error}=await V.sb.rpc('dextera_admin_struttura');
+ const o=V.sx||{};
+ V.sx=error?{err:errS(error)}:{err:null,bozza:data.bozza||[],versioni:data.versioni||[],ultima:data.ultima||null,sel:o.sel&&(o.sel==='mappa'||F.perc[o.sel])?o.sel:'mappa',edit:o.edit||null,open:o.open||{}};
+ // nomi delle strutture dei moduli usati dai passi della bozza (servono ai controlli)
+ if(!error){const W=vista();const mods=new Set(rowsOf().filter(r=>r.ambito==='mappa').map(r=>corsoDi(W.I,r.id)?.modulo).filter(m=>m&&TIPI[m]));
+  await Promise.all([...mods].map(m=>modulo(m).catch(()=>{})));}
+ if(V.tab==='str')H.render();
+}
+
+/* ---------- differenze e controlli ---------- */
+const key=r=>r.ambito+'\u0000'+r.id;
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
+const sig=r=>canon([r.tipo,r.dati||{},!!r.nuovo,!!r.tolto]);
+function diff(){
+ const A=new Map((S().ultima?.struttura||[]).map(r=>[key(r),r])),B=new Map(rowsOf().map(r=>[key(r),r])),L=[];
+ const nome=r=>{const W=vista();return W.I.get(r.id)?.n.nome||rawI().get(r.id)?.n.nome||r.id;};
+ const dove=r=>r.ambito==='mappa'?'Mappa':'Percorso '+(F.cat.find(x=>x.id===r.ambito)?.nome||r.ambito);
+ for(const [k,r] of B){const a=A.get(k);if(a&&sig(a)===sig(r))continue;
+  L.push(`${dove(r)} · ${r.tipo} «${nome(r)}»: ${r.tolto?'tolto':r.nuovo?'nuovo':a?'cambiato di nuovo':'cambiato'}`);}
+ for(const [k,a] of A)if(!B.has(k))L.push(`${dove(a)} · ${a.tipo} «${nome(a)}»: di nuovo come nei file`);
+ return L;
+}
+function controlli(){
+ const W=vista(),E=W.err.map(e=>'Mappa: '+e),A=[];
+ const cnt=new Map();for(const c of W.m.corsi){const ids=[c.id];for(const p of c.pianeti||[]){ids.push(p.id);for(const s of p.satelliti||[]){ids.push(s.id);for(const ps of s.passi||[])ids.push(ps.id);}}
+  for(const i of ids)cnt.set(i,(cnt.get(i)||0)+1);}
+ for(const [i,n] of cnt)if(n>1)E.push(`Mappa: l'id «${i}» compare ${n} volte`);
+ for(const r of rowsOf()){
+  if(r.ambito==='mappa'&&!r.tolto){
+   const x=W.I.get(r.id);if(!x)continue;const c=corsoDi(W.I,r.id);
+   if(r.nuovo&&r.tipo==='corso'&&!(x.n.pianeti||[]).length)A.push(`Il corso «${x.n.nome}» non ha pianeti`);
+   if(r.nuovo&&r.tipo==='pianeta'&&!(x.n.satelliti||[]).length)A.push(`Il pianeta «${x.n.nome}» non ha satelliti`);
+   if(r.nuovo&&r.tipo==='satellite'&&!isQuiz(c)&&!(x.n.passi||[]).length)A.push(`Il satellite «${x.n.nome}» non ha passi`);
+   if(r.tipo==='passo'&&c&&TIPI[c.modulo]&&F.mod[c.modulo]){
+    const N=tutteNomi(c.modulo);
+    if(Array.isArray(x.n.strutture)){const no=x.n.strutture.filter(s=>!N[s]);if(no.length)E.push(`Passo «${x.n.nome}» (${r.id}): strutture che non ci sono nel modulo ${c.modulo}: ${no.slice(0,5).join(', ')}`);
+     if(!x.n.strutture.length&&!x.n.salta&&x.n.tipo!=='progetto')A.push(`Passo «${x.n.nome}» (${r.id}) senza strutture: segnalo «da saltare» o aggiungine`);}
+    const ci=new Set(F.mod[c.modulo].casi.map(k=>k.id));const nc=(x.n.casi||[]).filter(k=>!ci.has(k));if(nc.length)E.push(`Passo «${x.n.nome}»: casi che non ci sono: ${nc.join(', ')}`);
+   }
+  }
+ }
+ for(const [pid,P] of Object.entries(W.p)){
+  const nm=F.cat.find(x=>x.id===pid)?.nome||pid,ids=new Set(P.nodi.map(n=>n.id));
+  const toccati=new Set(rowsOf().filter(r=>r.ambito===pid||r.ambito==='mappa').map(r=>r.id));
+  for(const n of P.nodi){
+   const x=W.I.get(n.id);
+   if(!x){if(toccati.has(n.id))E.push(`${nm}: il nodo «${n.id}» non c'è nella mappa`);continue;}
+   if(x.tipo!==n.tipo){E.push(`${nm}: «${n.id}» è un ${x.tipo} nella mappa, non un ${n.tipo}`);continue;}
+   if(!toccati.has(n.id)&&!(x.par&&toccati.has(x.par.id)))continue;
+   if(n.tipo!=='corso'){const g=n.ospite_di||x.par?.id;if(n.genitore!==g)E.push(`${nm}: «${x.n.nome}» ha come genitore «${n.genitore}», nella mappa è «${x.par?.id}»`);
+    if(!n.ospite_di&&!ids.has(x.par?.id))E.push(`${nm}: «${x.n.nome}» è nel percorso ma il suo ${x.tipo==='pianeta'?'corso':x.tipo==='satellite'?'pianeta':'genitore'} no`);}
+   if(n.ospite_di&&!ids.has(n.ospite_di))E.push(`${nm}: «${x.n.nome}» è ospite di «${n.ospite_di}», che non è nel percorso`);
+   if(n.tipo==='satellite'&&Array.isArray(n.passi)&&(x.n.passi||[]).length){const ps=new Set(x.n.passi.map(p=>p.id));const no=n.passi.filter(p=>!ps.has(p));if(no.length)E.push(`${nm}: «${x.n.nome}» ha passi che non ci sono: ${no.join(', ')}`);}
+  }
+ }
+ return {E,A};
+}
+
+/* ---------- disegno ---------- */
+const tag=(t,cls='')=>`<span class="tag ${cls}">${t}</span>`;
+function stato(amb,id){const r=rowOf(amb,id);return r?(r.tolto?tag('Tolto','scartata'):r.nuovo?tag('Nuovo','risolta'):tag('Cambiato','aperta')):'';}
+export function strutturaHtml(){
+ const V=H.V,X=V.sx,esc=H.esc;
+ if(X==null)return '<div class="box"><h2>Struttura</h2><p class="mut">Carico…</p></div>';
+ if(X.err)return `<div class="box"><h2>Struttura</h2><p class="msg err">${esc(X.err)}</p></div>`;
+ const D=diff(),C=controlli(),U=X.versioni[0];
+ return `<div class="box" aria-labelledby="sx-t"><h2 id="sx-t">Struttura dei corsi e dei percorsi</h2>
+  <p>${U?`In uso nell'app: <b>versione ${U.numero}</b> del ${H.day(U.il)} (${U.n} nodi diversi dai file).`:'Nessuna versione pubblicata: l\'app usa i file del repository.'}</p>
+  <p class="small mut">Le modifiche vanno in una bozza; «Pubblica» crea una versione che l'app scarica alla prossima apertura con la rete e tiene anche offline. Se un dato cambia nei file e qui, vince il gestionale.</p>
+  <p>${D.length?`<b>${D.length} ${D.length===1?'modifica':'modifiche'}</b> nella bozza non ancora ${D.length===1?'pubblicata':'pubblicate'}.`:'La bozza è uguale alla versione in uso.'}</p>
+  ${C.E.length?`<div class="msg err" role="alert"><b>Da correggere prima di pubblicare</b><ul>${C.E.slice(0,30).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+  ${C.A.length?`<div class="msg"><b>Da controllare</b><ul>${C.A.slice(0,30).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+  <div class="row"><button class="btn acc" data-a="sxpub"${D.length&&!C.E.length?'':' disabled'}>Pubblica…</button>${U?'<button class="btn" data-a="sxexp">Esporta per i file (JSON)</button>':''}</div></div>
+ ${X.edit?formHtml(X.edit):''}
+ <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
+  <div class="seg tabs" role="group" aria-label="Mappa o percorso"><button data-a="sxsel" data-v="mappa" aria-pressed="${X.sel==='mappa'}">Mappa dei corsi</button>${F.cat.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${X.sel===p.id}">${esc(p.nome)}</button>`).join('')}</div>
+  <p class="small mut">${X.sel==='mappa'?'La mappa dice che cosa c\'è in ogni corso: pianeti, satelliti, passi e le strutture di ogni passo. I percorsi scelgono che cosa includere.':'Il percorso sceglie quali corsi, pianeti, satelliti e passi della mappa includere, in che ordine e con quale caso clinico.'}</p>
+  ${X.sel==='mappa'?mappaHtml():percHtml(X.sel)}</div>
+ ${versioniHtml()}`;
+}
+function versioniHtml(){
+ const X=S(),esc=H.esc;
+ return `<div class="box" aria-labelledby="sxh-t"><h2 id="sxh-t">Versioni pubblicate</h2>
+  ${X.versioni.length?`<ul class="list">${X.versioni.map((v,i)=>`<li class="item"><span><b>Versione ${v.numero}</b> · ${H.day(v.il)}${v.da?' · '+esc(v.da):''}${i===0?' '+tag('In uso','risolta'):''}</span>
+   <span class="small mut">${v.nota?esc(v.nota)+' · ':''}${v.n} nodi diversi dai file${v.da_numero?' · uguale alla versione '+v.da_numero:''}</span>
+   ${i>0?`<div class="row"><button class="btn" data-a="sxrip" data-v="${v.numero}">Torna a questa versione…</button></div>`:''}</li>`).join('')}</ul>`:'<p class="mut small">Nessuna versione pubblicata.</p>'}</div>`;
+}
+const btn=(a,amb,id,t,extra='')=>`<button class="btn" data-a="${a}" data-amb="${H.esc(amb)}" data-id="${H.esc(id)}"${extra}>${t}</button>`;
+function mappaHtml(){
+ const X=S(),W=vista(),esc=H.esc;
+ const tolti=rowsOf().filter(r=>r.ambito==='mappa'&&r.tolto);
+ return `<div class="row"><button class="btn acc" data-a="sxnew" data-tipo="corso" data-par="">+ Nuovo corso</button></div>
+  ${W.m.corsi.map(c=>{const q=isQuiz(c);return `<details class="sxc"${X.open[c.id]?' open':''} data-o="${esc(c.id)}"><summary><b>${esc(c.nome)}</b> <span class="small mut">${esc(c.id)} · ${q?'a quiz':esc(c.modulo||'')}${c.in_arrivo?' · in arrivo':''}</span> ${stato('mappa',c.id)}</summary>
+   <div class="row">${btn('sxedit','mappa',c.id,'Modifica il corso')}<button class="btn" data-a="sxnew" data-tipo="pianeta" data-par="${esc(c.id)}">+ Pianeta</button></div>
+   <ul class="sxt">${(c.pianeti||[]).map(p=>`<li><div class="sxn"><span><b>${esc(p.nome)}</b> <span class="small mut">pianeta · ${esc(p.id)}</span> ${stato('mappa',p.id)}</span>
+     <span class="row">${btn('sxedit','mappa',p.id,'Modifica')}<button class="btn" data-a="sxnew" data-tipo="satellite" data-par="${esc(p.id)}">+ Satellite</button></span></div>
+     <ul class="sxt">${(p.satelliti||[]).map(s=>`<li><div class="sxn"><span>${esc(s.nome)} <span class="small mut">satellite · ${esc(s.id)}</span> ${stato('mappa',s.id)}</span>
+       <span class="row">${btn('sxedit','mappa',s.id,'Modifica')}${q?'':`<button class="btn" data-a="sxnew" data-tipo="passo" data-par="${esc(s.id)}">+ Passo</button>`}</span></div>
+       ${q?'<p class="small mut">Passi e domande dai file dei quesiti (si modificano nella seconda parte).</p>':`<ul class="sxt">${(s.passi||[]).map(ps=>`<li><div class="sxn"><span>Passo ${ps.n} · ${esc(ps.nome)} <span class="small mut">${esc(TNOME[ps.tipo]||ps.tipo)} · ${Array.isArray(ps.strutture)?ps.strutture.length+' strutture':'tutte le strutture'}${ps.salta?' · da saltare':''}</span> ${stato('mappa',ps.id)}</span>
+         ${btn('sxedit','mappa',ps.id,'Modifica')}</div></li>`).join('')}</ul>`}</li>`).join('')}</ul></li>`).join('')}</ul></details>`;}).join('')}
+  ${tolti.length?`<h3>Tolti nella bozza</h3><ul class="list">${tolti.map(r=>`<li class="item"><span>${esc(r.tipo)} «${esc(rawI().get(r.id)?.n.nome||r.id)}» (${esc(r.id)})</span><div class="row">${btn('sxdef','mappa',r.id,'Rimetti com\'è nei file')}</div></li>`).join('')}</ul>`:''}`;
+}
+function percHtml(pid){
+ const X=S(),W=vista(),P=W.p[pid],esc=H.esc,N=new Map(P.nodi.map(n=>[n.id,n]));
+ const inc=(id,label)=>{const n=N.get(id);return n?tag('Nel percorso'+(n.ordine!=null?' · '+n.ordine+'°':''),'risolta'):tag(label||'Non incluso','scartata');};
+ const C=W.m.corsi.filter(c=>N.has(c.id)||(c.pianeti||[]).some(p=>N.has(p.id)||(p.satelliti||[]).some(s=>N.has(s.id))));
+ const altri=W.m.corsi.filter(c=>!C.includes(c));
+ const corso=c=>`<details class="sxc"${X.open[pid+':'+c.id]?' open':''} data-o="${esc(pid+':'+c.id)}"><summary><b>${esc(c.nome)}</b> ${inc(c.id,'Corso non incluso')} ${stato(pid,c.id)}</summary>
+   <div class="row">${btn('sxedit',pid,c.id,'Modifica')}</div>
+   <ul class="sxt">${(c.pianeti||[]).map(p=>`<li><div class="sxn"><span><b>${esc(p.nome)}</b> ${inc(p.id)} ${stato(pid,p.id)}${N.get(p.id)?.esame?.caso?' <span class="small mut">caso dell\'esame '+esc(N.get(p.id).esame.caso)+'</span>':''}</span>${btn('sxedit',pid,p.id,'Modifica')}</div>
+    <ul class="sxt">${(p.satelliti||[]).map(s=>{const n=N.get(s.id);return `<li><div class="sxn"><span>${esc(s.nome)} ${inc(s.id)} ${stato(pid,s.id)}
+     ${n?`<span class="small mut">${Array.isArray(n.passi)?n.passi.length+' passi':''}${n.caso?' · caso '+esc(n.caso):''}${n.ospite_di?' · ospite di '+esc(n.ospite_di):''}</span>`:''}</span>${btn('sxedit',pid,s.id,'Modifica')}</div></li>`;}).join('')}</ul></li>`).join('')}</ul></details>`;
+ return `${C.map(corso).join('')}${altri.length?`<h3>Altri corsi della mappa</h3>${altri.map(corso).join('')}`:''}`;
+}
+
+/* ---------- modulo di modifica ---------- */
+const opt=(v,t,cur)=>`<option value="${H.esc(v)}"${v===cur?' selected':''}>${H.esc(t)}</option>`;
+const ck=(name,label,on,dis)=>`<label class="ck"><input type="checkbox" name="${name}"${on?' checked':''}${dis?' disabled':''}> ${H.esc(label)}</label>`;
+function templ(mod,tipo){for(const c of F.mappa.corsi){if(c.modulo!==mod)continue;for(const p of c.pianeti)for(const s of p.satelliti)for(const ps of s.passi||[])if(ps.tipo===tipo)return ps;}return null;}
+function valori(mod,tipo,campo){const v=new Set();for(const c of F.mappa.corsi){if(c.modulo!==mod)continue;for(const p of c.pianeti)for(const s of p.satelliti)for(const ps of s.passi||[])if(ps.tipo===tipo)for(const x of ps[campo]||[])v.add(x);}return [...v];}
+function formHtml(E){
+ const esc=H.esc,W=vista(),x=W.I.get(E.id),T={corso:'corso',pianeta:'pianeta',satellite:'satellite',passo:'passo'}[E.tipo];
+ if(E.amb!=='mappa')return percForm(E,W);
+ const c=E.tipo==='corso'?(x?x.n:null):corsoDi(W.I,E.par||E.id),mod=E.tipo==='corso'?E.modulo:c?.modulo;
+ const genOpts=E.tipo==='pianeta'?W.m.corsi.map(k=>[k.id,k.nome]):E.tipo==='satellite'?(W.m.corsi.find(k=>k.id===c?.id)?.pianeti||[]).map(p=>[p.id,p.nome]):[];
+ const R=rowOf('mappa',E.id),f=E.f;
+ let campi=`<label class="f">Nome<input type="text" name="nome" maxlength="120" required value="${esc(f.nome||'')}" autocomplete="off"></label>`;
+ if(E.nuovo&&!E.id&&E.tipo!=='passo')campi+=`<label class="f">Id (non si cambia più: lettere minuscole, numeri e trattini)<input type="text" name="id" maxlength="40" pattern="[a-z0-9-]{1,40}" required value="${esc(f.id||'')}" autocomplete="off" aria-describedby="sxid-d"></label><span class="small mut" id="sxid-d">Si usa per i progressi e i ripassi di tutti: sceglilo bene.</span>`;
+ if(E.tipo==='corso'){
+  campi+=E.nuovo&&!E.id?`<label class="f">Tipo di corso<select name="modulo">${MODS.map(([v,t])=>opt(v,t,f.modulo||'corpo')).join('')}</select></label>`:`<p class="small mut">Tipo: ${esc(isQuiz(x?.n)?'corso a quiz':(MODS.find(m=>m[0]===x?.n.modulo)||[,x?.n.modulo])[1])} (non si cambia).</p>`;
+  campi+=ck('in_arrivo','In arrivo (si vede spento, con il programma, senza domande)',f.in_arrivo);
+ }
+ if(E.tipo==='pianeta'){campi+=`<label class="f">Corso<select name="genitore">${genOpts.map(([v,t])=>opt(v,t,f.genitore)).join('')}</select></label>
+  <label class="f">Titolo dopo l'esame (facoltativo; senza: «Esperto di …» dal nome)<input type="text" name="titolo" maxlength="120" value="${esc(f.titolo||'')}" autocomplete="off"></label>`;}
+ if(E.tipo==='satellite'){campi+=`<label class="f">Pianeta<select name="genitore">${genOpts.map(([v,t])=>opt(v,t,f.genitore)).join('')}</select></label>
+  <label class="f">Numero d'ordine nella mappa<input type="number" name="ordine" min="0" max="999" step="1" value="${esc(f.ordine??'')}" inputmode="numeric"></label>
+  ${isQuiz(c)?`<label class="f">Programma (facoltativo)<textarea name="programma" maxlength="2000">${esc(f.programma||'')}</textarea></label>`:''}`;}
+ if(E.tipo==='passo'){
+  const tipi=TIPI[mod]||[],cand=scelta(mod,f.tipo),N=tutteNomi(mod),cur=Array.isArray(f.strutture)?f.strutture:null;
+  campi+=E.nuovo&&!E.id?`<label class="f">Numero del passo<input type="number" name="n" min="1" max="99" step="1" required value="${esc(f.n??'')}" inputmode="numeric"></label>
+   <label class="f">Tipo<select name="tipo">${tipi.map(t=>opt(t,TNOME[t]||t,f.tipo)).join('')}</select></label>`:`<p class="small mut">Passo ${esc(f.n)} · ${esc(TNOME[f.tipo]||f.tipo)} (numero e tipo non si cambiano: i progressi sono legati a loro).</p>`;
+  campi+=ck('salta','Da saltare (passo vuoto)',f.salta);
+  if(f.tipo==='progetto'){
+   const casi=F.mod[mod]?.casi||[];
+   campi+=`<p class="small mut">Il caso clinico usa tutte le strutture del satellite.</p>${mod==='corpo'?'<p class="small mut">Il caso del satellite si sceglie nel percorso.</p>':`<fieldset><legend>Casi del passo</legend>${casi.map(k=>ck('caso:'+k.id,k.id+' · '+k.a,(f.casi||[]).includes(k.id))).join('')||'<p class="small mut">Nessun caso in questo modulo.</p>'}</fieldset>`}`;
+  }else{
+   campi+=`<fieldset><legend>Strutture (${cur?cur.length:0})</legend>
+    ${cur&&cur.length?`<ul class="sxch">${cur.map(s=>`<li><span>${esc(N[s]||s)}</span> <button type="button" class="btn" data-a="sxsdel" data-v="${esc(s)}" aria-label="Togli ${esc(N[s]||s)}">✕</button></li>`).join('')}</ul>`:'<p class="small mut">Nessuna struttura.</p>'}
+    <div class="row"><label class="f">Aggiungi una struttura<input type="search" id="sxadd" list="sxdl" autocomplete="off" placeholder="Scrivi il nome"></label><button type="button" class="btn" data-a="sxsadd">Aggiungi</button></div>
+    <datalist id="sxdl">${Object.entries(cand).filter(([k])=>!cur||!cur.includes(k)).map(([k,n])=>`<option value="${esc(n)}"></option>`).join('')}</datalist></fieldset>`;
+   const dom=valori(mod,f.tipo,'domande'),gio=valori(mod,f.tipo,'giochi');
+   if(dom.length)campi+=`<fieldset><legend>Tipi di domanda</legend>${dom.map(d=>ck('dom:'+d,d,(f.domande||[]).includes(d))).join('')}</fieldset>`;
+   if(gio.length)campi+=`<fieldset><legend>Giochi della Palestra</legend>${gio.map(g=>ck('gio:'+g,g,(f.giochi||[]).includes(g))).join('')}</fieldset>`;
+  }
+ }
+ const vero=!!rawI().get(E.id);
+ return `<form class="box" id="sxform" aria-labelledby="sxf-t" novalidate><h2 id="sxf-t" tabindex="-1">${E.nuovo?'Nuovo '+T:'Modifica '+T+' «'+esc(x?.n.nome||E.id)+'»'}</h2>
+  <p class="small mut">${E.nuovo?(E.par?'Dentro «'+esc(W.I.get(E.par)?.n.nome||E.par)+'».':'')+' Non c\'è nei file: esiste solo nel gestionale finché non lo riporti nei file.':'Id '+esc(E.id)+(R?' · cambiato nella bozza':'')}</p>
+  ${campi}
+  <div class="row"><button class="btn acc" data-a="sxsave">Salva nella bozza</button><button type="button" class="btn" data-a="sxcancel">Annulla</button>
+   ${R&&vero?`<button type="button" class="btn" data-a="sxdef" data-amb="mappa" data-id="${esc(E.id)}">Come nei file</button>`:''}
+   ${!E.nuovo||R?`<button type="button" class="btn bad" data-a="sxdel">${vero?'Togli dalla mappa…':'Elimina…'}</button>`:''}</div></form>`;
+}
+function percForm(E,W){
+ const esc=H.esc,x=W.I.get(E.id),pid=E.amb,f=E.f,nm=F.cat.find(p=>p.id===pid)?.nome||pid,c=corsoDi(W.I,E.id),mod=c?.modulo;
+ let campi=ck('incl','Nel percorso',f.incl)+`<label class="f">Ordine nel percorso<input type="number" name="ordine" min="0" max="999" step="1" value="${esc(f.ordine??'')}" inputmode="numeric"></label>`;
+ if(E.tipo==='pianeta'){const casi=F.mod[mod]?.casi||[];
+  campi+=`<label class="f">Caso clinico dell'esame<select name="esame">${opt('','Scelto dall\'app',f.esame||'')}${casi.map(k=>opt(k.id,k.id+' · '+k.a,f.esame||'')).join('')}</select></label>`;}
+ if(E.tipo==='satellite'){const casi=F.mod[mod]?.casi||[],ps=x?.n.passi||[],own=(W.p[pid].nodi||[]).filter(n=>n.tipo==='satellite'&&!n.ospite_di&&n.id!==E.id&&corsoDi(W.I,n.id)?.id!==c?.id);
+  campi+=ps.length?`<fieldset><legend>Passi inclusi</legend>${ps.map(p=>ck('passo:'+p.id,'Passo '+p.n+' · '+p.nome,(f.passi||[]).includes(p.id))).join('')}</fieldset>`:'<p class="small mut">I passi di un corso a quiz vengono dai file dei quesiti: sono tutti inclusi.</p>';
+  if(!isQuiz(c))campi+=`<label class="f">Caso clinico del satellite<select name="caso">${opt('','Nessuno (quiz finale)',f.caso||'')}${casi.map(k=>opt(k.id,k.id+' · '+k.a,f.caso||'')).join('')}</select></label>`;
+  campi+=`<label class="f">Ospite dentro un satellite di un altro corso (facoltativo)<select name="ospite_di">${opt('','No',f.ospite_di||'')}${own.map(n=>opt(n.id,W.I.get(n.id)?.n.nome||n.id,f.ospite_di||'')).join('')}</select></label>`;}
+ const R=rowOf(pid,E.id);
+ return `<form class="box" id="sxform" aria-labelledby="sxf-t" novalidate><h2 id="sxf-t" tabindex="-1">${esc(nm)} · «${esc(x?.n.nome||E.id)}»</h2>
+  <p class="small mut">${esc(E.tipo)} · id ${esc(E.id)}${R?' · cambiato nella bozza':''}. Se lo includi, includi anche ${E.tipo==='corso'?'i suoi pianeti e satelliti':E.tipo==='pianeta'?'il suo corso e i satelliti':'il suo pianeta'}.</p>
+  ${campi}
+  <div class="row"><button class="btn acc" data-a="sxsave">Salva nella bozza</button><button type="button" class="btn" data-a="sxcancel">Annulla</button>
+   ${R?`<button type="button" class="btn" data-a="sxdef" data-amb="${esc(pid)}" data-id="${esc(E.id)}">Come nei file</button>`:''}</div></form>`;
+}
+
+/* ---------- apertura del modulo ---------- */
+const KEEP={corso:['nome','in_arrivo'],pianeta:['nome','genitore','titolo'],satellite:['nome','genitore','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi','n','tipo','aspetto']};
+function openEdit(amb,id){
+ const W=vista(),x=W.I.get(id);if(!x)return;
+ const E={amb,id,tipo:x.tipo,nuovo:!!rowOf('mappa',id)?.nuovo,par:x.par?.id||'',f:{}};
+ if(amb==='mappa'){for(const k of KEEP[x.tipo])if(x.n[k]!==undefined)E.f[k]=clone(x.n[k]);if(x.par)E.f.genitore=x.par.id;}
+ else{const n=W.p[amb].nodi.find(k=>k.id===id);E.f={incl:!!n,ordine:n?.ordine??null,passi:n?.passi||(x.tipo==='satellite'?(x.n.passi||[]).filter(p=>!p.salta).map(p=>p.id):undefined),
+  caso:n?.caso||'',esame:n?.esame?.caso||'',ospite_di:n?.ospite_di||''};}
+ S().edit=E;
+ const c=corsoDi(W.I,id);if(c&&TIPI[c.modulo]&&!F.mod[c.modulo])modulo(c.modulo).then(()=>{if(S().edit===E)redraw();}).catch(()=>{});
+ redraw(true);
+}
+function openNew(tipo,par){
+ const W=vista(),p=par?W.I.get(par):null,c=tipo==='corso'?null:corsoDi(W.I,par),E={amb:'mappa',tipo,nuovo:true,par:par||'',id:'',f:{}};
+ if(tipo==='corso')E.f={modulo:'corpo'};
+ if(tipo==='pianeta'||tipo==='satellite')E.f={genitore:par};
+ if(tipo==='satellite')E.f.ordine=Math.max(0,...W.I.get(par).n.satelliti.map(s=>s.ordine||0))+1;
+ if(tipo==='passo'){const n=Math.max(0,...(p.n.passi||[]).map(s=>s.n||0))+1,t=(TIPI[c?.modulo]||['strutture'])[Math.min(n-1,(TIPI[c?.modulo]||[1]).length-1)];
+  E.f={genitore:par,n,tipo:t};fromTempl(E,c?.modulo);}
+ S().edit=E;
+ if(c&&TIPI[c.modulo]&&!F.mod[c.modulo])modulo(c.modulo).then(()=>{if(S().edit===E)redraw();}).catch(()=>{});
+ redraw(true);
+}
+function fromTempl(E,mod){const t=templ(mod,E.f.tipo);E.f.nome=E.f.nome&&E.f.nome!==E.f._tn?E.f.nome:(t?.nome||TNOME[E.f.tipo]||'');E.f._tn=E.f.nome;
+ E.f.aspetto=t?.aspetto;E.f.domande=clone(t?.domande||[]);E.f.giochi=clone(t?.giochi||[]);E.f.strutture=E.f.tipo==='progetto'?'tutte':(Array.isArray(E.f.strutture)?E.f.strutture:[]);if(E.f.tipo==='progetto'&&mod!=='corpo')E.f.casi=E.f.casi||[];}
+function redraw(focus){
+ const sc=scrollY;H.render();
+ if(focus){const h=document.getElementById('sxf-t');if(h){h.focus();h.scrollIntoView({block:'start'});}}else scrollTo(0,sc);
+}
+const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+// legge i campi del modulo in E.f (senza ridisegnare)
+function leggi(form){
+ const E=S().edit,f=E.f,el=form.elements;
+ if(E.amb!=='mappa'){
+  f.incl=el.incl.checked;f.ordine=el.ordine.value===''?null:Number(el.ordine.value);
+  if(el.esame)f.esame=el.esame.value;if(el.caso)f.caso=el.caso.value;if(el.ospite_di)f.ospite_di=el.ospite_di.value;
+  const ps=[...form.querySelectorAll('input[name^="passo:"]')];if(ps.length)f.passi=ps.filter(i=>i.checked).map(i=>i.name.slice(6));
+  return;
+ }
+ if(el.nome)f.nome=el.nome.value;
+ if(el.id){const was=f.id;f.id=el.id.value.trim();if(!was&&!f.id)f.id='';}
+ if(el.modulo)f.modulo=el.modulo.value;
+ if(el.in_arrivo)f.in_arrivo=el.in_arrivo.checked;
+ if(el.genitore)f.genitore=el.genitore.value;
+ if(el.titolo)f.titolo=el.titolo.value;
+ if(el.ordine)f.ordine=el.ordine.value===''?undefined:Number(el.ordine.value);
+ if(el.programma)f.programma=el.programma.value;
+ if(el.n)f.n=el.n.value===''?undefined:Number(el.n.value);
+ if(el.salta)f.salta=el.salta.checked;
+ const d=[...form.querySelectorAll('input[name^="dom:"]')],g=[...form.querySelectorAll('input[name^="gio:"]')],k=[...form.querySelectorAll('input[name^="caso:"]')];
+ if(d.length)f.domande=d.filter(i=>i.checked).map(i=>i.name.slice(4));
+ if(g.length)f.giochi=g.filter(i=>i.checked).map(i=>i.name.slice(4));
+ if(k.length)f.casi=k.filter(i=>i.checked).map(i=>i.name.slice(5));
+}
+
+/* ---------- eventi ---------- */
+export function strutturaInput(t){
+ const E=S()?.edit;if(!E||!t.form||t.form.getAttribute('id')!=='sxform')return;
+ if(t.name==='nome'&&E.nuovo&&!E.id&&E.tipo!=='passo'){const idI=t.form.elements.id;if(idI&&(!idI.value||idI.dataset.auto)){idI.value=slug(t.value);idI.dataset.auto='1';}}
+ if(t.name==='id')delete t.dataset.auto;
+}
+export function strutturaChange(t){
+ const X=S();if(!X)return;
+ if(t.matches&&t.matches('details.sxc')){return;}
+ const E=X.edit;if(!E||!t.form||t.form.getAttribute('id')!=='sxform')return;
+ leggi(t.form);
+ if(t.name==='tipo'){const c=corsoDi(vista().I,E.par);fromTempl(E,c?.modulo);redraw();t&&document.querySelector('#sxform [name=tipo]')?.focus();}
+}
+// apertura e chiusura dei corsi (details) da ricordare tra un disegno e l'altro
+export function strutturaToggle(d){const X=S();if(X&&d.dataset.o)X.open[d.dataset.o]=d.open;}
+export async function strutturaClick(a,b){
+ const X=S(),V=H.V;if(!X)return;
+ if(a==='sxsel'){X.sel=b.dataset.v;X.edit=null;H.render();document.querySelector(`[data-a=sxsel][data-v="${CSS.escape(X.sel)}"]`)?.focus();return;}
+ if(a==='sxedit'){openEdit(b.dataset.amb,b.dataset.id);return;}
+ if(a==='sxnew'){if(b.dataset.par)X.open[b.closest('details')?.dataset.o||'']=true;openNew(b.dataset.tipo,b.dataset.par);return;}
+ if(a==='sxcancel'){const id=X.edit?.id;X.edit=null;H.render();if(id)document.querySelector(`[data-a=sxedit][data-id="${CSS.escape(id)}"]`)?.focus();return;}
+ if(a==='sxsadd'||a==='sxsdel'){const f=$f();if(!f)return;leggi(f);const E=X.edit,c=corsoDi(vista().I,E.par||E.id);
+  if(a==='sxsdel'){E.f.strutture=(E.f.strutture||[]).filter(s=>s!==b.dataset.v);redraw();document.getElementById('sxadd')?.focus();H.say('Struttura tolta (salva per tenerla).');return;}
+  const v=document.getElementById('sxadd').value.trim().toLowerCase(),cand=scelta(c?.modulo,E.f.tipo);
+  const id=Object.keys(cand).find(k=>cand[k].toLowerCase()===v||k===v);
+  if(!id){H.status('Struttura non trovata: scegli un nome dall\'elenco.',true);document.getElementById('sxadd')?.focus();return;}
+  if(!Array.isArray(E.f.strutture))E.f.strutture=[];if(!E.f.strutture.includes(id))E.f.strutture.push(id);
+  redraw();document.getElementById('sxadd')?.focus();H.say('Aggiunta «'+cand[id]+'» (salva per tenerla).');return;}
+ if(a==='sxdef'){const amb=b.dataset.amb,id=b.dataset.id;const {error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:amb,p_id:id});
+  if(error){H.status(errS(error),true);return;}X.edit=null;await loadStruttura();H.say('Di nuovo com\'è nei file (nella bozza).');return;}
+ if(a==='sxdel'){const E=X.edit,vero=!!rawI().get(E.id),x=vista().I.get(E.id);
+  if(!confirm(vero?`Togliere «${x?.n.nome}» dalla mappa? Spariscono anche i suoi figli e chi l'ha già studiato non lo vede più (i progressi restano sul server). Di solito basta toglierlo da un percorso.`:`Eliminare «${x?.n.nome||E.f.nome}» e i suoi figli nuovi dalla bozza?`))return;
+  let error;
+  if(vero)({error}=await V.sb.rpc('dextera_admin_nodo_salva',{p_ambito:'mappa',p_id:E.id,p_tipo:E.tipo,p_dati:{},p_nuovo:false,p_tolto:true}));
+  else{const del=[E.id,...discendenti(E.id)].filter(i=>rowOf('mappa',i));for(const i of del){({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:i}));if(error)break;}}
+  if(error){H.status(errS(error),true);return;}
+  X.edit=null;await loadStruttura();H.say(vero?'Tolto dalla mappa nella bozza.':'Eliminato dalla bozza.');return;}
+ if(a==='sxsave'){/* il modulo si invia da solo (evento submit) */return;}
+ if(a==='sxpub'){pubDialog();return;}
+ if(a==='sxexp'){esporta();return;}
+ if(a==='sxrip'){ripristina(Number(b.dataset.v));return;}
+}
+const $f=()=>document.getElementById('sxform');
+function discendenti(id){const x=vista().I.get(id);if(!x)return [];const out=[];const go=n=>{for(const k of ['pianeti','satelliti','passi'])for(const c of n[k]||[]){out.push(c.id);go(c);}};go(x.n);return out;}
+const bad=(form,name,msg)=>{const i=form.elements[name];if(i){i.setAttribute('aria-invalid','true');i.focus();}H.status(msg,true);return false;};
+export async function strutturaSubmit(form){
+ const X=S(),V=H.V,E=X.edit;if(!E)return;
+ leggi(form);form.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
+ const W=vista(),f=E.f;let row;
+ if(E.amb==='mappa'){
+  if(!String(f.nome||'').trim())return bad(form,'nome','Scrivi il nome.');
+  let id=E.id;
+  if(E.nuovo&&!E.id){
+   if(E.tipo==='passo'){if(!Number.isInteger(f.n)||f.n<1||f.n>99)return bad(form,'n','Il numero del passo va da 1 a 99.');id=E.par+'.'+f.n;}
+   else{id=f.id||slug(f.nome);if(!/^[a-z0-9-]{1,40}$/.test(id))return bad(form,'id','Id non valido: lettere minuscole, numeri e trattini (massimo 40).');}
+   if(W.I.has(id)||rawI().has(id))return bad(form,E.tipo==='passo'?'n':'id',`L'id «${id}» c'è già nella mappa: scegline un altro.`);
+  }
+  if(E.tipo==='satellite'&&f.ordine!==undefined&&(!Number.isInteger(f.ordine)||f.ordine<0))return bad(form,'ordine','L\'ordine è un numero intero.');
+  const rx=rawI().get(id),raw=rx?.n,dati={};
+  const norm=(k,v)=>{if(typeof v==='string')v=v.trim();if(v===''||v===undefined||v===null)return undefined;if((k==='in_arrivo'||k==='salta')&&v===false)return undefined;return v;};
+  const FL={corso:['nome','in_arrivo'],pianeta:['nome','titolo'],satellite:['nome','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi']}[E.tipo];
+  if(!raw){
+   for(const k of [...FL,...(E.tipo==='passo'?['n','tipo','aspetto']:[])]){const v=norm(k,f[k]);if(v!==undefined)dati[k]=v;}
+   if(E.tipo==='corso'){if(f.modulo==='quiz')dati.quiz=id+'.json';else dati.modulo=f.modulo||'corpo';}
+   else dati.genitore=E.tipo==='passo'?E.par:f.genitore;
+  }else{
+   for(const k of FL){const v=norm(k,f[k]),r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))dati[k]=v===undefined?null:v;}
+   if((E.tipo==='pianeta'||E.tipo==='satellite')&&f.genitore&&f.genitore!==rx.par?.id)dati.genitore=f.genitore;
+  }
+  if(raw&&!Object.keys(dati).length){
+   if(rowOf('mappa',id)){const {error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:id});if(error){H.status(errS(error),true);return;}}
+   X.edit=null;await loadStruttura();H.say('Nessuna differenza dai file: niente nella bozza.');return;
+  }
+  row={p_ambito:'mappa',p_id:id,p_tipo:E.tipo,p_dati:dati,p_nuovo:!!E.nuovo&&!raw,p_tolto:false};
+ }else{
+  const pid=E.amb,raw=F.perc[pid].nodi.find(n=>n.id===E.id),x=W.I.get(E.id);
+  if(f.ordine!=null&&(!Number.isInteger(f.ordine)||f.ordine<0))return bad(form,'ordine','L\'ordine è un numero intero.');
+  if(!f.incl){
+   if(raw)row={p_ambito:pid,p_id:E.id,p_tipo:E.tipo,p_dati:{},p_nuovo:false,p_tolto:true};
+   else{if(rowOf(pid,E.id)){const {error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:pid,p_id:E.id});if(error){H.status(errS(error),true);return;}}
+    X.edit=null;await loadStruttura();H.say('Non incluso nel percorso.');return;}
+  }else{
+   const n={},q=isQuiz(corsoDi(W.I,E.id)),fr=W.p[pid].nodi.filter(k=>k.tipo===E.tipo&&k.genitore===(f.ospite_di||x.par?.id||null));
+   n.genitore=E.tipo==='corso'?null:(f.ospite_di||x.par.id);
+   n.ordine=f.ordine??raw?.ordine??(Math.max(0,...fr.map(k=>k.ordine||0))+1);
+   if(E.tipo==='pianeta'&&(raw?.esame||!q))n.esame={caso:f.esame||null};
+   if(E.tipo==='satellite'){if((x.n.passi||[]).length)n.passi=f.passi||[];else if(raw?.passi)n.passi=raw.passi;
+    if(f.caso||(raw&&'caso' in raw)||!q)n.caso=f.caso||null;if(f.ospite_di)n.ospite_di=f.ospite_di;}
+   if(E.tipo==='satellite'&&(x.n.passi||[]).length&&!(n.passi||[]).length)return bad(form,'ordine','Scegli almeno un passo, oppure togli il satellite dal percorso.');
+   const same=raw&&canon(Object.fromEntries(Object.entries(raw).filter(([k])=>k!=='id'&&k!=='tipo')))===canon(n);
+   if(same){if(rowOf(pid,E.id)){const {error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:pid,p_id:E.id});if(error){H.status(errS(error),true);return;}}
+    X.edit=null;await loadStruttura();H.say('Uguale ai file: niente nella bozza.');return;}
+   row={p_ambito:pid,p_id:E.id,p_tipo:E.tipo,p_dati:n,p_nuovo:false,p_tolto:false};
+  }
+ }
+ H.say('Salvo…');
+ const {error}=await V.sb.rpc('dextera_admin_nodo_salva',row);
+ if(error){H.status(errS(error),true);return;}
+ const id=row.p_id;X.edit=null;await loadStruttura();
+ H.say('Salvato nella bozza: ricordati di pubblicare.');
+ document.querySelector(`[data-a=sxedit][data-amb="${CSS.escape(row.p_ambito)}"][data-id="${CSS.escape(id)}"]`)?.focus();
+}
+export const strutturaDirty=()=>!!S()?.edit;
+
+/* ---------- pubblicazione, versioni, esportazione ---------- */
+function pubDialog(){
+ const L=diff(),esc=H.esc,dlg=H.$('conferma');
+ dlg.innerHTML=`<form method="dialog"><h2>Pubblicare la bozza della struttura?</h2>
+  <p>Cambia rispetto alla versione in uso:</p><ul>${L.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}${L.length>40?`<li>… e altre ${L.length-40}</li>`:''}</ul>
+  <p class="small mut">L'app la usa dalla prossima apertura con la rete e la tiene anche offline. Puoi sempre tornare a una versione di prima.</p>
+  <label class="f">Nota (facoltativa, es. «nuovo satellite Tallone»)<input type="text" id="sxpub-nota" maxlength="300" autocomplete="off"></label>
+  <div class="row"><button class="btn" value="no" formnovalidate>Annulla</button><button class="btn acc" value="si">Pubblica</button></div></form>`;
+ dlg.onclose=async()=>{if(dlg.returnValue!=='si'){document.querySelector('[data-a=sxpub]')?.focus();return;}
+  const nota=H.$('sxpub-nota').value;H.say('Pubblico…');
+  const {data,error}=await H.V.sb.rpc('dextera_admin_struttura_pubblica',{p_nota:nota});
+  if(error){H.status(errS(error),true);return;}
+  await loadStruttura();H.say('Pubblicata la versione '+data+': l\'app la usa dalla prossima apertura con la rete.');document.querySelector('[data-a=sxpub]')?.focus();};
+ dlg.returnValue='';dlg.showModal();dlg.querySelector('button[value=no]').focus();
+}
+async function ripristina(v){
+ if(S().edit&&!confirm('Hai un modulo aperto non salvato: si perde. Continuare?'))return;
+ if(!confirm('Tornare alla versione '+v+'? Si crea una versione nuova uguale alla '+v+' (anche la bozza diventa così) e l\'app la usa dalla prossima apertura con la rete.'))return;
+ H.say('Torno alla versione '+v+'…');
+ const {data,error}=await H.V.sb.rpc('dextera_admin_struttura_ripristina',{p_numero:v,p_nota:null});
+ if(error){H.status(errS(error),true);return;}
+ S().edit=null;await loadStruttura();H.say('Fatto: la versione '+data+' è uguale alla '+v+' ed è quella in uso.');
+}
+async function esporta(){
+ const U=S().versioni[0];if(!U)return;
+ const {data,error}=await H.V.sb.rpc('dextera_admin_struttura_versione',{p_numero:U.numero});
+ if(error){H.status(errS(error),true);return;}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
+ a.download='dextera-struttura-v'+U.numero+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+ H.say('Esportata la versione '+U.numero+'. Per riportarla nei file: python3 atlante/build/importa_struttura.py dextera-struttura-v'+U.numero+'.json --applica');
+}

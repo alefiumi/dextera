@@ -56,7 +56,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Percorso MCB, rilascio 6: Altri apparati, corso a quiz (solo contenuti, `mcb.json` v8, `mappa.json` v11, contenuti 44). Non ancora online.
 - Corso di neurologia: contenuti (primo rilascio) e corso giocabile (v0.81.0, vedi «Corso di neurologia giocabile»), Palestra sul cervello (v0.82.0), gioco 3D (v0.83.0).
 - Fase 3 – Gestionale, in 5 rilasci scelti dall'autore il 25/11/2026 (specifica, sezione 11). Rilascio 1, utenti e segnalazioni (SQL: staff_role,
-  dextera_admin_note, dextera_azzeramenti): v0.96.0, vedi «Gestionale». File SQL da applicare dall'autore dopo aver pubblicato l'app.
+  dextera_admin_note, dextera_azzeramenti): v0.96.0, vedi «Gestionale». Online e SQL applicato il 30/11/2026.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

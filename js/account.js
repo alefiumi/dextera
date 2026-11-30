@@ -201,9 +201,10 @@ export async function myData(){
   const gr=await sb.rpc('dextera_miei_gruppi'); // v0.94.0: voti, eletti, annunci, banner caricati, segnalazioni fatte (senza il file: errore, campo vuoto)
   const ci=await sb.from('dextera_profili').select('copertina_img').eq('user_id',uid).maybeSingle();
   const az=await sb.from('dextera_azzeramenti').select('ambito,creato_il').eq('user_id',uid); // gestionale: azzeramenti fatti dall'amministratore
+  const en=await sb.from('entitlements').select('prodotto,dal,al,creato_il').eq('user_id',uid); // contenuti di studio: accessi dati a mano
   out.account={email:A.user.email,registrato_il:A.user.created_at,ultimo_accesso:A.user.last_sign_in_at,consenso_privacy:A.user.user_metadata||{},
    profilo:p.data,partite:g.data,maestria:m.data,badge:b.data,amicizie:f.data,percorso:pp.data,impostazioni:ds.data,segnalazioni:er.data,ripasso:rv.data,
-   flotta:{casata:cm.data,casata_grande_e_altri_percorsi:dc.data,giorni:fd.data,contributi_equipaggi:cw.data,risposte_sfide:ca.data},copertina_e_titolo:dp.data,foto_di_copertina:ci.error?null:ci.data?.copertina_img||null,gruppi:gr.error?null:gr.data,cosa_studi:st.data,xp_per_percorso:xp.data,azzeramenti:az.error?null:az.data};
+   flotta:{casata:cm.data,casata_grande_e_altri_percorsi:dc.data,giorni:fd.data,contributi_equipaggi:cw.data,risposte_sfide:ca.data},copertina_e_titolo:dp.data,foto_di_copertina:ci.error?null:ci.data?.copertina_img||null,gruppi:gr.error?null:gr.data,cosa_studi:st.data,xp_per_percorso:xp.data,azzeramenti:az.error?null:az.data,accessi_ai_contenuti:en.error?null:en.data};
  }else if(A.user)out.account={email:A.user.email,nota:'Senza connessione: qui ci sono solo i dati del dispositivo.'};
  return out;
 }

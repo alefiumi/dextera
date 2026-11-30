@@ -12,6 +12,7 @@ import * as P from './percorso.js';
 import {openReport} from './segnala.js';
 import {account} from './account.js';
 import {simRender,simClick} from './simulazione.js';
+import {rivediFor,openItem} from './studia.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let onExit=()=>{};export const setLessonExit=f=>{onExit=f;};
@@ -179,8 +180,8 @@ export function startLesson(sat,ps,kind='lezione',pool){
 }
 // Ripasso (fase 2, sezione 5): domande di richiamo (tocco o nome, mai a scelta), senza cuori. daily = «Ripasso del giorno»
 // (finirlo vale un giorno di serie), altrimenti «Ripassa questo satellite» (sat). +2 XP per ogni ripasso fatto in tempo.
-export function startReview(slots,{daily=false,sat=null}={}){
- const L={kind:'ripasso',daily,sat,ps:null,slots:shuffle(slots),si:0,qn:0,hearts:0,ok:0,n:0,nonChoice:0,pres:new Set(),presAt:{},up:[],wrong:[],xp0:S.xp,screen:'q',cur:null,rv:0};
+export function startReview(slots,{daily=false,sat=null,label=''}={}){
+ const L={kind:'ripasso',daily,sat,label,ps:null,slots:shuffle(slots),si:0,qn:0,hearts:0,ok:0,n:0,nonChoice:0,pres:new Set(),presAt:{},up:[],wrong:[],xp0:S.xp,screen:'q',cur:null,rv:0};
  if(!L.slots.length)return false;
  app.L=L;if(sat)P.setLast(sat.id);
  renderLesson();return true;
@@ -259,6 +260,8 @@ const timerHtml=q=>{const left=Math.max(0,Math.ceil((q.end-Date.now())/1000));
 function pickType(L,slot){
  const {sid,ps}=slot,k=P.key(sid,ps.aspetto),m=P.mastery(k),tc=canTap(ps,sid),Rl=P.R().lezione;
  if(P.isQ(sid))return qType(L,slot,m);
+ // dopo «Rivedi la spiegazione» la struttura sbagliata torna come domanda di richiamo (tocco o nome)
+ if(slot.rc)return tc&&Math.random()<.5?'tocco':'nome';
  if(L.kind==='prova'||L.kind==='ripasso')return tc&&Math.random()<.5?'tocco':'nome';
  // esame: niente presentazioni; a maestria 2 o più mai a scelta
  if(L.kind==='esame'||L.kind==='sfida')return tc&&Math.random()<.5?'tocco':m>=P.R().maestria.passo_fatto?'nome':'scelta';
@@ -366,7 +369,7 @@ function headHtml(L){
  return `<div class="lh"><button class="lx" data-l="quit" aria-label="Esci dalla lezione">✕</button>
   <div class="lbar" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${done}"><i style="width:${done/tot*100}%"></i></div>${h}</div>`;
 }
-const title=L=>L.kind==='sfida'?'Sfida · '+esc(L.zone.label):L.kind==='palestra'?'Palestra · '+esc(L.zone.label):L.kind==='esame'?'Esame · '+esc(L.pl.nome):L.kind==='ripasso'?(L.daily?'Ripasso del giorno':'Ripasso · '+esc(L.sat?.nome||'')):({lezione:'Lezione',prova:'Lo so già: mettimi alla prova',quiz:'Quiz finale',caso:'Caso clinico'}[L.kind])+' · '+esc(L.ps.nome);
+const title=L=>L.kind==='sfida'?'Sfida · '+esc(L.zone.label):L.kind==='palestra'?'Palestra · '+esc(L.zone.label):L.kind==='esame'?'Esame · '+esc(L.pl.nome):L.kind==='ripasso'?(L.label?'Richiamo · '+esc(L.label):L.daily?'Ripasso del giorno':'Ripasso · '+esc(L.sat?.nome||'')):({lezione:'Lezione',prova:'Lo so già: mettimi alla prova',quiz:'Quiz finale',caso:'Caso clinico'}[L.kind])+' · '+esc(L.ps.nome);
 export function renderLesson(){
  const L=app.L;if(!L)return;
  figMode(L);
@@ -482,8 +485,22 @@ function feedback(L,q){
   why=`<p>${said??`Hai indicato ${picked}. `}È <b>${esc(m.n)}</b>.</p>${alt}`+muscleHtml(m);}
  else{const m=mu(sid),good=goodBones(m,q.slot.role),r=roleName(q.slot.role);drawMuscle(m);if(!ok&&q.t==='tocco'&&P.bone(q.picked))mark(q.picked,'bad');
   why=`<p><b>${esc(m.n)}</b>: ${r} su <b>${esc(bonesName(good))}</b> (${esc(q.slot.role==='o'?m.ot:m.it)})${ok?'':q.timeout?' · tempo scaduto':`, non su ${picked}`}.</p>`+muscleHtml(m);}
- $('panel').innerHTML=headHtml(L)+`<div class="h ${ok?'okh':'koh'}" id="lq" tabindex="-1">${ok?'✅ Esatto!':q.timeout?'⏱ Tempo scaduto':'❌ Non è giusto'}</div>${why}<button class="btn" data-l="next">${last?(L.kind==='esame'&&L.caso?'Al caso clinico':'Vedi risultato'):'Avanti'}</button>`+foot(q.slot);
+ $('panel').innerHTML=headHtml(L)+`<div class="h ${ok?'okh':'koh'}" id="lq" tabindex="-1">${ok?'✅ Esatto!':q.timeout?'⏱ Tempo scaduto':'❌ Non è giusto'}</div>${why}${rivBtn(L,q)}<button class="btn" data-l="next">${last?(L.kind==='esame'&&L.caso?'Al caso clinico':'Vedi risultato'):'Avanti'}</button>`+foot(q.slot);
  focusQ();
+}
+
+// «Rivedi la spiegazione» (contenuti di studio brevi, studia.js): dopo un errore nelle lezioni, negli allenamenti e nei ripassi
+const RIV=new Set(['lezione','quiz','palestra','ripasso']);
+const rivItem=(L,q)=>!q.ok&&RIV.has(L.kind)?rivediFor(q.slot.ps,q.slot.sat||L.sat,q.slot.sid):null;
+function rivBtn(L,q){const it=rivItem(L,q);return it?`<button class="btn alt" data-l="rivedi" data-id="${esc(it.id)}">▶ Rivedi la spiegazione${it.minuti?` <small>(${String(it.minuti).replace('.',',')} min)</small>`:''}</button>`:'';}
+// dopo il contenuto la struttura sbagliata torna come domanda di richiamo, dopo un'altra domanda (una volta per lezione)
+function rivedi(L,id){
+ const q=L.cur;
+ openItem(id,{rivedi:true,close:()=>{
+  if(app.L!==L||!q)return;
+  const k=P.key(q.slot.sid,q.slot.ps.aspetto),R=L.riv||(L.riv=new Set());
+  if(!R.has(k)&&!(L.hearts0&&L.hearts<=0)){R.add(k);L.slots.splice(Math.min(L.si+1,L.slots.length),0,{...q.slot,rc:true});live('Tra poco questa struttura torna come domanda.');}
+  feedback(L,q);}});
 }
 
 /* ---------- fine ---------- */
@@ -618,6 +635,7 @@ export function lessonClick(e){
  if(a==='go'){if(L.kind==='esame'){P.examStart(L.pl,L.slots,L.caso);save();}L.screen='q';renderLesson();}
  else if(a==='exrev'){const sat=P.satById(b.dataset.id);if(!sat||!startReview(P.slotsOf(P.satReview(sat)),{sat}))quitLesson();}
  else if(a==='next'){if(L.cur&&L.cur.t==='pres'){L.cur=null;}renderLesson();}
+ else if(a==='rivedi'&&L.cur&&L.cur.done)rivedi(L,b.dataset.id);
  else if(a==='opt'&&L.cur&&!L.cur.done){const q=L.cur,id=b.dataset.id;q.picked=id;answer(L,q,id===q.right);}
  else if(a==='more'){const add=P.moreDaily();save();if(!startReview(P.slotsOf(add),{daily:true}))quitLesson();}
  else if(a==='again'&&L.kind==='palestra'){if(!startZone(L.zone.sats,L.zone))quitLesson();}

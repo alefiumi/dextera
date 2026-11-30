@@ -7,6 +7,7 @@ import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
 import {startLesson,startReview,startExam,renderLesson,lessonClick,lessonSubmit,setLessonExit} from './lezione.js';
 import {startSim,simInfo,setSimExit} from './simulazione.js';
+import * as ST from './studia.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UK='dextera-percorso-ui';
@@ -180,7 +181,7 @@ function infoHtml(g,pl){
   return `<div class="card info"><div class="kick">Pianeta</div><h2>${esc(pl.nome)}</h2>
    <p class="mut">${L.length} satelliti. Le linee uniscono quelli che hanno strutture in comune: impararle in uno fa avanzare anche l'altro.</p>
    ${pbar(pl_lit,L.length)}<p class="pn">${pl_lit} accesi su ${L.length}</p>${glowHtml(pl)}
-   <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${legend()}</div>${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
+   <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${legend()}</div>${ST.studiaCard([[pl.id,'']])}${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
  }
  if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="kick">Universo</div><h2>Cosa studi?</h2>
   <p class="mut">Ogni percorso è lo stesso universo visto con lenti diverse: i progressi valgono in tutti. Ogni corso è un sistema solare: i pianeti sono le grandi parti della materia, i satelliti gli argomenti da studiare. I corsi che segni vengono prima e da loro partono Continua e il Ripasso del giorno.</p>
@@ -188,7 +189,7 @@ function infoHtml(g,pl){
   ${pbar(lit,all.length)}<p class="pn">${esc(C.nome)}: ${lit} satelliti accesi su ${all.length}</p></div>`;
  return `<div class="card info"><div class="kick">Sistema · ${esc(pName())}</div><h2>${esc(C.nome)}</h2>
   <p class="mut">${P.pianeti().length} pianeti e ${all.length} satelliti, tutti aperti: parti ${neuroC(C)||P.isQuizC(C)?'dall\'argomento':'dalla regione'} che stai studiando a lezione. Tocca un pianeta per vedere i suoi satelliti.</p>${P.corsi().length>1?`<button class="lnk" data-p="lvl" data-lvl="universo">Cambia corso</button>`:''}
-  ${pbar(lit,all.length)}<p class="pn">${lit} satelliti accesi su ${all.length}</p>${legend()}</div>${simCard(C)}`;
+  ${pbar(lit,all.length)}<p class="pn">${lit} satelliti accesi su ${all.length}</p>${legend()}</div>${ST.studiaCard([[C.id,'']])}${simCard(C)}`;
 }
 // riga sulla luce del pianeta nel suo riquadro: a parole cosa dice il disegno
 function glowHtml(pl){
@@ -325,7 +326,7 @@ function satHtml(sat,g){
  const skip=sat.passi.filter(p=>p.salta).map(p=>p.nome).join(', '),nd=L.filter(P.stepDone).length;
  return `<div class="card info sat"><div class="kick">${host?`${esc(host.nome)} · ${esc(P.corsoOf(sat).nome)}`:`${esc(pl.nome)} · satellite`}</div><div class="sath"><h2>${esc(sat.nome)}</h2><span class="badge s-${st}">${symIcon(st)}${P.STATI[st]} · ${nd}/${L.length}</span></div>
   ${pbar(nd,L.length)}${satRev(sat)}
-  ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${ospitiHtml(sat,g)}`;
+  ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${ST.studiaCard([[sat.id,''],...L.map(ps=>[ps.id,'Passo '+ps.n+' · '+ps.nome])])}${ospitiHtml(sat,g)}`;
 }
 // satelliti ospiti (Test UCBM: l'anatomia dentro «Anatomia e fisiologia»), divisi per corso d'origine, con i passi scelti dal percorso
 function ospitiHtml(sat,g){
@@ -399,6 +400,7 @@ export function pathClick(e){
  else if(a==='sim'){keep();if(!startSim()){toast('La simulazione non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='esame'){const pl=P.pianeti().find(p=>p.id===ui.p);keep();if(!pl||!startExam(pl)){toast('L\'esame non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='3d'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);if(sat&&ps){keep();return hooks.play3d(ps.tipo,sat.id);}}
+ else if(a==='studia'){keep();ST.openItem(b.dataset.id,{recall:it=>{const sl=ST.recallSlots(it);if(!startReview(sl,{sat:sl[0]?.sat||null,label:it.titolo})){toast('Nessuna domanda disponibile per questo contenuto.');return;}hooks.setTab('path');}});return;}
  else if(a==='go'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);keep();return go(sat,ps,b.dataset.k);}
  keep();renderPath();
  if(a==='lvl'||a==='planet'||a==='sat')$('panel').scrollTop=0;

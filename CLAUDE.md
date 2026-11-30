@@ -60,6 +60,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Rilascio 2, revisione online (SQL: staff_role.aree, content_reviews): v0.97.0, vedi «Revisione online». File SQL da applicare dall'autore dopo aver pubblicato l'app.
   Accesso degli account (SQL: dextera_admin_azioni): v0.98.0, vedi «Accesso degli account». Online e SQL applicato il 30/11/2026.
   Rilascio 3, regole e badge (SQL: dextera_regole_bozza, dextera_regole, righe `dx-…` in badge_classes): v0.99.0, vedi «Regole e badge». Online e SQL applicato il 30/11/2026.
+  Rilascio 4, contenuti di studio spenti (SQL: dextera_studia_conf, products, study_items, entitlements): v0.100.0, vedi «Contenuti di studio». File SQL da applicare dall'autore dopo aver pubblicato l'app.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1076,6 +1077,46 @@ soglie, e badge nuovi; icona = un'emoji. Prima bozza → «Pubblica» del gestio
   solo righe `dx-…` (servono a `badge_assertions`); le modifiche ai badge di sempre stanno solo nella versione di Dextera.
 - Prove (note delle sessioni): `regole_rls.mjs` (PGlite, 42) e `regole.mjs` (Chrome headless con un finto Supabase, 49); passano `gestionale.mjs`,
   `revisioni.mjs`, `accesso.mjs` e le tre prove SQL. `profilo2.mjs` e `flotta2.mjs` falliscono uguali anche sulla 0.98.0 (`setTab` prima della figura).
+
+## Contenuti di studio (gestionale, rilascio 4, v0.100.0, file SQL `20261204090000_dextera_studia.sql`)
+Sezione 11 della specifica, «4. Contenuti di studio, spenti». Scelte dell'autore (30/11/2026): mentre la scheda è spenta l'anteprima la vedono
+amministratori e docenti (`staff_role`); le 3 domande di richiamo sono automatiche ma se ne possono scegliere fino a 3 nel gestionale;
+il segno «visto» di un video lo mettono docenti e amministratori.
+- **Contenuti** (`study_items`, solo nel database, non in `testi/` né in `content/`): testo o video YouTube (id di 11 caratteri), collegati a
+  un nodo (corso, pianeta, satellite o passo `<sat>.<n>`), titolo, anteprima, minuti, ordine, `breve` (adatto a «Rivedi la spiegazione»),
+  `domande` (fino a 3 `<passo>|<struttura>`), attivo, a pagamento con un prodotto. Un video si attiva solo con il segno «visto»
+  (`visto_da`, `visto_nome`, `visto_il`; hint `dextera_video_visto`); cambiando tipo, testo o video il segno si toglie. Senza segno l'app scrive
+  «Da verificare: preparato con l'AI…», con il segno «✔ Verificato da un docente il …» (senza il nome).
+- **Testi**: formato semplice di `js/studia-testo.js` (`md()`: titoli `#`/`##`, elenchi `-` e `1.`, `**grassetto**`, `*corsivo*`; tutto passa da
+  `esc`, niente HTML né link). Lo usa anche `admin/`.
+- **Pagamento** (non c'è ancora un pagamento vero): `products` (id, nome, corso facoltativo = sblocca tutti i contenuti di quel corso),
+  `entitlements` (persona, prodotto, dal, al, nota, chi l'ha dato), dati a mano nella scheda della persona del gestionale («Accessi ai contenuti»).
+  Protezione sul server: `dextera_studia()` (anche anon) dà testo e video solo se il contenuto è sbloccato (`private.sbloccato`: gratuito, staff,
+  oppure accesso valido oggi, ora italiana); agli altri titolo e anteprima con il lucchetto. La persona legge le sue righe di `entitlements` senza la
+  nota (grant per colonna). «Scarica i miei dati» ha `accessi_ai_contenuti`.
+- **Scheda spenta** (`dextera_studia_conf.acceso`, default false): `dextera_studia()` non dà contenuti a chi non è staff; lo staff vede tutto, anche i
+  non attivi, con la scritta «Anteprima per docenti e amministratori». Si accende dal gestionale (scheda «Studia» → «Accendi la scheda per tutti»).
+- **App** (`js/studia.js`, in `APP_FILES`): `refreshStudia()` all'avvio, al ritorno della rete e quando cambia l'account (al massimo ogni 2 minuti);
+  copia in `dextera-studia` (con l'uid: cambiando account si butta), così i testi si leggono offline; i video vogliono la rete («📶 Serve la
+  connessione»; se il browser dice «senza rete» si riprova con `checkNet()` prima di mostrare il lettore). Senza il file SQL (404) niente riquadro.
+  Riquadro «Studia» (`studiaCard()`) nella scheda del sistema (corso), del pianeta e del satellite (con i passi). Finestra a tutto schermo sul
+  telefono (`<dialog class="stdlg">`, fuoco sul titolo e ritorno sulla riga; la chiusura è in `finish()`, chiamata anche se si riapre prima che
+  arrivi l'evento «close»). Video con `youtube-nocookie.com` (CSP `frame-src` in `index.html` e `admin/index.html`; riga in `privacy.html`).
+- **Domande di richiamo** (`recallSlots()`): prima quelle scelte (se la struttura è usabile), poi le più deboli del nodo; lezione `kind:'ripasso'`
+  con `label` («Richiamo · <titolo>»).
+- **«Rivedi la spiegazione»** (`lezione.js`, `rivBtn`/`rivedi`): dopo una risposta sbagliata in lezione, quiz, Palestra e ripasso, se c'è un
+  contenuto breve e sbloccato del passo o del satellite (preferito quello che ha la struttura tra le domande). Alla chiusura la stessa struttura
+  torna dopo la domanda successiva come richiamo (`rc: true`: tocco o nome), una volta per struttura e lezione, solo se restano cuori.
+- **Gestionale** (`admin/studia.js`, scheda «Studia»): accendi/spegni, contenuti per corso (modulo con corso, pianeta, satellite, passo a cascata,
+  barra per grassetto, corsivo, titolo ed elenchi con anteprima dal vivo, anteprima del video dall'indirizzo, domande scelte tra le strutture del
+  satellite con il nome italiano), segna visto, elimina, prodotti; accessi nella scheda della persona (Utenti).
+- **SQL**: tabelle con RLS e nessun permesso diretto (salvo le colonne dei propri accessi); funzioni security definer: `dextera_studia()`,
+  `dextera_studia_visto` (staff, hint `dextera_staff_solo`), `dextera_admin_studia*`, `dextera_admin_prodotto_*`, `dextera_admin_sblocc*` con
+  `private.solo_admin()`; nessun `update` senza `where`. Si applica **dopo** aver pubblicato la 0.100.0 (l'app di prima non lo usa; senza il file
+  l'app 0.100.0 non mostra il riquadro).
+- Prove (note delle sessioni): `studia_rls.mjs` (PGlite, 69) e `studia.mjs` (Chrome headless con un finto Supabase, 76: app spenta, anteprima
+  dello staff, accesa, testo, video con e senza rete, a pagamento, richiamo, «Rivedi», offline, file mancante; gestionale: modulo, video e visto,
+  prodotti, accendi, accessi; 375 px, tema scuro, dati di BodyMania intatti).
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

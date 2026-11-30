@@ -1,10 +1,12 @@
 /* Gestionale di Dextera (fase 3): utenti e segnalazioni (rilascio 1), revisioni dei docenti e ruoli (rilascio 2),
-   accesso degli account (riquadro «Accesso» nella scheda di una persona), solo per gli amministratori.
+   accesso degli account (riquadro «Accesso» nella scheda di una persona), regole e badge (rilascio 3), contenuti di studio,
+   prodotti e accessi (rilascio 4, admin/studia.js), solo per gli amministratori.
    Pagina a sé come revisione/, non è nella copia offline. Usa la stessa sessione dell'app (dextera-auth, stessa origine).
    La protezione vera è sul server: ogni funzione dextera_admin_* controlla private.e_admin() e un utente normale riceve
    un errore e nessun dato (file supabase/migrations/20261130090000_dextera_gestionale.sql). */
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
 import {BADGE_DATI,TIPI_NOMI} from '../js/badge-dati.js';
+import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick} from './studia.js';
 
 const SQL='supabase/migrations/20261130090000_dextera_gestionale.sql',SQL2='supabase/migrations/20261201090000_dextera_revisioni.sql',SQL3='supabase/migrations/20261202090000_dextera_accesso.sql',SQL4='supabase/migrations/20261203090000_dextera_regole.sql';
 const $=id=>document.getElementById(id);
@@ -18,9 +20,9 @@ const PK='dextera-admin';
 const pref=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){return {};}})();
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V.filt,rf:V.rf}));}catch(e){}};
 
-const V={sb:null,user:null,tab:['segn','rev','reg'].includes(pref.tab)?pref.tab:'utenti',filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
+const V={sb:null,user:null,tab:['segn','rev','reg','studia'].includes(pref.tab)?pref.tab:'utenti',filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
  q:'',res:null,sel:null,det:null,seg:null,conta:null,percorsi:{},busy:false,
- rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null,rg:null};
+ rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null,rg:null,st:null,sbl:null};
 const STATI={aperta:'Aperta',risolta:'Risolta',scartata:'Scartata'};
 const FILT={aperta:'Aperte',risolta:'Risolte',scartata:'Scartate',tutte:'Tutte'};
 const TIPI_G={annuncio:'Annuncio',banner:'Banner',copertina:'Copertina del profilo'};
@@ -37,7 +39,7 @@ const HINT={dextera_admin:'Solo gli amministratori possono farlo.',dextera_ricer
  dextera_valore_regola:'Valore non valido: scrivi un numero (o un elenco di numeri separati da virgole).',dextera_badge:'Badge non valido.',
  dextera_badge_tipo:'Tipo di badge non valido (quello dei badge del codice non si cambia).',dextera_badge_nuovo:'Badge nuovo incompleto: servono nome, descrizione, icona, tipo e soglia.',
  dextera_soglia:'La soglia è un numero intero da 1 in su.',dextera_badge_testo:'Testo troppo lungo o vuoto (nome fino a 60 caratteri, descrizione fino a 200, icona fino a 16).',
- dextera_bozza:'Non c\'è una bozza da pubblicare.',dextera_uguale:'Niente da pubblicare: la bozza è uguale all\'ultima versione pubblicata.',dextera_versione_regole:'Questa versione non esiste.'};
+ ...STUDIA_HINT,dextera_bozza:'Non c\'è una bozza da pubblicare.',dextera_uguale:'Niente da pubblicare: la bozza è uguale all\'ultima versione pubblicata.',dextera_versione_regole:'Questa versione non esiste.'};
 const ERRA={'Invalid login credentials':'Email o password sbagliate.','Email not confirmed':'Conferma prima l\'email: ti abbiamo mandato un link.'};
 function errText(e){
  const m=(e&&e.message)||String(e||'');
@@ -86,6 +88,7 @@ async function checkStaff(){
  if(V.tab==='rev')loadRev();else loadRconta();
  if(V.tab==='utenti')loadStaff();
  if(V.tab==='reg')loadReg();
+ if(V.tab==='studia')loadStudia();
 }
 function showNo(t){
  say('');
@@ -97,13 +100,20 @@ function showNo(t){
 /* ---------- disegno ---------- */
 const pName=id=>id==='tutto'?'Tutto':V.percorsi[id]||id;
 function render(){
+ // i riquadri che arrivano dopo (accesso, accessi ai contenuti…) ridisegnano la pagina: il fuoco torna dove era
+ const ae=document.activeElement,fid=ae&&ae!==document.body&&$('vista').contains(ae)?ae.id:'';
+ draw();
+ if(fid&&(!document.activeElement||document.activeElement===document.body)){const e=$(fid);if(e){if(!e.hasAttribute('tabindex')&&e.tabIndex<0)e.tabIndex=-1;e.focus({preventScroll:true});}}
+}
+function draw(){
  const c=V.conta||{},n=(c.errori||0)+(c.gruppi||0);
- $('vista').innerHTML=`<div class="seg" role="group" aria-label="Sezione">
+ $('vista').innerHTML=`<div class="seg tabs" role="group" aria-label="Sezione">
    <button data-a="tab" data-v="utenti" aria-pressed="${V.tab==='utenti'}">Utenti</button>
    <button data-a="tab" data-v="segn" aria-pressed="${V.tab==='segn'}">Segnalazioni ${V.conta?`<span class="pill" aria-label="${n} aperte">${n}</span>`:''}</button>
    <button data-a="tab" data-v="rev" aria-pressed="${V.tab==='rev'}">Revisioni ${V.rconta?`<span class="pill" aria-label="${V.rconta.proposta} in attesa">${V.rconta.proposta}</span>`:''}</button>
-   <button data-a="tab" data-v="reg" aria-pressed="${V.tab==='reg'}">Regole e badge${V.rg&&V.rg.dirty?' <span class="pill" aria-label="modifiche non salvate">•</span>':''}</button></div>
-  <div id="pan">${V.tab==='utenti'?usersHtml():V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():segHtml()}</div>
+   <button data-a="tab" data-v="reg" aria-pressed="${V.tab==='reg'}">Regole e badge${V.rg&&V.rg.dirty?' <span class="pill" aria-label="modifiche non salvate">•</span>':''}</button>
+   <button data-a="tab" data-v="studia" aria-pressed="${V.tab==='studia'}">Studia</button></div>
+  <div id="pan">${V.tab==='utenti'?usersHtml():V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():segHtml()}</div>
   <p class="small mut">Account: ${esc(V.user&&V.user.email||'')} · <button class="btn" data-a="out" style="min-height:36px;padding:4px 10px">Esci (anche dall'app in questo browser)</button></p>`;
 }
 
@@ -133,6 +143,7 @@ function detHtml(d){
    <dt>Risposte</dt><dd class="num">${N(p.giuste)} giuste, ${N(p.sbagliate)} sbagliate</dd><dt>Serie</dt><dd class="num">${N(p.serie)} giorni (ultimo: ${day(p.ultimo_giorno)})</dd>
    <dt>Iscritto il</dt><dd>${day(p.iscritto_il)}</dd>${p.cancellato_il?`<dt>Account</dt><dd>In cancellazione dal ${day(p.cancellato_il)}</dd>`:''}${p.admin?'<dt>Ruolo</dt><dd>Amministratore</dd>':''}</dl>
   ${accHtml()}
+  ${sblHtml()}
   <h3>Progressi per percorso</h3>
   ${pc.length?`<div class="tw"><table><thead><tr><th scope="col">Percorso</th><th scope="col" class="n">XP</th><th scope="col" class="n">Passi fatti</th><th scope="col" class="n">Satelliti accesi ed esami</th><th scope="col">Ultimo progresso</th></tr></thead>
    <tbody>${pc.map(x=>`<tr><th scope="row">${esc(pName(x.percorso))}</th><td class="n">${x.xp==null?'—':N(x.xp)}</td><td class="n">${N(x.passi_fatti)}</td><td class="n">${N(x.nodi_accesi)}</td><td>${day(x.ultimo)}</td></tr>`).join('')}</tbody></table></div>`
@@ -225,8 +236,8 @@ async function search(q){
  document.querySelector('#cerca input')?.focus();
 }
 async function loadUser(id,keep){
- V.sel=id;if(!keep){V.det=null;V.acc=null;}render();
- loadAcc(id);
+ V.sel=id;if(!keep){V.det=null;V.acc=null;V.sbl=null;}render();
+ loadAcc(id);loadSbl(id);
  const {data,error}=await V.sb.rpc('dextera_admin_utente',{p_id:id});
  if(error){status(errText(error),true);return;}
  V.det=data;render();
@@ -702,6 +713,9 @@ document.addEventListener('change',e=>{
  const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
 });
 
+document.addEventListener('change',e=>{if(V.tab==='studia')studiaChange(e.target);});
+document.addEventListener('input',e=>{if(V.tab==='studia')studiaInput(e.target);});
+
 /* ---------- eventi (delegati: la pagina si ridisegna spesso) ---------- */
 document.addEventListener('submit',async e=>{
  const f=e.target;
@@ -715,12 +729,13 @@ document.addEventListener('submit',async e=>{
  if(f.id==='rgcerca'){e.preventDefault();V.rg.q=f.q.value;render();document.querySelector('#rgcerca input')?.focus();return;}
  if(f.id==='rgnuovo'){e.preventDefault();newBadge(f);return;}
  if(f.classList.contains('bform')){e.preventDefault();return;}
+ if(['stform','stprod','sblform'].includes(f.id)){e.preventDefault();studiaSubmit(f);return;}
  if(f.dataset.f){e.preventDefault();saveReport(f);}
 });
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b||b.closest('dialog'))return;
  const a=b.dataset.a;
- if(a==='tab'){V.tab=b.dataset.v;savePref();render();if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();document.querySelector(`[data-a=tab][data-v=${V.tab}]`)?.focus();}
+ if(a==='tab'){V.tab=b.dataset.v;savePref();render();if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();document.querySelector(`[data-a=tab][data-v=${V.tab}]`)?.focus();}
  else if(a==='rfilt'){V.rf=b.dataset.v;savePref();await loadRev();document.querySelector(`[data-a=rfilt][data-v=${V.rf}]`)?.focus();say(RFILT[V.rf]+': '+(V.rev?.length||0)+'.');}
  else if(['racc','rresp','rann','rent'].includes(a))revDialog(V.rev.find(r=>r.id===b.dataset.id),a);
  else if(a==='rcsv')csvAccettate();
@@ -734,7 +749,10 @@ document.addEventListener('click',async e=>{
  else if(a==='rgrip')ripristina(b.dataset.v);
  else if(a==='rgbdef'||a==='rgbdel'){const id=b.closest('.bform').dataset.bid;const n=(V.rg.badge[id]||BDEF[id]||{}).name||id;delete V.rg.badge[id];V.rg.openB=a==='rgbdef'?id:null;dirty();render();say(a==='rgbdef'?'«'+n+'» di nuovo come nel codice: ricordati di salvare.':'«'+n+'» tolto dalla bozza: ricordati di salvare.');}
  else if(a==='dec')decideDialog(b.closest('form'),b.dataset.v);
- else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=null;showLogin();}
+ else if(a==='stsave'){/* il modulo si invia da solo (evento submit) */}
+ else if(a.startsWith('st')||a==='sbldel'){e.preventDefault();studiaClick(a,b);}
+ else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=null;showLogin();}
 });
 
+initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
 start().catch(e=>status(errText(e),true));

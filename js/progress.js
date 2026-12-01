@@ -47,7 +47,7 @@ export function renderProg(){
  const stats=`<div class="stats">${stat('⚡',S.xp,'XP')}${stat('🔥',S.streak,'giorni di fila')}${stat('🎯',tot?Math.round(S.ok/tot*100)+'%':'–','precisione')}${stat('🎮',st.games||0,'partite')}</div>`;
  const badges=`<div class="card pfb"><div class="kick">Badge e traguardi</div><h2>${got.length} su ${BADGES.length}</h2>${A.badgeMissing?`<p class="note">⚠️ ${esc(A.badgeMissing)}</p>`:''}
   <div class="pbar" aria-hidden="true"><i style="width:${Math.round(got.length/BADGES.length*100)}%"></i></div><div class="bdg">`+
-  BADGES.map(b=>{const d=S.badges[b.id];return `<div class="b${d?'':' lock'}" title="${esc(b.desc)}"><i>${b.icon}</i><b>${esc(b.name)}</b><small>${d?day(d):esc(b.desc)}</small></div>`;}).join('')+'</div></div>';
+  [...BADGES].sort((x,y)=>(S.badges[y.id]?1:0)-(S.badges[x.id]?1:0)).map(b=>{const d=S.badges[b.id];return `<div class="b${d?'':' lock'}" title="${esc(b.desc)}"><i>${b.icon}</i><b>${esc(b.name)}</b><small>${d?day(d):esc(b.desc)}</small>${d?'':'<span class="blk" aria-hidden="true">🔒</span>'}</div>`;}).join('')+'</div></div>';
  // maestria del modulo scelto qui (all'inizio quello aperto), singole o gruppi come nella figura
  const M=app.MODS[pmod]||app.MOD;pmod=M.id;
  const IL=(app.grp?M.GR:M.B).filter(b=>!b.area),mastered=IL.filter(b=>(S.mastery[b.id]||0)>=3).length;

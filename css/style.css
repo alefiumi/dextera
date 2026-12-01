@@ -973,3 +973,34 @@ button.opt[data-l=opt]:active,button.opt[data-l=cans]:active,button.opt[data-l=h
 .res .btn:not(.alt){background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 .res .dayrow{margin:12px 0}
 @media (max-width:520px){.step{width:96%;padding:10px;gap:10px}.step .sc{width:46px;height:46px;font-size:21px}.step .sb .btn.alt{padding:8px 12px;font-size:13.5px}}
+/* Palestra (v0.113.0): intestazioni con l'icona in un cerchio e un velo caldo, zone deboli come pulsanti, giochi più compatti */
+.ghero{display:flex;align-items:center;gap:12px;margin-bottom:6px}.ghero>div{min-width:0}.ghero h2{margin:2px 0 0}
+.ghero .gic{flex:none;width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--card);box-shadow:0 4px 12px #0000001f;transform:rotate(-4deg)}
+.gym .ghead{background:linear-gradient(135deg,color-mix(in srgb,#f97316 16%,var(--card)) 0%,color-mix(in srgb,#ec4899 8%,var(--card)) 60%,var(--card) 100%);border-color:color-mix(in srgb,#f97316 25%,var(--line))}
+.gym .ghead .kick{color:#c2410c}
+.zhead{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--card)) 0%,color-mix(in srgb,#22c55e 8%,var(--card)) 60%,var(--card) 100%);border-color:color-mix(in srgb,var(--acc) 25%,var(--line))}
+.zhead .kick{color:var(--acc)}
+.zhead .btn{box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 60%,#000);font-weight:700;min-height:52px;border-radius:16px}
+.zhead .btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+.zwl{margin:6px 0 4px}.zwl .zchip{background:var(--card);box-shadow:0 2px 6px #0000000f}
+.zweak{margin:10px 0 0}
+:root[data-theme=dark] .gym .ghead .kick{color:#fdba74}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .gym .ghead .kick{color:#fdba74}}
+@media (max-width:520px){button.mode.tile{min-height:0;padding:12px}.tile .ti{width:40px;height:40px;font-size:21px;margin-bottom:4px}.tile small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+@media (prefers-reduced-motion:reduce){.zhead .btn:active{transform:none}}
+/* Profilo (v0.113.0): ogni riquadro con la sua icona e il suo colore, badge guadagnati per primi e quelli da prendere più compatti */
+.prof .card.pfst,.prof .card.pfpc,.prof .card.pfs,.prof .card.pfc,.prof .card.pfl,.prof .card.pfb,.prof .card.pfm{border-top:4px solid var(--sc,var(--acc))}
+.pfst{--sc:#0f766e}.pfpc{--sc:#2563eb}.pfs{--sc:#ea580c}.pfc{--sc:#7c3aed}.pfl{--sc:#4f46e5}.pfb{--sc:#d97706}.pfm{--sc:#16a34a}
+.prof .card>.kick{display:inline-flex;align-items:center;gap:6px}
+.prof .card>.kick::before{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;font-size:15px;letter-spacing:0;background:color-mix(in srgb,var(--sc,var(--acc)) 14%,var(--card))}
+.pfst>.kick::before{content:"🎯";content:"🎯"/""}.pfpc>.kick::before{content:"🧭";content:"🧭"/""}.pfs>.kick::before{content:"🦴";content:"🦴"/""}
+.pfc>.kick::before{content:"📊";content:"📊"/""}.pfl>.kick::before{content:"🚀";content:"🚀"/""}.pfb>.kick::before{content:"🏅";content:"🏅"/""}.pfm>.kick::before{content:"⭐";content:"⭐"/""}
+.pfhero>.kick::before,.pfhero .kick::before{content:none}
+.pfs .chips button,.pfc .chips button,.pfs .chip,.pfc .chip{font-size:14px;padding:6px 12px}
+.bdg{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.bdg .b{position:relative;padding:10px 6px}
+.bdg .b:not(.lock){border-color:color-mix(in srgb,#e0a100 45%,var(--line));box-shadow:0 3px 10px color-mix(in srgb,#e0a100 22%,transparent)}
+.bdg .b:not(.lock) i{filter:drop-shadow(0 3px 6px color-mix(in srgb,#e0a100 40%,transparent))}
+.bdg .lock{background:var(--bg);box-shadow:none}
+.bdg .lock small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bdg .blk{position:absolute;top:6px;right:6px;font-size:11px;opacity:.6}

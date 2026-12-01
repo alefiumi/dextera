@@ -73,6 +73,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Sistemi dell'universo più grandi sul telefono, grafica della Flotta (nessun SQL): v0.110.0.
 - Reperi segnati sulla figura 2D, decorso dei muscoli, passaggio 2D ↔ 3D nelle schede di spiegazione e nell'Atlante 2D, grafica dell'Atlante (nessun SQL, contenuti 46): v0.111.0, vedi «Reperi e muscoli nel 2D».
 - Grafica del Percorso e delle lezioni (nessun SQL): v0.112.0.
+- Grafica della Palestra e del Profilo, seconda passata (nessun SQL): v0.113.0.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -433,6 +434,10 @@ descrizioni; quelle con fonte Z-Anatomy dicono da quale vaso nasce o dove sbocca
 - Palestra e Profilo (v0.109.0, blocco in fondo a `style.css`): un colore per sezione della Palestra (`gc-puzzle` arancio, `gc-quiz` verde
   acqua, `gc-d3` viola, classi messe da `sec()` in `game.js`), riquadri dei giochi con icona grande colorata, freccia e sollevamento al passaggio;
   «Tutte le zone» come pulsante a tendina; nel Profilo numeri con l'icona in un cerchio colorato, «Date degli esami» a tendina, badge guadagnati dorati.
+- Palestra e Profilo, seconda passata (v0.113.0, blocco in fondo a `style.css`): intestazioni della Palestra con l'icona in un cerchio (`.ghero`,
+  `.gic`: 🎯 zone, 🏋️ giochi) e un velo caldo; zone deboli come pulsanti che aprono la zona (`.zwl`, `data-z="open"`); riquadri dei giochi
+  più bassi sul telefono (descrizione su due righe). Profilo: ogni riquadro con un bordo in alto e un'icona del suo colore (`--sc`, icona in
+  `.kick::before` con testo alternativo vuoto); badge guadagnati per primi, quelli da prendere con il lucchetto e la descrizione su due righe.
 - Flotta (v0.110.0, blocco in fondo a `style.css`): intestazione spaziale (`.ghead.fhero` in `HEAD` di `social.js`, cielo stellato e razzo),
   righe delle classifiche arrotondate con la propria in oro, casate con il velo del loro colore, equipaggi con il bordo viola, «I migliori» con
   l'intestazione in una fascia.

@@ -44,9 +44,9 @@ function zoneHead(){
  const pls=P.pianeti(ZC()).map(p=>{const ss=P.satelliti(p).filter(s=>P.satKeys(s).length);if(!ss.length)return '';
   return `<div class="zpl"><div class="sub">${esc(p.nome)}</div><div class="zlist">${ss.map(s=>{const a=P.zoneAvg(s);
    return `<button class="zchip" data-z="open" data-id="${esc(s.id)}" aria-label="${esc(s.nome)}: maestria media ${avgTxt(a)} su 3">${dot(a)}<span>${esc(s.nome)}</span></button>`;}).join('')}</div></div>`;}).join('');
- return `<div class="card zhead"><div class="kick">Allenamento per zone</div><h2>Tocca una zona per allenarti</h2>
+ return `<div class="card zhead"><div class="ghero"><span class="gic" aria-hidden="true">🎯</span><div><div class="kick">Allenamento per zone</div><h2>Tocca una zona per allenarti</h2></div></div>
   <p class="mut">${nn?'Tocca una parte del cervello: si apre la sua zona (un satellite del corso di neurologia), con i giochi solo su quella.':'La figura è colorata per maestria (da beige a oro). Tocca un osso: si apre la sua zona, con i giochi solo su quella.'} Tutto fa salire la stessa maestria del Percorso.</p>
-  ${ws.length?`<button class="btn" data-z="weak">💪 Allenati sulle zone deboli</button><p class="mut zweak">${ws.length>1?'Le zone':'La zona'} più ${ws.length>1?'deboli':'debole'}: <b>${ws.map(s=>esc(s.nome)).join('</b> e <b>')}</b></p>`:''}
+  ${ws.length?`<button class="btn" data-z="weak">💪 Allenati sulle zone deboli</button><p class="mut zweak">${ws.length>1?'Le zone':'La zona'} più ${ws.length>1?'deboli':'debole'}:</p><div class="zlist zwl">${ws.map(s=>`<button class="zchip" data-z="open" data-id="${esc(s.id)}" aria-label="${esc(s.nome)}: maestria media ${avgTxt(P.zoneAvg(s))} su 3">${dot(P.zoneAvg(s))}<span>${esc(s.nome)}</span></button>`).join('')}</div>`:''}
   <details class="zall"><summary>Tutte le zone</summary>${pls}</details></div>`;
 }
 const T3DN=[['ossa','Ossa'],['reperi','Reperi'],['muscoli','Muscoli']];
@@ -76,7 +76,7 @@ export function renderMenu(){
  const sec=(k,t,n,c)=>`<h3 class="gsec gc-${c}"><span class="tag">${k}</span>${t}</h3><div class="tiles gc-${c}">${n}</div>`;
  const brain=app.MOD.id==='cervello',M=app.MOD;
  const what=M.grpn?(app.grp?'per <b>gruppi</b>':'sulle <b>strutture singole</b>'):app.grp?(body?'per <b>gruppi</b> di ossa':'per <b>lobi e aree</b>'):(body?'sulle <b>ossa singole</b>':'su <b>giri e solchi</b>');
- $('panel').innerHTML=`<div class="gym">${zsat?zoneSheet(zsat):zon?zoneHead():''}<div class="card ghead"><div class="kick">Palestra</div><h2>${zon?'Giochi liberi':'Scegli una sfida'}</h2><p class="mut">3 cuori a round. Ogni risposta giusta dà XP e fa salire la maestria (da beige a oro). Ora giochi ${what}: cambia in alto, dove scegli anche la vista.</p></div>`+
+ $('panel').innerHTML=`<div class="gym">${zsat?zoneSheet(zsat):zon?zoneHead():''}<div class="card ghead"><div class="ghero"><span class="gic" aria-hidden="true">🏋️</span><div><div class="kick">Palestra</div><h2>${zon?'Giochi liberi':'Scegli una sfida'}</h2></div></div><p class="mut">3 cuori a round. Ogni risposta giusta dà XP e fa salire la maestria (da beige a oro). Ora giochi ${what}: cambia in alto, dove scegli anche la vista.</p></div>`+
   sec('2D','Puzzle',
   mb('puzzle','🧩','Ricomponi','Rimetti al posto i pezzi mancanti')+
   mb('build','🧱','Componi','Collega i pezzi su schermo vuoto')+

@@ -63,7 +63,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Rilascio 4, contenuti di studio spenti (SQL: dextera_studia_conf, products, study_items, entitlements): v0.100.0, vedi «Contenuti di studio». Online e SQL applicato il 30/11/2026.
   Rilascio 5, prima parte, struttura dei corsi e dei percorsi (SQL: nodes, releases): v0.101.0, vedi «Struttura dei corsi». Online e SQL applicato il 01/12/2026. Seconda parte, domande e casi clinici (SQL: controlli di nodes, nessuna tabella nuova): v0.102.0, vedi «Domande e casi». Online e SQL applicato il 01/12/2026.
   Domande del gestionale nella pagina di revisione (SQL: area «domande», `20261207090000_dextera_revisione_domande.sql`): online e SQL applicato il 01/12/2026.
-- Tabellone e migliore della Flotta (SQL: colonne tipi e xp_tutto di fleet_days, dextera_azioni, `20261208090000_dextera_tabellone.sql`): v0.103.0, vedi «Tabellone». File SQL da applicare dall'autore dopo aver pubblicato l'app.
+- Tabellone e migliore della Flotta (SQL: colonne tipi e xp_tutto di fleet_days, dextera_azioni, `20261208090000_dextera_tabellone.sql`): v0.103.0, vedi «Tabellone». Online e SQL applicato il 01/12/2026.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1202,7 +1202,7 @@ punti alla casata; migliori della settimana e del mese sia per punti portati sia
   (`private.tipi_max`). `dextera_azioni` (RLS: si leggono e si scrivono solo le proprie, nessun update; il trigger rifiuta date oltre 7 giorni o nel
   futuro e più di 400 azioni in 24 ore e cancella quelle più vecchie di 7 giorni). `dextera_tabellone(p_casata, p_crew, p_breve)` (security
   definer, solo per i membri del gruppo, hint `dextera_non_membro`): membri, migliori, giorni (casata grande = `macro_id`, casata = `constellation_id`,
-  equipaggio = percorso dell'equipaggio) e azioni dei membri degli ultimi 7 giorni, con i nomi. Si applica **dopo** aver pubblicato la 0.103.0.
+  equipaggio = percorso dell'equipaggio) e azioni dei membri degli ultimi 7 giorni, con i nomi. Applicato dall'autore il 01/12/2026, dopo la pubblicazione.
 - «Scarica i miei dati» ha `flotta.azioni_del_tabellone`; `privacy.html`: riga nuova e riga della Flotta aggiornata.
 - Prove (note delle sessioni): `tabellone_rls.mjs` (PGlite, 31) e `tabellone.mjs` (Chrome headless con un finto Supabase, 41: punti per tipo, XP totali,
   azioni, invio con e senza il file, migliori, per giorno, azioni, equipaggio, non membro, offline, 375 px, tema scuro, dati di BodyMania intatti).

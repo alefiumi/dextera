@@ -360,6 +360,33 @@ function kidx(){
  }
  return KI;
 }
+// Migrazione da BodyMania (v0.104.0, scelta dell'autore del 01/12/2026): la maestria dei giochi liberi (BodyMania e Palestra libera) usa
+// chiavi diverse da quelle del Percorso: '3d:<serie>:<nome inglese>', le parti del cervello 2D 'b.<id>' e i gruppi di ossa del 2D ('femore').
+// Arrivate dal server, diventano le chiavi del Percorso al massimo a maestria 1 («visto»: vanno confermate in lezione o con «Lo so già»);
+// una chiave del Percorso non scende mai. Le ossa singole 'o.<slug>' hanno già la stessa chiave e restano come sono.
+const slugOf=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const L3D={ossa:'o.',ricomponi:'o.',muscoli:'m.',reperi:'r.',oi:'oi.',ponte:'oi.'};
+export function legacyTargets(k){
+ const m=/^3d:([a-z]+):(.+)$/.exec(k);
+ if(m){const pre=L3D[m[1]];return pre?[pre+slugOf(m[2].split('|')[0])]:[];}
+ const nf=f=>Object.entries(app.LEZ?.neuro||{}).filter(([,v])=>[].concat(v.fig||[]).includes(f)).map(([id])=>id);
+ if(k.startsWith('b.'))return nf(k);
+ if(app.MODS?.cervello?.byId?.[k]?.m)return nf('g:'+k); // gruppo del cervello 2D (lobi e aree)
+ const g=app.MODS?.corpo?.byId?.[k];
+ return g&&Array.isArray(g.m)&&!k.startsWith('o.')?g.m.filter(x=>x.startsWith('o.')):[];
+}
+const pathKey=k=>[app.PERCORSO,...Object.values(app.PERCORSI||{})].some(x=>x&&withPercorso(x.id,()=>kidx().k.has(k)));
+// keys: chiavi della maestria arrivate dal server; restituisce quante chiavi del Percorso sono diventate «viste»
+// Se i contenuti non sono ancora caricati (sincronizzazione dalla schermata di avvio) le chiavi aspettano in S.legacyQ: legacyFlush() le converte dopo.
+export function fromLegacy(keys){
+ if(!ready()||!app.PERCORSI){if(keys.length){const q=new Set(S.legacyQ||[]);keys.forEach(k=>q.add(k));S.legacyQ=[...q].slice(-5000);}return 0;}
+ let n=0;const done=new Set();
+ for(const k of keys)if((S.mastery[k]||0)>0)for(const t of legacyTargets(k))
+  if(!done.has(t)&&!(S.mastery[t]>0)&&pathKey(t)){S.mastery[t]=1;done.add(t);n++;}
+ return n;
+}
+export function legacyFlush(){const q=S.legacyQ;if(!q?.length||!ready())return 0;delete S.legacyQ;const n=fromLegacy(q);if(n)S.legacy=(S.legacy||0)+n;return n;}
+export const legacyText=n=>`🧭 Dai tuoi progressi di BodyMania: ${n} ${n===1?'struttura segnata come vista':'strutture segnate come viste'} nel Percorso.`;
 // chiavi di un satellite con dati usabili (le strutture con un dato segnalato non contano)
 export function satKeys(sat){const L=kidx().s.get(sat.id)||[],seen=new Set();
  return L.filter(([k,sid,ps])=>!seen.has(k)&&seen.add(k)&&usable({...ps,strutture:[sid]}).length).map(x=>x[0]);}

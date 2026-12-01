@@ -8,7 +8,7 @@ import {addAccountListener,wireAccount} from './account.js';
 import {refreshProg,wireProfile} from './progress.js';
 import {boot,wireGate,openLogin} from './gate.js';
 import {checkBadges} from './badges.js';
-import {applyStudio,repairTor} from './percorso.js';
+import {applyStudio,repairTor,legacyFlush,legacyText} from './percorso.js';
 import {wireSocial,socialAccountChanged,renderSocial} from './social.js';
 import {wireGruppi,setGruppiHooks} from './gruppi.js';
 import {wireTabellone,setTabelloneHooks} from './tabellone.js';
@@ -82,6 +82,7 @@ try{
  const c=await loadContent();
  app.MODS=c.MODS;app.UCBM=c.UCBM;app.NC=c.NC;app.MAPPA=c.MAPPA;app.LEZ=c.LEZ;app.REGOLE=c.REGOLE;app.PERCORSO=c.PERCORSO;
  app.PBASE=c.PERCORSO;app.PERCORSI=c.PERCORSI;app.PCAT=c.PCAT;applyStudio();if(repairTor())save(); // percorso scelto in «Cosa studi?» (fase 6)
+ {const n=legacyFlush();if(n){save();toast(legacyText(n));}} // migrazione da BodyMania arrivata prima dei contenuti
  useMod('corpo');head();
  // contenuti di studio (scheda «Studia», spenta finché l'autore non la accende): dal server, poi ogni volta che cambiano si ridisegna il percorso
  setStudiaChange(()=>{if(app.tab==='path'&&!app.L)renderPath();});refreshStudia(true);addEventListener('online',()=>refreshStudia(true));

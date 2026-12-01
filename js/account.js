@@ -3,10 +3,11 @@
    partono dalla coda locale (state.queue) quando c'è rete. La libreria si carica solo se serve.
    L'accesso si fa nella schermata di avvio (gate.js); qui ci sono le funzioni e il riquadro Account del profilo. */
 import {S,save,head,onSave,queue,resetLocal} from './state.js';
+import {toast} from './util.js';
 import {reports,setFlagged,flaggedAge} from './segnala.js';
 import {syncFlotta,missing as fleetMissing,SQL_FILE as FLEET_SQL,probePx,PX,PX_SQL} from './flotta.js';
 import {NEW_BADGES,isPpVariant} from './badges.js';
-import {applyStudio,ppAll} from './percorso.js';
+import {applyStudio,ppAll,fromLegacy,legacyText} from './percorso.js';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 
 export const configured=!!(SUPABASE_URL&&SUPABASE_KEY);
@@ -293,7 +294,11 @@ export async function sync(full){
    S.lastXp=S.xp; // gli XP del server non contano per l'obiettivo di oggi
    const srv=ymdIso(p.last_day),loc=ymdIso(S.last);
    if(srv&&(!loc||srv>loc)){S.last=ymdApp(p.last_day);S.streak=p.streak;}else if(srv===loc)S.streak=Math.max(S.streak,p.streak);
-   for(const m of ms||[])S.mastery[m.item_id]=Math.max(S.mastery[m.item_id]||0,m.level);
+   const fresh=[];
+   for(const m of ms||[]){if(m.level>(S.mastery[m.item_id]||0))fresh.push(m.item_id);S.mastery[m.item_id]=Math.max(S.mastery[m.item_id]||0,m.level);}
+   // migrazione da BodyMania: maestria dei giochi liberi arrivata dal server → strutture «viste» nel Percorso (le chiavi nuove partono con il prossimo invio)
+   const legacy=fromLegacy(fresh);
+   if(legacy>0){S.legacy=(S.legacy||0)+legacy;toast(legacyText(legacy));}
    for(const b of bs||[]){sentBadges.add(b.badge_id);if(!S.badges[b.badge_id]||S.badges[b.badge_id]>b.issued_at)S.badges[b.badge_id]=b.issued_at;}
    // profilo: vince la modifica più recente; il nome del server ha la precedenza (è quello unico)
    const pt=p.profile_at?Date.parse(p.profile_at):0;

@@ -53,7 +53,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Percorso MCB, rilascio 3: Terapie fisiche e rieducazione, corso a quiz (solo contenuti, `mcb.json` v5, `mappa.json` v8, contenuti 38).
 - Percorso MCB, rilascio 4: Scienze di base e fisiologia, corso a quiz (solo contenuti, `mcb.json` v6, `mappa.json` v9, contenuti 40).
 - Percorso MCB, rilascio 5: Igiene, sicurezza e professione, corso a quiz (solo contenuti, `mcb.json` v7, `mappa.json` v10, contenuti 42).
-- Percorso MCB, rilascio 6: Altri apparati, corso a quiz (solo contenuti, `mcb.json` v8, `mappa.json` v11, contenuti 44). Non ancora online.
+- Percorso MCB, rilascio 6: Altri apparati, corso a quiz (solo contenuti, `mcb.json` v8, `mappa.json` v11, contenuti 44). Online.
 - Corso di neurologia: contenuti (primo rilascio) e corso giocabile (v0.81.0, vedi «Corso di neurologia giocabile»), Palestra sul cervello (v0.82.0), gioco 3D (v0.83.0).
 - Fase 3 – Gestionale, in 5 rilasci scelti dall'autore il 25/11/2026 (specifica, sezione 11). Rilascio 1, utenti e segnalazioni (SQL: staff_role,
   dextera_admin_note, dextera_azzeramenti): v0.96.0, vedi «Gestionale». Online e SQL applicato il 30/11/2026.
@@ -64,6 +64,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Rilascio 5, prima parte, struttura dei corsi e dei percorsi (SQL: nodes, releases): v0.101.0, vedi «Struttura dei corsi». Online e SQL applicato il 01/12/2026. Seconda parte, domande e casi clinici (SQL: controlli di nodes, nessuna tabella nuova): v0.102.0, vedi «Domande e casi». Online e SQL applicato il 01/12/2026.
   Domande del gestionale nella pagina di revisione (SQL: area «domande», `20261207090000_dextera_revisione_domande.sql`): online e SQL applicato il 01/12/2026.
 - Tabellone e migliore della Flotta (SQL: colonne tipi e xp_tutto di fleet_days, dextera_azioni, `20261208090000_dextera_tabellone.sql`): v0.103.0, vedi «Tabellone». Online e SQL applicato il 01/12/2026.
+- Migrazione da BodyMania (nessun SQL): v0.104.0, vedi «Migrazione da BodyMania»; in BodyMania l'invito a Dextera (app 64).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1206,6 +1207,24 @@ punti alla casata; migliori della settimana e del mese sia per punti portati sia
 - «Scarica i miei dati» ha `flotta.azioni_del_tabellone`; `privacy.html`: riga nuova e riga della Flotta aggiornata.
 - Prove (note delle sessioni): `tabellone_rls.mjs` (PGlite, 31) e `tabellone.mjs` (Chrome headless con un finto Supabase, 41: punti per tipo, XP totali,
   azioni, invio con e senza il file, migliori, per giorno, azioni, equipaggio, non membro, offline, 375 px, tema scuro, dati di BodyMania intatti).
+
+## Migrazione da BodyMania (v0.104.0, nessun SQL)
+Scelte dell'autore (01/12/2026): chi usa BodyMania senza account non si migra (Dextera non legge mai `bodymania-v1`); le strutture dei giochi
+liberi entrano nel Percorso al massimo «viste»; in BodyMania una striscia invita a provare Dextera; in Dextera solo un avviso breve.
+- Con l'account non serve altro per XP, serie, badge e maestria: `profiles`, `mastery` e `badge_assertions` sono in comune e all'accesso si
+  uniscono (valore più alto). Le ossa singole `o.<slug>` hanno già la chiave del Percorso.
+- Chiavi convertite (`legacyTargets()` e `fromLegacy()` in `percorso.js`): `3d:ossa|ricomponi:<nome>` → `o.`, `3d:muscoli:<radice>` → `m.`,
+  `3d:reperi:<nome>` → `r.`, `3d:oi:<radice>|o/e` e `3d:ponte:<radice>` → `oi.` (slug del nome inglese, come `SEL_ID` dell'atlante), parti del
+  cervello 2D `b.<id>` e lobi o aree (`frontale`…) → le voci di neurologia che le usano (`fig`), gruppi di ossa del 2D (`femore`) → le loro ossa.
+  Restano fuori casi clinici e nervi cranici del 3D. Si convertono solo le chiavi arrivate dal server più alte di quelle del telefono, solo se la
+  chiave del Percorso esiste in un percorso e vale 0: diventa 1 (non entra nel ripasso, che parte da 2; va confermata in lezione o con «Lo so
+  già»). Le chiavi di partenza restano. Le chiavi nuove partono con il prossimo invio di `mastery`.
+- In `sync(true)` di `account.js`; se i contenuti non sono ancora caricati le chiavi aspettano in `S.legacyQ` e `legacyFlush()` (in `main.js`
+  dopo `loadContent`) le converte. Avviso in basso «🧭 Dai tuoi progressi di BodyMania: N strutture segnate come viste nel Percorso»; totale in
+  `S.legacy`. Vale anche per la maestria dei giochi liberi della Palestra di Dextera arrivata da un altro dispositivo.
+- BodyMania (repository `alefiumi/bodymania`, app 64): `dexteraHint()` in `js/install.js`, striscia «🪐 Prova Dextera: percorso guidato, stesso
+  account» al posto di quella di installazione (una sola alla volta), link a `../dextera/`, chiusa con ✕ non torna (`bodymania-dexterahint`).
+- Prove (note delle sessioni): `legacy.mjs` (Chrome headless con un finto Supabase, 22) e `bmdx.mjs` per BodyMania (8).
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

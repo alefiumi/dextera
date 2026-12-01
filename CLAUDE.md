@@ -76,6 +76,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Grafica della Palestra e del Profilo, seconda passata (nessun SQL): v0.113.0.
 - Grafica della schermata di avvio (nessun SQL): v0.114.0.
 - Musica e suoni, grafica della Flotta, seconda passata (nessun SQL): v0.115.0, vedi «Musica e suoni».
+- Musica che non partiva su iPhone (nessun SQL): v0.115.1, vedi «Musica e suoni».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1376,7 +1377,13 @@ spegnibili e con il volume.
 - Suoni delle risposte: `ding(ok)` di `util.js` (evento `dextera-risposta`) in `settle()` di `game.js`, `answer()` e `casoAns()` di `lezione.js`,
   `puzzle.js` e risposte del 3D (`ui.js`). Niente suono nella simulazione del Test UCBM.
 - Intestazione sui telefoni stretti (≤430 px): pulsanti da 34 px e meno spazio.
-- Prova: `musica.mjs` (note delle sessioni, Chrome headless, 32 controlli). Non provato su un iPhone vero (sblocco dell'audio, interruttore del silenzio).
+- Sblocco su iPhone (v0.115.1, visto dall'autore: sul computer partiva, sul telefono no): `gesture()` ascolta solo `touchend`, `click`,
+  `pointerup` e `keydown`, gli unici che Safari conta come gesto (in v0.115.0 c'era `pointerdown`: contesto e sblocco dei lettori nascevano fuori
+  dal gesto e il riavvio non avveniva mai dentro un gesto valido). A ogni tocco riavvia il contesto se non è `running` (su iPhone anche
+  «interrupted») e, se la musica dovrebbe suonare ed è ferma, chiama `play()` dentro il gesto. `navigator.audioSession.type = 'playback'`
+  (Safari 17+): senza, la musica passata da Web Audio tace con l'interruttore del silenzio.
+- Prova: `musica.mjs` (note delle sessioni, Chrome headless, 32 controlli) e `musica-tocco.mjs` (5, tocchi veri del telefono emulati).
+  Non provato su un iPhone vero.
 - Flotta, seconda passata (v0.115.0): «I migliori» in quattro riquadri (`.tbtiles`: settimana e mese, per punti e per XP, iniziale, nome su una
   riga, numero grande; prima una tabella con i nomi a capo), tabellone con i giorni in pillole e le righe a riquadri, intestazione più compatta
   sul telefono con un pianeta, sezioni dell'equipaggio separate e con un'icona (`.sgoal`, `.ssfi`, `.smem`), numeri della casata col suo colore.

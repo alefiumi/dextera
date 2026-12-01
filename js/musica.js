@@ -35,7 +35,7 @@ function store(){try{localStorage.setItem(KEY,JSON.stringify(C));}catch(e){}}
 
 /* ---------- audio ---------- */
 let ctx=null,mg=null,sg=null,mode='studio',paused=false,hidden=false,unlocked=false;
-const P={}; // per modo: {el, g (gain), i (indice del brano), url, want}
+const P={}; // per modo: {el, g (gain), i (indice del brano), url, busy}
 const buf={}; // suoni decodificati
 const blobs={}; // file → blob url già pronto
 function player(m){
@@ -94,21 +94,25 @@ function play(){
  if(!p.url||p.url===SIL){if(!p.busy)load1(mode,true);btn();return;}
  p.el.loop=C[mode].o==='loop';
  const r=p.el.play();
- if(r&&r.then)r.then(()=>{fade(p,1,.8);btn();}).catch(()=>{p.want=true;btn();});else fade(p,1,.8);
- if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+ if(r&&r.then)r.then(()=>{fade(p,1,.8);btn();}).catch(()=>btn());else fade(p,1,.8); // rifiutato: riparte al prossimo tocco (gesture)
+ if(ctx.state!=='running'&&ctx.resume)ctx.resume().catch(()=>{}); // su iPhone anche «interrupted»
  btn();
 }
-// primo tocco: Web Audio, suoni, sblocco dei lettori. Ai tocchi dopo: riprova se qualcosa non era partito
+// Tocco (touchend, click, pointerup, tasto: su iPhone solo questi valgono come gesto; pointerdown e touchstart no).
+// Il primo crea Web Audio, carica i suoni e «sblocca» i lettori; ogni tocco riavvia il contesto se è fermo e fa
+// partire la musica se dovrebbe suonare e non suona (un play() rifiutato fuori da un gesto si riprova qui).
 function gesture(){
+ try{const s=navigator.audioSession;if(s&&s.type!=='playback')s.type='playback';}catch(e){} // suona anche con l'iPhone in silenzioso
  if(!ctx){
   const AC=window.AudioContext||window.webkitAudioContext;
   try{if(AC){ctx=new AC();mg=ctx.createGain();sg=ctx.createGain();mg.connect(ctx.destination);sg.connect(ctx.destination);}}catch(e){ctx=null;}
   if(!ctx)ctx={currentTime:0,state:'running',resume:()=>Promise.resolve()}; // senza Web Audio: volume sul lettore, niente suoni
-  for(const m of Object.keys(BRANI)){const p=player(m);if(!p.url){p.el.src=silence();p.url=SIL;p.el.play().then(()=>p.el.pause()).catch(()=>{});}}
-  vol();loadSfx();unlocked=true;play();return;
+  for(const m of Object.keys(BRANI)){const p=player(m);if(!p.url){p.el.src=silence();p.url=SIL;const r=p.el.play();if(r&&r.then)r.then(()=>{if(p.url===SIL)p.el.pause();}).catch(()=>{});}}
+  vol();loadSfx();unlocked=true;
  }
- if(ctx.state==='suspended'&&ctx.resume)ctx.resume().catch(()=>{});
- const p=P[mode];if(p&&p.want&&p.el.paused){p.want=false;play();}
+ if(ctx.state!=='running'&&ctx.resume)ctx.resume().catch(()=>{});
+ if(paused||hidden||!on(mode))return;
+ const p=player(mode);if(p.el.paused||p.url===SIL)play();
 }
 async function loadSfx(){
  if(!ctx||!ctx.decodeAudioData)return;
@@ -202,7 +206,7 @@ async function saveAll(){
 }
 export function wireMusic(){
  const b=$('mus'),p=pop();
- ['pointerdown','keydown','touchend'].forEach(t=>document.addEventListener(t,gesture,{capture:true,passive:true}));
+ ['touchend','click','pointerup','keydown'].forEach(t=>document.addEventListener(t,gesture,{capture:true,passive:true}));
  addEventListener('dextera-risposta',e=>sfx(!!e.detail?.ok));
  document.addEventListener('visibilitychange',()=>{hidden=document.hidden;if(unlocked)play();});
  if(!b||!p)return;

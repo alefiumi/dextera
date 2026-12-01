@@ -63,6 +63,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Rilascio 4, contenuti di studio spenti (SQL: dextera_studia_conf, products, study_items, entitlements): v0.100.0, vedi «Contenuti di studio». Online e SQL applicato il 30/11/2026.
   Rilascio 5, prima parte, struttura dei corsi e dei percorsi (SQL: nodes, releases): v0.101.0, vedi «Struttura dei corsi». Online e SQL applicato il 01/12/2026. Seconda parte, domande e casi clinici (SQL: controlli di nodes, nessuna tabella nuova): v0.102.0, vedi «Domande e casi». Online e SQL applicato il 01/12/2026.
   Domande del gestionale nella pagina di revisione (SQL: area «domande», `20261207090000_dextera_revisione_domande.sql`): online e SQL applicato il 01/12/2026.
+- Tabellone e migliore della Flotta (SQL: colonne tipi e xp_tutto di fleet_days, dextera_azioni, `20261208090000_dextera_tabellone.sql`): v0.103.0, vedi «Tabellone». File SQL da applicare dall'autore dopo aver pubblicato l'app.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1179,6 +1180,32 @@ stesso «Pubblica» e stesse versioni della struttura; le domande scritte stanno
 - Prove (note delle sessioni): `domande_rls.mjs` (PGlite, 50) e `domande.mjs` (Chrome headless con un finto Supabase, 51: domanda nuova e modificata,
   quesito UCBM corretto e rimesso, quesito nuovo e tolto, casi cambiati, nuovi e tolti, errore che blocca, pubblica, file SQL mancante, 375 px, tema
   scuro; app con la domanda giocata in una lezione, quesito tolto, casi cambiati, nessuna versione, dati di BodyMania intatti).
+
+## Tabellone (Flotta, v0.103.0, file SQL `20261208090000_dextera_tabellone.sql`)
+Rimandati dalla fase 4. Scelte dell'autore (01/12/2026): casate ed equipaggi, tabellone completo con la cronologia; anche Palestra e badge danno
+punti alla casata; migliori della settimana e del mese sia per punti portati sia per XP totali; cronologia di 7 giorni.
+- **Punti per tipo** (`flotta.js`): `fleetGain(n, pls, tipo)` con tipo `lezioni` (il progresso di prima, doppio dal pianeta scelto), `palestra`
+  (partite finite fuori dal Percorso, sfide escluse: `round(xp × flotta.punti.palestra)` meno i punti di lezione della stessa partita) e `badge`
+  (`flotta.punti.badge` per badge nuovo, `fleetBadge()` da `checkBadges`). Tetto di 300 al giorno per percorso per tutti i tipi insieme. Numeri in
+  `regole.json` → `flotta.punti` (modificabili dal gestionale). Il giorno ha per percorso `t {lezioni, palestra, badge}` e `xt` (XP totali,
+  `fleetXp()` da `dayTick`).
+- **Azioni**: ogni partita finita (`onGame` in `state.js`, chiamato da `queue.add`), badge o punti di progresso rimasti (`flushAction`) diventa
+  `{id, quando, percorso, modo, cosa, xp, punti}` in `S.fleet.az` (7 giorni, al massimo 400); `cosa` = passo `<sat>.<n>`, satellite, badge o modulo;
+  il 3D ha il modo `3d-<serie>`. Con il file SQL (`TB.ok`, `probeTb()`: si legge `dextera_azioni`) partono a blocchi in `dextera_azioni` e i giorni
+  hanno anche `tipi` e `xp_tutto`; senza, i giorni partono come prima e le azioni restano in coda sul telefono.
+- **Interfaccia** (`js/tabellone.js`, in `APP_FILES`): nelle card della casata grande, della casata del percorso (vista con le casate su due livelli)
+  e di ogni equipaggio la tabella «I migliori» (settimana e mese × punti e XP, chiesta con `p_breve`, al massimo ogni 5 minuti) e «📋 Tabellone»
+  (`aria-expanded`): «Per giorno» (Oggi, Ieri…, punti per tipo e XP di ognuno) e «Azioni» (ora, nome, gioco, satellite e passo o nome del badge,
+  punti e XP), interruttore `.seg3` con `aria-pressed`. Solo con la rete, niente copia sul telefono. Se manca la funzione sul server non si vede nulla
+  (si riprova dopo 10 minuti o cambiando account); chi non è più membro vede un avviso.
+- **SQL**: `fleet_days.tipi` (jsonb, `private.tipi_ok`) e `xp_tutto`, `private.flotta_giorno` tiene per ogni tipo il valore più alto
+  (`private.tipi_max`). `dextera_azioni` (RLS: si leggono e si scrivono solo le proprie, nessun update; il trigger rifiuta date oltre 7 giorni o nel
+  futuro e più di 400 azioni in 24 ore e cancella quelle più vecchie di 7 giorni). `dextera_tabellone(p_casata, p_crew, p_breve)` (security
+  definer, solo per i membri del gruppo, hint `dextera_non_membro`): membri, migliori, giorni (casata grande = `macro_id`, casata = `constellation_id`,
+  equipaggio = percorso dell'equipaggio) e azioni dei membri degli ultimi 7 giorni, con i nomi. Si applica **dopo** aver pubblicato la 0.103.0.
+- «Scarica i miei dati» ha `flotta.azioni_del_tabellone`; `privacy.html`: riga nuova e riga della Flotta aggiornata.
+- Prove (note delle sessioni): `tabellone_rls.mjs` (PGlite, 31) e `tabellone.mjs` (Chrome headless con un finto Supabase, 41: punti per tipo, XP totali,
+  azioni, invio con e senza il file, migliori, per giorno, azioni, equipaggio, non membro, offline, 375 px, tema scuro, dati di BodyMania intatti).
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

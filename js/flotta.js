@@ -16,10 +16,16 @@
    - Casate su due livelli (v0.93.0, file 20261127090000_dextera_casate.sql): casata grande dell'app (Nova, Pulsar, Quasar, Nebula,
      ambito 'app') e casata di ogni percorso (percorso completo: Osteon, Myon, Neuron, Cor in constellation_members, S.fleet.casata;
      gli altri percorsi in dextera_casate). Ogni punto vale per la casata del percorso e per la casata grande: le decide il server
-     (fleet_days.constellation_id e macro_id). S.fleet.casate {ambito: {id, cambiata}}. Senza il file tutto resta come nella 0.92. */
-import {app,S} from './state.js';
+     (fleet_days.constellation_id e macro_id). S.fleet.casate {ambito: {id, cambiata}}. Senza il file tutto resta come nella 0.92.
+   - Tabellone (v0.103.0, file 20261208090000_dextera_tabellone.sql): i punti hanno un tipo (lezioni = XP di progresso; palestra = XP
+     delle partite della Palestra, regole.json → flotta.punti.palestra; badge = flotta.punti.badge per ogni badge nuovo). Per giorno e
+     percorso p[pid].t {tipo: punti prima del tetto} e xt (tutta l'esperienza del giorno, per «il migliore per XP»); xp resta solo
+     quello di progresso (classifica della settimana tra amici). Ogni partita finita (queue.add) o badge è un'azione in S.fleet.az
+     {id, quando, percorso, modo, cosa, xp, punti} con i punti presi da allora (S.fleet.cur); si inviano a dextera_azioni (7 giorni). */
+import {app,S,onGame} from './state.js';
 
 export const FR=()=>{const r=app.REGOLE?.flotta||{};return {tetto_giorno:300,pianeta_scelto:2,giorni:40,invio_giorni:34,...r,
+ punti:{palestra:1,badge:25,...(r.punti||{})},
  equipaggio:{min:2,max:10,per_membro:6,xp:50,max_per_persona:3,...(r.equipaggio||{})},sfida:{strutture:5,giorni:14,...(r.sfida||{})}};};
 export const F=()=>{const f=S.fleet||(S.fleet={});f.days||(f.days={});f.wk||(f.wk={w:'',pl:{}});f.premi||(f.premi={});f.ans||(f.ans=[]);f.crewPl||(f.crewPl={});return f;};
 
@@ -48,14 +54,52 @@ export async function probePx(sb,force){
  PX.ok=!error;PX.at=Date.now();return PX.ok;
 }
 
-// XP di progresso guadagnati ora: pls = pianeti da cui vengono (per il raddoppio del pianeta scelto)
-export function fleetGain(n,pls){
- if(!(n>0))return;
- const f=F(),d=isoToday(),x=f.days[d]||(f.days[d]={xp:0,raw:0}),pl=S.set&&S.set.pianeta;
- const mult=pl&&pls&&[...pls].includes(pl)?FR().pianeta_scelto:1;
- if(!x.p)x.p=parts(x);const y=x.p[pid()]||(x.p[pid()]={xp:0,raw:0});
- x.xp+=n;x.raw+=n*mult;y.xp+=n;y.raw+=n*mult;x.u=1;
+// punti guadagnati ora: tipo lezioni (XP di progresso; pls = pianeti da cui vengono, per il raddoppio del pianeta scelto), palestra, badge
+export const TIPI_PUNTI=['lezioni','palestra','badge'];
+const dayOf=()=>{const f=F(),d=isoToday(),x=f.days[d]||(f.days[d]={xp:0,raw:0});if(!x.p)x.p=parts(x);const y=x.p[pid()]||(x.p[pid()]={xp:0,raw:0});return [x,y];};
+export function fleetGain(n,pls,tipo='lezioni'){
+ if(!(n>0)||!TIPI_PUNTI.includes(tipo))return;
+ const f=F(),[x,y]=dayOf(),pl=S.set&&S.set.pianeta;
+ const mult=tipo==='lezioni'&&pl&&pls&&[...pls].includes(pl)?FR().pianeta_scelto:1;
+ if(tipo==='lezioni'){x.xp+=n;y.xp+=n;}
+ x.raw+=n*mult;y.raw+=n*mult;(y.t||(y.t={}))[tipo]=(y.t[tipo]||0)+n*mult;x.u=1;
+ const c=f.cur||(f.cur={});c[tipo]=(c[tipo]||0)+n*mult;
  const old=back(FR().giorni);for(const k of Object.keys(f.days))if(k<old)delete f.days[k];
+}
+// tutta l'esperienza del giorno (anche quella che non dà punti): «il migliore per XP» del tabellone
+export function fleetXp(n){if(!(n>0))return;const [x,y]=dayOf();y.xt=(y.xt||0)+n;x.u=1;}
+/* ---------- cronologia delle azioni (tabellone) ---------- */
+const AZ_DAYS=7,AZ_MAX=400;
+const okId=v=>String(v||'').toLowerCase().replace(/[^a-z0-9._:-]+/g,'-').slice(0,80)||null;
+const prune=()=>{const f=F(),lim=Date.now()-AZ_DAYS*864e5+36e5;f.az=(f.az||[]).filter(a=>Date.parse(a.quando)>lim).slice(-AZ_MAX);};
+const pts=c=>{const o={};for(const k of TIPI_PUNTI)if(c&&c[k]>0)o[k]=Math.min(20000,Math.round(c[k]));return o;};
+export function fleetAction(modo,cosa,xp){
+ const f=F(),uid=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16));
+ (f.az||(f.az=[])).push({id:uid,quando:new Date().toISOString(),percorso:pid(),modo:String(modo||'altro').toLowerCase().replace(/[^a-z0-9:-]+/g,'-').slice(0,40)||'altro',cosa:okId(cosa),
+  xp:Math.max(0,Math.min(5000,Math.round(xp||0))),punti:pts(f.cur)});
+ f.cur={};prune();
+}
+// partita finita (queue.add): le partite della Palestra danno anche i punti di tipo palestra (meno quelli di progresso già presi)
+function onGameEnd(r){
+ const f=F(),palestra=r.module!=='percorso'&&r.mode!=='sfida';
+ if(palestra){const n=Math.round((r.xp||0)*FR().punti.palestra)-Math.round(f.cur?.lezioni||0);if(n>0)fleetGain(n,null,'palestra');}
+ const L=app.L,cosa=r.module==='percorso'||r.mode==='zona'||r.mode==='sfida'?(L?.ps?.id||L?.sat?.id||L?.label||null):r.module;
+ fleetAction((r.module==='3d'?'3d-':'')+r.mode,cosa,r.xp);
+}
+onGame(onGameEnd);
+// badge nuovo: punti di tipo badge e un'azione nella cronologia
+export function fleetBadge(id){fleetGain(FR().punti.badge,null,'badge');fleetAction('badge',id,0);}
+// punti presi fuori da una partita (passi o satelliti segnati al salvataggio): un'azione «percorso» prima dell'invio
+export function flushAction(){const c=F().cur;if(c&&Object.values(c).some(v=>v>0))fleetAction('percorso',null,0);}
+// il file del tabellone c'è? (colonne tipi e xp_tutto di fleet_days)
+export const TB={ok:null,at:0};
+export const TB_SQL='supabase/migrations/20261208090000_dextera_tabellone.sql';
+export async function probeTb(sb,force){
+ if(TB.ok&&!force)return true;
+ if(TB.ok===false&&!force&&Date.now()-TB.at<6e4)return false;
+ const {error}=await sb.from('dextera_azioni').select('id').limit(1);
+ if(error&&!pxMissing(error)&&!/dextera_azioni/i.test(error.message||''))throw error;
+ TB.ok=!error;TB.at=Date.now();return TB.ok;
 }
 // settimana dei contributi: il lunedì riparte da zero (la settimana prima resta da inviare se non è partita)
 function week(){
@@ -77,7 +121,7 @@ export const weekXp=()=>{const m=monday();return Object.entries(F().days).filter
 // la casata si cambia al massimo una volta per stagione (mese), per ogni ambito ('base' = percorso completo, 'app' = casata grande)
 export const myCasata=(a='base')=>a==='base'?F().casata:F().casate?.[a]?.id||null;
 export const canChange=(a='base')=>{const c=a==='base'?F().cambiata:F().casate?.[a]?.cambiata;return !c||season(new Date(c))!==season();};
-export const pending=()=>{const f=F();return Object.values(f.days).some(x=>x.u)||!!f.wk.u||!!(f.wkp&&f.wkp.u)||f.ans.length>0;};
+export const pending=()=>{const f=F();return Object.values(f.days).some(x=>x.u)||!!f.wk.u||!!(f.wkp&&f.wkp.u)||f.ans.length>0||(TB.ok!==false&&(f.az||[]).length>0);};
 
 // errori del server che vogliono dire «manca il file SQL della Flotta»
 export const missing=e=>/constellation|fleet_days|season|crew|dextera_classifica|schema cache|does not exist|PGRST205|42P01/i.test(((e&&e.message)||'')+((e&&e.code)||''));
@@ -123,10 +167,12 @@ export async function syncFlotta(sb,uid,full){
  if(full||!f.casata)await ensureCasata(sb,uid);
  if(full||!f.casate?.app)await ensureCasate(sb,uid).catch(()=>{}); // casate su due livelli: se il file manca non blocca l'invio
  const from=back(FR().invio_giorni),days=Object.entries(f.days).filter(([d,x])=>x.u&&d>=from),px=await probePx(sb);
+ flushAction();const tb=px&&await probeTb(sb).catch(()=>false);
  if(days.length){
-  const sent=days.map(([d,x])=>[d,x,JSON.stringify(x)]),row=(giorno,p,y)=>({user_id:uid,giorno,xp:Math.min(20000,Math.round(y.xp||0)),punti:points(y),...(px?{percorso:p}:{})});
+  const sent=days.map(([d,x])=>[d,x,JSON.stringify(x)]),row=(giorno,p,y)=>({user_id:uid,giorno,xp:Math.min(20000,Math.round(y.xp||0)),punti:points(y),...(px?{percorso:p}:{}),
+   ...(tb?{tipi:pts(y.t),xp_tutto:Math.min(100000,Math.round(y.xt||0))}:{})});
   // con il file dei percorsi una riga per giorno e percorso; senza, solo il percorso base (gli altri restano da inviare)
-  const rows=sent.flatMap(([giorno,x])=>Object.entries(parts(x)).filter(([p,y])=>(px||p==='base')&&/^[a-z0-9-]{1,40}$/.test(p)&&(y.xp>0||y.raw>0)).map(([p,y])=>row(giorno,p,y)));
+  const rows=sent.flatMap(([giorno,x])=>Object.entries(parts(x)).filter(([p,y])=>(px||p==='base')&&/^[a-z0-9-]{1,40}$/.test(p)&&(y.xp>0||y.raw>0||(tb&&y.xt>0))).map(([p,y])=>row(giorno,p,y)));
   if(rows.length){const {error}=await sb.from('fleet_days').upsert(rows,{onConflict:px?'user_id,giorno,percorso':'user_id,giorno'});if(error)throw error;}
   for(const [,x,snap] of sent)if(JSON.stringify(x)===snap&&(px||Object.keys(parts(x)).every(p=>p==='base'||!(parts(x)[p].xp>0))))delete x.u; // cambiato nel frattempo: resta da inviare
  }
@@ -147,6 +193,16 @@ export async function syncFlotta(sb,uid,full){
    if(error&&!/foreign|row-level|23503|42501/i.test((error.message||'')+(error.code||'')))throw error;
    f.ans=f.ans.filter(x=>x!==a);
   }
+ }
+ // cronologia: una volta inviata si toglie dal telefono (si legge nel tabellone); un'azione rifiutata dal server si lascia perdere
+ prune();
+ if(tb&&f.az.length){
+  const batch=f.az.slice(0,100);
+  const {error}=await sb.from('dextera_azioni').upsert(batch.map(a=>({...a,user_id:uid})),{onConflict:'id',ignoreDuplicates:true});
+  const bad=e=>/dextera_azion|check|23514|P0001/i.test((e.message||'')+(e.hint||'')+(e.code||''));
+  if(error&&!bad(error))throw error;
+  if(error)for(const a of batch){const r=await sb.from('dextera_azioni').upsert({...a,user_id:uid},{onConflict:'id',ignoreDuplicates:true});if(r.error&&!bad(r.error))throw r.error;} // una alla volta: si scartano solo quelle rifiutate
+  const sentIds=new Set(batch.map(a=>a.id));f.az=f.az.filter(a=>!sentIds.has(a.id));
  }
  keep();
 }

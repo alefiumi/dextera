@@ -44,8 +44,10 @@ const QKEY='dextera-queue';
 export const queue={
  all(){try{return JSON.parse(localStorage.getItem(QKEY)||'[]');}catch(e){return [];}},
  set(a){try{localStorage.setItem(QKEY,JSON.stringify(a.slice(-500)));}catch(e){}},
- add(r){recordGame(r);const a=queue.all();a.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),played_at:new Date().toISOString(),...r});queue.set(a);}
+ add(r){recordGame(r);gameHooks.forEach(f=>{try{f(r);}catch(e){console.warn(e);}});const a=queue.all();a.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),played_at:new Date().toISOString(),...r});queue.set(a);}
 };
+// partita finita: la Flotta la segna nella cronologia del tabellone (flotta.js)
+const gameHooks=[];export const onGame=f=>{gameHooks.push(f);};
 // statistiche delle partite finite, per i badge (js/badges.js)
 function recordGame(r){
  const s=S.stats;s.games=(s.games||0)+1;if(r.total>0&&r.score===r.total)s.perfect=(s.perfect||0)+1;

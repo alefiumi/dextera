@@ -19,6 +19,7 @@ import * as FL from './flotta.js';
 import {startChallenge,structName} from './lezione.js';
 import {badgeById} from './badges.js';
 import * as G from './gruppi.js';
+import {tabelloneHtml} from './tabellone.js';
 
 const KEY='dextera-social';
 const SO={cimg:{},tab:'friends',all:[],rank:null,friends:[],rel:{fr:[],inc:[],out:[]},cards:{},card:null,at:0,fleet:null,done:{},loading:false,err:'',ferr:'',found:null,q:'',chg:false,pick:null,pk:null,sel:[]};
@@ -265,7 +266,7 @@ function houses2Html(fl){
  const now=new Date(),next=new Date(now.getFullYear(),now.getMonth()+1,1),last=new Date(next-864e5);
  const nextTxt=next.toLocaleDateString('it',{day:'numeric',month:'long'}),lastTxt=last.toLocaleDateString('it',{day:'numeric',month:'long'});
  const pl=S.set&&S.set.pianeta,opts=planetOptions(pl,'Nessuno'),mon=esc(monthName().split(' ')[0].toLowerCase());
- const mine=`<div class="card house" style="--c:${esc(my.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(my.simbolo)}</span><div><div class="kick">La tua casata grande</div><h3>${esc(my.nome)}</h3><p class="mut">${fmt(my.membri)} ${my.membri===1?'membro':'membri'} · raccoglie i punti di tutti i percorsi</p></div></div>${G.houseTop(my)}
+ const mine=`<div class="card house" style="--c:${esc(my.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(my.simbolo)}</span><div><div class="kick">La tua casata grande</div><h3>${esc(my.nome)}</h3><p class="mut">${fmt(my.membri)} ${my.membri===1?'membro':'membri'} · raccoglie i punti di tutti i percorsi</p></div></div>${G.houseTop(my)}${tabelloneHtml(my.id)}
   <div class="hnums"><div><b>${FL.todayPoints()}</b><small>punti oggi (al massimo ${Rf.tetto_giorno} per percorso)</small></div><div><b>${fmt(FL.seasonPoints())}</b><small>tuoi punti a ${mon}</small></div></div>
   ${opts?`<label class="fl" for="sopl">Pianeta che stai studiando</label><select id="sopl" class="soq" data-so="pl">${opts}</select><p class="mut">Lì i tuoi punti valgono doppio; il tetto di ${Rf.tetto_giorno} al giorno resta.</p>`:''}
   ${changeHtml(M,my,'app',nextTxt)}</div>`;
@@ -277,7 +278,7 @@ function houses2Html(fl){
  if(!PK.length)camp=card('Casata del percorso','',`<p class="mut">Il percorso ${esc(pname(pid))} non ha ancora casate sue: i punti che fai qui vanno alla tua casata grande.</p>`);
  else if(!pm)camp=card('Casata del percorso','',`<p class="mut">Casata del percorso ${esc(pname(pid))} non ancora assegnata: serve la connessione.</p>`);
  else{const pr=rankOf(PK,scOf(fl,pid)),pt=Math.max(1,...pr.map(r=>r.p)),hp=hrowOf(pm.id);
-  camp=`<div class="card house" style="--c:${esc(pm.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(pm.simbolo)}</span><div><div class="kick">Casata del percorso · ${esc(pname(pid))}</div><h3>${esc(pm.nome)}</h3><p class="mut">${fmt(pm.membri)} ${pm.membri===1?'membro':'membri'}</p></div></div>${G.houseTop(pm)}
+  camp=`<div class="card house" style="--c:${esc(pm.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(pm.simbolo)}</span><div><div class="kick">Casata del percorso · ${esc(pname(pid))}</div><h3>${esc(pm.nome)}</h3><p class="mut">${fmt(pm.membri)} ${pm.membri===1?'membro':'membri'}</p></div></div>${G.houseTop(pm)}${tabelloneHtml(pm.id)}
    <div class="hnums"><div><b>${FL.todayPoints(pid)}</b><small>punti oggi in questo percorso</small></div><div><b>${fmt(FL.seasonPoints(pid))}</b><small>tuoi punti a ${mon}</small></div></div>
    <div class="sub">Campionato del percorso</div>${pr.map((r,i)=>hp(r,i,pt)).join('')}
    ${changeHtml(PK,pm,pid,nextTxt)}</div>`;}
@@ -356,7 +357,7 @@ function crewHtml(fl,c){
    ${done?`<p class="party">🏅 Obiettivo raggiunto: +${E.xp} XP a testa.</p>`:''}<p class="mut">${E.per_membro} contributi per membro. Il tuo contributo: <b>${mineN}</b> (lo vedi solo tu). Un contributo è una struttura di ${esc(pl.nome)} che porti a maestria 2 o che ripassi in tempo. Si azzera lunedì.</p></div>`;}
  const share=typeof navigator!=='undefined'&&navigator.share?`<button class="chip" data-so="share" data-c="${esc(c.codice)}" data-n="${esc(c.nome)}">Condividi</button>`:'';
  const code=`<div class="ccode"><span class="mut">Codice d'invito</span><b class="code" aria-label="Codice d'invito: ${esc(c.codice.split('').join(' '))}">${esc(c.codice)}</b><button class="chip" data-so="copy" data-c="${esc(c.codice)}">Copia</button>${share}</div>`;
- return `<div class="card crew"><div class="kick">Equipaggio · ${n} ${n===1?'membro':'membri'}</div><h3>${esc(c.nome)}</h3>${G.crewTop(c)}${code}
+ return `<div class="card crew"><div class="kick">Equipaggio · ${n} ${n===1?'membro':'membri'}</div><h3>${esc(c.nome)}</h3>${G.crewTop(c)}${tabelloneHtml(null,c.id)}${code}
   <div class="sub">Obiettivo della settimana</div>${goalH}${plSel}
   <div class="sub">Sfide</div>${SO.pk===c.id?pickerHtml(c,pl):challengesHtml(fl,c,pl,n)}
   <div class="sub">Membri</div>${members}

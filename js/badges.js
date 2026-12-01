@@ -7,6 +7,7 @@ import {S,levelOf} from './state.js';
 import * as P from './percorso.js';
 import {regoleCfg,regoleStamp} from './regole.js';
 import {BADGE_DATI,TIPI_NOMI} from './badge-dati.js';
+import {fleetBadge} from './flotta.js';
 
 const mastered=()=>Object.values(S.mastery).filter(v=>v>=3).length;
 const st=()=>S.stats||{};
@@ -95,6 +96,6 @@ export function checkBadges(){
  const got=S.badges||(S.badges={}),now=new Date().toISOString(),fresh=[];
  // i badge di contenuto valgono per il percorso aperto (si controllano lì)
  const pid=P.percorsoId();
- for(const b0 of BADGES){if(b0.off)continue;const b=b0.pp?(pid==='base'?b0:variant(b0,pid)):b0;if(!got[b.id]){let ok=false;try{ok=b.test();}catch(e){}if(ok){got[b.id]=now;fresh.push(b);}}}
+ for(const b0 of BADGES){if(b0.off)continue;const b=b0.pp?(pid==='base'?b0:variant(b0,pid)):b0;if(!got[b.id]){let ok=false;try{ok=b.test();}catch(e){}if(ok){got[b.id]=now;fresh.push(b);fleetBadge(b.id);}}}
  return fresh;
 }

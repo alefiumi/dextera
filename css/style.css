@@ -670,3 +670,19 @@ ol.srev summary{min-height:44px;padding:8px 0;cursor:pointer}
 .stlock,.stoff{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .stmsg:empty{display:none}.stmsg{font-size:14px;color:var(--mut)}
 .stf{display:flex;flex-wrap:wrap;gap:8px}.stf .btn{flex:1 1 12rem}
+
+/* Tabellone e migliori di casate ed equipaggi (v0.103.0, js/tabellone.js) */
+.tbx{margin-top:10px}
+.tbbest{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+.tbbest caption{text-align:left}
+.tbbest th,.tbbest td{padding:6px 4px;text-align:left;vertical-align:top;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.tbbest thead th{font-size:12px;color:var(--mut);border-top:0}
+.tbbest th[scope=row]{width:28%;font-weight:600}
+.tbseg{margin:8px 0}
+.tbday{font-size:13px;margin:12px 0 4px;color:var(--mut);text-transform:capitalize}
+.tblist{list-style:none;margin:0;padding:0}
+.tblist li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.tblist li>span:first-child{min-width:0;overflow-wrap:anywhere}
+.tbn{text-align:right;white-space:nowrap;font-weight:700}
+.tbn small{font-weight:400}
+.tbx .chips .chip{min-height:44px}

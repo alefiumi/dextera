@@ -11,6 +11,7 @@ import {checkBadges} from './badges.js';
 import {applyStudio,repairTor} from './percorso.js';
 import {wireSocial,socialAccountChanged,renderSocial} from './social.js';
 import {wireGruppi,setGruppiHooks} from './gruppi.js';
+import {wireTabellone,setTabelloneHooks} from './tabellone.js';
 import {refreshStudia,setStudiaChange} from './studia.js';
 import {renderPath} from './path.js';
 
@@ -74,6 +75,8 @@ wireGate();wireAccount($('panel'),()=>openLogin('',true));wireProfile($('panel')
 wireSocial($('panel'));addAccountListener(socialAccountChanged);
 // voto, annunci, banner e controllo dei contenuti (gruppi.js): si ridisegna la scheda aperta (Flotta o Profilo)
 wireGruppi($('panel'));setGruppiHooks({redraw:()=>{if(app.tab==='soc')renderSocial();else if(app.tab==='prog')refreshProg();}});
+// tabellone e migliori di casate ed equipaggi (tabellone.js): solo nella Flotta
+wireTabellone($('panel'));setTabelloneHooks({redraw:()=>{if(app.tab==='soc')renderSocial();}});
 boot();
 try{
  const c=await loadContent();

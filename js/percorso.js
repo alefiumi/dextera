@@ -10,7 +10,7 @@
    - Ripasso (fase 2, sezione 5): S.rev {chiave: {i, due, t, u}} (i = indice dell'intervallo, due = giorno 'AAAA-MM-GG' in cui torna,
      t = ms dell'ultimo ripasso, u = da inviare a review_items); S.revDay {d, keys} = ripassi scelti per oggi (al massimo 10, i più in ritardo). */
 import {app,S,onBeforeSave,onBump,ymd} from './state.js';
-import {fleetGain,fleetContrib} from './flotta.js';
+import {fleetGain,fleetContrib,fleetXp} from './flotta.js';
 import {flaggedIds} from './segnala.js';
 
 export const R=()=>app.REGOLE;
@@ -321,9 +321,9 @@ function dayTick(){
  if(!S.day||S.day.d!==t)S.day={d:t,xp:0,goal:false};
  if(S.lastXp==null)S.lastXp=S.xp;
  if(!S.xpBy)S.xpBy={base:S.lastXp}; // gli XP di prima dei percorsi separati vanno al percorso completo
- const dx=S.xp-S.lastXp;if(dx>0){S.day.xp+=dx;xpTo(dx);}S.lastXp=S.xp;
+ const dx=S.xp-S.lastXp;if(dx>0){S.day.xp+=dx;xpTo(dx);fleetXp(dx);}S.lastXp=S.xp;
  if(!Rg)return;
- if(!S.day.goal&&S.day.xp>=goal()){S.day.goal=true;S.xp+=Rg.xp.obiettivo;S.lastXp=S.xp;S.day.xp+=Rg.xp.obiettivo;xpTo(Rg.xp.obiettivo);}
+ if(!S.day.goal&&S.day.xp>=goal()){S.day.goal=true;S.xp+=Rg.xp.obiettivo;S.lastXp=S.xp;S.day.xp+=Rg.xp.obiettivo;xpTo(Rg.xp.obiettivo);fleetXp(Rg.xp.obiettivo);}
  if((S.day.xp>=Rg.serie.xp_giorno||S.day.rip)&&S.last!==t){
   const gap=S.last?dayNum(t)-dayNum(S.last)-1:0,sh=S.shields||0;
   if(S.last&&gap===0)S.streak=(S.streak||0)+1;

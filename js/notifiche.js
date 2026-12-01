@@ -68,7 +68,7 @@ window.addEventListener('dextera-notifica',e=>add(e.detail));
 /* ---------- campanella ---------- */
 export function bell(){
  const b=$('bell');if(!b)return;
- const n=unread(),s=b.querySelector('.bdg');
+ const n=unread(),s=b.querySelector('.ncount');
  if(s){s.textContent=n>99?'99+':String(n);s.hidden=!n;}
  const l=n?`Notifiche, ${n} ${n===1?'non letta':'non lette'}`:'Notifiche';
  b.setAttribute('aria-label',l);b.title=l;

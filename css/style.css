@@ -25,8 +25,9 @@ header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-
 /* campanella delle notifiche (notifiche.js): numero delle non lette in rosso */
 #bell{flex:none;position:relative;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg);padding:0;font-size:15px;line-height:1;cursor:pointer}
 #bell.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-#bell .bdg{position:absolute;top:-5px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;box-sizing:border-box}
-#bell .bdg[hidden]{display:none}
+/* numero delle non lette: cerchietto rosso sull'angolo in alto a sinistra (classe propria: .bdg è la griglia dei badge del Profilo) */
+#bell .ncount{position:absolute;top:-6px;left:-6px;display:flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#e11d48;color:#fff;font:800 11px/1 system-ui,sans-serif;box-shadow:0 0 0 2px var(--card);box-sizing:border-box;pointer-events:none}
+#bell .ncount[hidden]{display:none}
 #off{flex:none;width:24px;height:24px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 #off[hidden]{display:none}
 #off.ok{background:var(--ok);color:#fff}
@@ -380,6 +381,9 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#pw{grid-area:p}#atlas{grid
 /* lezione */
 .lh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .lx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px}
+.lback{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--acc);font:700 14px system-ui,sans-serif;cursor:pointer}
+.lback span{font-size:26px;line-height:0;margin-top:-3px}
+.lback:hover,.lback:focus-visible{background:var(--line)}
 .lbar{flex:1;height:10px;background:var(--line);border-radius:9px;overflow:hidden}.lbar i{display:block;height:100%;background:var(--acc);transition:width .3s}
 .lfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
 .lfoot .lnk{min-height:44px}
@@ -770,3 +774,31 @@ ol.srev summary{min-height:44px;padding:8px 0;cursor:pointer}
 .nfoot{margin:12px 6px 2px;font-size:12px;color:var(--mut);text-align:center}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nclear{color:#fca5a5}}
 :root[data-theme=dark] .nclear{color:#fca5a5}
+/* ---------- ritocchi grafici generali (v0.108.0): stessi raggi, stesse altezze, stati di pressione e fuoco uguali ovunque ---------- */
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+header{gap:10px;box-shadow:0 1px 0 var(--line),0 4px 14px #0000000a;position:relative;z-index:5}
+#bell,#theme{width:36px;height:36px;font-size:16px;display:grid;place-items:center;transition:background .15s,border-color .15s}
+#bell:hover,#theme:hover{border-color:var(--acc)}
+#bell:focus-visible,#theme:focus-visible,#me:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#off{width:28px;height:28px}
+/* barra in basso: la scheda aperta ha l'icona in una pillola colorata */
+body>nav button{gap:3px;padding:6px 0 6px;font-size:11.5px;transition:color .15s}
+body>nav button i{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;font-style:normal;font-size:19px;transition:background .2s}
+body>nav button.on{box-shadow:none}
+body>nav button.on i{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+body>nav button:focus-visible{outline:none}body>nav button:focus-visible i{outline:3px solid var(--acc);outline-offset:1px}
+/* pulsanti */
+button.btn,button.next{min-height:44px;border-radius:14px;box-shadow:0 1px 2px #0000001a,0 4px 12px color-mix(in srgb,var(--acc) 22%,transparent);transition:transform .08s,filter .15s,box-shadow .15s;cursor:pointer}
+button.btn.alt{box-shadow:0 1px 2px #0000000f}
+button.btn:hover:not(:disabled),button.next:hover:not(:disabled){filter:brightness(1.06)}
+button.btn:active:not(:disabled),button.next:active:not(:disabled),.chip:active,.nchip:active{transform:scale(.97)}
+button.btn:focus-visible,button.next:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.mc,button.opt,button.mode{border-radius:14px;min-height:44px;transition:border-color .15s,background .15s}
+button.mc:hover:not(:disabled),button.opt:hover:not(:disabled),button.mode:hover:not(:disabled){border-color:var(--acc)}
+.chip{border-radius:999px;min-height:34px;padding:6px 13px;transition:background .15s,border-color .15s}
+/* riquadri */
+.card{border-radius:20px;box-shadow:0 1px 2px #0000000a,0 8px 24px #0000000d}
+.lcard{border-radius:20px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .card{box-shadow:0 1px 0 #ffffff08 inset,0 8px 24px #00000040}}
+:root[data-theme=dark] .card{box-shadow:0 1px 0 #ffffff08 inset,0 8px 24px #00000040}
+@media(prefers-reduced-motion:reduce){button.btn,button.next,.chip,.nchip,body>nav button i{transition:none}button.btn:active,button.next:active,.chip:active,.nchip:active{transform:none}}

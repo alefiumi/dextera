@@ -69,7 +69,7 @@ const startT=()=>{if(!TK)TK=setInterval(tick,500);tick();};
 /* ---------- disegno ---------- */
 const timer=L=>{const left=L.end-Date.now();return `<div class="ltim stim${left<=5*60e3?' warn':''}" id="stim" role="timer" aria-label="Tempo rimasto per tutta la prova"><span aria-hidden="true">⏱</span> <b>${mmss(left)}</b></div>`;};
 const headH=L=>{const tot=L.slots.length,done=L.ans.filter(a=>a!==null).length;
- return `<div class="lh"><button class="lx" data-l="quit" aria-label="Esci dalla simulazione">✕</button>
+ return `<div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: esci dalla simulazione" title="Esci dalla simulazione"><span aria-hidden="true">‹</span> Indietro</button>
   <div class="lbar" role="progressbar" aria-label="Risposte date" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${done}"><i style="width:${done/tot*100}%"></i></div><span class="pn">${done}/${tot}</span></div>`;};
 const foot=L=>{const x=L.slots[L.i],v=P.voce(x.sid),vf=P.verifica(P.dataIds(x.sid,x.ps.tipo));
  return `<div class="lfoot"><span class="vtag${vf.ok?' ok':''}">${vf.ok?'✔ ':''}${esc(vf.txt)}</span>${v?'<button class="lnk" data-l="report">⚑ Segnala un errore</button>':''}</div>`;};
@@ -92,7 +92,7 @@ export function simRender(L){
 }
 function intro(L){
  const I=L.info,Rs=R(),mat=I.mat.map(m=>`${esc(m.pl.nome)} (${m.n})`).join(', '),u=U(),best=u.sim?.length?Math.max(...u.sim.map(s=>s.pt/s.n)):null;
- $('panel').innerHTML=`<div class="lh"><button class="lx" data-l="quit" aria-label="Esci dalla simulazione">✕</button></div><div class="q" id="lq" tabindex="-1"><small>Simulazione del test UCBM</small></div>
+ $('panel').innerHTML=`<div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: esci dalla simulazione" title="Esci dalla simulazione"><span aria-hidden="true">‹</span> Indietro</button></div><div class="q" id="lq" tabindex="-1"><small>Simulazione del test UCBM</small></div>
   ${I.parziale?`<p class="party">Simulazione parziale: per ora ${I.mat.length===1?'c\'è solo':'ci sono solo'} ${mat}${I.arrivo.length?`; ${esc(I.arrivo.map(p=>p.nome).join(' e '))} in arrivo`:''}.</p>`:''}
   <p>${I.n} domande a scelta tra 5${I.parziale?'':' ('+I.mat.map(m=>`${esc(m.pl.nome)} ${m.n}`).join(', ')+')'}, ${durTxt(I.sec)} in tutto${I.parziale?`: lo stesso tempo per domanda del test vero (${Rs.minuti} minuti per ${Rs.domande} domande)`:''}.</p>
   <ul><li>Risposta giusta: +${num(Rs.giusta,2)} · sbagliata: ${num(Rs.sbagliata,2)} · in bianco: 0.</li>

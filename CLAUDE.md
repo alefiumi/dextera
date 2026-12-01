@@ -68,6 +68,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Mappa del Percorso a galassia, navigabile con spostamento, zoom e pizzico (nessun SQL): v0.105.0, vedi «Mappa a galassia».
 - Notifiche: campanella in alto e pagina delle notifiche, dall'app e dal server, messaggi dell'amministratore (SQL: dextera_notifiche, dextera_avvisi, `20261209090000_dextera_notifiche.sql`): v0.106.0, vedi «Notifiche». Online e SQL applicato il 01/12/2026.
 - Notifiche a tendina, universo in 2D centrato, percorso in un menu a scomparsa (nessun SQL): v0.107.0, vedi «Notifiche» e «Mappa a galassia».
+- Universo a galassia in 2D, numero delle notifiche in un cerchietto, «‹ Indietro» nelle lezioni, ritocchi grafici (nessun SQL): v0.108.0.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -422,6 +423,10 @@ descrizioni; quelle con fonte Z-Anatomy dicono da quale vaso nasce o dove sbocca
   spalla c2, braccio c14, avambraccio c10, mano c9, collo c13, faccia c20, e i casi scritti apposta (dall'AI, da verificare) piede c22 (frattura
   da marcia del secondo metatarsale), schiena c23 (quadrato lombare), colonna c24 (multifido lombare), torace c25 (diaframma, paralisi del
   frenico), addome c26 (diastasi dei retti), cranio c27 (frattura della mandibola), visceri della testa c28 (retto laterale, paralisi del VI)), `content/lezioni.json` (generato da `testi.py`: reperi, id delle voci, stati non «da verificare»).
+- Lezioni, quiz, ripassi, esami, allenamenti, sfide e simulazione: in alto a sinistra «‹ Indietro» (`.lback`, `data-l="quit"`, v0.108.0, al posto
+  della ✕) con la destinazione nell'`aria-label` («Indietro: torna al satellite / al pianeta / al percorso / alla Palestra / alla Flotta»).
+- Ritocchi grafici (v0.108.0, blocco in fondo a `style.css`): pulsanti dell'intestazione tutti da 36 px, scheda aperta della barra in basso con
+  l'icona in una pillola, pulsanti alti almeno 44 px con ombra e pressione, chip a pillola, riquadri con raggio 20 e ombra morbida.
 - Nelle lezioni muscoli e reperi non si toccano nel 2D (muscoli: scelta e nome; reperi: tocco sull'osso). Tocco sul 3D: vedi «Corso del corpo sul modello 3D».
 - Casi con un osso per risposta (`bid`, gruppo del 2D: `rotula`, `carpo`): `caseIds()` in `percorso.js` li porta alle ossa del gruppo, così
   valgono per l'esame del pianeta (`esameCasi`) e per il distretto giusto (`caseSat`); prima finivano nel primo satellite del pianeta.
@@ -1245,12 +1250,14 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   raggiunge spostando o rimpicciolendo), zoom fino a 3 volte. Ogni mappa ricorda la sua vista finché l'app è aperta (in memoria, niente localStorage).
 - Prova: `mappa.mjs` (note delle sessioni, Chrome headless, 40 controlli in due Chrome: dopo molti tocchi emulati Chrome headless non
   consegna più i tocchi). Passano `fase6d.mjs`, `percorsi.mjs`, `mcb.mjs`, `legacy.mjs`. Non provato su un iPhone vero.
-- Universo in 2D (v0.107.0, chiesto dall'autore): solo al livello dell'universo i corsi tornano come nella prima versione (sole e pianeti su
-  orbite circolari tratteggiate, senza galassia), in una griglia centrata che riempie il riquadro (`universeSvg(bw, bh)` in `path.js`): colonne
-  scelte dal numero dei corsi e dalla forma del riquadro (la scala più grande possibile), ultima fila centrata, ogni sistema ingrandito fino a
-  riempire la sua cella (`UKMAX` 1,8; un corso solo, come il Test UCBM, sta al centro). Sotto `UKMIN` (0,72) il disegno diventa più alto e si
-  scorre. `renderPath` disegna, misura il riquadro e ridisegna con le misure vere (`fitUniverse()`, `ubox`; anche quando cambia la finestra);
-  con tutto in vista i pulsanti dello zoom non si vedono (`.mapw.fit`). Sistema e pianeta restano a galassia.
+- Universo in 2D (v0.107.0–0.108.0, chiesto dall'autore): solo al livello dell'universo i corsi sono come nella prima versione (sole e pianeti
+  su orbite circolari tratteggiate), sparsi come in una galassia che riempie il riquadro (`universeSvg(bw, bh)` in `path.js`; nella 0.107.0
+  erano in griglia): disposizioni candidate (girasole con l'angolo aureo da 8 partenze e file sfalsate con piccoli scarti, normalizzate sul
+  riquadro), per ognuna la scala più grande a cui i sistemi, allontanati se si toccano, stanno dentro senza sovrapporsi (ricerca binaria);
+  vince il girasole se arriva almeno all'88% della migliore. Partenze dal percorso (`hash`): sempre uguali. Un corso solo (Test UCBM) sta al
+  centro, grande (`UKMAX` 1,8); sotto `UKMIN` (0,72) il disegno diventa più alto e si scorre. Dietro, una galassia tenue (`galaxy(…, faint)`).
+  `renderPath` disegna, misura il riquadro e ridisegna con le misure vere (`fitUniverse()`, `ubox`; anche quando cambia la finestra);
+  con tutto in vista i pulsanti dello zoom non si vedono (`.mapw.fit`). Sistema e pianeta restano a galassia con orbite inclinate.
 - «Cosa studi?» (v0.107.0): la scelta del percorso è un menu a scomparsa (`details.pmenu` in `studioForm()`, chiuso con il percorso scelto in
   vista; scegliendo si richiude e il fuoco torna sul menu).
 - Colori dei corsi (v0.105.1, chiesto dall'autore): 10 soli diversi, uno per corso di `mappa.json` nello stesso ordine (`SUNS` e `PCS` in
@@ -1260,8 +1267,9 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
 ## Notifiche (v0.106.0, file SQL `20261209090000_dextera_notifiche.sql`)
 Scelte dell'autore (01/12/2026): campanella in alto; per ora solo dentro l'app (niente notifiche push del telefono); ogni tipo di notifica,
 anche dell'amministratore, di sistema e degli errori; tabella sul server, così valgono su tutti i dispositivi.
-- **App** (`js/notifiche.js`, in `APP_FILES`): campanella `#bell` nell'intestazione (prima di 🌙) con il numero delle non lette (`aria-label`
-  «Notifiche, N non lette»). Dalla v0.107.0 (chiesto dall'autore) la campanella apre e chiude una **tendina** (`#npop` dopo l'intestazione in
+- **App** (`js/notifiche.js`, in `APP_FILES`): campanella `#bell` nell'intestazione (prima di 🌙) con il numero delle non lette in un
+  cerchietto rosso sull'angolo in alto a sinistra (`.ncount`; nella 0.106–0.107 la classe era `.bdg`, la stessa della griglia dei badge del
+  Profilo, e su iPhone diventava una barra rossa larga) (`aria-label` «Notifiche, N non lette»). Dalla v0.107.0 (chiesto dall'autore) la campanella apre e chiude una **tendina** (`#npop` dopo l'intestazione in
   `index.html`, `role="dialog"`, `aria-expanded`/`aria-controls` sulla campanella; `openNotif`, `closeNotif`, `toggleNotif`): sopra la scheda in
   cui si è, che resta com'è; si chiude con la campanella, con ✕, con Esc (il fuoco torna sulla campanella), toccando fuori (`pointerdown`) e
   cambiando scheda (`setTab`). Telefono a tutta larghezza, computer 400 px a destra. Elenco diviso per giorno (Oggi, Ieri, Questa settimana,

@@ -366,7 +366,9 @@ function foot(slot){
 /* ---------- disegno ---------- */
 function headHtml(L){
  const tot=L.slots.length||1,done=Math.min(L.si,tot),h=!L.hearts0?'':`<span aria-label="Cuori: ${L.hearts} su ${L.maxH||L.hearts0}">${'❤️'.repeat(Math.max(0,L.hearts))}${'🖤'.repeat(Math.max(0,(L.hearts0||0)-L.hearts))}</span>`;
- return `<div class="lh"><button class="lx" data-l="quit" aria-label="Esci dalla lezione">✕</button>
+ // pulsante Indietro (v0.108.0, al posto della ✕): dice dove si torna
+ const dove=L.kind==='sfida'?'alla Flotta':L.tab==='play'?'alla Palestra':L.kind==='esame'?'al pianeta':L.kind==='ripasso'&&!L.sat?'al percorso':'al satellite';
+ return `<div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: torna ${dove}" title="Torna ${dove}"><span aria-hidden="true">‹</span> Indietro</button>
   <div class="lbar" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${done}"><i style="width:${done/tot*100}%"></i></div>${h}</div>`;
 }
 const title=L=>L.kind==='sfida'?'Sfida · '+esc(L.zone.label):L.kind==='palestra'?'Palestra · '+esc(L.zone.label):L.kind==='esame'?'Esame · '+esc(L.pl.nome):L.kind==='ripasso'?(L.label?'Richiamo · '+esc(L.label):L.daily?'Ripasso del giorno':'Ripasso · '+esc(L.sat?.nome||'')):({lezione:'Lezione',prova:'Lo so già: mettimi alla prova',quiz:'Quiz finale',caso:'Caso clinico'}[L.kind])+' · '+esc(L.ps.nome);

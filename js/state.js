@@ -65,9 +65,15 @@ export const level=()=>{const L=levelOf(S.xp);return {L,title:TITLES[Math.min(TI
 function meBtn(){const b=$('me'),p=S.prof||{},src=p.avatar||'';if(b.dataset.src===src+'|'+(p.name||''))return;b.dataset.src=src+'|'+(p.name||'');
  b.replaceChildren();if(src){const i=document.createElement('img');i.src=src;i.alt='';b.append(i);}else b.textContent=((p.name||'').trim().charAt(0)||'👤').toUpperCase();}
 // titolo nell'intestazione: quello scelto nel profilo (fase 5, S.prof.titolo {id, t}: i titoli non si perdono), altrimenti quello del livello
-export function head(){meBtn();const {L}=level(),title=(S.prof&&S.prof.titolo&&S.prof.titolo.t)||level().title,a=30*(L-1)**2,b=30*L**2;
- {const e=$('lv'),b=document.createElement('b'),t=document.createElement('small');b.textContent='Liv. '+L;t.textContent=title;e.replaceChildren(b,t);e.title='Livello '+L+' · '+title;}
- $('xpb').style.width=((S.xp-a)/(b-a)*100)+'%';$('st').textContent='🔥 '+S.streak+'  ⭐ '+S.xp;}
+// v0.117.0: l'esperienza verso il livello successivo è un anello intorno alla foto (#mering, --xp) con il livello in un tondino (#mlv);
+// accanto il titolo e sotto, in piccolo, serie (🔥) e XP (⭐)
+export function head(){meBtn();const {L}=level(),title=(S.prof&&S.prof.titolo&&S.prof.titolo.t)||level().title,a=30*(L-1)**2,z=30*L**2;
+ const pct=Math.max(0,Math.min(100,(S.xp-a)/(z-a)*100)),info=`Livello ${L}: ${S.xp-a} su ${z-a} XP per il livello ${L+1}`;
+ const r=$('mering');r.style.setProperty('--xp',pct.toFixed(1)+'%');r.title=info;$('mlv').textContent=L;
+ const e=$('lv'),sr=document.createElement('span'),t=document.createElement('b'),st=document.createElement('small');
+ sr.className='sr';sr.textContent=info+'. ';t.textContent=title;st.id='st';
+ st.innerHTML=`<span aria-hidden="true">🔥</span> ${S.streak|0} <span class="sr">giorni di fila,</span> <span aria-hidden="true">⭐</span> ${S.xp|0} <span class="sr">XP</span>`;
+ e.replaceChildren(sr,t,st);e.title=info+' · '+title;}
 // dopo ogni risposta dei giochi: il ripasso (percorso.js) la conta come richiamo
 const bumpHooks=[];export const onBump=f=>{bumpHooks.push(f);};
 export const bump=(id,d)=>{if(!id)return;S.mastery[id]=Math.max(0,Math.min(3,(S.mastery[id]||0)+d));bumpHooks.forEach(f=>f(id,d));};

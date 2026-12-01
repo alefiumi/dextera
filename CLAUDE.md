@@ -78,6 +78,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Musica e suoni, grafica della Flotta, seconda passata (nessun SQL): v0.115.0, vedi «Musica e suoni».
 - Musica che non partiva su iPhone (nessun SQL): v0.115.1, vedi «Musica e suoni».
 - Impostazioni e aiuto sotto ⚙️ (account, sfondo, musica, app, privacy, Aiuto anche senza account) e musica più leggera (nessun SQL): v0.116.0 (correzione delle colonne sul computer v0.116.1), vedi «Impostazioni e aiuto».
+- Intestazione con l'anello dell'esperienza intorno alla foto e 🔥 ⭐ sotto il titolo, 🚀 e 🔖 sui corsi dell'universo (nessun SQL): v0.117.0, vedi «Intestazione e segni dei corsi».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1388,6 +1389,19 @@ spegnibili e con il volume.
   `latencyHint: 'playback'` e sospeso (`idle()`) quando nulla passa da Web Audio, riattivato dai suoni delle risposte e dai tocchi.
 - Prova: `musica.mjs` (note delle sessioni, Chrome headless, 32 controlli) e `musica-tocco.mjs` (5, tocchi veri del telefono emulati).
   Non provato su un iPhone vero.
+
+## Intestazione e segni dei corsi (v0.117.0, nessun SQL)
+Scelte dell'autore (01/12/2026, tra due prove grafiche):
+- Intestazione: niente più barra lunga dell'esperienza. L'avanzamento verso il livello successivo è un anello dorato intorno alla foto
+  (`#mering`, variabile `--xp` di un `conic-gradient`) con il numero del livello in un tondino (`#mlv`); accanto il titolo (`#lv b`) e
+  sotto, in piccolo, serie 🔥 e XP ⭐ (`#st`, dentro `#lv`). Il livello e gli XP mancanti sono scritti per il lettore di schermo (`.sr`) e
+  nel `title`. Tutto in `head()` di `state.js`.
+- Universo: al posto del cerchio bianco intorno al corso aperto, in alto a destra del sole 🚀 sul corso che si sta studiando ora e 🔖 sui
+  corsi scelti in «Cosa studi?» (`mark()` in `universeSvg`, classe `.umark`, grandezza fissa).
+- Prova: `barra.mjs` (note delle sessioni, Chrome headless, 11 controlli a 390, 320 e 1280 px).
+- Icone centrate nei loro cerchi: le emoji cadevano 1,5–2,5 px a sinistra (spazio dopo il disegno più largo di quello prima). Spostate di
+  2–2,5 px (`#bell`, `#mus`, `#set`) e con `padding-left: 3px` nelle schede in basso. Misura: `centri.mjs` (note delle sessioni: ritaglia
+  ogni contenitore, trova il disegno sul fondo e dice di quanti px è fuori centro).
 
 ## Impostazioni e aiuto (v0.116.0, nessun SQL)
 Chiesto dall'autore (01/12/2026): raggruppare le impostazioni sotto un'icona, con l'account collegato e un aiuto che c'è anche senza account.

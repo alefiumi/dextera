@@ -377,7 +377,6 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#pw{grid-area:p}#atlas{grid
 .pv-satellite .pmain{display:flex}.pv-satellite .pmain>:not(.phead){display:block}.pv-satellite .seg2{display:flex}
 .pside{display:flex;flex-direction:column;gap:12px}
 .pmain .lcard{max-height:calc(var(--app-h,100svh) - 190px);overflow:auto}
-.bar{max-width:420px}
 }
 .pside{display:flex;flex-direction:column;gap:12px}
 /* lezione */
@@ -1168,3 +1167,25 @@ button.opt[data-l=opt]:active,button.opt[data-l=cans]:active,button.opt[data-l=h
 .setc .chips{flex-wrap:wrap}.setc .chip,.setc .btn{max-width:100%;white-space:normal}
 .setc img,.setc blockquote{max-width:100%}
 .setkv b{min-width:0}
+
+/* ===== v0.117.0: segni dei corsi nell'universo (🚀 corso aperto, 🔖 corsi scelti) al posto del cerchio bianco ===== */
+.map .umark circle{fill:#0b1030;stroke:#fbbf24;stroke-width:1.5;opacity:.92}
+.map .umark.ucur circle{fill:#1e1b4b;stroke:#fff;stroke-width:2}
+.map .umark text{pointer-events:none}
+
+/* ===== v0.117.0: intestazione con l'anello dell'esperienza intorno alla foto, titolo e sotto 🔥 e ⭐ ===== */
+.mering{position:relative;flex:none;width:44px;height:44px;border-radius:50%;padding:3px;margin:-4px 0;
+ background:conic-gradient(#f5b301 var(--xp,0%),color-mix(in srgb,var(--mut) 32%,transparent) 0)}
+.mering #me{width:38px;height:38px;margin:0;border:2px solid var(--card)}
+.mering #me.on{border-color:var(--card);box-shadow:0 0 0 2px var(--acc)}
+.melv{position:absolute;right:-5px;bottom:-4px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#f5b301;color:#1f1300;
+ font:800 10.5px/15px system-ui,sans-serif;text-align:center;border:2px solid var(--card);pointer-events:none}
+header #lv{flex:1 1 auto;margin-right:auto;gap:2px}
+header #lv b{font-size:14px;overflow:hidden;text-overflow:ellipsis}
+header #lv #st{font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:.01em}
+/* icone centrate nei loro cerchi (v0.117.0): le emoji hanno lo spazio dopo il disegno più largo di quello prima e cadevano 1,5–2,5 px a
+   sinistra (misurato con centri.mjs, note delle sessioni) */
+#bell>span[aria-hidden]:not(.ncount),#set>span[aria-hidden]{display:block;line-height:1;transform:translateX(2px)}
+#mus>span[aria-hidden]{display:block;line-height:1;transform:translateX(2.5px)}
+body>nav button i{padding-left:3px}
+.melv{display:grid;place-items:center;line-height:1}

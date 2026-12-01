@@ -6,3 +6,6 @@ export function toast(msg,ms=6000){
  const t=document.createElement('div');t.id='toast';t.textContent=msg;
  document.getElementById('toast')?.remove();document.body.appendChild(t);setTimeout(()=>t.remove(),ms);
 }
+// notifica nella campanella (notifiche.js la riceve): {tipo, gruppo, titolo, testo, link, chiave, loc}. Un evento, così qualsiasi modulo
+// la manda senza importare notifiche.js (niente import circolari con account.js)
+export const notify=o=>{try{window.dispatchEvent(new CustomEvent('dextera-notifica',{detail:o}));}catch(e){}};

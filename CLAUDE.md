@@ -66,6 +66,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Tabellone e migliore della Flotta (SQL: colonne tipi e xp_tutto di fleet_days, dextera_azioni, `20261208090000_dextera_tabellone.sql`): v0.103.0, vedi «Tabellone». Online e SQL applicato il 01/12/2026.
 - Migrazione da BodyMania (nessun SQL): v0.104.0, vedi «Migrazione da BodyMania»; in BodyMania l'invito a Dextera (app 64).
 - Mappa del Percorso a galassia, navigabile con spostamento, zoom e pizzico (nessun SQL): v0.105.0, vedi «Mappa a galassia».
+- Notifiche: campanella in alto e pagina delle notifiche, dall'app e dal server, messaggi dell'amministratore (SQL: dextera_notifiche, dextera_avvisi, `20261209090000_dextera_notifiche.sql`): v0.106.0, vedi «Notifiche». File SQL da applicare dall'autore dopo aver pubblicato l'app.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1243,6 +1244,41 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   raggiunge spostando o rimpicciolendo), zoom fino a 3 volte. Ogni mappa ricorda la sua vista finché l'app è aperta (in memoria, niente localStorage).
 - Prova: `mappa.mjs` (note delle sessioni, Chrome headless, 40 controlli in due Chrome: dopo molti tocchi emulati Chrome headless non
   consegna più i tocchi). Passano `fase6d.mjs`, `percorsi.mjs`, `mcb.mjs`, `legacy.mjs`. Non provato su un iPhone vero.
+- Colori dei corsi (v0.105.1, chiesto dall'autore): 10 soli diversi, uno per corso di `mappa.json` nello stesso ordine (`SUNS` e `PCS` in
+  `path.js`, `COLORI` in `logo.js`): giallo, viola, rosso, azzurro, verde, rosa, ciano, arancio, lime, argento. Prima erano 5 e in MCB i corsi a
+  quiz ripetevano i colori dell'anatomia. `controlla_percorsi()` in `testi.py` dà errore con più di 10 corsi (aggiungere colori nei tre elenchi).
+
+## Notifiche (v0.106.0, file SQL `20261209090000_dextera_notifiche.sql`)
+Scelte dell'autore (01/12/2026): campanella in alto; per ora solo dentro l'app (niente notifiche push del telefono); ogni tipo di notifica,
+anche dell'amministratore, di sistema e degli errori; tabella sul server, così valgono su tutti i dispositivi.
+- **App** (`js/notifiche.js`, in `APP_FILES`): campanella `#bell` nell'intestazione (prima di 🌙) con il numero delle non lette (`aria-label`
+  «Notifiche, N non lette»); la pagina è la scheda `notif` (come il Profilo: senza scheda nella barra, classe `pg`). Aprendola le non lette
+  diventano lette (restano evidenziate finché la pagina è aperta), filtri per gruppo, «Apri» (link `{tab, fleet, sat}`), ✕ ed «Elimina tutte».
+  Copia in `dextera-notifiche` (al massimo 200, 60 giorni, si legge offline; cambiando account si svuota, quelle da ospite passano al primo account).
+- **Mandare una notifica dall'app**: `notify({tipo, gruppo, titolo, testo, link, chiave, loc})` di `js/util.js` (un evento `dextera-notifica`:
+  nessun import circolare, la usa anche `account.js`). La `chiave` (`^[A-Za-z0-9:._-]{1,120}$`) è unica per persona: la stessa notifica da due
+  telefoni è una sola. `loc: 1` = solo su questo telefono (errori di sincronizzazione, app e contenuti aggiornati). Gruppi: `traguardi`, `studio`,
+  `gruppi`, `amici`, `errori`, `admin`, `sistema`; l'app può scrivere sul server solo traguardi, studio, gruppi, errori, sistema.
+- Dall'app: badge (`main.js`), livello (`onSave`, chiave `liv:N`), satellite acceso ed esame superato (`P.onRewards` in `percorso.js`, chiavi
+  `sat:`/`esame:<percorso>:<id>`), stagione vinta e obiettivo d'equipaggio (`social.js`), migrazione da BodyMania, segnalazione inviata
+  (`segnala.js`), errori di sincronizzazione (`A.warn`), app aggiornata (`checkApp()`), contenuti aggiornati; controlli del giorno in `tick()`
+  (all'avvio, al ritorno in primo piano, dopo i salvataggi, al massimo una volta al minuto): ripasso del giorno pronto (`rip:<data>`), serie a
+  rischio dalle 19 (`serie:`), esame tra 7 giorni o meno e il giorno prima (`esd7:`/`esd1:`), voto di capo e vice aperto e non dato (`voto:`,
+  dalla copia dei gruppi, riletta ogni 30 minuti).
+- Sincronizzazione (`syncNotifiche()`): cancellate, nuove (upsert che ignora i doppioni, al massimo 50 per volta), lette, poi lettura dal server
+  (al massimo ogni 2 minuti, sempre aprendo la pagina). Inviate e sparite dal server = cancellate su un altro dispositivo. Senza il file SQL
+  tutto resta sul telefono (riprova dopo 10 minuti, avviso nella pagina).
+- **SQL**: `dextera_notifiche` (persona, tipo, gruppo, titolo ≤140, testo ≤600, link, chiave, da_server, creata_il, letta_il; unica `user_id, chiave`;
+  RLS: si leggono, si segnano lette e si cancellano solo le proprie; l'app scrive solo le sue con chiave e nei gruppi permessi; il trigger toglie
+  quelle oltre 90 giorni e oltre le 300 per persona, e rifiuta più di 200 dall'app in 24 ore, hint `dextera_troppe`). Notifiche del server dai
+  trigger con `private.notifica()`: richiesta e amicizia accettata, sfida d'equipaggio, annuncio nuovo (casata o equipaggio), capi eletti, annuncio
+  o copertina nascosti, rimossi o approvati, esito delle segnalazioni di errore (con la nota dell'amministratore), proposte dei docenti accettate o
+  no, azzeramenti, ruolo nel gestionale, accesso ai contenuti. Messaggi dell'amministratore: `dextera_admin_avviso(dest, titolo, testo)` (a tutti
+  gli iscritti attivi o a una persona; storico in `dextera_avvisi`) e `dextera_admin_avvisi()` (ultimi 50 con ricevuti e letti).
+- **Gestionale** (`admin/messaggi.js`, scheda «Messaggi»): titolo e testo, a tutti o a una persona (dalla sua scheda in Utenti, «✉️ Manda un
+  messaggio»), conferma, elenco dei messaggi mandati.
+- «Scarica i miei dati» ha `notifiche` (dispositivo e server); `privacy.html`: una riga nuova.
+- Prove (note delle sessioni): `notifiche_rls.mjs` (PGlite, 49) e `notifiche.mjs` (Chrome headless con un finto Supabase, 41).
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

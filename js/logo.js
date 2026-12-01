@@ -5,7 +5,7 @@
    sfasati con animation-delay); da fermi stanno nei loro punti sull'orbita, davanti o dietro il pianeta. */
 import {S} from './state.js';
 
-export const COLORI=['#fbbf24','#a78bfa','#f87171','#60a5fa','#34d399'];
+export const COLORI=['#fbbf24','#a78bfa','#f87171','#60a5fa','#34d399','#f472b6','#22d3ee','#fb923c','#a3e635','#cbd5e1'];
 const NS='http://www.w3.org/2000/svg';
 const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
 // satellite (con l'anello se il corso è completato), centrato nell'origine: la posizione la dà transform

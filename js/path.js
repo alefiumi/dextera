@@ -92,10 +92,17 @@ const PCS=[
  [['#ddd6fe','#7c3aed'],['#f5d0fe','#a21caf'],['#c7d2fe','#4338ca'],['#f0c6e8','#9d2b7a'],['#e9d5ff','#6b21a8']],
  [['#fecaca','#dc2626'],['#fda4af','#be123c'],['#fdba74','#c2410c'],['#f9a8d4','#9d174d'],['#fca5a5','#7f1d1d']],
  [['#bfdbfe','#2563eb'],['#a5f3fc','#0891b2'],['#c7d2fe','#4f46e5'],['#99f6e4','#0f766e'],['#93c5fd','#1e3a8a']],
- [['#bbf7d0','#16a34a'],['#d9f99d','#65a30d'],['#99f6e4','#0d9488'],['#a7f3d0','#047857'],['#fef08a','#a16207']]];
+ [['#bbf7d0','#16a34a'],['#d9f99d','#65a30d'],['#99f6e4','#0d9488'],['#a7f3d0','#047857'],['#fef08a','#a16207']],
+ [['#fbcfe8','#db2777'],['#f5d0fe','#c026d3'],['#fecdd3','#e11d48'],['#f9a8d4','#9d174d'],['#fde2f3','#be185d']],
+ [['#a5f3fc','#0891b2'],['#bae6fd','#0284c7'],['#99f6e4','#0f766e'],['#cffafe','#155e75'],['#c7d2fe','#4338ca']],
+ [['#fed7aa','#ea580c'],['#fdba74','#c2410c'],['#fecaca','#b91c1c'],['#fde68a','#b45309'],['#ffedd5','#9a3412']],
+ [['#d9f99d','#65a30d'],['#bbf7d0','#16a34a'],['#fef08a','#a16207'],['#a7f3d0','#047857'],['#ecfccb','#3f6212']],
+ [['#e2e8f0','#475569'],['#e0e7ff','#4f46e5'],['#f1f5f9','#334155'],['#dbeafe','#1e40af'],['#f5f5f4','#57534e']]];
 // sole di ogni corso nel colore del suo satellite nel logo di avvio (COLORI in logo.js, stessa posizione in mappa.json): corpo giallo,
-// neurologia viola, poi rosso, azzurro, verde
-const SUNS=[['#fff3c4','#f6b93b','#e07b12'],['#ede9fe','#a78bfa','#6d28d9'],['#fee2e2','#f87171','#b91c1c'],['#dbeafe','#60a5fa','#1d4ed8'],['#d1fae5','#34d399','#047857']];
+// neurologia viola, poi rosso, azzurro, verde, rosa, ciano, arancio, lime, argento: 10 colori diversi, uno per corso di mappa.json, così dentro
+// un percorso non ci sono due corsi dello stesso colore (testi.py controlla che i corsi non siano più di 10: oltre, aggiungi colori qui, in PCS e in COLORI)
+const SUNS=[['#fff3c4','#f6b93b','#e07b12'],['#ede9fe','#a78bfa','#6d28d9'],['#fee2e2','#f87171','#b91c1c'],['#dbeafe','#60a5fa','#1d4ed8'],['#d1fae5','#34d399','#047857'],
+ ['#fce7f3','#f472b6','#be185d'],['#cffafe','#22d3ee','#0e7490'],['#ffedd5','#fb923c','#c2410c'],['#ecfccb','#a3e635','#4d7c0f'],['#f8fafc','#cbd5e1','#64748b']];
 const sunIdx=c=>Math.max(0,app.MAPPA.corsi.indexOf(c))%SUNS.length;
 const DEFS=`<defs>${SUNS.map(([a,b,c],i)=>`<radialGradient id="gsun${i}" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient><radialGradient id="ghs${i}"><stop offset=".55" stop-color="${b}" stop-opacity=".35"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`).join('')}
  <radialGradient id="gcore"><stop offset="0" stop-color="#fff4d6" stop-opacity=".55"/><stop offset=".35" stop-color="#c4b5fd" stop-opacity=".22"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>

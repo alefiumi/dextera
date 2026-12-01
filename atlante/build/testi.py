@@ -413,6 +413,8 @@ def controlla_percorsi():
     if not os.path.isdir(d): return
     M = json.load(open(os.path.join(ROOT, 'content/mappa.json'))); C = json.load(open(os.path.join(ROOT, 'content/corpo.json')))
     casi = {c['id'] for c in C['cases']} | {v['caso'] for v in carica('casi') if v['modulo'] in ('neuro', 'cuore', 'polmoni')}; err = []; nodi = {}
+    # ogni corso ha il suo colore (SUNS e PCS in js/path.js, COLORI in js/logo.js: 10 colori): oltre, due corsi dello stesso percorso si ripeterebbero
+    if len(M['corsi']) > 10: err.append(f"mappa.json: {len(M['corsi'])} corsi, ma i colori dei soli sono 10: aggiungine in SUNS/PCS (js/path.js) e COLORI (js/logo.js)")
     for co in M['corsi']:
         nodi[co['id']] = 'corso'
         for pl in co['pianeti']:

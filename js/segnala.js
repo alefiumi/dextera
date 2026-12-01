@@ -3,7 +3,7 @@
    con l'account parte verso error_reports (account.js), senza account resta qui e parte quando l'utente accede.
    'dextera-segnalati' tiene l'ultimo elenco del server dei dati segnalati da almeno due persone {data_id: ultima segnalazione}:
    percorso.js toglie quei dati dalle lezioni finché un docente non li ricontrolla (data di verifica più recente). */
-import {$,toast} from './util.js';
+import {$,toast,notify} from './util.js';
 
 const QK='dextera-segnalazioni',FK='dextera-segnalati';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d;}catch(e){return d;}};
@@ -51,6 +51,7 @@ export function openReport(items,hasAccount,done){
   if(!ids.length){$('shE').textContent='Scegli almeno un dato.';return;}
   const nota=$('shN').value.trim().slice(0,500);
   for(const id of ids){const it=items.find(x=>x.id===id);reports.add({data_id:id,nota,valore:String(it?.value??'').slice(0,1000)});}
+  notify({tipo:'segnalazione',gruppo:'errori',titolo:ids.length===1?'Segnalazione inviata':`${ids.length} segnalazioni inviate`,testo:'Grazie! Ti avvisiamo qui quando un amministratore la controlla.',chiave:'segn:'+Date.now()});
   close();toast('Grazie: segnalazione salvata.'+(hasAccount?'':' Partirà quando accedi.'));onSent?.();
  };
 }

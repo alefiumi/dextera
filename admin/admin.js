@@ -8,6 +8,7 @@
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
 import {BADGE_DATI,TIPI_NOMI} from '../js/badge-dati.js';
 import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick} from './studia.js';
+import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,messaggiClick,messaggioA} from './messaggi.js';
 import {initStruttura,STRUTTURA_HINT,loadStruttura,strutturaHtml,strutturaChange,strutturaInput,strutturaSubmit,strutturaClick,strutturaToggle,strutturaDirty} from './struttura.js';
 
 const SQL='supabase/migrations/20261130090000_dextera_gestionale.sql',SQL2='supabase/migrations/20261201090000_dextera_revisioni.sql',SQL3='supabase/migrations/20261202090000_dextera_accesso.sql',SQL4='supabase/migrations/20261203090000_dextera_regole.sql';
@@ -22,7 +23,7 @@ const PK='dextera-admin';
 const pref=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){return {};}})();
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V.filt,rf:V.rf}));}catch(e){}};
 
-const V={sb:null,user:null,tab:['segn','rev','reg','studia','str'].includes(pref.tab)?pref.tab:'utenti',filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
+const V={sb:null,user:null,tab:['segn','rev','reg','studia','str','msg'].includes(pref.tab)?pref.tab:'utenti',filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
  q:'',res:null,sel:null,det:null,seg:null,conta:null,percorsi:{},busy:false,
  rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null,rg:null,st:null,sbl:null};
 const STATI={aperta:'Aperta',risolta:'Risolta',scartata:'Scartata'};
@@ -92,6 +93,7 @@ async function checkStaff(){
  if(V.tab==='reg')loadReg();
  if(V.tab==='studia')loadStudia();
  if(V.tab==='str')loadStruttura();
+ if(V.tab==='msg')loadMessaggi();
 }
 function showNo(t){
  say('');
@@ -116,8 +118,9 @@ function draw(){
    <button data-a="tab" data-v="rev" aria-pressed="${V.tab==='rev'}">Revisioni ${V.rconta?`<span class="pill" aria-label="${V.rconta.proposta} in attesa">${V.rconta.proposta}</span>`:''}</button>
    <button data-a="tab" data-v="reg" aria-pressed="${V.tab==='reg'}">Regole e badge${V.rg&&V.rg.dirty?' <span class="pill" aria-label="modifiche non salvate">•</span>':''}</button>
    <button data-a="tab" data-v="studia" aria-pressed="${V.tab==='studia'}">Studia</button>
-   <button data-a="tab" data-v="str" aria-pressed="${V.tab==='str'}">Struttura${V.sx&&V.sx.edit?' <span class="pill" aria-label="modulo aperto">•</span>':''}</button></div>
-  <div id="pan">${V.tab==='utenti'?usersHtml():V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():segHtml()}</div>
+   <button data-a="tab" data-v="str" aria-pressed="${V.tab==='str'}">Struttura${V.sx&&V.sx.edit?' <span class="pill" aria-label="modulo aperto">•</span>':''}</button>
+   <button data-a="tab" data-v="msg" aria-pressed="${V.tab==='msg'}">Messaggi</button></div>
+  <div id="pan">${V.tab==='utenti'?usersHtml():V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='msg'?messaggiHtml():segHtml()}</div>
   <p class="small mut">Account: ${esc(V.user&&V.user.email||'')} · <button class="btn" data-a="out" style="min-height:36px;padding:4px 10px">Esci (anche dall'app in questo browser)</button></p>`;
 }
 
@@ -146,6 +149,7 @@ function detHtml(d){
   <dl class="kv"><dt>Email</dt><dd>${esc(p.email||'—')}</dd><dt>XP totali</dt><dd class="num">${N(p.xp)}</dd>
    <dt>Risposte</dt><dd class="num">${N(p.giuste)} giuste, ${N(p.sbagliate)} sbagliate</dd><dt>Serie</dt><dd class="num">${N(p.serie)} giorni (ultimo: ${day(p.ultimo_giorno)})</dd>
    <dt>Iscritto il</dt><dd>${day(p.iscritto_il)}</dd>${p.cancellato_il?`<dt>Account</dt><dd>In cancellazione dal ${day(p.cancellato_il)}</dd>`:''}${p.admin?'<dt>Ruolo</dt><dd>Amministratore</dd>':''}</dl>
+  ${p.cancellato_il?'':`<div class="row"><button class="btn" data-a="msgto" data-id="${esc(V.sel||'')}" data-n="${esc(p.nome||p.email||'')}">✉️ Manda un messaggio</button></div>`}
   ${accHtml()}
   ${sblHtml()}
   <h3>Progressi per percorso</h3>
@@ -719,7 +723,7 @@ document.addEventListener('change',e=>{
 
 document.addEventListener('change',e=>{if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='str'&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
-document.addEventListener('input',e=>{if(V.tab==='studia')studiaInput(e.target);if(V.tab==='str')strutturaInput(e.target);});
+document.addEventListener('input',e=>{if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia')studiaInput(e.target);if(V.tab==='str')strutturaInput(e.target);});
 
 /* ---------- eventi (delegati: la pagina si ridisegna spesso) ---------- */
 document.addEventListener('submit',async e=>{
@@ -735,13 +739,14 @@ document.addEventListener('submit',async e=>{
  if(f.id==='rgnuovo'){e.preventDefault();newBadge(f);return;}
  if(f.classList.contains('bform')){e.preventDefault();return;}
  if(['stform','stprod','sblform'].includes(f.id)){e.preventDefault();studiaSubmit(f);return;}
+ if(f.getAttribute('id')==='msgform'){e.preventDefault();messaggiSubmit(f);return;}
  if(f.getAttribute('id')==='sxform'){e.preventDefault();strutturaSubmit(f);return;}
  if(f.dataset.f){e.preventDefault();saveReport(f);}
 });
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b||b.closest('dialog'))return;
  const a=b.dataset.a;
- if(a==='tab'){V.tab=b.dataset.v;savePref();render();if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();if(V.tab==='str'&&!V.sx)loadStruttura();document.querySelector(`[data-a=tab][data-v=${V.tab}]`)?.focus();}
+ if(a==='tab'){V.tab=b.dataset.v;savePref();render();if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();document.querySelector(`[data-a=tab][data-v=${V.tab}]`)?.focus();}
  else if(a==='rfilt'){V.rf=b.dataset.v;savePref();await loadRev();document.querySelector(`[data-a=rfilt][data-v=${V.rf}]`)?.focus();say(RFILT[V.rf]+': '+(V.rev?.length||0)+'.');}
  else if(['racc','rresp','rann','rent'].includes(a))revDialog(V.rev.find(r=>r.id===b.dataset.id),a);
  else if(a==='rcsv')csvAccettate();
@@ -756,11 +761,14 @@ document.addEventListener('click',async e=>{
  else if(a==='rgbdef'||a==='rgbdel'){const id=b.closest('.bform').dataset.bid;const n=(V.rg.badge[id]||BDEF[id]||{}).name||id;delete V.rg.badge[id];V.rg.openB=a==='rgbdef'?id:null;dirty();render();say(a==='rgbdef'?'«'+n+'» di nuovo come nel codice: ricordati di salvare.':'«'+n+'» tolto dalla bozza: ricordati di salvare.');}
  else if(a==='dec')decideDialog(b.closest('form'),b.dataset.v);
  else if(a==='stsave'||a==='sxsave'){/* il modulo si invia da solo (evento submit) */}
+ else if(a==='msgall')messaggiClick(a);
+ else if(a==='msgto')messaggioA(b.dataset.id,b.dataset.n);
  else if(a.startsWith('sx')){e.preventDefault();strutturaClick(a,b);}
  else if(a.startsWith('st')||a==='sbldel'){e.preventDefault();studiaClick(a,b);}
- else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=null;showLogin();}
+ else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.msg=null;showLogin();}
 });
 
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
 initStruttura({V,$,esc,day,status,say,errText,render:()=>render()});
+initMessaggi({V,$,esc,day,status,say,errText,render:()=>render()});
 start().catch(e=>status(errText(e),true));

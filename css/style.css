@@ -22,6 +22,11 @@ header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-
 #st{font-size:13px;font-weight:600;white-space:nowrap}
 /* stato della copia offline: spunta verde = pronta, clessidra = in preparazione */
 #theme{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--bg);padding:0;font-size:14px;line-height:1}
+/* campanella delle notifiche (notifiche.js): numero delle non lette in rosso */
+#bell{flex:none;position:relative;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg);padding:0;font-size:15px;line-height:1;cursor:pointer}
+#bell.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#bell .bdg{position:absolute;top:-5px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;font:700 11px/18px system-ui,sans-serif;text-align:center;box-sizing:border-box}
+#bell .bdg[hidden]{display:none}
 #off{flex:none;width:24px;height:24px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 #off[hidden]{display:none}
 #off.ok{background:var(--ok);color:#fff}
@@ -699,3 +704,17 @@ ol.srev summary{min-height:44px;padding:8px 0;cursor:pointer}
 .tbn{text-align:right;white-space:nowrap;font-weight:700}
 .tbn small{font-weight:400}
 .tbx .chips .chip{min-height:44px}
+
+/* pagina delle notifiche (notifiche.js) */
+.nfp{max-width:720px;margin:0 auto;width:100%}
+.nfil{margin:10px 0}
+.nlist{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.ntf{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 6px 10px 12px;background:var(--bg)}
+.ntf.new{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.nic{font-size:20px;line-height:1.3;flex:none}
+.ntx{flex:1;min-width:0;overflow-wrap:anywhere}
+.ntx .nt{font-weight:700}
+.ntx p{margin:3px 0;font-size:14px}
+.ntx .chips{margin-top:6px}
+.nx{flex:none;width:44px;height:44px;margin:-6px 0;border:0;background:none;color:var(--mut);font-size:16px;cursor:pointer;border-radius:50%}
+.nx:hover,.nx:focus-visible{color:var(--ink);background:var(--line)}

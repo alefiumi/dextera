@@ -283,8 +283,11 @@ export function checkProgress(){
   else if(node(sat.id)?.stato!=='acceso'&&passi(sat).every(stepDone)){setNode(sat.id,{stato:'acceso',fatto_il:now});gain(X.satellite_acceso,true,[planetOf(sat)?.id]);out.push({t:'satellite',sat,xp:X.satellite_acceso});}
   else if(!node(sat.id)&&passi(sat).some(stepDone))setNode(sat.id,{stato:'iniziato'});
  }
+ if(out.length)rwHooks.forEach(f=>{try{f(out);}catch(e){}});
  return out;
 }
+// premi del percorso (satelliti accesi, passi fatti, esami superati la prima volta): per le notifiche (notifiche.js)
+const rwHooks=[];export const onRewards=f=>{rwHooks.push(f);};
 // XP: quelli di progresso (passo fatto, satellite acceso, livello nuovo, ripasso in tempo, esame) si contano a parte per la Flotta
 // (fase 4): classifica della settimana tra amici e punti della casata (pls = pianeti da cui vengono, per il pianeta scelto)
 // Ogni XP ricorda il percorso in cui è stato guadagnato (S.xpBy {percorso: XP}, in dayTick: vale anche per i giochi della Palestra);
@@ -499,7 +502,7 @@ export function examDone(pl,ok){const o=EX()[pl.id];if(o)o.best=Math.max(o.best|
 export function examPass(pl,stelle){
  const first=!examPassed(pl);
  if(fullPl(pl))setNode(pl.id,{stato:'acceso',stelle,fatto_il:new Date().toISOString()});else if(first)ppSet(pl.id,new Date().toISOString());
- if(first)gain(R().esame.xp,true,[pl.id]);
+ if(first){gain(R().esame.xp,true,[pl.id]);rwHooks.forEach(f=>{try{f([{t:'esame',pl}]);}catch(e){}});}
  return first;
 }
 // i 2 satelliti più deboli: più errori in questo esame, poi luce più bassa, poi maestria media più bassa

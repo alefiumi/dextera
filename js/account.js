@@ -3,7 +3,7 @@
    partono dalla coda locale (state.queue) quando c'è rete. La libreria si carica solo se serve.
    L'accesso si fa nella schermata di avvio (gate.js); qui ci sono le funzioni e il riquadro Account del profilo. */
 import {S,save,head,onSave,queue,resetLocal} from './state.js';
-import {toast} from './util.js';
+import {toast,notify} from './util.js';
 import {reports,setFlagged,flaggedAge} from './segnala.js';
 import {syncFlotta,missing as fleetMissing,SQL_FILE as FLEET_SQL,probePx,PX,PX_SQL} from './flotta.js';
 import {NEW_BADGES,isPpVariant} from './badges.js';
@@ -182,7 +182,7 @@ export const linkGoogle=()=>run(async()=>{
 // Tutti i dati che l'app ha su questa persona: quelli del dispositivo e, con l'account, quelli del server
 // (le regole del database fanno leggere solo i propri).
 export async function myData(){
- const out={app:'Dextera',creato_il:new Date().toISOString(),dispositivo:{progressi:S,partite_da_inviare:queue.all(),segnalazioni_da_inviare:reports.all()}};
+ const out={app:'Dextera',creato_il:new Date().toISOString(),dispositivo:{progressi:S,notifiche:(()=>{try{return JSON.parse(localStorage.getItem('dextera-notifiche')||'null')?.items||[];}catch(e){return [];}})(),partite_da_inviare:queue.all(),segnalazioni_da_inviare:reports.all()}};
  if(A.user&&A.sb&&online()){
   const sb=A.sb,uid=A.user.id;
   const [p,g,m,b,f,pp,ds,er,rv,cm,fd,cw,ca,dp]=await Promise.all([ownProfile(sb,uid),sb.from('game_results').select('*').eq('user_id',uid).order('played_at'),
@@ -203,10 +203,11 @@ export async function myData(){
   const ci=await sb.from('dextera_profili').select('copertina_img').eq('user_id',uid).maybeSingle();
   const az=await sb.from('dextera_azzeramenti').select('ambito,creato_il').eq('user_id',uid); // gestionale: azzeramenti fatti dall'amministratore
   const ta=await sb.from('dextera_azioni').select('quando,percorso,modo,cosa,xp,punti').eq('user_id',uid).order('quando'); // tabellone: azioni degli ultimi 7 giorni
+  const nt=await sb.from('dextera_notifiche').select('tipo,gruppo,titolo,testo,link,creata_il,letta_il').order('creata_il'); // notifiche (senza il file: errore, campo vuoto)
   const en=await sb.from('entitlements').select('prodotto,dal,al,creato_il').eq('user_id',uid); // contenuti di studio: accessi dati a mano
   out.account={email:A.user.email,registrato_il:A.user.created_at,ultimo_accesso:A.user.last_sign_in_at,consenso_privacy:A.user.user_metadata||{},
    profilo:p.data,partite:g.data,maestria:m.data,badge:b.data,amicizie:f.data,percorso:pp.data,impostazioni:ds.data,segnalazioni:er.data,ripasso:rv.data,
-   flotta:{casata:cm.data,casata_grande_e_altri_percorsi:dc.data,giorni:fd.data,contributi_equipaggi:cw.data,risposte_sfide:ca.data,azioni_del_tabellone:ta.error?null:ta.data},copertina_e_titolo:dp.data,foto_di_copertina:ci.error?null:ci.data?.copertina_img||null,gruppi:gr.error?null:gr.data,cosa_studi:st.data,xp_per_percorso:xp.data,azzeramenti:az.error?null:az.data,accessi_ai_contenuti:en.error?null:en.data};
+   flotta:{casata:cm.data,casata_grande_e_altri_percorsi:dc.data,giorni:fd.data,contributi_equipaggi:cw.data,risposte_sfide:ca.data,azioni_del_tabellone:ta.error?null:ta.data},copertina_e_titolo:dp.data,foto_di_copertina:ci.error?null:ci.data?.copertina_img||null,gruppi:gr.error?null:gr.data,cosa_studi:st.data,xp_per_percorso:xp.data,azzeramenti:az.error?null:az.data,accessi_ai_contenuti:en.error?null:en.data,notifiche:nt.error?null:nt.data};
  }else if(A.user)out.account={email:A.user.email,nota:'Senza connessione: qui ci sono solo i dati del dispositivo.'};
  return out;
 }
@@ -298,7 +299,7 @@ export async function sync(full){
    for(const m of ms||[]){if(m.level>(S.mastery[m.item_id]||0))fresh.push(m.item_id);S.mastery[m.item_id]=Math.max(S.mastery[m.item_id]||0,m.level);}
    // migrazione da BodyMania: maestria dei giochi liberi arrivata dal server → strutture «viste» nel Percorso (le chiavi nuove partono con il prossimo invio)
    const legacy=fromLegacy(fresh);
-   if(legacy>0){S.legacy=(S.legacy||0)+legacy;toast(legacyText(legacy));}
+   if(legacy>0){S.legacy=(S.legacy||0)+legacy;toast(legacyText(legacy));notify({tipo:'migrazione',gruppo:'traguardi',titolo:'Progressi da BodyMania',testo:legacyText(legacy),link:{tab:'path'},chiave:'legacy:'+Date.now()});}
    for(const b of bs||[]){sentBadges.add(b.badge_id);if(!S.badges[b.badge_id]||S.badges[b.badge_id]>b.issued_at)S.badges[b.badge_id]=b.issued_at;}
    // profilo: vince la modifica più recente; il nome del server ha la precedenza (è quello unico)
    const pt=p.profile_at?Date.parse(p.profile_at):0;

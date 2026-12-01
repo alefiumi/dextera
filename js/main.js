@@ -1,5 +1,5 @@
 /* Avvio: prepara l'uso offline, carica i contenuti, poi mostra il primo modulo. */
-import {$,toast} from './util.js';
+import {$,toast,notify} from './util.js';
 import {app,S,head,save,onSave} from './state.js';
 import {loadContent} from './content.js';
 import {useMod} from './ui.js';
@@ -14,6 +14,7 @@ import {wireGruppi,setGruppiHooks} from './gruppi.js';
 import {wireTabellone,setTabelloneHooks} from './tabellone.js';
 import {refreshStudia,setStudiaChange} from './studia.js';
 import {renderPath} from './path.js';
+import {tick,checkApp,syncNotifiche} from './notifiche.js';
 
 /* ---------- sfondo chiaro o scuro ---------- */
 // Senza scelta segue il sistema; il pulsante salva la scelta (anche l'atlante 3D la legge, vedi atlante.js).
@@ -45,7 +46,8 @@ fitH();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
  const hadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('message',e=>{
-  if(e.data&&e.data.type==='content-updated'&&$('gate').hidden)toast('Contenuti aggiornati: li vedrai alla prossima apertura dell\'app.');
+  if(e.data&&e.data.type==='content-updated'){if($('gate').hidden)toast('Contenuti aggiornati: li vedrai alla prossima apertura dell\'app.');
+   notify({tipo:'contenuti',gruppo:'sistema',titolo:'Contenuti aggiornati',testo:'Domande, testi e corsi nuovi arrivano alla prossima apertura dell\'app.',chiave:'cont:'+(Number(e.data.version)||0),loc:1});}
   if(e.data&&e.data.type==='models-ready'){toast('✅ Atlante 3D salvato: encefalo, muscoli e tutti gli strati funzionano anche senza connessione.');refreshOfflineBadge();}
  });
  // Prima presa di controllo = app e contenuti sono stati copiati sul dispositivo.
@@ -67,7 +69,8 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
 /* ---------- badge ---------- */
 // dopo ogni salvataggio si controllano i traguardi; quelli guadagnati prima di questa versione si assegnano in silenzio
 checkBadges();try{localStorage.setItem('dextera-v1',JSON.stringify(S));}catch(e){}
-onSave(()=>{head();const f=checkBadges();if(f.length){save();toast('🏅 Nuovo badge: '+f.map(b=>b.icon+' '+b.name).join(', '));if(app.tab==='prog')refreshProg();}});
+onSave(()=>{head();const f=checkBadges();if(f.length){save();toast('🏅 Nuovo badge: '+f.map(b=>b.icon+' '+b.name).join(', '));
+ f.forEach(b=>notify({tipo:'badge',gruppo:'traguardi',titolo:'Nuovo badge: '+b.icon+' '+b.name,testo:b.desc,link:{tab:'prog'},chiave:'badge:'+b.id}));if(app.tab==='prog')refreshProg();}});
 
 /* ---------- schermata di avvio, account e profilo ---------- */
 // l'app si prepara sotto la schermata di avvio, che intanto controlla aggiornamenti, sincronizzazione e accesso
@@ -82,10 +85,11 @@ try{
  const c=await loadContent();
  app.MODS=c.MODS;app.UCBM=c.UCBM;app.NC=c.NC;app.MAPPA=c.MAPPA;app.LEZ=c.LEZ;app.REGOLE=c.REGOLE;app.PERCORSO=c.PERCORSO;
  app.PBASE=c.PERCORSO;app.PERCORSI=c.PERCORSI;app.PCAT=c.PCAT;applyStudio();if(repairTor())save(); // percorso scelto in «Cosa studi?» (fase 6)
- {const n=legacyFlush();if(n){save();toast(legacyText(n));}} // migrazione da BodyMania arrivata prima dei contenuti
+ {const n=legacyFlush();if(n){save();toast(legacyText(n));notify({tipo:'migrazione',gruppo:'traguardi',titolo:'Progressi da BodyMania',testo:legacyText(n),link:{tab:'path'},chiave:'legacy:'+Date.now()});}} // migrazione da BodyMania arrivata prima dei contenuti
  useMod('corpo');head();
  // contenuti di studio (scheda «Studia», spenta finché l'autore non la accende): dal server, poi ogni volta che cambiano si ridisegna il percorso
  setStudiaChange(()=>{if(app.tab==='path'&&!app.L)renderPath();});refreshStudia(true);addEventListener('online',()=>refreshStudia(true));
+ tick();checkApp();syncNotifiche(true); // notifiche: controlli del giorno, app aggiornata, server
 }catch(e){
  console.error(e);
  $('panel').innerHTML='<div class="h">Contenuti non disponibili</div><p class="mut">Non riesco a caricare i file in content/. Se hai aperto index.html con doppio clic, avvia un server locale (per esempio <code>python3 -m http.server</code>) e apri l\'indirizzo che ti indica. Al primo avvio serve la connessione.</p>';

@@ -11,7 +11,7 @@
    Fase 5: negli amici «Profilo» apre la scheda dell'amico (copertina, badge in vetrina e titolo, tabella dextera_profili).
    Serve l'account e, per vedere i dati degli altri, la rete; l'ultima copia resta sul dispositivo (dextera-social).
    I conti (punti, contributi, risposte) si fanno sul telefono in flotta.js e partono con la sincronizzazione (account.js). */
-import {$,toast} from './util.js';
+import {$,toast,notify} from './util.js';
 import {app,S,save,head} from './state.js';
 import {account as A,configured,esc,online} from './account.js';
 import * as P from './percorso.js';
@@ -103,7 +103,7 @@ async function loadFleet(sb,uid){
  if(JSON.stringify(pl)!==JSON.stringify(f.crewPl)){f.crewPl=pl;if(Object.keys(f.wk.pl||{}).length)f.wk.u=1;save();}
  rewards(crews);
  // badge «Vincitore di stagione»: stagioni chiuse in cui si sono portati punti alla casata vincitrice
- try{const w=await FL.checkWins(sb,uid,SO.fleet.ss);if(w)toast('🏆 La tua casata ha vinto la stagione!');if(w!==null)save();}catch(e){}
+ try{const w=await FL.checkWins(sb,uid,SO.fleet.ss);if(w){toast('🏆 La tua casata ha vinto la stagione!');notify({tipo:'stagione',gruppo:'gruppi',titolo:'La tua casata ha vinto la stagione!',testo:'Il badge «Vincitore di stagione» è tuo.',link:{tab:'soc',fleet:'casate'},chiave:'stagione:'+(S.fleet?.vinte||0)});}if(w!==null)save();}catch(e){}
  keep();
 }
 // obiettivo dell'equipaggio raggiunto nella settimana: +50 XP a testa (una volta per equipaggio e settimana)
@@ -111,7 +111,7 @@ function rewards(crews){
  const w=FL.monday(),f=FL.F(),E=FL.FR().equipaggio;let got=0;
  for(const c of crews){
   const n=(c.membri_ids||[]).length,goal=n*E.per_membro,k=c.id+':'+w;
-  if(n>=E.min&&c.pianeta&&c.settimana===w&&c.contributi>=goal&&!f.premi[k]){f.premi[k]=1;S.xp+=E.xp;got++;toast(`🏅 ${c.nome}: obiettivo della settimana raggiunto! +${E.xp} XP`);}
+  if(n>=E.min&&c.pianeta&&c.settimana===w&&c.contributi>=goal&&!f.premi[k]){f.premi[k]=1;S.xp+=E.xp;got++;toast(`🏅 ${c.nome}: obiettivo della settimana raggiunto! +${E.xp} XP`);notify({tipo:'premio',gruppo:'gruppi',titolo:`${c.nome}: obiettivo della settimana raggiunto`,testo:`+${E.xp} XP per ogni membro.`,link:{tab:'soc',fleet:'equipaggi'},chiave:'premio:'+String(k).replace(/[^A-Za-z0-9:._-]/g,'-').slice(0,100)});}
  }
  const ks=Object.keys(f.premi);if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete f.premi[k];
  if(got){save();head();}

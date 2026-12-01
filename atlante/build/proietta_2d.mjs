@@ -279,6 +279,7 @@ const bodyR = BP.info;
 // chi guarda): per il puzzle e per le domande sulle ossa piccole si usa una vista perpendicolare alla zona, ricavata
 // dagli assi principali delle sue ossa. Disegno centrato e ingrandito nello stesso spazio 300×H della figura.
 body.zviews = {};
+const zoneR = {}; // viste di zona per i reperi (v0.117.2): stesso formato di bodyR, solo il lato destro
 {
   const HAND = /^(Scaphoid|Lunate|Triquetrum|Pisiform|Trapezium|Trapezoid|Capitate|Hamate) bone$|metacarpal bone$|phalanx of .* of hand$/;
   const FOOT = /^(Talus|Calcaneus|Navicular bone|Cuboid bone|(Medial|Intermediate|Lateral) cuneiform bone)$|metatarsal bone$|phalanx of .* of foot$/;
@@ -304,6 +305,7 @@ body.zviews = {};
         out[name] = {d: toPath(lp, k, ox, oy), c: a ? [+(a[0] / a[2] * k + ox).toFixed(1), +(a[1] / a[2] * k + oy).toFixed(1)] : null, full: {d: full.d, b: full.b}, vis: +Math.min(1, (a ? a[2] : 0) / Math.max(1, full.n)).toFixed(2)};
       }
       body.zviews[key] = out;
+      zoneR[key] = {R, proj, k, ox, oy, only: 'r', rx};
       console.log('zona', key, R.w + '×' + R.h, Object.keys(out).length, 'ossa visibili, scala', k.toFixed(3));
     }
   }
@@ -331,20 +333,63 @@ body.zviews = {};
   console.log('aree', Object.keys(body.areas).length);
 }
 
-/* ---------- reperi: punto del repere in ogni vista del corpo, se non è coperto da altre ossa (v0.111.0) ----------
+/* ---------- reperi sulla superficie dell'osso (v0.117.2) ----------
+   Nella fonte il punto di un repere è la posizione della sua etichetta: in metà dei reperi sta a più di 1 cm dall'osso (fino a 7 cm),
+   e nel 2D e nel 3D il segno finiva accanto all'osso (sotto il piede, tra le dita). Qui ogni punto va sul punto più vicino della
+   superficie della sua parte (triangoli di ossa.glb) e si riscrive in atlante/dati.json, così 2D e 3D usano lo stesso punto.
+   Idempotente: un punto già sulla superficie resta dov'è. I reperi di parti che non sono in ossa.glb restano come sono. */
+function closestOnTri(p, T, o) {
+  const ax = T[o], ay = T[o + 1], az = T[o + 2], abx = T[o + 3] - ax, aby = T[o + 4] - ay, abz = T[o + 5] - az, acx = T[o + 6] - ax, acy = T[o + 7] - ay, acz = T[o + 8] - az;
+  const apx = p[0] - ax, apy = p[1] - ay, apz = p[2] - az;
+  const d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
+  if (d1 <= 0 && d2 <= 0) return [ax, ay, az];
+  const bpx = p[0] - T[o + 3], bpy = p[1] - T[o + 4], bpz = p[2] - T[o + 5];
+  const d3 = abx * bpx + aby * bpy + abz * bpz, d4 = acx * bpx + acy * bpy + acz * bpz;
+  if (d3 >= 0 && d4 <= d3) return [T[o + 3], T[o + 4], T[o + 5]];
+  const vc = d1 * d4 - d3 * d2;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) { const v = d1 / (d1 - d3); return [ax + v * abx, ay + v * aby, az + v * abz]; }
+  const cpx = p[0] - T[o + 6], cpy = p[1] - T[o + 7], cpz = p[2] - T[o + 8];
+  const d5 = abx * cpx + aby * cpy + abz * cpz, d6 = acx * cpx + acy * cpy + acz * cpz;
+  if (d6 >= 0 && d5 <= d6) return [T[o + 6], T[o + 7], T[o + 8]];
+  const vb = d5 * d2 - d1 * d6;
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) { const w = d2 / (d2 - d6); return [ax + w * acx, ay + w * acy, az + w * acz]; }
+  const va = d3 * d6 - d5 * d4;
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const w = (d4 - d3) / ((d4 - d3) + (d5 - d6)); const bx = T[o + 3], by = T[o + 4], bz = T[o + 5]; return [bx + w * (T[o + 6] - bx), by + w * (T[o + 7] - by), bz + w * (T[o + 8] - bz)]; }
+  const den = 1 / (va + vb + vc), v = vb * den, w = vc * den;
+  return [ax + abx * v + acx * w, ay + aby * v + acy * w, az + abz * v + acz * w];
+}
+function snapLm(D) {
+  const byName = new Map(loadGlb('ossa.glb').map(p => [p.name, p]));
+  let moved = 0, n = 0;
+  for (const l of D.lm) {
+    const part = byName.get(l[1]); if (!part) continue;
+    const T = part.tris; let best = null, bd = Infinity;
+    for (let o = 0; o < T.length; o += 9) { const q = closestOnTri(l[2], T, o), d = (q[0] - l[2][0]) ** 2 + (q[1] - l[2][1]) ** 2 + (q[2] - l[2][2]) ** 2; if (d < bd) { bd = d; best = q; } }
+    const r = best.map(x => +x.toFixed(5)); n++;
+    if (r.some((x, j) => Math.abs(x - l[2][j]) > 0.00002)) { l[2] = r; moved++; }
+  }
+  if (moved) fs.writeFileSync(path.join(DIR, 'dati.json'), JSON.stringify(D));
+  console.log('reperi sulla superficie dell\'osso:', n, 'spostati', moved);
+}
+
+/* ---------- reperi: punto del repere in ogni vista del corpo e di zona (mano, piede: v0.117.2), se non è coperto da altre ossa (v0.111.0) ----------
    I reperi della fonte stanno sul lato destro (−X); il modello è simmetrico, quindi il sinistro è lo stesso punto con la X cambiata di
    segno. Per ogni vista: [x, y, lato] dei lati che si vedono (punto sulla superficie: 4 mm di tolleranza sul z-buffer delle ossa). */
 {
   const D = JSON.parse(fs.readFileSync(path.join(DIR, 'dati.json')));
+  snapLm(D);
   body.lm = {};
-  for (const [name, , pt] of D.lm) {
+  for (const [name, part, pt] of D.lm) {
     const out = {};
-    for (const [v, {R, proj, k: kk, ox, oy}] of Object.entries(bodyR)) {
+    for (const [v, {R, proj, k: kk, ox, oy, only, rx}] of [...Object.entries(bodyR), ...Object.entries(zoneR)]) {
       const L = [];
       for (const [sd, X] of [['r', pt[0]], ['l', -pt[0]]]) {
+        // nelle viste di zona solo i reperi delle ossa della zona, e solo sopra il disegno (le altre ossa lì non ci sono)
+        if (only && (sd !== only || !rx.test(base(part || '')))) continue;
         const [u, w, d] = proj(X, pt[1], pt[2]), x = Math.floor((u - R.u0) * R.pxPerM), y = Math.floor((w - R.v0) * R.pxPerM);
         if (x < 0 || y < 0 || x >= R.w || y >= R.h) continue;
         let top = -Infinity; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const xx = x + i, yy = y + j; if (xx >= 0 && yy >= 0 && xx < R.w && yy < R.h) top = Math.max(top, R.D[yy * R.w + xx]); }
+        if (only && top === -Infinity) continue;
         if (d >= top - 0.004) L.push([+(((u - R.u0) * R.pxPerM) * kk + ox).toFixed(1), +(((w - R.v0) * R.pxPerM) * kk + oy).toFixed(1), sd]);
       }
       if (L.length) out[v] = L;

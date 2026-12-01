@@ -79,24 +79,29 @@ export function resetZoom(anim){
 }
 // ultimo riquadro chiesto e quello della vista intera: se la finestra cambia forma e la figura era intera, si riadatta
 let lastT=null,homeT=null;
+// ultimo riquadro chiesto dal programma (punti): se il riquadro sullo schermo cambia forma (scheda più alta o più bassa, figura
+// tornata dal 3D) si rifà con le proporzioni nuove; prima restava quello vecchio e la figura diventava piccola (v0.117.2).
+// Lo spostamento e lo zoom fatti con le dita lo dimenticano.
+let lastF=null;
 const atHome=()=>{const V=app.VB,h=homeT;return h&&Math.abs(V.x-h.x)+Math.abs(V.y-h.y)+Math.abs(V.w-h.w)<1;};
 // doppio tocco: ingrandisce 2,5 volte centrando il punto toccato; se il passo dopo andrebbe oltre l'ingrandimento utile
 // (meno di 1/12 della larghezza della figura), torna alla vista intera
 export function doubleTapZoom(x,y){
  const {MOD,VB}=app,p=svgPt(x,y);
  if(VB.w/2.5<MOD.W/12){resetZoom(true);return;}
+ lastF=null;
  const w=VB.w/2.5,h=w*scrAsp();
  setVB({x:p.x-w/2,y:p.y-h/2,w,h},true);
 }
 export function zoomAt(k,cx,cy){
- const {MOD,VB}=app;
+ const {MOD,VB}=app;lastF=null;
  const w=Math.max(MOD.W/24,Math.min(maxW(),VB.w/k)),h=w*scrAsp(),fx=(cx-VB.x)/VB.w,fy=(cy-VB.y)/VB.h;
  setVB({x:cx-fx*w,y:cy-fy*h,w,h},false);
 }
 // Riquadro sui punti con le proporzioni del riquadro sullo schermo (non della figura intera, molto più alta): una zona
 // larga come le dita del piede riempie la larghezza invece di restare piccola in mezzo. minW: ingrandimento massimo.
 export function focusPts(pts,pad,anim=true,minW=app.MOD.W/5){
- const asp=scrAsp();
+ lastF={pts,pad,minW};const asp=scrAsp();
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  const w=Math.min(Math.max(x1-x0+2*pad,(y1-y0+2*pad)/asp,minW),maxW()),h=w*asp;
  setVB({x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h},anim);
@@ -191,12 +196,20 @@ export function showMuscle(m){
 }
 // Repere sulla figura (v0.111.0): il punto della fonte proiettato in ogni vista (content/corpo.json → lm), con anello, pallino e nome.
 // Si sceglie la vista: quella attuale se ci si vede, altrimenti la prima in cui si vede (prima quelle del corpo, poi le altre).
-export const repView=rid=>{const L=app.MOD.LM?.[rid];if(!L)return null;return L[app.view]?app.view:app.MOD.views.find(v=>L[v])||null;};
+// v0.117.2: prima la vista di zona (mano, piede) se il repere ci si vede, poi quella attuale se l'osso ci si vede bene, poi quella
+// in cui l'osso si vede di più (prima un repere del piede finiva sulla vista dal basso di tutto il corpo).
+export const repView=(rid,boneId)=>{const L=app.MOD.LM?.[rid];if(!L)return null;
+ const b=boneId&&bone(boneId),vis=v=>b?.vis?.[v]??.5,best=vs=>vs.sort((x,y)=>vis(y)-vis(x))[0]||null;
+ const zs=Object.keys(app.MOD.zviews||{}).filter(v=>L[v]&&hasView(v));
+ if(zs.length)return zs.includes(app.view)?app.view:best(zs);
+ if(L[app.view]&&vis(app.view)>=MIN_VIS)return app.view;
+ return best(app.MOD.views.filter(v=>L[v]));};
 export function showRepere(rid,name,boneId){
- const L=app.MOD.LM?.[rid];const v=repView(rid);if(!L||!v){ovDraw=null;return false;}
+ const L=app.MOD.LM?.[rid];const v=repView(rid,boneId);if(!L||!v){ovDraw=null;return false;}
  if(v!==app.view)setView(v,true);
  clearMarks();if(boneId)mark(boneId,'sel');
- const pts=L[v],p=pts.find(q=>q[2]===(v==='ls'?'l':'r'))||pts[0];
+ // dei due lati, il punto più vicino all'osso evidenziato (prima il lato destro anche se l'osso segnato era l'altro)
+ const pts=L[v],bc=boneId&&bone(boneId)?.c?.[v],p=bc?pts.reduce((a,q)=>Math.hypot(q[0]-bc[0],q[1]-bc[1])<Math.hypot(a[0]-bc[0],a[1]-bc[1])?q:a):pts.find(q=>q[2]===(v==='ls'?'l':'r'))||pts[0];
  ovDraw=u=>{const r=5*u,fs=6.5*u,txt=name||'',wd=txt.length*fs*.56+fs*1.4,hh=fs*1.7,up=p[1]>app.MOD.H*.25,y=up?p[1]-r*2.6-hh:p[1]+r*2.6;
   return `<circle cx="${p[0]}" cy="${p[1]}" r="${r*2.4}" fill="none" stroke="#dc2626" stroke-width="${1.6*u}" class="rping"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#dc2626" stroke="#fff" stroke-width="${1.4*u}"/>`+
    (txt?`<rect x="${p[0]-wd/2}" y="${y}" width="${wd}" height="${hh}" rx="${hh/2}" fill="#dc2626"/><text x="${p[0]}" y="${y+hh*.72}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">${txt.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</text>`:'');};
@@ -209,7 +222,7 @@ export const muscleHtml=m=>`<div class="md"><b>${m.n}</b> <i class="mut">${m.l||
 // Safari a volte non ridisegna l'svg quando cambia la sua altezza (scheda abbassata o rialzata) e lascia sullo schermo
 // pezzi del disegno vecchio accanto a quello nuovo: a ogni cambio di misura lo si costringe a ridisegnare tutto.
 if(window.ResizeObserver){let last='';new ResizeObserver(()=>{const s=svgEl();if(!s)return;const r=s.getBoundingClientRect(),k=Math.round(r.width)+'x'+Math.round(r.height);if(k===last)return;last=k;
- const home=atHome();s.style.transform='translateZ(0)';requestAnimationFrame(()=>{s.style.transform='';if(home)resetZoom(false);else applyVB();});}).observe($('fig'));}
+ const home=atHome();s.style.transform='translateZ(0)';requestAnimationFrame(()=>{s.style.transform='';if(home)resetZoom(false);else if(lastF&&r.width>0)focusPts(lastF.pts,lastF.pad,false,lastF.minW);else applyVB();});}).observe($('fig'));}
 
 /* ---------- pan, pizzico e rotella ---------- */
 const ptrs=new Map();let pan=null,pinch=null,wasPan=false;
@@ -233,7 +246,7 @@ fg.addEventListener('pointermove',e=>{
  }else if(ptrs.size===1&&pan&&app.VB.w<app.MOD.W-1){
   const dx=e.clientX-pan.x,dy=e.clientY-pan.y;
   if(!wasPan&&Math.hypot(dx,dy)<7)return;
-  wasPan=true;const sc=1/s.getScreenCTM().a;
+  wasPan=true;lastF=null;const sc=1/s.getScreenCTM().a;
   setVB({x:pan.vx-dx*sc,y:pan.vy-dy*sc,w:app.VB.w,h:app.VB.h},false);
  }
 });

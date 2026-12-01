@@ -226,8 +226,10 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#pw{grid-area:p}#atlas{grid
    (altezza massima = schermo meno intestazione, briciole e barra in basso). Computer in orizzontale: due colonne, in fondo al file. */
 .path{display:flex;flex-direction:column;gap:12px}
 .phead{display:flex;align-items:center;gap:8px;justify-content:space-between;position:sticky;top:-12px;z-index:3;margin:-12px -14px 0;padding:6px 14px;background:var(--card)}
-.crumbs{font-size:13px;margin:0;line-height:1.3;min-width:0;flex:1;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.crumbs::-webkit-scrollbar{display:none}
-.crumbs .lnk{min-height:44px;padding:0 4px;vertical-align:middle}.crumbs [aria-current]{font-weight:700}
+/* briciole (v0.117.2): su una riga, i nomi lunghi si accorciano con … invece di scorrere (prima la parte iniziale restava tagliata) */
+.crumbs{font-size:13px;margin:0;line-height:1.3;min-width:0;flex:1;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.crumbs>*{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.crumbs>[aria-hidden]{flex:none;overflow:visible}
+.crumbs .lnk{min-height:44px;padding:0 4px;min-width:2.5em;flex-shrink:6}.crumbs [aria-current]{font-weight:700}
 .seg2{flex:none;display:flex;padding:2px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 .seg2 button{width:44px;height:40px;border:0;border-radius:10px;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .seg2 button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
@@ -235,15 +237,16 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#pw{grid-area:p}#atlas{grid
 .seg2 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* mappa navigabile (v0.105.0): altezza fissa (il disegno si adatta con la vista), pulsanti dello zoom e suggerimento sopra */
 .mapw{position:relative;width:100%;max-width:560px;margin:0 auto}
-.mapz{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
-.mapz button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff38;background:#0c1029d9;color:#fff;font:600 22px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.mapw.fit .mapz{display:none}
+.mapbar{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:40px}
+.mapz{flex:none;display:flex;gap:6px;margin-left:auto}
+.mapz button{width:44px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 22px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mapw.fit .mapz{visibility:hidden}
 /* universo sul telefono (v0.109.0): riquadro alto quanto lo schermo, così si vedono tutti i corsi */
-.pv-universo .pmain .map{height:max(420px,calc(var(--app-h,100svh) - 200px))}
+.pv-universo .pmain .map{height:max(380px,calc(var(--app-h,100svh) - 250px))}
 .mapz button:disabled{opacity:.4;cursor:default}.mapz button:focus-visible{outline:3px solid #fde047;outline-offset:2px}
-.maph{position:absolute;left:10px;top:10px;max-width:calc(100% - 76px);margin:0;padding:5px 10px;border-radius:12px;background:#0c1029b3;color:#dfe3f7;font-size:12px;line-height:1.3;pointer-events:none}
+.maph{flex:1;min-width:0;margin:0;color:var(--mut);font-size:12.5px;line-height:1.3}
 .map.grab{cursor:grabbing}
-.pmain .map{display:block;width:100%;height:min(calc(var(--app-h,100svh) - 190px),140vw);margin:0 auto;border-radius:20px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+.pmain .map{display:block;width:100%;height:min(calc(var(--app-h,100svh) - 240px),140vw);margin:0 auto;border-radius:20px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
  background:radial-gradient(120% 90% at 50% 40%,#232c63 0%,#151b3d 55%,#0c1029 100%);box-shadow:0 6px 24px #0b10294d,inset 0 0 0 1px #ffffff12}
 /* satellite sul telefono: niente mappa né interruttore, ma restano Indietro e le briciole */
 .pv-satellite .pmain>:not(.phead),.pv-satellite .seg2{display:none}
@@ -373,7 +376,7 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#pw{grid-area:p}#atlas{grid
 .path{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,420px);gap:20px;align-items:start;padding:4px 8px}
 .pmain{position:sticky;top:0;display:flex;flex-direction:column;gap:8px}
 .mapw{max-width:none}
-.pmain .map{max-width:none;width:100%;height:calc(var(--app-h,100svh) - 190px);max-height:none;aspect-ratio:auto}
+.pmain .map{max-width:none;width:100%;height:calc(var(--app-h,100svh) - 240px);max-height:none;aspect-ratio:auto}
 .pv-satellite .pmain{display:flex}.pv-satellite .pmain>:not(.phead){display:block}.pv-satellite .seg2{display:flex}
 .pside{display:flex;flex-direction:column;gap:12px}
 .pmain .lcard{max-height:calc(var(--app-h,100svh) - 190px);overflow:auto}

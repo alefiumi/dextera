@@ -7,7 +7,7 @@
    solo dopo almeno 4 domande). Una risposta giusta a scelta porta al massimo a 1, il tocco a 2, il nome a 3; un errore toglie 1. */
 import {$,shuffle,pick,ding} from './util.js';
 import {app,S,save,head,queue,bonesName} from './state.js';
-import {clearMarks,mark,refreshMastery,resetZoom,showMuscle,muscleHtml,focusItem,focusPts,itemBox,setView,hasView,visibleIn,baseView,showRepere} from './figure.js';
+import {clearMarks,mark,refreshMastery,resetZoom,showMuscle,muscleHtml,focusItem,focusPts,itemBox,setView,hasView,visibleIn,baseView,showRepere,inZone} from './figure.js';
 import * as P from './percorso.js';
 import {openReport} from './segnala.js';
 import {account} from './account.js';
@@ -88,6 +88,8 @@ function showBone(id,hl){
  const v=boneView(id);if(v!==app.view)setView(v,true);
  if(hl){mark(id,'sel');setTimeout(()=>focusItem(id,24),30);return;}
  // tocco: niente evidenza; se l'osso è piccolo la figura si ingrandisce sulla zona del suo gruppo
+ // prima la vista intera: altrimenti restava lo zoom della domanda prima (un angolo della figura o uno spazio vuoto)
+ resetZoom(false);if(inZone())return;
  const b=P.bone(id),p=itemBox(id);
  if(b&&p.length){const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]);if(Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))<app.MOD.W*0.06)setTimeout(()=>focusItem(b.g,14,true),30);}
 }
@@ -337,7 +339,8 @@ function prompt(q){
  if(ps.tipo==='reperi'){const r=P.rep(sid);
   if(t==='tocco'){showBone(r.o,false);return `Su quale osso si trova <b>${esc(I.n)}</b>? Toccalo sulla figura.`;}
   const pt=showRep(sid,false);
-  return `${t==='scelta'?(pt?'Quale repere è segnato in rosso sulla figura?':'Quale repere è descritto?'):(pt?'Scrivi il nome del repere segnato in rosso sulla figura.':'Scrivi il nome del repere descritto.')}<div class="clue">${esc(mask(r.d,[r.n,r.l]))}</div>${r.o?`<small class="mut">Sull'osso ${pt?'':'evidenziato'}: ${esc(P.bone(r.o).n)}</small>`:''}`;}
+  const cl=clueRep(r),what=pt?'segnato in rosso sulla figura':cl?'descritto':'che si trova sull\'osso evidenziato';
+  return `${t==='scelta'?`Quale repere è ${what}?`:`Scrivi il nome del repere ${what}.`}${cl}${r.o?`<small class="mut">Sull'osso${pt?'':' evidenziato'}: ${esc(P.bone(r.o).n)}</small>`:''}`;}
  if(ps.tipo==='muscoli'){const m=mu(sid),drawn=drawMuscle(m);
   const ctx=drawn?'Il muscolo va dall\'origine (O) all\'inserzione (I) segnate sulla figura.':`<span class="tg o">ORIGINE</span> ${esc(m.ot)} · <span class="tg i">INSERZIONE</span> ${esc(m.it)}`;
   return `${t==='scelta'?'Quale muscolo è?':'Scrivi il nome del muscolo.'}<div class="clue">${ctx}</div>`;}
@@ -349,6 +352,8 @@ function prompt(q){
  return `Completa la frase:<br><b>${esc(m.n)}</b> ${q.slot.role==='o'?'ha origine da':'si inserisce su'} ___`;
 }
 // toglie dalla descrizione il nome della struttura (la parte prima dei due punti e le parole del nome)
+// indizio di un repere: la descrizione senza il nome; se senza il nome non resta quasi niente («___.») non si mostra
+function clueRep(r){const t=mask(r.d,[r.n,r.l]);return (t.replace(/_+|[\s.,;:()'’-]+/g,' ').trim().split(' ').filter(w=>w.length>2).length<3)?'':`<div class="clue">${esc(t)}</div>`;}
 function mask(d,names){
  let t=String(d||'').replace(/^[^:]{2,80}:\s*/,'');
  for(const n of names.map(clean).filter(x=>x&&x.length>3))t=t.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'___');
@@ -445,7 +450,7 @@ function presScreen(L,q){
   $('panel').innerHTML=headHtml(L)+`<div class="q" id="lq" tabindex="-1"><small>Nuova struttura</small><br><b>${esc(I.n)}</b></div>`+sw3(L,q.slot)+rows.filter(r=>r[1]).map(([a,b])=>`<p><b>${esc(a)}</b>: ${esc(b)}</p>`).join('')+(nfig(sid).length?'<p class="mut">È evidenziata sulla figura.</p>':'')+`<button class="btn" data-l="next">Ho capito</button>`+foot(q.slot);
   return focusQ();}
  let pt=false;if(ps.tipo==='ossa')showBone(sid,true);else if(ps.tipo==='reperi')pt=showRep(sid);else drawMuscle(mu(sid));
- const extra=ps.tipo==='reperi'&&P.rep(sid).o?`<br><small class="mut">${pt?'Segnato in rosso sulla figura, sull\'osso':'Sull\'osso evidenziato'}: ${esc(P.bone(P.rep(sid).o).n)}</small>`:'';
+ const extra=ps.tipo==='reperi'&&P.rep(sid).o?`<br><small class="mut">${L.v3d?'Segnato in giallo sul modello, sull\'osso':pt?'Segnato in rosso sulla figura, sull\'osso':'Sull\'osso evidenziato'}: ${esc(P.bone(P.rep(sid).o).n)}</small>`:'';
  const line=ps.tipo==='funzione'||ps.tipo==='muscoli'?`<b>Azione</b>: ${esc(mu(sid).a)}`:esc(first(I.d));
  $('panel').innerHTML=headHtml(L)+`<div class="q" id="lq" tabindex="-1"><small>Nuova struttura</small><br><b>${esc(I.n)}</b> <i>${esc(I.l)}</i></div>${sw3(L,q.slot)}<p>${line}${extra}</p><button class="btn" data-l="next">Ho capito</button>`+foot(q.slot);
  focusQ();

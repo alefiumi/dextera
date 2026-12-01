@@ -148,8 +148,11 @@ const MK={base:new THREE.MeshBasicMaterial({color:0x0f766e}),sel:new THREE.MeshB
 for(const k in MK)MK[k].userData.outlineParameters={visible:false};
 const ball=new THREE.SphereGeometry(1,14,10);
 const markers=new THREE.Group();scene.add(markers);
+// il pallino sta sopra la superficie dell'osso (v0.117.2: i punti sono sulla superficie, build/proietta_2d.mjs): spostato verso
+// fuori, dal centro dell'osso, di una parte del suo raggio (nel ciclo di disegno), così non resta mezzo dentro l'osso
 function markerOf(l){
  if(!l.mesh){l.mesh=new THREE.Mesh(ball,MK.base);l.mesh.position.copy(l.p).addScaledVector(l.d,0.001);markers.add(l.mesh);}
+ if(!l.n){const b=byName.get(l.parent);if(b){const v=l.p.clone().sub(boxOf([b]).getCenter(new THREE.Vector3()));l.n=v.lengthSq()>1e-10?v.normalize():l.d.clone();}}
  return l.mesh;
 }
 
@@ -391,7 +394,8 @@ function refresh(noPanel){
  if(S.bones==='on'&&!S.solo){
   if(S.allLm)LMS.forEach(l=>want.add(l));
   const bone=S.part&&S.part.userData.layer==='ossa'?S.part.userData.name:S.lm?S.lm.parent:null;
-  if(bone)(lmByParent.get(bone)||[]).forEach(l=>want.add(l));
+  // nella lezione (vista ridotta) solo il repere chiesto: gli altri dell'osso confondevano
+  if(bone&&!(S.lm&&document.body.classList.contains('mini')))(lmByParent.get(bone)||[]).forEach(l=>want.add(l));
  }
  if(S.lm)want.add(S.lm);
  for(const l of LMS){if(!want.has(l)){if(l.mesh)l.mesh.visible=false;continue;}const k=markerOf(l);k.visible=true;k.material=l===S.lm?MK.sel:MK.base;}
@@ -559,8 +563,21 @@ function musclesAt(l){
   if(!out.some(x=>x[0]===r&&x[1]===k)&&d[k].some(ok))out.push([r,k]);
  return out;
 }
+// da dove guardare un repere (v0.117.2): prima si guardava lungo la direzione dell'etichetta della fonte, a 30 cm, e la telecamera
+// finiva dentro l'altra gamba o sotto il piede. Ora: dal centro dell'osso verso il punto, poi la direzione della fonte, di lato,
+// davanti, dietro, sopra, sotto; vince la prima da cui il punto non è coperto da altre ossa. Distanza secondo la grandezza dell'osso.
+function lmView(l){
+ const bone=byName.get(l.parent),bb=bone?boxOf([bone]):null,c=bb?bb.getCenter(new THREE.Vector3()):l.p.clone();
+ const dist=Math.max(0.14,Math.min(0.4,(bb?bb.getSize(new THREE.Vector3()).length():0.1)*2.4));
+ const solid=[...byName.values()].filter(m=>m.isMesh&&m.visible&&m.userData.layer==='ossa');
+ const side=Math.sign(l.p.x-center.x)||-1;
+ const cand=[l.p.clone().sub(c),l.d.clone(),new THREE.Vector3(side,0,0),new THREE.Vector3(0,0,1),new THREE.Vector3(0,0,-1),new THREE.Vector3(0,1,0),new THREE.Vector3(0,-1,0)].filter(v=>v.lengthSq()>1e-8).map(v=>v.normalize());
+ const rc=new THREE.Raycaster();
+ for(const v of cand){const from=l.p.clone().addScaledVector(v,dist);rc.set(from,v.clone().negate());rc.far=dist+0.01;const h=rc.intersectObjects(solid,false)[0];if(!h||h.distance>=dist-0.006)return from;}
+ return l.p.clone().addScaledVector(cand[0],dist);
+}
 function showLandmark(l,fly=true){
- S.mus=S.combo=null;S.part=null;S.lm=l;S.list=null;refresh();if(fly)flyTo(l.p.clone().addScaledVector(l.d,0.3),l.p.clone());
+ S.mus=S.combo=null;S.part=null;S.lm=l;S.list=null;refresh();if(fly)flyTo(lmView(l),l.p.clone());
  if(!FILES.inserzioni||!FILES.inserzioni.loaded)loadFile('inserzioni').then(()=>{if(S.lm===l)refresh();},()=>{});
 }
 async function showMuscle(root,side=S.side,fly=true,combo=null){
@@ -1223,7 +1240,7 @@ function loop(now){
  const px=2*Math.tan(THREE.MathUtils.degToRad(camera.fov)/2)/view.clientHeight;
  // con tutti i reperi accesi (o nel gioco) i pallini restano piccoli, sennò a corpo intero coprono lo scheletro
  const many=S.allLm||(GAME&&GAME.set==='reperi');
- for(const l of LMS)if(l.mesh&&l.mesh.visible){const d=camera.position.distanceTo(l.mesh.position);l.mesh.scale.setScalar(many&&l!==S.lm?Math.min(0.004,Math.max(0.001,d*px*2.6)):Math.max(0.0012,d*px*(l===S.lm?7:4.5)));}
+ for(const l of LMS)if(l.mesh&&l.mesh.visible){const d=camera.position.distanceTo(l.mesh.position),r=many&&l!==S.lm?Math.min(0.004,Math.max(0.001,d*px*2.6)):Math.max(0.0012,d*px*(l===S.lm?7:4.5));l.mesh.scale.setScalar(r);if(l.n)l.mesh.position.copy(l.p).addScaledVector(l.n,r*0.6);}
  for(const m of pts.children){const d=camera.position.distanceTo(m.position);
   if(m.userData.dot)m.scale.setScalar(Math.max(0.0015,d*px*6));else{const r=Math.max(0.0006,d*px*1.6);m.scale.set(r,m.userData.len,r);}}
  // con una sezione il contorno (facce posteriori ingrandite) riempirebbe di scuro il taglio: lo spengo

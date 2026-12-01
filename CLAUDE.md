@@ -79,6 +79,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Musica che non partiva su iPhone (nessun SQL): v0.115.1, vedi «Musica e suoni».
 - Impostazioni e aiuto sotto ⚙️ (account, sfondo, musica, app, privacy, Aiuto anche senza account) e musica più leggera (nessun SQL): v0.116.0 (correzione delle colonne sul computer v0.116.1), vedi «Impostazioni e aiuto».
 - Intestazione con l'anello dell'esperienza intorno alla foto e 🔥 ⭐ sotto il titolo, 🚀 e 🔖 sui corsi dell'universo (nessun SQL): v0.117.0, vedi «Intestazione e segni dei corsi».
+- Mappa, reperi e zoom della figura (contenuti 48): barra sotto la mappa, briciole accorciate, reperi sulla superficie dell'osso e nelle viste di zona, figura che segue il riquadro, 3D dei reperi (nessun SQL): v0.117.2, vedi «Reperi sull'osso e zoom (v0.117.2)».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1402,6 +1403,26 @@ Scelte dell'autore (01/12/2026, tra due prove grafiche):
 - Icone dei pulsanti in alto: emoji senza spostamenti. In v0.117.0 erano spostate di 2 px (misura con `centri.mjs` nel Chrome headless,
   che disegna le emoji 1,5–2,5 px più a sinistra), ma sull'iPhone e nel Chrome vero dell'autore finivano a destra: tolto in v0.117.1.
   Il centramento delle emoji va controllato sulle schermate del dispositivo vero, non nel Chrome di prova.
+
+## Reperi sull'osso e zoom (v0.117.2, contenuti 48, nessun SQL)
+Visto dall'autore sul telefono (01/12/2026).
+- Reperi: nella fonte il punto di un repere è la posizione dell'etichetta, in metà dei casi a più di 1 cm dall'osso (fino a 7 cm): nel 2D il
+  punto finiva tra le dita, nel 3D i pallini galleggiavano sotto il piede. `snapLm()` in `proietta_2d.mjs` porta ogni punto sul punto più vicino
+  della superficie della sua parte (triangoli di `ossa.glb`) e riscrive `atlante/dati.json` (idempotente; 422 spostati su 567, i reperi di parti
+  che non sono in `ossa.glb` restano). Il punto più vicino non è sempre quello anatomico giusto (es. solco calcaneare): resta da verificare.
+- Reperi delle ossa di mano e piede proiettati anche nelle viste di zona (`mp`, `md`, `pd`, `pp`, solo lato destro, `zoneR`); `repView(rid, osso)`
+  in `figure.js` sceglie prima la vista di zona, poi quella attuale se l'osso ci si vede, poi quella in cui l'osso si vede di più; dei due lati
+  il punto più vicino all'osso evidenziato.
+- Zoom: `focusPts` ricorda l'ultimo riquadro chiesto (`lastF`); se il riquadro sullo schermo cambia forma (scheda più alta, figura che torna dal
+  3D) il ResizeObserver lo rifà con le proporzioni nuove (prima la figura diventava piccola). Pan, pizzico, rotella e doppio tocco lo dimenticano.
+  Domande «tocca l'osso» (`showBone` senza evidenza): prima la vista intera (prima restava lo zoom della domanda prima, anche uno spazio vuoto).
+- Indizio di un repere (`clueRep()` in `lezione.js`): senza il nome, se restano meno di 3 parole non si mostra («___.»).
+- Mappa: suggerimento e pulsanti dello zoom in una barra sotto il disegno (`.mapbar`), non più sopra i nomi dei pianeti. Briciole su una riga
+  con i nomi accorciati da «…» (prima scorrevano e la parte iniziale restava tagliata).
+- 3D nella lezione: telecamera da `lmView()` in `atlante.js` (dal centro dell'osso verso il punto, poi altre direzioni, la prima da cui il punto
+  non è coperto da ossa; distanza secondo la grandezza dell'osso), solo il repere chiesto nella vista ridotta, pallino spostato sopra la
+  superficie; la scheda dice «Segnato in giallo sul modello».
+- Prova: `fix117.mjs` (note delle sessioni, Chrome headless, 28 controlli). Non provato su un iPhone vero.
 
 ## Impostazioni e aiuto (v0.116.0, nessun SQL)
 Chiesto dall'autore (01/12/2026): raggruppare le impostazioni sotto un'icona, con l'account collegato e un aiuto che c'è anche senza account.

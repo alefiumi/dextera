@@ -1160,3 +1160,11 @@ button.opt[data-l=opt]:active,button.opt[data-l=cans]:active,button.opt[data-l=h
 #set{font-size:17px}
 #set.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 @media (min-width:900px) and (min-aspect-ratio:5/4){.setg{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}}
+/* v0.116.1: le colonne delle impostazioni non escono dal loro spazio (un elemento largo, per esempio i pulsanti dell'account o il
+   riquadro del controllo dei contenuti, allargava la colonna di sinistra sotto quella di destra) */
+.pg #panel>.setp{max-width:980px}
+.setg>*,.setcol>*{min-width:0}
+.setc{overflow-wrap:anywhere}
+.setc .chips{flex-wrap:wrap}.setc .chip,.setc .btn{max-width:100%;white-space:normal}
+.setc img,.setc blockquote{max-width:100%}
+.setkv b{min-width:0}

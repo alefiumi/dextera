@@ -77,7 +77,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Grafica della schermata di avvio (nessun SQL): v0.114.0.
 - Musica e suoni, grafica della Flotta, seconda passata (nessun SQL): v0.115.0, vedi «Musica e suoni».
 - Musica che non partiva su iPhone (nessun SQL): v0.115.1, vedi «Musica e suoni».
-- Impostazioni e aiuto sotto ⚙️ (account, sfondo, musica, app, privacy, Aiuto anche senza account) e musica più leggera (nessun SQL): v0.116.0, vedi «Impostazioni e aiuto».
+- Impostazioni e aiuto sotto ⚙️ (account, sfondo, musica, app, privacy, Aiuto anche senza account) e musica più leggera (nessun SQL): v0.116.0 (correzione delle colonne sul computer v0.116.1), vedi «Impostazioni e aiuto».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1402,7 +1402,10 @@ Chiesto dall'autore (01/12/2026): raggruppare le impostazioni sotto un'icona, co
   versione nel testo, pagina di revisione per i docenti). Sul computer due colonne.
 - Profilo: al posto di account e privacy un riquadro «Account e impostazioni» con il pulsante per aprirle. La notifica «Sincronizzazione non
   completa» apre le impostazioni.
-- Prova: `impostazioni.mjs` (note delle sessioni, Chrome headless, 28 controlli).
+- Correzione v0.116.1 (visto dall'autore sul computer, con l'account): la colonna di sinistra si allargava sotto quella di destra (un elemento
+  largo nel riquadro dell'account o del controllo dei contenuti). Ora le colonne hanno `min-width: 0`, i testi lunghi vanno a capo
+  (`overflow-wrap: anywhere`), pulsanti e chip si restringono; pagina larga fino a 980 px.
+- Prova: `impostazioni.mjs` (note delle sessioni, Chrome headless, 28 controlli) e `imp-largo.mjs` (1000 px, sfondo scuro, contenuti lunghi).
 - Flotta, seconda passata (v0.115.0): «I migliori» in quattro riquadri (`.tbtiles`: settimana e mese, per punti e per XP, iniziale, nome su una
   riga, numero grande; prima una tabella con i nomi a capo), tabellone con i giorni in pillole e le righe a riquadri, intestazione più compatta
   sul telefono con un pianeta, sezioni dell'equipaggio separate e con un'icona (`.sgoal`, `.ssfi`, `.smem`), numeri della casata col suo colore.

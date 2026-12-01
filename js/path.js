@@ -8,7 +8,7 @@ import * as P from './percorso.js';
 import {startLesson,startReview,startExam,renderLesson,lessonClick,lessonSubmit,setLessonExit} from './lezione.js';
 import {startSim,simInfo,setSimExit} from './simulazione.js';
 import * as ST from './studia.js';
-import {wireMap,zoomBar} from './mapnav.js';
+import {wireMap,zoomBar,forgetMap} from './mapnav.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UK='dextera-percorso-ui';
@@ -155,7 +155,7 @@ export function renderPath(){
  const IC={mappa:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.2" fill="none" transform="rotate(-20 12 12)"/></svg>',elenco:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none"/></svg>'};
  const tog=`<div class="seg2" role="group" aria-label="Vista">${[['mappa','Mappa'],['elenco','Elenco']].map(([v,n])=>`<button data-p="mode" data-v="${v}" aria-pressed="${ui.mode===v}" title="${n}">${IC[v]}<span class="sr">${n}</span></button>`).join('')}</div>`;
  // nel satellite la mappa mostra il suo pianeta con il satellite evidenziato (sul telefono è nascosta: contano i passi)
- const mapBody=ui.mode==='elenco'?`<div class="lcard">${listHtml(g)}</div>`:`<div class="mapw">${ui.lvl==='universo'?universeSvg():ui.lvl==='sistema'?systemSvg(g):planetSvg(curP,g,ui.lvl==='satellite'?sat:null)}${zoomBar()}<p class="maph" aria-hidden="true">${ui.lvl==='universo'?'Tocca un corso':ui.lvl==='sistema'?'Tocca un pianeta':'Tocca un satellite'} · pizzica o trascina per esplorare</p></div>`;
+ const mapBody=ui.mode==='elenco'?`<div class="lcard">${listHtml(g)}</div>`:`<div class="mapw">${ui.lvl==='universo'?universeSvg():ui.lvl==='sistema'?systemSvg(g):planetSvg(curP,g,ui.lvl==='satellite'?sat:null)}${zoomBar()}<p class="maph" aria-hidden="true">${ui.lvl==='universo'?'Tocca un corso per aprirlo':(ui.lvl==='sistema'?'Tocca un pianeta':'Tocca un satellite')+' · pizzica o trascina per esplorare'}</p></div>`;
  const side=ui.lvl==='satellite'?satHtml(sat,g):infoHtml(g,curP);
  // pulsante Indietro: sale di un livello (nell'app installata su iPhone non c'è il tasto del browser)
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
@@ -165,6 +165,8 @@ export function renderPath(){
  // briciole lunghe sul telefono: si vede la fine (dove sei)
  const cr=$('panel').querySelector('.crumbs');if(cr)cr.scrollLeft=cr.scrollWidth;
  // mappa navigabile: spostamento, zoom, pizzico (mapnav.js); ogni mappa ricorda la sua vista
+ // universo: si ridisegna con le misure vere del riquadro (prima di mostrarlo), così la griglia dei corsi lo riempie e sta al centro
+ if(ui.mode!=='elenco'&&ui.lvl==='universo')fitUniverse();
  if(ui.mode!=='elenco')wireMap($('panel').querySelector('.map'),ui.lvl==='universo'?'u':ui.lvl==='sistema'?'s:'+C.id:'p:'+curP.id,mapFocus);
 }
 // «Ripasso del giorno» (fase 2): accanto a Continua; con dei ripassi da fare oggi ha lui la stella guida
@@ -228,8 +230,11 @@ function moons(x,y,ss,rr,a0,g){
 let draft=null; // scelta in corso nella schermata della prima apertura {percorso, corsi}
 function studioForm(pid,sel,first){
  const cat=P.percorsiCat(),cs=P.corsiDi(pid),on=c=>!sel.length||sel.includes(c.id);
- return `<fieldset class="pstudio"><legend class="kick">Percorso</legend>${cat.map(x=>`<label class="popt${x.ok?'':' off'}"><input type="radio" name="spercorso" data-p="spercorso" value="${esc(x.id)}"${x.id===pid?' checked':''}${x.ok?'':' disabled'}>
-   <span><b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}${x.ok?'':' <small class="mut">in arrivo</small>'}</span></label>`).join('')}</fieldset>
+ // percorso: menu a scomparsa (v0.107.0) con il percorso scelto in vista; dentro le scelte (radio). Scegliendo si richiude
+ const cur=cat.find(x=>x.id===pid)||cat[0];
+ return `<details class="pmenu"><summary><span class="kick">Percorso</span><span class="pmcur"><b>${esc(cur?.nome||'')}</b>${cur?.bozza?' <small class="tag">bozza</small>':''}</span><span class="pmarr" aria-hidden="true">▾</span></summary>
+  <fieldset class="pstudio"><legend class="sr">Scegli il percorso</legend>${cat.map(x=>`<label class="popt${x.ok?'':' off'}"><input type="radio" name="spercorso" data-p="spercorso" value="${esc(x.id)}"${x.id===pid?' checked':''}${x.ok?'':' disabled'}>
+   <span><b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}${x.ok?'':' <small class="mut">in arrivo</small>'}</span></label>`).join('')}</fieldset></details>
   ${materieHtml(pid)}<fieldset class="pstudio"><legend class="kick">I tuoi corsi</legend>${testDi(pid).length?'<p class="mut">L\'anatomia che il test chiede è dentro Biologia, nell\'argomento «Anatomia e fisiologia»: si studia sulle figure dei corsi di anatomia.</p>':''}${cs.map(c=>`<label class="popt"><input type="checkbox" data-p="scorso" value="${esc(c.id)}"${on(c)?' checked':''}>
    <span>${icoOf(c)} <b>${esc(c.nome)}</b> <small class="mut">${P.withPercorso(pid,()=>P.pianeti(c).length)||c.pianeti.length} pianeti</small></span></label>`).join('')}
 </fieldset>`;
@@ -282,26 +287,53 @@ function galaxy(W,H,seed,cx=W/2,cy=H/2){
 const WIDEQ='(min-width:900px) and (min-aspect-ratio:5/4)',wide=()=>matchMedia(WIDEQ).matches;
 try{matchMedia(WIDEQ).addEventListener('change',()=>{if(app.tab==='path'&&!app.L&&$('panel').querySelector('.map'))renderPath();});}catch(e){}
 let mapFocus=null; // punto da tenere al centro all'inizio (corso aperto, satellite scelto)
-function universeSvg(){
+function fitUniverse(){
+ const m=$('panel').querySelector('.map');if(!m)return false;
+ const r=m.getBoundingClientRect();if(r.width<50||r.height<50)return false;
+ const nb=[Math.round(r.width),Math.round(r.height)],ch=Math.abs(nb[0]-ubox[0])>2||Math.abs(nb[1]-ubox[1])>2;ubox=nb;
+ let svg=m;if(ch){forgetMap('u');const t=document.createElement('div');t.innerHTML=universeSvg();svg=t.firstElementChild;m.replaceWith(svg);}
+ // tutto in vista: niente pulsanti dello zoom sopra i corsi (pizzico e rotella restano)
+ svg.parentElement?.classList.toggle('fit',svg.viewBox.baseVal.height<=ubox[1]+1);
+ return ch;
+}
+// cambiando le misure della finestra l'universo si ridisegna (la vista ricordata si azzera: il disegno è un altro)
+{let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
+ if(app.tab!=='path'||app.L||ui.lvl!=='universo'||ui.mode==='elenco')return;const m=$('panel').querySelector('.map');if(!m)return;
+ const r=m.getBoundingClientRect();if(Math.abs(r.width-ubox[0])>8||Math.abs(r.height-ubox[1])>8){forgetMap('u');renderPath();}},250);});}
+// universo (v0.107.0): in 2D come nella prima versione (sole e pianeti su orbite circolari), ma in una griglia centrata che riempie
+// il riquadro: le colonne si scelgono dal numero dei corsi e dalla forma del riquadro (bw × bh, in pixel), l'ultima fila è centrata e
+// ogni sistema si ingrandisce fino a riempire la sua cella (un corso solo sta al centro, grande). Con tanti corsi su uno schermo piccolo
+// le celle non scendono sotto KMIN: il disegno diventa più alto e si scorre (mapnav.js)
+const UKMIN=.72,UKMAX=1.8,UTOP=40; // UTOP: spazio in alto per la scritta «Tocca un corso»
+let ubox=[360,480]; // misure dell'ultimo riquadro della mappa (renderPath le aggiorna dopo averlo disegnato)
+function universeSvg(bw=ubox[0],bh=ubox[1]){
  const C=P.corso(),CS=P.corsi(),mine=CS.filter(P.isMine),rest=CS.filter(c=>!P.isMine(c)),AR=P.corsiArrivo();
- // ogni corso è un piccolo sistema (sole, pianeti su orbite inclinate): a zig-zag lungo la galassia, prima i corsi scelti, poi gli altri, poi quelli in arrivo
- const L=[...mine,...rest,...AR],WD=wide(),W=WD?720:380,H=WD?Math.max(560,Math.ceil(L.length/4)*270+200):Math.max(560,L.length*140+150);
- // telefono: a zig-zag dall'alto in basso; computer: a zig-zag da sinistra a destra, quattro per fila
- const pos=(c,i)=>{const h=hash(c.id)-.5,v=hash(c.id+'y')-.5;
-  return WD?[+(110+(i%4)*167+h*30).toFixed(1),+(150+Math.floor(i/4)*270+(i%2)*120+v*26).toFixed(1)]:[+((i%2?278:102)+h*36).toFixed(1),+(130+i*140+v*26).toFixed(1)];};
- const disc=(c,X,Y,pls,lit)=>{const t=-25+hash(c.id+'t')*50,a0=hash(c.id+'a')*360;
-  return pls.map((p,i)=>{const r=38+i*11;const [x,y]=onEll(X,Y,r,r*.62,t,a0+i*137.5);return ell(X,Y,r,r*.62,t)+(lit?planetBody(p,x,y,7.5):`<circle cx="${x}" cy="${y}" r="6" fill="#7d86ad" opacity=".75"/>`);}).join('');};
- const lab=(c,X,Y,n)=>{const ty=Y+n*11*.62+50;return [ty,ty+16*lines(c.nome,20).length];};
- const sys=(c,[X,Y])=>{const pl=P.pianeti(c),ss=P.satelliti(null,c),lit=ss.filter(s=>P.lit(s)).length,[ty,wy]=lab(c,X,Y,pl.length);
+ const L=[...mine,...rest,...AR],n=Math.max(1,L.length);
+ const pls=c=>c.in_arrivo?c.pianeti:P.pianeti(c),R=i=>36+i*12,Rout=c=>R(Math.max(0,pls(c).length-1));
+ // cella di base (scala 1): orbite più esterne, nome su due righe al massimo e riga dei numeri sotto
+ const RM=Math.max(...L.map(Rout),48),LM=Math.max(1,...L.map(c=>lines(c.nome,18).length)),cw0=Math.max(2*RM+36,190),ch0=2*RM+44+18*LM+20;
+ const W=Math.round(bw);let best=null;
+ const ah=bh-UTOP;
+ for(let c=1;c<=n;c++){const r=Math.ceil(n/c),k=Math.min(bw/(c*cw0),ah/(r*ch0));if(!best||k>best.k+1e-6)best={c,r,k};}
+ let {c:cols,r:rows,k}=best;
+ if(k<UKMIN){k=UKMIN;cols=Math.max(1,Math.min(n,Math.floor(bw/(cw0*k))));rows=Math.ceil(n/cols);}
+ k=Math.min(k,UKMAX);
+ const H=Math.round(Math.max(bh,rows*ch0*k+UTOP)),cw=W/cols,ch=(H-UTOP)/rows;
+ // centro del sole di ogni corso: al centro della sua cella, un po' in alto per lasciare spazio al nome; ultima fila centrata
+ const pos=i=>{const r=Math.floor(i/cols),inRow=r===rows-1?n-r*cols:cols,col=i%cols,x0=(cols-inRow)*cw/2;
+  return [+(x0+cw*(col+.5)).toFixed(1),+(UTOP+ch*(r+.5)-(28+17*LM)*k/2).toFixed(1)];};
+ const disc=(c,lit)=>pls(c).map((p,i)=>{const r=R(i),a=(-110+i*95+hash(c.id)*30)*Math.PI/180,x=+(r*Math.cos(a)).toFixed(1),y=+(r*Math.sin(a)).toFixed(1);
+  return `<circle cx="0" cy="0" r="${r}" class="orbit" vector-effect="non-scaling-stroke"/>${lit?planetBody(p,x,y,7.5):`<circle cx="${x}" cy="${y}" r="6" fill="#7d86ad" opacity=".75"/>`}`;}).join('');
+ const lab=(c,cls,wd)=>{const ty=Rout(c)+30;return `${svgText(0,ty,c.nome,cls,18,17)}<text x="0" y="${ty+17*lines(c.nome,18).length}" text-anchor="middle" class="wd">${wd}</text>`;};
+ const g=([X,Y],inner)=>`<g transform="translate(${X} ${Y}) scale(${k.toFixed(3)})">${inner}</g>`;
+ const sys=(c,p)=>{const pl=P.pianeti(c),ss=P.satelliti(null,c),lit=ss.filter(s=>P.lit(s)).length;
   return `<a href="#" data-p="corso" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: ${pl.length} pianeti, ${ss.length} satelliti, ${lit} accesi${c===C?', aperto':''}${P.isMine(c)&&S.studio?.corsi?.length?', tra i tuoi corsi':''}"${c===C?' aria-current="true"':''}>
-  <circle cx="${X}" cy="${Y}" r="76" class="hit"/>${disc(c,X,Y,pl,true)}
-  ${sun(X,Y,24,c)}${c===C?`<circle cx="${X}" cy="${Y}" r="31" class="selr"/>`:''}${svgText(X,ty,c.nome,P.isMine(c)?'lab big':'lab big dim',20,16)}<text x="${X}" y="${wy}" text-anchor="middle" class="wd">${pl.length} pianeti · ${ss.length} satelliti</text></a>`;};
+  ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+14}" class="hit"/>${disc(c,true)}${sun(0,0,21,c)}${c===C?`<circle cx="0" cy="0" r="28" class="selr" vector-effect="non-scaling-stroke"/>`:''}${lab(c,P.isMine(c)?'lab big':'lab big dim',`${pl.length} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`)}`)}</a>`;};
  // corso in arrivo: pianeti spenti (senza luce: non ha passi), si tocca per vedere il programma
- const arr=(c,[X,Y])=>{const [ty,wy]=lab(c,X,Y,c.pianeti.length);return `<a href="#" data-p="arrivo" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: in arrivo, ${c.pianeti.length} pianeti. Tocca per vedere il programma"${ui.arr===c.id?' aria-current="true"':''}>
-  <circle cx="${X}" cy="${Y}" r="76" class="hit"/>${disc(c,X,Y,c.pianeti,false)}
-  ${sun(X,Y,20,c)}<circle cx="${X}" cy="${Y}" r="20" fill="#05071a" opacity=".35"/>${svgText(X,ty,c.nome,'lab big dim',20,16)}<text x="${X}" y="${wy}" text-anchor="middle" class="wd">in arrivo</text></a>`;};
- const P0=L.map(pos);const ci=L.indexOf(C);mapFocus=ci>=0?P0[ci]:null;
- return `${svgOpen(H,'Universo dei corsi',W)}${galaxy(W,H,hash(P.percorsoId()||'base'))}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
+ const arr=(c,p)=>`<a href="#" data-p="arrivo" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: in arrivo, ${c.pianeti.length} pianeti. Tocca per vedere il programma"${ui.arr===c.id?' aria-current="true"':''}>
+  ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+14}" class="hit"/>${disc(c,false)}${sun(0,0,18,c)}<circle cx="0" cy="0" r="18" fill="#05071a" opacity=".35"/>${lab(c,'lab big dim','in arrivo')}`)}</a>`;
+ const P0=L.map((c,i)=>pos(i));const ci=L.indexOf(C);mapFocus=H>bh+1?(ci>=0?P0[ci]:[W/2,bh/2]):null;
+ return `${svgOpen(H,'Universo dei corsi',W)}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
 }
 function systemSvg(g){
  // pianeti su orbite ellittiche inclinate, ad angoli diversi (angolo aureo da un punto che dipende dal corso); intorno a ogni pianeta
@@ -474,8 +506,9 @@ export function pathChange(e){
   let sel=ids.filter(x=>x.checked).map(x=>x.value);if(sel.length===ids.length)sel=[];
   if(sp){const ok=new Set(P.corsiDi(pid).map(c=>c.id));sel=sel.filter(x=>ok.has(x));}
   if(sc&&!ids.some(x=>x.checked)){sc.checked=true;toast('Tieni almeno un corso.');return;}
-  if(!S.studio){draft={percorso:pid,corsi:sel};studioScreen();return;}
+  if(!S.studio){draft={percorso:pid,corsi:sel};studioScreen();if(sp)$('panel').querySelector('.pmenu summary')?.focus({preventScroll:true});return;}
   P.setStudio(pid,sel);if(sp){ui.c='';P.setCorso('');}save();keep();renderPath();toast(sp?'Percorso: '+pName():'Corsi aggiornati');
+  if(sp)$('panel').querySelector('.pmenu summary')?.focus({preventScroll:true});
   return;
  }
  const x=e.target.closest('input[data-p=exam]');

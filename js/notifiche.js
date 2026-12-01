@@ -1,5 +1,5 @@
-/* Notifiche (v0.106.0, file SQL 20261209090000_dextera_notifiche.sql): la campanella in alto (#bell) con il numero delle non lette e la
-   pagina «Notifiche» (scheda 'notif', come il Profilo: senza scheda nella barra, a tutto schermo).
+/* Notifiche (v0.106.0, file SQL 20261209090000_dextera_notifiche.sql): la campanella in alto (#bell) con il numero delle non lette
+   apre e chiude la tendina delle notifiche (#npop, dalla v0.107.0; prima era una pagina a tutto schermo).
    Da dove arrivano:
    - dall'app (notify() di util.js, un evento): badge, livello, satellite acceso, esame superato, stagione vinta, obiettivo d'equipaggio,
      migrazione da BodyMania, ripasso del giorno pronto, serie a rischio, data d'esame vicina, voto di capo e vice aperto, segnalazioni
@@ -31,7 +31,7 @@ const KRE=/^[A-Za-z0-9:._-]{1,120}$/;
 const empty=()=>({uid:null,items:[],del:[],lv:null,app:'',warn:'',t:0,miss:0});
 let C=(()=>{try{const c=JSON.parse(localStorage.getItem(KEY)||'null');return c&&Array.isArray(c.items)?{...empty(),...c}:null;}catch(e){return null;}})()||empty();
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(C));}catch(e){}};
-let HOOK={setTab:()=>{},openSat:()=>{},openFleet:()=>{},isOpen:()=>false};
+let HOOK={setTab:()=>{},openSat:()=>{},openFleet:()=>{}};
 export const setNotifHooks=o=>{HOOK={...HOOK,...o};};
 const UI={g:'',fresh:new Set()};  // filtro del gruppo; non lette quando si è aperta la pagina (restano evidenziate finché si resta)
 const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -59,7 +59,7 @@ function add(o){
  C.items.unshift({k:o.chiave,tipo:String(o.tipo||'').slice(0,40),g,t:String(o.titolo).slice(0,140),x:o.testo?String(o.testo).slice(0,600):'',
   l:o.link&&typeof o.link==='object'?o.link:null,at:Date.now(),r:0,s:0,loc:o.loc||!CLIENT.has(g)?1:0});
  prune();store();bell();
- if(HOOK.isOpen())render();
+ render();
  soon();
  return true;
 }
@@ -117,7 +117,7 @@ export async function syncNotifiche(force){
    }
    C.miss=0;
   }catch(e){if(missing(e))C.miss=Date.now();}
-  finally{store();bell();busy=null;if(HOOK.isOpen())render();}
+  finally{store();bell();busy=null;render();}
  })();
  return busy;
 }
@@ -194,65 +194,100 @@ export async function checkApp(){
 addEventListener('online',()=>soon(1000));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){tickAt=0;tick();soon(1000);}});
 
-/* ---------- pagina ---------- */
+/* ---------- tendina (v0.107.0) ----------
+   La campanella apre e chiude un pannello a tendina sotto l'intestazione (#npop): sopra la scheda in cui si è, che resta com'è.
+   Si chiude con la campanella, con ✕, con Esc o toccando fuori; il fuoco torna sulla campanella. Telefono: a tutta larghezza;
+   computer: 400 px a destra. Aprendolo le non lette diventano lette (restano evidenziate finché è aperto). */
 const quando=at=>{
  const s=Math.max(0,(Date.now()-at)/1000);
  if(s<60)return 'adesso';if(s<3600)return `${Math.floor(s/60)} min fa`;if(s<86400)return `${Math.floor(s/3600)} h fa`;
  const d=new Date(at),o=new Date();o.setHours(0,0,0,0);const n=Math.ceil((o-d)/864e5);
  return n===1?'ieri':d.toLocaleDateString('it',{day:'numeric',month:'long'});
 };
+const giorno=at=>{const o=new Date();o.setHours(0,0,0,0);const t=o.getTime();return at>=t?'Oggi':at>=t-864e5?'Ieri':at>=t-6*864e5?'Questa settimana':'Prima';};
 const ico=i=>ICONE[i.tipo]||GICO[i.g]||'🔔';
 function itemHtml(i){
  const nw=UI.fresh.has(i.k);
- return `<li class="ntf${nw?' new':''}"><span class="nic" aria-hidden="true">${ico(i)}</span><div class="ntx">
+ return `<li class="ntf g-${esc(i.g)}${nw?' new':''}"><span class="nic" aria-hidden="true">${ico(i)}</span><div class="ntx">
   <div class="nt">${nw?'<span class="sr">Nuova: </span>':''}${esc(i.t)}</div>${i.x?`<p>${esc(i.x)}</p>`:''}
-  <small class="mut">${esc(quando(i.at))} · ${esc(GRUPPI[i.g]||'')}</small>
-  ${i.l?`<div class="chips"><button class="chip" data-nf="open" data-k="${esc(i.k)}">Apri</button></div>`:''}</div>
+  <div class="nmeta"><small>${esc(quando(i.at))} · ${esc(GRUPPI[i.g]||'')}</small>${i.l?`<button class="nopen" data-nf="open" data-k="${esc(i.k)}">Apri ›</button>`:''}</div></div>
   <button class="nx" data-nf="del" data-k="${esc(i.k)}" aria-label="Elimina la notifica: ${esc(i.t)}" title="Elimina">✕</button></li>`;
 }
+const pop=()=>$('npop');
+const isOpen=()=>{const p=pop();return !!p&&!p.hidden;};
 export function renderNotif(){
- who();
+ const p=pop();if(!p)return;who();
  const all=C.items.slice().sort((a,b)=>b.at-a.at),gs=[...new Set(all.map(i=>i.g))];
  if(UI.g&&!gs.includes(UI.g))UI.g='';
  const list=UI.g?all.filter(i=>i.g===UI.g):all;
- const chips=gs.length>1?`<div class="chips nfil" role="group" aria-label="Filtra per tipo"><button class="chip${UI.g?'':' on'}" data-nf="g" data-g="" aria-pressed="${!UI.g}">Tutte</button>${
-  Object.keys(GRUPPI).filter(g=>gs.includes(g)).map(g=>`<button class="chip${UI.g===g?' on':''}" data-nf="g" data-g="${g}" aria-pressed="${UI.g===g}">${GICO[g]} ${GRUPPI[g]}</button>`).join('')}</div>`:'';
- const note=!A.user?'<p class="mut small">Senza account le notifiche restano su questo telefono. Con l\'account arrivano anche quelle di amici, gruppi e amministratore.</p>'
-  :C.miss?'<p class="note">Le notifiche di amici, gruppi e amministratore arrivano quando sul server c\'è il file supabase/migrations/20261209090000_dextera_notifiche.sql.</p>'
-  :!online()?'<p class="mut small">📶 Senza connessione: vedi le notifiche già arrivate su questo telefono.</p>':'';
- $('panel').innerHTML=`<div class="prof nfp"><div class="card"><div class="kick">Notifiche</div><h2>${all.length?`${all.length} ${all.length===1?'notifica':'notifiche'}`:'Nessuna notifica'}</h2>${note}${chips}
-  ${list.length?`<ul class="nlist">${list.map(itemHtml).join('')}</ul>`:`<p class="mut">${all.length?'Nessuna notifica di questo tipo.':'Qui trovi badge, traguardi, promemoria di studio, novità di amici e gruppi, esito delle segnalazioni e messaggi dell\'amministratore.'}</p>`}
-  ${all.length?`<div class="chips"><button class="chip bad" data-nf="clear">Elimina tutte</button></div>`:''}
-  <p class="mut small">Le notifiche restano ${A.user?'90':DAYS} giorni.</p></div></div>`;
+ const chips=gs.length>1?`<div class="nfil" role="group" aria-label="Filtra per tipo"><button class="nchip${UI.g?'':' on'}" data-nf="g" data-g="" aria-pressed="${!UI.g}">Tutte</button>${
+  Object.keys(GRUPPI).filter(g=>gs.includes(g)).map(g=>`<button class="nchip${UI.g===g?' on':''}" data-nf="g" data-g="${g}" aria-pressed="${UI.g===g}"><span aria-hidden="true">${GICO[g]}</span> ${GRUPPI[g]}</button>`).join('')}</div>`:'';
+ const note=!A.user?'<p class="nnote">Senza account le notifiche restano su questo telefono. Con l\'account arrivano anche quelle di amici, gruppi e amministratore.</p>'
+  :C.miss?'<p class="nnote">Le notifiche di amici, gruppi e amministratore arrivano quando sul server c\'è il file supabase/migrations/20261209090000_dextera_notifiche.sql.</p>'
+  :!online()?'<p class="nnote">📶 Senza connessione: vedi le notifiche già arrivate su questo telefono.</p>':'';
+ // elenco diviso per giorno (Oggi, Ieri, Questa settimana, Prima)
+ let body='',cur='';
+ if(list.length){for(const i of list){const g=giorno(i.at);if(g!==cur){body+=`${cur?'</ul>':''}<h3 class="nday">${g}</h3><ul class="nlist">`;cur=g;}body+=itemHtml(i);}body+='</ul>';}
+ else body=`<div class="nempty"><span aria-hidden="true">🔔</span><p>${all.length?'Nessuna notifica di questo tipo.':'Tutto tranquillo. Qui arrivano badge, traguardi, promemoria di studio, novità di amici e gruppi, esito delle segnalazioni e messaggi dell\'amministratore.'}</p></div>`;
+ const n=UI.fresh.size;
+ const sc=p.querySelector('.nbody')?.scrollTop||0;
+ p.innerHTML=`<div class="nhead"><div><h2 id="npop-h">Notifiche</h2><small>${all.length?`${all.length} ${all.length===1?'notifica':'notifiche'}${n?` · ${n} ${n===1?'nuova':'nuove'}`:''}`:'Nessuna notifica'}</small></div>
+  ${all.length?`<button class="nclear" data-nf="clear">Elimina ${UI.g?'queste':'tutte'}</button>`:''}<button class="nclose" data-nf="close" aria-label="Chiudi le notifiche" title="Chiudi">✕</button></div>
+  ${chips}<div class="nbody">${note}${body}<p class="nfoot">Le notifiche restano ${A.user?'90':DAYS} giorni.</p></div>`;
+ const b=p.querySelector('.nbody');if(b)b.scrollTop=sc;
 }
-// aprendo la pagina le non lette diventano lette (restano evidenziate finché la pagina è aperta)
+function place(){
+ const p=pop(),h=document.querySelector('header');if(!p||!h)return;
+ p.style.top=Math.round(h.getBoundingClientRect().bottom)+'px';
+}
+// apre la tendina: le non lette diventano lette (restano evidenziate finché è aperta)
 export function openNotif(){
+ const p=pop();if(!p)return;
  UI.fresh=new Set(C.items.filter(i=>!i.r).map(i=>i.k));
  for(const i of C.items)if(!i.r){i.r=1;if(i.s)i.ru=1;}
- store();bell();renderNotif();syncNotifiche(true);
+ store();bell();place();p.hidden=false;renderNotif();
+ const b=$('bell');b?.classList.add('on');b?.setAttribute('aria-expanded','true');
+ p.querySelector('.nclose')?.focus();
+ syncNotifiche(true);
 }
-const render=()=>{if(HOOK.isOpen())renderNotif();};
-export function wireNotif(panel){
- $('bell')?.addEventListener('click',()=>HOOK.setTab('notif'));
- panel.addEventListener('click',e=>{
-  const b=e.target.closest('[data-nf]');if(!b||!HOOK.isOpen())return;
-  const a=b.dataset.nf,k=b.dataset.k;
-  if(a==='g'){UI.g=GRUPPI[b.dataset.g]?b.dataset.g:'';renderNotif();document.querySelector(`[data-nf="g"][data-g="${UI.g}"]`)?.focus();return;}
+export function closeNotif(focus){
+ const p=pop();if(!p||p.hidden)return;
+ p.hidden=true;UI.fresh=new Set();
+ const b=$('bell');b?.classList.remove('on');b?.setAttribute('aria-expanded','false');
+ if(focus)b?.focus();
+}
+export const toggleNotif=()=>isOpen()?closeNotif(true):openNotif();
+const render=()=>{if(isOpen())renderNotif();};
+export function wireNotif(){
+ const b=$('bell'),p=pop();if(!b||!p)return;
+ b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','npop');
+ b.addEventListener('click',e=>{e.stopPropagation();toggleNotif();});
+ // fuori dalla tendina: si chiude (il tocco vale anche per quello che c'è sotto)
+ document.addEventListener('pointerdown',e=>{if(isOpen()&&!p.contains(e.target)&&!b.contains(e.target))closeNotif(false);},true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()){e.preventDefault();closeNotif(true);}});
+ addEventListener('resize',()=>{if(isOpen())place();});
+ p.addEventListener('click',e=>{
+  const t=e.target.closest('[data-nf]');if(!t)return;
+  const a=t.dataset.nf,k=t.dataset.k;
+  if(a==='close'){closeNotif(true);return;}
+  if(a==='g'){UI.g=GRUPPI[t.dataset.g]?t.dataset.g:'';p.querySelector('.nbody')&&(p.querySelector('.nbody').scrollTop=0);renderNotif();p.querySelector(`[data-nf="g"][data-g="${UI.g}"]`)?.focus();return;}
   if(a==='del'){
+   const vis=[...p.querySelectorAll('[data-nf="del"]')],vi=vis.indexOf(t);
    const ix=C.items.findIndex(i=>i.k===k);if(ix<0)return;const [i]=C.items.splice(ix,1);
-   if(i.s)C.del.push(i.k);else if(!i.loc)C.del.push(i.k); // anche le non inviate: un altro telefono potrebbe averla già mandata
+   if(!i.loc)C.del.push(i.k); // anche le non inviate: un altro telefono potrebbe averla già mandata
    store();bell();renderNotif();
-   const nx=document.querySelectorAll('[data-nf="del"]')[ix]||document.querySelectorAll('[data-nf="del"]')[ix-1];(nx||$('panel').querySelector('h2'))?.focus();
+   const nx=p.querySelectorAll('[data-nf="del"]');(nx[vi]||nx[vi-1]||p.querySelector('.nclose'))?.focus();
    toast('Notifica eliminata.',2500);soon(1500);return;
   }
   if(a==='clear'){
    if(!confirm('Eliminare tutte le notifiche'+(UI.g?' di questo tipo':'')+'?'))return;
    const out=C.items.filter(i=>!UI.g||i.g===UI.g);C.items=C.items.filter(i=>!out.includes(i));
    for(const i of out)if(!i.loc)C.del.push(i.k);
-   C.del=[...new Set(C.del)].slice(-500);store();bell();renderNotif();$('panel').querySelector('h2')?.focus();soon(1000);return;
+   C.del=[...new Set(C.del)].slice(-500);store();bell();renderNotif();p.querySelector('.nclose')?.focus();soon(1000);return;
   }
   if(a==='open'){
    const i=C.items.find(x=>x.k===k),l=i?.l;if(!l)return;
+   closeNotif(false);
    if(l.sat&&P.ready()&&P.satById(l.sat)){HOOK.openSat(l.sat);return;}
    if(l.tab==='soc'){HOOK.openFleet({amici:'friends',casate:'houses',equipaggi:'crews'}[l.fleet]||'houses');return;}
    HOOK.setTab(['path','play','atlas','soc','prog'].includes(l.tab)?l.tab:'path');

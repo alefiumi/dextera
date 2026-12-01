@@ -11,7 +11,7 @@ import {renderPath,initPath,pathClick,pathChange,pathSubmit} from './path.js';
 import {lessonTap,lessonClick,lessonSubmit,leaveZone} from './lezione.js';
 import {showInstall,promptInstall,installNow} from './install.js';
 import * as P from './percorso.js';
-import {openNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
+import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
 import {openSat} from './path.js';
 import {openFleet} from './social.js';
 
@@ -56,17 +56,17 @@ window.addEventListener('message',e=>{
    Il Profilo (prog) non ha una scheda: si apre toccando la foto in alto (#me). */
 export function setTab(t){
  if(t!=='play'&&app.L?.tab==='play')leaveZone(); // allenamento della Palestra lasciato a metà: si chiude (torna la lezione messa da parte)
- app.tab=t;document.body.classList.toggle('pg',t==='prog'||t==='notif'||t==='soc'||(t==='path'&&!app.L)); // percorso (fuori dalla lezione), profilo e flotta: tutto lo schermo, senza figura
+ app.tab=t;document.body.classList.toggle('pg',t==='prog'||t==='soc'||(t==='path'&&!app.L)); // percorso (fuori dalla lezione), profilo e flotta: tutto lo schermo, senza figura
  document.querySelectorAll('body>nav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t);});
- if(t!=='prog'&&t!=='notif')$('pw').setAttribute('aria-labelledby','tab-'+t);
- $('me').classList.toggle('on',t==='prog');$('bell')?.classList.toggle('on',t==='notif');
+ if(t!=='prog')$('pw').setAttribute('aria-labelledby','tab-'+t);
+ $('me').classList.toggle('on',t==='prog');closeNotif(false);
  $('asw').hidden=t!=='atlas';$('asw').querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===app.av));
  const a3=t==='atlas'&&app.av==='3d';showAtlas(a3);if(a3)return;
- clearGhosts();clearMarks();baseView();resetZoom(false);refreshMastery();({path:renderPath,atlas:renderExplore,play:renderMenu,prog:renderProg,soc:renderSocial,notif:openNotif})[t]();if(t==='soc')loadSocial();
+ clearGhosts();clearMarks();baseView();resetZoom(false);refreshMastery();({path:renderPath,atlas:renderExplore,play:renderMenu,prog:renderProg,soc:renderSocial})[t]();if(t==='soc')loadSocial();
 }
 $('me').addEventListener('click',()=>setTab('prog'));
-// campanella in alto: pagina delle notifiche (notifiche.js), come il Profilo senza scheda nella barra
-setNotifHooks({setTab,openSat,openFleet,isOpen:()=>app.tab==='notif'});wireNotif($('panel'));bell();
+// campanella in alto: tendina delle notifiche (notifiche.js), si apre e si chiude con la campanella
+setNotifHooks({setTab,openSat,openFleet});wireNotif();bell();
 setSocialOpen(()=>app.tab==='soc');
 /* Freccia sul bordo della scheda sotto la figura: la abbassa (resta una striscia con l'inizio del testo, la figura si allarga)
    e la rialza. La scelta resta salvata (dextera-fold). */

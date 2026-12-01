@@ -67,6 +67,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Migrazione da BodyMania (nessun SQL): v0.104.0, vedi «Migrazione da BodyMania»; in BodyMania l'invito a Dextera (app 64).
 - Mappa del Percorso a galassia, navigabile con spostamento, zoom e pizzico (nessun SQL): v0.105.0, vedi «Mappa a galassia».
 - Notifiche: campanella in alto e pagina delle notifiche, dall'app e dal server, messaggi dell'amministratore (SQL: dextera_notifiche, dextera_avvisi, `20261209090000_dextera_notifiche.sql`): v0.106.0, vedi «Notifiche». Online e SQL applicato il 01/12/2026.
+- Notifiche a tendina, universo in 2D centrato, percorso in un menu a scomparsa (nessun SQL): v0.107.0, vedi «Notifiche» e «Mappa a galassia».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1244,6 +1245,14 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   raggiunge spostando o rimpicciolendo), zoom fino a 3 volte. Ogni mappa ricorda la sua vista finché l'app è aperta (in memoria, niente localStorage).
 - Prova: `mappa.mjs` (note delle sessioni, Chrome headless, 40 controlli in due Chrome: dopo molti tocchi emulati Chrome headless non
   consegna più i tocchi). Passano `fase6d.mjs`, `percorsi.mjs`, `mcb.mjs`, `legacy.mjs`. Non provato su un iPhone vero.
+- Universo in 2D (v0.107.0, chiesto dall'autore): solo al livello dell'universo i corsi tornano come nella prima versione (sole e pianeti su
+  orbite circolari tratteggiate, senza galassia), in una griglia centrata che riempie il riquadro (`universeSvg(bw, bh)` in `path.js`): colonne
+  scelte dal numero dei corsi e dalla forma del riquadro (la scala più grande possibile), ultima fila centrata, ogni sistema ingrandito fino a
+  riempire la sua cella (`UKMAX` 1,8; un corso solo, come il Test UCBM, sta al centro). Sotto `UKMIN` (0,72) il disegno diventa più alto e si
+  scorre. `renderPath` disegna, misura il riquadro e ridisegna con le misure vere (`fitUniverse()`, `ubox`; anche quando cambia la finestra);
+  con tutto in vista i pulsanti dello zoom non si vedono (`.mapw.fit`). Sistema e pianeta restano a galassia.
+- «Cosa studi?» (v0.107.0): la scelta del percorso è un menu a scomparsa (`details.pmenu` in `studioForm()`, chiuso con il percorso scelto in
+  vista; scegliendo si richiude e il fuoco torna sul menu).
 - Colori dei corsi (v0.105.1, chiesto dall'autore): 10 soli diversi, uno per corso di `mappa.json` nello stesso ordine (`SUNS` e `PCS` in
   `path.js`, `COLORI` in `logo.js`): giallo, viola, rosso, azzurro, verde, rosa, ciano, arancio, lime, argento. Prima erano 5 e in MCB i corsi a
   quiz ripetevano i colori dell'anatomia. `controlla_percorsi()` in `testi.py` dà errore con più di 10 corsi (aggiungere colori nei tre elenchi).
@@ -1252,8 +1261,12 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
 Scelte dell'autore (01/12/2026): campanella in alto; per ora solo dentro l'app (niente notifiche push del telefono); ogni tipo di notifica,
 anche dell'amministratore, di sistema e degli errori; tabella sul server, così valgono su tutti i dispositivi.
 - **App** (`js/notifiche.js`, in `APP_FILES`): campanella `#bell` nell'intestazione (prima di 🌙) con il numero delle non lette (`aria-label`
-  «Notifiche, N non lette»); la pagina è la scheda `notif` (come il Profilo: senza scheda nella barra, classe `pg`). Aprendola le non lette
-  diventano lette (restano evidenziate finché la pagina è aperta), filtri per gruppo, «Apri» (link `{tab, fleet, sat}`), ✕ ed «Elimina tutte».
+  «Notifiche, N non lette»). Dalla v0.107.0 (chiesto dall'autore) la campanella apre e chiude una **tendina** (`#npop` dopo l'intestazione in
+  `index.html`, `role="dialog"`, `aria-expanded`/`aria-controls` sulla campanella; `openNotif`, `closeNotif`, `toggleNotif`): sopra la scheda in
+  cui si è, che resta com'è; si chiude con la campanella, con ✕, con Esc (il fuoco torna sulla campanella), toccando fuori (`pointerdown`) e
+  cambiando scheda (`setTab`). Telefono a tutta larghezza, computer 400 px a destra. Elenco diviso per giorno (Oggi, Ieri, Questa settimana,
+  Prima), icona colorata per gruppo, punto per le nuove. Prima era la scheda `notif` a tutto schermo (non c'è più). Aprendola le non lette
+  diventano lette (restano evidenziate finché è aperta), filtri per gruppo, «Apri ›» (link `{tab, fleet, sat}`, chiude la tendina), ✕ ed «Elimina tutte».
   Copia in `dextera-notifiche` (al massimo 200, 60 giorni, si legge offline; cambiando account si svuota, quelle da ospite passano al primo account).
 - **Mandare una notifica dall'app**: `notify({tipo, gruppo, titolo, testo, link, chiave, loc})` di `js/util.js` (un evento `dextera-notifica`:
   nessun import circolare, la usa anche `account.js`). La `chiave` (`^[A-Za-z0-9:._-]{1,120}$`) è unica per persona: la stessa notifica da due

@@ -130,3 +130,4 @@ export function wireMap(svg,key,focus){
 export const zoomBar=()=>`<div class="mapz" role="group" aria-label="Zoom della mappa"><button type="button" data-mz="in" aria-label="Ingrandisci">+</button><button type="button" data-mz="out" aria-label="Rimpicciolisci">−</button><button type="button" data-mz="home" aria-label="Torna alla vista iniziale">⟲</button></div>`;
 // dimentica le viste (per le prove)
 export function resetViews(){VIEWS.clear();}
+export const forgetMap=k=>{VIEWS.delete(k);};

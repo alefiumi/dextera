@@ -7,7 +7,9 @@
    vale subito nell'app. Senza accesso la pagina funziona come prima. */
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
 import {refreshCorr,corrList} from '../js/correzioni.js';
-const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia','mcb-terapie','mcb-scienze','mcb-igiene','mcb-apparati'];
+const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia','mcb-terapie','mcb-scienze','mcb-igiene','mcb-apparati','domande'];
+// domande scritte nel gestionale per i passi dell'anatomia (testi/domande.json, riportate da importa_struttura.py): il file c'è solo dopo la prima
+const FACOLT=new Set(['domande']);
 // test d'ingresso UCBM (fase 6): quesiti per materia (testi/ucbm-<materia>.json); ogni voce è un quesito, mostrato anche come lo vede lo studente
 const PASSO_Q={1:'Concetti',2:'Applicazione',3:'Quesiti del test'};
 // corsi a quiz del percorso MCB (testi/mcb-<corso>.json): stesso formato, il passo 3 si chiama «Quesiti d'esame»
@@ -36,14 +38,15 @@ let SAT=[],SAT_BY={},VOCI=[],DATI=[],shown=PAG;
 
 async function carica(){
  const get=f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.json();});
- const [mappa,...files]=await Promise.all([get('../content/mappa.json'),...TIPI.map(t=>get('../testi/'+t+'.json'))]);
+ const [mappa,...files]=await Promise.all([get('../content/mappa.json'),...TIPI.map(t=>FACOLT.has(t)?get('../testi/'+t+'.json').catch(()=>({voci:[]})):get('../testi/'+t+'.json'))]);
+ const PASSO={};  // id del passo → [satellite, numero, nome]
  // satelliti e strutture di ogni satellite
  const dove={};  // id di content → satelliti
  const add=(id,s)=>{(dove[id]??=new Set()).add(s);};
  // tutti i corsi: il primo con i nomi dei pianeti, gli altri con il nome del corso davanti (es. «Neurologia · Encefalo»)
  mappa.corsi.forEach((co,ci)=>{for(const pl of co.pianeti)for(const s of pl.satelliti){
   SAT.push({id:s.id,nome:s.nome,pianeta:(ci?co.nome+' · ':'')+pl.nome,ordine:s.ordine});
-  for(const p of s.passi){if(Array.isArray(p.strutture))p.strutture.forEach(id=>add(id,s.id));(p.casi||[]).forEach(c=>add('caso.neuro.'+c,s.id));}
+  for(const p of s.passi){PASSO[p.id]=[s.id,p.n,p.nome];if(Array.isArray(p.strutture))p.strutture.forEach(id=>add(id,s.id));(p.casi||[]).forEach(c=>add('caso.neuro.'+c,s.id));}
   for(const g of s.ossa||[])add('g.'+g,s.id);
  }});
  SAT_BY=Object.fromEntries(SAT.map(s=>[s.id,s]));
@@ -67,11 +70,13 @@ async function carica(){
    else if(tipo==='torace'){sez='tor';atl=v.ref;}
    else if(tipo==='encefalo'||tipo==='nervi-cranici'){sez='enc';if(tipo==='encefalo')atl=v.ref;if(tipo==='nervi-cranici')nome='Nervo '+v.numero+' – '+nome;}
    else if(isQz(tipo)){sats=[v.sat];const d=String(v.dati?.domanda?.valore||'');nome=`Quesito ${+v.id.split('.').pop()} · ${passoQ(tipo,v.passo)}: ${d.length>80?d.slice(0,78)+'…':d}`;}
+   else if(tipo==='domande'){const [sid,,pn]=PASSO[v.passo]||[];sats=sid?[sid]:[];const d=String(v.dati?.domanda?.valore||'');nome=`Domanda ${+v.id.split('.').pop()} · ${pn||v.passo}: ${d.length>80?d.slice(0,78)+'…':d}`;}
    else if(tipo==='correzioni'){sez='corr';nome=(TIPO_IT[v.tipo]||v.tipo)+(v.muscolo?': '+v.muscolo:v.cerca?': «'+v.cerca+'»':v.parte?': '+v.parte:'');
     if(v.muscolo){sats=satOf([slug(v.muscolo)]);atl=v.muscolo;}}
    if(!sats.length&&!sez)sez='altro';
    const voce={id:v.id,tipo,nome,ref:v.ref,atl,sats,sez,lez:v.lezione||'',campi:F.campi||{motivo:'Motivo'},dati:[]};
    if(isQz(tipo))voce.quiz={passo:v.passo,nome:passoQ(tipo,v.passo),unita:v.unita||''};
+   if(tipo==='domande'){const [,n,pn]=PASSO[v.passo]||[];voce.quiz={passo:n||v.passo,nome:pn||'',unita:v.unita||'',libera:true};}
    if(tipo==='casi'&&v.modulo==='neuro')voce.caso={n:+String(v.caso).replace(/\D/g,''),struttura:v.struttura,snome:NOMEN[v.struttura]||'',sat:v.satellite};
    const dati=v.dati?Object.entries(v.dati):[['motivo',{valore:v.motivo,fonte:v.fonte,stato:v.stato,verifica:v.verifica}]];
    for(const [c,d] of dati){
@@ -160,14 +165,15 @@ function quizHtml(voce){
  const val=k=>corr(k)||d[k]?.valore||'';
  const lst=k=>(corr(k)?corr(k).split('|'):(d[k]?.valore||'').split(SEP)).map(s=>s.trim()).filter(Boolean);
  const opz=lst('opzioni'),scr=lst('scritta'),avv=[];
- if(opz.length!==5)avv.push(`Le opzioni sono ${opz.length}: servono 5.`);
+ if(voce.quiz.libera){if(opz.length<2||opz.length>6)avv.push(`Le opzioni sono ${opz.length}: ne servono da 2 a 6.`);}
+ else if(opz.length!==5)avv.push(`Le opzioni sono ${opz.length}: servono 5.`);
  if(new Set(opz.map(norm)).size<opz.length)avv.push('Ci sono opzioni ripetute.');
  const par=t=>String(t).split(/\n+/).filter(Boolean).map(x=>`<p class="small">${esc(x)}</p>`).join('');
  return `<div class="caso"><details open><summary class="small"><b>Come lo vede lo studente</b> · passo ${voce.quiz.passo} (${esc(voce.quiz.nome||'')})</summary>
   ${val('concetto')?`<p class="small mut">Prima della domanda, il concetto:</p>${par(val('concetto'))}`:''}
   <p class="small"><b>${esc(val('domanda'))}</b></p>
   <ul class="opz">${opz.map((o,i)=>i===0?`<li class="giusta"><span aria-hidden="true">✓</span> ${esc(o)} <span class="sr">(risposta giusta)</span></li>`:`<li>${esc(o)}</li>`).join('')}</ul>
-  <p class="small mut">Nell'app le opzioni si mescolano. ${voce.quiz.passo===3?'Passo 3: solo scelta, con il tempo.':scr.length?`Risposta scritta accettata: ${scr.map(x=>'«'+esc(x)+'»').join(', ')}${voce.quiz.unita?' (in '+esc(voce.quiz.unita)+')':''}. Accenti, maiuscole e articoli non contano; i numeri valgono con il 2% di tolleranza.`:'Solo scelta (nessuna risposta scritta).'}</p>
+  <p class="small mut">Nell'app le opzioni si mescolano. ${voce.quiz.passo===3&&!voce.quiz.libera?'Passo 3: solo scelta, con il tempo.':scr.length?`Risposta scritta accettata: ${scr.map(x=>'«'+esc(x)+'»').join(', ')}${voce.quiz.unita?' (in '+esc(voce.quiz.unita)+')':''}. Accenti, maiuscole e articoli non contano; i numeri valgono con il 2% di tolleranza.`:'Solo scelta (nessuna risposta scritta).'}</p>
   ${val('spiegazione')?`<p class="small"><b>Spiegazione:</b> ${esc(val('spiegazione'))}</p>`:''}</details>
   ${avv.map(a=>`<p class="avv" role="note">⚠️ ${esc(a)}</p>`).join('')}
   <div class="row noprint"><button class="btn small" data-tutto="${esc(voce.id)}">Segna giusti i dati ancora da segnare</button></div></div>`;
@@ -273,7 +279,7 @@ const salvaCoda=()=>{try{localStorage.setItem(QK,JSON.stringify(PEND));}catch(e)
 const NOMI_T={ossa:'Ossa',reperi:'Reperi',muscoli:'Muscoli',encefalo:'Encefalo',
  'nervi-cranici':'Nervi cranici',torace:'Cuore, vasi e polmoni',gruppi:'Gruppi',casi:'Casi clinici',neuro:'Neurologia',correzioni:'Correzioni alla fonte',
  'ucbm-biologia':'UCBM Biologia','ucbm-chimica':'UCBM Chimica','ucbm-fisica':'UCBM Fisica','mcb-patologia':'MCB Patologia',
- 'mcb-terapie':'MCB Terapie','mcb-scienze':'MCB Scienze','mcb-igiene':'MCB Igiene','mcb-apparati':'MCB Altri apparati'};
+ 'mcb-terapie':'MCB Terapie','mcb-scienze':'MCB Scienze','mcb-igiene':'MCB Igiene','mcb-apparati':'MCB Altri apparati',domande:'Domande del gestionale'};
 const HINT={dextera_area:'È fuori dalle tue aree.',dextera_revisore:'Questo account non è un docente revisore.',
  dextera_valore:'Scrivi il valore giusto.',dextera_dato:'Dato sconosciuto.',dextera_troppe:'Hai troppe proposte in attesa.'};
 // posso segnare questo dato? senza account sempre (resta nel browser); con l'account solo nelle mie aree

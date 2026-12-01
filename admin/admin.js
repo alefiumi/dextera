@@ -281,7 +281,7 @@ function decideDialog(form,stato){
 const NOMI_T={ossa:'Ossa',reperi:'Reperi',muscoli:'Muscoli',encefalo:'Encefalo',
  'nervi-cranici':'Nervi cranici',torace:'Cuore, vasi e polmoni',gruppi:'Gruppi',casi:'Casi clinici',neuro:'Neurologia',correzioni:'Correzioni alla fonte',
  'ucbm-biologia':'UCBM Biologia','ucbm-chimica':'UCBM Chimica','ucbm-fisica':'UCBM Fisica','mcb-patologia':'MCB Patologia',
- 'mcb-terapie':'MCB Terapie','mcb-scienze':'MCB Scienze','mcb-igiene':'MCB Igiene','mcb-apparati':'MCB Altri apparati'};
+ 'mcb-terapie':'MCB Terapie','mcb-scienze':'MCB Scienze','mcb-igiene':'MCB Igiene','mcb-apparati':'MCB Altri apparati',domande:'Domande del gestionale'};
 const RUOLI={admin:'Amministratore',revisore:'Docente revisore'};
 function staffHtml(){
  const st=V.staff;

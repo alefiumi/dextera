@@ -62,6 +62,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Rilascio 3, regole e badge (SQL: dextera_regole_bozza, dextera_regole, righe `dx-…` in badge_classes): v0.99.0, vedi «Regole e badge». Online e SQL applicato il 30/11/2026.
   Rilascio 4, contenuti di studio spenti (SQL: dextera_studia_conf, products, study_items, entitlements): v0.100.0, vedi «Contenuti di studio». Online e SQL applicato il 30/11/2026.
   Rilascio 5, prima parte, struttura dei corsi e dei percorsi (SQL: nodes, releases): v0.101.0, vedi «Struttura dei corsi». Online e SQL applicato il 01/12/2026. Seconda parte, domande e casi clinici (SQL: controlli di nodes, nessuna tabella nuova): v0.102.0, vedi «Domande e casi». Online e SQL applicato il 01/12/2026.
+  Domande del gestionale nella pagina di revisione (SQL: area «domande», `20261207090000_dextera_revisione_domande.sql`): file SQL da applicare dall'autore.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1170,6 +1171,11 @@ stesso «Pubblica» e stesse versioni della struttura; le domande scritte stanno
   diverse, concetto nel passo 1 dei corsi a quiz, niente risposte scritte nel passo dei quesiti del test; rimettere una domanda com'è nei file la
   toglie dalla bozza. Controlli prima di pubblicare (`dqControlli()`): un caso tolto ma usato da un passo o da un percorso blocca «Pubblica».
   Un `<details>` disegnato già aperto manda «toggle»: si ridisegna solo se lo stato cambia (altrimenti il modulo aperto si svuotava).
+- **Revisione**: `revisione/` legge anche `testi/domande.json` (facoltativo: c'è solo dopo il primo `importa_struttura.py --applica`) e mostra ogni
+  domanda nel satellite del suo passo («Domanda N · <nome del passo>: …», «Come lo vede lo studente», avviso se le opzioni non sono da 2 a 6).
+  Area «domande» per i docenti revisori: file SQL `20261207090000_dextera_revisione_domande.sql` (aree ammesse e `private.tipo_dato`:
+  `domanda.` → `domande`); senza il file la pagina le mostra e le esporta nel CSV, ma il server rifiuta le proposte online. Prove:
+  `revdom.mjs` (Chrome, 5, su una copia con `testi/domande.json`) e `revdom_rls.mjs` (PGlite, 15).
 - Prove (note delle sessioni): `domande_rls.mjs` (PGlite, 50) e `domande.mjs` (Chrome headless con un finto Supabase, 51: domanda nuova e modificata,
   quesito UCBM corretto e rimesso, quesito nuovo e tolto, casi cambiati, nuovi e tolti, errore che blocca, pubblica, file SQL mancante, 375 px, tema
   scuro; app con la domanda giocata in una lezione, quesito tolto, casi cambiati, nessuna versione, dati di BodyMania intatti).

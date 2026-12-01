@@ -69,6 +69,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Notifiche: campanella in alto e pagina delle notifiche, dall'app e dal server, messaggi dell'amministratore (SQL: dextera_notifiche, dextera_avvisi, `20261209090000_dextera_notifiche.sql`): v0.106.0, vedi «Notifiche». Online e SQL applicato il 01/12/2026.
 - Notifiche a tendina, universo in 2D centrato, percorso in un menu a scomparsa (nessun SQL): v0.107.0, vedi «Notifiche» e «Mappa a galassia».
 - Universo a galassia in 2D, numero delle notifiche in un cerchietto, «‹ Indietro» nelle lezioni, ritocchi grafici (nessun SQL): v0.108.0.
+- Universo con tutti i sistemi in vista sul telefono, grafica della Palestra e del Profilo (nessun SQL): v0.109.0.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -426,6 +427,9 @@ descrizioni; quelle con fonte Z-Anatomy dicono da quale vaso nasce o dove sbocca
 - Lezioni, quiz, ripassi, esami, allenamenti, sfide e simulazione: in alto a sinistra «‹ Indietro» (`.lback`, `data-l="quit"`, v0.108.0, al posto
   della ✕) con la destinazione nell'`aria-label` («Indietro: torna al satellite / al pianeta / al percorso / alla Palestra / alla Flotta»).
 - Ritocchi grafici (v0.108.0, blocco in fondo a `style.css`): pulsanti dell'intestazione tutti da 36 px, scheda aperta della barra in basso con
+- Palestra e Profilo (v0.109.0, blocco in fondo a `style.css`): un colore per sezione della Palestra (`gc-puzzle` arancio, `gc-quiz` verde
+  acqua, `gc-d3` viola, classi messe da `sec()` in `game.js`), riquadri dei giochi con icona grande colorata, freccia e sollevamento al passaggio;
+  «Tutte le zone» come pulsante a tendina; nel Profilo numeri con l'icona in un cerchio colorato, «Date degli esami» a tendina, badge guadagnati dorati.
   l'icona in una pillola, pulsanti alti almeno 44 px con ombra e pressione, chip a pillola, riquadri con raggio 20 e ombra morbida.
 - Nelle lezioni muscoli e reperi non si toccano nel 2D (muscoli: scelta e nome; reperi: tocco sull'osso). Tocco sul 3D: vedi «Corso del corpo sul modello 3D».
 - Casi con un osso per risposta (`bid`, gruppo del 2D: `rotula`, `carpo`): `caseIds()` in `percorso.js` li porta alle ossa del gruppo, così
@@ -1257,7 +1261,10 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   vince il girasole se arriva almeno all'88% della migliore. Partenze dal percorso (`hash`): sempre uguali. Un corso solo (Test UCBM) sta al
   centro, grande (`UKMAX` 1,8); sotto `UKMIN` (0,72) il disegno diventa più alto e si scorre. Dietro, una galassia tenue (`galaxy(…, faint)`).
   `renderPath` disegna, misura il riquadro e ridisegna con le misure vere (`fitUniverse()`, `ubox`; anche quando cambia la finestra);
-  con tutto in vista i pulsanti dello zoom non si vedono (`.mapw.fit`). Sistema e pianeta restano a galassia con orbite inclinate.
+  con tutto in vista i pulsanti dello zoom non si vedono (`.mapw.fit`).
+  Dalla v0.109.0 tutti i sistemi stanno nel riquadro anche con 9 corsi (MCB): ogni corso ha il suo ingombro (sistema più nome su più righe e
+  numeri, `foot(k)`), le scritte si disegnano fuori dalla scala a grandezza fissa (10,5–15 px), `UKMIN` 0,3; il riquadro dell'universo è alto
+  lo schermo meno intestazione e barre (`.pv-universo .pmain .map`). Sistema e pianeta restano a galassia con orbite inclinate.
 - «Cosa studi?» (v0.107.0): la scelta del percorso è un menu a scomparsa (`details.pmenu` in `studioForm()`, chiuso con il percorso scelto in
   vista; scegliendo si richiude e il fuoco torna sul menu).
 - Colori dei corsi (v0.105.1, chiesto dall'autore): 10 soli diversi, uno per corso di `mappa.json` nello stesso ordine (`SUNS` e `PCS` in

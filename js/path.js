@@ -303,36 +303,40 @@ function fitUniverse(){
 // universo (v0.107.0–0.108.0): sistemi in 2D come nella prima versione (sole e pianeti su orbite circolari), sparsi come in una galassia
 // che riempie il riquadro (bw × bh, in pixel): un corso solo sta al centro, grande; con tanti corsi su uno schermo piccolo i sistemi non
 // scendono sotto UKMIN: il disegno diventa più alto e si scorre (mapnav.js)
-const UKMIN=.72,UKMAX=1.8,UTOP=40; // UTOP: spazio in alto per la scritta «Tocca un corso»
+const UKMIN=.3,UKMAX=1.8,UTOP=40; // UTOP: spazio in alto per la scritta «Tocca un corso»
 let ubox=[360,480]; // misure dell'ultimo riquadro della mappa (renderPath le aggiorna dopo averlo disegnato)
 function universeSvg(bw=ubox[0],bh=ubox[1]){
  const C=P.corso(),CS=P.corsi(),mine=CS.filter(P.isMine),rest=CS.filter(c=>!P.isMine(c)),AR=P.corsiArrivo();
  const L=[...mine,...rest,...AR],n=Math.max(1,L.length);
  const pls=c=>c.in_arrivo?c.pianeti:P.pianeti(c),R=i=>36+i*12,Rout=c=>R(Math.max(0,pls(c).length-1));
- // cella di base (scala 1): orbite più esterne, nome su due righe al massimo e riga dei numeri sotto
- const RM=Math.max(...L.map(Rout),48),LM=Math.max(1,...L.map(c=>lines(c.nome,18).length)),cw0=Math.max(2*RM+36,190),ch0=2*RM+44+18*LM+20;
- // disposizione a galassia (v0.108.0): punti a girasole (angolo aureo, come i bracci di una galassia, partenza dal percorso) allungati sulla
- // forma del riquadro; poi la scala più grande a cui i sistemi, allontanati un po' se si toccano, stanno tutti dentro senza sovrapporsi
- const W=Math.round(bw),seed=rnd(hash(P.percorsoId()||'base')),dy0=(28+17*LM)/2;
+ // ingombro di un sistema alla scala k: orbite (scalate) e sotto il nome con i numeri, a grandezza fissa (fs px, si legge sempre).
+ // v0.109.0: il disegno sta sempre tutto nel riquadro (chiesto dall'autore: aprendo il percorso si vedono tutti i corsi); i sistemi
+ // si rimpiccioliscono ma i nomi no
+ const RM=Math.max(...L.map(Rout),48)+12;
+ const wdOf=c=>{if(c.in_arrivo)return 'in arrivo';const pl=P.pianeti(c).length,ss=P.satelliti(null,c),lit=ss.filter(x=>P.lit(x)).length;return `${pl} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`;};
+ const NL=L.map(c=>lines(c.nome,14)),WD=L.map(wdOf),fsOf=k=>Math.min(15,Math.max(10.5,9+4*k));
+ // ogni corso ha il suo ingombro (nome corto = meno largo): [w, h] per corso
+ const foot=k=>{const fs=fsOf(k);return {fs,b:L.map((c,i)=>[Math.max(2*RM*k,Math.max(...NL[i].map(l=>l.length))*fs*.6,WD[i].length*fs*.82*.55)+6,2*RM*k+6+NL[i].length*fs*1.15+fs*1.15])};};
+ const W=Math.round(bw),seed=rnd(hash(P.percorsoId()||'base'));
  // punti normalizzati in [0, 1] (il più a sinistra a 0, il più a destra a 1, lo stesso in verticale)
  const norm=Q=>{if(n===1)return [[.5,.5]];const xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   return Q.map(([x,y])=>[x1>x0?(x-x0)/(x1-x0):.5,y1>y0?(y-y0)/(y1-y0):.5]);};
- // girasole: angolo aureo da più punti di partenza; e file sfalsate con piccoli scarti (sempre possibili), per avere sempre una soluzione
+ // girasole: angolo aureo da più punti di partenza (come i bracci di una galassia); e file sfalsate con piccoli scarti, per avere sempre una soluzione
  const cands=[];
  for(let v=0;v<8;v++){const th0=seed()*360;cands.push({g:1,b:norm(L.map((c,i)=>{const rr=Math.sqrt((i+.5)/n),a=(th0+i*137.508)*Math.PI/180;return [rr*Math.cos(a),rr*Math.sin(a)];}))});}
  for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols);cands.push({g:0,b:norm(L.map((c,i)=>{const r=Math.floor(i/cols),inRow=r===rows-1?n-r*cols:cols,cc=i%cols;
   return [(cols-inRow)/2+cc+.5+(cols>1&&inRow>1?(r%2?.22:-.22):0)+(seed()-.5)*.18,r+.5+(seed()-.5)*.22];}))});}
  const place=(base,k,H)=>{
-  const w=cw0*k,h=ch0*k;if(w>W+.5||h>H-UTOP+.5)return null;
-  const X0=w/2,X1=W-w/2,Y0=UTOP+h/2,Y1=H-h/2,cl=(v,a,b)=>Math.min(b,Math.max(a,v));
-  const Q=base.map(([x,y])=>[X0+x*(X1-X0),Y0+y*(Y1-Y0)]);
+  const B=foot(k).b;if(B.some(([w,h])=>w>W+.5||h>H-UTOP+.5))return null;
+  const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),lim=i=>[B[i][0]/2,W-B[i][0]/2,UTOP+B[i][1]/2,H-B[i][1]/2];
+  const Q=base.map(([x,y],i)=>{const [x0,x1,y0,y1]=lim(i);return [x0+x*(x1-x0),y0+y*(y1-y0)];});
   for(let it=0;it<300;it++){let any=false;
-   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=Q[j][0]-Q[i][0],dy=Q[j][1]-Q[i][1],ox=w-Math.abs(dx),oy=h-Math.abs(dy);
+   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const w=(B[i][0]+B[j][0])/2,h=(B[i][1]+B[j][1])/2,dx=Q[j][0]-Q[i][0],dy=Q[j][1]-Q[i][1],ox=w-Math.abs(dx),oy=h-Math.abs(dy);
     if(ox>.5&&oy>.5){any=true;if(ox/w<oy/h){const m=(ox/2+.5)*(dx<0?-1:1);Q[i][0]-=m;Q[j][0]+=m;}else{const m=(oy/2+.5)*(dy<0?-1:1);Q[i][1]-=m;Q[j][1]+=m;}}}
-   for(const q of Q){q[0]=cl(q[0],X0,X1);q[1]=cl(q[1],Y0,Y1);}
+   Q.forEach((q,i)=>{const [x0,x1,y0,y1]=lim(i);q[0]=cl(q[0],x0,x1);q[1]=cl(q[1],y0,y1);});
    if(!any)return Q;}
   return null;};
- const best=(base,H)=>{let lo=.3,hi=UKMAX;if(!place(base,lo,H))return 0;for(let t=0;t<16;t++){const m=(lo+hi)/2;if(place(base,m,H))lo=m;else hi=m;}return lo;};
+ const best=(base,H)=>{let lo=.12,hi=UKMAX;if(!place(base,lo,H))return 0;for(let t=0;t<16;t++){const m=(lo+hi)/2;if(place(base,m,H))lo=m;else hi=m;}return lo;};
  let H=Math.round(bh),k=0,Q=null;
  for(let t=0;t<14;t++){
   const sc=cands.map(c=>({c,k:best(c.b,H)})),top=Math.max(...sc.map(x=>x.k));
@@ -341,18 +345,21 @@ function universeSvg(bw=ubox[0],bh=ubox[1]){
   if(pick&&pick.k>=UKMIN){k=pick.k;Q=place(pick.c.b,k,H);break;}
   H=Math.round(H*1.15);}
  if(!Q){k=UKMIN;Q=cands.map(c=>place(c.b,k,H)).find(Boolean)||cands[cands.length-1].b.map(([x,y])=>[x*W,UTOP+y*(H-UTOP)]);}
- // centro del sole: un po' sopra il centro del suo riquadro, per lasciare spazio al nome
- const pos=i=>[+Q[i][0].toFixed(1),+(Q[i][1]-dy0*k).toFixed(1)];
+ const F=foot(k),fs=F.fs;
+ // centro del sole: in alto nel suo riquadro, sotto ci sono il nome e i numeri
+ const pos=i=>[+Q[i][0].toFixed(1),+(Q[i][1]-F.b[i][1]/2+RM*k).toFixed(1)];
  const disc=(c,lit)=>pls(c).map((p,i)=>{const r=R(i),a=(-110+i*95+hash(c.id)*30)*Math.PI/180,x=+(r*Math.cos(a)).toFixed(1),y=+(r*Math.sin(a)).toFixed(1);
   return `<circle cx="0" cy="0" r="${r}" class="orbit" vector-effect="non-scaling-stroke"/>${lit?planetBody(p,x,y,7.5):`<circle cx="${x}" cy="${y}" r="6" fill="#7d86ad" opacity=".75"/>`}`;}).join('');
- const lab=(c,cls,wd)=>{const ty=Rout(c)+30;return `${svgText(0,ty,c.nome,cls,18,17)}<text x="0" y="${ty+17*lines(c.nome,18).length}" text-anchor="middle" class="wd">${wd}</text>`;};
+ // nome e numeri fuori dalla scala del sistema: grandezza fissa
+ const lab=(c,[X,Y],cls,wd)=>{const ty=+(Y+RM*k+fs).toFixed(1),lh=+(fs*1.15).toFixed(1),nl=lines(c.nome,14);
+  return `${nl.map((l,i)=>`<text x="${X}" y="${(ty+i*lh).toFixed(1)}" text-anchor="middle" class="${cls}" style="font-size:${fs.toFixed(1)}px">${esc(l)}</text>`).join('')}<text x="${X}" y="${(ty+nl.length*lh+fs*.05).toFixed(1)}" text-anchor="middle" class="wd" style="font-size:${(fs*.82).toFixed(1)}px">${wd}</text>`;};
  const g=([X,Y],inner)=>`<g transform="translate(${X} ${Y}) scale(${k.toFixed(3)})">${inner}</g>`;
  const sys=(c,p)=>{const pl=P.pianeti(c),ss=P.satelliti(null,c),lit=ss.filter(s=>P.lit(s)).length;
   return `<a href="#" data-p="corso" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: ${pl.length} pianeti, ${ss.length} satelliti, ${lit} accesi${c===C?', aperto':''}${P.isMine(c)&&S.studio?.corsi?.length?', tra i tuoi corsi':''}"${c===C?' aria-current="true"':''}>
-  ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+14}" class="hit"/>${disc(c,true)}${sun(0,0,21,c)}${c===C?`<circle cx="0" cy="0" r="28" class="selr" vector-effect="non-scaling-stroke"/>`:''}${lab(c,P.isMine(c)?'lab big':'lab big dim',`${pl.length} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`)}`)}</a>`;};
+  ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+14}" class="hit"/>${disc(c,true)}${sun(0,0,21,c)}${c===C?`<circle cx="0" cy="0" r="28" class="selr" vector-effect="non-scaling-stroke"/>`:''}`)}${lab(c,p,P.isMine(c)?'lab big':'lab big dim',`${pl.length} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`)}</a>`;};
  // corso in arrivo: pianeti spenti (senza luce: non ha passi), si tocca per vedere il programma
  const arr=(c,p)=>`<a href="#" data-p="arrivo" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: in arrivo, ${c.pianeti.length} pianeti. Tocca per vedere il programma"${ui.arr===c.id?' aria-current="true"':''}>
-  ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+14}" class="hit"/>${disc(c,false)}${sun(0,0,18,c)}<circle cx="0" cy="0" r="18" fill="#05071a" opacity=".35"/>${lab(c,'lab big dim','in arrivo')}`)}</a>`;
+  ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+14}" class="hit"/>${disc(c,false)}${sun(0,0,18,c)}<circle cx="0" cy="0" r="18" fill="#05071a" opacity=".35"/>`)}${lab(c,p,'lab big dim','in arrivo')}</a>`;
  const P0=L.map((c,i)=>pos(i));const ci=L.indexOf(C);mapFocus=H>bh+1?(ci>=0?P0[ci]:[W/2,bh/2]):null;
  return `${svgOpen(H,'Universo dei corsi',W)}${galaxy(W,H,hash(P.percorsoId()||'base'),W/2,UTOP+(H-UTOP)/2,true)}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
 }

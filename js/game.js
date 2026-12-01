@@ -73,7 +73,7 @@ export function renderMenu(){
  const zon=zoneOn(),zsat=zon&&app.Z&&P.satelliti(null,ZC()).find(s=>s.id===app.Z.id);if(app.Z&&!zsat)app.Z=null; // la zona deve essere del corso della figura aperta
  // riquadri a due colonne come nel prototipo: icona, nome, una riga di spiegazione; le sezioni dicono se si gioca in 2D o sul modello 3D
  const mb=(m,i,t,x)=>`<button class="mode tile" data-mode="${m}"><span class="ti" aria-hidden="true">${i}</span><b>${t}</b><small>${x}</small></button>`;
- const sec=(k,t,n)=>`<h3 class="gsec"><span class="tag">${k}</span>${t}</h3><div class="tiles">${n}</div>`;
+ const sec=(k,t,n,c)=>`<h3 class="gsec gc-${c}"><span class="tag">${k}</span>${t}</h3><div class="tiles gc-${c}">${n}</div>`;
  const brain=app.MOD.id==='cervello',M=app.MOD;
  const what=M.grpn?(app.grp?'per <b>gruppi</b>':'sulle <b>strutture singole</b>'):app.grp?(body?'per <b>gruppi</b> di ossa':'per <b>lobi e aree</b>'):(body?'sulle <b>ossa singole</b>':'su <b>giri e solchi</b>');
  $('panel').innerHTML=`<div class="gym">${zsat?zoneSheet(zsat):zon?zoneHead():''}<div class="card ghead"><div class="kick">Palestra</div><h2>${zon?'Giochi liberi':'Scegli una sfida'}</h2><p class="mut">3 cuori a round. Ogni risposta giusta dà XP e fa salire la maestria (da beige a oro). Ora giochi ${what}: cambia in alto, dove scegli anche la vista.</p></div>`+
@@ -81,10 +81,10 @@ export function renderMenu(){
   mb('puzzle','🧩','Ricomponi','Rimetti al posto i pezzi mancanti')+
   mb('build','🧱','Componi','Collega i pezzi su schermo vuoto')+
   (body?mb('bridge','🌉','Tendine-ponte',"Dall'osso di origine a quello di inserzione"):'')+
-  (M.CASES&&M.CASES.length?mb('case','🩺','Caso clinico','Indizi progressivi: meno ne usi, più XP'):''))+
+  (M.CASES&&M.CASES.length?mb('case','🩺','Caso clinico','Indizi progressivi: meno ne usi, più XP'):''),'puzzle')+
   sec('2D','Quiz',mb('find','🎯','Trova la struttura','Tocca quella giusta sulla figura')+
   (body?mb('musc','💪','Origine e inserzione','Collega ogni muscolo al suo osso'):mb('func',brain?'🧠':'❤️','Funzione → struttura','Quale struttura svolge questa funzione?')+(brain?mb('nc','🔢','Nervi cranici','Nome, numero e funzione dei 12 nervi'):''))+
-  mb('mix','🔀','Misto',"Un po' di tutto"))+
+  mb('mix','🔀','Misto',"Un po' di tutto"),'quiz')+
   // giochi sul modello 3D: si giocano nella scheda Atlante, vista 3D (vedi play3d in ui.js)
   sec('3D','Sul modello 3D',mb('3d-ossa','🦴','Trova l\'osso','Tocca l\'osso giusto sul modello')+
   mb('3d-muscoli','💪','Trova il muscolo','Tra quelli visibili da fuori')+
@@ -96,7 +96,7 @@ export function renderMenu(){
   mb('3d-nervi','🔢','Nervi cranici','Alla base dell\'encefalo')+
   (P.ready()&&P.neuro3d().length?mb('3d-neuro','🧠','Neurologia','Le strutture del corso, sul modello'):'')+
   mb('3d-cuore','🫀','Cuore e grandi vasi','Camere, coronarie, grandi vasi')+
-  mb('3d-polmoni','🫁','Polmoni','Lobi e bronchi'))+'</div>';
+  mb('3d-polmoni','🫁','Polmoni','Lobi e bronchi'),'d3')+'</div>';
  clearMarks();if(zsat)showZone(zsat);
 }
 export const clearGhosts=()=>{document.querySelectorAll('.bone.ghost,.bone.gone,.bone.placed').forEach(g=>g.classList.remove('ghost','gone','placed'));

@@ -66,7 +66,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Tabellone e migliore della Flotta (SQL: colonne tipi e xp_tutto di fleet_days, dextera_azioni, `20261208090000_dextera_tabellone.sql`): v0.103.0, vedi «Tabellone». Online e SQL applicato il 01/12/2026.
 - Migrazione da BodyMania (nessun SQL): v0.104.0, vedi «Migrazione da BodyMania»; in BodyMania l'invito a Dextera (app 64).
 - Mappa del Percorso a galassia, navigabile con spostamento, zoom e pizzico (nessun SQL): v0.105.0, vedi «Mappa a galassia».
-- Notifiche: campanella in alto e pagina delle notifiche, dall'app e dal server, messaggi dell'amministratore (SQL: dextera_notifiche, dextera_avvisi, `20261209090000_dextera_notifiche.sql`): v0.106.0, vedi «Notifiche». File SQL da applicare dall'autore dopo aver pubblicato l'app.
+- Notifiche: campanella in alto e pagina delle notifiche, dall'app e dal server, messaggi dell'amministratore (SQL: dextera_notifiche, dextera_avvisi, `20261209090000_dextera_notifiche.sql`): v0.106.0, vedi «Notifiche». Online e SQL applicato il 01/12/2026.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

@@ -62,7 +62,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Rilascio 3, regole e badge (SQL: dextera_regole_bozza, dextera_regole, righe `dx-…` in badge_classes): v0.99.0, vedi «Regole e badge». Online e SQL applicato il 30/11/2026.
   Rilascio 4, contenuti di studio spenti (SQL: dextera_studia_conf, products, study_items, entitlements): v0.100.0, vedi «Contenuti di studio». Online e SQL applicato il 30/11/2026.
   Rilascio 5, prima parte, struttura dei corsi e dei percorsi (SQL: nodes, releases): v0.101.0, vedi «Struttura dei corsi». Online e SQL applicato il 01/12/2026. Seconda parte, domande e casi clinici (SQL: controlli di nodes, nessuna tabella nuova): v0.102.0, vedi «Domande e casi». Online e SQL applicato il 01/12/2026.
-  Domande del gestionale nella pagina di revisione (SQL: area «domande», `20261207090000_dextera_revisione_domande.sql`): file SQL da applicare dall'autore.
+  Domande del gestionale nella pagina di revisione (SQL: area «domande», `20261207090000_dextera_revisione_domande.sql`): online e SQL applicato il 01/12/2026.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

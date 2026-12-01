@@ -62,7 +62,18 @@ button.chip.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)
 button.chip.on small{color:inherit;opacity:.9}
 #q{width:100%;font:inherit;font-size:16px;padding:9px 12px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .tg{display:inline-block;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700}
-.tg.o{background:#2563eb}.tg.i{background:#ea580c}
+.tg.o{background:#2563eb}.tg.i{background:#c2410c}
+/* grafica (v0.111.0): etichetta in pillola, pulsanti alti 44 px, scelta evidenziata, pannello con un velo di colore in alto */
+#panel .kick{display:inline-block;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);padding:3px 9px;border-radius:999px}
+#panel .h{font-size:21px;margin:6px 0 4px}
+#pw{background:linear-gradient(color-mix(in srgb,var(--acc) 7%,var(--card)),var(--card) 90px)}
+button.chip{min-height:44px;border-radius:14px;transition:border-color .15s,background .15s}
+button.chip:hover{border-color:var(--acc)}
+button.chip.o{border-width:2px}button.chip.i{border-color:#c2410c;border-width:2px}
+.hub button.chip{min-height:72px;border-radius:16px;box-shadow:0 2px 8px #00000012}
+.hub button.chip:hover{transform:translateY(-1px);box-shadow:0 4px 12px #0000001c}
+@media (prefers-reduced-motion:reduce){.hub button.chip:hover{transform:none}}
+#panel .sub{color:var(--ink)}
 /* dentro la scheda "Atlante" dell'app (vista 3D): niente intestazione, la barra di navigazione dell'app sta sotto */
 .emb header{display:none}.emb #theme{display:none} /* nell'app il pulsante sta nell'intestazione dell'app */
 /* durante una partita: niente strati ed encefalo, la vista resta quella del gioco */
@@ -76,6 +87,9 @@ body{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,32vw,460px);gr
 header{grid-area:h}#bar{grid-area:b}#view{grid-area:v}#pw{grid-area:p;max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:0;box-shadow:none}
 #fold{display:none}#pw.fold #panel{max-height:none;-webkit-mask-image:none;mask-image:none}#pw.fold .gh{display:flex}
 }
+/* dentro una lezione dell'app (v0.111.0): solo il modello, la scheda è quella dell'app */
+body.mini #bar,body.mini #pw,body.mini header{display:none}
+@media (min-width:900px) and (min-aspect-ratio:5/4){body.mini{grid-template-columns:minmax(0,1fr);grid-template-areas:"v" "v" "v"}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 </head>

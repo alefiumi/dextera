@@ -7,7 +7,7 @@
    solo dopo almeno 4 domande). Una risposta giusta a scelta porta al massimo a 1, il tocco a 2, il nome a 3; un errore toglie 1. */
 import {$,shuffle,pick} from './util.js';
 import {app,S,save,head,queue,bonesName} from './state.js';
-import {clearMarks,mark,refreshMastery,resetZoom,showMuscle,muscleHtml,focusItem,focusPts,itemBox,setView,hasView,visibleIn,baseView} from './figure.js';
+import {clearMarks,mark,refreshMastery,resetZoom,showMuscle,muscleHtml,focusItem,focusPts,itemBox,setView,hasView,visibleIn,baseView,showRepere} from './figure.js';
 import * as P from './percorso.js';
 import {openReport} from './segnala.js';
 import {account} from './account.js';
@@ -97,6 +97,24 @@ function drawMuscle(m){
  for(const v of app.MOD.views){if(v===app.view)continue;setView(v,true);if(showMuscle(m))return true;}
  baseView();return false;
 }
+
+/* figura in 3D (v0.111.0): nelle schede di spiegazione e dopo ogni risposta l'interruttore 2D | 3D mostra la struttura sul modello
+   (ui.js, evento dextera-3d). Nelle domande la figura torna 2D (il 3D con la struttura evidenziata darebbe la risposta). */
+function id3d(slot){
+ const {sid,ps}=slot;if(P.isQ(sid))return null;if(P.isTor(sid))return {id:sid};
+ if(P.isNeuro(sid)){const r=P.neuro(sid)?.ref;return r?{ref:r}:null;}
+ if(ps.tipo==='ossa')return sid==='o.teeth'?null:{id:sid};
+ if(ps.tipo==='reperi')return {id:sid};
+ return mu(sid)?{id:sid}:null;
+}
+let W3=null; // struttura da mostrare in 3D in questa schermata (null = figura 2D)
+function sw3(L,slot){
+ const d=id3d(slot);if(!d)return '';
+ if(L.v3d)W3=d;
+ return `<div class="l23" role="group" aria-label="Figura"><button data-l="v2d" aria-pressed="${!L.v3d}">2D</button><button data-l="v3d" aria-pressed="${!!L.v3d}">🧊 3D</button></div>${L.v3d?'<small class="mut">Ruota il modello con un dito, avvicina con due.</small>':''}`;
+}
+// repere: il punto sull'osso (v0.111.0); se non si vede in nessuna vista del 2D, l'osso evidenziato come prima
+function showRep(sid,named=true){const r=P.rep(sid);if(showRepere(sid,named?r.n:'',r.o))return true;if(r.o)showBone(r.o,true);return false;}
 
 /* ---------- test UCBM: quesiti senza figura (q.<id>, testi/ucbm-*.json) ----------
    Passo 1 «Concetti»: presentazione del concetto, poi scelta tra 5 e, dove il quesito ha una risposta scritta, il richiamo scritto.
@@ -318,8 +336,8 @@ function prompt(q){
   return t==='tocco'?`Tocca sulla figura:<br><b>${esc(I.n)}</b>`:t==='scelta'?'Come si chiama l\'osso evidenziato sulla figura?':'Scrivi il nome dell\'osso evidenziato sulla figura.';}
  if(ps.tipo==='reperi'){const r=P.rep(sid);
   if(t==='tocco'){showBone(r.o,false);return `Su quale osso si trova <b>${esc(I.n)}</b>? Toccalo sulla figura.`;}
-  if(r.o)showBone(r.o,true);
-  return `${t==='scelta'?'Quale repere è descritto?':'Scrivi il nome del repere descritto.'}<div class="clue">${esc(mask(r.d,[r.n,r.l]))}</div>${r.o?`<small class="mut">Sull'osso evidenziato: ${esc(P.bone(r.o).n)}</small>`:''}`;}
+  const pt=showRep(sid,false);
+  return `${t==='scelta'?(pt?'Quale repere è segnato in rosso sulla figura?':'Quale repere è descritto?'):(pt?'Scrivi il nome del repere segnato in rosso sulla figura.':'Scrivi il nome del repere descritto.')}<div class="clue">${esc(mask(r.d,[r.n,r.l]))}</div>${r.o?`<small class="mut">Sull'osso ${pt?'':'evidenziato'}: ${esc(P.bone(r.o).n)}</small>`:''}`;}
  if(ps.tipo==='muscoli'){const m=mu(sid),drawn=drawMuscle(m);
   const ctx=drawn?'Il muscolo va dall\'origine (O) all\'inserzione (I) segnate sulla figura.':`<span class="tg o">ORIGINE</span> ${esc(m.ot)} · <span class="tg i">INSERZIONE</span> ${esc(m.it)}`;
   return `${t==='scelta'?'Quale muscolo è?':'Scrivi il nome del muscolo.'}<div class="clue">${ctx}</div>`;}
@@ -372,7 +390,8 @@ function headHtml(L){
   <div class="lbar" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${done}"><i style="width:${done/tot*100}%"></i></div>${h}</div>`;
 }
 const title=L=>L.kind==='sfida'?'Sfida · '+esc(L.zone.label):L.kind==='palestra'?'Palestra · '+esc(L.zone.label):L.kind==='esame'?'Esame · '+esc(L.pl.nome):L.kind==='ripasso'?(L.label?'Richiamo · '+esc(L.label):L.daily?'Ripasso del giorno':'Ripasso · '+esc(L.sat?.nome||'')):({lezione:'Lezione',prova:'Lo so già: mettimi alla prova',quiz:'Quiz finale',caso:'Caso clinico'}[L.kind])+' · '+esc(L.ps.nome);
-export function renderLesson(){
+export function renderLesson(){W3=null;renderLesson0();window.dispatchEvent(new CustomEvent('dextera-3d',{detail:W3?{on:true,...W3}:{on:false}}));}
+function renderLesson0(){
  const L=app.L;if(!L)return;
  figMode(L);
  if(L.kind==='sim')return simRender(L);
@@ -423,12 +442,12 @@ function presScreen(L,q){
   return focusQ();}
  if(P.isNeuro(sid)){const n=nx(sid);showNeuro(sid,true);
   const rows=ps.tipo==='strutture'?[['Dove si trova',n.d],['Che cosa fa',n.f]]:[[NL[ps.tipo],ntext(sid,ps.tipo)]];
-  $('panel').innerHTML=headHtml(L)+`<div class="q" id="lq" tabindex="-1"><small>Nuova struttura</small><br><b>${esc(I.n)}</b></div>`+rows.filter(r=>r[1]).map(([a,b])=>`<p><b>${esc(a)}</b>: ${esc(b)}</p>`).join('')+(nfig(sid).length?'<p class="mut">È evidenziata sulla figura.</p>':'')+`<button class="btn" data-l="next">Ho capito</button>`+foot(q.slot);
+  $('panel').innerHTML=headHtml(L)+`<div class="q" id="lq" tabindex="-1"><small>Nuova struttura</small><br><b>${esc(I.n)}</b></div>`+sw3(L,q.slot)+rows.filter(r=>r[1]).map(([a,b])=>`<p><b>${esc(a)}</b>: ${esc(b)}</p>`).join('')+(nfig(sid).length?'<p class="mut">È evidenziata sulla figura.</p>':'')+`<button class="btn" data-l="next">Ho capito</button>`+foot(q.slot);
   return focusQ();}
- if(ps.tipo==='ossa')showBone(sid,true);else if(ps.tipo==='reperi'&&P.rep(sid).o)showBone(P.rep(sid).o,true);else drawMuscle(mu(sid));
- const extra=ps.tipo==='reperi'&&P.rep(sid).o?`<br><small class="mut">Sull'osso evidenziato: ${esc(P.bone(P.rep(sid).o).n)}</small>`:'';
+ let pt=false;if(ps.tipo==='ossa')showBone(sid,true);else if(ps.tipo==='reperi')pt=showRep(sid);else drawMuscle(mu(sid));
+ const extra=ps.tipo==='reperi'&&P.rep(sid).o?`<br><small class="mut">${pt?'Segnato in rosso sulla figura, sull\'osso':'Sull\'osso evidenziato'}: ${esc(P.bone(P.rep(sid).o).n)}</small>`:'';
  const line=ps.tipo==='funzione'||ps.tipo==='muscoli'?`<b>Azione</b>: ${esc(mu(sid).a)}`:esc(first(I.d));
- $('panel').innerHTML=headHtml(L)+`<div class="q" id="lq" tabindex="-1"><small>Nuova struttura</small><br><b>${esc(I.n)}</b> <i>${esc(I.l)}</i></div><p>${line}${extra}</p><button class="btn" data-l="next">Ho capito</button>`+foot(q.slot);
+ $('panel').innerHTML=headHtml(L)+`<div class="q" id="lq" tabindex="-1"><small>Nuova struttura</small><br><b>${esc(I.n)}</b> <i>${esc(I.l)}</i></div>${sw3(L,q.slot)}<p>${line}${extra}</p><button class="btn" data-l="next">Ho capito</button>`+foot(q.slot);
  focusQ();
 }
 
@@ -479,7 +498,7 @@ function feedback(L,q){
   why=`<p>${said??`Hai indicato ${picked}. `}È <b>${esc(I.n)}</b>.</p>`+rows.filter(r=>r[1]).map(([a,b])=>`<p><b>${esc(a)}</b>: ${esc(b)}</p>`).join('')+alt;}
  else if(ps.tipo==='ossa'){showBone(sid,false);mark(sid,'ok');if(!ok&&q.picked&&P.bone(q.picked))mark(q.picked,'bad');
   why=`<p>${said??`Hai indicato ${picked}. `}<b>${esc(I.n)}</b> <i>${esc(I.l)}</i> – ${esc(I.d)}</p>`;}
- else if(ps.tipo==='reperi'){const r=P.rep(sid);if(r.o){showBone(r.o,false);mark(r.o,'ok');}if(!ok&&q.t==='tocco'&&P.bone(q.picked))mark(q.picked,'bad');
+ else if(ps.tipo==='reperi'){const r=P.rep(sid);if(!showRep(sid)&&r.o){showBone(r.o,false);}if(r.o)mark(r.o,'ok');if(!ok&&q.t==='tocco'&&P.bone(q.picked))mark(q.picked,'bad');
   const alt=!ok&&q.t==='scelta'&&P.rep(q.picked)?`<p class="mut">${picked} invece: ${esc(first(P.rep(q.picked).d))}</p>`:'';
   why=`<p>${said??`Hai indicato ${picked}. `}<b>${esc(I.n)}</b>${r.o?` (sull'osso ${esc(P.bone(r.o).n)})`:''}: ${esc(r.d)}</p>${alt}`;}
  else if(ps.tipo==='muscoli'||ps.tipo==='funzione'){const m=mu(sid);drawMuscle(m);
@@ -487,7 +506,7 @@ function feedback(L,q){
   why=`<p>${said??`Hai indicato ${picked}. `}È <b>${esc(m.n)}</b>.</p>${alt}`+muscleHtml(m);}
  else{const m=mu(sid),good=goodBones(m,q.slot.role),r=roleName(q.slot.role);drawMuscle(m);if(!ok&&q.t==='tocco'&&P.bone(q.picked))mark(q.picked,'bad');
   why=`<p><b>${esc(m.n)}</b>: ${r} su <b>${esc(bonesName(good))}</b> (${esc(q.slot.role==='o'?m.ot:m.it)})${ok?'':q.timeout?' · tempo scaduto':`, non su ${picked}`}.</p>`+muscleHtml(m);}
- $('panel').innerHTML=headHtml(L)+`<div class="h ${ok?'okh':'koh'}" id="lq" tabindex="-1">${ok?'✅ Esatto!':q.timeout?'⏱ Tempo scaduto':'❌ Non è giusto'}</div>${why}${rivBtn(L,q)}<button class="btn" data-l="next">${last?(L.kind==='esame'&&L.caso?'Al caso clinico':'Vedi risultato'):'Avanti'}</button>`+foot(q.slot);
+ $('panel').innerHTML=headHtml(L)+`<div class="h ${ok?'okh':'koh'}" id="lq" tabindex="-1">${ok?'✅ Esatto!':q.timeout?'⏱ Tempo scaduto':'❌ Non è giusto'}</div>${timed(L,q)?'':sw3(L,q.slot)}${why}${rivBtn(L,q)}<button class="btn" data-l="next">${last?(L.kind==='esame'&&L.caso?'Al caso clinico':'Vedi risultato'):'Avanti'}</button>`+foot(q.slot);
  focusQ();
 }
 
@@ -631,6 +650,7 @@ export function lessonClick(e){
  const b=e.target.closest('[data-l]');if(!b)return true;
  const a=b.dataset.l;
  if(a==='quit'){quitLesson();return true;}
+ if(a==='v3d'||a==='v2d'){L.v3d=a==='v3d';renderLesson();setTimeout(()=>$('panel').querySelector(`[data-l=${a}]`)?.focus(),0);return true;}
  if(L.kind==='sim'&&a!=='report'){simClick(L,a,b);return true;}
  if(a==='report'){const items=L.screen==='caso'?casoItems(L):L.cur?dataItems(L.cur.slot):[];if(items.length)openReport(items,!!account.user);return true;}
  if(L.screen==='caso'){if(a==='hyp')casoHyp(+b.dataset.i);else if(a==='cans')casoAns(+b.dataset.i);else if(a==='clue'){L.clues++;L.fb='';casoScreen(L);}else if(a==='casoend')casoEnd();return true;}

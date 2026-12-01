@@ -1073,8 +1073,28 @@ function gamePanel(){
    G.set==='neuro'?`<p>${G.res.ok?'':'Hai toccato: <b>'+esc(G.res.hit)+'</b>. '}In verde: <b>${esc(G.cur.n)}</b>${G.cur.f?': '+esc(G.cur.f):''}</p><p class="note">Testo del corso, da verificare. Forme dalla fonte Z-Anatomy.</p>`:G.res.ok?`<p><b>${G.cur.n}</b> ${G.cur.la?`<i>${G.cur.la}</i>`:''}</p>`:`<p>Hai toccato: <b>${G.res.hit}</b>. In verde: <b>${G.cur.n}</b>.</p>`)+
   `<div class="chips"><button class="chip on" data-g="next">${last?'Vedi risultato':'Avanti'}</button></div>`;
 }
+/* ---------- una struttura chiesta dall'app (v0.111.0): lezioni e Atlante 2D, «🧊 3D» ----------
+   id del corso: o.<osso>, r.<repere>, <muscolo> (slug del nome inglese della fonte, come SEL_ID); ref: nome della parte nel modello
+   (neurologia). mini: solo il modello, senza barra e scheda (dentro la lezione, la scheda resta quella dell'app). */
+async function showRef(d){
+ if(GAME)return;
+ S.solo=null;S.cut.ax=null;S.lev=0;S.list=null;S.allLm=false;for(const k in V)V[k]=false;
+ const id=String(d.id||''),sl=id.replace(/^[or]\./,'');
+ if(id.startsWith('r.')){const l=LMS.find(l=>l.id[0]==='r'&&slug(l.b)===sl);if(l){S.bones='on';return showLandmark(l);}}
+ if(id.startsWith('o.')){const ks=Object.keys(DATA.objs).filter(k=>DATA.objs[k][0]==='ossa'&&slug(baseOf(k))===sl),k=ks.find(k=>sideOf(k)==='r')||ks[0];
+  if(k){S.bones='on';await loadFile('ossa').catch(()=>{});const m=byName.get(k);if(m)return selectPart(m,true);}}
+ const mr=Object.keys(DATA.mus).find(r=>slug(r)===sl);if(mr&&!id.startsWith('o.')){S.bones='on';return showMuscle(mr,'r');}
+ // altre strutture (cervello b., cuore c., polmoni p. del 2D, o il nome della parte): la parte con quel nome, dal suo strato
+ const sg=id.replace(/^[a-z]\./,''),gk=d.ref?null:Object.keys(DATA.objs).filter(k=>slug(baseOf(k))===sg);
+ if(gk&&gk.length&&!d.ref)d={...d,ref:baseOf(gk[0])};
+ if(d.ref){const ks=Object.keys(DATA.objs).filter(k=>k===d.ref||baseOf(k)===d.ref),k=ks.find(k=>sideOf(k)==='l')||ks[0];
+  if(k){const lay=DATA.objs[k][0];try{await loadFile(lay);}catch(e){return;}V[lay]=true;if(lay!=='ossa')S.bones='ghost';const m=byName.get(k);if(m)selectPart(m,true);}}
+}
+function setMini(on){document.body.classList.toggle('mini',!!on);wakeHook(2500);}
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||!e.data||!e.data.bm)return;
+ if(e.data.type==='show'){setMini(e.data.mini);showRef(e.data);}
+ else if(e.data.type==='mini')setMini(e.data.on);
  if(e.data.type==='game')startGame(e.data.set,e.data);
  else if(e.data.type==='theme')setTheme(e.data.theme,false);
 });

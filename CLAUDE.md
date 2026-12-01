@@ -71,6 +71,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Universo a galassia in 2D, numero delle notifiche in un cerchietto, «‹ Indietro» nelle lezioni, ritocchi grafici (nessun SQL): v0.108.0.
 - Universo con tutti i sistemi in vista sul telefono, grafica della Palestra e del Profilo (nessun SQL): v0.109.0.
 - Sistemi dell'universo più grandi sul telefono, grafica della Flotta (nessun SQL): v0.110.0.
+- Reperi segnati sulla figura 2D, decorso dei muscoli, passaggio 2D ↔ 3D nelle schede di spiegazione e nell'Atlante 2D, grafica dell'Atlante (nessun SQL, contenuti 46): v0.111.0, vedi «Reperi e muscoli nel 2D».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1313,6 +1314,30 @@ anche dell'amministratore, di sistema e degli errori; tabella sul server, così 
   messaggio»), conferma, elenco dei messaggi mandati.
 - «Scarica i miei dati» ha `notifiche` (dispositivo e server); `privacy.html`: una riga nuova.
 - Prove (note delle sessioni): `notifiche_rls.mjs` (PGlite, 49) e `notifiche.mjs` (Chrome headless con un finto Supabase, 41).
+
+## Reperi e muscoli nel 2D, passaggio al 3D (v0.111.0, contenuti 46)
+Chiesto dall'autore (01/12/2026): nelle lezioni non si capiva dov'è il repere né dove inizia e finisce il muscolo; nelle schede di spiegazione
+si deve poter passare dal 2D al 3D.
+- **Reperi nel 2D**: prima non avevano una posizione nel 2D (neanche in BodyMania). `proietta_2d.mjs` proietta i 606 reperi di `atlante/dati.json`
+  (`lm`, lato destro e copia speculare a sinistra) in ogni vista del corpo, visibili solo se non coperti (z-buffer, 3×3 pixel): 485 si vedono
+  almeno in una vista. `contenuti_2d.py` li scrive in `content/corpo.json` → `lm` {`r.<slug>`: {vista: [[x, y, 'r'|'l'], …]}}; nell'app `app.MOD.LM`.
+- `showRepere(rid, nome, osso)` in `figure.js`: vista attuale o la prima in cui si vede, osso evidenziato, anello rosso che pulsa (`.rping`, fermo
+  con «riduci movimento»), punto rosso ed etichetta col nome, zoom sul punto. Lezioni (`showRep` in `lezione.js`): presentazione «Segnato in rosso
+  sulla figura, sull'osso …», domanda «Quale repere è segnato in rosso?», feedback con il punto; senza posizione resta l'osso evidenziato.
+- `showMuscle`: oltre a O, I e linea, un fuso rosso dal punto di origine a quello di inserzione (il «ventre» del muscolo).
+- **2D ↔ 3D nelle lezioni**: nelle schede di spiegazione (presentazione) e nel feedback l'interruttore `.l23` 2D / 🧊 3D (`sw3()`, `L.v3d`);
+  non nelle domande (il 3D evidenziato darebbe la risposta) né sulle schermate a tempo. `renderLesson()` manda l'evento `dextera-3d`
+  ({on, id, ref}; `id3d()`: ossa, reperi, muscoli, cuore e polmoni `{id}`, neurologia `{ref}`; quesiti senza 3D); `lesson3d()` in `ui.js` mette
+  `body.l3d`, nasconde la figura e mostra l'atlante (iframe) al suo posto in modo ridotto (`{type:'show', mini:true}`, `setMini()`:
+  senza barra né pannello dell'atlante, classe `mini`); il pannello della lezione resta sotto. Cambiando scheda il 3D si chiude.
+- **Atlante 3D** (`showRef(d)` in `atlante.js`, messaggio `show`): `r.` → repere (lato destro), `o.` → osso, slug → muscolo con le aree; altrimenti
+  la parte con lo stesso slug o `ref`, accendendo il suo strato (ossa trasparenti). Ignorato durante una partita.
+- **Atlante 2D**: nella scheda di un osso «🧊 Vedi sul modello 3D» (`.v3`, evento `dextera-atlante3d`: apre l'Atlante 3D intero sulla
+  struttura) e i reperi dell'osso (`data-rp`: punto sulla figura e testo, con «Vedi il repere sul 3D»); anche i muscoli hanno «Vedi il muscolo sul 3D».
+- Grafica dell'Atlante: intestazione con l'icona del modulo (`.ahd`), reperi con il pallino rosso, ruolo dei muscoli in una pillola (origine
+  blu, inserzione arancio scuro, entrambe viola), pulsante scelto evidenziato (`aria-pressed`), scheda del muscolo a riquadro, nervi cranici a
+  riquadri; nell'atlante 3D etichetta a pillola, pulsanti da 44 px, velo di colore in cima al pannello. Arancio dell'inserzione `#c2410c` (contrasto AA).
+- Prova: `reperi.mjs` (note delle sessioni, Chrome headless, 38 controlli su telefono e computer). Non provato su un iPhone vero.
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

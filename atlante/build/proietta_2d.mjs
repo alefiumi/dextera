@@ -331,6 +331,29 @@ body.zviews = {};
   console.log('aree', Object.keys(body.areas).length);
 }
 
+/* ---------- reperi: punto del repere in ogni vista del corpo, se non è coperto da altre ossa (v0.111.0) ----------
+   I reperi della fonte stanno sul lato destro (−X); il modello è simmetrico, quindi il sinistro è lo stesso punto con la X cambiata di
+   segno. Per ogni vista: [x, y, lato] dei lati che si vedono (punto sulla superficie: 4 mm di tolleranza sul z-buffer delle ossa). */
+{
+  const D = JSON.parse(fs.readFileSync(path.join(DIR, 'dati.json')));
+  body.lm = {};
+  for (const [name, , pt] of D.lm) {
+    const out = {};
+    for (const [v, {R, proj, k: kk, ox, oy}] of Object.entries(bodyR)) {
+      const L = [];
+      for (const [sd, X] of [['r', pt[0]], ['l', -pt[0]]]) {
+        const [u, w, d] = proj(X, pt[1], pt[2]), x = Math.floor((u - R.u0) * R.pxPerM), y = Math.floor((w - R.v0) * R.pxPerM);
+        if (x < 0 || y < 0 || x >= R.w || y >= R.h) continue;
+        let top = -Infinity; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const xx = x + i, yy = y + j; if (xx >= 0 && yy >= 0 && xx < R.w && yy < R.h) top = Math.max(top, R.D[yy * R.w + xx]); }
+        if (d >= top - 0.004) L.push([+(((u - R.u0) * R.pxPerM) * kk + ox).toFixed(1), +(((w - R.v0) * R.pxPerM) * kk + oy).toFixed(1), sd]);
+      }
+      if (L.length) out[v] = L;
+    }
+    body.lm[name] = out;
+  }
+  console.log('reperi', Object.keys(body.lm).length, 'visibili in almeno una vista', Object.values(body.lm).filter(o => Object.keys(o).length).length);
+}
+
 /* ---------- encefalo: sei viste ---------- */
 // esclusi: occhio e i nuclei profondi (nuclei della base, nuclei dei nervi cranici…), che in una vista di superficie
 // o in una sezione mediana non si vedono: dove la fonte lascia spazi tra le superfici comparirebbero per errore

@@ -98,7 +98,7 @@ body>nav button.on{color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
 .zc{display:flex;gap:4px;flex:none}
 .zc button{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:700}
 .tg{display:inline-block;color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700}
-.tg.o{background:#2563eb}.tg.i{background:#ea580c}
+.tg.o{background:#2563eb}.tg.i{background:#c2410c}
 .sol div{margin:5px 0}
 .h{font-size:18px;font-weight:700}.h i,.q i{font-weight:400;color:var(--mut);font-size:14px}
 .mut{color:var(--mut);font-size:13px}
@@ -886,3 +886,35 @@ button.mode.tile:focus-visible{outline:3px solid var(--tc,var(--acc))}
 .tbbest thead th:first-child{border-radius:10px 0 0 10px}.tbbest thead th:last-child{border-radius:0 10px 10px 0}
 .tbbest td b,.tbbest td strong{color:var(--ink)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lb.me{background:color-mix(in srgb,#f0b429 10%,var(--card))}}
+/* repere sulla figura 2D (v0.111.0): anello che pulsa intorno al punto */
+#ov .rping{transform-box:fill-box;transform-origin:center;animation:rping 1.6s ease-out infinite}
+@keyframes rping{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
+@media(prefers-reduced-motion:reduce){#ov .rping{animation:none}}
+/* figura in 3D dentro la lezione (v0.111.0): il modello prende il posto della figura 2D, la scheda resta sotto (a destra sul computer) */
+body.l3d #pw,body.l3d #ibar,body.l3d>nav{order:1}
+body.l3d #atlas{position:relative;background:var(--bg)}
+@media (min-width:900px) and (min-aspect-ratio:5/4){body.l3d #atlas{grid-area:f}}
+.l23{display:inline-flex;padding:3px;gap:2px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin:8px 0 2px}
+.l23 button{min-height:36px;min-width:64px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.l23 button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.l23 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.l23+small{display:block;margin-top:2px}
+/* Atlante 2D (v0.111.0): intestazione con l'icona del modulo, reperi in rosso, muscoli con origine e inserzione colorate, scheda del muscolo a riquadro */
+.ahd{display:flex;gap:12px;align-items:center;margin:-2px 0 8px;padding:12px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--card)),color-mix(in srgb,#7c3aed 10%,var(--card)));border:1px solid color-mix(in srgb,var(--acc) 22%,var(--line))}
+.ahd .aic{flex:none;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--card);box-shadow:0 3px 10px #0000001f}
+.ahd>div{min-width:0}.ahd .kick{color:var(--acc)}.ahd h2{margin:2px 0 0;overflow-wrap:anywhere}.ahd .lat{margin:2px 0 0}
+.atl .sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-size:13px;color:var(--ink);margin-top:16px}
+.atl .sub span{font-size:12px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--mut)}
+.atl .tip{border-left:3px solid var(--acc)}
+.atl .aleg{background:var(--bg);border:0;border-radius:12px;padding:8px 12px}
+button.mc.rp{border-color:color-mix(in srgb,var(--bad) 35%,var(--line));background:color-mix(in srgb,var(--bad) 6%,var(--bg))}
+button.mc.rp:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 25%,transparent);margin-right:8px;vertical-align:1px}
+button.mc .rl{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;background:#7c3aed}
+button.mc .rl.o{background:#2563eb}button.mc .rl.i{background:#c2410c}
+button.mc[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--bg));box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 35%,transparent)}
+button.mc.rp[aria-pressed=true]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--bg));box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 30%,transparent)}
+.atl .md{margin-top:12px;font-size:15px;line-height:1.6;background:var(--bg);border:1px solid var(--line);border-left:4px solid #7c3aed;border-radius:14px;padding:12px 14px}
+.atl .md .tg{border-radius:999px;padding:1px 8px;margin-right:2px}
+.atl .v3{margin-top:12px;font-weight:700;border:2px solid color-mix(in srgb,#7c3aed 55%,var(--line));background:color-mix(in srgb,#7c3aed 13%,var(--bg))}
+.atl .v3:hover{border-color:#7c3aed}
+.ncl li{display:block;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:14px;background:var(--bg)}

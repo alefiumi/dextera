@@ -1,7 +1,8 @@
 /* Cambio di modulo e di tab, gestione dei clic su figura, pannello e barra in basso. */
 import {$} from './util.js';
 import {app,S,save,saveGrp,head,touchStreak,bump,queue,itemOf} from './state.js';
-import {buildFig,boneAt,slotAt,clearMarks,refreshMastery,resetZoom,zoomAt,showMuscle,muscleHtml,takePan,setView,focusItem,baseView,viewMenu,closeViewMenu,doubleTapZoom} from './figure.js';
+import {buildFig,boneAt,slotAt,clearMarks,refreshMastery,resetZoom,zoomAt,showMuscle,muscleHtml,takePan,setView,focusItem,baseView,viewMenu,closeViewMenu,doubleTapZoom,showRepere} from './figure.js';
+import {esc as escH} from './studia-testo.js';
 import {renderExplore,showNc,selectBone} from './explore.js';
 import {renderMenu,zoneTap,zoneClick,clearGhosts,startGame,nextQ,answerFind,answerMusc,answerBridge,answerFunc,answerNc,answerCase,bridgePrompt,casePanel} from './game.js';
 import {placeAttempt,freeDrop} from './puzzle.js';
@@ -14,6 +15,8 @@ import * as P from './percorso.js';
 import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
 import {openSat} from './path.js';
 import {openFleet} from './social.js';
+// pulsante di repere o muscolo scelto nella scheda dell'Atlante 2D: resta evidenziato (aria-pressed)
+const pressChip=t=>{for(const b of document.querySelectorAll('#panel .mc[aria-pressed]'))b.setAttribute('aria-pressed',b===t?'true':'false');};
 
 export function useMod(id){
  const MOD=app.MODS[id];if(!MOD)return;
@@ -45,9 +48,25 @@ function play3d(set,sat){
  app.av='3d';setTab('atlas');
  if(atlasReady)atlasWin().postMessage(gameMsg(set,neuro,sel),location.origin);else pending3d=[set,neuro,sel];
 }
+/* Figura in 3D dentro la lezione (v0.111.0): al posto della figura 2D il modello dell'atlante (in modo «mini», senza barra né scheda)
+   con la struttura della scheda; la scheda della lezione resta sotto (a destra sul computer). Lo chiede lezione.js con l'evento
+   dextera-3d {on, id, ref}; si spegne cambiando scheda. */
+let pendingShow=null;
+const toAtlas=m=>{if(atlasReady)atlasWin()?.postMessage({bm:1,...m},location.origin);else pendingShow=m;};
+function lesson3d(d){
+ const on=!!(d&&d.on),was=document.body.classList.contains('l3d');
+ if(!on&&!was)return;
+ document.body.classList.toggle('l3d',on);$('fig').hidden=on;$('atlas').hidden=!on;
+ if(on){if(!$('atlas').firstChild)$('atlas').innerHTML='<iframe src="atlante/index.html" title="Modello 3D della struttura" allow="fullscreen"></iframe>';
+  toAtlas({type:'show',id:d.id||'',ref:d.ref||'',mini:true});}
+ else toAtlas({type:'mini',on:false});
+}
+window.addEventListener('dextera-3d',e=>lesson3d(e.detail));
+// Atlante 2D: «🧊 Vedi sul 3D» di una struttura apre l'atlante 3D intero su di lei
+window.addEventListener('dextera-atlante3d',e=>{app.av='3d';try{localStorage.setItem(AV,'3d');}catch(x){}setTab('atlas');toAtlas({type:'show',id:e.detail.id||'',ref:e.detail.ref||'',mini:false});});
 window.addEventListener('message',e=>{
  const d=e.data;if(e.origin!==location.origin||!d||!d.bm||e.source!==atlasWin())return;
- if(d.type==='ready'){atlasReady=true;if(pending3d){atlasWin().postMessage(gameMsg(...pending3d),location.origin);pending3d=null;}}
+ if(d.type==='ready'){atlasReady=true;if(pending3d){atlasWin().postMessage(gameMsg(...pending3d),location.origin);pending3d=null;}if(pendingShow){atlasWin().postMessage({bm:1,...pendingShow},location.origin);pendingShow=null;}}
  else if(d.type==='res'){touchStreak();if(d.ok){S.xp+=10;S.ok++;bump(d.key,1);}else{S.ko++;bump(d.key,-1);}save();head();}
  else if(d.type==='end'){if(d.done)S.xp+=20;queue.add({module:'3d',mode:d.set,score:d.score|0,total:d.total|0,xp:d.gain|0});save();head();}
  else if(d.type==='menu')setTab('play');
@@ -55,6 +74,7 @@ window.addEventListener('message',e=>{
 /* Schede: Percorso (path), Palestra (play, l'ex Gioca), Atlante (atlas: 2D o 3D), Flotta (soc, l'ex Amici).
    Il Profilo (prog) non ha una scheda: si apre toccando la foto in alto (#me). */
 export function setTab(t){
+ lesson3d({on:false});
  if(t!=='play'&&app.L?.tab==='play')leaveZone(); // allenamento della Palestra lasciato a metà: si chiude (torna la lezione messa da parte)
  app.tab=t;document.body.classList.toggle('pg',t==='prog'||t==='soc'||(t==='path'&&!app.L)); // percorso (fuori dalla lezione), profilo e flotta: tutto lo schermo, senza figura
  document.querySelectorAll('body>nav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t);});
@@ -123,7 +143,9 @@ $('panel').addEventListener('click',e=>{
  const t=e.target.closest('button,.row');if(!t)return;
  const G=app.G;
  if(t.classList.contains('mc')&&t.dataset.sb){selectBone(t.dataset.sb);focusItem(t.dataset.sb,20);}
- else if(t.classList.contains('mc')){const m=app.M.find(x=>x.id===t.dataset.m);const ok=showMuscle(m);$('mdet').innerHTML=muscleHtml(m)+(ok?'':'<p class="mut">Da questa vista i punti di attacco non si vedono: prova l\'altra vista.</p>');}
+ else if(t.classList.contains('v3'))window.dispatchEvent(new CustomEvent('dextera-atlante3d',{detail:{id:t.dataset.id}}));
+ else if(t.classList.contains('mc')&&t.dataset.rp){pressChip(t);const r=app.LEZ.reperi[t.dataset.rp];const ok=showRepere(t.dataset.rp,r.n,r.o);$('mdet').innerHTML=`<div class="md"><b>📍 ${escH(r.n)}</b>${r.l?` <i class="mut">${escH(r.l)}</i>`:''}<br>${escH(r.d)}</div><button class="btn alt v3 wide" data-id="${escH(t.dataset.rp)}">🧊 Vedi il repere sul 3D</button>`+(ok?'':'<p class="mut">Questo repere non si vede in nessuna vista del 2D.</p>');$('mdet').scrollIntoView({block:'nearest'});}
+ else if(t.classList.contains('mc')){pressChip(t);const m=app.M.find(x=>x.id===t.dataset.m);const ok=showMuscle(m);$('mdet').innerHTML=muscleHtml(m)+(app.MOD.id==='corpo'?`<button class="btn alt v3 wide" data-id="${escH(m.id)}">🧊 Vedi il muscolo sul 3D</button>`:'')+(ok?'':'<p class="mut">Da questa vista i punti di attacco non si vedono: prova l\'altra vista.</p>');}
  else if(t.classList.contains('mode')){const m=t.dataset.mode;if(m.startsWith('3d-'))play3d(m.slice(3),t.dataset.sat);else startGame(m);}
  else if(t.classList.contains('opt')&&G&&G.cur.t==='musc')answerMusc(t.dataset.id);
  else if(t.classList.contains('opt')&&G&&G.cur.t==='func')answerFunc(t.dataset.id);

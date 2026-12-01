@@ -181,9 +181,26 @@ export function showMuscle(m){
  const lab=(p,txt,col,above)=>{const wd=txt.length*fs*.56+fs*1.4,hh=fs*1.7,y=above?p[1]-r-hh-u:p[1]+r+u;
   return `<rect x="${p[0]-wd/2}" y="${y}" width="${wd}" height="${hh}" rx="${hh/2}" fill="${col}"/><text x="${p[0]}" y="${y+hh*0.72}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">${txt}</text>`;};
  const dot=(p,l,col)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${col}"/><text x="${p[0]}" y="${p[1]+fs*.36}" text-anchor="middle" font-size="${fs*1.1}" font-weight="700" fill="#fff">${l}</text>`;
- return `<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#7c3aed" stroke-width="${2.2*u}" stroke-dasharray="${5*u} ${4*u}" marker-end="url(#ar)"/>`+
+ // ventre del muscolo (v0.111.0): un fuso rosso dall'origine all'inserzione, così si vede dove inizia, dove finisce e che percorso fa
+ const nx=-dy/d,ny=dx/d,wb=Math.min(d*.22,13*u),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+ const belly=`<path d="M${a[0]} ${a[1]}Q${mx+nx*wb*2} ${my+ny*wb*2} ${b[0]} ${b[1]}Q${mx-nx*wb*2} ${my-ny*wb*2} ${a[0]} ${a[1]}Z" fill="#dc2626" fill-opacity=".32" stroke="#b91c1c" stroke-opacity=".6" stroke-width="${1*u}"/>`;
+ return belly+`<line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="#7c3aed" stroke-width="${2.2*u}" stroke-dasharray="${5*u} ${4*u}" marker-end="url(#ar)"/>`+
   dot(a,'O','#2563eb')+dot(b,'I','#ea580c')+lab(a,'O: '+bone(itemOf(m.o)).n,'#2563eb',down)+lab(b,'I: '+bone(itemOf(m.i)).n,'#ea580c',!down);};
  focusPts([a,b],30);drawOv();
+ return true;
+}
+// Repere sulla figura (v0.111.0): il punto della fonte proiettato in ogni vista (content/corpo.json → lm), con anello, pallino e nome.
+// Si sceglie la vista: quella attuale se ci si vede, altrimenti la prima in cui si vede (prima quelle del corpo, poi le altre).
+export const repView=rid=>{const L=app.MOD.LM?.[rid];if(!L)return null;return L[app.view]?app.view:app.MOD.views.find(v=>L[v])||null;};
+export function showRepere(rid,name,boneId){
+ const L=app.MOD.LM?.[rid];const v=repView(rid);if(!L||!v){ovDraw=null;return false;}
+ if(v!==app.view)setView(v,true);
+ clearMarks();if(boneId)mark(boneId,'sel');
+ const pts=L[v],p=pts.find(q=>q[2]===(v==='ls'?'l':'r'))||pts[0];
+ ovDraw=u=>{const r=5*u,fs=6.5*u,txt=name||'',wd=txt.length*fs*.56+fs*1.4,hh=fs*1.7,up=p[1]>app.MOD.H*.25,y=up?p[1]-r*2.6-hh:p[1]+r*2.6;
+  return `<circle cx="${p[0]}" cy="${p[1]}" r="${r*2.4}" fill="none" stroke="#dc2626" stroke-width="${1.6*u}" class="rping"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#dc2626" stroke="#fff" stroke-width="${1.4*u}"/>`+
+   (txt?`<rect x="${p[0]-wd/2}" y="${y}" width="${wd}" height="${hh}" rx="${hh/2}" fill="#dc2626"/><text x="${p[0]}" y="${y+hh*.72}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">${txt.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</text>`:'');};
+ focusPts([[p[0],p[1]]],22,true,app.MOD.W/3.2);drawOv();
  return true;
 }
 export const muscleHtml=m=>`<div class="md"><b>${m.n}</b> <i class="mut">${m.l||''}</i><br><span class="tg o">ORIGINE</span> ${m.ot}${m.o?` <small class="mut">(${bonesName([m.o,...(m.oa||[])])})</small>`:''}<br><span class="tg i">INSERZIONE</span> ${m.it}${m.i?` <small class="mut">(${bonesName([m.i,...(m.ia||[])])})</small>`:''}<br><b>Azione</b>: ${m.a}${m.nv?`<br><b>Innervazione</b>: ${m.nv}`:''}${m.src?'<br><small class="mut">Ossa ricavate dal testo della scheda: nella fonte mancano le aree.</small>':''}</div>`;

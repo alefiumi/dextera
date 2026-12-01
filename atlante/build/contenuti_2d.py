@@ -129,6 +129,8 @@ def body():
     out = {'id': 'corpo', 'label': '🦴 Corpo', 'W': B['W'], 'H': B['H'], 'views': list(BODY_VIEWS), 'vnames': BODY_VIEWS, 'zviews': ZVIEWS,
            'fonte': 'Forme proiettate dal modello 3D Z-Anatomy (CC BY-SA 4.0), vedi atlante/CREDITI.md',
            'structures': structures, 'groups': out_groups, 'muscles': muscles, 'cases': cases}
+    # reperi (v0.111.0): punto in ogni vista in cui si vede, [x, y, lato], per mostrarli sulla figura nelle lezioni e nell'Atlante 2D
+    if B.get('lm'): out['lm'] = {'r.' + testi.slug(n): v for n, v in sorted(B['lm'].items()) if v}
     changed = testi.scrivi_versionato(path, out)
     both = sum(1 for m in muscles if m['o'] and m['i'])
     print('corpo:', len(structures), 'ossa,', len(out_groups), 'gruppi,', len(muscles), 'muscoli (', both, 'con origine e inserzione;', nofonte, 'completati dal testo )', '' if changed else '(invariato)')

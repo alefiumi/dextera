@@ -73,10 +73,14 @@ const sumPts=p=>TIPI.reduce((s,[k])=>s+(p&&p[k]>0?p[k]:0),0);
 
 /* ---------- disegno ---------- */
 function bestHtml(d){
- const b=d.migliori||{},cell=(x,u)=>x?`<b>${esc(nm(d,x.u))}</b><br><small class="mut">${fmt(x.n)} ${u}</small>`:'<small class="mut">nessuno</small>';
- return `<table class="tbbest"><caption class="sub">⭐ I migliori</caption><thead><tr><th scope="col"><span class="sr">Periodo</span></th><th scope="col">Per punti</th><th scope="col">Per XP</th></tr></thead><tbody>
-  <tr><th scope="row">Settimana</th><td>${cell(b.settimana?.punti,'punti')}</td><td>${cell(b.settimana?.xp,'XP')}</td></tr>
-  <tr><th scope="row">Mese</th><td>${cell(b.mese?.punti,'punti')}</td><td>${cell(b.mese?.xp,'XP')}</td></tr></tbody></table>`;
+ // quattro riquadri: settimana e mese, per punti portati e per XP totali (v0.115.0: prima era una tabella, nomi lunghi andavano a capo)
+ const b=d.migliori||{};
+ const tile=(x,per,u,ic,cl)=>{const n=x?nm(d,x.u):'';return `<li class="tbt ${cl}"><span class="tbk"><span aria-hidden="true">${ic}</span> ${per}<span class="sr"> · per ${u}</span></span>
+  ${x?`<span class="tbw"><span class="tbav" aria-hidden="true">${esc((n.trim()[0]||'?').toUpperCase())}</span><b class="tbname" title="${esc(n)}">${esc(n)}</b></span><span class="tbv">${fmt(x.n)} <small>${u}</small></span>`
+   :'<span class="tbw"><small class="mut">nessuno</small></span>'}</li>`;};
+ return `<div class="tbbest"><h4 class="sub tbh">⭐ I migliori</h4><ul class="tbtiles">
+  ${tile(b.settimana?.punti,'Settimana','punti','⚡','tp')}${tile(b.settimana?.xp,'Settimana','XP','🌟','tx')}
+  ${tile(b.mese?.punti,'Mese','punti','⚡','tp')}${tile(b.mese?.xp,'Mese','XP','🌟','tx')}</ul></div>`;
 }
 function giorniHtml(d){
  if(!d.giorni.length)return '<p class="mut">Negli ultimi 7 giorni nessuno ha portato punti al gruppo.</p>';

@@ -5,7 +5,7 @@
    0 → presentazione e poi scelta tra 4; 1 → richiamo con il tocco (o il nome se la struttura non si tocca nel 2D); 2–3 → nome.
    Almeno 3 domande su 8 non sono a scelta: se mancano, le ultime diventano richiami (tocchi sulle strutture appena presentate
    solo dopo almeno 4 domande). Una risposta giusta a scelta porta al massimo a 1, il tocco a 2, il nome a 3; un errore toglie 1. */
-import {$,shuffle,pick} from './util.js';
+import {$,shuffle,pick,ding} from './util.js';
 import {app,S,save,head,queue,bonesName} from './state.js';
 import {clearMarks,mark,refreshMastery,resetZoom,showMuscle,muscleHtml,focusItem,focusPts,itemBox,setView,hasView,visibleIn,baseView,showRepere} from './figure.js';
 import * as P from './percorso.js';
@@ -470,7 +470,7 @@ function answer(L,q,ok){
  // ripasso: una risposta di richiamo giusta su una struttura che scade entro 1 giorno la porta all'intervallo successivo
  if(P.reviewAnswer(k,ok,q.t!=='scelta'||qRecall(sid))&&L.kind==='ripasso'){L.rv++;P.gain(P.R().ripasso.xp_puntuale,true,P.plsOf(k));} // di progresso (sezione 6)
  const mmax=S.mmax||(S.mmax={}),reached=mmax[k]??m;
- if(ok){S.ok++;L.ok++;P.gain(m>=M.max?X.giusta_gia_3:X.giusta,false);}else{S.ko++;if(L.hearts0)L.hearts--;L.wrong.push(sid);}
+ ding(ok);if(ok){S.ok++;L.ok++;P.gain(m>=M.max?X.giusta_gia_3:X.giusta,false);}else{S.ko++;if(L.hearts0)L.hearts--;L.wrong.push(sid);}
  if(nm>reached){mmax[k]=nm;P.gain(X.livello_nuovo,true,P.plsOf(k));}
  if(nm>m)L.up.push({k,sid,nm});
  if(q.t!=='scelta'||qRecall(sid))L.nonChoice++;
@@ -621,6 +621,7 @@ const torCase=c=>c?.src==='cuore'||c?.src==='polmoni';
 function casoHyp(i){const L=app.L,h=L.hq;L.hyp.push(h.opts[i]===h.right);live(h.opts[i]===h.right?'Ipotesi giusta.':'Ipotesi sbagliata: era '+h.right+'.');L.clues++;L.stage=L.stage==='h1'&&!torCase(L.caso)?'h2':'ans';L.hq=null;casoScreen(L);}
 function casoAns(i){
  const L=app.L,o=shuffleOnce(L)[i],ok=o===L.caso.a;
+ ding(ok);
  if(L.kind==='esame'){
   const E=P.R().esame;
   if(ok){L.solved=L.clues<=E.caso_indizio_max;L.stage='end';live('Esatto.');}

@@ -1041,3 +1041,94 @@ button.opt[data-l=opt]:active,button.opt[data-l=cans]:active,button.opt[data-l=h
  #gate:not(.busy) #gbody{grid-column:2;grid-row:1/-1;align-self:center}
  #gate:not(.busy) .gform{margin-top:0}
 }
+/* Musica e suoni (v0.115.0, musica.js): pulsante 🎵 nell'intestazione e tendina #mpop come quella delle notifiche */
+#mus{flex:none;position:relative;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);padding:0;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .15s,border-color .15s}
+#mus:hover{border-color:var(--acc)}#mus:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#mus.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+#mus.off span{opacity:.45}
+#mus.off::after{content:"";position:absolute;width:22px;height:2px;background:var(--bad);border-radius:2px;transform:rotate(-45deg)}
+#mus.play::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 60%,transparent);animation:mpulse 2.4s ease-out infinite}
+@keyframes mpulse{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){#mus.play::before{animation:none;opacity:.6}}
+#mpop{position:fixed;z-index:60;left:8px;right:8px;top:56px;max-height:calc(var(--app-h,100svh) - 140px);display:flex;flex-direction:column;
+ background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.12);overflow:hidden;animation:npin .16s ease-out;transform-origin:top right}
+#mpop[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#mpop{animation:none}}
+@media(min-width:700px){#mpop{left:auto;right:calc(14px + env(safe-area-inset-right));width:420px;max-height:min(680px,calc(var(--app-h,100svh) - 90px))}}
+#mpop::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#14b8a6,#8b5cf6,#f59e0b)}
+.mctl{display:flex;gap:8px;padding:0 16px 10px;flex:none}
+.mctl .btn{flex:1;margin:0;min-height:44px;font-size:14px}
+.mbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 14px;border-top:1px solid var(--line)}
+.mmode{margin:10px 0 0;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--bg)}
+.mmode.cur{border-color:color-mix(in srgb,var(--mc,var(--acc)) 55%,var(--line));box-shadow:0 0 0 2px color-mix(in srgb,var(--mc,var(--acc)) 20%,transparent)}
+.m-studio{--mc:#0f766e}.m-gioco{--mc:#7c3aed}.mvol{--mc:#2563eb}.moff{--mc:#d97706}
+.mmh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mmh h3{margin:0;font-size:15.5px}.mmh small{color:var(--mut);font-size:12.5px}
+.mic{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--mc) 16%,var(--card))}
+.mlist{border:0;padding:0;margin:0;display:grid;gap:4px}
+.mopt{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);cursor:pointer;font-size:14.5px}
+.mopt input{width:18px;height:18px;margin:0;accent-color:var(--mc)}
+.mopt.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 10%,var(--card));font-weight:600}
+.mopt:has(input:focus-visible){outline:2px solid var(--mc);outline-offset:2px}
+.mtx{flex:1;min-width:0}
+.mnow{font-size:11.5px;color:var(--mut)}
+.msv{font-size:12px;font-weight:800;color:var(--ok)}
+.meq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.meq i{width:3px;background:var(--mc);border-radius:2px;animation:meq 1s ease-in-out infinite}
+.meq i:nth-child(1){height:60%}.meq i:nth-child(2){height:100%;animation-delay:-.3s}.meq i:nth-child(3){height:40%;animation-delay:-.6s}
+@keyframes meq{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}.meq i{transform-origin:bottom}
+@media(prefers-reduced-motion:reduce){.meq i{animation:none}}
+.mord{margin-top:8px;background:var(--card)}
+.mord button{font-size:13px;min-height:40px;padding:0 4px}
+.mord button[aria-pressed=true]{background:var(--mc);color:#fff}
+.mord button:disabled{opacity:.45;cursor:default}
+.mrng{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-size:14px}
+.mrng span{display:flex;justify-content:space-between}
+.mrng input{width:100%;accent-color:var(--mc);min-height:32px}
+.mrng input:disabled{opacity:.45}
+.msw{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
+.msw input{width:20px;height:20px;margin:0;accent-color:var(--mc)}
+.mtry{display:flex;gap:8px}.mtry .btn{flex:1;margin:0;min-height:42px;font-size:13.5px}
+.moff .btn.wide{margin-top:4px}
+.moff p{margin:8px 0 0}
+/* con il pulsante 🎵 l'intestazione ha un pulsante in più: sui telefoni stretti pulsanti un po' più piccoli e meno spazio tra loro */
+@media(max-width:430px){header{gap:6px;padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}
+ #bell,#theme,#mus{width:34px;height:34px;font-size:15px}}
+/* ---------- Flotta, seconda passata (v0.115.0) ---------- */
+/* intestazione: un pianeta con l'anello in basso a sinistra, più compatta sul telefono */
+.ghead.fhero::before{content:"";position:absolute;width:150px;height:150px;left:-46px;bottom:-92px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#8b7cf6,#4c3fb4 60%,#2a2370);box-shadow:0 0 40px #7c6cf055;opacity:.55}
+.ghead.fhero>*{position:relative}
+@media(max-width:600px){.ghead.fhero{padding:16px 78px 16px 18px}.ghead.fhero h2{font-size:21px;margin:2px 0 4px}.ghead.fhero .mut{font-size:14px;line-height:1.4}
+ .ghead.fhero::after{font-size:38px;right:14px}}
+/* «I migliori»: quattro riquadri (settimana e mese, per punti e per XP) */
+.tbbest{margin-top:12px}
+.tbh{margin:0 0 6px}
+.tbtiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tbt{min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px #0000000a;--tc:var(--acc)}
+.tbt.tx{--tc:#b45309}
+.tbk{font-size:11.5px;font-weight:700;letter-spacing:.03em;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbw{display:flex;align-items:center;gap:8px;min-width:0;min-height:30px}
+.tbav{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:#0f766e}
+.tx .tbav{background:#b45309}
+.tbname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+.tbv{font-size:18px;font-weight:800;color:color-mix(in srgb,var(--tc) 80%,var(--ink));font-variant-numeric:tabular-nums}
+.tbv small{font-size:12px;font-weight:600;color:var(--mut)}
+/* pulsante del tabellone e liste */
+.tbx .chips .chip[data-tb=open]{font-weight:700;padding:0 16px}
+.tbx .chips .chip[data-tb=open].on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.tbday{display:inline-block;margin:14px 0 6px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:12px;font-weight:700}
+.tblist li{border-top:0;border-radius:12px;padding:9px 10px;margin-top:4px;background:var(--card);border:1px solid var(--line)}
+.tbn{color:var(--acc)}.tbn small{color:var(--mut)}
+/* numeri della casata e dell'equipaggio: riquadri con un velo del colore */
+.house .hnums div{border:1px solid color-mix(in srgb,var(--c) 25%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--c) 8%,var(--card)),var(--card))}
+.hhead .hsym{transition:transform .2s}
+.house:hover .hhead .hsym{transform:rotate(-6deg) scale(1.04)}
+@media(prefers-reduced-motion:reduce){.house:hover .hhead .hsym{transform:none}}
+/* classifiche: colonna della posizione allineata */
+.card .lb .pos{min-width:28px;text-align:center}
+/* equipaggio: le sezioni (obiettivo, sfide, membri) separate da una riga, con un'icona */
+.crew>.sub{border-top:1px solid var(--line);padding-top:12px;margin-top:16px;display:flex;align-items:center;gap:6px}
+.crew>.sub::before{font-size:15px;letter-spacing:0}
+.crew>.sgoal::before{content:"🎯"/""}.crew>.ssfi::before{content:"⚔️"/""}.crew>.smem::before{content:"👥"/""}
+.tbx .chips{margin-top:10px}

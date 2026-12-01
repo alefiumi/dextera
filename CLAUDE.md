@@ -75,6 +75,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Grafica del Percorso e delle lezioni (nessun SQL): v0.112.0.
 - Grafica della Palestra e del Profilo, seconda passata (nessun SQL): v0.113.0.
 - Grafica della schermata di avvio (nessun SQL): v0.114.0.
+- Musica e suoni, grafica della Flotta, seconda passata (nessun SQL): v0.115.0, vedi «Musica e suoni».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1355,6 +1356,30 @@ si deve poter passare dal 2D al 3D.
   blu, inserzione arancio scuro, entrambe viola), pulsante scelto evidenziato (`aria-pressed`), scheda del muscolo a riquadro, nervi cranici a
   riquadri; nell'atlante 3D etichetta a pillola, pulsanti da 44 px, velo di colore in cima al pannello. Arancio dell'inserzione `#c2410c` (contrasto AA).
 - Prova: `reperi.mjs` (note delle sessioni, Chrome headless, 38 controlli su telefono e computer). Non provato su un iPhone vero.
+
+## Musica e suoni (v0.115.0, nessun SQL)
+Chiesto dall'autore (01/12/2026): canzoni da studio e da gioco (sue, in `~/Documents/Games`), scelta del brano, loop o sequenza, musica e suoni
+spegnibili e con il volume.
+- File in `audio/` (AAC 96 kbit/s, volume uniformato a −20 LUFS con ffmpeg `loudnorm`, poi `afconvert`): studio `studio-pioggia` (Steady Rain),
+  `studio-deep-focus`, `studio-vinile` (Vinyl Warmth, dal `.wv`), `studio-gentle-focus`; gioco `gioco-focus-timer`, `gioco-curious-clicks`,
+  `gioco-friendly-groove`; circa 3 MB l'uno. Suoni `suono-giusta` (primi 1,8 s del jingle di 11 s, sfumato) e `suono-errore` (da 1,95 s per 1,5 s
+  del jingle di 8 s): i jingle interi erano troppo lunghi per ogni risposta. I suoni sono in `APP_FILES`; i brani no.
+- `js/musica.js`: elenco `BRANI`; la scheda decide la musica (`setMusicTab()` da `setTab`: Palestra e Flotta → gioco, il resto → studio), con
+  dissolvenza. Per modo: brano (o «Nessuna musica») e ordine (in sequenza, ripeti il brano, casuale); volume della musica, suoni sì/no e volume
+  dei suoni; scelte in `dextera-musica` (solo comodità). Pulsante 🎵 `#mus` nell'intestazione (barrato in pausa o senza musica, anello che pulsa
+  mentre suona) e tendina `#mpop` come quella delle notifiche (Esc, tocco fuori, cambio di scheda la chiudono): Pausa, Successivo, brani,
+  volumi, «Prova giusta/sbagliata», «Salva tutti per offline».
+- Brani: si scaricano con `fetch` la prima volta e si salvano nella cache `dextera-audio-1` (il service worker non la tocca né la cancella),
+  poi si suonano da un blob (`media-src 'self' blob:` nella CSP di `index.html`). Volume con Web Audio (GainNode: su iPhone `audio.volume` non
+  cambia); al primo tocco si crea l'AudioContext e ogni lettore si «sblocca» con un wav di silenzio fatto in JS; se un brano non parte si
+  riprova al tocco dopo. In secondo piano si ferma. La musica si abbassa un attimo sotto il suono della risposta.
+- Suoni delle risposte: `ding(ok)` di `util.js` (evento `dextera-risposta`) in `settle()` di `game.js`, `answer()` e `casoAns()` di `lezione.js`,
+  `puzzle.js` e risposte del 3D (`ui.js`). Niente suono nella simulazione del Test UCBM.
+- Intestazione sui telefoni stretti (≤430 px): pulsanti da 34 px e meno spazio.
+- Prova: `musica.mjs` (note delle sessioni, Chrome headless, 32 controlli). Non provato su un iPhone vero (sblocco dell'audio, interruttore del silenzio).
+- Flotta, seconda passata (v0.115.0): «I migliori» in quattro riquadri (`.tbtiles`: settimana e mese, per punti e per XP, iniziale, nome su una
+  riga, numero grande; prima una tabella con i nomi a capo), tabellone con i giorni in pillole e le righe a riquadri, intestazione più compatta
+  sul telefono con un pianeta, sezioni dell'equipaggio separate e con un'icona (`.sgoal`, `.ssfi`, `.smem`), numeri della casata col suo colore.
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

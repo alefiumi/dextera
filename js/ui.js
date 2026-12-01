@@ -1,5 +1,5 @@
 /* Cambio di modulo e di tab, gestione dei clic su figura, pannello e barra in basso. */
-import {$} from './util.js';
+import {$,ding} from './util.js';
 import {app,S,save,saveGrp,head,touchStreak,bump,queue,itemOf} from './state.js';
 import {buildFig,boneAt,slotAt,clearMarks,refreshMastery,resetZoom,zoomAt,showMuscle,muscleHtml,takePan,setView,focusItem,baseView,viewMenu,closeViewMenu,doubleTapZoom,showRepere} from './figure.js';
 import {esc as escH} from './studia-testo.js';
@@ -15,6 +15,7 @@ import * as P from './percorso.js';
 import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
 import {openSat} from './path.js';
 import {openFleet} from './social.js';
+import {setMusicTab,closeMus,wireMusic} from './musica.js';
 // pulsante di repere o muscolo scelto nella scheda dell'Atlante 2D: resta evidenziato (aria-pressed)
 const pressChip=t=>{for(const b of document.querySelectorAll('#panel .mc[aria-pressed]'))b.setAttribute('aria-pressed',b===t?'true':'false');};
 
@@ -67,7 +68,7 @@ window.addEventListener('dextera-atlante3d',e=>{app.av='3d';try{localStorage.set
 window.addEventListener('message',e=>{
  const d=e.data;if(e.origin!==location.origin||!d||!d.bm||e.source!==atlasWin())return;
  if(d.type==='ready'){atlasReady=true;if(pending3d){atlasWin().postMessage(gameMsg(...pending3d),location.origin);pending3d=null;}if(pendingShow){atlasWin().postMessage({bm:1,...pendingShow},location.origin);pendingShow=null;}}
- else if(d.type==='res'){touchStreak();if(d.ok){S.xp+=10;S.ok++;bump(d.key,1);}else{S.ko++;bump(d.key,-1);}save();head();}
+ else if(d.type==='res'){touchStreak();ding(d.ok);if(d.ok){S.xp+=10;S.ok++;bump(d.key,1);}else{S.ko++;bump(d.key,-1);}save();head();}
  else if(d.type==='end'){if(d.done)S.xp+=20;queue.add({module:'3d',mode:d.set,score:d.score|0,total:d.total|0,xp:d.gain|0});save();head();}
  else if(d.type==='menu')setTab('play');
 });
@@ -79,14 +80,14 @@ export function setTab(t){
  app.tab=t;document.body.classList.toggle('pg',t==='prog'||t==='soc'||(t==='path'&&!app.L)); // percorso (fuori dalla lezione), profilo e flotta: tutto lo schermo, senza figura
  document.querySelectorAll('body>nav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t);});
  if(t!=='prog')$('pw').setAttribute('aria-labelledby','tab-'+t);
- $('me').classList.toggle('on',t==='prog');closeNotif(false);
+ $('me').classList.toggle('on',t==='prog');closeNotif(false);closeMus(false);setMusicTab(t);
  $('asw').hidden=t!=='atlas';$('asw').querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===app.av));
  const a3=t==='atlas'&&app.av==='3d';showAtlas(a3);if(a3)return;
  clearGhosts();clearMarks();baseView();resetZoom(false);refreshMastery();({path:renderPath,atlas:renderExplore,play:renderMenu,prog:renderProg,soc:renderSocial})[t]();if(t==='soc')loadSocial();
 }
 $('me').addEventListener('click',()=>setTab('prog'));
 // campanella in alto: tendina delle notifiche (notifiche.js), si apre e si chiude con la campanella
-setNotifHooks({setTab,openSat,openFleet});wireNotif();bell();
+setNotifHooks({setTab,openSat,openFleet});wireNotif();bell();wireMusic();
 setSocialOpen(()=>app.tab==='soc');
 /* Freccia sul bordo della scheda sotto la figura: la abbassa (resta una striscia con l'inizio del testo, la figura si allarga)
    e la rialza. La scelta resta salvata (dextera-fold). */

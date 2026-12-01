@@ -4,7 +4,7 @@
    Ossa singole: i pezzi sono le ossa di un gruppo (mano, colonna, cranio…), con la figura ingrandita su quella zona.
    Gruppi: i pezzi sono gruppi interi. Si gioca nella vista attuale; cranio, mano e piede si giocano nella loro vista
    (laterale, palmare, dall'alto: `zv` del gruppo), che si può cambiare dal menu delle viste. */
-import {$,shuffle,pick} from './util.js';
+import {$,shuffle,pick,ding} from './util.js';
 import {app,S,bone,save,touchStreak,head,bump,members,itemOf} from './state.js';
 import {els,clearMarks,refreshMastery,slotAt,svgEl,svgPt,visible,visibleIn,focusItem,focusPts,resetZoom,setView,hasView} from './figure.js';
 import {gh,endGame} from './game.js';
@@ -71,12 +71,12 @@ export function freeDrop(x,y){
  const d=Math.hypot(p.x-cx,p.y-cy),tol=Math.max(22/k,0.18*Math.hypot(b.w,b.h));G.att++;touchStreak();
  if(first||d<=tol){
   els(pid).forEach(g=>{g.classList.remove('gone');g.classList.add('placed','ok');setTimeout(()=>g.classList.remove('ok'),700);});
-  G.left=G.left.filter(x=>x!==pid);G.sel=null;G.score++;G.q=G.score;G.gain+=10;S.xp+=10;S.ok++;bump(pid,1);
+  G.left=G.left.filter(x=>x!==pid);G.sel=null;G.score++;G.q=G.score;G.gain+=10;S.xp+=10;S.ok++;ding(1);bump(pid,1);
   save();head();refreshMastery();
   if(!G.left.length)return endGame();
   return puzzlePanel(`✅ <b>${bone(pid).n}</b> – ${bone(pid).f}`);
  }
- G.hearts--;S.ko++;bump(pid,-1);save();head();refreshMastery();
+ G.hearts--;S.ko++;ding(0);bump(pid,-1);save();head();refreshMastery();
  // segno rosso dove è stato lasciato, per un attimo
  const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('r',6/k);dot.setAttribute('fill','#ef4444');
  const ov=svg.querySelector('#ov');if(ov){ov.appendChild(dot);setTimeout(()=>dot.remove(),900);}
@@ -90,13 +90,13 @@ export function placeAttempt(tid){
  const pid=G.sel,ok=tid===pid;G.att++;touchStreak();
  if(ok){
   els(pid).forEach(g=>{g.classList.remove('ghost');g.classList.add('ok');setTimeout(()=>g.classList.remove('ok'),700);});
-  G.left=G.left.filter(x=>x!==pid);G.sel=null;G.score++;G.q=G.score;G.gain+=10;S.xp+=10;S.ok++;bump(pid,1);
+  G.left=G.left.filter(x=>x!==pid);G.sel=null;G.score++;G.q=G.score;G.gain+=10;S.xp+=10;S.ok++;ding(1);bump(pid,1);
   save();head();refreshMastery();
   if(!G.left.length)return endGame();
   puzzlePanel(`✅ <b>${bone(pid).n}</b> – ${bone(pid).f}`);
  }else{
   els(tid).forEach(g=>{g.classList.add('bad');setTimeout(()=>g.classList.remove('bad'),600);});
-  G.hearts--;S.ko++;bump(pid,-1);save();head();refreshMastery();
+  G.hearts--;S.ko++;ding(0);bump(pid,-1);save();head();refreshMastery();
   if(G.hearts<=0)return endGame();
   puzzlePanel(`❌ Non è qui: quello è <b>${bone(tid)?bone(tid).n:'un\'altra struttura'}</b>. Riprova.`);
  }

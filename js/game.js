@@ -1,5 +1,5 @@
 /* Scheda Palestra (l'ex Gioca): menu, quiz, Tendine-ponte, Caso clinico, fine partita. */
-import {$,shuffle,pick} from './util.js';
+import {$,shuffle,pick,ding} from './util.js';
 import {app,S,bone,save,touchStreak,head,bump,queue,items,members,itemOf,itemSet,bonesName} from './state.js';
 import {clearMarks,mark,refreshMastery,resetZoom,showMuscle,muscleHtml,visible,visibleIn,focusItem,focusPts,itemBox,setView,baseView,hasView} from './figure.js';
 import {startPuzzle} from './puzzle.js';
@@ -159,7 +159,7 @@ function pickMuscle(G){const L=app.M.filter(m=>m.o&&m.i);let m,n=0;do{m=pick(L);
 function settle(ok,target,extra,xp=10){
  const G=app.G;
  G.locked=true;touchStreak();
- if(ok){G.score++;G.gain+=xp;S.xp+=xp;S.ok++;bump(target,1);}else{G.hearts--;S.ko++;bump(target,-1);}
+ ding(ok);if(ok){G.score++;G.gain+=xp;S.xp+=xp;S.ok++;bump(target,1);}else{G.hearts--;S.ko++;bump(target,-1);}
  G.q++;save();head();refreshMastery();
  const last=G.hearts<=0||G.q>=G.total;
  $('panel').innerHTML=gh()+`<div class="h">${ok?'✅ Esatto! +'+xp+' XP':'❌ Non proprio'}</div>${extra}<button class="next">${last?'Vedi risultato':'Avanti'}</button>`;

@@ -358,9 +358,9 @@ function crewHtml(fl,c){
  const share=typeof navigator!=='undefined'&&navigator.share?`<button class="chip" data-so="share" data-c="${esc(c.codice)}" data-n="${esc(c.nome)}">Condividi</button>`:'';
  const code=`<div class="ccode"><span class="mut">Codice d'invito</span><b class="code" aria-label="Codice d'invito: ${esc(c.codice.split('').join(' '))}">${esc(c.codice)}</b><button class="chip" data-so="copy" data-c="${esc(c.codice)}">Copia</button>${share}</div>`;
  return `<div class="card crew"><div class="kick">Equipaggio · ${n} ${n===1?'membro':'membri'}</div><h3>${esc(c.nome)}</h3>${G.crewTop(c)}${tabelloneHtml(null,c.id)}${code}
-  <div class="sub">Obiettivo della settimana</div>${goalH}${plSel}
-  <div class="sub">Sfide</div>${SO.pk===c.id?pickerHtml(c,pl):challengesHtml(fl,c,pl,n)}
-  <div class="sub">Membri</div>${members}
+  <div class="sub sgoal">Obiettivo della settimana</div>${goalH}${plSel}
+  <div class="sub ssfi">Sfide</div>${SO.pk===c.id?pickerHtml(c,pl):challengesHtml(fl,c,pl,n)}
+  <div class="sub smem">Membri</div>${members}
   <div class="chips cfoot"><button class="chip" data-so="leave" data-id="${esc(c.id)}" data-n="${esc(c.nome)}">Esci dall'equipaggio</button></div></div>`;
 }
 function challengesHtml(fl,c,pl,n){

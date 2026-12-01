@@ -9,3 +9,6 @@ export function toast(msg,ms=6000){
 // notifica nella campanella (notifiche.js la riceve): {tipo, gruppo, titolo, testo, link, chiave, loc}. Un evento, così qualsiasi modulo
 // la manda senza importare notifiche.js (niente import circolari con account.js)
 export const notify=o=>{try{window.dispatchEvent(new CustomEvent('dextera-notifica',{detail:o}));}catch(e){}};
+
+// risposta data in un gioco o in una lezione: musica.js fa il suono giusto/sbagliato (evento, così niente import circolari)
+export const ding=ok=>{try{dispatchEvent(new CustomEvent('dextera-risposta',{detail:{ok:!!ok}}));}catch(e){}};

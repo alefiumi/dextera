@@ -65,6 +65,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Domande del gestionale nella pagina di revisione (SQL: area «domande», `20261207090000_dextera_revisione_domande.sql`): online e SQL applicato il 01/12/2026.
 - Tabellone e migliore della Flotta (SQL: colonne tipi e xp_tutto di fleet_days, dextera_azioni, `20261208090000_dextera_tabellone.sql`): v0.103.0, vedi «Tabellone». Online e SQL applicato il 01/12/2026.
 - Migrazione da BodyMania (nessun SQL): v0.104.0, vedi «Migrazione da BodyMania»; in BodyMania l'invito a Dextera (app 64).
+- Mappa del Percorso a galassia, navigabile con spostamento, zoom e pizzico (nessun SQL): v0.105.0, vedi «Mappa a galassia».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1225,6 +1226,23 @@ liberi entrano nel Percorso al massimo «viste»; in BodyMania una striscia invi
 - BodyMania (repository `alefiumi/bodymania`, app 64): `dexteraHint()` in `js/install.js`, striscia «🪐 Prova Dextera: percorso guidato, stesso
   account» al posto di quella di installazione (una sola alla volta), link a `../dextera/`, chiusa con ✕ non torna (`bodymania-dexterahint`).
 - Prove (note delle sessioni): `legacy.mjs` (Chrome headless con un finto Supabase, 22) e `bmdx.mjs` per BodyMania (8).
+
+## Mappa a galassia (v0.105.0, nessun SQL)
+Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in fila; mappa da esplorare con i gesti del telefono.
+- Disegno (`universeSvg`, `systemSvg`, `planetSvg` in `js/path.js`): corpi celesti su orbite ellittiche inclinate, ad angoli diversi (angolo
+  aureo da un punto che dipende dall'id: `hash()`, sempre uguale per lo stesso corso o pianeta), sul fondo di una galassia con nucleo, due
+  bracci a spirale e nebulose (`galaxy()`). Corpi ed etichette più grandi. Universo: corsi a zig-zag (telefono dall'alto in basso, computer
+  da sinistra a destra, quattro per fila). Sistema: ogni pianeta ha intorno le lune dei suoi satelliti con il nome, che si legge e si tocca
+  ingrandendo (`a.mo`, classe `z2` sull'svg). Pianeta: satelliti su una orbita, su due da 7 in su. L'altezza del disegno si calcola dal
+  contenuto. Computer in orizzontale (`WIDEQ`, come la griglia di `style.css`): disegni più larghi; cambiando forma la mappa si ridisegna.
+- Navigazione (`js/mapnav.js`, `wireMap()` dopo ogni disegno): pizzico a due dita con eventi touch, un dito sposta la mappa quando c'è qualcosa
+  fuori dallo schermo (altrimenti scorre la pagina: `touch-action` `none`/`pan-y`), doppio tocco o doppio clic su uno spazio vuoto, rotella
+  (anche il pizzico del trackpad), trascinamento con il mouse, pulsanti + − ⟲ (`zoomBar()`); Tab su una luna o su un corpo fuori vista porta la
+  mappa da lui. Un tocco senza movimento apre come prima; dopo un trascinamento il clic si scarta. La vista si calcola nel viewBox con le
+  proporzioni del riquadro (altezza fissa in CSS); si parte leggibili (circa 1 px per unità: con tanti corsi solo una parte, il resto si
+  raggiunge spostando o rimpicciolendo), zoom fino a 3 volte. Ogni mappa ricorda la sua vista finché l'app è aperta (in memoria, niente localStorage).
+- Prova: `mappa.mjs` (note delle sessioni, Chrome headless, 40 controlli in due Chrome: dopo molti tocchi emulati Chrome headless non
+  consegna più i tocchi). Passano `fase6d.mjs`, `percorsi.mjs`, `mcb.mjs`, `legacy.mjs`. Non provato su un iPhone vero.
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

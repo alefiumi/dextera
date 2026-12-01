@@ -227,7 +227,14 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#pw{grid-area:p}#atlas{grid
 .seg2 button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 .seg2 svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .seg2 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.pmain .map{display:block;width:100%;max-width:520px;max-height:calc(var(--app-h,100svh) - 190px);margin:0 auto;border-radius:20px;
+/* mappa navigabile (v0.105.0): altezza fissa (il disegno si adatta con la vista), pulsanti dello zoom e suggerimento sopra */
+.mapw{position:relative;width:100%;max-width:560px;margin:0 auto}
+.mapz{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.mapz button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff38;background:#0c1029d9;color:#fff;font:600 22px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mapz button:disabled{opacity:.4;cursor:default}.mapz button:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+.maph{position:absolute;left:10px;top:10px;max-width:calc(100% - 76px);margin:0;padding:5px 10px;border-radius:12px;background:#0c1029b3;color:#dfe3f7;font-size:12px;line-height:1.3;pointer-events:none}
+.map.grab{cursor:grabbing}
+.pmain .map{display:block;width:100%;height:min(calc(var(--app-h,100svh) - 190px),140vw);margin:0 auto;border-radius:20px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
  background:radial-gradient(120% 90% at 50% 40%,#232c63 0%,#151b3d 55%,#0c1029 100%);box-shadow:0 6px 24px #0b10294d,inset 0 0 0 1px #ffffff12}
 /* satellite sul telefono: niente mappa né interruttore, ma restano Indietro e le briciole */
 .pv-satellite .pmain>:not(.phead),.pv-satellite .seg2{display:none}
@@ -275,10 +282,15 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#pw{grid-area:p}#atlas{grid
 .map .link{stroke:#8b97c0;stroke-width:1.5;stroke-dasharray:4 4}
 .map .moon{fill:#4a5275;stroke:#9aa5cf;stroke-width:1.2}
 .map .selr{fill:none;stroke:#fff;stroke-width:2}
-.map .lab{fill:#eef1ff;font:600 12px system-ui,sans-serif;paint-order:stroke;stroke:#0c1029;stroke-width:3px;stroke-linejoin:round}
-.map .lab.in{fill:#0c1029;stroke:none;font-size:10px;font-weight:700}
+.map .lab{fill:#eef1ff;font:600 13px system-ui,sans-serif;paint-order:stroke;stroke:#0c1029;stroke-width:3px;stroke-linejoin:round}
+.map .lab.in{fill:#0c1029;stroke:none;font-size:12.5px;font-weight:700}
+.map .lab.big{font-size:15px;font-weight:700}.map .lab.sm{font-size:8.5px;stroke-width:2px}
+/* galassia (v0.105.0): bracci a spirale e nebulose sul fondo; lune con il nome che si legge ingrandendo */
+.map .galaxy .arms circle{fill:#dfe4ff}.map .zl{opacity:0;transition:opacity .2s}.map.z2 .zl{opacity:1}
+.map a.mo{pointer-events:none}.map.z2 a.mo{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.map .zl{transition:none}}
 .map .lab.dim{fill:#b9c0e0}
-.map .wd{fill:#c3c9e6;font:11px system-ui,sans-serif;paint-order:stroke;stroke:#0c1029;stroke-width:3px;stroke-linejoin:round}
+.map .wd{fill:#c3c9e6;font:12px system-ui,sans-serif;paint-order:stroke;stroke:#0c1029;stroke-width:3px;stroke-linejoin:round}
 .map a:hover .hit{fill:#ffffff10}
 .map .star,.path .star{fill:#fde047;color:#b45309;font-size:16px}
 .map .star{font-size:18px}
@@ -338,6 +350,7 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#pw{grid-area:p}#atlas{grid
 .pg #panel>.path.pv-studio{display:block;max-width:640px}
 .path{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,420px);gap:20px;align-items:start;padding:4px 8px}
 .pmain{position:sticky;top:0;display:flex;flex-direction:column;gap:8px}
+.mapw{max-width:none}
 .pmain .map{max-width:none;width:100%;height:calc(var(--app-h,100svh) - 190px);max-height:none;aspect-ratio:auto}
 .pv-satellite .pmain{display:flex}.pv-satellite .pmain>:not(.phead){display:block}.pv-satellite .seg2{display:flex}
 .pside{display:flex;flex-direction:column;gap:12px}

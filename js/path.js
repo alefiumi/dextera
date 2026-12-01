@@ -417,10 +417,12 @@ function planetSvg(pl,g,selSat){
   ${planetBody(pl,cx,cy,44)}${svgText(cx,cy+5-8*(lines(pl.nome,12).length-1),pl.nome,'lab in',12,16)}${bodies}</g></svg>`;
 }
 const srow=(s,g)=>{const st=P.look(s),done=P.passi(s).filter(P.stepDone).length,tot=P.passi(s).length;
- return `<li><button class="srow" data-p="sat" data-id="${esc(s.id)}">${symIcon(st)}<span class="sn">${esc(s.nome)}${s===g.sat?' <span class="star" aria-label="consigliato">★</span>':''}</span><small>${P.STATI[st]} · ${done}/${tot} passi</small></button></li>`;};
+ return `<li><button class="srow" data-p="sat" data-id="${esc(s.id)}">${symIcon(st)}<span class="sn">${esc(s.nome)}${s===g.sat?' <span class="star" aria-label="consigliato">★</span>':''}</span><small>${P.STATI[st]} · ${done}/${tot} passi</small><span class="sbar" aria-hidden="true"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></span></button></li>`;};
 function listHtml(g){
  return P.pianeti().map(p=>`<h3 class="lp">🪐 ${esc(p.nome)} <span class="mut">· ${esc(glowTxt(P.planetGlow(p)))}</span>${P.examPassed(p)?` <span class="mut">· 🏅 ${esc(P.expertTitle(p))}</span>`:''}</h3><ul class="sl">`+P.satelliti(p).map(s=>srow(s,g)).join('')+'</ul>').join('');
 }
+// icona di ogni tipo di passo (v0.112.0), nel cerchio del passo
+const STEPI={ossa:'🦴',reperi:'📍',muscoli:'💪',connessioni:'🔗',funzione:'⚙️',progetto:'🩺',strutture:'🧩',dove:'📍',lesione:'⚠️',descrizione:'📝',concetti:'💡',applicazione:'🧪',test:'📝'};
 function satHtml(sat,g){
  const st=P.look(sat),L=P.passi(sat),caso=P.casoOf(sat),pl=P.planetOf(sat),PR=probOf(P.corsoOf(sat)),host=P.hostOf(sat);
  const steps=L.map((ps,i)=>{
@@ -439,7 +441,7 @@ function satHtml(sat,g){
   const n3=open&&P.T3D[ps.tipo]&&P.corsoOf(sat).modulo==='corpo'?P.corpo3d([sat],ps.tipo).length:0;
   if(n3)act+=`<button class="btn alt" data-p="3d" data-id="${esc(ps.id)}">🧊 Tocca sul modello 3D</button>`;
   const pct=ps.tipo==='progetto'?'':` · ${Math.round(P.stepPct(ps)*use.length)}/${use.length} a maestria 2`;
-  return `<li class="step ${i%2?'zr':'zl'}${done?' done':''}${open?' open':' lock'}${isG?' guide':''}"><div class="sc" aria-hidden="true">${done?'✓':open?ps.n:'🔒'}</div>
+  return `<li class="step ${i%2?'zr':'zl'}${done?' done':''}${open?' open':' lock'}${isG?' guide':''}"><div class="sc" aria-hidden="true">${done?'✓':`<span class="stpi">${STEPI[ps.tipo]||ps.n}</span>${open?'':'<span class="lk">🔒</span>'}`}</div>
    <div class="sb"><b>${ps.n}. ${esc(ps.nome)}${isG?' <span class="star" aria-label="consigliato">★</span>':''}</b><small>${PR[ps.tipo]||''}</small>
    <small class="mut">${state}${pct}${stars?` · <span aria-label="${stars} stelle su 3">${'⭐'.repeat(stars)}</span>`:''}</small>${act}</div></li>`;
  }).join('');

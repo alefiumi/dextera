@@ -72,6 +72,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Universo con tutti i sistemi in vista sul telefono, grafica della Palestra e del Profilo (nessun SQL): v0.109.0.
 - Sistemi dell'universo più grandi sul telefono, grafica della Flotta (nessun SQL): v0.110.0.
 - Reperi segnati sulla figura 2D, decorso dei muscoli, passaggio 2D ↔ 3D nelle schede di spiegazione e nell'Atlante 2D, grafica dell'Atlante (nessun SQL, contenuti 46): v0.111.0, vedi «Reperi e muscoli nel 2D».
+- Grafica del Percorso e delle lezioni (nessun SQL): v0.112.0.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -436,6 +437,12 @@ descrizioni; quelle con fonte Z-Anatomy dicono da quale vaso nasce o dove sbocca
   righe delle classifiche arrotondate con la propria in oro, casate con il velo del loro colore, equipaggi con il bordo viola, «I migliori» con
   l'intestazione in una fascia.
   l'icona in una pillola, pulsanti alti almeno 44 px con ombra e pressione, chip a pillola, riquadri con raggio 20 e ombra morbida.
+- Percorso e lezioni (v0.112.0, blocco in fondo a `style.css`): nel cerchio di ogni passo l'icona del suo tipo (`STEPI` in `path.js`, classe
+  `stpi`: `.si` e `.sti` sono già usate da altri stili) con il lucchetto in un cerchietto se bloccato; passo da fare con un velo del colore
+  dell'app, consigliato dorato; righe dei satelliti del pianeta con la barra dei passi (`.sbar`). Lezioni: barra più spessa, etichetta in
+  pillola, domanda in grande, risposte con la lettera A, B, C… (contatore CSS su `.q`, per `data-l` opt, cans, hyp), esito in una fascia verde
+  o rossa (`.fbh`), «Ho capito», «Avanti» e «Inizia» a tutta larghezza; risultato con tre stelle disegnate (`.rstars`) e riquadri
+  giuste, XP, cuori (`.rtiles`). Prova: `pgraf.mjs` (note delle sessioni, schermate di sistema, pianeta, satellite e lezione).
 - Nelle lezioni muscoli e reperi non si toccano nel 2D (muscoli: scelta e nome; reperi: tocco sull'osso). Tocco sul 3D: vedi «Corso del corpo sul modello 3D».
 - Casi con un osso per risposta (`bid`, gruppo del 2D: `rotula`, `carpo`): `caseIds()` in `percorso.js` li porta alle ossa del gruppo, così
   valgono per l'esame del pianeta (`esameCasi`) e per il distretto giusto (`caseSat`); prima finivano nel primo satellite del pianeta.

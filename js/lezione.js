@@ -506,7 +506,7 @@ function feedback(L,q){
   why=`<p>${said??`Hai indicato ${picked}. `}È <b>${esc(m.n)}</b>.</p>${alt}`+muscleHtml(m);}
  else{const m=mu(sid),good=goodBones(m,q.slot.role),r=roleName(q.slot.role);drawMuscle(m);if(!ok&&q.t==='tocco'&&P.bone(q.picked))mark(q.picked,'bad');
   why=`<p><b>${esc(m.n)}</b>: ${r} su <b>${esc(bonesName(good))}</b> (${esc(q.slot.role==='o'?m.ot:m.it)})${ok?'':q.timeout?' · tempo scaduto':`, non su ${picked}`}.</p>`+muscleHtml(m);}
- $('panel').innerHTML=headHtml(L)+`<div class="h ${ok?'okh':'koh'}" id="lq" tabindex="-1">${ok?'✅ Esatto!':q.timeout?'⏱ Tempo scaduto':'❌ Non è giusto'}</div>${timed(L,q)?'':sw3(L,q.slot)}${why}${rivBtn(L,q)}<button class="btn" data-l="next">${last?(L.kind==='esame'&&L.caso?'Al caso clinico':'Vedi risultato'):'Avanti'}</button>`+foot(q.slot);
+ $('panel').innerHTML=headHtml(L)+`<div class="h fbh ${ok?'okh':'koh'}" id="lq" tabindex="-1">${ok?'✅ Esatto!':q.timeout?'⏱ Tempo scaduto':'❌ Non è giusto'}</div>${timed(L,q)?'':sw3(L,q.slot)}${why}${rivBtn(L,q)}<button class="btn" data-l="next">${last?(L.kind==='esame'&&L.caso?'Al caso clinico':'Vedi risultato'):'Avanti'}</button>`+foot(q.slot);
  focusQ();
 }
 
@@ -563,7 +563,7 @@ function endScreen(L){
  const rw=(L.rewards||[]).map(r=>`<p class="party">${r.t==='satellite'?`🌟 ${esc(r.sat.nome)} acceso! +${r.xp} XP`:`🎉 ${esc(r.ps.nome)} (${esc(r.sat.nome)}): passo fatto! +${r.xp} XP`}</p>`).join('');
  const nextStep=L.ps&&P.passi(L.sat).find(p=>!P.stepDone(p)),ex=L.kind==='esame';
  const ring=`<div class="ring" role="img" aria-label="Obiettivo del giorno: ${day.xp||0} XP su ${g}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/><circle cx="18" cy="18" r="15" class="rf" stroke-dasharray="${(pct*94.2).toFixed(1)} 94.2"/></svg><span>${day.xp||0}/${g}</span></div>`;
- const stars=L.kind==='prova'||L.kind==='ripasso'||L.kind==='sfida'||(ex&&!L.passed)?'':`<div class="big" aria-label="${L.stars} stelle su 3">${'⭐'.repeat(L.stars)}${'☆'.repeat(3-L.stars)}</div>`;
+ const stars=L.kind==='prova'||L.kind==='ripasso'||L.kind==='sfida'||(ex&&!L.passed)?'':`<div class="big rstars" role="img" aria-label="${L.stars} stelle su 3">${'<span class="st on">★</span>'.repeat(L.stars)}${'<span class="st">★</span>'.repeat(3-L.stars)}</div>`;
  const pz=L.kind==='palestra';
  const btns=L.kind==='sfida'?'<button class="btn" data-l="quit">Torna alla Flotta</button>':pz?`<button class="btn" data-l="again" data-k="palestra">Ancora su ${esc(L.zone.label)}</button>`+(L.sat?`<button class="btn alt" data-l="gosat">Vai al satellite</button>`:'')+'<button class="btn alt" data-l="quit">Torna alla Palestra</button>':(L.next?`<button class="btn" data-l="again" data-k="${L.next.kind}">${esc(L.next.label)}</button>`:'')+
   (done&&nextStep&&nextStep.id!==L.ps.id?`<button class="btn" data-l="step" data-id="${esc(nextStep.id)}">Prossimo passo</button>`:'')+
@@ -574,7 +574,7 @@ function endScreen(L){
   `<button class="btn alt" data-l="quit">${ex?'Torna al pianeta':L.kind==='ripasso'&&!L.sat?'Torna al percorso':'Torna al satellite'}</button>`;
  const exh=ex?`<p class="party ${L.passed?'okh':'koh'}">${L.passed?'✅ Esame superato':'❌ Esame non superato'}</p>${L.caso?`<p>Caso clinico: ${L.solved?'risolto':'non risolto'}</p>`:''}`+
   (!L.passed?`<p>${L.ok<L.need?`Servivano almeno ${L.need} risposte giuste. `:''}${L.weak?.length?`I satelliti più deboli: <b>${L.weak.map(s=>esc(s.nome)).join('</b> e <b>')}</b>. Ripassali e poi riprova: le domande saranno diverse.`:''}</p>`:''):'';
- $('panel').innerHTML=`<div class="res"><div class="h" id="lq" tabindex="-1">${title(L)}</div>${exh}${stars}<p>${L.ok}/${L.n} giuste · <b>+${L.gain} XP</b>${L.hearts0&&L.hearts<=0?' · cuori finiti':''}</p>
+ $('panel').innerHTML=`<div class="res"><div class="kick">Risultato</div><div class="h" id="lq" tabindex="-1">${title(L)}</div>${exh}${stars}<div class="rtiles"><div><b>${L.ok}/${L.n}</b><small>giuste</small></div><div><b>+${L.gain}</b><small>XP</small></div>${L.hearts0?`<div><b>${L.hearts>0?'❤️ '+L.hearts:'🖤 0'}</b><small>${L.hearts>0?'cuori':'cuori finiti'}</small></div>`:''}</div>
   ${L.msg?`<p>${esc(L.msg)}</p>`:''}${rw}${done&&!rw&&L.kind==='lezione'?'<p class="party">✅ Passo fatto</p>':''}
   ${ups?`<div class="sub">Strutture salite di livello</div><ul class="ups">${ups}</ul>`:''}
   <div class="dayrow">${ring}<span>🔥 ${(S.streak||0)===1?'1 giorno di fila':(S.streak||0)+' giorni di fila'}${S.shields?` · 🛡 ${S.shields} scud${S.shields>1?'i':'o'}`:''}</span></div>${btns}</div>`;

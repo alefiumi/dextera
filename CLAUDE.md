@@ -74,6 +74,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Reperi segnati sulla figura 2D, decorso dei muscoli, passaggio 2D ↔ 3D nelle schede di spiegazione e nell'Atlante 2D, grafica dell'Atlante (nessun SQL, contenuti 46): v0.111.0, vedi «Reperi e muscoli nel 2D».
 - Grafica del Percorso e delle lezioni (nessun SQL): v0.112.0.
 - Grafica della Palestra e del Profilo, seconda passata (nessun SQL): v0.113.0.
+- Grafica della schermata di avvio (nessun SQL): v0.114.0.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -475,6 +476,10 @@ descrizioni; quelle con fonte Z-Anatomy dicono da quale vaso nasce o dove sbocca
   mentre si carica il modello (`#msg`) e in un riquadro sopra il modello mentre si carica uno strato (`#busy`, segue `S.loading` in `panel()`).
   Un giro al secondo, anche con «riduci movimento» (scelta dell'autore): è un indicatore di caricamento; in v0.75.2 stava fermo e sull'iPhone dell'autore non girava.
   Sotto la scritta di caricamento la versione («alpha v0.75.2», `#gver`, da `appVersion()`; solo durante il caricamento e se la copia c'è già).
+  Schermata di avvio, grafica nuova (v0.114.0, blocco in fondo a `style.css`): nebulose e stelle che brillano (`#gate::before`, ferme con
+  «riduci movimento»), orbite lontane (`#gate::after`), titolo in rilievo, tre punti dell'app in pillole (`.gfeat` in `index.html`, nascosti
+  durante il caricamento), riquadro dell'accesso con il bordo a colori, «Accedi con Google» con il logo G (`.gg`), campi con `aria-label`;
+  sul computer in orizzontale due colonne (presentazione a sinistra, accesso a destra, griglia su `.gbox` senza `busy`). Prova: `gate.mjs`.
   Copertina del profilo (19/11/2026, v0.73.0): sfondo da una galleria di sei (`BANNERS` in `progress.js`: notte, aurora, tramonto,
   oceano, foresta, sole) con sopra fino a 3 badge guadagnati in vetrina, scelti in «Modifica profilo»; foto sovrapposta al bordo.
   Dalla fase 5 (v0.86.0) sul server con il titolo scelto (`dextera_profili`) e visibili agli amici nella Flotta.

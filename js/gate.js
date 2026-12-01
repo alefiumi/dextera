@@ -76,15 +76,15 @@ function renderLogin(){
  const title=v==='signup'?'Crea un account':v==='reset'?'Password dimenticata':'Entra nel tuo account';
  const tabs=v==='reset'?'':`<div class="seg3 gtabs" role="group" aria-label="Accedi o registrati"><button type="button" data-g="login" aria-pressed="${v==='login'}">Accedi</button><button type="button" data-g="signup" aria-pressed="${v==='signup'}">Registrati</button></div>`;
  box().innerHTML=`<div class="gform">${tabs}<div class="kick">${v==='signup'?'Nuovo account':v==='reset'?'Account':'Bentornato'}</div><h2>${title}</h2>${why}${note}
-  <form data-g="${v}"><input name="e" type="email" placeholder="Email" autocomplete="email" value="${esc(last&&v!=='signup'?last.email:'')}" required>
-  ${v!=='reset'?`<input name="p" type="password" placeholder="Password${v==='signup'?' (almeno 8 caratteri)':''}" autocomplete="${v==='signup'?'new-password':'current-password'}" minlength="${v==='signup'?8:6}" required>`:''}
+  <form data-g="${v}"><input name="e" type="email" placeholder="Email" aria-label="Email" autocomplete="email" value="${esc(last&&v!=='signup'?last.email:'')}" required>
+  ${v!=='reset'?`<input name="p" type="password" placeholder="Password${v==='signup'?' (almeno 8 caratteri)':''}" aria-label="Password${v==='signup'?' (almeno 8 caratteri)':''}" autocomplete="${v==='signup'?'new-password':'current-password'}" minlength="${v==='signup'?8:6}" required>`:''}
   ${v==='signup'?'<label class="cons"><input type="checkbox" name="ok" required><span>Accetto i <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a>, ho letto l\'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e ho almeno 14 anni.</span></label>':''}
   <button class="btn"${dis}>${A.busy?'Attendi…':v==='signup'?'Crea account':v==='login'?'Accedi':'Mandami il link'}</button></form>
   ${v==='login'?'<button class="lnk" data-g="reset">Password dimenticata?</button>':''}
   ${v==='login'&&A.unconfirmed?`<button class="lnk" data-g="resend"${dis}>Non trovi l'email di conferma? Rimandala</button>`:''}
-  ${v!=='reset'?`<div class="or"><span>oppure</span></div><button class="btn alt wide" data-g="google"${dis}>Accedi con Google</button><p class="note">Continuando con Google accetti i <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a>, dichiari di aver letto l'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e di avere almeno 14 anni.</p>`:''}
+  ${v!=='reset'?`<div class="or"><span>oppure</span></div><button class="btn alt wide" data-g="google"${dis}><svg class="gg" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Accedi con Google</button><p class="note">Continuando con Google accetti i <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a>, dichiari di aver letto l'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e di avere almeno 14 anni.</p>`:''}
   ${v==='reset'?'<p class="gsw"><button class="lnk" data-g="login">‹ Torna all\'accesso</button></p>':''}
-  <button class="btn alt wide" data-g="guest">${fromApp?'Torna all\'app':'Continua senza account'}</button>
+  <button class="btn alt wide gguest" data-g="guest">${fromApp?'Torna all\'app':'Continua senza account'}</button>
   <p class="note">${reason?'Continuando senza accedere i progressi restano su questo dispositivo: potrai sincronizzarli dal Profilo (la tua foto in alto).':'Senza account si gioca lo stesso e i progressi restano su questo dispositivo. Con l\'account li ritrovi ovunque e quelli già fatti qui si uniscono.'}</p></div>`;
 }
 
@@ -94,8 +94,8 @@ function showRecovery(){
  mode='recovery';show();const err=A.err?`<p class="err">${esc(A.err)}</p>`:'';
  box().innerHTML=`<div class="gform"><div class="kick">Password</div><h2>Scegli una nuova password</h2>${err}
   <p class="mut">Per <b>${esc(A.user&&A.user.email||'')}</b>. Dopo il cambio si chiudono le sessioni aperte su altri dispositivi.</p>
-  <form data-g="recover"><input name="p" type="password" placeholder="Nuova password (almeno 8 caratteri)" autocomplete="new-password" minlength="8" required>
-  <input name="p2" type="password" placeholder="Ripeti la nuova password" autocomplete="new-password" minlength="8" required>
+  <form data-g="recover"><input name="p" type="password" placeholder="Nuova password (almeno 8 caratteri)" aria-label="Nuova password (almeno 8 caratteri)" autocomplete="new-password" minlength="8" required>
+  <input name="p2" type="password" placeholder="Ripeti la nuova password" aria-label="Ripeti la nuova password" autocomplete="new-password" minlength="8" required>
   <button class="btn"${A.busy?' disabled':''}>${A.busy?'Salvo…':'Salva la nuova password'}</button></form>
   <button class="lnk" data-g="rec-out">Annulla ed esci</button></div>`;
 }
@@ -109,9 +109,9 @@ function showOwner(imp){
    <p class="mut">XP, maestria, badge e profilo di <b>${esc(c.email)}</b> passano a <b>${esc(c.me)}</b>.</p>
    <form data-g="own-import">
    ${hasPassword()?'':`<p class="mut">Scegli una password: potrai entrare sia con Google sia con <b>${esc(c.me)}</b> e questa password.</p>
-    <input name="np" type="password" placeholder="Nuova password (almeno 8 caratteri)" autocomplete="new-password" minlength="8" required>`}
+    <input name="np" type="password" placeholder="Nuova password (almeno 8 caratteri)" aria-label="Nuova password (almeno 8 caratteri)" autocomplete="new-password" minlength="8" required>`}
    <label class="cons"><input type="checkbox" name="del"${delOld?' checked':''}><span>Elimina il vecchio account <b>${esc(c.email)}</b>: i suoi dati sono già qui. Serve la sua password.</span></label>
-   <input name="op" type="password" placeholder="Password di ${esc(c.email)}" autocomplete="current-password"${delOld?' required':' hidden'}>
+   <input name="op" type="password" placeholder="Password di ${esc(c.email)}" aria-label="Password di ${esc(c.email)}" autocomplete="current-password"${delOld?' required':' hidden'}>
    <button class="btn"${dis}>${A.busy?'Attendi…':'Importa'}</button></form>
    <button class="lnk" data-g="own-back">Indietro</button></div>`;
   return;
@@ -130,7 +130,7 @@ function showOwner(imp){
 function showName(){
  mode='name';show();
  box().innerHTML=`<div class="gform"><div class="kick">Ultimo passo</div><h2>Scegli il tuo nome</h2><p class="mut">Lo vedranno gli amici nelle classifiche. ${NAME_RULE}</p>
-  ${A.err?`<p class="err">${esc(A.err)}</p>`:''}<form data-g="name"><input name="u" placeholder="Nome utente" autocomplete="username" maxlength="20" value="${esc(NAME_RE.test(S.prof.name||'')?S.prof.name:'')}" required><button class="btn"${A.busy?' disabled':''}>Salva</button></form>
+  ${A.err?`<p class="err">${esc(A.err)}</p>`:''}<form data-g="name"><input name="u" placeholder="Nome utente" aria-label="Nome utente" autocomplete="username" maxlength="20" value="${esc(NAME_RE.test(S.prof.name||'')?S.prof.name:'')}" required><button class="btn"${A.busy?' disabled':''}>Salva</button></form>
   <button class="btn alt wide" data-g="later">Più tardi</button></div>`;
 }
 

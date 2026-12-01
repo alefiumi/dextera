@@ -1399,9 +1399,9 @@ Scelte dell'autore (01/12/2026, tra due prove grafiche):
 - Universo: al posto del cerchio bianco intorno al corso aperto, in alto a destra del sole 🚀 sul corso che si sta studiando ora e 🔖 sui
   corsi scelti in «Cosa studi?» (`mark()` in `universeSvg`, classe `.umark`, grandezza fissa).
 - Prova: `barra.mjs` (note delle sessioni, Chrome headless, 11 controlli a 390, 320 e 1280 px).
-- Icone centrate nei loro cerchi: le emoji cadevano 1,5–2,5 px a sinistra (spazio dopo il disegno più largo di quello prima). Spostate di
-  2–2,5 px (`#bell`, `#mus`, `#set`) e con `padding-left: 3px` nelle schede in basso. Misura: `centri.mjs` (note delle sessioni: ritaglia
-  ogni contenitore, trova il disegno sul fondo e dice di quanti px è fuori centro).
+- Icone dei pulsanti in alto: emoji senza spostamenti. In v0.117.0 erano spostate di 2 px (misura con `centri.mjs` nel Chrome headless,
+  che disegna le emoji 1,5–2,5 px più a sinistra), ma sull'iPhone e nel Chrome vero dell'autore finivano a destra: tolto in v0.117.1.
+  Il centramento delle emoji va controllato sulle schermate del dispositivo vero, non nel Chrome di prova.
 
 ## Impostazioni e aiuto (v0.116.0, nessun SQL)
 Chiesto dall'autore (01/12/2026): raggruppare le impostazioni sotto un'icona, con l'account collegato e un aiuto che c'è anche senza account.

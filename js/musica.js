@@ -31,10 +31,14 @@ function load(){
  const n=(x,d)=>Number.isFinite(+x)?Math.max(0,Math.min(100,Math.round(+x))):d;
  return {studio:m('studio'),gioco:m('gioco'),vol:n(v.vol,DEF.vol),suoni:v.suoni!==false,vs:n(v.vs,DEF.vs)};
 }
-function store(){try{localStorage.setItem(KEY,JSON.stringify(C));}catch(e){}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(C));}catch(e){}try{dispatchEvent(new Event('dextera-musica'));}catch(e){}} // le Impostazioni ridisegnano il riassunto
 
 /* ---------- audio ---------- */
 let ctx=null,mg=null,sg=null,mode='studio',paused=false,hidden=false,unlocked=false;
+// Volume del lettore: sul computer e su Android si cambia direttamente (la musica non passa da Web Audio, che costa CPU);
+// su iPhone è fisso, quindi lì la musica passa da Web Audio per poterne cambiare il volume.
+const VOLRO=(()=>{try{const a=new Audio();a.volume=.5;return Math.abs(a.volume-.5)>.01;}catch(e){return true;}})();
+let zt=0; // attesa prima di sospendere Web Audio quando non suona niente
 const P={}; // per modo: {el, g (gain), i (indice del brano), url, busy}
 const buf={}; // suoni decodificati
 const blobs={}; // file → blob url già pronto
@@ -43,7 +47,7 @@ function player(m){
  const el=new Audio();el.preload='auto';el.setAttribute('playsinline','');
  const p=P[m]={el,g:null,i:-1,url:'',busy:false};
  el.addEventListener('ended',()=>{if(C[m].o!=='loop')next(m,true);});
- if(ctx){try{const s=ctx.createMediaElementSource(el);p.g=ctx.createGain();p.g.gain.value=0;s.connect(p.g).connect(mg);}catch(e){}}
+ if(ctx&&VOLRO&&ctx.createMediaElementSource){try{const s=ctx.createMediaElementSource(el);p.g=ctx.createGain();p.g.gain.value=0;s.connect(p.g).connect(mg);}catch(e){}}
  return p;
 }
 // un attimo di silenzio (wav di 0,05 s fatto qui): con un tocco «sblocca» il lettore, così dopo può partire anche senza tocco
@@ -66,7 +70,7 @@ async function blobUrl(f){
  return blobs[f]=URL.createObjectURL(await r.blob());
 }
 function vol(){if(mg)mg.gain.value=(C.vol/100)**1.6;if(sg)sg.gain.value=(C.vs/100)**1.6;for(const m in P)if(!P[m].g)P[m].el.volume=Math.min(1,(C.vol/100)**1.6);}
-function fade(p,to,s=.5){if(!p.g)return;const g=p.g.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(to,t+s);}
+function fade(p,to,s=.5){if(!p.g){p.el.volume=Math.min(1,(C.vol/100)**1.6)*(to>0?1:0);return;}const g=p.g.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(to,t+s);}
 const idx=(m,id)=>Math.max(0,BRANI[m].findIndex(x=>x.id===id));
 const on=m=>C[m].b!=='no';
 // sceglie il brano successivo (fine del brano o ⏭)
@@ -88,15 +92,20 @@ async function load1(m,go){
 // fa suonare il modo in corso e ferma l'altro
 function play(){
  for(const m in P)if(m!==mode&&!P[m].el.paused){const p=P[m];fade(p,0,.6);setTimeout(()=>{if(m!==mode)p.el.pause();},p.g?650:0);}
- if(!ctx||paused||hidden||!on(mode)){const p=P[mode];if(p&&!p.el.paused){fade(p,0,.4);setTimeout(()=>{if(paused||hidden||!on(mode)||!ctx)p.el.pause();},p.g?450:0);}btn();return;}
+ if(!ctx||paused||hidden||!on(mode)){const p=P[mode];if(p&&!p.el.paused){fade(p,0,.4);setTimeout(()=>{if(paused||hidden||!on(mode)||!ctx)p.el.pause();},p.g?450:0);}btn();idle();return;}
  const p=player(mode);
  if(p.i<0){p.i=idx(mode,C[mode].b);}
  if(!p.url||p.url===SIL){if(!p.busy)load1(mode,true);btn();return;}
  p.el.loop=C[mode].o==='loop';
  const r=p.el.play();
- if(r&&r.then)r.then(()=>{fade(p,1,.8);btn();}).catch(()=>btn());else fade(p,1,.8); // rifiutato: riparte al prossimo tocco (gesture)
+ if(r&&r.then)r.then(()=>{fade(p,1,.8);btn();idle();}).catch(()=>btn());else fade(p,1,.8); // rifiutato: riparte al prossimo tocco (gesture)
  if(ctx.state!=='running'&&ctx.resume)ctx.resume().catch(()=>{}); // su iPhone anche «interrupted»
  btn();
+}
+// Web Audio sospeso quando non serve (musica ferma o fuori da Web Audio, nessun suono in corso): niente lavoro di fondo
+const graphOn=()=>Object.values(P).some(p=>p.g&&!p.el.paused);
+function idle(ms=1500){
+ clearTimeout(zt);zt=setTimeout(()=>{if(ctx&&ctx.suspend&&ctx.state==='running'&&!graphOn())ctx.suspend().catch(()=>{});},ms);
 }
 // Tocco (touchend, click, pointerup, tasto: su iPhone solo questi valgono come gesto; pointerdown e touchstart no).
 // Il primo crea Web Audio, carica i suoni e «sblocca» i lettori; ogni tocco riavvia il contesto se è fermo e fa
@@ -105,7 +114,7 @@ function gesture(){
  try{const s=navigator.audioSession;if(s&&s.type!=='playback')s.type='playback';}catch(e){} // suona anche con l'iPhone in silenzioso
  if(!ctx){
   const AC=window.AudioContext||window.webkitAudioContext;
-  try{if(AC){ctx=new AC();mg=ctx.createGain();sg=ctx.createGain();mg.connect(ctx.destination);sg.connect(ctx.destination);}}catch(e){ctx=null;}
+  try{if(AC){ctx=new AC({latencyHint:'playback'});mg=ctx.createGain();sg=ctx.createGain();mg.connect(ctx.destination);sg.connect(ctx.destination);}}catch(e){ctx=null;}
   if(!ctx)ctx={currentTime:0,state:'running',resume:()=>Promise.resolve()}; // senza Web Audio: volume sul lettore, niente suoni
   for(const m of Object.keys(BRANI)){const p=player(m);if(!p.url){p.el.src=silence();p.url=SIL;const r=p.el.play();if(r&&r.then)r.then(()=>{if(p.url===SIL)p.el.pause();}).catch(()=>{});}}
   vol();loadSfx();unlocked=true;
@@ -122,8 +131,10 @@ async function loadSfx(){
 export function sfx(ok){
  if(!C.suoni||!ctx||!ctx.createBufferSource)return;
  const b=buf[ok?'ok':'ko'];if(!b)return;
- try{const s=ctx.createBufferSource();s.buffer=b;s.connect(sg);s.start();
+ if(ctx.state!=='running'&&ctx.resume)ctx.resume().catch(()=>{});
+ try{const s=ctx.createBufferSource();s.buffer=b;s.connect(sg);s.start();idle(b.duration*1000+1500);
   // la musica si abbassa un attimo sotto il suono
+  const q=P[mode];if(q&&!q.g&&!q.el.paused){const v=Math.min(1,(C.vol/100)**1.6);q.el.volume=v*.45;setTimeout(()=>{if(!q.g)q.el.volume=Math.min(1,(C.vol/100)**1.6);},b.duration*1000+200);}
   if(mg){const g=mg.gain,t=ctx.currentTime,v=(C.vol/100)**1.6;g.cancelScheduledValues(t);g.setValueAtTime(v*.45,t);g.linearRampToValueAtTime(v*.45,t+b.duration*.8);g.linearRampToValueAtTime(v,t+b.duration+.3);}
  }catch(e){}
 }

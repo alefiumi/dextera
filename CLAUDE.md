@@ -77,6 +77,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Grafica della schermata di avvio (nessun SQL): v0.114.0.
 - Musica e suoni, grafica della Flotta, seconda passata (nessun SQL): v0.115.0, vedi «Musica e suoni».
 - Musica che non partiva su iPhone (nessun SQL): v0.115.1, vedi «Musica e suoni».
+- Impostazioni e aiuto sotto ⚙️ (account, sfondo, musica, app, privacy, Aiuto anche senza account) e musica più leggera (nessun SQL): v0.116.0, vedi «Impostazioni e aiuto».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1382,8 +1383,26 @@ spegnibili e con il volume.
   dal gesto e il riavvio non avveniva mai dentro un gesto valido). A ogni tocco riavvia il contesto se non è `running` (su iPhone anche
   «interrupted») e, se la musica dovrebbe suonare ed è ferma, chiama `play()` dentro il gesto. `navigator.audioSession.type = 'playback'`
   (Safari 17+): senza, la musica passata da Web Audio tace con l'interruttore del silenzio.
+- Musica più leggera (v0.116.0, l'autore: «rallenta molto il telefono»): l'anello di 🎵 non pulsa più (animazione continua nell'intestazione);
+  la musica passa da Web Audio solo dove il volume del lettore non si cambia (`VOLRO`: iPhone), altrove usa `audio.volume`; contesto creato con
+  `latencyHint: 'playback'` e sospeso (`idle()`) quando nulla passa da Web Audio, riattivato dai suoni delle risposte e dai tocchi.
 - Prova: `musica.mjs` (note delle sessioni, Chrome headless, 32 controlli) e `musica-tocco.mjs` (5, tocchi veri del telefono emulati).
   Non provato su un iPhone vero.
+
+## Impostazioni e aiuto (v0.116.0, nessun SQL)
+Chiesto dall'autore (01/12/2026): raggruppare le impostazioni sotto un'icona, con l'account collegato e un aiuto che c'è anche senza account.
+- Pulsante ⚙️ `#set` nell'intestazione al posto di 🌙 (lo sfondo è nelle impostazioni); apre la scheda nascosta `set` (come il Profilo, tutto
+  schermo, `body.pg`); toccato di nuovo torna al Percorso. `js/impostazioni.js` (`renderSet`, `wireSet`, `refreshSet` sugli eventi dell'account,
+  dei gruppi e `dextera-musica`, mandato da `store()` di `musica.js`).
+- Sezioni: **Account** (`accountHtml()` di `account.js` con l'email collegata, più `adminCard()` e il link al gestionale per gli amministratori),
+  **Aspetto** (sfondo: come il sistema, chiaro, scuro; «come il sistema» toglie `dextera-theme`), **Musica e suoni** (riassunto e pannello di 🎵),
+  **App e uso offline** (stato della copia offline, guida all'installazione con «Indietro» che torna qui, «Cerca aggiornamenti»: `reg.update()`),
+  **Privacy e dati** (scarica i dati, cancella dal dispositivo, elimina l'account: spostati dal Profilo), **Aiuto** (sempre: domande frequenti,
+  accesso con «Recupera la password» che apre la vista `reset` dell'accesso, segnalazioni in attesa, email all'assistenza con `CONTATTO` e la
+  versione nel testo, pagina di revisione per i docenti). Sul computer due colonne.
+- Profilo: al posto di account e privacy un riquadro «Account e impostazioni» con il pulsante per aprirle. La notifica «Sincronizzazione non
+  completa» apre le impostazioni.
+- Prova: `impostazioni.mjs` (note delle sessioni, Chrome headless, 28 controlli).
 - Flotta, seconda passata (v0.115.0): «I migliori» in quattro riquadri (`.tbtiles`: settimana e mese, per punti e per XP, iniziale, nome su una
   riga, numero grande; prima una tabella con i nomi a capo), tabellone con i giorni in pillole e le righe a riquadri, intestazione più compatta
   sul telefono con un pianeta, sezioni dell'equipaggio separate e con un'icona (`.sgoal`, `.ssfi`, `.smem`), numeri della casata col suo colore.
@@ -1459,7 +1478,7 @@ Idee rimandate da BodyMania: livello tendini e legamenti, puzzle a strati, sfida
   (uso solo per studio, contenuti dell'AI da verificare, regole di comportamento, licenze, responsabilità); accettati con la
   stessa spunta della registrazione (`terms_v` nei metadati) e con l'avviso sotto "Accedi con Google".
   Registrazione con spunta obbligatoria (informativa letta, almeno 14 anni) e versione `PRIVACY_V` salvata nei metadati
-  dell'utente; per Google un avviso sotto il pulsante. Profilo → "Privacy e dati": scarica i miei dati (JSON con dispositivo e
+  dell'utente; per Google un avviso sotto il pulsante. Impostazioni (⚙️) → "Privacy e dati": scarica i miei dati (JSON con dispositivo e
   server, `myData()`), cancella i dati da questo dispositivo, elimina l'account. Password di almeno 8 caratteri nell'app.
 
 ## Vincoli

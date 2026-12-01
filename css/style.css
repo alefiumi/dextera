@@ -21,7 +21,7 @@ header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-
 .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
 #st{font-size:13px;font-weight:600;white-space:nowrap}
 /* stato della copia offline: spunta verde = pronta, clessidra = in preparazione */
-#theme{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--bg);padding:0;font-size:14px;line-height:1}
+#set{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--bg);padding:0;font-size:14px;line-height:1}
 /* campanella delle notifiche (notifiche.js): numero delle non lette in rosso */
 #bell{flex:none;position:relative;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg);padding:0;font-size:15px;line-height:1;cursor:pointer}
 #bell.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
@@ -779,9 +779,9 @@ ol.srev summary{min-height:44px;padding:8px 0;cursor:pointer}
 /* ---------- ritocchi grafici generali (v0.108.0): stessi raggi, stesse altezze, stati di pressione e fuoco uguali ovunque ---------- */
 body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 header{gap:10px;box-shadow:0 1px 0 var(--line),0 4px 14px #0000000a;position:relative;z-index:5}
-#bell,#theme{width:36px;height:36px;font-size:16px;display:grid;place-items:center;transition:background .15s,border-color .15s}
-#bell:hover,#theme:hover{border-color:var(--acc)}
-#bell:focus-visible,#theme:focus-visible,#me:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#bell,#set{width:36px;height:36px;font-size:16px;display:grid;place-items:center;transition:background .15s,border-color .15s}
+#bell:hover,#set:hover{border-color:var(--acc)}
+#bell:focus-visible,#set:focus-visible,#me:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #off{width:28px;height:28px}
 /* barra in basso: la scheda aperta ha l'icona in una pillola colorata */
 body>nav button{gap:3px;padding:6px 0 6px;font-size:11.5px;transition:color .15s}
@@ -1047,9 +1047,8 @@ button.opt[data-l=opt]:active,button.opt[data-l=cans]:active,button.opt[data-l=h
 #mus.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 #mus.off span{opacity:.45}
 #mus.off::after{content:"";position:absolute;width:22px;height:2px;background:var(--bad);border-radius:2px;transform:rotate(-45deg)}
-#mus.play::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 60%,transparent);animation:mpulse 2.4s ease-out infinite}
-@keyframes mpulse{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.25)}}
-@media(prefers-reduced-motion:reduce){#mus.play::before{animation:none;opacity:.6}}
+/* in ascolto: anello fermo (v0.116.0; l'anello che pulsava ridisegnava l'intestazione di continuo e sul telefono rallentava tutto) */
+#mus.play::before{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid color-mix(in srgb,var(--acc) 55%,transparent)}
 #mpop{position:fixed;z-index:60;left:8px;right:8px;top:56px;max-height:calc(var(--app-h,100svh) - 140px);display:flex;flex-direction:column;
  background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.12);overflow:hidden;animation:npin .16s ease-out;transform-origin:top right}
 #mpop[hidden]{display:none}
@@ -1093,7 +1092,7 @@ button.opt[data-l=opt]:active,button.opt[data-l=cans]:active,button.opt[data-l=h
 .moff p{margin:8px 0 0}
 /* con il pulsante 🎵 l'intestazione ha un pulsante in più: sui telefoni stretti pulsanti un po' più piccoli e meno spazio tra loro */
 @media(max-width:430px){header{gap:6px;padding-left:calc(10px + env(safe-area-inset-left));padding-right:calc(10px + env(safe-area-inset-right))}
- #bell,#theme,#mus{width:34px;height:34px;font-size:15px}}
+ #bell,#set,#mus{width:34px;height:34px;font-size:15px}}
 /* ---------- Flotta, seconda passata (v0.115.0) ---------- */
 /* intestazione: un pianeta con l'anello in basso a sinistra, più compatta sul telefono */
 .ghead.fhero::before{content:"";position:absolute;width:150px;height:150px;left:-46px;bottom:-92px;border-radius:50%;
@@ -1132,3 +1131,32 @@ button.opt[data-l=opt]:active,button.opt[data-l=cans]:active,button.opt[data-l=h
 .crew>.sub::before{font-size:15px;letter-spacing:0}
 .crew>.sgoal::before{content:"🎯"/""}.crew>.ssfi::before{content:"⚔️"/""}.crew>.smem::before{content:"👥"/""}
 .tbx .chips{margin-top:10px}
+
+/* ===== v0.116.0: Impostazioni e aiuto (⚙️ in alto, impostazioni.js) ===== */
+.setp{display:grid;gap:12px;max-width:980px;--mc:var(--acc)}
+.setp .seth0{padding:16px 18px}.setp .seth0 h2{margin:2px 0 0}
+.setg,.setcol{display:grid;gap:12px;align-content:start}
+.setc{margin:0;padding:16px;border-top:4px solid var(--sc,var(--acc))}
+.set-acc{--sc:#6366f1}.set-look{--sc:#a855f7}.set-mus{--sc:#ec4899}.set-help{--sc:#0d9488}.set-app{--sc:#0284c7}.set-priv{--sc:#64748b}
+.seth{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.seth h2{margin:0;font-size:18px}.seth small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.sic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--sc,var(--acc)) 16%,var(--card))}
+.setc .acc{border:0;padding:0;margin:0;background:none;box-shadow:none}
+.setc .acc>.sub:first-child{display:none}
+.setc .sub{margin:16px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.setc a{color:var(--acc);font-weight:600}
+.setl{margin:10px 0 0}
+.setopt{border:0;padding:0;margin:0;display:grid;gap:8px}.setopt legend{font-weight:600;margin-bottom:6px}
+.setkv{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:2px}
+.setkv li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.setkv li:last-child{border-bottom:0}.setkv b{text-align:right}
+.setfaq{border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--bg)}
+.setfaq summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 12px;font-weight:600;font-size:14.5px}
+.setfaq summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:12px}
+.setfaq p{margin:0;padding:0 12px 12px;font-size:14.5px;line-height:1.45}
+.sethelp{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14.5px;line-height:1.45}
+.sethelp .lnk{min-height:32px}
+.pfset .btn{margin-top:4px}
+#set{font-size:17px}
+#set.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+@media (min-width:900px) and (min-aspect-ratio:5/4){.setg{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}}

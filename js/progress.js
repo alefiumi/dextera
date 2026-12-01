@@ -59,7 +59,7 @@ export function renderProg(){
   <div class="pbar" aria-hidden="true"><i style="width:${IL.length?Math.round(mastered/IL.length*100):0}%"></i></div>${seg}<div class="mrows">${rows}</div></div>`;
  // due colonne sul computer; sul telefono una sola nell'ordine profilo, numeri, badge, account e privacy, maestria (order in style.css)
  const [sag,comp]=compHtml();
- $('panel').innerHTML=`<div class="prof"><div class="pcol">${hero}${sag}${badges}</div><div class="pcol">${stats}${pathsHtml()}${studyHtml()}${fleetCard()}${comp}<div class="pfside">${adminCard()}${accountHtml()}${privacyHtml()}</div>${mast}</div></div>`;
+ $('panel').innerHTML=`<div class="prof"><div class="pcol">${hero}${sag}${badges}</div><div class="pcol">${stats}${pathsHtml()}${studyHtml()}${fleetCard()}${comp}<div class="pfside"><div class="acc pfset"><div class="sub">Account e impostazioni</div><p class="mut">${A.user?'Account collegato: '+esc(A.user.email||''):'Senza account: i progressi restano su questo dispositivo.'} Account, sfondo, musica, privacy e aiuto sono nelle impostazioni.</p><button class="btn alt wide" data-pf="set">⚙️ Apri impostazioni e aiuto</button></div></div>${mast}</div></div>`;
  fillVersion($('panel'));
  refreshFleet(()=>{if(app.tab==='prog'&&!editing)renderProg();});
 }
@@ -111,27 +111,6 @@ function compHtml(){
   <p class="mut">Tocca una zona o un simbolo per aprire il suo satellite nel Percorso.</p>
   <details class="sats"><summary>Stato dei satelliti</summary><ul>${L.map(({s,st})=>`<li><button class="srow" data-pf="sat" data-id="${esc(s.id)}"><span class="sn">${esc(s.nome)}</span><small>${P.STATI[st]}</small></button></li>`).join('')}</ul></details></div>`;
  return [sag,comp];
-}
-
-// Privacy e dati: informativa, copia dei propri dati, cancellazione dal dispositivo e dell'account
-function privacyHtml(){
- return `<div class="acc"><div class="sub">Privacy e dati</div><p class="mut">Cosa raccogliamo, perché e i tuoi diritti: <a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a>. Regole d'uso: <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a>.
-  Gli altri iscritti vedono solo nome utente, foto, XP e serie; gli amici anche copertina, badge in vetrina e titolo; email, presentazione e ruolo restano privati.</p>
-  <div class="chips"><button class="chip" data-pf="export">⬇️ Scarica i miei dati</button><button class="chip" data-pf="wipe">🧹 Cancella i dati da questo dispositivo</button>`+
-  (A.user?`<button class="chip bad" data-pf="delacc"${online()?'':' disabled'}>🗑️ Elimina l'account</button>`:'')+`</div><p class="note" data-appv>Dextera alpha</p></div>`;
-}
-// toglie dal dispositivo tutto ciò che l'app ha salvato (progressi, profilo, sessione, coda, scelte) e riparte
-function wipeDevice(){
- // solo le chiavi dextera- (sessione compresa, in dextera-auth): BodyMania sta sulla stessa origine e i suoi dati non si toccano
- try{for(const s of [localStorage,sessionStorage])for(const k of Object.keys(s))if(k.startsWith('dextera-'))s.removeItem(k);}catch(e){}
- location.reload();
-}
-async function exportData(){
- try{
-  const data=await myData(),blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dextera-i-miei-dati.json';document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);toast('File dei tuoi dati pronto.');
- }catch(e){toast('Non riuscito: riprova tra poco.');}
 }
 
 function editHtml(got){
@@ -187,12 +166,7 @@ export function wireProfile(panel){
   else if(k==='rm'){PS.r=b.dataset.v==='regioni'?'regioni':'passi';keepPS();renderProg();panel.querySelector(`[data-pf=rm][data-v=${PS.r}]`)?.focus();}
   else if(k==='sat'){if(P.satById(b.dataset.id))openSat(b.dataset.id);}
   else if(k==='bone'){const c=[...P.corsi(),...P.corsiOspiti()].find(x=>x.id===PS.c)||P.corso(),s=P.satsOf(b.dataset.id,c)[0];if(s)openSat(s.id);}
-  else if(k==='export')exportData();
-  else if(k==='wipe'){if(confirm(A.user?'Cancellare da questo dispositivo progressi, profilo e accesso? Il tuo account e i dati sul server restano: li ritrovi accedendo di nuovo.':'Cancellare da questo dispositivo tutti i progressi e il profilo? Senza account non si possono recuperare.'))wipeDevice();}
-  else if(k==='delacc'){
-   if(prompt('Eliminare l\'account? Viene bloccato subito, sparisce da classifiche e amicizie e dopo 30 giorni è cancellato per sempre con profilo, progressi e badge. Entro i 30 giorni puoi chiederne il ripristino scrivendo a '+CONTATTO+'.\nScrivi ELIMINA per confermare.')!=='ELIMINA')return;
-   deleteAccount().then(()=>{if(A.deleted){alert('Account eliminato: sarà cancellato per sempre tra 30 giorni. Ora tolgo anche i dati da questo dispositivo.');wipeDevice();}else renderProg();});
-  }
+  else if(k==='set')document.getElementById('set')?.click();
  });
  // simboli della sagoma: si aprono anche con Invio e Spazio
  panel.addEventListener('keydown',e=>{if(app.tab!=='prog'||(e.key!=='Enter'&&e.key!==' '))return;const g=e.target.closest('[data-pf][role=button]');if(g&&g===e.target){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});

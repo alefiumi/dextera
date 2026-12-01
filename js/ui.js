@@ -7,6 +7,7 @@ import {renderExplore,showNc,selectBone} from './explore.js';
 import {renderMenu,zoneTap,zoneClick,clearGhosts,startGame,nextQ,answerFind,answerMusc,answerBridge,answerFunc,answerNc,answerCase,bridgePrompt,casePanel} from './game.js';
 import {placeAttempt,freeDrop} from './puzzle.js';
 import {renderProg} from './progress.js';
+import {renderSet} from './impostazioni.js';
 import {renderSocial,loadSocial,setSocialOpen,setSocialNav} from './social.js';
 import {renderPath,initPath,pathClick,pathChange,pathSubmit} from './path.js';
 import {lessonTap,lessonClick,lessonSubmit,leaveZone} from './lezione.js';
@@ -77,15 +78,17 @@ window.addEventListener('message',e=>{
 export function setTab(t){
  lesson3d({on:false});
  if(t!=='play'&&app.L?.tab==='play')leaveZone(); // allenamento della Palestra lasciato a metà: si chiude (torna la lezione messa da parte)
- app.tab=t;document.body.classList.toggle('pg',t==='prog'||t==='soc'||(t==='path'&&!app.L)); // percorso (fuori dalla lezione), profilo e flotta: tutto lo schermo, senza figura
+ app.tab=t;document.body.classList.toggle('pg',t==='prog'||t==='set'||t==='soc'||(t==='path'&&!app.L)); // percorso (fuori dalla lezione), profilo e flotta: tutto lo schermo, senza figura
  document.querySelectorAll('body>nav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t);});
- if(t!=='prog')$('pw').setAttribute('aria-labelledby','tab-'+t);
- $('me').classList.toggle('on',t==='prog');closeNotif(false);closeMus(false);setMusicTab(t);
+ if(t!=='prog'&&t!=='set')$('pw').setAttribute('aria-labelledby','tab-'+t);
+ $('me').classList.toggle('on',t==='prog');$('set').classList.toggle('on',t==='set');$('set').setAttribute('aria-expanded',String(t==='set'));closeNotif(false);closeMus(false);setMusicTab(t);
  $('asw').hidden=t!=='atlas';$('asw').querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===app.av));
  const a3=t==='atlas'&&app.av==='3d';showAtlas(a3);if(a3)return;
- clearGhosts();clearMarks();baseView();resetZoom(false);refreshMastery();({path:renderPath,atlas:renderExplore,play:renderMenu,prog:renderProg,soc:renderSocial})[t]();if(t==='soc')loadSocial();
+ clearGhosts();clearMarks();baseView();resetZoom(false);refreshMastery();({path:renderPath,atlas:renderExplore,play:renderMenu,prog:renderProg,set:renderSet,soc:renderSocial})[t]();if(t==='soc')loadSocial();
 }
 $('me').addEventListener('click',()=>setTab('prog'));
+// ⚙️ in alto: Impostazioni e aiuto (impostazioni.js); toccato di nuovo torna al Percorso
+$('set').addEventListener('click',()=>setTab(app.tab==='set'?'path':'set'));
 // campanella in alto: tendina delle notifiche (notifiche.js), si apre e si chiude con la campanella
 setNotifHooks({setTab,openSat,openFleet});wireNotif();bell();wireMusic();
 setSocialOpen(()=>app.tab==='soc');
@@ -151,7 +154,7 @@ $('panel').addEventListener('click',e=>{
  else if(t.classList.contains('opt')&&G&&G.cur.t==='musc')answerMusc(t.dataset.id);
  else if(t.classList.contains('opt')&&G&&G.cur.t==='func')answerFunc(t.dataset.id);
  else if(t.classList.contains('opt')&&G&&G.cur.t==='nc')answerNc(t.dataset.k);
- else if(t.classList.contains('act')){const a=t.dataset.act;if(a==='ncl')showNc();else if(a==='inst')installNow();else if(a==='insthelp')showInstall();else if(a==='prompt')promptInstall();else renderExplore();}
+ else if(t.classList.contains('act')){const a=t.dataset.act;if(a==='ncl')showNc();else if(a==='inst')installNow();else if(a==='insthelp')showInstall();else if(a==='prompt')promptInstall();else if(app.tab==='set')renderSet();else renderExplore();}
  else if(t.classList.contains('opt')&&G&&G.cur.t==='case')answerCase(t.dataset.o);
  else if(t.classList.contains('more')&&G&&G.cur.t==='case'){G.cur.clues++;casePanel();}
  else if(t.classList.contains('undo')&&G&&G.cur.t==='bridge'){G.cur.step=0;G.cur.first=null;clearMarks();bridgePrompt();}

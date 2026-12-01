@@ -1,0 +1,145 @@
+/* Impostazioni (v0.116.0): pulsante ⚙️ in alto a destra, pagina a tutto schermo (scheda nascosta 'set', come il Profilo).
+   Raccoglie: account (con l'account collegato, o l'invito ad accedere), aspetto (sfondo), musica e suoni, app e uso offline,
+   privacy e dati, e la sezione Aiuto, che c'è sempre, anche senza account: domande frequenti, problemi di accesso,
+   segnalazioni, installazione, contatto dell'assistenza, aggiornamento dell'app. Prima account e privacy stavano nel
+   Profilo e lo sfondo aveva un pulsante 🌙 nell'intestazione. */
+import {$,toast} from './util.js';
+import {account as A,accountHtml,configured,myData,deleteAccount,CONTATTO,online} from './account.js';
+import {adminCard,isAdmin} from './gruppi.js';
+import {offlineState,isStandalone,showInstall,fillVersion,appVersion} from './install.js';
+import {openMus,musState} from './musica.js';
+import {reports} from './segnala.js';
+import {app} from './state.js';
+
+let HOOK={openLogin:()=>{}};
+export const setSetHooks=o=>{HOOK={...HOOK,...o};};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isSet=()=>app.tab==='set';
+
+/* ---------- sfondo: come il sistema, chiaro o scuro (dextera-theme; vuoto = come il sistema) ---------- */
+const THEME_KEY='dextera-theme',root=document.documentElement,sysDark=matchMedia('(prefers-color-scheme: dark)');
+const themeNow=()=>root.dataset.theme==='dark'||root.dataset.theme==='light'?root.dataset.theme:'auto';
+function setTheme(t){
+ if(t==='dark'||t==='light')root.dataset.theme=t;else delete root.dataset.theme;
+ try{if(t==='dark'||t==='light')localStorage.setItem(THEME_KEY,t);else localStorage.removeItem(THEME_KEY);}catch(e){}
+ // l'atlante nell'iframe riceve l'evento storage; il messaggio serve se localStorage non è disponibile
+ document.querySelector('#atlas iframe')?.contentWindow?.postMessage({bm:1,type:'theme',theme:t==='auto'?'':t},location.origin);
+}
+
+/* ---------- sezioni ---------- */
+const sec=(id,ic,t,body,sub='')=>`<section class="card setc set-${id}" aria-labelledby="sh-${id}"><div class="seth"><span class="sic" aria-hidden="true">${ic}</span><div><h2 id="sh-${id}">${t}</h2>${sub?`<small>${sub}</small>`:''}</div></div>${body}</section>`;
+const BR={pioggia:'Steady Rain',deep:'Deep Focus',vinile:'Vinyl Warmth',gentle:'Gentle Focus',timer:'Focus Timer',clicks:'Curious Clicks',groove:'Friendly Groove',no:'Nessuna musica'};
+
+function accountSec(){
+ const who=A.user?esc(A.user.email||''):'';
+ const body=configured?accountHtml()+adminCard()+(isAdmin()?'<p class="setl"><a href="admin/" target="_blank" rel="noopener">🛠️ Apri il gestionale</a></p>':'')
+  :'<p class="mut">Questa copia dell\'app funziona solo su questo dispositivo, senza account.</p>';
+ return sec('acc','👤','Account',body,A.user?'Collegato: '+who:'Senza account');
+}
+function lookSec(){
+ const t=themeNow(),o=[['auto','Come il sistema'],['light','☀️ Chiaro'],['dark','🌙 Scuro']];
+ return sec('look','🎨','Aspetto',`<fieldset class="setopt"><legend>Sfondo</legend>${o.map(([k,n])=>`<label class="mopt${t===k?' on':''}"><input type="radio" name="set-theme" value="${k}" data-set="theme"${t===k?' checked':''}><span>${n}</span></label>`).join('')}</fieldset>`);
+}
+function musicSec(){
+ const m=musState(),C=m.C;
+ return sec('mus','🎵','Musica e suoni',`<ul class="setkv">
+   <li><span>📚 Da studio</span><b>${esc(BR[C.studio.b]||'')}</b></li><li><span>🎮 Da gioco</span><b>${esc(BR[C.gioco.b]||'')}</b></li>
+   <li><span>🔊 Volume della musica</span><b>${C.vol}%</b></li><li><span>✅ Suoni delle risposte</span><b>${C.suoni?C.vs+'%':'spenti'}</b></li></ul>
+  <button type="button" class="btn alt wide" data-set="mus">🎵 Scegli brani, ordine e volumi</button>
+  <p class="note">Lo stesso pannello si apre con 🎵 in alto. Su iPhone la musica parte al primo tocco sullo schermo.</p>`);
+}
+function appSec(){
+ return sec('app','📲','App e uso offline',`<p class="mut" id="set-off">Controllo la copia offline…</p>
+  <div class="chips"><button type="button" class="chip" data-set="install">${isStandalone()?'📶 Uso offline':'📲 Installa l\'app'}</button><button type="button" class="chip" data-set="update"${online()?'':' disabled'}>🔄 Cerca aggiornamenti</button></div>
+  <p class="note" data-appv>Dextera alpha</p>`);
+}
+function privacySec(){
+ return sec('priv','🔒','Privacy e dati',`<p class="mut">Cosa raccogliamo, perché e i tuoi diritti: <a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a>. Regole d'uso: <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a>.
+  Gli altri iscritti vedono solo nome utente, foto, XP e serie; gli amici anche copertina, badge in vetrina e titolo; email, presentazione e ruolo restano privati.</p>
+  <div class="chips"><button type="button" class="chip" data-set="export">⬇️ Scarica i miei dati</button><button type="button" class="chip" data-set="wipe">🧹 Cancella i dati da questo dispositivo</button>`+
+  (A.user?`<button type="button" class="chip bad" data-set="delacc"${online()?'':' disabled'}>🗑️ Elimina l'account</button>`:'')+'</div>');
+}
+// domande frequenti: risposte brevi su come funziona l'app (niente dati anatomici)
+const FAQ=[
+ ['Come funziona il Percorso?','Ogni corso è un sistema solare: i pianeti sono le regioni, i satelliti le zone. Ogni satellite ha dei passi (per esempio ossa, reperi, muscoli, caso clinico): ogni passo è una lezione breve. Finiti i passi il satellite si accende; con tutti i satelliti accesi si apre l\'esame del pianeta.'],
+ ['Cos\'è il ripasso del giorno?','Le strutture che conosci tornano a intervalli sempre più lunghi (1, 3, 7, 14, 30 e 60 giorni). Il ripasso del giorno ne propone al massimo 10 e vale come giorno di serie. Se metti la data dell\'esame di un pianeta, i ripassi si avvicinano.'],
+ ['Funziona senza connessione?','Sì. Apri l\'app una volta con la rete e aspetta il messaggio «Pronta»: da lì lezioni, Palestra e Atlante funzionano anche in modalità aereo. Classifiche, Flotta e notifiche dagli amici vogliono la rete; i progressi fatti offline partono appena torna.'],
+ ['Mi serve un account?','No: senza account si gioca tutto e i progressi restano su questo dispositivo. Con un account (gratuito) li ritrovi su altri dispositivi, entri nelle classifiche e nella Flotta con gli amici.'],
+ ['Ho cambiato telefono: come ritrovo i progressi?','Accedi con lo stesso account (email e password o Google): i progressi tornano da soli. Senza account i progressi restano sul vecchio dispositivo.'],
+ ['La musica non parte o si sente piano','Tocca un punto qualsiasi dello schermo: i telefoni fanno partire l\'audio solo dopo un tocco. Su iPhone, con l\'interruttore del silenzio attivo la musica suona da iOS 17 in poi. Brani e volumi si cambiano da 🎵 in alto o qui in Musica e suoni.'],
+ ['I contenuti sono affidabili?','Testi, descrizioni e casi clinici sono stati preparati con l\'aiuto dell\'intelligenza artificiale e sono in verifica da parte di docenti: non sono una fonte medica validata. Quando un dato è stato controllato l\'app lo dice. Se trovi un errore, segnalalo.']
+];
+function helpSec(){
+ const q=reports.all().length;
+ const faq=FAQ.map(([d,r])=>`<details class="setfaq"><summary>${d}</summary><p>${r}</p></details>`).join('');
+ const mail=`mailto:${CONTATTO}?subject=${encodeURIComponent('Dextera: richiesta di assistenza')}&body=${encodeURIComponent('Scrivi qui il problema:\n\n\n---\nVersione dell\'app: '+(VER||'?')+'\nDispositivo: '+navigator.userAgent)}`;
+ return sec('help','🛟','Aiuto',`<h3 class="sub">Domande frequenti</h3>${faq}
+  <h3 class="sub">Non riesci ad accedere?</h3>
+  <ul class="sethelp">
+   <li><b>Password dimenticata</b>: ti mandiamo un link per sceglierne una nuova. <button type="button" class="lnk" data-set="reset"${configured?'':' disabled'}>Recupera la password</button></li>
+   <li><b>Email di conferma non arrivata</b>: guarda anche nello spam; dalla schermata di accesso puoi farla rimandare dopo aver provato ad accedere.</li>
+   <li><b>Entri con Google</b>: usa «Accedi con Google» con lo stesso indirizzo. Per entrare anche con email e password aggiungi una password nel riquadro Account.</li>
+   <li><b>Account in cancellazione</b>: entro 30 giorni dalla richiesta puoi chiederne il ripristino scrivendo all'assistenza.</li>
+  </ul>
+  <h3 class="sub">Errori nei contenuti</h3>
+  <p class="mut">Durante una lezione, dopo la risposta, tocca <b>«Segnala un errore»</b>: la segnalazione arriva ai docenti con il dato preciso. Senza account resta su questo dispositivo e parte quando accedi.${q?` Segnalazioni in attesa di invio: <b>${q}</b>.`:''}</p>
+  <h3 class="sub">Scrivi all'assistenza</h3>
+  <p class="mut">Per un problema con l'app, l'account o la privacy scrivi a <a href="${esc(mail)}">${esc(CONTATTO)}</a>: si apre la tua app di posta con la versione dell'app già scritta.</p>
+  <p class="mut">Sei un docente? Controlla e correggi i testi dalla <a href="revisione/" target="_blank" rel="noopener">pagina di revisione</a>.</p>`,'Sempre disponibile, anche senza account');
+}
+let VER='';appVersion().then(v=>{VER=v;}).catch(()=>{});
+
+/* ---------- pagina ---------- */
+export function renderSet(){
+ const sc=$('pw')?.scrollTop||0,ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.set?`[data-set="${ae.dataset.set}"]`+(ae.value&&ae.type==='radio'?`[value="${ae.value}"]`:''):'';
+ $('panel').innerHTML=`<div class="setp"><div class="ghead seth0"><div class="kick">Impostazioni</div><h2>Impostazioni e aiuto</h2></div>
+  <div class="setg"><div class="setcol">${accountSec()}${lookSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
+ fillVersion($('panel'));
+ offlineState().then(o=>{const e=$('set-off');if(!e)return;e.textContent=o.app&&o.models?'✅ Pronta anche senza connessione, compreso tutto l\'atlante 3D.':o.app?'⏳ App pronta offline; l\'atlante 3D si sta salvando (tieni l\'app aperta con la connessione).':'⏳ Non ancora pronta offline: tieni l\'app aperta con la connessione per qualche secondo.';}).catch(()=>{});
+ if($('pw'))$('pw').scrollTop=sc;
+ if(fk)$('panel').querySelector(fk)?.focus({preventScroll:true});
+}
+export function refreshSet(){if(isSet())renderSet();}
+
+function wipeDevice(){
+ // solo le chiavi dextera- (sessione compresa, in dextera-auth): BodyMania sta sulla stessa origine e i suoi dati non si toccano
+ try{for(const s of [localStorage,sessionStorage])for(const k of Object.keys(s))if(k.startsWith('dextera-'))s.removeItem(k);}catch(e){}
+ location.reload();
+}
+async function exportData(){
+ try{
+  const data=await myData(),blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dextera-i-miei-dati.json';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);toast('File dei tuoi dati pronto.');
+ }catch(e){toast('Non riuscito: riprova tra poco.');}
+}
+async function checkUpdate(){
+ if(!('serviceWorker' in navigator)){location.reload();return;}
+ toast('Controllo gli aggiornamenti…',3000);
+ try{const r=await navigator.serviceWorker.getRegistration();if(!r){location.reload();return;}await r.update();
+  if(r.installing||r.waiting){toast('Aggiornamento trovato: riapro l\'app.',3000);setTimeout(()=>location.reload(),1500);}
+  else toast('Hai già l\'ultima versione.');
+ }catch(e){toast('Non riuscito: riprova con la connessione.');}
+}
+
+export function wireSet(panel){
+ panel.addEventListener('click',e=>{
+  if(!isSet())return;
+  const b=e.target.closest('button[data-set]');if(!b)return;const k=b.dataset.set;
+  if(k==='mus'){e.stopPropagation();openMus();}
+  else if(k==='install')showInstall();
+  else if(k==='update')checkUpdate();
+  else if(k==='export')exportData();
+  else if(k==='wipe'){if(confirm(A.user?'Cancellare da questo dispositivo progressi, profilo e accesso? Il tuo account e i dati sul server restano: li ritrovi accedendo di nuovo.':'Cancellare da questo dispositivo tutti i progressi e il profilo? Senza account non si possono recuperare.'))wipeDevice();}
+  else if(k==='delacc'){
+   if(prompt('Eliminare l\'account? Viene bloccato subito, sparisce da classifiche e amicizie e dopo 30 giorni è cancellato per sempre con profilo, progressi e badge. Entro i 30 giorni puoi chiederne il ripristino scrivendo a '+CONTATTO+'.\nScrivi ELIMINA per confermare.')!=='ELIMINA')return;
+   deleteAccount().then(()=>{if(A.deleted){alert('Account eliminato: sarà cancellato per sempre tra 30 giorni. Ora tolgo anche i dati da questo dispositivo.');wipeDevice();}else refreshSet();});
+  }
+  else if(k==='reset'){A.view='reset';HOOK.openLogin();}
+ });
+ panel.addEventListener('change',e=>{
+  if(!isSet())return;const t=e.target;
+  if(t.dataset.set==='theme'){setTheme(t.value);renderSet();}
+ });
+ addEventListener('dextera-musica',refreshSet);
+}

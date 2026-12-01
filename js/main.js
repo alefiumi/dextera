@@ -7,6 +7,7 @@ import {isStandalone,offlineReady,offlineState,refreshOfflineBadge} from './inst
 import {addAccountListener,wireAccount} from './account.js';
 import {refreshProg,wireProfile} from './progress.js';
 import {boot,wireGate,openLogin} from './gate.js';
+import {wireSet,refreshSet,setSetHooks} from './impostazioni.js';
 import {checkBadges} from './badges.js';
 import {applyStudio,repairTor,legacyFlush,legacyText} from './percorso.js';
 import {wireSocial,socialAccountChanged,renderSocial} from './social.js';
@@ -16,19 +17,8 @@ import {refreshStudia,setStudiaChange} from './studia.js';
 import {renderPath} from './path.js';
 import {tick,checkApp,syncNotifiche} from './notifiche.js';
 
-/* ---------- sfondo chiaro o scuro ---------- */
-// Senza scelta segue il sistema; il pulsante salva la scelta (anche l'atlante 3D la legge, vedi atlante.js).
-const THEME_KEY='dextera-theme',root=document.documentElement,sysDark=matchMedia('(prefers-color-scheme: dark)');
-const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':sysDark.matches;
-function themeBtn(){const d=isDark();$('theme').textContent=d?'☀️':'🌙';$('theme').title=d?'Sfondo chiaro':'Sfondo scuro';}
-$('theme').addEventListener('click',()=>{
- root.dataset.theme=isDark()?'light':'dark';
- try{localStorage.setItem(THEME_KEY,root.dataset.theme);}catch(e){}
- // l'atlante nell'iframe riceve l'evento storage; il messaggio serve se localStorage non è disponibile
- document.querySelector('#atlas iframe')?.contentWindow?.postMessage({bm:1,type:'theme',theme:root.dataset.theme},location.origin);
- themeBtn();
-});
-sysDark.addEventListener('change',themeBtn);themeBtn();
+/* ---------- sfondo chiaro o scuro: nelle Impostazioni (impostazioni.js); tema.js lo applica prima di disegnare ---------- */
+const root=document.documentElement;
 
 /* ---------- altezza della pagina su iPhone ---------- */
 // Nell'app installata sulla schermata Home, dopo la tastiera (accesso con email e password) o il ritorno da Google, Safari
@@ -75,9 +65,10 @@ onSave(()=>{head();const f=checkBadges();if(f.length){save();toast('🏅 Nuovo b
 /* ---------- schermata di avvio, account e profilo ---------- */
 // l'app si prepara sotto la schermata di avvio, che intanto controlla aggiornamenti, sincronizzazione e accesso
 wireGate();wireAccount($('panel'),()=>openLogin('',true));wireProfile($('panel'));addAccountListener(refreshProg);addAccountListener(head);
+wireSet($('panel'));setSetHooks({openLogin:()=>openLogin('',true)});addAccountListener(refreshSet);
 wireSocial($('panel'));addAccountListener(socialAccountChanged);
 // voto, annunci, banner e controllo dei contenuti (gruppi.js): si ridisegna la scheda aperta (Flotta o Profilo)
-wireGruppi($('panel'));setGruppiHooks({redraw:()=>{if(app.tab==='soc')renderSocial();else if(app.tab==='prog')refreshProg();}});
+wireGruppi($('panel'));setGruppiHooks({redraw:()=>{if(app.tab==='soc')renderSocial();else if(app.tab==='prog')refreshProg();else if(app.tab==='set')refreshSet();}});
 // tabellone e migliori di casate ed equipaggi (tabellone.js): solo nella Flotta
 wireTabellone($('panel'));setTabelloneHooks({redraw:()=>{if(app.tab==='soc')renderSocial();}});
 boot();

@@ -145,7 +145,7 @@ const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;retur
 addAccountListener(()=>{
  who();
  const w=A.warn||'';
- if(w&&w!==C.warn)add({tipo:'sync',gruppo:'errori',titolo:'Sincronizzazione non completa',testo:w,link:{tab:'prog'},chiave:`sync:${hash(w)}:${iso()}`,loc:1});
+ if(w&&w!==C.warn)add({tipo:'sync',gruppo:'errori',titolo:'Sincronizzazione non completa',testo:w,link:{tab:'set'},chiave:`sync:${hash(w)}:${iso()}`,loc:1});
  if(w!==C.warn){C.warn=w;store();}
  if(A.user&&!A.syncing)soon(1500);
 });
@@ -290,7 +290,7 @@ export function wireNotif(){
    closeNotif(false);
    if(l.sat&&P.ready()&&P.satById(l.sat)){HOOK.openSat(l.sat);return;}
    if(l.tab==='soc'){HOOK.openFleet({amici:'friends',casate:'houses',equipaggi:'crews'}[l.fleet]||'houses');return;}
-   HOOK.setTab(['path','play','atlas','soc','prog'].includes(l.tab)?l.tab:'path');
+   HOOK.setTab(['path','play','atlas','soc','prog','set'].includes(l.tab)?l.tab:'path');
   }
  });
 }

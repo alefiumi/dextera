@@ -141,7 +141,7 @@ const card=(k,t,inner,cls='')=>`<div class="card${cls?' '+cls:''}"><div class="k
 const monthName=(s=FL.season())=>{const [y,m]=s.split('-').map(Number);const t=new Date(y,m-1,1).toLocaleDateString('it',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1);};
 
 // testata della scheda e anteprima delle casate (senza account o finché sul server manca il file della Flotta)
-const HEAD=`<div class="card ghead"><div class="kick">Flotta</div><h2>Amici, casate ed equipaggi</h2><p class="mut">Sfida gli amici ogni settimana, porta punti alla tua casata e raggiungi l'obiettivo con il tuo equipaggio.</p></div>`;
+const HEAD=`<div class="card ghead fhero"><div class="kick">Flotta</div><h2>Amici, casate ed equipaggi</h2><p class="mut">Sfida gli amici ogni settimana, porta punti alla tua casata e raggiungi l'obiettivo con il tuo equipaggio.</p></div>`;
 const CASATE=[['Nova','#f59e0b','🌟'],['Pulsar','#22d3ee','💫'],['Quasar','#8b5cf6','🌀'],['Nebula','#ec4899','🌌']];
 const preview=t=>`<div class="card soon"><div class="kick">${t}</div><h3>Casate ed equipaggi</h3><p class="mut">Quattro casate in gara ogni mese, e in ogni percorso le sue: ogni XP di progresso vale un punto per le tue. E piccoli equipaggi di amici con il loro obiettivo della settimana e le sfide.</p>
  <ul class="casate">${CASATE.map(([n,c,i])=>`<li style="--c:${c}"><span aria-hidden="true">${i}</span>${n}</li>`).join('')}</ul></div>`;

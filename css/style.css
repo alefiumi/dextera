@@ -852,3 +852,37 @@ button.mode.tile:focus-visible{outline:3px solid var(--tc,var(--acc))}
 .bdg .b{border-radius:14px;transition:transform .12s}
 .bdg .b:not(.lock){background:linear-gradient(160deg,color-mix(in srgb,#e0a100 12%,var(--card)),var(--card))}
 @media(prefers-reduced-motion:reduce){button.mode.tile,button.mode.tile::after{transition:none}button.mode.tile:hover{transform:none}}
+/* ---------- Flotta (v0.110.0): intestazione spaziale, classifiche a righe arrotondate, casate ed equipaggi colorati ---------- */
+.ghead.fhero{position:relative;overflow:hidden;border:0;color:#eef1ff;padding-right:96px;
+ background:radial-gradient(1.2px 1.2px at 12% 30%,#fff9,transparent),radial-gradient(1px 1px at 38% 78%,#fff8,transparent),radial-gradient(1.4px 1.4px at 62% 18%,#fffa,transparent),radial-gradient(1px 1px at 85% 64%,#fff7,transparent),radial-gradient(1px 1px at 24% 88%,#fff6,transparent),
+ radial-gradient(120% 140% at 85% 20%,#3a3f8f 0%,#1d2257 45%,#10143a 100%)}
+.ghead.fhero::after{content:"🚀";position:absolute;right:20px;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:46px;filter:drop-shadow(0 6px 14px #0008)}
+.ghead.fhero .kick{color:#aab3ea}.ghead.fhero h2{color:#fff}.ghead.fhero .mut{color:#cdd3f4}
+.seg3.s4 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15;font-size:13.5px;padding:6px 2px}
+.seg3.s4 button>span[aria-hidden]{font-size:19px}
+.seg3.s4 .cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#e11d48;color:#fff;font-size:11px;font-weight:800}
+/* classifiche: ogni riga è una pillola, la tua evidenziata, barra più spessa */
+.card .lb{border-bottom:0;border-radius:14px;padding:10px 8px 13px;margin-top:4px}
+.card .lb:hover[data-so]{background:var(--bg)}
+.lb.me{background:color-mix(in srgb,#f0b429 13%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,#f0b429 40%,transparent)}
+.lb .pos{font-size:18px}
+.lbbar{height:4px;bottom:4px;left:48px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#fff))}
+.lb.me .lbbar{background:linear-gradient(90deg,#e09b00,#f6c453)}
+.lb b{font-size:15px;font-variant-numeric:tabular-nums}
+.lb.open{border-radius:14px 14px 0 0}
+/* casate: il colore della casata come velo e nei numeri */
+.house{border-top:0;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 14%,var(--card)) 0%,var(--card) 55%);box-shadow:inset 0 4px 0 var(--c),0 1px 2px #0000000a,0 8px 24px #0000000d}
+.hsym{background:color-mix(in srgb,var(--c) 14%,var(--card));box-shadow:0 4px 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.house .hnums div,.crew .hnums div{background:var(--card);border-radius:14px}
+.house .hnums b{color:color-mix(in srgb,var(--c) 70%,var(--ink));font-variant-numeric:tabular-nums}
+.hrow .lbbar{background:var(--c)}
+.hrow.me{background:color-mix(in srgb,var(--c) 12%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)}
+/* equipaggi */
+.crew{background:linear-gradient(170deg,color-mix(in srgb,#6d4fc9 10%,var(--card)) 0%,var(--card) 55%);box-shadow:inset 0 4px 0 #6d4fc9,0 1px 2px #0000000a,0 8px 24px #0000000d}
+.ccode{border-style:dashed;border-width:2px;border-radius:14px;background:var(--card)}
+.ccode .code{color:var(--acc)}
+/* «I migliori»: tabella con l'intestazione in una fascia */
+.tbbest thead th{background:var(--bg);padding:7px 6px}
+.tbbest thead th:first-child{border-radius:10px 0 0 10px}.tbbest thead th:last-child{border-radius:0 10px 10px 0}
+.tbbest td b,.tbbest td strong{color:var(--ink)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lb.me{background:color-mix(in srgb,#f0b429 10%,var(--card))}}

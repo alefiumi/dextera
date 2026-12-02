@@ -2,7 +2,9 @@
    dextera_conta() (funzione pubblica, anche senza account) un numero a caso del dispositivo, se è installata, se c'è un account
    (sì/no, mai quale), la piattaforma (ios, android, desktop) e la versione. Niente nome, email, indirizzo o progressi.
    Serve a sapere quanti usano l'app senza account e quanti l'hanno installata. Si spegne dalle Impostazioni → Privacy e dati.
-   Stato in localStorage dextera-uso {id, giorno, no}. Senza il file SQL (404) non succede nulla. */
+   Stato in localStorage dextera-uso {id, giorno, no}. Senza il file SQL (404) non succede nulla.
+   Le prove non contano (v0.122.0): niente invio da localhost o da un browser automatico (navigator.webdriver), e il server conta
+   solo le chiamate dalla pagina pubblicata (file SQL 20261213090000_dextera_conta_vera.sql). */
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 import {account as A} from './account.js';
 import {isStandalone,appVersion} from './install.js';
@@ -22,12 +24,12 @@ function piattaforma(){
 }
 let busy=false;
 export async function contaUso(){
- if(busy||!SUPABASE_URL||!SUPABASE_KEY||!navigator.onLine)return;
+ if(busy||!SUPABASE_URL||!SUPABASE_KEY||!navigator.onLine||navigator.webdriver||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return;
  const o=read();if(o.no||o.giorno===today())return;
  busy=true;
  try{
   if(!o.id){o.id=uuid();write(o);}
-  const v=(await appVersion().catch(()=>''))||null;
+  const v=String((await appVersion().catch(()=>''))||'').replace(/^v/,'')||null; // appVersion() dà «v0.122.0»
   const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/dextera_conta',{method:'POST',
    headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},
    body:JSON.stringify({p_id:o.id,p_installata:!!isStandalone(),p_account:!!A.user,p_piattaforma:piattaforma(),p_versione:v&&/^[0-9.]{1,20}$/.test(v)?v:null})});

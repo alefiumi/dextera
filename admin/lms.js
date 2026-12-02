@@ -57,11 +57,13 @@ export function dashHtml(){
    ${tile('✅',d.passi_fatti,'passi fatti',H.N(Object.values(nodi).reduce((a,b)=>a+b,0))+' satelliti accesi ed esami')}</div>
   <div class="row"><button class="btn" data-a="tab" data-v="segn">🚩 ${H.N(d.segnalazioni)} segnalazioni aperte</button><button class="btn" data-a="tab" data-v="rev">✍️ ${H.N(d.revisioni)} revisioni in attesa</button><button class="btn" data-a="tab" data-v="classi">🏫 ${H.N(d.classi)} ${d.classi===1?'classe':'classi'}</button></div></div>
  <div class="box"><h2>Dispositivi (anche senza account)</h2>
-  <p class="small mut">Conteggio anonimo: ogni dispositivo manda una volta al giorno un numero a caso, se l'app è installata e se c'è un account (sì o no). Chi lo spegne dalle impostazioni non si conta; le app più vecchie della 0.118.0 non mandano niente.</p>
+  <p class="small mut">Conteggio anonimo: ogni dispositivo manda una volta al giorno un numero a caso, se l'app è installata e se c'è un account (sì o no). Chi lo spegne dalle impostazioni non si conta; le app più vecchie della 0.118.0 non mandano niente. Dal 02/12/2026 contano solo le aperture dalla pagina pubblicata (non le prove).</p>
+  <details class="small"><summary>Quanto sono precisi questi numeri?</summary><p class="mut">Un dispositivo è un browser, non una persona: chi usa telefono e computer conta due volte, chi apre l'app in due browser pure. Safari cancella il numero del dispositivo se il sito non installato non si apre per 7 giorni, e chi cancella i dati del browser riparte da capo: per questo «da sempre» cresce più delle persone vere. I più affidabili sono i numeri di un giorno (oggi, le barre dell'andamento) e quelli con l'app installata. Le persone con un account le conta per bene la riga «attivi».</p></details>
   <div class="tiles">${tile('📱',dv.attivi30,'dispositivi in 30 giorni',H.N(dv.oggi)+' oggi · '+H.N(dv.totale)+' da sempre')}
    ${tile('📲',dv.installati30,'con l\'app installata',H.N(dv.installati)+' da sempre')}
    ${tile('🕶️',dv.senza_account30,'senza account','negli ultimi 30 giorni')}
-   ${tile('💻',(pf.desktop||0),'computer',`iPhone ${H.N(pf.ios||0)} · Android ${H.N(pf.android||0)}${pf.altro?' · altro '+H.N(pf.altro):''}`)}</div></div>
+   ${tile('💻',(pf.desktop||0),'computer',`${H.N(pf.ios||0)} iPhone e iPad · ${H.N(pf.android||0)} Android${pf.altro?' · '+H.N(pf.altro)+' altri':''}`)}</div>
+  <div class="row"><button class="btn" data-a="g2azzdisp" data-v="oggi">🧹 Azzera il conteggio di oggi</button><button class="btn" data-a="g2azzdisp" data-v="tutto">Azzera tutto il conteggio</button></div></div>
  ${g.length?`<div class="box"><h2>Andamento</h2><div class="charts">${bars(g,'attivi','Persone attive','var(--acc)')}${bars(g,'nuovi','Nuovi iscritti','#7c3aed')}${bars(g,'dispositivi','Dispositivi','#d97706')}${bars(g,'senza_account','Dispositivi senza account','#64748b')}</div>
   <details><summary>Tabella dei giorni</summary><div class="tw"><table><thead><tr><th scope="col">Giorno</th><th scope="col" class="n">Attivi</th><th scope="col" class="n">Nuovi</th><th scope="col" class="n">Dispositivi</th><th scope="col" class="n">Senza account</th><th scope="col" class="n">Installati</th></tr></thead>
   <tbody>${g.slice().reverse().map(x=>`<tr><th scope="row">${e_(H.day(x.giorno))}</th><td class="n">${H.N(x.attivi)}</td><td class="n">${H.N(x.nuovi)}</td><td class="n">${H.N(x.dispositivi)}</td><td class="n">${H.N(x.senza_account)}</td><td class="n">${H.N(x.installati)}</td></tr>`).join('')}</tbody></table></div></details></div>`:''}
@@ -380,12 +382,12 @@ function csvClasse(){
 }
 
 /* ---------- registro ---------- */
-const LOGT={'':'Tutto',casate:'Casate',stagioni:'Stagioni',classi:'Classi',azzeramenti:'Azzeramenti',accesso:'Accesso degli account',regole:'Regole e badge',struttura:'Struttura',messaggi:'Messaggi',revisioni:'Revisioni',segnalazioni:'Segnalazioni',ruoli:'Ruoli'};
+const LOGT={'':'Tutto',casate:'Casate',stagioni:'Stagioni',classi:'Classi',azzeramenti:'Azzeramenti',accesso:'Accesso degli account',regole:'Regole e badge',struttura:'Struttura',messaggi:'Messaggi',revisioni:'Revisioni',segnalazioni:'Segnalazioni',ruoli:'Ruoli',dispositivi_azzerati:'Conteggio dei dispositivi'};
 const AZN={casate:'Casata assegnata',casata_sblocca:'Cambio di casata sbloccato',stagione:'Stagione salvata',stagione_elimina:'Stagione eliminata',stagioni_chiudi:'Stagioni chiuse',
  classe:'Classe salvata',classe_codice:'Nuovo codice della classe',classe_elimina:'Classe eliminata',classe_aggiungi:'Persone aggiunte alla classe',classe_togli:'Persone tolte dalla classe',
  azzera:'Progressi azzerati',pubblica:'Versione pubblicata',messaggio:'Messaggio mandato',accettata:'Proposta accettata',respinta:'Proposta respinta',annullata:'Proposta annullata',
  rimosso:'Contenuto rimosso',approvato:'Contenuto approvato',admin:'Amministratore nominato',revisore:'Docente revisore nominato',conferma_email:'Email confermata a mano',
- email_password:'Email per la password',email_conferma:'Email di conferma rimandata',scollega:'Scollegato dai dispositivi',ripristina:'Account ripristinato'};
+ email_password:'Email per la password',email_conferma:'Email di conferma rimandata',scollega:'Scollegato dai dispositivi',ripristina:'Account ripristinato',dispositivi_azzerati:'Conteggio dei dispositivi azzerato'};
 function detTxt(x){
  const d=x.dettaglio||{},o=[];
  if(d.ambito)o.push(pn(d.ambito));if(d.casata)o.push(d.casata==='caso'?'a caso':casName(d.casata));if(d.persone!=null)o.push(d.persone+' persone');if(d.cambiate!=null)o.push(d.cambiate+' cambiate');
@@ -433,6 +435,11 @@ export async function lmsClick(a,b){
  const V=H.V,c=CL();
  switch(a){
   case 'g2dash':loadDash();break;
+  case 'g2azzdisp':{const tutto=b.dataset.v==='tutto';
+   if(!confirm(tutto?'Cancellare tutto il conteggio dei dispositivi? I numeri ripartono da zero. Non si può annullare.':'Cancellare il conteggio di oggi? I dispositivi già contati oggi tornano a contarsi da domani. Non si può annullare.'))break;
+   H.say('Azzero…');const {data,error}=await V.sb.rpc('dextera_admin_azzera_dispositivi',tutto?{}:{p_da:V.dash?.oggi||new Date().toLocaleDateString('sv',{timeZone:'Europe/Rome'})});
+   if(error){H.status(/PGRST202|Could not find the function/.test((error.code||'')+' '+(error.message||''))?'Sul server manca il file 20261213090000_dextera_conta_vera.sql: l\'autore deve applicarlo dallo SQL Editor di Supabase.':errT(error),true);break;}
+   await loadDash();H.say(`Conteggio azzerato: ${H.N(data?.dispositivi||0)} dispositivi tolti.`);break;}
   case 'g2ureset':V.ul=null;UL();loadUtenti();break;
   case 'g2more':await loadUtenti(true);break;
   case 'g2csv':csvUtenti();break;

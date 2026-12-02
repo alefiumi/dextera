@@ -84,6 +84,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Tour a fumetti dell'app e guida del gestionale (nessun SQL): v0.119.0, vedi «Tour e guida». Riquadro Account delle Impostazioni senza l'email ripetuta, con «✅ Google collegato» allineato e staccato dal riquadro dell'amministrazione (v0.119.1).
 - Blindatura (SQL: schema `interno`, funzioni ponte, regole che negano tutto, tetto al contatore; `20261211090000_dextera_blindatura.sql`) e CSP nella pagina `revisione/`; controllo anti-robot Turnstile (v0.120.0): vedi «Blindatura». SQL applicato il 02/12/2026 (Security Advisor: resta solo la protezione dalle password trapelate).
 - Verifica in due passaggi per gli amministratori (SQL: `20261212090000_dextera_mfa.sql`): v0.121.0, vedi «Verifica in due passaggi». Online, SQL applicato e verifica attivata dall'autore il 02/12/2026.
+- Conteggio dei dispositivi senza le prove e con l'azzeramento (SQL: `20261213090000_dextera_conta_vera.sql`): v0.122.0, vedi «Gestionale nuovo». Prima l'app, poi il file SQL.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1518,6 +1519,13 @@ scomparsa sul telefono, colori dell'app chiari e scuri, WCAG 2.1 AA, niente scor
 - Prove (note delle sessioni): `gestionale2_rls.mjs` (PGlite, 93) e `gestionale2.mjs` (Chrome headless con un finto Supabase, 95: cruscotto,
   menu sul telefono e sul computer, utenti con filtri, selezione e CSV, casate e blocco, stagioni, classi, registro, tema scuro, file mancante,
   docente, utente normale, conteggio anonimo e interruttore, classi nelle impostazioni, stagioni della Flotta, 375 px, dati di BodyMania intatti).
+
+- Conteggio più vero (v0.122.0, `20261213090000_dextera_conta_vera.sql`, 02/12/2026): il primo giorno il cruscotto mostrava 107 dispositivi,
+  quasi tutti prove (browser in locale e automatici). `dextera_conta` conta solo con l'intestazione `Origin: https://alefiumi.github.io`;
+  `js/uso.js` non manda niente da localhost né con `navigator.webdriver`, e manda la versione senza la «v» (prima era sempre vuota).
+  Pulsanti «Azzera il conteggio di oggi» e «Azzera tutto il conteggio» nel riquadro Dispositivi (`dextera_admin_azzera_dispositivi(p_da)`,
+  nel registro come «Conteggio dei dispositivi azzerato»; i dispositivi già contati quel giorno si ricontano dal giorno dopo) e la spiegazione
+  «Quanto sono precisi questi numeri?». Nel riquadro, «iPhone 6» voleva dire 6 iPhone: ora «6 iPhone e iPad».
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

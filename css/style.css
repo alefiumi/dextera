@@ -1199,6 +1199,11 @@ header #lv #st{font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:
 .cllist{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
 .clrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .clrow>div{min-width:0;display:grid}.clrow small{font-size:13px}
+/* dati personali nelle Impostazioni (js/anagrafica.js) */
+.anform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:10px;margin:10px 0}
+.anf{display:grid;gap:4px;min-width:0}.anf span{font-weight:600;font-size:14.5px}.anf input{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+.anf input:invalid:not(:placeholder-shown):not(:focus){border-color:#c2410c}
+.anbtn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .clform{display:grid;gap:6px;margin-top:10px}.clform label{font-weight:600;font-size:14.5px}
 .clin{display:flex;gap:8px;flex-wrap:wrap}
 .clin input{flex:1 1 140px;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-transform:uppercase;letter-spacing:.12em;min-height:44px}
@@ -1212,3 +1217,7 @@ span.chip.done{background:color-mix(in srgb,var(--ok,#16a34a) 12%,var(--card));b
 /* v0.119.1: nelle Impostazioni il riquadro «Controllo dei contenuti» e il link al gestionale si staccano dai pulsanti dell'account */
 .set-acc .pfmod{margin-top:16px}
 .set-acc .setl{margin-top:14px}
+/* registrazione: nome e telefono facoltativi (gate.js) */
+.gopt{border:1px solid var(--line);border-radius:12px;padding:0 12px;text-align:left}
+.gopt[open]{padding-bottom:10px}.gopt summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--mut)}
+.gopt input{margin-top:8px}.gopt .note{margin:0 0 4px}

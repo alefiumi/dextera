@@ -114,9 +114,12 @@ export const resendConfirm=email=>run(async()=>{
 });
 // versione dell'informativa sulla privacy accettata alla registrazione (resta nei metadati dell'utente su Supabase)
 export const PRIVACY_V='2026-11-19',TERMS_V='2026-11-19'; // versioni di informativa e termini accettati
-export const signUp=(email,pw)=>run(async()=>{
+// an: nome, cognome e telefono facoltativi (anagrafica): restano nei metadati dell'account finché non c'è la sessione, poi
+// anagDaIscrizione() li porta in dextera_anagrafica e li toglie dai metadati
+export const signUp=(email,pw,an)=>run(async()=>{
+ const dx=an&&(an.nome||an.cognome||an.telefono)?{nome:an.nome||null,cognome:an.cognome||null,telefono:an.telefono||null}:null;
  const {data,error}=await (await client()).auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname,captchaToken:await captcha(),
-  data:{privacy_v:PRIVACY_V,terms_v:TERMS_V,privacy_at:new Date().toISOString()}}});if(error)throw error;
+  data:{privacy_v:PRIVACY_V,terms_v:TERMS_V,privacy_at:new Date().toISOString(),...(dx?{dx_anag:dx}:{})}}});if(error)throw error;
  if(!data.session){A.msg='Ti abbiamo mandato un\'email: tocca il link per confermare, poi accedi qui.';A.unconfirmed=email;}A.view=data.session?'':'login';
 });
 // prompt=select_account: Google mostra sempre l'elenco degli account invece di rientrare da solo nell'ultimo usato
@@ -207,7 +210,8 @@ export async function myData(){
   const nt=await sb.from('dextera_notifiche').select('tipo,gruppo,titolo,testo,link,creata_il,letta_il').order('creata_il'); // notifiche (senza il file: errore, campo vuoto)
   const cl=await sb.rpc('dextera_classi_mie'); // v0.118.0: classi in cui si è entrati (senza il file: errore, campo vuoto)
   const en=await sb.from('entitlements').select('prodotto,dal,al,creato_il').eq('user_id',uid); // contenuti di studio: accessi dati a mano
-  out.account={email:A.user.email,registrato_il:A.user.created_at,ultimo_accesso:A.user.last_sign_in_at,consenso_privacy:A.user.user_metadata||{},
+  const an=await sb.from('dextera_anagrafica').select('*').eq('user_id',uid).maybeSingle(); // dati personali (anagrafica, facoltativi)
+  out.account={email:A.user.email,dati_personali:an.error?null:an.data||null,registrato_il:A.user.created_at,ultimo_accesso:A.user.last_sign_in_at,consenso_privacy:A.user.user_metadata||{},
    profilo:p.data,partite:g.data,maestria:m.data,badge:b.data,amicizie:f.data,percorso:pp.data,impostazioni:ds.data,segnalazioni:er.data,ripasso:rv.data,
    flotta:{casata:cm.data,casata_grande_e_altri_percorsi:dc.data,giorni:fd.data,contributi_equipaggi:cw.data,risposte_sfide:ca.data,azioni_del_tabellone:ta.error?null:ta.data},copertina_e_titolo:dp.data,foto_di_copertina:ci.error?null:ci.data?.copertina_img||null,gruppi:gr.error?null:gr.data,cosa_studi:st.data,xp_per_percorso:xp.data,azzeramenti:az.error?null:az.data,accessi_ai_contenuti:en.error?null:en.data,notifiche:nt.error?null:nt.data,classi:cl.error?null:cl.data};
  }else if(A.user)out.account={email:A.user.email,nota:'Senza connessione: qui ci sono solo i dati del dispositivo.'};
@@ -261,6 +265,20 @@ const ymdIso=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return
 const ymdApp=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return `${y}-${m}-${d}`;}; // formato di state.js
 const sentBadges=new Set();
 // full: all'accesso legge anche il server e unisce; poi basta inviare
+// Nome, cognome e telefono scritti alla registrazione (facoltativi, metadati dx_anag): al primo accesso vanno in dextera_anagrafica
+// (se la persona non ha già una riga) e si tolgono dai metadati. Senza il file SQL restano nei metadati fino alla volta dopo.
+async function anagDaIscrizione(sb){
+ const m=A.user&&A.user.user_metadata&&A.user.user_metadata.dx_anag;if(!m||typeof m!=='object')return;
+ const {data:ex,error:e0}=await sb.from('dextera_anagrafica').select('user_id').eq('user_id',A.user.id).maybeSingle();
+ if(e0)return;
+ if(!ex){
+  const row={user_id:A.user.id};for(const k of ['nome','cognome','telefono'])if(m[k])row[k]=String(m[k]).slice(0,80);
+  let {error}=await sb.from('dextera_anagrafica').insert(row);
+  if(error&&/anag_telefono/.test(error.message||'')){delete row.telefono;({error}=await sb.from('dextera_anagrafica').insert(row));}
+  if(error&&!/anag_|duplicate/.test(error.message||''))return;
+ }
+ await sb.auth.updateUser({data:{dx_anag:null}}).catch(()=>{});
+}
 export async function sync(full){
  if(!A.user||A.syncing)return;
  if(!navigator.onLine&&!await checkNet()){onChange();return;}
@@ -285,6 +303,7 @@ export async function sync(full){
     px?sb.from('dextera_percorsi_xp').select('percorso,xp').eq('user_id',uid):{data:[]}]);
    if(e1)throw e1;if(e2)throw e2;
    A.profile=p;
+   anagDaIscrizione(sb).catch(()=>{});
    // unione: si tiene il valore più alto (o il giorno più recente per la serie)
    S.xp=Math.max(S.xp,p.xp);S.ok=Math.max(S.ok,p.ok);S.ko=Math.max(S.ko,p.ko);
    // XP per percorso: per ognuno il più alto tra qui e il server; il totale è almeno la loro somma, e gli XP del totale che non

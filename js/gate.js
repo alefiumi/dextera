@@ -7,6 +7,7 @@ import {installHint,appVersion} from './install.js';
 import {S} from './state.js';
 import {drawLogo} from './logo.js';
 import {account as A,configured,startAccount,addAccountListener,lastAccount,signIn,signUp,google,resetPw,resendConfirm,setView,saveProfile,NAME_RE,NAME_RULE,esc,resolveOwner,signOut,hasPassword,importDevice,recoverPassword,online,checkNet} from './account.js';
+import {TEL_PATTERN} from './anagrafica.js';
 
 const GUEST='dextera-guest'; // "Continua senza account" scelto: agli avvii successivi non si chiede più
 let mode='boot',reason='',fromApp=false,ownImp=false,delOld=false;
@@ -78,6 +79,10 @@ function renderLogin(){
  box().innerHTML=`<div class="gform">${tabs}<div class="kick">${v==='signup'?'Nuovo account':v==='reset'?'Account':'Bentornato'}</div><h2>${title}</h2>${why}${note}
   <form data-g="${v}"><input name="e" type="email" placeholder="Email" aria-label="Email" autocomplete="email" value="${esc(last&&v!=='signup'?last.email:'')}" required>
   ${v!=='reset'?`<input name="p" type="password" placeholder="Password${v==='signup'?' (almeno 8 caratteri)':''}" aria-label="Password${v==='signup'?' (almeno 8 caratteri)':''}" autocomplete="${v==='signup'?'new-password':'current-password'}" minlength="${v==='signup'?8:6}" required>`:''}
+  ${v==='signup'?`<details class="gopt"><summary>Nome e telefono (facoltativi)</summary><p class="note">Servono solo alla segreteria della tua scuola o del tuo ente. Puoi lasciarli vuoti o aggiungerli dopo in ⚙️ Impostazioni → Dati personali.</p>
+   <input name="an_nome" type="text" placeholder="Nome" aria-label="Nome (facoltativo)" autocomplete="given-name" maxlength="80">
+   <input name="an_cognome" type="text" placeholder="Cognome" aria-label="Cognome (facoltativo)" autocomplete="family-name" maxlength="80">
+   <input name="an_tel" type="tel" placeholder="Telefono" aria-label="Telefono (facoltativo)" autocomplete="tel" inputmode="tel" maxlength="25" pattern="${TEL_PATTERN}" title="Solo cifre, spazi e + iniziale, es. +39 333 1234567"></details>`:''}
   ${v==='signup'?'<label class="cons"><input type="checkbox" name="ok" required><span>Accetto i <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a>, ho letto l\'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e ho almeno 14 anni.</span></label>':''}
   <button class="btn"${dis}>${A.busy?'Attendi…':v==='signup'?'Crea account':v==='login'?'Accedi':'Mandami il link'}</button></form>
   ${v==='login'?'<button class="lnk" data-g="reset">Password dimenticata?</button>':''}
@@ -175,7 +180,7 @@ export function wireGate(){
  $('gate').addEventListener('submit',e=>{
   const f=e.target.closest('form[data-g]');if(!f)return;e.preventDefault();const v=n=>(f.elements[n]?f.elements[n].value:'').trim(),k=f.dataset.g;
   if(k==='login')signIn(v('e'),f.elements.p.value);
-  else if(k==='signup')signUp(v('e'),f.elements.p.value);
+  else if(k==='signup')signUp(v('e'),f.elements.p.value,{nome:v('an_nome'),cognome:v('an_cognome'),telefono:v('an_tel')});
   else if(k==='reset')resetPw(v('e'));
   else if(k==='name')saveProfile({...S.prof,name:v('u')});
   else if(k==='recover'){if(f.elements.p.value!==f.elements.p2.value){A.err='Le due password non coincidono.';showRecovery();return;}A.err='';recoverPassword(f.elements.p.value);}

@@ -12,6 +12,7 @@ import {BADGE_DATI,TIPI_NOMI} from '../js/badge-dati.js';
 import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick} from './studia.js';
 import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,messaggiClick,messaggioA} from './messaggi.js';
 import {initLms,LMS_HINT,probeG2,dashHtml,loadDash,utentiListHtml,utentiSubmit,loadUtenti,casateHtml,loadCasate,stagioniHtml,loadStagioni,classiHtml,loadClassi,registroHtml,loadRegistro,lmsSubmit,lmsChange,lmsClick} from './lms.js';
+import {initSegr,SEGR_HINT,loadAnag,anagHtml,anagSubmit,impHtml,segrChange,segrClick} from './segreteria.js';
 import {initStruttura,STRUTTURA_HINT,loadStruttura,strutturaHtml,strutturaChange,strutturaInput,strutturaSubmit,strutturaClick,strutturaToggle,strutturaDirty} from './struttura.js';
 
 const SQL='supabase/migrations/20261130090000_dextera_gestionale.sql',SQL2='supabase/migrations/20261201090000_dextera_revisioni.sql',SQL3='supabase/migrations/20261202090000_dextera_accesso.sql',SQL4='supabase/migrations/20261203090000_dextera_regole.sql';
@@ -46,7 +47,7 @@ const HINT={dextera_admin:'Solo gli amministratori possono farlo.',dextera_mfa:'
  dextera_valore_regola:'Valore non valido: scrivi un numero (o un elenco di numeri separati da virgole).',dextera_badge:'Badge non valido.',
  dextera_badge_tipo:'Tipo di badge non valido (quello dei badge del codice non si cambia).',dextera_badge_nuovo:'Badge nuovo incompleto: servono nome, descrizione, icona, tipo e soglia.',
  dextera_soglia:'La soglia è un numero intero da 1 in su.',dextera_badge_testo:'Testo troppo lungo o vuoto (nome fino a 60 caratteri, descrizione fino a 200, icona fino a 16).',
- ...LMS_HINT,...STUDIA_HINT,...STRUTTURA_HINT,dextera_bozza:'Non c\'è una bozza da pubblicare.',dextera_uguale:'Niente da pubblicare: la bozza è uguale all\'ultima versione pubblicata.',dextera_versione_regole:'Questa versione non esiste.'};
+ ...LMS_HINT,...SEGR_HINT,...STUDIA_HINT,...STRUTTURA_HINT,dextera_bozza:'Non c\'è una bozza da pubblicare.',dextera_uguale:'Niente da pubblicare: la bozza è uguale all\'ultima versione pubblicata.',dextera_versione_regole:'Questa versione non esiste.'};
 const ERRA={'Invalid login credentials':'Email o password sbagliate.','Email not confirmed':'Conferma prima l\'email: ti abbiamo mandato un link.'};
 function errText(e){
  const m=(e&&e.message)||String(e||'');
@@ -88,7 +89,7 @@ function showLogin(err){
    Senza il file SQL dextera_mfa_stato non c'è: si va avanti come prima. */
 async function gate(){
  const {data,error}=await V.sb.rpc('dextera_mfa_stato');
- if(!error&&data&&data.admin&&data.aal!=='aal2'){await showMfa();return;}
+ if(!error&&data&&(data.admin||data.segreteria)&&data.aal!=='aal2'){V.mfaChi=data.admin?'amministratore':'nella segreteria';await showMfa();return;}
  await checkStaff();
 }
 const MFA_APPS='un\'app di autenticazione sul telefono (Google Authenticator, Microsoft Authenticator, Authy o le Password di iPhone)';
@@ -100,7 +101,7 @@ async function showMfa(err){
  let body;
  if(ok.length){
   V.mfa={id:ok[0].id,nuovo:false};
-  body=`<p>Sei amministratore: per entrare scrivi il codice di 6 cifre che vedi ora nell'app di autenticazione (voce «Dextera»).</p>`;
+  body=`<p>Sei ${esc(V.mfaChi||'amministratore')}: per entrare scrivi il codice di 6 cifre che vedi ora nell'app di autenticazione (voce «Dextera»).</p>`;
  }else{
   // un'attivazione lasciata a metà (codice mai confermato) si toglie e si ricomincia
   for(const x of (f.all||[]))if(x.status!=='verified')await V.sb.auth.mfa.unenroll({factorId:x.id}).catch(()=>{});
@@ -110,7 +111,7 @@ async function showMfa(err){
   const key=(en.totp.secret||'').replace(/(.{4})/g,'$1 ').trim();
   // supabase-js dà l'SVG del QR con davanti «data:image/svg+xml;utf-8,» senza codificarlo: lo si codifica qui (un # o un % lo romperebbero)
   const svg=String(en.totp.qr_code||'').replace(/^data:image\/svg\+xml;[^,]*,/,''),qr=/^<svg[\s>]/.test(svg)?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):'';
-  body=`<p>Sei amministratore: per proteggere il gestionale serve la <b>verifica in due passaggi</b>. Si fa una volta sola, poi a ogni accesso chiede un codice.</p>
+  body=`<p>Sei ${esc(V.mfaChi||'amministratore')}: per proteggere il gestionale serve la <b>verifica in due passaggi</b>. Si fa una volta sola, poi a ogni accesso chiede un codice.</p>
   <ol><li>Installa ${MFA_APPS}.</li>
    <li>Nell'app aggiungi un account e inquadra questo codice QR${qr?'':' (non disponibile: usa la chiave)'}.</li>
    <li>Scrivi qui sotto il codice di 6 cifre che compare nell'app.</li></ol>
@@ -142,26 +143,29 @@ async function checkStaff(){
  say('Controllo il ruolo…');
  const {data,error}=await V.sb.rpc('dextera_staff');
  if(error){showNo(errText(error));return;}
- if(!data||data.ruolo!=='admin'){
+ V.segr=!!data&&data.ruolo==='segreteria';
+ if(V.segr&&!SEGR_TABS.includes(V.tab))V.tab='dash';
+ if(!data||!['admin','segreteria'].includes(data.ruolo)){
   // un docente di una classe (anche senza ruolo nel gestionale) vede solo «Le mie classi»
   const dc=await V.sb.rpc('dextera_classi_docente');
   if(!dc.error&&Array.isArray(dc.data)&&dc.data.length){V.teacher=true;V.tab='classi';V.cls={list:dc.data,open:null,det:null,edit:null,find:null,err:''};say('');
    fetch('../content/index.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{for(const p of d.percorsi||[])V.percorsi[p.id]=p.nome;render();}).catch(()=>{});
    render();autoGuida();return;}
-  showNo(data&&data.ruolo==='revisore'?'Sei un docente revisore: lavori dalla pagina di revisione, dove le tue segnature arrivano all\'autore. Il gestionale è solo per gli amministratori.'
+  showNo(data&&data.ruolo==='revisore'?'Sei un docente revisore: lavori dalla pagina di revisione, dove le tue segnature arrivano all\'autore. Il gestionale è solo per gli amministratori e la segreteria.'
    :'Questa pagina è solo per gli amministratori di Dextera. Con il tuo account non puoi vedere nulla qui.');return;}
  say('');
  fetch('../content/index.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{for(const p of d.percorsi||[])V.percorsi[p.id]=p.nome;V.cver=d.version;render();}).catch(()=>{});
  render();autoGuida();
  // file nuovo del gestionale (cruscotto, utenti con filtri, casate, stagioni, classi, registro): senza, si torna alla scheda Utenti
  probeG2().then(ok=>{if(!ok&&!V.chosen&&V.tab==='dash')V.tab='utenti';if(V.tab==='utenti'&&ok)openUtenti();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi')loadClassi();if(V.tab==='log')loadRegistro();render();});
+ if(V.tab==='msg')loadMessaggi();
+ if(V.segr)return; // la segreteria non vede segnalazioni, revisioni, ruoli, regole, Studia, struttura
  if(V.tab==='segn')loadSeg();else loadConta();
  if(V.tab==='rev')loadRev();else loadRconta();
  if(V.tab==='utenti')loadStaff();
  if(V.tab==='reg')loadReg();
  if(V.tab==='studia')loadStudia();
  if(V.tab==='str')loadStruttura();
- if(V.tab==='msg')loadMessaggi();
 }
 function showNo(t){
  say('');
@@ -182,6 +186,9 @@ function render(){
 const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Persone',[['utenti','👥','Utenti'],['classi','🏫','Classi'],['cas','🏠','Casate'],['stag','📅','Stagioni']]],
  ['Contenuti',[['segn','🚩','Segnalazioni'],['rev','✍️','Revisioni'],['str','🧭','Struttura'],['studia','📚','Studia'],['reg','⚙️','Regole e badge']]],
  ['Comunicazione',[['msg','✉️','Messaggi'],['log','📜','Registro']]]];
+// segreteria: persone, classi, messaggi e registro (il server le nega il resto)
+const SEGR_TABS=['dash','utenti','classi','msg','log'];
+const navList=()=>V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:V.segr?NAV.map(([g,it])=>[g,it.filter(x=>SEGR_TABS.includes(x[0]))]).filter(g=>g[1].length):NAV;
 const TNAME=Object.fromEntries(NAV.flatMap(g=>g[1].map(([k,ic,t])=>[k,ic+' '+t])));
 function navExtra(k){
  const c=V.conta||{},n=(c.errori||0)+(c.gruppi||0);
@@ -213,16 +220,17 @@ const GUIDA=[
  {ic:'📜',t:'Registro',k:'log',x:'Chi ha fatto cosa e quando: casate, stagioni, classi, azzeramenti, regole, struttura, messaggi, revisioni.'},
  {ic:'✅',t:'Fatto!',el:'#nav [data-a=guida]',x:'Questa è la guida: toccala quando vuoi rivedere i passi. Buon lavoro!'}
 ];
+const SEGR_UTENTI='Cerca e filtra le persone (anche per nome, cognome, telefono o matricola), esporta il CSV con email e anagrafica e importa l\'anagrafica da un CSV. Nella scheda di una persona: anagrafica, accesso (conferma dell\'email, nuova password, scollega), accessi ai contenuti e messaggio.';
 const GUIDA_DOC=[
  {ic:'🏫',t:'Le tue classi',k:'classi',x:'Qui trovi le classi in cui sei docente: apri una classe per vedere l\'avanzamento degli studenti (satelliti accesi, XP, ultima attività) e scaricare il CSV.'},
  {ic:'✅',t:'Fatto!',el:'#nav [data-a=guida]',x:'Per rivedere questa spiegazione tocca <b>❓ Guida</b>.'}
 ];
-const guidaKey=()=>V.teacher?'dextera-guida-docente':'dextera-guida-admin';
+const guidaKey=()=>V.teacher?'dextera-guida-docente':V.segr?'dextera-guida-segreteria':'dextera-guida-admin';
 function guidaVista(){try{const v=JSON.parse(localStorage.getItem(guidaKey())||'null');return !!v&&v.v>=GUIDA_V;}catch(e){return false;}}
 function runGuida(come){
  if(tourOpen()||!V.user)return;
  const menu0=V.menu,openMenu=()=>{if(innerWidth<900&&!V.menu){V.menu=true;render();}};
- const steps=(V.teacher?GUIDA_DOC:GUIDA).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
+ const steps=(V.teacher?GUIDA_DOC:V.segr?GUIDA.filter(s=>!s.k||SEGR_TABS.includes(s.k)).map(s=>s.k==='utenti'?{...s,x:SEGR_UTENTI}:s):GUIDA).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
  startTour({steps,label:'Guida del gestionale',fallback:()=>[...document.querySelectorAll('#nav [data-a=guida],[data-a=menu]')].find(e=>e.getClientRects().length),onEnd:why=>{
   try{localStorage.setItem(guidaKey(),JSON.stringify({v:GUIDA_V,t:new Date().toISOString(),come:come==='prima'?why:come}));}catch(e){}
   if(V.menu!==menu0){V.menu=menu0;render();}
@@ -235,7 +243,7 @@ function autoGuida(){
 }
 
 function draw(){
- const nav=V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:NAV;
+ const nav=navList();
  const cur=V.teacher?'🏫 Le mie classi':TNAME[V.tab]||'';
  const body=V.teacher?classiHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='classi'?classiHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
   :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='msg'?messaggiHtml():segHtml();
@@ -248,14 +256,14 @@ function draw(){
 function openUtenti(){
  if(!V.g2)return;
  if(!V.ul||V.ul.res==null)loadUtenti();
- if(!V.cas)loadCasate(true);
+ if(!V.cas&&!V.segr)loadCasate(true);
  if(!V.cls||V.cls.list==null)loadClassi();
 }
 
 /* Utenti */
 function usersHtml(){
  const res=V.res;
- if(V.g2)return `<div class="cols"><div class="ucol">${utentiListHtml()}${staffHtml()}</div>
+ if(V.g2)return `<div class="cols"><div class="ucol">${impHtml()}${utentiListHtml()}${V.segr?'':staffHtml()}</div>
   <div id="det" tabindex="-1">${V.det?detHtml(V.det):V.sel?'<div class="box"><p class="mut">Carico…</p></div>':'<div class="box"><p class="mut">Scegli una persona dall\'elenco per vedere la sua scheda.</p></div>'}</div></div>`;
  return `<div class="cols"><div class="box">
    <h2>Utenti</h2>
@@ -280,6 +288,7 @@ function detHtml(d){
    <dt>Risposte</dt><dd class="num">${N(p.giuste)} giuste, ${N(p.sbagliate)} sbagliate</dd><dt>Serie</dt><dd class="num">${N(p.serie)} giorni (ultimo: ${day(p.ultimo_giorno)})</dd>
    <dt>Iscritto il</dt><dd>${day(p.iscritto_il)}</dd>${p.cancellato_il?`<dt>Account</dt><dd>In cancellazione dal ${day(p.cancellato_il)}</dd>`:''}${p.admin?'<dt>Ruolo</dt><dd>Amministratore</dd>':''}</dl>
   ${p.cancellato_il?'':`<div class="row"><button class="btn" data-a="msgto" data-id="${esc(V.sel||'')}" data-n="${esc(p.nome||p.email||'')}">✉️ Manda un messaggio</button></div>`}
+  ${anagHtml()}
   ${accHtml()}
   ${sblHtml()}
   <h3>Progressi per percorso</h3>
@@ -291,11 +300,11 @@ function detHtml(d){
    <dt>Partite</dt><dd class="num">${N(c.partite)} (ultima: ${day(c.ultima_partita)})</dd><dt>Badge</dt><dd class="num">${N(c.badge)}</dd>
    <dt>Punti Flotta</dt><dd class="num">${N(c.punti_flotta)}</dd><dt>Segnalazioni inviate</dt><dd class="num">${N(c.segnalazioni)}</dd></dl>
   ${(d.azzeramenti||[]).length?`<h3>Azzeramenti fatti</h3><ul>${d.azzeramenti.map(z=>`<li>${esc(pName(z.ambito))} · ${dt(z.il)}${z.da?' · da '+esc(z.da):''}</li>`).join('')}</ul>`:''}
-  ${ruoloHtml(p)}
-  <div class="warnbox"><h3>Azzera i progressi</h3>
+  ${V.segr?'':ruoloHtml(p)}
+  ${V.segr?'':`<div class="warnbox"><h3>Azzera i progressi</h3>
    <p class="small">Solo su richiesta della persona. Vale anche sui suoi telefoni: alla prossima sincronizzazione l'app cancella la stessa parte.</p>
    <div class="row"><label class="f">Che cosa azzerare<select id="amb">${opts.map(id=>`<option value="${esc(id)}">${esc(pName(id))}</option>`).join('')}<option value="tutto">Tutto (tutti i percorsi e i dati in comune)</option></select></label>
-   <button class="btn bad" data-a="reset">Azzera…</button></div></div>
+   <button class="btn bad" data-a="reset">Azzera…</button></div></div>`}
  </div>`;
 }
 function resetDialog(amb){
@@ -374,8 +383,8 @@ async function search(q){
  document.querySelector('#cerca input')?.focus();
 }
 async function loadUser(id,keep){
- V.sel=id;if(!keep){V.det=null;V.acc=null;V.sbl=null;}render();
- loadAcc(id);loadSbl(id);
+ V.sel=id;if(!keep){V.det=null;V.acc=null;V.sbl=null;V.anag=null;}render();
+ loadAcc(id);loadSbl(id);loadAnag(id);
  const {data,error}=await V.sb.rpc('dextera_admin_utente',{p_id:id});
  if(error){status(errText(error),true);return;}
  V.det=data;render();
@@ -416,7 +425,7 @@ const NOMI_T={ossa:'Ossa',reperi:'Reperi',muscoli:'Muscoli',encefalo:'Encefalo',
  'nervi-cranici':'Nervi cranici',torace:'Cuore, vasi e polmoni',gruppi:'Gruppi',casi:'Casi clinici',neuro:'Neurologia',correzioni:'Correzioni alla fonte',
  'ucbm-biologia':'UCBM Biologia','ucbm-chimica':'UCBM Chimica','ucbm-fisica':'UCBM Fisica','mcb-patologia':'MCB Patologia',
  'mcb-terapie':'MCB Terapie','mcb-scienze':'MCB Scienze','mcb-igiene':'MCB Igiene','mcb-apparati':'MCB Altri apparati',domande:'Domande del gestionale'};
-const RUOLI={admin:'Amministratore',revisore:'Docente revisore'};
+const RUOLI={admin:'Amministratore',revisore:'Docente revisore',segreteria:'Segreteria'};
 function staffHtml(){
  const st=V.staff;
  if(st==null)return '';
@@ -424,7 +433,7 @@ function staffHtml(){
  return `<div class="box"><h2>Docenti e amministratori</h2>
   <p class="small mut">Per dare un ruolo cerca la persona qui sopra, aprila e scegli il ruolo in fondo alla scheda.</p>
   <ul class="list">${st.map(x=>`<li><button data-a="user" data-id="${esc(x.id)}" aria-current="${V.sel===x.id}">
-   <span><b>${esc(x.nome||x.username||x.email)}</b> · ${esc(RUOLI[x.ruolo]||x.ruolo)}<br><span class="small mut">${x.ruolo==='admin'?'Tutti i dati':(x.aree||[]).length?x.aree.map(t=>esc(NOMI_T[t]||t)).join(', '):'Nessuna area'}</span></span>
+   <span><b>${esc(x.nome||x.username||x.email)}</b> · ${esc(RUOLI[x.ruolo]||x.ruolo)}<br><span class="small mut">${x.ruolo==='admin'?'Tutti i dati':x.ruolo==='segreteria'?'Persone, classi, anagrafica e messaggi':(x.aree||[]).length?x.aree.map(t=>esc(NOMI_T[t]||t)).join(', '):'Nessuna area'}</span></span>
    <span class="small mut num">${x.aperte?N(x.aperte)+' in attesa':''}</span></button></li>`).join('')}</ul></div>`;
 }
 function ruoloHtml(p){
@@ -436,7 +445,7 @@ function ruoloHtml(p){
   <label class="f">Ruolo<select name="ruolo"${me?' disabled':''}><option value="">Nessuno (utente normale)</option>${Object.entries(RUOLI).map(([k,t])=>`<option value="${k}"${cur.ruolo===k?' selected':''}>${t}</option>`).join('')}</select></label>
   <label class="f">Nome che vedono gli altri amministratori (es. Prof.ssa Rossi)<input type="text" name="nome" maxlength="80" value="${esc(cur.nome||'')}"${me?' disabled':''}></label>
   <label class="f">Descrizione dell'area (facoltativa)<input type="text" name="area" maxlength="200" value="${esc(cur.area||'')}"${me?' disabled':''}></label>
-  <fieldset style="border:1px solid var(--line);border-radius:10px;padding:8px 12px"${me?' disabled':''}><legend class="small">Aree che può segnare (solo per il docente revisore; l'amministratore le ha tutte)</legend>
+  <fieldset style="border:1px solid var(--line);border-radius:10px;padding:8px 12px"${me?' disabled':''}><legend class="small">Aree che può segnare (solo per il docente revisore; l'amministratore le ha tutte, la segreteria nessuna)</legend>
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:0 12px">${Object.entries(NOMI_T).map(([k,t])=>`<label class="ck"><input type="checkbox" name="aree" value="${k}"${(cur.aree||[]).includes(k)?' checked':''}> ${esc(t)}</label>`).join('')}</div></fieldset>
   <div class="row"><button class="btn acc"${me?' disabled':''}>Salva il ruolo</button></div></form>`;
 }
@@ -448,6 +457,7 @@ async function loadStaff(){
 async function saveRuolo(f){
  const ruolo=f.ruolo.value||null,aree=[...f.querySelectorAll('[name=aree]:checked')].map(x=>x.value);
  if(ruolo==='revisore'&&!aree.length&&!confirm('Nessuna area scelta: il docente potrà solo leggere. Salvare lo stesso?'))return;
+ if(ruolo==='segreteria'&&!confirm('La segreteria vede tutti gli utenti con email e anagrafica, gestisce classi, accessi e messaggi; non cambia corsi, regole né ruoli. Al primo accesso al gestionale attiva la verifica in due passaggi. Confermi?'))return;
  if(ruolo==='admin'&&!confirm('Un amministratore vede tutti gli utenti, può azzerare i progressi e accettare le correzioni. Confermi?'))return;
  say('Salvo il ruolo…');
  const {error}=await V.sb.rpc('dextera_admin_ruolo',{p_user:f.dataset.id,p_ruolo:ruolo,p_nome:f.nome.value,p_area:f.area.value,p_aree:aree});
@@ -851,7 +861,7 @@ document.addEventListener('change',e=>{
  const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
 });
 
-document.addEventListener('change',e=>{if(lmsChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
+document.addEventListener('change',e=>{if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='str'&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
 document.addEventListener('input',e=>{if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia')studiaInput(e.target);if(V.tab==='str')strutturaInput(e.target);});
 
@@ -868,6 +878,7 @@ document.addEventListener('submit',async e=>{
  if(f.id==='cerca'&&V.g2){e.preventDefault();const q=f.q.value.trim();if(q.length===1){status(HINT.dextera_ricerca,true);return;}utentiSubmit(f);return;}
  if(f.id==='cerca'){e.preventDefault();const q=f.q.value.trim();if(q.length<2){status(HINT.dextera_ricerca,true);return;}search(q);return;}
  if(f.id==='ruolo'){e.preventDefault();saveRuolo(f);return;}
+ if(f.getAttribute('id')==='anag'){e.preventDefault();anagSubmit(f);return;}
  if(f.id==='rcerca'){e.preventDefault();V.rq=f.q.value.trim();loadRev();return;}
  if(f.id==='rgcerca'){e.preventDefault();V.rg.q=f.q.value;render();document.querySelector('#rgcerca input')?.focus();return;}
  if(f.id==='rgnuovo'){e.preventDefault();newBadge(f);return;}
@@ -883,9 +894,10 @@ document.addEventListener('click',async e=>{
  if(a==='guida'){runGuida('rivista');return;}
  if(a==='menu'){V.menu=!V.menu;render();document.querySelector('[data-a=menu]')?.focus();if(V.menu)document.querySelector('#nav [aria-pressed=true]')?.focus();return;}
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
+ if(a.startsWith('sg')){e.preventDefault();if(await segrClick(a)===true&&V.g2)loadUtenti();return;}
  if(a==='tab'){const fromNav=!!b.closest('#nav');V.tab=b.dataset.v;V.chosen=true;V.menu=false;savePref();render();
   if(V.tab==='dash')loadDash();if(V.tab==='utenti')openUtenti();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi'&&(!V.cls||V.cls.list==null))loadClassi();if(V.tab==='log')loadRegistro();
-  if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
+  if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
   const nb=document.querySelector(`#nav [data-a=tab][data-v=${V.tab}]`);if(fromNav&&nb&&nb.offsetParent)nb.focus();else{const h=$('pan')?.querySelector('h2');if(h){h.tabIndex=-1;h.focus();}}}
  else if(a==='rfilt'){V.rf=b.dataset.v;savePref();await loadRev();document.querySelector(`[data-a=rfilt][data-v=${V.rf}]`)?.focus();say(RFILT[V.rf]+': '+(V.rev?.length||0)+'.');}
  else if(['racc','rresp','rann','rent'].includes(a))revDialog(V.rev.find(r=>r.id===b.dataset.id),a);
@@ -905,11 +917,12 @@ document.addEventListener('click',async e=>{
  else if(a==='msgto')messaggioA(b.dataset.id,b.dataset.n);
  else if(a.startsWith('sx')){e.preventDefault();strutturaClick(a,b);}
  else if(a.startsWith('st')||a==='sbldel'){e.preventDefault();studiaClick(a,b);}
- else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.msg=V.dash=V.ul=V.cas=V.casM=V.stg=V.stgE=V.cls=V.log=null;V.g2=null;V.teacher=false;showLogin();}
+ else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.msg=V.dash=V.ul=V.cas=V.casM=V.stg=V.stgE=V.cls=V.log=V.anag=V.imp=null;V.g2=null;V.teacher=V.segr=false;showLogin();}
 });
 
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
 initLms({V,$,esc,day,dt,N,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
 initStruttura({V,$,esc,day,status,say,errText,render:()=>render()});
+initSegr({V,$,esc,day,dt,status,say,errText,render:()=>render()});
 initMessaggi({V,$,esc,day,status,say,errText,render:()=>render()});
 start().catch(e=>status(errText(e),true));

@@ -4,6 +4,7 @@
    Un docente che non è amministratore vede solo «Le mie classi». Senza il file SQL queste sezioni lo dicono e il resto del gestionale
    funziona come prima (la ricerca degli utenti torna quella del rilascio 1). Tutto il testo passa da esc(). */
 export const SQL_G2='supabase/migrations/20261210090000_dextera_gestionale2.sql';
+import {ANAG_COLS,anagCells} from './segreteria.js';
 let H=null; // {V, $, esc, day, dt, N, status, say, errText, render, loadUser}
 export const initLms=h=>{H=h;};
 export const LMS_HINT={dextera_filtro:'Filtro non valido.',dextera_senza_casate:'Questo percorso non ha casate.',dextera_troppe:'Troppe persone in una volta.',
@@ -21,8 +22,8 @@ const MISS=()=>`<div class="box"><p class="msg">Questa sezione arriva con il fil
 const e_=t=>H.esc(t);
 const pn=id=>id==='app'?'Casate grandi (tutta l\'app)':id==='base'?'Percorso completo':H.V.percorsi[id]||id;
 const ATT={'':'Qualsiasi',oggi:'Oggi','7':'Ultimi 7 giorni','30':'Ultimi 30 giorni',inattivi30:'Non attivi da 30 giorni',mai:'Mai giocato'};
-const RUO={'':'Tutti',admin:'Amministratori',revisore:'Docenti revisori',docente:'Docenti di una classe',studente:'Studenti di una classe'};
-const RUO1={admin:'Amministratore',revisore:'Docente revisore',docente:'Docente'};
+const RUO={'':'Tutti',admin:'Amministratori',segreteria:'Segreteria',revisore:'Docenti revisori',docente:'Docenti di una classe',studente:'Studenti di una classe'};
+const RUO1={admin:'Amministratore',segreteria:'Segreteria',revisore:'Docente revisore',docente:'Docente'};
 const ORD={nome:'Nome',xp:'XP (dal più alto)',attivita:'Ultima attività',iscrizione:'Iscrizione (dal più recente)'};
 const PAG=100;
 const today=()=>new Date().toLocaleDateString('sv',{timeZone:'Europe/Rome'});
@@ -55,7 +56,7 @@ export function dashHtml(){
    ${tile('✨',d.nuovi7,'nuovi in 7 giorni',H.N(d.nuovi30)+' in 30 giorni')}
    ${tile('🔥',d.attivi_oggi,'attivi oggi',H.N(d.attivi7)+' in 7 giorni · '+H.N(d.attivi30)+' in 30')}
    ${tile('✅',d.passi_fatti,'passi fatti',H.N(Object.values(nodi).reduce((a,b)=>a+b,0))+' satelliti accesi ed esami')}</div>
-  <div class="row"><button class="btn" data-a="tab" data-v="segn">🚩 ${H.N(d.segnalazioni)} segnalazioni aperte</button><button class="btn" data-a="tab" data-v="rev">✍️ ${H.N(d.revisioni)} revisioni in attesa</button><button class="btn" data-a="tab" data-v="classi">🏫 ${H.N(d.classi)} ${d.classi===1?'classe':'classi'}</button></div></div>
+  <div class="row">${H.V.segr?'':`<button class="btn" data-a="tab" data-v="segn">🚩 ${H.N(d.segnalazioni)} segnalazioni aperte</button><button class="btn" data-a="tab" data-v="rev">✍️ ${H.N(d.revisioni)} revisioni in attesa</button>`}<button class="btn" data-a="tab" data-v="classi">🏫 ${H.N(d.classi)} ${d.classi===1?'classe':'classi'}</button></div></div>
  <div class="box"><h2>Dispositivi (anche senza account)</h2>
   <p class="small mut">Conteggio anonimo: ogni dispositivo manda una volta al giorno un numero a caso, se l'app è installata e se c'è un account (sì o no). Chi lo spegne dalle impostazioni non si conta; le app più vecchie della 0.118.0 non mandano niente. Dal 02/12/2026 contano solo le aperture dalla pagina pubblicata (non le prove).</p>
   <details class="small"><summary>Quanto sono precisi questi numeri?</summary><p class="mut">Un dispositivo è un browser, non una persona: chi usa telefono e computer conta due volte, chi apre l'app in due browser pure. Safari cancella il numero del dispositivo se il sito non installato non si apre per 7 giorni, e chi cancella i dati del browser riparte da capo: per questo «da sempre» cresce più delle persone vere. I più affidabili sono i numeri di un giorno (oggi, le barre dell'andamento) e quelli con l'app installata. Le persone con un account le conta per bene la riga «attivi».</p></details>
@@ -63,7 +64,7 @@ export function dashHtml(){
    ${tile('📲',dv.installati30,'con l\'app installata',H.N(dv.installati)+' da sempre')}
    ${tile('🕶️',dv.senza_account30,'senza account','negli ultimi 30 giorni')}
    ${tile('💻',(pf.desktop||0),'computer',`${H.N(pf.ios||0)} iPhone e iPad · ${H.N(pf.android||0)} Android${pf.altro?' · '+H.N(pf.altro)+' altri':''}`)}</div>
-  <div class="row"><button class="btn" data-a="g2azzdisp" data-v="oggi">🧹 Azzera il conteggio di oggi</button><button class="btn" data-a="g2azzdisp" data-v="tutto">Azzera tutto il conteggio</button></div></div>
+  ${H.V.segr?'':'<div class="row"><button class="btn" data-a="g2azzdisp" data-v="oggi">🧹 Azzera il conteggio di oggi</button><button class="btn" data-a="g2azzdisp" data-v="tutto">Azzera tutto il conteggio</button></div>'}</div>
  ${g.length?`<div class="box"><h2>Andamento</h2><div class="charts">${bars(g,'attivi','Persone attive','var(--acc)')}${bars(g,'nuovi','Nuovi iscritti','#7c3aed')}${bars(g,'dispositivi','Dispositivi','#d97706')}${bars(g,'senza_account','Dispositivi senza account','#64748b')}</div>
   <details><summary>Tabella dei giorni</summary><div class="tw"><table><thead><tr><th scope="col">Giorno</th><th scope="col" class="n">Attivi</th><th scope="col" class="n">Nuovi</th><th scope="col" class="n">Dispositivi</th><th scope="col" class="n">Senza account</th><th scope="col" class="n">Installati</th></tr></thead>
   <tbody>${g.slice().reverse().map(x=>`<tr><th scope="row">${e_(H.day(x.giorno))}</th><td class="n">${H.N(x.attivi)}</td><td class="n">${H.N(x.nuovi)}</td><td class="n">${H.N(x.dispositivi)}</td><td class="n">${H.N(x.senza_account)}</td><td class="n">${H.N(x.installati)}</td></tr>`).join('')}</tbody></table></div></details></div>`:''}
@@ -102,13 +103,13 @@ export function utentiListHtml(){
  const rows=u.res;
  return `<div class="box"><h2>Utenti</h2>
   <form id="cerca" class="ufilt" role="search">
-   <label class="f">Cerca per nome utente, email o id<input type="search" name="q" value="${e_(f.q)}" maxlength="100" autocomplete="off"></label>
+   <label class="f">Cerca per nome utente, email, nome e cognome, telefono, codice fiscale, matricola o id<input type="search" name="q" value="${e_(f.q)}" maxlength="100" autocomplete="off"></label>
    <label class="f">Percorso<select name="percorso"><option value="">Tutti</option>${pOpts}</select></label>
    <details${more?' open':''}><summary>Altri filtri${more?` <span class="pill">${more}</span>`:''}</summary>
     <div class="fgrid">
      <label class="f">Attività<select name="attivita">${selOpts(ATT,f.attivita)}</select></label>
      <label class="f">Ruolo<select name="ruolo">${selOpts(RUO,f.ruolo)}</select></label>
-     <label class="f">Casata<select name="casata"><option value="">Tutte</option>${casOpts(f.casata)}</select></label>
+     ${V.segr?'':`<label class="f">Casata<select name="casata"><option value="">Tutte</option>${casOpts(f.casata)}</select></label>`}
      <label class="f">Classe<select name="classe"><option value="">Tutte</option>${cl.map(c=>`<option value="${e_(c.id)}"${c.id===f.classe?' selected':''}>${e_(c.nome)}</option>`).join('')}</select></label>
      <label class="f">Iscritti dal<input type="date" name="dal" value="${e_(f.dal)}"></label>
      <label class="f">Iscritti fino al<input type="date" name="al" value="${e_(f.al)}"></label>
@@ -117,12 +118,12 @@ export function utentiListHtml(){
     </div></details>
    <div class="row"><button class="btn acc">Filtra</button><button type="button" class="btn" data-a="g2ureset">Azzera i filtri</button></div></form>
   ${rows==null?'<p class="mut">Carico…</p>':`<div class="row sp"><p class="small mut" aria-live="polite">${H.N(u.tot)} ${u.tot===1?'persona':'persone'}${rows.length<u.tot?' · ne vedi '+H.N(rows.length):''}</p>
-   <button type="button" class="btn" data-a="g2csv"${u.tot?'':' disabled'}>⬇️ Esporta CSV</button></div>
+   <span class="row"><button type="button" class="btn" data-a="sgapri"${V.imp?' disabled':''}>⬆️ Importa anagrafica</button><button type="button" class="btn" data-a="g2csv"${u.tot?'':' disabled'}>⬇️ Esporta CSV</button></span></div>
    ${u.sel.size?`<div class="selbar" role="region" aria-label="Persone selezionate"><b>${u.sel.size} ${u.sel.size===1?'selezionata':'selezionate'}</b>
-    <button type="button" class="btn" data-a="g2assegna">🏠 Assegna casata…</button><button type="button" class="btn" data-a="g2inclasse">🏫 Metti in una classe…</button><button type="button" class="btn" data-a="g2desel">Deseleziona</button></div>`:''}
+    ${V.segr?'':'<button type="button" class="btn" data-a="g2assegna">🏠 Assegna casata…</button>'}<button type="button" class="btn" data-a="g2inclasse">🏫 Metti in una classe…</button><button type="button" class="btn" data-a="g2desel">Deseleziona</button></div>`:''}
    ${rows.length?`<label class="ck"><input type="checkbox" data-a2="selall"${rows.every(r=>u.sel.has(r.id))?' checked':''}> Seleziona tutte quelle in elenco</label>
    <ul class="list ulist">${rows.map(r=>`<li><input type="checkbox" data-a2="sel" data-id="${e_(r.id)}" aria-label="Seleziona ${e_(r.nome||r.email||'utente')}"${u.sel.has(r.id)?' checked':''}>
-    <button data-a="user" data-id="${e_(r.id)}" aria-current="${V.sel===r.id}"><span><b>${e_(r.nome||'(senza nome)')}</b>${RUO1[r.ruolo]?' · '+RUO1[r.ruolo]:''}${r.cancellato_il?' · in cancellazione':''}<br><span class="small mut">${e_(r.email||'')}</span></span>
+    <button data-a="user" data-id="${e_(r.id)}" aria-current="${V.sel===r.id}"><span><b>${e_(r.nome||'(senza nome)')}</b>${r.anag&&(r.anag.nome||r.anag.cognome)?' · '+e_([r.anag.nome,r.anag.cognome].filter(Boolean).join(' ')):''}${RUO1[r.ruolo]?' · '+RUO1[r.ruolo]:''}${r.cancellato_il?' · in cancellazione':''}<br><span class="small mut">${e_(r.email||'')}</span></span>
     <span class="small mut num">${H.N(r.xp)} XP · ${r.ultimo_giorno?'attivo '+e_(H.day(r.ultimo_giorno)):'mai giocato'}</span></button></li>`).join('')}</ul>
    ${rows.length<u.tot?`<button type="button" class="btn" data-a="g2more"${u.busy?' disabled':''}>Mostra altre ${Math.min(PAG,u.tot-rows.length)}</button>`:''}`:'<p class="mut">Nessuna persona con questi filtri.</p>'}`}
  </div>`;
@@ -130,7 +131,7 @@ export function utentiListHtml(){
 export function utentiSubmit(form){
  const u=UL(),f=u.f,E=form.elements;
  f.q=E.q.value.trim();f.percorso=E.percorso.value;
- if(E.attivita){f.attivita=E.attivita.value;f.ruolo=E.ruolo.value;f.casata=E.casata.value;f.classe=E.classe.value;f.dal=E.dal.value;f.al=E.al.value;f.ordine=E.ordine.value;f.cancellati=E.cancellati.checked;}
+ if(E.attivita){f.attivita=E.attivita.value;f.ruolo=E.ruolo.value;f.casata=E.casata?E.casata.value:'';f.classe=E.classe.value;f.dal=E.dal.value;f.al=E.al.value;f.ordine=E.ordine.value;f.cancellati=E.cancellati.checked;}
  u.sel.clear();loadUtenti();
 }
 export function utentiChange(t){
@@ -148,8 +149,8 @@ async function csvUtenti(){
   all.push(...(data.righe||[]));off=all.length;if(off>=(data.totale||0)||!(data.righe||[]).length)break;
  }
  const amb=[...new Set(all.flatMap(r=>Object.keys(r.casate||{})))].sort((a,b)=>(a!=='app')-(b!=='app')||(a!=='base')-(b!=='base')||a.localeCompare(b));
- const head=['id','nome utente','email','XP','serie','ultimo giorno','iscritto il','percorso scelto','ruolo',...amb.map(a=>'casata '+(a==='app'?'grande':a)),'classi','satelliti accesi ed esami','passi fatti','in cancellazione dal'];
- const lines=[head,...all.map(r=>[r.id,r.nome,r.email,r.xp,r.serie,r.ultimo_giorno,(r.iscritto_il||'').slice(0,10),r.percorso,r.ruolo,...amb.map(a=>r.casate?.[a]?casName(r.casate[a]):''),(r.classi||[]).join(' | '),r.accesi,r.passi,(r.cancellato_il||'').slice(0,10)])];
+ const head=['id','nome utente','email',...ANAG_COLS,'XP','serie','ultimo giorno','iscritto il','percorso scelto','ruolo',...amb.map(a=>'casata '+(a==='app'?'grande':a)),'classi','satelliti accesi ed esami','passi fatti','in cancellazione dal'];
+ const lines=[head,...all.map(r=>[r.id,r.nome,r.email,...anagCells(r),r.xp,r.serie,r.ultimo_giorno,(r.iscritto_il||'').slice(0,10),r.percorso,r.ruolo,...amb.map(a=>r.casate?.[a]?casName(r.casate[a]):''),(r.classi||[]).join(' | '),r.accesi,r.passi,(r.cancellato_il||'').slice(0,10)])];
  const blob=new Blob(['﻿'+lines.map(l=>l.map(csvCell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dextera-utenti-'+today()+'.csv';document.body.appendChild(a);a.click();
  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
@@ -382,15 +383,15 @@ function csvClasse(){
 }
 
 /* ---------- registro ---------- */
-const LOGT={'':'Tutto',casate:'Casate',stagioni:'Stagioni',classi:'Classi',azzeramenti:'Azzeramenti',accesso:'Accesso degli account',regole:'Regole e badge',struttura:'Struttura',messaggi:'Messaggi',revisioni:'Revisioni',segnalazioni:'Segnalazioni',ruoli:'Ruoli',dispositivi_azzerati:'Conteggio dei dispositivi'};
+const LOGT={'':'Tutto',casate:'Casate',stagioni:'Stagioni',classi:'Classi',azzeramenti:'Azzeramenti',accesso:'Accesso degli account',regole:'Regole e badge',struttura:'Struttura',messaggi:'Messaggi',revisioni:'Revisioni',segnalazioni:'Segnalazioni',ruoli:'Ruoli',anagrafica:'Anagrafica',anagrafica_importa:'Importazioni dell\'anagrafica',dispositivi_azzerati:'Conteggio dei dispositivi'};
 const AZN={casate:'Casata assegnata',casata_sblocca:'Cambio di casata sbloccato',stagione:'Stagione salvata',stagione_elimina:'Stagione eliminata',stagioni_chiudi:'Stagioni chiuse',
  classe:'Classe salvata',classe_codice:'Nuovo codice della classe',classe_elimina:'Classe eliminata',classe_aggiungi:'Persone aggiunte alla classe',classe_togli:'Persone tolte dalla classe',
  azzera:'Progressi azzerati',pubblica:'Versione pubblicata',messaggio:'Messaggio mandato',accettata:'Proposta accettata',respinta:'Proposta respinta',annullata:'Proposta annullata',
- rimosso:'Contenuto rimosso',approvato:'Contenuto approvato',admin:'Amministratore nominato',revisore:'Docente revisore nominato',conferma_email:'Email confermata a mano',
+ rimosso:'Contenuto rimosso',approvato:'Contenuto approvato',admin:'Amministratore nominato',revisore:'Docente revisore nominato',segreteria:'Segreteria nominata',anagrafica:'Anagrafica modificata',anagrafica_importa:'Anagrafica importata da un CSV',conferma_email:'Email confermata a mano',
  email_password:'Email per la password',email_conferma:'Email di conferma rimandata',scollega:'Scollegato dai dispositivi',ripristina:'Account ripristinato',dispositivi_azzerati:'Conteggio dei dispositivi azzerato'};
 function detTxt(x){
  const d=x.dettaglio||{},o=[];
- if(d.ambito)o.push(pn(d.ambito));if(d.casata)o.push(d.casata==='caso'?'a caso':casName(d.casata));if(d.persone!=null)o.push(d.persone+' persone');if(d.cambiate!=null)o.push(d.cambiate+' cambiate');
+ if(d.ambito)o.push(pn(d.ambito));if(d.casata)o.push(d.casata==='caso'?'a caso':casName(d.casata));if(d.persone!=null)o.push(d.persone+' persone');if(d.cambiate!=null)o.push(d.cambiate+' cambiate');if(Array.isArray(d.campi))o.push(d.campi.map(c=>c.replace(/_/g,' ')).join(', '));if(d.righe!=null)o.push(d.righe+' righe');
  if(d.blocca)o.push('🔒 bloccato');if(d.senza)o.push('tutti i senza casata');if(d.nome)o.push('«'+d.nome+'»');if(d.ruolo)o.push(d.ruolo);if(d.versione!=null)o.push('versione '+d.versione);
  if(d.nota)o.push(d.nota);if(d.titolo)o.push('«'+d.titolo+'»');if(d.dato)o.push(d.dato);if(d.esito)o.push(d.esito);if(d.contenuto)o.push(d.contenuto);if(d.inizio)o.push(H.day(d.inizio)+' – '+H.day(d.fine));if(d.area)o.push(d.area);
  return o.join(' · ');

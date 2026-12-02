@@ -86,6 +86,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Verifica in due passaggi per gli amministratori (SQL: `20261212090000_dextera_mfa.sql`): v0.121.0, vedi «Verifica in due passaggi». Online, SQL applicato e verifica attivata dall'autore il 02/12/2026.
 - Conteggio dei dispositivi senza le prove e con l'azzeramento (SQL: `20261213090000_dextera_conta_vera.sql`): v0.122.0, vedi «Gestionale nuovo». Online, SQL applicato e conteggio azzerato dall'autore il 02/12/2026 (107 dispositivi, quasi tutti prove): i numeri valgono dal 03/12/2026.
 - Schermata di avvio su iPhone: l'alone del logo era tagliato in alto (sporgeva nel margine di `#gate`); ora lo spazio sopra il logo è suo (`margin-top`), stessa posizione (v0.122.1, solo CSS). Confermato dall'autore sul suo iPhone 15.
+- Segreteria e anagrafica, primo rilascio della parte amministrativa (SQL: `20261214090000_dextera_segreteria.sql`): v0.123.0, vedi «Segreteria e anagrafica». File SQL da applicare dall'autore dopo la pubblicazione. Poi: rilascio 2 iscrizioni e pagamenti, rilascio 3 documenti e attestati (prima va scelto dove salvare i file).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1450,6 +1451,41 @@ Chiesto dall'autore (01/12/2026): raggruppare le impostazioni sotto un'icona, co
 - Flotta, seconda passata (v0.115.0): «I migliori» in quattro riquadri (`.tbtiles`: settimana e mese, per punti e per XP, iniziale, nome su una
   riga, numero grande; prima una tabella con i nomi a capo), tabellone con i giorni in pillole e le righe a riquadri, intestazione più compatta
   sul telefono con un pianeta, sezioni dell'equipaggio separate e con un'icona (`.sgoal`, `.ssfi`, `.smem`), numeri della casata col suo colore.
+
+## Segreteria e anagrafica (v0.123.0, file SQL `20261214090000_dextera_segreteria.sql`)
+Chiesto dall'autore (02/12/2026): il gestionale serve anche alla segreteria, non solo a docenti e learning architect; il CSV degli utenti
+deve avere email, telefono e dati anagrafici. Scelte: quattro funzioni in tre rilasci (1: ruolo e anagrafica; 2: iscrizioni e pagamenti;
+3: documenti e attestati); i dati li scrivono la segreteria nel gestionale, lo studente nell'app e lo studente all'iscrizione; **nessun campo
+obbligatorio tranne l'email** (nessuno si deve bloccare: la segreteria contatta per email).
+- **Ruolo `segreteria`** in `staff_role` (dato dall'amministratore nella scheda della persona, «Segreteria»). `private.e_segreteria(u)` (con `aal2`
+  come gli amministratori), `private.solo_segreteria()`: lascia passare segreteria (con la verifica in due passaggi, altrimenti hint
+  `dextera_mfa`) e amministratori. Il file riscrive in `interno` con `pg_get_functiondef` + `replace` (rieseguibile) le funzioni che la
+  segreteria può usare: cruscotto, cerca, utente, utenti, classi (e docente di tutte le classi), accesso degli account (conferma email,
+  scollega, ripristina, registra), messaggi, accessi ai contenuti, registro; più `dextera_admin_prodotti()`. Niente segnalazioni, revisioni,
+  struttura, Studia, regole, casate, stagioni, ruoli, azzeramenti. `private.e_staff` (contenuti a pagamento) conta solo admin e revisore.
+  `dextera_mfa_stato()` ha anche `segreteria`.
+- **Gestionale**: la segreteria fa la verifica in due passaggi come l'amministratore («Sei nella segreteria»), poi vede Cruscotto, Utenti,
+  Classi, Messaggi, Registro (`SEGR_TABS` in `admin/admin.js`); niente filtro né assegnazione di casate, niente ruolo né azzeramento; guida a
+  fumetti con la sua chiave `dextera-guida-segreteria`. Codice in `admin/segreteria.js`.
+- **`dextera_anagrafica`** (una riga per persona, tutto facoltativo): nome, cognome, telefono, data e luogo di nascita, codice fiscale (16
+  caratteri o 11 cifre), indirizzo, CAP, comune, provincia, scuola o ente, matricola; `aggiornato_il`, `aggiornato_da`. RLS: la persona legge,
+  scrive e cancella la sua (grant per colonna); il trigger pulisce (spazi, vuoto = null, maiuscole, data tra 1900 e oggi, hint
+  `dextera_anag_data`). La segreteria la vede e la cambia nella scheda della persona (`dextera_admin_anagrafica`, `_salva`: notifica alla persona
+  e riga nel registro con i nomi dei campi) e la importa da CSV (`dextera_admin_anagrafica_importa`, al massimo 2000 righe per volta, per email
+  o id; un campo vuoto non cancella; risposta con cambiate, uguali, non trovate ed errori per riga). Modello del CSV scaricabile; intestazioni
+  riconosciute anche con altri nomi (`COLMAP`), date anche gg/mm/aaaa, `;` o `,`.
+- **Elenco degli utenti** (`dextera_admin_utenti`): la ricerca trova anche nome e cognome (in tutti e due gli ordini), codice fiscale, matricola,
+  telefono (almeno 4 cifre); le righe hanno nome e cognome. **CSV**: dopo l'email le 12 colonne dell'anagrafica e il nome dell'account (Google).
+- **App**: Impostazioni → «🪪 Dati personali» (`js/anagrafica.js`, in `APP_FILES`): solo con l'account e la rete, niente copia sul telefono; con
+  la lettura non riuscita non mostra il modulo (non si sovrascrive ciò che non si è letto); «aggiornati dalla segreteria» se l'ultima modifica
+  non è sua; «Cancella i miei dati personali». Nome e cognome proposti da Google. Registrazione (`gate.js`): tendina «Nome e telefono
+  (facoltativi)»; i dati vanno nei metadati dell'utente (`dx_anag`, non c'è ancora una sessione) e `anagDaIscrizione()` in `account.js` li porta
+  nella tabella al primo accesso (se non c'è già una riga) e poi li toglie dai metadati. Senza il file SQL la sezione non compare.
+  «Scarica i miei dati» ha `account.dati_personali`; `privacy.html`: una riga nuova.
+- Prove (note delle sessioni): `segreteria_rls.mjs` (PGlite, 66) e `segreteria.mjs` (Chrome headless con un finto Supabase, 45: segreteria
+  con e senza verifica, menu, filtri, scheda con l'anagrafica, errori, CSV, importazione, registro, amministratore con il ruolo, registrazione,
+  Dati personali, 375 px, tema scuro, copia offline, dati di BodyMania intatti).
+  `gestionale2.mjs` passa (88) salvo i controlli del conteggio anonimo, che falliscono dalla v0.122.0 perché l'app non conta più da localhost.
 
 ## Tour e guida (v0.119.0, nessun SQL)
 Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere dell'interfaccia con lo sfondo scurito (non schede a tutto schermo).

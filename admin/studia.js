@@ -153,7 +153,8 @@ export function sblHtml(){
 }
 export async function loadSbl(id){
  const V=H.V;
- if(!V.st||V.st.err)await loadStudia().catch(()=>{});
+ if(V.segr){if(!V.st){const r=await V.sb.rpc('dextera_admin_prodotti');V.st={prodotti:r.error?[]:r.data||[]};}} // la segreteria non apre la scheda Studia
+ else if(!V.st||V.st.err)await loadStudia().catch(()=>{});
  const {data,error}=await V.sb.rpc('dextera_admin_sblocchi',{p_user:id});
  if(V.sel!==id)return;
  V.sbl=error?{err:missing(error)?'Per gli accessi ai contenuti serve il file '+SQL5+'.':H.errText(error)}:data||[];

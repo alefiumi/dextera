@@ -81,6 +81,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Intestazione con l'anello dell'esperienza intorno alla foto e 🔥 ⭐ sotto il titolo, 🚀 e 🔖 sui corsi dell'universo (nessun SQL): v0.117.0, vedi «Intestazione e segni dei corsi».
 - Mappa, reperi e zoom della figura (contenuti 48): barra sotto la mappa, briciole accorciate, reperi sulla superficie dell'osso e nelle viste di zona, figura che segue il riquadro, 3D dei reperi (nessun SQL): v0.117.2, vedi «Reperi sull'osso e zoom (v0.117.2)».
 - Gestionale nuovo: cruscotto, utenti con filtri e CSV, casate assegnate dall'amministratore, stagioni decise dal gestionale, classi con docenti, registro, conteggio anonimo dei dispositivi, menu laterale (SQL: `20261210090000_dextera_gestionale2.sql`): v0.118.0, vedi «Gestionale nuovo». Online e SQL applicato il 02/12/2026; le funzioni non falliscono se manca `dextera_studio` (`private.studio_percorsi()`).
+- Tour a fumetti dell'app e guida del gestionale (nessun SQL): v0.119.0, vedi «Tour e guida».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1445,6 +1446,25 @@ Chiesto dall'autore (01/12/2026): raggruppare le impostazioni sotto un'icona, co
 - Flotta, seconda passata (v0.115.0): «I migliori» in quattro riquadri (`.tbtiles`: settimana e mese, per punti e per XP, iniziale, nome su una
   riga, numero grande; prima una tabella con i nomi a capo), tabellone con i giorni in pillole e le righe a riquadri, intestazione più compatta
   sul telefono con un pianeta, sezioni dell'equipaggio separate e con un'icona (`.sgoal`, `.ssfi`, `.smem`), numeri della casata col suo colore.
+
+## Tour e guida (v0.119.0, nessun SQL)
+Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere dell'interfaccia con lo sfondo scurito (non schede a tutto schermo).
+- Motore `js/guida.js` (in `APP_FILES`, senza dipendenze, lo stile lo aggiunge da sé con `<style id="dxt-css">`, colori `--card`/`--ink`/`--acc`
+  di app e gestionale): `startTour({steps, onEnd, label, fallback})`, passo `{ic, t, x, el, before, round}`; elemento mancante o non visibile =
+  scheda al centro. Buco illuminato con l'anello dorato (`.dxt-hole`, ombra enorme che scurisce il resto), fumetto sotto o sopra con la freccia,
+  dentro lo schermo con 16 px di margine. Finestra modale: il resto della pagina è `inert`, fuoco sul titolo a ogni passo, Tab resta nel
+  fumetto, Esc chiude (= Salta), frecce ← →; alla fine il fuoco torna dove era o su `fallback()`; con «riduci movimento» niente animazioni.
+- **App** (`js/tour.js`, 12 passi: benvenuto, foto con l'anello, 🔥⭐, 🔔, 🎵, ⚙️, le 4 schede, Ripasso del giorno, «Continua»): parte una volta
+  (`autoTour()` da `main.js`, controllo ogni 1,5 s, due volte di fila libero) solo con la schermata di avvio chiusa, i contenuti caricati, la
+  scheda Percorso aperta, senza lezione o allenamento (`app.L`, `app.Lp`), senza «Cosa studi?» e senza finestre aperte. Anche chi usava già
+  l'app lo vede una volta. Stato in `dextera-tour` {v, t, come}; `VER` in `tour.js` +1 = il tour torna una volta. ⚙️ → Aiuto → «🧭 Rivedi il
+  tour» (apre la scheda Percorso e lo fa ripartire).
+- **Gestionale** (`admin/admin.js`, sezione «guida a fumetti»): 14 passi sulle voci del menu (Domande e casi dentro Struttura), 2 per un docente
+  («Le mie classi»); alla prima apertura (`autoGuida()`), poi «❓ Guida» in fondo al menu. Sul telefono apre il menu e alla fine lo rimette com'era.
+  Stato in `dextera-guida-admin` / `dextera-guida-docente`.
+- Prove nuove in Chrome headless: il tour compare sopra l'app e rende `inert` il resto; nelle prove vecchie mettere prima
+  `localStorage.setItem('dextera-tour','{"v":1}')` (e `dextera-guida-admin` nel gestionale), altrimenti i clic non arrivano.
+- Prova: `tour.mjs` (note delle sessioni, Chrome headless con un finto Supabase, 63 controlli). Non provato su un iPhone vero.
 
 ## Gestionale nuovo (v0.118.0, file SQL `20261210090000_dextera_gestionale2.sql`)
 Scelte dell'autore (02/12/2026): cruscotto, elenco degli utenti con filtri e CSV, registro delle attività, classi con docenti, conteggio

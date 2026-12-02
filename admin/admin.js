@@ -6,6 +6,7 @@
    La protezione vera è sul server: ogni funzione dextera_admin_* controlla private.e_admin() e un utente normale riceve
    un errore e nessun dato (file supabase/migrations/20261130090000_dextera_gestionale.sql). */
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
+import {startTour,tourOpen} from '../js/guida.js';
 import {BADGE_DATI,TIPI_NOMI} from '../js/badge-dati.js';
 import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick} from './studia.js';
 import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,messaggiClick,messaggioA} from './messaggi.js';
@@ -88,12 +89,12 @@ async function checkStaff(){
   const dc=await V.sb.rpc('dextera_classi_docente');
   if(!dc.error&&Array.isArray(dc.data)&&dc.data.length){V.teacher=true;V.tab='classi';V.cls={list:dc.data,open:null,det:null,edit:null,find:null,err:''};say('');
    fetch('../content/index.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{for(const p of d.percorsi||[])V.percorsi[p.id]=p.nome;render();}).catch(()=>{});
-   render();return;}
+   render();autoGuida();return;}
   showNo(data&&data.ruolo==='revisore'?'Sei un docente revisore: lavori dalla pagina di revisione, dove le tue segnature arrivano all\'autore. Il gestionale è solo per gli amministratori.'
    :'Questa pagina è solo per gli amministratori di Dextera. Con il tuo account non puoi vedere nulla qui.');return;}
  say('');
  fetch('../content/index.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{for(const p of d.percorsi||[])V.percorsi[p.id]=p.nome;V.cver=d.version;render();}).catch(()=>{});
- render();
+ render();autoGuida();
  // file nuovo del gestionale (cruscotto, utenti con filtri, casate, stagioni, classi, registro): senza, si torna alla scheda Utenti
  probeG2().then(ok=>{if(!ok&&!V.chosen&&V.tab==='dash')V.tab='utenti';if(V.tab==='utenti'&&ok)openUtenti();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi')loadClassi();if(V.tab==='log')loadRegistro();render();});
  if(V.tab==='segn')loadSeg();else loadConta();
@@ -132,6 +133,49 @@ function navExtra(k){
  if(k==='str'&&V.sx&&V.sx.edit)return ' <span class="pill" aria-label="modulo aperto">•</span>';
  return '';
 }
+/* ---------- guida a fumetti (v0.119.0, motore in ../js/guida.js) ----------
+   Alla prima apertura (amministratore o docente) i fumetti indicano le sezioni del menu; si rifà con «❓ Guida» nel menu.
+   Sul telefono il menu è chiuso: la guida lo apre e alla fine lo rimette com'era. Stato in `dextera-guida-admin` /
+   `dextera-guida-docente` (solo comodità). */
+const GUIDA_V=1;
+const navSel=k=>`#nav button[data-v="${k}"]`;
+const GUIDA=[
+ {ic:'🛠️',t:'Benvenuto nel gestionale',x:'Ti mostro in poco tempo le sezioni del menu e cosa si fa in ognuna. Puoi saltare quando vuoi e rivedere tutto con <b>❓ Guida</b> in fondo al menu.'},
+ {ic:'📊',t:'Cruscotto',k:'dash',x:'I numeri di oggi: iscritti, persone attive, dispositivi (anche senza account), grafici degli ultimi 30 giorni e le cose da fare (segnalazioni, revisioni).'},
+ {ic:'👥',t:'Utenti',k:'utenti',x:'Cerca e filtra le persone ed esporta il CSV. Nella scheda di una persona: progressi, accesso (conferma dell\'email, nuova password, scollega), azzeramento, ruolo nel gestionale e messaggio.'},
+ {ic:'🏫',t:'Classi',k:'classi',x:'Crea una classe con il suo codice, aggiungi docenti e studenti e segui l\'avanzamento. Gli studenti entrano con il codice da ⚙️ nell\'app.'},
+ {ic:'🏠',t:'Casate',k:'cas',x:'Membri e punti di ogni casata. Puoi assegnare una o più persone a una casata scelta o a caso, e bloccare il cambio fino alla fine della stagione.'},
+ {ic:'📅',t:'Stagioni',k:'stag',x:'Decidi inizio, fine e giorni del voto di capo e vice. Nei giorni senza una stagione decisa vale il mese.'},
+ {ic:'🚩',t:'Segnalazioni',k:'segn',x:'Errori nei contenuti segnalati dagli studenti e annunci o copertine segnalati nella Flotta: risolvi, scarta, rimuovi o approva. Il numero dice quante sono aperte.'},
+ {ic:'✍️',t:'Revisioni',k:'rev',x:'Le proposte dei docenti revisori. Se accetti, la correzione vale subito nell\'app; poi esporti il CSV per fissarla nei file.'},
+ {ic:'🧭',t:'Struttura, domande e casi',k:'str',x:'Corsi, pianeti, satelliti, passi e percorsi; dentro c\'è anche <b>Domande e casi</b>. Lavori su una bozza, poi «Pubblica»: arriva nell\'app alla prossima apertura con la rete.'},
+ {ic:'📚',t:'Studia',k:'studia',x:'Testi e video collegati ai passi, prodotti e accessi. La scheda resta spenta per gli studenti finché non la accendi; docenti e amministratori vedono l\'anteprima.'},
+ {ic:'⚙️',t:'Regole e badge',k:'reg',x:'I numeri del gioco (XP, ripasso, esami…) e i badge, anche nuovi. Bozza, poi «Pubblica»; puoi sempre tornare a una versione di prima.'},
+ {ic:'✉️',t:'Messaggi',k:'msg',x:'Un messaggio a tutti gli iscritti o a una persona: arriva nella campanella 🔔 dell\'app.'},
+ {ic:'📜',t:'Registro',k:'log',x:'Chi ha fatto cosa e quando: casate, stagioni, classi, azzeramenti, regole, struttura, messaggi, revisioni.'},
+ {ic:'✅',t:'Fatto!',el:'#nav [data-a=guida]',x:'Questa è la guida: toccala quando vuoi rivedere i passi. Buon lavoro!'}
+];
+const GUIDA_DOC=[
+ {ic:'🏫',t:'Le tue classi',k:'classi',x:'Qui trovi le classi in cui sei docente: apri una classe per vedere l\'avanzamento degli studenti (satelliti accesi, XP, ultima attività) e scaricare il CSV.'},
+ {ic:'✅',t:'Fatto!',el:'#nav [data-a=guida]',x:'Per rivedere questa spiegazione tocca <b>❓ Guida</b>.'}
+];
+const guidaKey=()=>V.teacher?'dextera-guida-docente':'dextera-guida-admin';
+function guidaVista(){try{const v=JSON.parse(localStorage.getItem(guidaKey())||'null');return !!v&&v.v>=GUIDA_V;}catch(e){return false;}}
+function runGuida(come){
+ if(tourOpen()||!V.user)return;
+ const menu0=V.menu,openMenu=()=>{if(innerWidth<900&&!V.menu){V.menu=true;render();}};
+ const steps=(V.teacher?GUIDA_DOC:GUIDA).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
+ startTour({steps,label:'Guida del gestionale',fallback:()=>[...document.querySelectorAll('#nav [data-a=guida],[data-a=menu]')].find(e=>e.getClientRects().length),onEnd:why=>{
+  try{localStorage.setItem(guidaKey(),JSON.stringify({v:GUIDA_V,t:new Date().toISOString(),come:come==='prima'?why:come}));}catch(e){}
+  if(V.menu!==menu0){V.menu=menu0;render();}
+ }});
+}
+// prima apertura: dopo il primo disegno, senza finestre aperte
+function autoGuida(){
+ if(guidaVista())return;
+ setTimeout(()=>{if(!guidaVista()&&V.user&&$('nav')&&!document.querySelector('dialog[open]'))runGuida('prima');},700);
+}
+
 function draw(){
  const nav=V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:NAV;
  const cur=V.teacher?'🏫 Le mie classi':TNAME[V.tab]||'';
@@ -139,6 +183,7 @@ function draw(){
   :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='msg'?messaggiHtml():segHtml();
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
   <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>`<li><button data-a="tab" data-v="${k}" aria-pressed="${V.tab===k}"${V.tab===k?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`).join('')}</ul>`).join('')}
+   <button type="button" class="btn nguide" data-a="guida">❓ Guida</button>
    <p class="nacc small mut">${esc(V.user&&V.user.email||'')}</p><button class="btn nout" data-a="out">Esci (anche dall'app in questo browser)</button></nav>
   <div id="pan">${body}</div></div>`;
 }
@@ -775,6 +820,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b||b.closest('dialog'))return;
  const a=b.dataset.a;
+ if(a==='guida'){runGuida('rivista');return;}
  if(a==='menu'){V.menu=!V.menu;render();document.querySelector('[data-a=menu]')?.focus();if(V.menu)document.querySelector('#nav [aria-pressed=true]')?.focus();return;}
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a==='tab'){const fromNav=!!b.closest('#nav');V.tab=b.dataset.v;V.chosen=true;V.menu=false;savePref();render();

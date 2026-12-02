@@ -12,6 +12,7 @@ import {reports} from './segnala.js';
 import {app} from './state.js';
 import {classiHtml,joinClasse,esciClasse,setClassiRedraw,CL} from './classi.js';
 import {usoOn,setUso} from './uso.js';
+import {runTour} from './tour.js';
 
 let HOOK={openLogin:()=>{}};
 export const setSetHooks=o=>{HOOK={...HOOK,...o};};
@@ -79,7 +80,10 @@ function helpSec(){
  const q=reports.all().length;
  const faq=FAQ.map(([d,r])=>`<details class="setfaq"><summary>${d}</summary><p>${r}</p></details>`).join('');
  const mail=`mailto:${CONTATTO}?subject=${encodeURIComponent('Dextera: richiesta di assistenza')}&body=${encodeURIComponent('Scrivi qui il problema:\n\n\n---\nVersione dell\'app: '+(VER||'?')+'\nDispositivo: '+navigator.userAgent)}`;
- return sec('help','🛟','Aiuto',`<h3 class="sub">Domande frequenti</h3>${faq}
+ return sec('help','🛟','Aiuto',`<h3 class="sub">Come si usa l'app</h3>
+  <p class="mut">Un giro veloce tra le parti dell'app, con i fumetti sui pulsanti veri.</p>
+  <button type="button" class="btn alt wide" data-set="tour">🧭 Rivedi il tour</button>
+  <h3 class="sub">Domande frequenti</h3>${faq}
   <h3 class="sub">Non riesci ad accedere?</h3>
   <ul class="sethelp">
    <li><b>Password dimenticata</b>: ti mandiamo un link per sceglierne una nuova. <button type="button" class="lnk" data-set="reset"${configured?'':' disabled'}>Recupera la password</button></li>
@@ -142,6 +146,7 @@ export function wireSet(panel){
    deleteAccount().then(()=>{if(A.deleted){alert('Account eliminato: sarà cancellato per sempre tra 30 giorni. Ora tolgo anche i dati da questo dispositivo.');wipeDevice();}else refreshSet();});
   }
   else if(k==='reset'){A.view='reset';HOOK.openLogin();}
+  else if(k==='tour'){$('tab-path').click();setTimeout(()=>runTour('rivisto'),150);} // il tour parte dalla scheda Percorso
   else if(k==='cl-esci'){if(confirm('Uscire dalla classe? I docenti non vedranno più i tuoi progressi. Per tornare serve di nuovo il codice.'))esciClasse(b.dataset.id);}
  });
  panel.addEventListener('change',e=>{

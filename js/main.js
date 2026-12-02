@@ -17,6 +17,7 @@ import {refreshStudia,setStudiaChange} from './studia.js';
 import {renderPath} from './path.js';
 import {tick,checkApp,syncNotifiche} from './notifiche.js';
 import {contaUso} from './uso.js';
+import {autoTour} from './tour.js';
 
 /* ---------- sfondo chiaro o scuro: nelle Impostazioni (impostazioni.js); tema.js lo applica prima di disegnare ---------- */
 const root=document.documentElement;
@@ -85,6 +86,7 @@ try{
  // contenuti di studio (scheda «Studia», spenta finché l'autore non la accende): dal server, poi ogni volta che cambiano si ridisegna il percorso
  setStudiaChange(()=>{if(app.tab==='path'&&!app.L)renderPath();});refreshStudia(true);addEventListener('online',()=>refreshStudia(true));
  tick();checkApp();syncNotifiche(true); // notifiche: controlli del giorno, app aggiornata, server
+ autoTour(); // tour dell'app (tour.js): una volta, quando la schermata di avvio è chiusa e non c'è una lezione aperta
 }catch(e){
  console.error(e);
  $('panel').innerHTML='<div class="h">Contenuti non disponibili</div><p class="mut">Non riesco a caricare i file in content/. Se hai aperto index.html con doppio clic, avvia un server locale (per esempio <code>python3 -m http.server</code>) e apri l\'indirizzo che ti indica. Al primo avvio serve la connessione.</p>';

@@ -2,10 +2,13 @@
    Sezione «🎓 Iscrizioni» del menu con quattro viste: Iscrizioni (elenco con filtri e CSV, scheda con stato, rate, pagamenti e ricevute),
    Offerte (corso o percorso con anno, prezzo e piano delle rate, classe e prodotto facoltativi, aperta alle richieste dall'app),
    Insoluti (rate scadute, con CSV) e Ricevute (intestazione della scuola o dell'ente sulle ricevute). Nella scheda di una persona (Utenti)
-   il riquadro «Iscrizioni» con «Iscrivi a…». Pagamento registrato a mano (bonifico, contanti, POS, carta, altro); Stripe in un rilascio
-   futuro. Importi in centesimi sul server, in euro nella pagina. Tutto il testo passa da esc(). */
+   il riquadro «Iscrizioni» con «Iscrivi a…». Pagamento registrato a mano (bonifico, contanti, POS, carta, altro) oppure online con Stripe:
+   vista «Online» (file 20261217090000_dextera_stripe.sql) con l'interruttore spento / prova / vero (vero solo per gli amministratori) e
+   l'elenco dei pagamenti online (doppi e da controllare in evidenza, link alla dashboard di Stripe per i rimborsi).
+   Importi in centesimi sul server, in euro nella pagina. Tutto il testo passa da esc(). */
 import {ricevutaPdf,scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 export const SQL_ISCR='supabase/migrations/20261215090000_dextera_iscrizioni.sql';
+export const SQL_STRIPE='supabase/migrations/20261217090000_dextera_stripe.sql';
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, loadUser}
 export const initIscr=h=>{H=h;};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
@@ -13,7 +16,8 @@ const HINT={dextera_rate_somma:'La somma delle rate deve essere uguale al prezzo
  dextera_rate_troppe:'Al massimo 24 rate.',dextera_offerta_nome:'Scrivi il nome dell\'offerta.',dextera_prezzo:'Prezzo non valido.',dextera_offerta:'Dati non validi.',
  dextera_iscritto:'Questa persona ha già un\'iscrizione aperta a questa offerta.',dextera_stato:'Questo cambio di stato non è ammesso.',
  dextera_pagata:'La rata è già pagata.',dextera_non_pagata:'La rata non risulta pagata.',dextera_metodo:'Scegli il metodo di pagamento.',
- dextera_data:'Data del pagamento non valida (non può essere nel futuro).',dextera_motivo:'Scrivi il motivo.',dextera_filtro:'Filtro non valido.',dextera_trovata:'Non esiste più.'};
+ dextera_data:'Data del pagamento non valida (non può essere nel futuro).',dextera_motivo:'Scrivi il motivo.',dextera_filtro:'Filtro non valido.',dextera_trovata:'Non esiste più.',dextera_online_modo:'Modalità non valida.',
+ dextera_admin:'Solo un amministratore può accendere o spegnere i pagamenti veri.'};
 const err=e=>e&&HINT[e.hint]?HINT[e.hint]:missing(e)?'Sul server manca il file '+SQL_ISCR+': l\'autore deve applicarlo dallo SQL Editor di Supabase (dopo aver pubblicato l\'app).':H.errText(e);
 const e_=s=>H.esc(s);
 export const STATI={richiesta:'Richiesta',attiva:'Attiva',sospesa:'Sospesa',ritirata:'Ritirata',conclusa:'Conclusa',rifiutata:'Rifiutata'};
@@ -28,7 +32,7 @@ export function parseEuro(s){
 }
 const eur=c=>(Number(c||0)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const addMonths=(iso,n)=>{const d=new Date(iso+'T12:00:00');const g=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(g,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d.toISOString().slice(0,10);};
-const I=()=>H.V.isc||(H.V.isc={vista:'iscr',off:null,list:null,filt:{offerta:'',stato:'aperte',q:''},det:null,sel:null,edit:null,rate:null,paga:null,ins:null,err:'',prodotti:null,classi:null});
+const I=()=>H.V.isc||(H.V.isc={vista:'iscr',off:null,list:null,filt:{offerta:'',stato:'aperte',q:''},det:null,sel:null,edit:null,rate:null,paga:null,ins:null,err:'',prodotti:null,classi:null,onl:null,onlFilt:''});
 const nomeP=x=>[x.nome,x.cognome].filter(Boolean).join(' ')||x.persona||x.email||'(senza nome)';
 const offNome=x=>x.offerta+(x.anno?' '+x.anno:'');
 
@@ -39,7 +43,14 @@ export async function loadIscr(){
  if(o.error){s.err=err(o.error);s.missing=missing(o.error);s.off={offerte:[],richieste:0,insolute:0,conf:{}};s.list=[];H.render();return;}
  s.err='';s.missing=false;s.off=o.data;s.list=l.error?[]:l.data||[];if(l.error)s.err=err(l.error);
  if(s.vista==='ins'&&!s.ins)loadIns();
+ loadOnline(true);
  H.render();
+}
+// pagamenti online (Stripe); quiet = senza messaggi (per il numero nel menu delle viste)
+async function loadOnline(quiet){
+ const s=I();const {data,error}=await H.V.sb.rpc('dextera_admin_pagamenti_online',{p:{stato:s.onlFilt||null}});
+ if(error){s.onl={missing:missing(error),err:missing(error)?'':err(error),pagamenti:[]};}else s.onl=data;
+ H.render();if(!quiet&&!error)H.say(data.pagamenti.length+(data.pagamenti.length===1?' pagamento online.':' pagamenti online.'));
 }
 const listP=()=>{const f=I().filt;return {offerta:f.offerta||null,stato:f.stato||null,q:f.q||null};};
 async function loadList(){
@@ -64,17 +75,17 @@ async function loadExtra(){
 }
 
 /* ---------- disegno ---------- */
-const VISTE=[['iscr','Iscrizioni'],['off','Offerte'],['ins','Insoluti'],['conf','Ricevute']];
+const VISTE=[['iscr','Iscrizioni'],['off','Offerte'],['ins','Insoluti'],['onl','💳 Online'],['conf','Ricevute']];
 export function iscrHtml(){
  const s=I(),o=s.off;
  if(!o)return '<div class="box"><h2>Iscrizioni e pagamenti</h2><p class="mut">Carico…</p></div>';
  if(s.missing)return `<div class="box"><h2>Iscrizioni e pagamenti</h2><p class="msg err">${e_(s.err)}</p></div>`;
- const cnt={iscr:o.richieste,ins:o.insolute};
+ const cnt={iscr:o.richieste,ins:o.insolute,onl:s.onl&&s.onl.da_controllare};
  return `<div class="box"><h2>Iscrizioni e pagamenti</h2>
-  <p class="small mut">Lo studente paga fuori dall'app (bonifico, contanti, POS…) e qui registri il pagamento: la ricevuta (non fiscale) la scaricate tu e lo studente. Le offerte aperte si possono chiedere dall'app, in ⚙️ Impostazioni.</p>
-  <div class="seg tabs" role="group" aria-label="Vista">${VISTE.map(([k,t])=>`<button type="button" data-a="isvista" data-v="${k}" aria-pressed="${s.vista===k}">${t}${cnt[k]?` <span class="pill" aria-label="${cnt[k]} ${k==='iscr'?'richieste da confermare':'rate scadute'}">${cnt[k]}</span>`:''}</button>`).join('')}</div>
+  <p class="small mut">Lo studente paga fuori dall'app (bonifico, contanti, POS…) e qui registri il pagamento, oppure paga online con Stripe se lo accendi (vista «Online»): la ricevuta (non fiscale) la scaricate tu e lo studente. Le offerte aperte si possono chiedere dall'app, in ⚙️ Impostazioni.</p>
+  <div class="seg tabs" role="group" aria-label="Vista">${VISTE.map(([k,t])=>`<button type="button" data-a="isvista" data-v="${k}" aria-pressed="${s.vista===k}">${t}${cnt[k]?` <span class="pill" aria-label="${cnt[k]} ${k==='iscr'?'richieste da confermare':k==='onl'?'pagamenti online da controllare':'rate scadute'}">${cnt[k]}</span>`:''}</button>`).join('')}</div>
   ${s.err?`<p class="msg err" role="alert">${e_(s.err)}</p>`:''}</div>
-  ${s.vista==='off'?offHtml():s.vista==='ins'?insHtml():s.vista==='conf'?confHtml():listHtml()}`;
+  ${s.vista==='off'?offHtml():s.vista==='ins'?insHtml():s.vista==='onl'?onlHtml():s.vista==='conf'?confHtml():listHtml()}`;
 }
 
 function listHtml(){
@@ -182,6 +193,35 @@ function insHtml(){
     <td>${x.n}</td><td class="n">${euro(x.importo_cent)}</td><td>${H.day(x.scadenza)}</td><td class="n">${x.giorni}</td></tr>`).join('')}</tbody></table></div>
    <p class="small"><b>Totale:</b> ${euro(l.reduce((a,x)=>a+x.importo_cent,0))}</p>`:'<p class="mut">Nessuna rata scaduta. 🎉</p>'}</div>`;
 }
+const ONL={aperto:'⏳ Aperto (lo studente è su Stripe)',pagato:'✅ Pagato',scaduto:'⌛ Scaduto senza pagare',doppio:'⚠️ Doppio: da rimborsare',
+ da_controllare:'⚠️ Da controllare',rimborsato:'↩️ Rimborsato'};
+const MODI=[['spento','Spento','Gli studenti pagano solo come dici nelle istruzioni dell\'offerta.'],
+ ['prova','Prova','«Paga online» nell\'app con la chiave di prova di Stripe: nessun addebito vero (carta 4242 4242 4242 4242).'],
+ ['vero','Pagamenti veri','Gli studenti pagano davvero con carta. Serve la chiave «live» di Stripe; lo accende solo un amministratore.']];
+const stripeLink=x=>x.payment_intent?`https://dashboard.stripe.com/${x.live?'':'test/'}payments/${encodeURIComponent(x.payment_intent)}`:'';
+function onlHtml(){
+ const s=I(),g=s.onl;
+ if(!g)return '<div class="box"><p class="mut">Carico…</p></div>';
+ if(g.missing)return `<div class="box"><h3>Pagamento online con Stripe</h3><p class="msg err">Sul server manca il file ${e_(SQL_STRIPE)}: l'autore deve applicarlo dallo SQL Editor di Supabase (dopo aver pubblicato l'app).</p></div>`;
+ if(g.err)return `<div class="box"><p class="msg err">${e_(g.err)}</p></div>`;
+ const l=g.pagamenti||[];
+ return `<form class="box" id="isonl" aria-labelledby="isonl-t"><h3 id="isonl-t">Pagamento online con Stripe</h3>
+  <p class="small mut">Con il pagamento acceso, accanto a ogni rata da pagare lo studente trova «💳 Paga online» e paga sulla pagina di Stripe (la carta non passa da Dextera). La rata risulta pagata da sola, con la ricevuta, appena Stripe conferma. I rimborsi si fanno dalla dashboard di Stripe: un rimborso completo annulla da solo il pagamento della rata.</p>
+  <fieldset><legend class="small">Modalità</legend>${MODI.map(([k,t,d])=>`<label class="ck"><input type="radio" name="modo" value="${k}"${g.modo===k?' checked':''}${(k==='vero'||g.modo==='vero')&&!g.admin&&g.modo!==k?' disabled':''}> <span><b>${t}</b><br><span class="small mut">${d}</span></span></label>`).join('')}</fieldset>
+  ${g.modo==='vero'?'<p class="small"><b>🔴 Pagamenti veri accesi.</b></p>':g.modo==='prova'?'<p class="small">🧪 Prova accesa: nessun addebito vero.</p>':''}
+  <div class="row"><button class="btn acc">Salva la modalità</button></div></form>
+ <div class="box"><div class="row sp"><h3>Pagamenti online</h3>
+  <label class="f">Mostra <select id="isonlf"><option value=""${!s.onlFilt?' selected':''}>Tutti tranne gli scaduti</option><option value="tutti"${s.onlFilt==='tutti'?' selected':''}>Tutti</option>
+   ${['doppio','da_controllare','pagato','rimborsato','aperto','scaduto'].map(k=>`<option value="${k}"${s.onlFilt===k?' selected':''}>${e_(ONL[k].replace(/^\S+\s/,''))}</option>`).join('')}</select></label></div>
+  ${g.da_controllare?`<p class="msg err">⚠️ ${g.da_controllare} ${g.da_controllare===1?'pagamento da controllare':'pagamenti da controllare'}: rata già pagata in un altro modo (rimborsa da Stripe) o importo diverso.</p>`:''}
+  ${l.length?`<div class="tw"><table><thead><tr><th scope="col">Quando</th><th scope="col">Persona</th><th scope="col">Rata e importo</th><th scope="col">Stato</th></tr></thead><tbody>
+   ${l.map(x=>`<tr><td class="small">${H.dt(x.pagato_il||x.creato_il)}${x.live?'':'<br><span class="mut">prova</span>'}</td>
+    <th scope="row">${x.iscrizione?`<button class="lnk" data-a="isopen" data-id="${e_(x.iscrizione)}">${e_(nomeP(x))}</button>`:e_(nomeP(x))}<br><span class="small mut">${e_(x.email||'')}</span></th>
+    <td>${x.offerta?e_(offNome(x)):'—'}${x.n?' · rata '+x.n:''}<br><b class="num">${euro(x.importo_cent)}</b></td>
+    <td>${e_(ONL[x.stato]||x.stato)}${x.ricevuta?`<br><span class="small">Ricevuta n. ${e_(x.ricevuta)}</span>`:''}${x.nota?`<br><span class="small">${e_(x.nota)}</span>`:''}
+     ${stripeLink(x)?`<div class="rowb"><a class="btn mini" href="${e_(stripeLink(x))}" target="_blank" rel="noopener noreferrer">Apri su Stripe ↗</a></div>`:''}</td></tr>`).join('')}</tbody></table></div>`
+   :'<p class="mut">Nessun pagamento online.</p>'}</div>`;
+}
 function confHtml(){
  const c=I().off.conf||{};
  return `<form class="box" id="isconf" aria-labelledby="isc-t"><h3 id="isc-t">Intestazione delle ricevute</h3>
@@ -226,6 +266,7 @@ function download(name,rows){
 /* ---------- eventi ---------- */
 function readRows(pre){return pre==='iso'?I().edit.rate:I().rate;}
 export function iscrInput(t){
+ if(t&&t.id==='isonlf'){I().onlFilt=t.value;loadOnline();return true;}
  if(!t.dataset||!t.dataset.rp||t.dataset.ri==null)return false;
  const rows=readRows(t.dataset.rp);if(!rows)return true;
  const r=rows[+t.dataset.ri];if(r)r[t.dataset.rk]=t.value;
@@ -242,7 +283,7 @@ const focusEl=sel=>{const e=document.querySelector(sel);if(e)e.focus();};
 
 export async function iscrClick(a,b){
  const s=I(),V=H.V;
- if(a==='isvista'){s.vista=b.dataset.v;H.render();focusEl(`[data-a=isvista][data-v=${s.vista}]`);if(s.vista==='ins')loadIns();if(s.vista==='off')loadExtra();return;}
+ if(a==='isvista'){s.vista=b.dataset.v;H.render();focusEl(`[data-a=isvista][data-v=${s.vista}]`);if(s.vista==='ins')loadIns();if(s.vista==='off')loadExtra();if(s.vista==='onl')loadOnline();return;}
  if(a==='isopen'||a==='isgo'){if(a==='isgo'||V.tab!=='isc'){V.tab='isc';s.vista='iscr';}else s.vista='iscr';H.render();await openDet(b.dataset.id);return;}
  if(a==='isuser'){V.tab='utenti';H.render();H.loadUser(b.dataset.id);return;}
  if(a==='iscsv'){download('dextera-iscrizioni-'+oggi()+'.csv',[['persona','nome','cognome','email','telefono','offerta','anno','stato','totale','pagato','da pagare','rate scadute','prossima scadenza','richiesta il'],
@@ -258,7 +299,8 @@ export async function iscrClick(a,b){
   s.det=data;H.say('Iscrizione: '+STATI[st].toLowerCase()+'.');H.render();loadList();loadOff();focusEl('#isd-t');return;}
  if(a==='ispaga'){s.paga=b.dataset.id||null;H.render();if(s.paga)focusEl('#ispagaf input[name=data]');else focusEl('#isd-t');return;}
  if(a==='isannulla'){
-  const m=prompt('Annullare questo pagamento? La ricevuta resta, segnata come annullata, e la rata torna da pagare. Scrivi il motivo:','');
+  const rr=(s.det&&s.det.rate||[]).find(x=>x.id===b.dataset.id);
+  const m=prompt((rr&&rr.metodo==='online'?'Pagamento online con Stripe: annullarlo qui NON restituisce i soldi; il rimborso si fa dalla dashboard di Stripe (e un rimborso completo annulla da solo il pagamento). ':'')+'Annullare questo pagamento? La ricevuta resta, segnata come annullata, e la rata torna da pagare. Scrivi il motivo:','');
   if(m===null)return;if(!m.trim()){H.status(HINT.dextera_motivo,true);return;}
   const {data,error}=await V.sb.rpc('dextera_admin_rata_annulla',{p_rata:b.dataset.id,p_motivo:m.trim()});
   if(error){H.status(err(error),true);return;}
@@ -296,7 +338,7 @@ const formConf=f=>Object.fromEntries(['intestazione','indirizzo','codice','email
 
 export function iscrSubmit(f){
  const id=f.getAttribute('id');
- if(!['isfilt','ispagaf','isoform','isconf'].includes(id))return false;
+ if(!['isfilt','ispagaf','isoform','isconf','isonl'].includes(id))return false;
  const s=I(),V=H.V;
  (async()=>{
   if(id==='isfilt'){s.filt={q:f.q.value.trim(),offerta:f.offerta.value,stato:f.stato.value};s.sel=null;s.det=null;await loadList();focusEl('#isfilt input');return;}
@@ -319,6 +361,12 @@ export function iscrSubmit(f){
    const {data,error}=await V.sb.rpc('dextera_admin_offerta_salva',{p});
    if(error){H.status(err(error),true);return;}
    s.edit=null;H.say('Offerta «'+data.nome+'» salvata.');await loadOff();focusEl(`[data-a=isoedit][data-id="${data.id}"]`);return;}
+  if(id==='isonl'){
+   const modo=(f.querySelector('input[name=modo]:checked')||{}).value;if(!modo)return;
+   if(modo==='vero'&&s.onl.modo!=='vero'&&!confirm('Accendere i pagamenti VERI? Gli studenti pagheranno davvero con carta. Sulle Edge Functions deve esserci la chiave «live» di Stripe (sk_live_…), altrimenti il pagamento viene rifiutato.'))return;
+   const {data,error}=await V.sb.rpc('dextera_admin_online_salva',{p_modo:modo});
+   if(error){H.status(err(error),true);return;}
+   s.onl.modo=data.modo;H.say('Pagamento online: '+(MODI.find(x=>x[0]===data.modo)||[])[1]+'.');H.render();focusEl('#isonl-t');return;}
   if(id==='isconf'){
    const {data,error}=await V.sb.rpc('dextera_admin_segreteria_conf_salva',{p:formConf(f)});
    if(error){H.status(err(error),true);return;}

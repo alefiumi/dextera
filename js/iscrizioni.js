@@ -1,28 +1,38 @@
 /* Iscrizioni e pagamenti nell'app (file supabase/migrations/20261215090000_dextera_iscrizioni.sql): sezione delle Impostazioni con
    l'account. Lo studente vede le sue iscrizioni (stato, rate pagate e da pagare con le scadenze, istruzioni per pagare scritte dalla
    segreteria, ricevute in PDF) e le offerte aperte, a cui chiede l'iscrizione (la segreteria conferma). Il pagamento avviene fuori
-   dall'app e la segreteria lo registra. Solo con la rete: niente copia sul telefono. Senza il file SQL la sezione non compare. */
+   dall'app e la segreteria lo registra. Solo con la rete: niente copia sul telefono. Senza il file SQL la sezione non compare.
+   Pagamento online con Stripe (file 20261217090000_dextera_stripe.sql): se la segreteria l'ha acceso, accanto a ogni rata da pagare
+   «💳 Paga online» chiama la Edge Function dextera-stripe-checkout e apre la pagina di pagamento di Stripe (la carta si scrive lì, mai
+   nell'app); al ritorno (?pagamento=ok|annullato&rata=…) l'app apre le Impostazioni e rilegge finché la rata risulta pagata. */
 import {account as A,online} from './account.js';
 import {scaricaRicevuta,euro,METODI} from './ricevuta.js';
 
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const IS={data:null,uid:null,missing:false,err:'',msg:'',busy:false,loading:false,open:null,t:0};
+export const IS={data:null,uid:null,missing:false,err:'',msg:'',busy:false,loading:false,open:null,t:0,modo:'spento',paying:null,ret:null};
 let redraw=()=>{};
 export const setIscrRedraw=f=>{redraw=f;};
 const missing=e=>e&&(e.code==='PGRST202'||/could not find the function|schema cache/i.test(e.message||''));
 const day=s=>{if(!s)return '';const d=new Date(String(s).length===10?s+'T12:00:00':s);return isNaN(d)?esc(s):d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});};
 const STATI={richiesta:'In attesa di conferma',attiva:'Attiva',sospesa:'Sospesa',ritirata:'Chiusa',conclusa:'Conclusa'};
 const ERR={dextera_iscritto:'Hai già un\'iscrizione aperta a questo corso.',dextera_offerta_chiusa:'Le iscrizioni a questo corso sono chiuse.',
- dextera_troppe_richieste:'Hai già 5 richieste in attesa: aspetta che la segreteria risponda.',dextera_trovata:'Richiesta non trovata.'};
+ dextera_troppe_richieste:'Hai già 5 richieste in attesa: aspetta che la segreteria risponda.',dextera_trovata:'Richiesta non trovata.',
+ dextera_pagata:'Questa rata risulta già pagata.',dextera_online_spento:'Il pagamento online non è attivo: chiedi alla segreteria come pagare.',
+ dextera_stato:'L\'iscrizione non è attiva: scrivi alla segreteria.',dextera_troppi_pagamenti:'Troppi tentativi di pagamento oggi: riprova domani o scrivi alla segreteria.',
+ dextera_stripe_modalita:'Il pagamento online non è configurato bene: avvisa la segreteria.',dextera_stripe_chiave:'Il pagamento online non è configurato: avvisa la segreteria.',
+ dextera_stripe:'Stripe non risponde: riprova tra poco.'};
 const errText=e=>ERR[e&&e.hint]||'Non riuscito: riprova tra poco.';
 
 export async function loadIscr(force){
  if(!A.user||!A.sb||!online()||IS.loading)return;
- if(IS.uid!==A.user.id){IS.data=null;IS.uid=A.user.id;IS.missing=false;IS.err='';IS.msg='';IS.open=null;}
+ if(IS.uid!==A.user.id){if(IS.uid)IS.msg='';IS.data=null;IS.uid=A.user.id;IS.missing=false;IS.err='';IS.open=null;} // al primo caricamento resta l'esito del ritorno da Stripe
  if(IS.data&&!force&&Date.now()-IS.t<120000)return;
  IS.loading=true;
  let data=null,error=null;
- try{({data,error}=await A.sb.rpc('dextera_mie_iscrizioni'));}catch(e){error=e||{};}
+ let modo=null;
+ try{[{data,error},modo]=await Promise.all([A.sb.rpc('dextera_mie_iscrizioni'),
+   A.sb.rpc('dextera_pagamenti_modo').then(r=>r.error?null:r.data).catch(()=>null)]);}catch(e){error=e||{};}
+ IS.modo=(modo&&modo.modo)||'spento'; // senza il file di Stripe: spento
  IS.loading=false;IS.t=Date.now();
  if(error){IS.missing=missing(error);IS.data=IS.missing?{iscrizioni:[],offerte:[]}:false;}
  else IS.data={iscrizioni:(data&&data.iscrizioni)||[],offerte:(data&&data.offerte)||[]};
@@ -33,6 +43,7 @@ export function iscrVisible(){
  if(!A.user||IS.missing)return false;
  const d=IS.data;return !(d&&d!==false&&!d.iscrizioni.length&&!d.offerte.length);
 }
+const canPay=(i,r)=>IS.modo!=='spento'&&!r.pagata_il&&(i.stato==='attiva'||i.stato==='sospesa');
 const rataTxt=r=>r.pagata_il?`✅ Pagata il ${day(r.pagata_il)}${r.metodo?' · '+esc(METODI[r.metodo]||r.metodo):''}`:r.scaduta?'⚠️ <b>Scaduta</b>':'⏳ Da pagare';
 function iscrHtmlOne(i){
  const o=i.offerta||{},rate=i.rate||[],pag=rate.filter(r=>r.pagata_il).reduce((a,r)=>a+r.importo_cent,0),dapagare=rate.some(r=>!r.pagata_il);
@@ -43,7 +54,9 @@ function iscrHtmlOne(i){
    <button type="button" class="chip" data-set="is-ann" data-id="${esc(i.id)}">Annulla la richiesta</button>`
   :`<p><b>${euro(i.prezzo_cent)}</b>${i.prezzo_cent?` · pagato ${euro(pag)}`:' · gratuito'}</p>
    ${rate.length?`<ul class="israte">${rate.map(r=>`<li><span>Rata ${r.n} · entro il ${day(r.scadenza)} · <b>${euro(r.importo_cent)}</b><br><small>${rataTxt(r)}</small></span>
-    ${r.ricevuta?`<button type="button" class="chip" data-set="is-ric" data-v="${esc(r.ricevuta)}" aria-label="Scarica la ricevuta ${esc(r.ricevuta)} in PDF">📄 Ricevuta</button>`:''}</li>`).join('')}</ul>`:''}`}
+    ${r.ricevuta?`<button type="button" class="chip" data-set="is-ric" data-v="${esc(r.ricevuta)}" aria-label="Scarica la ricevuta ${esc(r.ricevuta)} in PDF">📄 Ricevuta</button>`:''}
+    ${canPay(i,r)?`<button type="button" class="btn ispaybtn" data-set="is-pay" data-v="${esc(r.id)}"${IS.paying?' disabled':''} aria-label="Paga online la rata ${r.n}, ${euro(r.importo_cent)}">${IS.paying===r.id?'Apro Stripe…':'💳 Paga online'}</button>`:''}</li>`).join('')}</ul>
+   ${IS.modo==='prova'&&rate.some(r=>canPay(i,r))?`<p class="note isprova">🧪 <b>Pagamento online di prova</b>: nessun addebito vero. Sulla pagina di Stripe usa la carta 4242 4242 4242 4242, una data futura e un CVC qualsiasi.</p>`:''}`:''}`}
   ${o.istruzioni&&(dapagare||i.stato==='richiesta')&&i.stato!=='ritirata'?`<details class="ispay"${rate.some(r=>r.scaduta)?' open':''}><summary>Come pagare</summary><p class="ispre">${esc(o.istruzioni)}</p>
    <p class="note">Quando la segreteria registra il pagamento ti arriva una notifica e qui trovi la ricevuta.</p></details>`:''}
   ${(i.ricevute||[]).some(q=>q.annullata_il)?`<p class="note">Ricevute annullate: ${i.ricevute.filter(q=>q.annullata_il).map(q=>`<button type="button" class="lnkb" data-set="is-ric" data-v="${esc(q.numero)}">n. ${esc(q.numero)}</button>`).join(', ')}</p>`:''}
@@ -72,6 +85,43 @@ export function iscrHtml(){
 export function iscrRicevuta(num){
  const q=(IS.data&&IS.data.iscrizioni||[]).flatMap(i=>i.ricevute||[]).find(x=>x.numero===num);
  if(q)scaricaRicevuta(q);
+}
+// pagamento online: apre la pagina di Stripe Checkout
+export async function iscrPaga(id){
+ if(!online()){IS.err='Serve la connessione.';redraw();return;}
+ if(IS.paying)return;
+ IS.paying=id;IS.err='';IS.msg='';redraw();
+ let data=null,error=null;
+ try{({data,error}=await A.sb.functions.invoke('dextera-stripe-checkout',{body:{rata:id,ritorno:location.origin+location.pathname}}));}catch(e){error=e||{};}
+ let hint='';
+ if(error){try{const b=error.context&&typeof error.context.json==='function'?await error.context.json():null;hint=b&&b.errore||'';}catch(e){}}
+ if(!error&&data&&/^https:\/\/checkout\.stripe\.com\//.test(data.url||'')){location.assign(data.url);return;}
+ IS.paying=null;IS.err=ERR[hint]||'Non riesco ad aprire il pagamento: riprova tra poco.';redraw();
+}
+// ritorno da Stripe: ?pagamento=ok|annullato&rata=<id>. Si legge una volta all'avvio e si toglie dall'indirizzo.
+{
+ const q=new URLSearchParams(location.search),e=q.get('pagamento');
+ if(e==='ok'||e==='annullato'){
+  IS.ret={esito:e,rata:/^[0-9a-f-]{36}$/i.test(q.get('rata')||'')?q.get('rata'):null,n:0};
+  q.delete('pagamento');q.delete('rata');
+  try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}catch(err){}
+ }
+}
+// la chiama main.js all'avvio: true = c'è un ritorno da Stripe (si aprono le Impostazioni)
+export function pagamentoRitorno(){
+ const r=IS.ret;if(!r)return false;
+ if(r.esito==='annullato'){IS.msg='Pagamento annullato: non ti è stato addebitato niente.';IS.ret=null;return true;}
+ IS.msg='Pagamento fatto su Stripe: aspetto la conferma…';
+ const check=async()=>{
+  if(!A.user||!A.sb){if(++r.n<20)setTimeout(check,1500);return;}
+  await loadIscr(true);
+  const rata=(IS.data&&IS.data.iscrizioni||[]).flatMap(i=>i.rate||[]).find(x=>x.id===r.rata);
+  if(rata&&rata.pagata_il){IS.msg=`Pagamento ricevuto: ${euro(rata.importo_cent)}${rata.ricevuta?', ricevuta n. '+rata.ricevuta:''}.`;IS.ret=null;redraw();return;}
+  if(++r.n<12)setTimeout(check,2500);
+  else{IS.msg='Il pagamento è fatto: la conferma di Stripe arriva tra poco. Se la rata non risulta pagata entro un\'ora, scrivi alla segreteria.';IS.ret=null;redraw();}
+ };
+ setTimeout(check,1000);
+ return true;
 }
 export function iscrOpen(id){IS.open=id||null;IS.err='';IS.msg='';redraw();}
 export async function iscrRichiedi(f){

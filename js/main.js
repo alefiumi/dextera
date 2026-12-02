@@ -2,7 +2,8 @@
 import {$,toast,notify} from './util.js';
 import {app,S,head,save,onSave} from './state.js';
 import {loadContent} from './content.js';
-import {useMod} from './ui.js';
+import {useMod,setTab} from './ui.js';
+import {pagamentoRitorno} from './iscrizioni.js';
 import {isStandalone,offlineReady,offlineState,refreshOfflineBadge} from './install.js';
 import {addAccountListener,wireAccount} from './account.js';
 import {refreshProg,wireProfile} from './progress.js';
@@ -86,6 +87,7 @@ try{
  // contenuti di studio (scheda «Studia», spenta finché l'autore non la accende): dal server, poi ogni volta che cambiano si ridisegna il percorso
  setStudiaChange(()=>{if(app.tab==='path'&&!app.L)renderPath();});refreshStudia(true);addEventListener('online',()=>refreshStudia(true));
  tick();checkApp();syncNotifiche(true); // notifiche: controlli del giorno, app aggiornata, server
+ if(pagamentoRitorno())setTab('set'); // ritorno dalla pagina di pagamento di Stripe (iscrizioni.js)
  autoTour(); // tour dell'app (tour.js): una volta, quando la schermata di avvio è chiusa e non c'è una lezione aperta
 }catch(e){
  console.error(e);

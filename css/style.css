@@ -1234,6 +1234,8 @@ span.chip.done{background:color-mix(in srgb,var(--ok,#16a34a) 12%,var(--card));b
 .set-iscr .ispay summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .set-iscr .ish{font-size:16px;margin:16px 0 4px}
 .set-iscr .lnkb{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer;min-height:24px}
+.set-iscr .ispaybtn{min-height:44px;padding:8px 14px;font-size:15px;max-width:100%}
+.set-iscr .isprova{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:12px;padding:8px 10px;overflow-wrap:anywhere}
 /* Documenti e attestati nelle Impostazioni (js/documenti.js): stesso aspetto delle iscrizioni */
 .set-docu .isci{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--bg);min-width:0}
 .set-docu .isci h3{margin:0 0 4px;font-size:17px;overflow-wrap:anywhere}

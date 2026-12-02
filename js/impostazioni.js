@@ -15,7 +15,7 @@ import {usoOn,setUso} from './uso.js';
 import {runTour} from './tour.js';
 import {anagHtml,anagVisible,saveAnag,delAnag,loadAnag,setAnagRedraw,anagInput} from './anagrafica.js';
 import {docHtml,docVisible,loadDoc as loadDocs,setDocRedraw,docPdf} from './documenti.js';
-import {iscrHtml,iscrVisible,loadIscr,setIscrRedraw,iscrRicevuta,iscrOpen,iscrRichiedi,iscrAnnulla} from './iscrizioni.js';
+import {iscrHtml,iscrVisible,loadIscr,setIscrRedraw,iscrRicevuta,iscrOpen,iscrRichiedi,iscrAnnulla,iscrPaga} from './iscrizioni.js';
 
 let HOOK={openLogin:()=>{}};
 export const setSetHooks=o=>{HOOK={...HOOK,...o};};
@@ -176,6 +176,7 @@ export function wireSet(panel){
   else if(k==='an-del'){if(confirm('Cancellare i tuoi dati personali (nome, telefono, nascita, indirizzo, scuola…)? L\'account e i progressi restano.'))delAnag();}
   else if(k==='an-retry')loadAnag(true);
   else if(k==='is-retry')loadIscr(true);
+  else if(k==='is-pay')iscrPaga(b.dataset.v);
   else if(k==='dc-retry')loadDocs(true);
   else if(k==='dc-pdf')docPdf(b.dataset.v);
   else if(k==='is-ric')iscrRicevuta(b.dataset.v);

@@ -87,8 +87,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Conteggio dei dispositivi senza le prove e con l'azzeramento (SQL: `20261213090000_dextera_conta_vera.sql`): v0.122.0, vedi «Gestionale nuovo». Online, SQL applicato e conteggio azzerato dall'autore il 02/12/2026 (107 dispositivi, quasi tutti prove): i numeri valgono dal 03/12/2026.
 - Schermata di avvio su iPhone: l'alone del logo era tagliato in alto (sporgeva nel margine di `#gate`); ora lo spazio sopra il logo è suo (`margin-top`), stessa posizione (v0.122.1, solo CSS). Confermato dall'autore sul suo iPhone 15.
 - Segreteria e anagrafica, primo rilascio della parte amministrativa (SQL: `20261214090000_dextera_segreteria.sql`): v0.123.0, vedi «Segreteria e anagrafica». Online e SQL applicato il 02/12/2026. Rilascio 3, documenti e attestati: v0.125.0, vedi «Documenti e attestati».
-- Iscrizioni e pagamenti, rilascio 2 della parte amministrativa (SQL: `20261215090000_dextera_iscrizioni.sql`): v0.124.0, vedi «Iscrizioni e pagamenti». Online e SQL applicato il 02/12/2026. Pagamento online con Stripe: rilascio futuro sulle stesse tabelle.
+- Iscrizioni e pagamenti, rilascio 2 della parte amministrativa (SQL: `20261215090000_dextera_iscrizioni.sql`): v0.124.0, vedi «Iscrizioni e pagamenti». Online e SQL applicato il 02/12/2026. Pagamento online con Stripe: v0.126.0, vedi «Pagamento online con Stripe».
 - Documenti e attestati, rilascio 3 della parte amministrativa (SQL: `20261216090000_dextera_documenti.sql`, bucket `dextera-documenti`): v0.125.0, vedi «Documenti e attestati». Online e SQL applicato il 02/12/2026.
+- Pagamento online con Stripe, per ora in modalità di prova (SQL: `20261217090000_dextera_stripe.sql`; Edge Functions `dextera-stripe-checkout` e `dextera-stripe-webhook`): v0.126.0, vedi «Pagamento online con Stripe». Da attivare dall'autore (passi nella sezione).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1562,6 +1563,49 @@ ogni documento; nessun collegamento vero a Drive); i documenti li carica solo la
   di Drive, togli con il file, emissione e PDF con il QR, proposte, revoca, registro, 375 px, tema scuro, pagina di verifica valida, revocata,
   sconosciuta e scritta male, app con mailto e PDF, senza il file, copia offline). Passano `iscrizioni.mjs`, `segreteria.mjs` e la copia di
   `gestionale2.mjs` (menu di 15 voci).
+
+## Pagamento online con Stripe (v0.126.0, file SQL `20261217090000_dextera_stripe.sql`, Edge Functions in `supabase/functions/`)
+Scelta dell'autore (02/12/2026): prima tutto in modalità di prova di Stripe, i pagamenti veri quando il suo account è pronto.
+- **Stesse tabelle delle iscrizioni**: una rata pagata online è una rata con metodo `online` (riferimento = id del pagamento `pi_…`), con
+  ricevuta, sblocco dei contenuti, classe, notifica «Pagamento ricevuto» e riga nel registro (`chi` vuoto = Stripe). Il pagamento e
+  l'annullamento di una rata sono ora in `private.rata_registra()` e `private.rata_annulla()`, usati sia dalla segreteria sia da Stripe
+  (le funzioni `dextera_admin_rata_paga`/`_annulla` sono rifatte con gli stessi argomenti; la segreteria non può usare il metodo `online`).
+- **Interruttore** `dextera_segreteria_conf.online`: `spento` (predefinito) | `prova` | `vero`. La segreteria accende e spegne la prova;
+  `vero` lo sceglie (e lo toglie) solo un amministratore. La Edge Function rifiuta il pagamento se la modalità non è quella della chiave di
+  Stripe (`sk_test_…` = prova, `sk_live_…` = vero, hint `dextera_stripe_modalita`): con la prova accesa non si incassa mai per davvero.
+- **Flusso**: «💳 Paga online» accanto a ogni rata da pagare (iscrizione attiva o sospesa; `js/iscrizioni.js`, `iscrPaga()`) →
+  `functions.invoke('dextera-stripe-checkout', {rata, ritorno})`. La funzione legge la rata con il token dello studente
+  (`dextera_rata_online`: sua, da pagare, al massimo 20 tentativi al giorno; riusa una sessione ancora aperta), crea la sessione di Stripe
+  Checkout con l'API REST (importo, euro, email, metadati rata e persona, scade dopo 31 minuti, `Idempotency-Key` per minuto) e la registra
+  con la chiave di servizio (`dextera_stripe_sessione`). La carta si scrive solo sulla pagina di Stripe. Ritorno a `…/dextera/?pagamento=ok|annullato&rata=…`
+  (solo il sito o `localhost`): `pagamentoRitorno()` (chiamata da `main.js`) toglie i parametri, apre le Impostazioni e rilegge finché la rata
+  risulta pagata (circa 30 s, poi un messaggio).
+- **Webhook** (`dextera-stripe-webhook`, firma `Stripe-Signature` verificata con WebCrypto, tolleranza 5 minuti) → `dextera_stripe_evento`
+  (solo service_role, si può ricevere più volte): `checkout.session.completed` pagato e `async_payment_succeeded` → rata pagata;
+  `expired` e `async_payment_failed` → scaduto; `charge.refunded` completo → pagamento della rata annullato (ricevuta annullata, «Rimborsato
+  con Stripe»). Rata già pagata in un altro modo → `doppio` (da rimborsare); importo o valuta diversi → `da_controllare`. Sessione non
+  registrata → ricostruita dai metadati. Errore del database → 500 e Stripe riprova.
+- **Tabella** `dextera_pagamenti_online` (id `cs_…`, rata, iscrizione, persona, importo, live, stato aperto/pagato/scaduto/doppio/
+  da_controllare/rimborsato, url di Stripe, `payment_intent`, ricevuta, nota): RLS, nessun permesso diretto.
+- **Gestionale**: Iscrizioni → vista «💳 Online» (numero dei pagamenti da controllare): interruttore della modalità, elenco con filtro e
+  «Apri su Stripe ↗» (dashboard, `/test/` per la prova). Annullando a mano una rata pagata online l'avviso dice che i soldi si restituiscono
+  solo dalla dashboard di Stripe. `privacy.html`: Stripe tra i fornitori, riga delle iscrizioni aggiornata.
+- **Edge Functions**: `handler.ts` con la logica (provata con Deno), `index.ts` con `Deno.serve`, `_shared/stripe.ts` (chiamate REST,
+  firma, CORS per il sito e `localhost`). Niente librerie. Segreti nel pannello di Supabase: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+  facoltativo `APP_URL`; `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` li dà Supabase. La chiave segreta di Stripe non
+  entra mai nel repository né nel browser.
+- **Per attivare la prova** (autore): 1) pubblicare l'app, poi applicare il file SQL; 2) account Stripe (la modalità di prova non chiede
+  verifiche), copiare la chiave segreta di prova `sk_test_…`; 3) pubblicare le due funzioni (`supabase functions deploy dextera-stripe-checkout`
+  e `supabase functions deploy dextera-stripe-webhook --no-verify-jwt`, oppure dal pannello Edge Functions con «Verify JWT» spento per il
+  webhook); 4) in Stripe (prova) → Webhook: endpoint `https://zxtamxgmvtgvpgngecyz.supabase.co/functions/v1/dextera-stripe-webhook` con i
+  cinque eventi, copiare il segreto `whsec_…`; 5) segreti `STRIPE_SECRET_KEY` e `STRIPE_WEBHOOK_SECRET` nel pannello; 6) gestionale →
+  Iscrizioni → Online → «Prova». Per i pagamenti veri: account verificato, chiave e webhook «live», poi «Pagamenti veri» (solo amministratore).
+- Prove (note delle sessioni): `stripe_rls.mjs` (PGlite, 49), `stripe_fn.ts` (Deno, 29: CORS, token, modalità, sessione riusata, parametri di
+  Stripe, ritorno, firma giusta, vecchia e sbagliata, eventi, rimborso parziale ignorato, database giù) e `stripe.mjs` (Chrome headless con un
+  finto Supabase e una pagina di Stripe finta, 34: vista Online, interruttore della segreteria e dell'amministratore, filtri, link, avviso
+  sull'annullamento, «Paga online», errore, apertura di Stripe, ritorno pagato e annullato, 375 px, tema scuro). Passano anche
+  `iscrizioni.mjs`, `segreteria.mjs`, `documenti.mjs`, la copia di `gestionale2.mjs` e le prove SQL di iscrizioni e documenti.
+  Non provato con Stripe vero (serve l'account dell'autore).
 
 ## Tour e guida (v0.119.0, nessun SQL)
 Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere dell'interfaccia con lo sfondo scurito (non schede a tutto schermo).

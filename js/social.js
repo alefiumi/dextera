@@ -77,13 +77,14 @@ export async function loadSocial(){
 /* ---------- dati della Flotta ---------- */
 async function loadFleet(sb,uid){
  await FL.ensureCasata(sb,uid);
+ const sg=!!(await FL.loadSeason(sb).catch(()=>FL.STG.d)); // v0.118.0: stagione con le date decise (senza il file: il mese)
  const px=await FL.probePx(sb).catch(()=>false); // con il file dei percorsi: punti delle casate ed equipaggi per percorso
  const cx=!!(await FL.ensureCasate(sb,uid).catch(()=>null)); // con il file delle casate su due livelli
  if(cx)await G.loadGruppi(sb,uid).catch(()=>{}); // v0.94.0: capi, voto, annunci e banner (con il file dei gruppi)
  const [k,sc,ss,wk,cr]=await Promise.all([
   sb.from('constellations').select('id,nome,simbolo,colore,ordine,membri'+(cx?',ambito':'')).order('ordine'),
   sb.from('season_scores').select(px?'constellation_id,punti,membri_attivi,percorso':'constellation_id,punti,membri_attivi').eq('stagione',FL.season()),
-  sb.from('seasons').select('stagione,vincitore,classifica'+(cx?',percorsi':'')).order('stagione',{ascending:false}).limit(6),
+  sb.from('seasons').select('stagione,vincitore,classifica'+(cx?',percorsi':'')+(sg?',nome,inizio,fine':'')).order('stagione',{ascending:false}).limit(6),
   sb.from('dextera_classifica_settimana').select('id,username,avatar,xp').order('xp',{ascending:false}).limit(200),
   sb.from('crews').select('id,nome,codice,capo,vice,pianeta,membri_ids,settimana,contributi,creato_il'+(px?',percorso':'')).order('creato_il')]);
  for(const r of [k,sc,ss,wk,cr])if(r.error)throw r.error;
@@ -139,6 +140,17 @@ function person(p,btns){return `<div class="lb">${av(p.avatar,p.username)}<span 
 const hm=t=>new Date(t).toLocaleString('it',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const card=(k,t,inner,cls='')=>`<div class="card${cls?' '+cls:''}"><div class="kick">${k}</div>${t?`<h3>${t}</h3>`:''}${inner}</div>`;
 const monthName=(s=FL.season())=>{const [y,m]=s.split('-').map(Number);const t=new Date(y,m-1,1).toLocaleDateString('it',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1);};
+// v0.118.0: stagioni con le date decise dall'amministratore (nome, oppure il mese, oppure «dal … al …»)
+const dayTxt=ds=>new Date(ds+'T12:00:00').toLocaleDateString('it',{day:'numeric',month:'long'});
+const nextDay=ds=>{const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+1);return FL.iso(d);};
+function seasonName(id=FL.season(),x){
+ const s=x&&x.inizio?x:FL.seasonById(id);
+ if(s.nome||x?.nome)return s.nome||x.nome;
+ if(id.length===7&&s.inizio===id+'-01'&&s.fine.slice(0,7)===id)return monthName(id);
+ return 'dal '+dayTxt(s.inizio)+' al '+dayTxt(s.fine);
+}
+const seasonTitle=()=>{const n=seasonName();return /^dal /.test(n)?'Stagione '+n:FL.seasonNow().nome?'Stagione «'+n+'»':'Stagione di '+n;};
+const lockTxt=amb=>{const b=FL.blockedUntil(amb);return b?`<p class="mut">La casata l'ha decisa l'amministratore: potrai cambiarla dal ${esc(dayTxt(nextDay(b)))}.</p>`:'';};
 
 // testata della scheda e anteprima delle casate (senza account o finché sul server manca il file della Flotta)
 const HEAD=`<div class="card ghead fhero"><div class="kick">Flotta</div><h2>Amici, casate ed equipaggi</h2><p class="mut">Sfida gli amici ogni settimana, porta punti alla tua casata e raggiungi l'obiettivo con il tuo equipaggio.</p></div>`;
@@ -230,13 +242,12 @@ function housesHtml(fl){
  if(fl.cx)return houses2Html(fl);
  const f=FL.F(),K=ofAmb(fl,'base'),my=K.find(k=>k.id===f.casata),Rf=FL.FR();
  if(!my)return card('La tua casata','','<p class="mut">Casata non ancora assegnata: serve la connessione.</p>');
- const now=new Date(),next=new Date(now.getFullYear(),now.getMonth()+1,1),last=new Date(next-864e5);
- const nextTxt=next.toLocaleDateString('it',{day:'numeric',month:'long'}),lastTxt=last.toLocaleDateString('it',{day:'numeric',month:'long'});
+ const sn=FL.seasonNow(),nextTxt=dayTxt(nextDay(sn.fine)),lastTxt=dayTxt(sn.fine);
  const pl=S.set&&S.set.pianeta,opts=planetOptions(pl,'Nessuno');
  const change=FL.canChange()?(SO.chg?`<div class="sub">Passa a un'altra casata</div><p class="mut">Si può cambiare una volta per stagione; i punti già fatti restano a ${esc(my.nome)}.</p><div class="chips">${K.filter(k=>k.id!==my.id).map(k=>`<button class="chip hchip" style="--c:${esc(k.colore)}" data-so="house" data-h="${esc(k.id)}"><span aria-hidden="true">${esc(k.simbolo)}</span> ${esc(k.nome)}</button>`).join('')}<button class="chip" data-so="chg">Annulla</button></div>`
-  :`<button class="chip" data-so="chg">Cambia casata</button>`):`<p class="mut">Hai già cambiato casata in questa stagione: potrai cambiarla di nuovo dal ${esc(nextTxt)}.</p>`;
+  :`<button class="chip" data-so="chg">Cambia casata</button>`):lockTxt('base')||`<p class="mut">Hai già cambiato casata in questa stagione: potrai cambiarla di nuovo dal ${esc(nextTxt)}.</p>`;
  const mine=`<div class="card house" style="--c:${esc(my.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(my.simbolo)}</span><div><div class="kick">La tua casata</div><h3>${esc(my.nome)}</h3><p class="mut">${fmt(my.membri)} ${my.membri===1?'membro':'membri'}</p></div></div>
-  <div class="hnums"><div><b>${FL.todayPoints()}</b><small>punti oggi (al massimo ${Rf.tetto_giorno} per percorso)</small></div><div><b>${fmt(FL.seasonPoints())}</b><small>tuoi punti a ${esc(monthName().split(' ')[0].toLowerCase())}</small></div></div>
+  <div class="hnums"><div><b>${FL.todayPoints()}</b><small>punti oggi (al massimo ${Rf.tetto_giorno} per percorso)</small></div><div><b>${fmt(FL.seasonPoints())}</b><small>tuoi punti in questa stagione</small></div></div>
   ${opts?`<label class="fl" for="sopl">Pianeta che stai studiando</label><select id="sopl" class="soq" data-so="pl">${opts}</select><p class="mut">Lì i tuoi punti valgono doppio; il tetto di ${Rf.tetto_giorno} al giorno resta.</p>`:''}
   ${change}</div>`;
  const ranking=list=>{const sc=Object.fromEntries(list.map(r=>[r.constellation_id,r]));return K.map(k=>({k,p:+(sc[k.id]?.punti||0),a:sc[k.id]?.membri_attivi||0})).sort((a,b)=>b.p-a.p||a.k.ordine-b.k.ordine);};
@@ -244,34 +255,33 @@ function housesHtml(fl){
  const hrow=(r,i,tp)=>`<div class="lb hrow${r.k.id===my.id?' me':''}" style="--c:${esc(r.k.colore)}"><span class="pos">${r.p?(i<3?MED[i]:i+1):'–'}</span><span class="hsym s" aria-hidden="true">${esc(r.k.simbolo)}</span><span class="nm">${esc(r.k.nome)}${r.k.id===my.id?' <small>(la tua)</small>':''}<small class="hm">${r.a} ${r.a===1?'membro attivo':'membri attivi'}</small></span><b>${fmt(r.p)} punti</b><i class="lbbar" style="width:calc((100% - 44px) * ${Math.max(.02,r.p/tp).toFixed(3)})" aria-hidden="true"></i></div>`;
  // campionato del percorso aperto (solo fuori dal percorso completo, con il file SQL dei percorsi)
  const pid=FL.pid(),prow=pid!=='base'&&FL.PX.ok?ranking(scOf(fl,pid)):null,ptop=prow?Math.max(1,...prow.map(r=>r.p)):1;
- const camp=prow?card('Campionato · '+esc(pname(pid)),'',`<p class="mut">Solo i punti fatti nel percorso ${esc(pname(pid))}, al massimo ${Rf.tetto_giorno} al giorno a testa. Tuoi punti qui: ${FL.todayPoints(pid)} oggi, ${fmt(FL.seasonPoints(pid))} questo mese.</p>`+prow.map((r,i)=>hrow(r,i,ptop)).join('')):'';
- const season=card('Stagione di '+esc(monthName()),'',`<p class="mut">Finisce il ${esc(lastTxt)}: vince la casata con più punti. Ogni XP di progresso di un membro vale un punto, al massimo ${Rf.tetto_giorno} al giorno a testa.</p>`+
+ const camp=prow?card('Campionato · '+esc(pname(pid)),'',`<p class="mut">Solo i punti fatti nel percorso ${esc(pname(pid))}, al massimo ${Rf.tetto_giorno} al giorno a testa. Tuoi punti qui: ${FL.todayPoints(pid)} oggi, ${fmt(FL.seasonPoints(pid))} in questa stagione.</p>`+prow.map((r,i)=>hrow(r,i,ptop)).join('')):'';
+ const season=card(esc(seasonTitle()),'',`<p class="mut">Finisce il ${esc(lastTxt)}: vince la casata con più punti. Ogni XP di progresso di un membro vale un punto, al massimo ${Rf.tetto_giorno} al giorno a testa.</p>`+
   rows.map((r,i)=>hrow(r,i,top)).join('')+'<p class="note">Le casate sommano i punti di tutti i percorsi.</p>');
  const kn=id=>K.find(k=>k.id===id);
  const albo=fl.ss.length?card('Albo delle stagioni','',`<ul class="albo">${fl.ss.map(s=>{const w=kn(s.vincitore),pts=(s.classifica||[]).find(x=>x.casata===s.vincitore)?.punti;
-  return `<li><span>${esc(monthName(s.stagione))}</span><b>${w?`🏆 <span aria-hidden="true">${esc(w.simbolo)}</span> ${esc(w.nome)}${pts!=null?` · ${fmt(pts)} punti`:''}`:'nessun punto'}</b></li>`;}).join('')}</ul>`):'';
+  return `<li><span>${esc(seasonName(s.stagione,s))}</span><b>${w?`🏆 <span aria-hidden="true">${esc(w.simbolo)}</span> ${esc(w.nome)}${pts!=null?` · ${fmt(pts)} punti`:''}`:'nessun punto'}</b></li>`;}).join('')}</ul>`):'';
  return mine+season+camp+albo;
 }
 // v0.93.0: casata grande (con la stagione e l'albo) e casata del percorso aperto, ognuna con la sua classifica e il suo cambio
 const hrowOf=(my,MEDs=MED)=>(r,i,tp)=>`<div class="lb hrow${r.k.id===my?' me':''}" style="--c:${esc(r.k.colore)}"><span class="pos">${r.p?(i<3?MEDs[i]:i+1):'–'}</span><span class="hsym s" aria-hidden="true">${esc(r.k.simbolo)}</span><span class="nm">${esc(r.k.nome)}${r.k.id===my?' <small>(la tua)</small>':''}<small class="hm">${r.a} ${r.a===1?'membro attivo':'membri attivi'}</small></span><b>${fmt(r.p)} punti</b><i class="lbbar" style="width:calc((100% - 44px) * ${Math.max(.02,r.p/tp).toFixed(3)})" aria-hidden="true"></i></div>`;
 const rankOf=(K,list)=>{const sc=Object.fromEntries(list.map(r=>[r.constellation_id,r]));return K.map(k=>({k,p:+(sc[k.id]?.punti||0),a:sc[k.id]?.membri_attivi||0})).sort((a,b)=>b.p-a.p||a.k.ordine-b.k.ordine);};
 function changeHtml(K,my,amb,nextTxt){
- if(!FL.canChange(amb))return `<p class="mut">Hai già cambiato questa casata nella stagione: potrai cambiarla di nuovo dal ${esc(nextTxt)}.</p>`;
+ if(!FL.canChange(amb))return lockTxt(amb)||`<p class="mut">Hai già cambiato questa casata nella stagione: potrai cambiarla di nuovo dal ${esc(nextTxt)}.</p>`;
  if(SO.chg!==amb)return `<button class="chip" data-so="chg" data-a="${esc(amb)}">Cambia casata</button>`;
  return `<div class="sub">Passa a un'altra casata</div><p class="mut">Si può cambiare una volta per stagione; i punti già fatti restano a ${esc(my.nome)}.</p><div class="chips">${K.filter(k=>k.id!==my.id).map(k=>`<button class="chip hchip" style="--c:${esc(k.colore)}" data-so="house" data-a="${esc(amb)}" data-h="${esc(k.id)}"><span aria-hidden="true">${esc(k.simbolo)}</span> ${esc(k.nome)}</button>`).join('')}<button class="chip" data-so="chg" data-a="${esc(amb)}">Annulla</button></div>`;
 }
 function houses2Html(fl){
  const f=FL.F(),Rf=FL.FR(),pid=FL.pid(),M=ofAmb(fl,'app'),my=M.find(k=>k.id===FL.myCasata('app'));
  if(!my)return card('La tua casata','','<p class="mut">Casata non ancora assegnata: serve la connessione.</p>');
- const now=new Date(),next=new Date(now.getFullYear(),now.getMonth()+1,1),last=new Date(next-864e5);
- const nextTxt=next.toLocaleDateString('it',{day:'numeric',month:'long'}),lastTxt=last.toLocaleDateString('it',{day:'numeric',month:'long'});
- const pl=S.set&&S.set.pianeta,opts=planetOptions(pl,'Nessuno'),mon=esc(monthName().split(' ')[0].toLowerCase());
+ const sn=FL.seasonNow(),nextTxt=dayTxt(nextDay(sn.fine)),lastTxt=dayTxt(sn.fine);
+ const pl=S.set&&S.set.pianeta,opts=planetOptions(pl,'Nessuno'),mon='questa stagione';
  const mine=`<div class="card house" style="--c:${esc(my.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(my.simbolo)}</span><div><div class="kick">La tua casata grande</div><h3>${esc(my.nome)}</h3><p class="mut">${fmt(my.membri)} ${my.membri===1?'membro':'membri'} · raccoglie i punti di tutti i percorsi</p></div></div>${G.houseTop(my)}${tabelloneHtml(my.id)}
-  <div class="hnums"><div><b>${FL.todayPoints()}</b><small>punti oggi (al massimo ${Rf.tetto_giorno} per percorso)</small></div><div><b>${fmt(FL.seasonPoints())}</b><small>tuoi punti a ${mon}</small></div></div>
+  <div class="hnums"><div><b>${FL.todayPoints()}</b><small>punti oggi (al massimo ${Rf.tetto_giorno} per percorso)</small></div><div><b>${fmt(FL.seasonPoints())}</b><small>tuoi punti in ${mon}</small></div></div>
   ${opts?`<label class="fl" for="sopl">Pianeta che stai studiando</label><select id="sopl" class="soq" data-so="pl">${opts}</select><p class="mut">Lì i tuoi punti valgono doppio; il tetto di ${Rf.tetto_giorno} al giorno resta.</p>`:''}
   ${changeHtml(M,my,'app',nextTxt)}</div>`;
  const rows=rankOf(M,scOf(fl,'app')),top=Math.max(1,...rows.map(r=>r.p)),hr=hrowOf(my.id);
- const season=card('Stagione di '+esc(monthName()),'',`<p class="mut">Finisce il ${esc(lastTxt)}: vince la casata grande con più punti. Ogni XP di progresso di un membro vale un punto, al massimo ${Rf.tetto_giorno} al giorno a testa in ogni percorso.</p>`+
+ const season=card(esc(seasonTitle()),'',`<p class="mut">Finisce il ${esc(lastTxt)}: vince la casata grande con più punti. Ogni XP di progresso di un membro vale un punto, al massimo ${Rf.tetto_giorno} al giorno a testa in ogni percorso.</p>`+
   rows.map((r,i)=>hr(r,i,top)).join('')+'<p class="note">Ogni punto vale due volte: per la tua casata grande e per la casata del percorso in cui lo fai.</p>');
  // casata del percorso aperto
  const PK=ofAmb(fl,pid),pm=PK.find(k=>k.id===FL.myCasata(pid));let camp='';
@@ -279,12 +289,12 @@ function houses2Html(fl){
  else if(!pm)camp=card('Casata del percorso','',`<p class="mut">Casata del percorso ${esc(pname(pid))} non ancora assegnata: serve la connessione.</p>`);
  else{const pr=rankOf(PK,scOf(fl,pid)),pt=Math.max(1,...pr.map(r=>r.p)),hp=hrowOf(pm.id);
   camp=`<div class="card house" style="--c:${esc(pm.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(pm.simbolo)}</span><div><div class="kick">Casata del percorso · ${esc(pname(pid))}</div><h3>${esc(pm.nome)}</h3><p class="mut">${fmt(pm.membri)} ${pm.membri===1?'membro':'membri'}</p></div></div>${G.houseTop(pm)}${tabelloneHtml(pm.id)}
-   <div class="hnums"><div><b>${FL.todayPoints(pid)}</b><small>punti oggi in questo percorso</small></div><div><b>${fmt(FL.seasonPoints(pid))}</b><small>tuoi punti a ${mon}</small></div></div>
+   <div class="hnums"><div><b>${FL.todayPoints(pid)}</b><small>punti oggi in questo percorso</small></div><div><b>${fmt(FL.seasonPoints(pid))}</b><small>tuoi punti in ${mon}</small></div></div>
    <div class="sub">Campionato del percorso</div>${pr.map((r,i)=>hp(r,i,pt)).join('')}
    ${changeHtml(PK,pm,pid,nextTxt)}</div>`;}
  const kn=id=>fl.k.find(k=>k.id===id);
  const albo=fl.ss.length?card('Albo delle stagioni','',`<ul class="albo">${fl.ss.map(s=>{const w=kn(s.vincitore),pts=(s.classifica||[]).find(x=>x.casata===s.vincitore)?.punti,pw=kn(s.percorsi?.[pid]?.vincitore);
-  return `<li><span>${esc(monthName(s.stagione))}</span><b>${w?`🏆 <span aria-hidden="true">${esc(w.simbolo)}</span> ${esc(w.nome)}${pts!=null?` · ${fmt(pts)} punti`:''}`:'nessun punto'}</b>${pw?`<small class="mut">${esc(pname(pid))}: <span aria-hidden="true">${esc(pw.simbolo)}</span> ${esc(pw.nome)}</small>`:''}</li>`;}).join('')}</ul>`):'';
+  return `<li><span>${esc(seasonName(s.stagione,s))}</span><b>${w?`🏆 <span aria-hidden="true">${esc(w.simbolo)}</span> ${esc(w.nome)}${pts!=null?` · ${fmt(pts)} punti`:''}`:'nessun punto'}</b>${pw?`<small class="mut">${esc(pname(pid))}: <span aria-hidden="true">${esc(pw.simbolo)}</span> ${esc(pw.nome)}</small>`:''}</li>`;}).join('')}</ul>`):'';
  return G.missingNote()+mine+season+camp+albo;
 }
 
@@ -308,8 +318,8 @@ export function fleetCard(){
    :`<small class="mut">${pl?'Serve almeno un altro membro':'Pianeta dell\'obiettivo da scegliere'}</small>`;
   return `<li><b>${esc(c.nome)}</b> <small class="mut">${n} ${n===1?'membro':'membri'}${role}</small>${g}</li>`;}).join('');
  return `<div class="card pfl">${kick}<div class="house pfhouse" style="--c:${esc(my.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(my.simbolo)}</span><div><div class="mut">${fl.cx?'La tua casata grande':'La tua casata'}</div><h2>${esc(my.nome)}</h2>
-  <p class="mut">${mp?`${pos+1}ª nella stagione di ${esc(monthName().split(' ')[0].toLowerCase())} · ${fmt(mp)} punti`:'Stagione appena cominciata'}</p></div></div>
-  <div class="hnums"><div><b>${FL.todayPoints()}</b><small>tuoi punti oggi</small></div><div><b>${fmt(FL.seasonPoints())}</b><small>tuoi punti questo mese</small></div></div>${pline}${fl.cx?G.profileLine(my.id):''}</div>
+  <p class="mut">${mp?`${pos+1}ª nella stagione · ${fmt(mp)} punti`:'Stagione appena cominciata'}</p></div></div>
+  <div class="hnums"><div><b>${FL.todayPoints()}</b><small>tuoi punti oggi</small></div><div><b>${fmt(FL.seasonPoints())}</b><small>tuoi punti in questa stagione</small></div></div>${pline}${fl.cx?G.profileLine(my.id):''}</div>
   <div class="sub">Equipaggi</div>${crews?`<ul class="pcrews">${crews}</ul>`:'<p class="mut">Non sei ancora in un equipaggio.</p>'}
   <div class="chips">${open('houses','🚀 Casate')}${open('crews','👥 Equipaggi')}</div>${SO.at?`<p class="note">Aggiornato ${esc(hm(fl.at||SO.at))}</p>`:''}</div>`;
 }
@@ -399,7 +409,7 @@ async function search(q){
 }
 // messaggi per gli errori del server (hint dei trigger in 20261123090000_dextera_flotta.sql)
 const HINTS={dextera_codice:'Codice non valido: controllalo e riprova.',dextera_gia:'Sei già in questo equipaggio.',dextera_pieno:'Questo equipaggio è al completo (10 membri).',
- dextera_max_equipaggi:'Sei già in 3 equipaggi: è il massimo.',dextera_cambio:'Hai già cambiato casata in questa stagione.',dextera_ambito:'Questa casata è di un altro percorso.',dextera_vice:'Il vice deve essere un membro (e servono almeno 3 membri).',
+ dextera_max_equipaggi:'Sei già in 3 equipaggi: è il massimo.',dextera_cambio:'Hai già cambiato casata in questa stagione.',dextera_bloccata:'La tua casata l\'ha decisa l\'amministratore: per ora non si cambia.',dextera_ambito:'Questa casata è di un altro percorso.',dextera_vice:'Il vice deve essere un membro (e servono almeno 3 membri).',
  dextera_capo:'Solo il capo nomina il vice.',dextera_sfide:'Troppe sfide oggi in questo equipaggio: riprova domani.'};
 async function act(f,okMsg){
  if(!online()){toast('Serve la connessione.');return false;}

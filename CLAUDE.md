@@ -80,6 +80,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Impostazioni e aiuto sotto ⚙️ (account, sfondo, musica, app, privacy, Aiuto anche senza account) e musica più leggera (nessun SQL): v0.116.0 (correzione delle colonne sul computer v0.116.1), vedi «Impostazioni e aiuto».
 - Intestazione con l'anello dell'esperienza intorno alla foto e 🔥 ⭐ sotto il titolo, 🚀 e 🔖 sui corsi dell'universo (nessun SQL): v0.117.0, vedi «Intestazione e segni dei corsi».
 - Mappa, reperi e zoom della figura (contenuti 48): barra sotto la mappa, briciole accorciate, reperi sulla superficie dell'osso e nelle viste di zona, figura che segue il riquadro, 3D dei reperi (nessun SQL): v0.117.2, vedi «Reperi sull'osso e zoom (v0.117.2)».
+- Gestionale nuovo: cruscotto, utenti con filtri e CSV, casate assegnate dall'amministratore, stagioni decise dal gestionale, classi con docenti, registro, conteggio anonimo dei dispositivi, menu laterale (SQL: `20261210090000_dextera_gestionale2.sql`): v0.118.0, vedi «Gestionale nuovo». File SQL da applicare dall'autore **dopo** aver pubblicato l'app.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1444,6 +1445,56 @@ Chiesto dall'autore (01/12/2026): raggruppare le impostazioni sotto un'icona, co
 - Flotta, seconda passata (v0.115.0): «I migliori» in quattro riquadri (`.tbtiles`: settimana e mese, per punti e per XP, iniziale, nome su una
   riga, numero grande; prima una tabella con i nomi a capo), tabellone con i giorni in pillole e le righe a riquadri, intestazione più compatta
   sul telefono con un pianeta, sezioni dell'equipaggio separate e con un'icona (`.sgoal`, `.ssfi`, `.smem`), numeri della casata col suo colore.
+
+## Gestionale nuovo (v0.118.0, file SQL `20261210090000_dextera_gestionale2.sql`)
+Scelte dell'autore (02/12/2026): cruscotto, elenco degli utenti con filtri e CSV, registro delle attività, classi con docenti, conteggio
+delle persone senza account e delle installazioni; casate assegnate dall'amministratore (una o più persone, a una casata scelta o a caso
+in modo equilibrato) con la casella «Blocca il cambio fino alla fine della stagione» scelta ogni volta; stagioni con inizio e durata decisi
+nel gestionale, e nei giorni senza una stagione decisa si torna al mese; gestionale riorganizzato (menu laterale sul computer, menu a
+scomparsa sul telefono, colori dell'app chiari e scuri, WCAG 2.1 AA, niente scorrimento di lato a 375 px).
+- **Pagina** (`admin/index.html`, `admin/admin.js`, sezioni nuove in `admin/lms.js`): menu `#nav` in quattro gruppi (Panoramica: Cruscotto;
+  Persone: Utenti, Classi, Casate, Stagioni; Contenuti: Segnalazioni, Revisioni, Struttura, Studia, Regole e badge; Comunicazione: Messaggi,
+  Registro), pulsanti `data-a="tab" data-v=…` con `aria-pressed` e `aria-current`; sotto i 900 px il pulsante «☰ Menu · sezione» (`.mbar`,
+  `aria-expanded`). Si apre sul Cruscotto; senza il file nuovo (il cruscotto non risponde) su Utenti come prima e le sezioni nuove dicono
+  quale file manca. Prova del file: `probeG2()` (`V.g2`).
+- **Cruscotto** (`dextera_admin_cruscotto()`): iscritti, nuovi, attivi (oggi, 7, 30 giorni), passi fatti, satelliti accesi ed esami, numeri di
+  segnalazioni, revisioni e classi; dispositivi (anche senza account) e installati; quattro grafici a barre di 30 giorni (CSS, con testo
+  alternativo e la tabella dei giorni); percorsi (scelti, con progressi, XP).
+- **Conteggio anonimo** (`js/uso.js`, in `APP_FILES`): una volta al giorno con la rete l'app chiama `dextera_conta()` (anche senza account) con
+  un numero a caso del dispositivo, installata sì/no, account sì/no, piattaforma, versione. Stato in `dextera-uso` {id, giorno, no}; si
+  spegne da Impostazioni → Privacy e dati («Conta questo dispositivo nelle statistiche anonime»). Tabelle `dextera_dispositivi` (un dispositivo,
+  cancellato dopo 400 giorni) e `dextera_uso` (totali per giorno). Le app più vecchie non contano: i numeri partono dalla 0.118.0.
+- **Utenti** (`dextera_admin_utenti(p)`): filtri nome/email/id, percorso, attività, ruolo, casata (anche «senza casata»), classe, data
+  d'iscrizione, account in cancellazione, ordine; 100 alla volta («Mostra altre»); caselle per selezionare; con la selezione «Assegna
+  casata…» e «Metti in una classe…»; «Esporta CSV» (tutti quelli del filtro, a blocchi di 1000; punto e virgola, BOM per Excel). La scheda della
+  persona è quella di prima.
+- **Casate**: per ogni ambito (casate grandi `app`, `base`, percorsi) membri, punti della stagione e bloccati; «Membri» con chi l'ha assegnata
+  e «Sblocca»; «Assegna i N senza casata…». `dextera_admin_casata_assegna(ids, ambito, casata|null = a caso, blocca, senza)`: a caso = la
+  casata con meno membri (ricontati a ogni persona). Colonne nuove in `constellation_members` e `dextera_casate`: `scelta_il` (cambio fatto
+  dalla persona: conta per «una volta per stagione»), `assegnata_da`/`assegnata_il`, `bloccata_fino`; `cambiata_il` resta l'ultimo cambio di
+  qualsiasi tipo (divide i punti con `precedente`). I trigger riconoscono l'amministratore dal GUC `dextera.casata_admin`. Hint `dextera_bloccata`.
+  Nell'app `canChange()`/`blockedUntil()` in `flotta.js`, riga «🔒 fino al …» nella Flotta; la persona riceve una notifica.
+- **Stagioni**: tabella `dextera_stagioni` (nome, inizio, fine, date del voto). id = `AAAA-MM` se comincia il primo del mese, altrimenti
+  `AAAA-MM-GG` (l'ordine del testo è l'ordine delle date). I giorni non coperti vanno alla stagione del mese (o alla parte libera del
+  mese). `private.stagione_al(giorno)` decide; `season_scores` si ricontano da `fleet_days` (`private.riconta_stagioni()`); pg_cron ogni notte
+  chiude le stagioni finite (`admin.chiudi_stagione()`). Regole: una stagione nuova comincia da oggi in poi; di una cominciata si cambiano nome,
+  fine (non prima di oggi) e date del voto; niente sovrapposizioni; al massimo 400 giorni. Voto di capo e vice: le date della stagione, senza
+  date i primi 7 giorni (resta `dextera_voto_finestre`). App: `dextera_stagione()` letta da `loadSeason()` in `flotta.js`, copia in
+  `dextera-stagione`; senza il file si torna al mese. Testi della Flotta e dei gruppi: «stagione» invece di «mese».
+- **Classi**: `dextera_classi` (nome, percorso, descrizione, codice di 6 caratteri senza 0, 1, I, O, archiviata), `dextera_classe_docenti`,
+  `dextera_classe_studenti`. L'amministratore le crea, cambia codice, aggiunge docenti e studenti (dalla ricerca o dalla selezione di Utenti);
+  lo studente entra con il codice da Impostazioni → «Classi» (`js/classi.js`, al massimo 10 classi) ed esce quando vuole. Avanzamento:
+  `dextera_classe(id)` (studenti con XP, serie, ultima attività, nodi del percorso; mai le email) e la pagina conta i satelliti accesi sui
+  satelliti del file del percorso, con il CSV della classe. **Un docente che non è amministratore** (con almeno una classe) apre `admin/` e vede
+  solo «Le mie classi» (`V.teacher`), può togliere uno studente (`dextera_classe_togli`).
+- **Registro** (`dextera_admin_registro(tipo, prima, limite)`): azioni nuove in `dextera_registro` (casate, stagioni, classi, scritte da
+  `private.registra()`) più quelle già salvate altrove (azzeramenti, accesso, regole, struttura, messaggi, revisioni, segnalazioni, ruoli);
+  filtro per tipo e «Mostra le precedenti».
+- Privacy: righe nuove in `privacy.html` (classi, casata assegnata e registro, statistiche anonime); «Scarica i miei dati» ha `classi` e
+  `statistiche_anonime`.
+- Prove (note delle sessioni): `gestionale2_rls.mjs` (PGlite, 93) e `gestionale2.mjs` (Chrome headless con un finto Supabase, 95: cruscotto,
+  menu sul telefono e sul computer, utenti con filtri, selezione e CSV, casate e blocco, stagioni, classi, registro, tema scuro, file mancante,
+  docente, utente normale, conteggio anonimo e interruttore, classi nelle impostazioni, stagioni della Flotta, 375 px, dati di BodyMania intatti).
 
 ## Mappa del percorso (`content/mappa.json`)
 Corso → 4 pianeti → 17 satelliti (con `ordine` della specifica) → 6 passi (`ossa`, `reperi`, `muscoli`, `connessioni`, `funzione`,

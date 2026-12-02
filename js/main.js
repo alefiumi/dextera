@@ -16,6 +16,7 @@ import {wireTabellone,setTabelloneHooks} from './tabellone.js';
 import {refreshStudia,setStudiaChange} from './studia.js';
 import {renderPath} from './path.js';
 import {tick,checkApp,syncNotifiche} from './notifiche.js';
+import {contaUso} from './uso.js';
 
 /* ---------- sfondo chiaro o scuro: nelle Impostazioni (impostazioni.js); tema.js lo applica prima di disegnare ---------- */
 const root=document.documentElement;
@@ -72,6 +73,9 @@ wireGruppi($('panel'));setGruppiHooks({redraw:()=>{if(app.tab==='soc')renderSoci
 // tabellone e migliori di casate ed equipaggi (tabellone.js): solo nella Flotta
 wireTabellone($('panel'));setTabelloneHooks({redraw:()=>{if(app.tab==='soc')renderSocial();}});
 boot();
+// conteggio anonimo dei dispositivi (uso.js): una volta al giorno, dopo che l'accesso si è sistemato
+setTimeout(contaUso,5000);addEventListener('online',()=>setTimeout(contaUso,3000));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(contaUso,3000);});
 try{
  const c=await loadContent();
  app.MODS=c.MODS;app.UCBM=c.UCBM;app.NC=c.NC;app.MAPPA=c.MAPPA;app.LEZ=c.LEZ;app.REGOLE=c.REGOLE;app.PERCORSO=c.PERCORSO;

@@ -182,7 +182,7 @@ export const linkGoogle=()=>run(async()=>{
 // Tutti i dati che l'app ha su questa persona: quelli del dispositivo e, con l'account, quelli del server
 // (le regole del database fanno leggere solo i propri).
 export async function myData(){
- const out={app:'Dextera',creato_il:new Date().toISOString(),dispositivo:{progressi:S,notifiche:(()=>{try{return JSON.parse(localStorage.getItem('dextera-notifiche')||'null')?.items||[];}catch(e){return [];}})(),partite_da_inviare:queue.all(),segnalazioni_da_inviare:reports.all()}};
+ const out={app:'Dextera',creato_il:new Date().toISOString(),dispositivo:{progressi:S,statistiche_anonime:(()=>{try{return JSON.parse(localStorage.getItem('dextera-uso')||'null');}catch(e){return null;}})(),notifiche:(()=>{try{return JSON.parse(localStorage.getItem('dextera-notifiche')||'null')?.items||[];}catch(e){return [];}})(),partite_da_inviare:queue.all(),segnalazioni_da_inviare:reports.all()}};
  if(A.user&&A.sb&&online()){
   const sb=A.sb,uid=A.user.id;
   const [p,g,m,b,f,pp,ds,er,rv,cm,fd,cw,ca,dp]=await Promise.all([ownProfile(sb,uid),sb.from('game_results').select('*').eq('user_id',uid).order('played_at'),
@@ -204,10 +204,11 @@ export async function myData(){
   const az=await sb.from('dextera_azzeramenti').select('ambito,creato_il').eq('user_id',uid); // gestionale: azzeramenti fatti dall'amministratore
   const ta=await sb.from('dextera_azioni').select('quando,percorso,modo,cosa,xp,punti').eq('user_id',uid).order('quando'); // tabellone: azioni degli ultimi 7 giorni
   const nt=await sb.from('dextera_notifiche').select('tipo,gruppo,titolo,testo,link,creata_il,letta_il').order('creata_il'); // notifiche (senza il file: errore, campo vuoto)
+  const cl=await sb.rpc('dextera_classi_mie'); // v0.118.0: classi in cui si è entrati (senza il file: errore, campo vuoto)
   const en=await sb.from('entitlements').select('prodotto,dal,al,creato_il').eq('user_id',uid); // contenuti di studio: accessi dati a mano
   out.account={email:A.user.email,registrato_il:A.user.created_at,ultimo_accesso:A.user.last_sign_in_at,consenso_privacy:A.user.user_metadata||{},
    profilo:p.data,partite:g.data,maestria:m.data,badge:b.data,amicizie:f.data,percorso:pp.data,impostazioni:ds.data,segnalazioni:er.data,ripasso:rv.data,
-   flotta:{casata:cm.data,casata_grande_e_altri_percorsi:dc.data,giorni:fd.data,contributi_equipaggi:cw.data,risposte_sfide:ca.data,azioni_del_tabellone:ta.error?null:ta.data},copertina_e_titolo:dp.data,foto_di_copertina:ci.error?null:ci.data?.copertina_img||null,gruppi:gr.error?null:gr.data,cosa_studi:st.data,xp_per_percorso:xp.data,azzeramenti:az.error?null:az.data,accessi_ai_contenuti:en.error?null:en.data,notifiche:nt.error?null:nt.data};
+   flotta:{casata:cm.data,casata_grande_e_altri_percorsi:dc.data,giorni:fd.data,contributi_equipaggi:cw.data,risposte_sfide:ca.data,azioni_del_tabellone:ta.error?null:ta.data},copertina_e_titolo:dp.data,foto_di_copertina:ci.error?null:ci.data?.copertina_img||null,gruppi:gr.error?null:gr.data,cosa_studi:st.data,xp_per_percorso:xp.data,azzeramenti:az.error?null:az.data,accessi_ai_contenuti:en.error?null:en.data,notifiche:nt.error?null:nt.data,classi:cl.error?null:cl.data};
  }else if(A.user)out.account={email:A.user.email,nota:'Senza connessione: qui ci sono solo i dati del dispositivo.'};
  return out;
 }

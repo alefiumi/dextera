@@ -11,14 +11,14 @@
 <link rel="icon" href="../icons/icon-192.png" type="image/png">
 <script src="../js/tema.js"></script>
 <style>
-/* Stessi colori della pagina di revisione e dell'app */
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a30;--mut:#5f6b73;--acc:#0f766e;--on-acc:#fff;--ok:#15803d;--bad:#b91c1c;--warn:#92400e;--line:#d9d3c5;--chip:#efece4}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12181b;--card:#1b2428;--ink:#e8eef0;--mut:#9fadb4;--acc:#2dd4bf;--on-acc:#062b27;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--line:#33434a;--chip:#243034;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#12181b;--card:#1b2428;--ink:#e8eef0;--mut:#9fadb4;--acc:#2dd4bf;--on-acc:#062b27;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--line:#33434a;--chip:#243034;color-scheme:dark}
+/* Stessi colori dell'app (css/style.css), chiaro e scuro; --edge = bordi dei campi con contrasto 3:1 (WCAG 1.4.11) */
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a30;--mut:#5d6970;--acc:#0f766e;--on-acc:#fff;--ok:#15803d;--bad:#b91c1c;--warn:#92400e;--line:#e3ded2;--edge:#8a8272;--chip:#efece4;--ind:#312e81;--sh:0 1px 2px #0000000d,0 6px 20px #0000000f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12181b;--card:#1b2428;--ink:#e8eef0;--mut:#9fadb4;--acc:#2dd4bf;--on-acc:#05221f;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--line:#2a363b;--edge:#6b7d85;--chip:#243034;--ind:#a5b4fc;--sh:0 1px 0 #ffffff08 inset,0 8px 24px #00000040;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12181b;--card:#1b2428;--ink:#e8eef0;--mut:#9fadb4;--acc:#2dd4bf;--on-acc:#05221f;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--line:#2a363b;--edge:#6b7d85;--chip:#243034;--ind:#a5b4fc;--sh:0 1px 0 #ffffff08 inset,0 8px 24px #00000040;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
-main{max-width:56rem;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+main{max-width:84rem;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 h1{font-size:1.4rem;margin:0}
 h2{font-size:1.15rem;margin:0}
 h3{font-size:1rem;margin:0}
@@ -98,12 +98,87 @@ fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin
 legend{font-size:.875rem;color:var(--mut);padding:0 4px}
 input[type=number]{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);width:100%;color:var(--ink)}
 @media(min-width:900px){.cols{display:grid;grid-template-columns:minmax(16rem,22rem) 1fr;gap:14px;align-items:start}}
+/* ===== v0.118.0: aspetto dell'app, menu laterale e sezioni nuove ===== */
+body{font-size:15.5px}
+.top{align-items:center;padding:4px 0}
+.top h1{display:flex;align-items:center;gap:10px;font-size:1.3rem}
+.top h1 img{width:34px;height:34px;border-radius:10px}
+.box{border-radius:20px;box-shadow:var(--sh);padding:16px;border-color:var(--line)}
+.btn{border-radius:999px;border-color:var(--edge);padding:8px 16px;box-shadow:0 1px 0 #0000000a}
+.btn:active{transform:translateY(1px)}
+.btn.mini{min-height:36px;min-width:44px;padding:4px 10px;font-size:.875rem}
+input[type=text],input[type=search],input[type=email],input[type=password],input[type=date],input[type=number],select,textarea{border-color:var(--edge);border-radius:12px;background:var(--card)}
+input[type=date]{min-height:44px;padding:8px 10px;border:1px solid var(--edge);width:100%;color:var(--ink);font:inherit}
+.list button{border-radius:14px;background:var(--card)}
+.item{border-radius:16px}
+.pill{background:var(--acc);color:var(--on-acc);font-weight:700}
+.lnk{border:0;background:none;padding:0;color:var(--acc);font-weight:600;text-decoration:underline;cursor:pointer;min-height:24px}
+.sp{justify-content:space-between}
+.adm{display:flex;flex-direction:column;gap:14px;min-width:0}
+.mbar .btn{width:100%;justify-content:flex-start;text-align:left;display:flex;gap:6px;background:var(--card)}
+.side{display:none;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:10px}
+.side.open{display:block}
+.side ul{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:2px}
+.side .ng{margin:10px 10px 4px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.side .ng:first-child{margin-top:4px}
+.side button[data-a=tab]{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;border:0;border-radius:12px;background:none;padding:8px 10px;text-align:left;font-weight:600;color:var(--ink)}
+.side button[data-a=tab]:hover{background:var(--chip)}
+.side button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--ink);box-shadow:inset 3px 0 var(--acc)}
+.side .nic{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--chip);font-size:15px}
+.side .nt{flex:1}
+.nacc{margin:12px 10px 6px;overflow-wrap:anywhere}.nout{width:100%;font-size:.875rem}
+#pan{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media(min-width:900px){
+ .adm{display:grid;grid-template-columns:15rem minmax(0,1fr);align-items:start}
+ .mbar{display:none}
+ .side,.side.open{display:block;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+}
+/* cruscotto */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px;background:var(--bg);min-width:0}
+.tile b{font-size:1.6rem;line-height:1.1}.tile small{font-size:.8rem;overflow-wrap:anywhere}
+.tic{font-size:20px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:14px}
+.chart{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.bars{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid var(--edge)}
+.bars span{flex:1;min-width:2px;height:max(var(--h),2px);background:var(--c);border-radius:3px 3px 0 0;opacity:.9}
+.bx{display:flex;justify-content:space-between}
+/* utenti */
+.ufilt{display:flex;flex-direction:column;gap:10px}
+.ufilt>label.f,.inset>label.f,.cmem label.f{flex:none} /* in colonna la base di 12rem diventerebbe un'altezza */
+.ufilt details{border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.ufilt details[open]{padding-bottom:12px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:10px}
+.fgrid label.f{flex:none}
+.ulist li{display:flex;align-items:center;gap:8px}
+.ulist li>input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.ulist li>button{flex:1;min-width:0}
+.selbar{position:sticky;top:8px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--acc) 14%,var(--card));border:1px solid var(--acc)}
+.ucol{display:flex;flex-direction:column;gap:14px;min-width:0}
+/* casate */
+.ccards{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:10px}
+.ccard{border:1px solid var(--line);border-top:4px solid var(--kc);border-radius:16px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;min-width:0}
+.cnm{font-size:1.05rem}
+.cmem{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.cmem h4{margin:0}
+.mlist li.row{border-top:1px solid var(--line)}
+/* classi */
+.inset{border:1px dashed var(--edge);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:none}
+.ccode{font-size:1.15rem;letter-spacing:.15em;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--chip)}
+.minibar{display:inline-block;vertical-align:middle;width:48px;height:8px;border-radius:4px;margin-right:6px;background:linear-gradient(90deg,var(--acc) var(--p),var(--chip) var(--p))}
+.satl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.satl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.satl .minibar{width:80px}
+/* registro */
+.logl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.logl li{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.tag{background:var(--chip);color:var(--ink)}
 </style>
 </head>
 <body>
 <main>
  <div class="top">
-  <h1>Gestionale di Dextera</h1>
+  <h1><img src="../icons/icon-192.png" alt="">Gestionale di Dextera</h1>
   <a class="small" href="../">Apri l'app</a>
  </div>
  <p id="stato" class="mut" role="status" aria-live="polite">Controllo l'accesso…</p>

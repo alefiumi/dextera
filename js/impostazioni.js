@@ -10,6 +10,8 @@ import {offlineState,isStandalone,showInstall,fillVersion,appVersion} from './in
 import {openMus,musState} from './musica.js';
 import {reports} from './segnala.js';
 import {app} from './state.js';
+import {classiHtml,joinClasse,esciClasse,setClassiRedraw,CL} from './classi.js';
+import {usoOn,setUso} from './uso.js';
 
 let HOOK={openLogin:()=>{}};
 export const setSetHooks=o=>{HOOK={...HOOK,...o};};
@@ -57,7 +59,11 @@ function privacySec(){
  return sec('priv','🔒','Privacy e dati',`<p class="mut">Cosa raccogliamo, perché e i tuoi diritti: <a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a>. Regole d'uso: <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a>.
   Gli altri iscritti vedono solo nome utente, foto, XP e serie; gli amici anche copertina, badge in vetrina e titolo; email, presentazione e ruolo restano privati.</p>
   <div class="chips"><button type="button" class="chip" data-set="export">⬇️ Scarica i miei dati</button><button type="button" class="chip" data-set="wipe">🧹 Cancella i dati da questo dispositivo</button>`+
-  (A.user?`<button type="button" class="chip bad" data-set="delacc"${online()?'':' disabled'}>🗑️ Elimina l'account</button>`:'')+'</div>');
+  (A.user?`<button type="button" class="chip bad" data-set="delacc"${online()?'':' disabled'}>🗑️ Elimina l'account</button>`:'')+'</div>'+
+  `<label class="setsw"><input type="checkbox" data-set="uso"${usoOn()?' checked':''}> <span><b>Conta questo dispositivo nelle statistiche anonime</b><small class="mut">Una volta al giorno: un numero a caso del dispositivo, se l'app è installata, se c'è un account (non quale), il tipo di dispositivo e la versione. Serve a sapere quante persone usano Dextera.</small></span></label>`);
+}
+function classiSec(){
+ return configured?sec('classi','🏫','Classi',classiHtml(),'Entra con il codice del tuo docente'):'';
 }
 // domande frequenti: risposte brevi su come funziona l'app (niente dati anatomici)
 const FAQ=[
@@ -93,7 +99,7 @@ let VER='';appVersion().then(v=>{VER=v;}).catch(()=>{});
 export function renderSet(){
  const sc=$('pw')?.scrollTop||0,ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.set?`[data-set="${ae.dataset.set}"]`+(ae.value&&ae.type==='radio'?`[value="${ae.value}"]`:''):'';
  $('panel').innerHTML=`<div class="setp"><div class="ghead seth0"><div class="kick">Impostazioni</div><h2>Impostazioni e aiuto</h2></div>
-  <div class="setg"><div class="setcol">${accountSec()}${lookSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
+  <div class="setg"><div class="setcol">${accountSec()}${classiSec()}${lookSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
  fillVersion($('panel'));
  offlineState().then(o=>{const e=$('set-off');if(!e)return;e.textContent=o.app&&o.models?'✅ Pronta anche senza connessione, compreso tutto l\'atlante 3D.':o.app?'⏳ App pronta offline; l\'atlante 3D si sta salvando (tieni l\'app aperta con la connessione).':'⏳ Non ancora pronta offline: tieni l\'app aperta con la connessione per qualche secondo.';}).catch(()=>{});
  if($('pw'))$('pw').scrollTop=sc;
@@ -136,10 +142,17 @@ export function wireSet(panel){
    deleteAccount().then(()=>{if(A.deleted){alert('Account eliminato: sarà cancellato per sempre tra 30 giorni. Ora tolgo anche i dati da questo dispositivo.');wipeDevice();}else refreshSet();});
   }
   else if(k==='reset'){A.view='reset';HOOK.openLogin();}
+  else if(k==='cl-esci'){if(confirm('Uscire dalla classe? I docenti non vedranno più i tuoi progressi. Per tornare serve di nuovo il codice.'))esciClasse(b.dataset.id);}
  });
  panel.addEventListener('change',e=>{
   if(!isSet())return;const t=e.target;
   if(t.dataset.set==='theme'){setTheme(t.value);renderSet();}
+  else if(t.dataset.set==='uso'){setUso(t.checked);toast(t.checked?'Grazie: questo dispositivo conta nelle statistiche anonime.':'Questo dispositivo non conta più nelle statistiche.');}
  });
+ panel.addEventListener('submit',e=>{
+  if(!isSet())return;const f=e.target.closest('form[data-set="cl-form"]');if(!f)return;
+  e.preventDefault();joinClasse(f.elements.cod.value);
+ });
+ setClassiRedraw(()=>{if(isSet()){renderSet();}});
  addEventListener('dextera-musica',refreshSet);
 }

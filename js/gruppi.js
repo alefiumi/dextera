@@ -1,5 +1,5 @@
 /* Pagina dei gruppi (v0.94.0, sezione 6 della specifica; file SQL 20261128090000_dextera_gruppi.sql):
-   - voto di capo e vice in ogni casata (casata grande e casata del percorso): dal 1° al 7 del mese si vota un membro attivo;
+   - voto di capo e vice in ogni casata (casata grande e casata del percorso): nei primi 7 giorni della stagione (o nelle date scelte dall'amministratore) si vota un membro attivo;
      chiude il server (più voti = capo, secondo = vice, a parità a caso: qui si vede la moneta);
    - annuncio (al massimo 280 caratteri) e banner (galleria o immagine caricata) di casate ed equipaggi: li cambiano capo e vice;
    - «Segnala» su annunci, banner e copertine caricate: con 2 segnalazioni il contenuto si nasconde finché un amministratore
@@ -109,12 +109,12 @@ function capiHtml(g,k,name){
  const r=g.capi,v=g.voto||{},s=mine()?.stagione;
  let out='';
  if(r&&r.stagione===s&&!GR.seen[k+':'+s]){ // presentazione dei nuovi eletti (con la moneta se c'è stata parità)
-  out+=`<div class="gnew" role="status">${r.parita?'<div class="coin" aria-hidden="true">🪙</div>':''}<b>🎉 Eletti di ${esc(name)} per questo mese</b>
+  out+=`<div class="gnew" role="status">${r.parita?'<div class="coin" aria-hidden="true">🪙</div>':''}<b>🎉 Eletti di ${esc(name)} per questa stagione</b>
    ${r.parita?'<p class="mut">Parità di voti: il server ha lanciato la moneta.</p>':''}<p>👑 Capo: <b>${esc(nm(r.capo))}</b>${r.vice?` · ⭐ Vice: <b>${esc(nm(r.vice))}</b>`:''}</p>
    <button class="chip" data-gr="seen" data-k="${esc(k)}">Ok</button></div>`;
  }
- if(r&&(r.capo||r.vice))out+=`<p class="gcapi">${r.capo?`👑 Capo: <b>${esc(nm(r.capo))}</b>`:''}${r.vice?` · ⭐ Vice: <b>${esc(nm(r.vice))}</b>`:''}${r.stagione!==s?' <small class="mut">(eletti il mese scorso, fino al nuovo voto)</small>':''}</p>`;
- else if(!v.aperto)out+='<p class="mut gcapi">Nessun capo: questo mese nessuno ha votato. Si vota di nuovo dal 1° del mese prossimo.</p>';
+ if(r&&(r.capo||r.vice))out+=`<p class="gcapi">${r.capo?`👑 Capo: <b>${esc(nm(r.capo))}</b>`:''}${r.vice?` · ⭐ Vice: <b>${esc(nm(r.vice))}</b>`:''}${r.stagione!==s?' <small class="mut">(eletti nella stagione scorsa, fino al nuovo voto)</small>':''}</p>`;
+ else if(!v.aperto)out+='<p class="mut gcapi">Nessun capo: in questa stagione nessuno ha votato. Si vota di nuovo all\'inizio della prossima stagione.</p>';
  return out;
 }
 // parte alta della card di una casata: banner, capi, presentazione degli eletti, annuncio, voto, modifica (capo e vice)

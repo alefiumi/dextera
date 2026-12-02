@@ -83,7 +83,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Gestionale nuovo: cruscotto, utenti con filtri e CSV, casate assegnate dall'amministratore, stagioni decise dal gestionale, classi con docenti, registro, conteggio anonimo dei dispositivi, menu laterale (SQL: `20261210090000_dextera_gestionale2.sql`): v0.118.0, vedi «Gestionale nuovo». Online e SQL applicato il 02/12/2026; le funzioni non falliscono se manca `dextera_studio` (`private.studio_percorsi()`).
 - Tour a fumetti dell'app e guida del gestionale (nessun SQL): v0.119.0, vedi «Tour e guida». Riquadro Account delle Impostazioni senza l'email ripetuta, con «✅ Google collegato» allineato e staccato dal riquadro dell'amministrazione (v0.119.1).
 - Blindatura (SQL: schema `interno`, funzioni ponte, regole che negano tutto, tetto al contatore; `20261211090000_dextera_blindatura.sql`) e CSP nella pagina `revisione/`; controllo anti-robot Turnstile (v0.120.0): vedi «Blindatura». SQL applicato il 02/12/2026 (Security Advisor: resta solo la protezione dalle password trapelate).
-- Verifica in due passaggi per gli amministratori (SQL: `20261212090000_dextera_mfa.sql`): v0.121.0, vedi «Verifica in due passaggi». Prima l'app, poi il file SQL.
+- Verifica in due passaggi per gli amministratori (SQL: `20261212090000_dextera_mfa.sql`): v0.121.0, vedi «Verifica in due passaggi». Online, SQL applicato e verifica attivata dall'autore il 02/12/2026.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1608,8 +1608,8 @@ Chiesta dall'autore perché l'app si sta diffondendo (scuole interessate a una v
 - Telefono perso: SQL Editor, `select admin.azzera_mfa('email');` (toglie i fattori; al prossimo accesso si riattiva).
 - Prove: database vero in `begin … rollback` (aal1: cruscotto e moderazione bloccati, `admin` falso; aal2: tutto aperto; non
   amministratore con aal2 bloccato; anonimo fuori da `dextera_mfa_stato`); gestionale con un finto Supabase nel browser (attivazione,
-  codice sbagliato, codice giusto → cruscotto; accesso successivo con il solo codice). Mai provato con un'app di autenticazione vera
-  prima della pubblicazione.
+  codice sbagliato, codice giusto → cruscotto; accesso successivo con il solo codice). Il 02/12/2026 l'autore l'ha attivata con un'app
+  di autenticazione vera ed è entrato nel cruscotto.
 
 ## Privacy (GDPR) e sicurezza (19/11/2026)
 - Database: righe dei profili visibili agli iscritti solo se attivi (o il proprio), colonne leggibili solo id, nome utente, foto,

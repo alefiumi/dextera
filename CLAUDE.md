@@ -1587,7 +1587,7 @@ Chiesta dall'autore perché l'app si sta diffondendo (scuole interessate a una v
   In locale si usa la chiave di prova di Cloudflare (passa sempre): Supabase con il CAPTCHA acceso la rifiuta («Controllo anti-robot
   non riuscito»), quindi in locale l'accesso con email si prova solo col CAPTCHA spento. Cloudflare dichiarato in `privacy.html`.
   **Ordine**: il CAPTCHA su Supabase si accende solo quando Dextera e BodyMania con il widget sono online (prima nessuno entra con
-  email e password). Il 02/12/2026 l'autore l'aveva acceso prima: da spegnere finché le due app non sono pubblicate.
+  email e password). Online il 02/12/2026 con il CAPTCHA acceso su Supabase: l'autore ha provato l'accesso con email e password, funziona.
 - Non si sistemano da SQL: protezione dalle password trapelate (solo piano Pro, l'autore per ora non lo prende). Limiti di
   frequenza dell'accesso lasciati a 30 ogni 5 minuti; MFA attiva sull'account Supabase dell'autore. Gli account amministratori
   dell'app non hanno ancora la verifica in due passaggi (servirebbe codice nuovo).

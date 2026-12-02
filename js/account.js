@@ -9,6 +9,7 @@ import {syncFlotta,missing as fleetMissing,SQL_FILE as FLEET_SQL,probePx,PX,PX_S
 import {NEW_BADGES,isPpVariant} from './badges.js';
 import {applyStudio,ppAll,fromLegacy,legacyText} from './percorso.js';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
+import {captcha} from './captcha.js';
 
 export const configured=!!(SUPABASE_URL&&SUPABASE_KEY);
 const A={sb:null,user:null,profile:null,busy:false,msg:'',err:'',warn:'',view:'',lastSync:null,syncing:false};
@@ -99,28 +100,28 @@ export async function startAccount(){
 export const CONTATTO='alessandro.fiumicelli@gmail.com';
 const ERR={'Invalid login credentials':'Email o password sbagliate.','User is banned':'Questo account è in cancellazione. Entro 30 giorni dalla richiesta puoi chiederne il ripristino scrivendo a '+CONTATTO+'.','Email not confirmed':'Conferma prima l\'email: ti abbiamo mandato un link.',
  'User already registered':'Questa email è già registrata: accedi.','Password should be at least 6 characters.':'La password deve avere almeno 6 caratteri.'};
-const it=e=>ERR[e&&e.message]||(!online()?'Serve la connessione.':/fetch|network|load failed/i.test(e&&e.message||'')?'Server non raggiungibile: riprova tra poco.':(e&&e.message)||'Errore');
+const it=e=>ERR[e&&e.message]||(/captcha/i.test(e&&(e.code||e.message)||'')&&!/anti-robot/.test(e.message)?'Controllo anti-robot non riuscito: riprova.':'')||(!online()?'Serve la connessione.':/fetch|network|load failed/i.test(e&&e.message||'')?'Server non raggiungibile: riprova tra poco.':(e&&e.message)||'Errore');
 async function run(f){A.busy=true;A.err='';A.msg='';onChange();try{await f();}catch(e){A.err=it(e);}A.busy=false;onChange();}
 // A.unconfirmed: email registrata ma non ancora confermata; nella vista Accedi compare "Rimanda l'email di conferma"
-export const signIn=(email,pw)=>run(async()=>{const {error}=await (await client()).auth.signInWithPassword({email,password:pw});
+export const signIn=(email,pw)=>run(async()=>{const {error}=await (await client()).auth.signInWithPassword({email,password:pw,options:{captchaToken:await captcha()}});
  if(error){if(error.code==='email_not_confirmed'||error.message==='Email not confirmed')A.unconfirmed=email;throw error;}A.unconfirmed='';A.view='';});
 // nuova email di conferma per chi l'ha persa o cancellata (Supabase accetta una richiesta al minuto per indirizzo)
 export const resendConfirm=email=>run(async()=>{
  if(!email)throw new Error('Scrivi la tua email.');
- const {error}=await (await client()).auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+location.pathname}});
+ const {error}=await (await client()).auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+location.pathname,captchaToken:await captcha()}});
  if(error)throw /after \d+ seconds|rate limit/i.test(error.message||'')?new Error('Hai già chiesto un\'email da poco: riprova tra un minuto.'):error;
  A.unconfirmed=email;A.msg='Ti abbiamo rimandato l\'email di conferma a '+email+': tocca il link, poi accedi qui. Se non la trovi, guarda nello spam.';A.view='login';
 });
 // versione dell'informativa sulla privacy accettata alla registrazione (resta nei metadati dell'utente su Supabase)
 export const PRIVACY_V='2026-11-19',TERMS_V='2026-11-19'; // versioni di informativa e termini accettati
 export const signUp=(email,pw)=>run(async()=>{
- const {data,error}=await (await client()).auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname,
+ const {data,error}=await (await client()).auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname,captchaToken:await captcha(),
   data:{privacy_v:PRIVACY_V,terms_v:TERMS_V,privacy_at:new Date().toISOString()}}});if(error)throw error;
  if(!data.session){A.msg='Ti abbiamo mandato un\'email: tocca il link per confermare, poi accedi qui.';A.unconfirmed=email;}A.view=data.session?'':'login';
 });
 // prompt=select_account: Google mostra sempre l'elenco degli account invece di rientrare da solo nell'ultimo usato
 export const google=()=>run(async()=>{const {error}=await (await client()).auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)throw error;});
-export const resetPw=email=>run(async()=>{const {error}=await (await client()).auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;A.msg='Se l\'email è registrata, ti arriva un link per scegliere una nuova password.';A.view='login';});
+export const resetPw=email=>run(async()=>{const {error}=await (await client()).auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname,captchaToken:await captcha()});if(error)throw error;A.msg='Se l\'email è registrata, ti arriva un link per scegliere una nuova password.';A.view='login';});
 // uscendo i progressi restano sul dispositivo; si dimentica l'account, così all'avvio non si chiede più di accedere
 export const signOut=()=>run(async()=>{
  // prima di uscire si inviano i progressi, ma solo se sono di questo account (con la domanda "altri progressi" aperta no)
@@ -140,7 +141,7 @@ export const setNewPassword=(pw,cur)=>run(async()=>{const had=hasPassword();
  if(had){
   if(!cur)throw new Error('Scrivi la password attuale.');
   const tmp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'dextera-verifica'}});
-  const {error:e1}=await tmp.auth.signInWithPassword({email:A.user.email,password:cur});
+  const {error:e1}=await tmp.auth.signInWithPassword({email:A.user.email,password:cur,options:{captchaToken:await captcha()}});
   if(e1)throw new Error(/invalid/i.test(e1.message||'')?'La password attuale non è giusta.':e1.message);
   try{await tmp.auth.signOut({scope:'local'});}catch(e){}
  }
@@ -161,7 +162,7 @@ export async function importDevice({pw,oldEmail,oldPw}){
   if(pw&&!hasPassword()){const {data,error}=await A.sb.auth.updateUser({password:pw});if(error)throw error;if(data&&data.user)A.user=data.user;}
   if(oldPw){
    const tmp=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'dextera-vecchio'}});
-   const {error:e1}=await tmp.auth.signInWithPassword({email:oldEmail,password:oldPw});
+   const {error:e1}=await tmp.auth.signInWithPassword({email:oldEmail,password:oldPw,options:{captchaToken:await captcha()}});
    if(e1)throw new Error(/invalid/i.test(e1.message||'')?'La password del vecchio account non è giusta.':e1.message);
    const {error:e2}=await tmp.rpc('delete_my_account');if(e2)throw e2;
    try{await tmp.auth.signOut({scope:'local'});}catch(e){}

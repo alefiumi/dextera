@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- Content-Security-Policy: solo script di Dextera (niente script in linea né esterni), dati solo verso Supabase -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://zxtamxgmvtgvpgngecyz.supabase.co; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!-- Content-Security-Policy: solo script di Dextera (niente script in linea né esterni, tranne il controllo anti-robot di Cloudflare), dati solo verso Supabase -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://zxtamxgmvtgvpgngecyz.supabase.co; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="robots" content="noindex">
 <title>Dextera – Gestionale</title>
 <meta name="theme-color" content="#312e81">

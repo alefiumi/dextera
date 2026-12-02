@@ -6,6 +6,7 @@
    La protezione vera è sul server: ogni funzione dextera_admin_* controlla private.e_admin() e un utente normale riceve
    un errore e nessun dato (file supabase/migrations/20261130090000_dextera_gestionale.sql). */
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
+import {captcha} from '../js/captcha.js';
 import {startTour,tourOpen} from '../js/guida.js';
 import {BADGE_DATI,TIPI_NOMI} from '../js/badge-dati.js';
 import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick} from './studia.js';
@@ -51,6 +52,7 @@ function errText(e){
  const m=(e&&e.message)||String(e||'');
  if(e&&HINT[e.hint])return HINT[e.hint];
  if(ERRA[m])return ERRA[m];
+ if(/captcha/i.test(m+' '+(e&&e.code||''))&&!/anti-robot/.test(m))return 'Controllo anti-robot non riuscito: riprova.';
  if(/PGRST202|Could not find the function|schema cache/i.test(m+' '+(e&&e.code||'')))return 'Sul server manca il file '+SQL+': l\'autore deve applicarlo dallo SQL Editor di Supabase.';
  if(/fetch|network|load failed/i.test(m))return 'Server non raggiungibile: controlla la connessione e riprova.';
  return m||'Errore';
@@ -467,8 +469,8 @@ async function accAction(act){
   if(!confirm((act==='apw'?'Mandare a '+a.email+' l\'email per scegliere una nuova password?':'Rimandare a '+a.email+' l\'email di conferma?')))return;
   say('Mando l\'email…');
   let error;
-  try{({error}=act==='apw'?await mail().auth.resetPasswordForEmail(a.email,{redirectTo:appUrl()})
-    :await mail().auth.resend({type:'signup',email:a.email,options:{emailRedirectTo:appUrl()}}));}catch(e){error=e;}
+  try{({error}=act==='apw'?await mail().auth.resetPasswordForEmail(a.email,{redirectTo:appUrl(),captchaToken:await captcha()})
+    :await mail().auth.resend({type:'signup',email:a.email,options:{emailRedirectTo:appUrl(),captchaToken:await captcha()}}));}catch(e){error=e;}
   if(error){status(mailErr(error),true);return;}
   await V.sb.rpc('dextera_admin_registra',{p_id:id,p_azione:act==='apw'?'email_password':'email_conferma'});
   await done(act==='apw'?'Email mandata a '+a.email+': il link apre l\'app e chiede la nuova password.':'Email di conferma rimandata a '+a.email+'.');}
@@ -801,7 +803,8 @@ document.addEventListener('input',e=>{if(V.tab==='msg')messaggiInput(e.target);i
 document.addEventListener('submit',async e=>{
  const f=e.target;
  if(f.id==='login'){e.preventDefault();const b=f.querySelector('button');b.disabled=true;say('Accedo…');
-  const {data,error}=await V.sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
+  let data,error;
+  try{({data,error}=await V.sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value,options:{captchaToken:await captcha()}}));}catch(e){error=e;}
   if(error){showLogin(errText(error));say('');return;}
   V.user=data.user;await checkStaff();return;}
  if(lmsSubmit(f)){e.preventDefault();return;}

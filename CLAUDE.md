@@ -82,6 +82,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Mappa, reperi e zoom della figura (contenuti 48): barra sotto la mappa, briciole accorciate, reperi sulla superficie dell'osso e nelle viste di zona, figura che segue il riquadro, 3D dei reperi (nessun SQL): v0.117.2, vedi «Reperi sull'osso e zoom (v0.117.2)».
 - Gestionale nuovo: cruscotto, utenti con filtri e CSV, casate assegnate dall'amministratore, stagioni decise dal gestionale, classi con docenti, registro, conteggio anonimo dei dispositivi, menu laterale (SQL: `20261210090000_dextera_gestionale2.sql`): v0.118.0, vedi «Gestionale nuovo». Online e SQL applicato il 02/12/2026; le funzioni non falliscono se manca `dextera_studio` (`private.studio_percorsi()`).
 - Tour a fumetti dell'app e guida del gestionale (nessun SQL): v0.119.0, vedi «Tour e guida». Riquadro Account delle Impostazioni senza l'email ripetuta, con «✅ Google collegato» allineato e staccato dal riquadro dell'amministrazione (v0.119.1).
+- Blindatura (SQL: schema `interno`, funzioni ponte, regole che negano tutto, tetto al contatore; `20261211090000_dextera_blindatura.sql`) e CSP nella pagina `revisione/`; controllo anti-robot Turnstile (v0.120.0): vedi «Blindatura». SQL applicato il 02/12/2026 (Security Advisor: resta solo la protezione dalle password trapelate).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1559,6 +1560,37 @@ Idee rimandate da BodyMania: livello tendini e legamenti, puzzle a strati, sfida
 - `badge_classes` (id, nome, descrizione, criterio, immagine)
 - `badge_assertions` (id, user_id, badge_id, assegnato_il)
 - Viste: classifica globale e classifica amici.
+
+## Blindatura (02/12/2026, file SQL `20261211090000_dextera_blindatura.sql`)
+Chiesta dall'autore perché l'app si sta diffondendo (scuole interessate a una versione propria): chiude gli avvisi del Security Advisor.
+- Funzioni security definer (avvisi 0028/0029): stanno tutte nello schema `interno` (non esposto: non si chiamano con `/rest/v1/rpc`).
+  In `public` resta una funzione ponte con lo stesso nome, argomenti (nomi e predefiniti), volatilità e permessi, `security invoker`,
+  che chiama quella di `interno`. App, gestionale, revisione e BodyMania non cambiano. I controlli (auth.uid(), `private.solo_admin()`)
+  restano nelle funzioni spostate. Su Supabase una funzione nuova in `public` riceve da sola EXECUTE per anon, authenticated e
+  service_role: il file li toglie e ridà solo quelli dell'originale.
+- **Regola**: dopo ogni file SQL che crea o ricrea una funzione security definer in `public`, rieseguire la blindatura (si può
+  rieseguire); oppure scrivere le funzioni nuove direttamente in `interno` con la funzione ponte in `public` e i permessi giusti.
+- Tabelle con RLS e senza regole (avviso 0008): regola `nessun_accesso_diretto` che nega tutto (comportamento uguale a prima).
+- `dextera_conta` (chiamabile senza account): al massimo 1000 dispositivi nuovi al giorno, oltre non conta (prima con curl si
+  potevano aggiungere righe senza limite).
+- `revisione/index.html`: Content-Security-Policy come l'app, tema da `js/tema.js` invece dello script in linea.
+- Prove: PGlite (`blind_rls.mjs` nelle note della sessione, 22 prove: nessuna definer in public, firme e permessi uguali, anon fuori
+  dal cruscotto, tetto, file rieseguibile anche dopo aver riapplicato `gestionale2`) e due prove sul database vero dentro
+  `begin … rollback` (permessi identici su 80 funzioni; chiamate da anonimo e da iscritto non amministratore).
+- Controllo anti-robot (v0.120.0): Cloudflare Turnstile, widget «Managed» per `alefiumi.github.io` (vale anche per BodyMania, stesso
+  progetto Supabase). `js/captcha.js`: `captcha()` scarica la libreria la prima volta, chiede un gettone nuovo a ogni chiamata (di
+  solito invisibile; se Cloudflare vuole un tocco compare un riquadro al centro) e lo passa come `captchaToken` a ogni chiamata di
+  Supabase Auth con email: accesso, registrazione, password dimenticata, reinvio della conferma, verifica della password attuale
+  e del vecchio account (account.js), accesso e invio delle email del gestionale (admin.js), accesso della revisione. Google non
+  lo usa. Chiave del sito in `config.js` (`TURNSTILE_KEY`), chiave segreta solo nel pannello di Supabase (Authentication → Attack
+  Protection). CSP di app, gestionale e revisione con `https://challenges.cloudflare.com` in `script-src` e `frame-src`.
+  In locale si usa la chiave di prova di Cloudflare (passa sempre): Supabase con il CAPTCHA acceso la rifiuta («Controllo anti-robot
+  non riuscito»), quindi in locale l'accesso con email si prova solo col CAPTCHA spento. Cloudflare dichiarato in `privacy.html`.
+  **Ordine**: il CAPTCHA su Supabase si accende solo quando Dextera e BodyMania con il widget sono online (prima nessuno entra con
+  email e password). Il 02/12/2026 l'autore l'aveva acceso prima: da spegnere finché le due app non sono pubblicate.
+- Non si sistemano da SQL: protezione dalle password trapelate (solo piano Pro, l'autore per ora non lo prende). Limiti di
+  frequenza dell'accesso lasciati a 30 ogni 5 minuti; MFA attiva sull'account Supabase dell'autore. Gli account amministratori
+  dell'app non hanno ancora la verifica in due passaggi (servirebbe codice nuovo).
 
 ## Privacy (GDPR) e sicurezza (19/11/2026)
 - Database: righe dei profili visibili agli iscritti solo se attivi (o il proprio), colonne leggibili solo id, nome utente, foto,

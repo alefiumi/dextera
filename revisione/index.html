@@ -6,7 +6,9 @@
 <title>Dextera – Revisione dei testi</title>
 <meta name="theme-color" content="#312e81">
 <link rel="icon" href="../icons/icon-192.png" type="image/png">
-<script>try{const t=localStorage.getItem("dextera-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<!-- Content-Security-Policy: solo script della pagina (niente script in linea né esterni, tranne il controllo anti-robot di Cloudflare), dati solo verso Supabase -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://zxtamxgmvtgvpgngecyz.supabase.co wss://zxtamxgmvtgvpgngecyz.supabase.co; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="../js/tema.js"></script>
 <style>
 /* Stessi colori dell'app (css/style.css) */
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a30;--mut:#6b7780;--acc:#0f766e;--ok:#16a34a;--bad:#dc2626;--warn:#b45309;--line:#e3ded2;--chip:#efece4}

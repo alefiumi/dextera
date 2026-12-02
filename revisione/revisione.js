@@ -6,6 +6,7 @@
    (dextera_rev_invia), solo nelle loro aree (il server rifiuta le altre); l'amministratore la accetta nella pagina admin/ e da lì
    vale subito nell'app. Senza accesso la pagina funziona come prima. */
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
+import {captcha} from '../js/captcha.js';
 import {refreshCorr,corrList} from '../js/correzioni.js';
 const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia','mcb-terapie','mcb-scienze','mcb-igiene','mcb-apparati','domande'];
 // domande scritte nel gestionale per i passi dell'anatomia (testi/domande.json, riportate da importa_struttura.py): il file c'è solo dopo la prima
@@ -393,7 +394,7 @@ $('online').addEventListener('submit',async e=>{
  e.preventDefault();const f=e.target,m=$('online-msg');m.textContent='Accesso…';
  try{
   await client();
-  const {data,error}=await SB.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value});
+  const {data,error}=await SB.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value,options:{captchaToken:await captcha()}});
   if(error)throw error;
   USER=data.user;await ruolo();
  }catch(err){$('online-msg').textContent=/Invalid login/.test(err.message)?'Email o password sbagliate.':/not confirmed/i.test(err.message)?'Conferma prima l\'email.':'Accesso non riuscito: '+err.message;}

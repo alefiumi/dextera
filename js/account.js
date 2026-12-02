@@ -565,17 +565,18 @@ export function accountHtml(){
   const pend=queue.all().length,dirty=last&&last.dirty;
   const state=A.syncing?'⏳ Sincronizzo…':!online()?'📴 Senza connessione: i progressi si salvano qui e partono appena torna la rete.'
    :dirty||pend?'⚠️ Ci sono progressi non ancora salvati online.':A.lastSync?'✅ Tutto salvato online alle '+hm(A.lastSync)+'.':'';
-  return `<div class="acc"><div class="sub">Account</div><p class="mut">${esc(A.user.email||'')}</p><p class="mut">${state}${pend?' Partite in attesa: '+pend+'.':''}</p>${note}
+  // l'email collegata e il titolo «Account» li scrive già l'intestazione della sezione nelle Impostazioni
+  return `<div class="acc"><p class="mut">${state}${pend?' Partite in attesa: '+pend+'.':''}</p>${note}
    ${A.view==='pw'?`<form data-acc="newpw">${hasPassword()?'<input name="cur" type="password" placeholder="Password attuale" autocomplete="current-password" required>':`<p class="mut">Con una password entri anche con ${esc(A.user.email||'la tua email')}, oltre che con Google.</p>`}
     <input name="p" type="password" placeholder="Nuova password (almeno 8 caratteri)" autocomplete="new-password" minlength="8" required>
     <input name="p2" type="password" placeholder="Ripeti la nuova password" autocomplete="new-password" minlength="8" required>
     <button class="btn"${A.busy?' disabled':''}>${hasPassword()?'Cambia password':'Aggiungi password'}</button></form>`:''}
-   <div class="chips"><button class="chip on" data-acc="sync"${A.syncing?' disabled':''}>🔄 Sincronizza ora</button><button class="chip" data-acc="pw">${hasPassword()?'Cambia password':'Aggiungi password'}</button>${hasGoogle()?'<span class="chip">✅ Google collegato</span>':'<button class="chip" data-acc="google">Collega Google</button>'}<button class="chip" data-acc="out">Esci</button></div></div>`;
+   <div class="chips"><button class="chip on" data-acc="sync"${A.syncing?' disabled':''}>🔄 Sincronizza ora</button><button class="chip" data-acc="pw">${hasPassword()?'Cambia password':'Aggiungi password'}</button>${hasGoogle()?'<span class="chip done">✅ Google collegato</span>':'<button class="chip" data-acc="google">Collega Google</button>'}<button class="chip" data-acc="out">Esci</button></div></div>`;
  }
- if(last)return `<div class="acc"><div class="sub">Account</div><p><b>${esc(last.email)}</b></p>
+ if(last)return `<div class="acc"><p><b>${esc(last.email)}</b></p>
   <p class="mut">${last.dirty?'⚠️ Hai progressi salvati solo su questo dispositivo. ':''}${online()?'Accedi di nuovo per sincronizzarli.':'Senza connessione: si salva tutto qui, sincronizzi quando torna la rete.'}</p>${note}
   <div class="chips"><button class="chip on" data-acc="login"${online()?'':' disabled'}>🔄 Accedi e sincronizza</button></div></div>`;
- return `<div class="acc"><div class="sub">Account</div>
+ return `<div class="acc">
   <p class="mut">Stai giocando senza account: i progressi restano su questo dispositivo. Con un account li ritrovi su altri dispositivi e potrai entrare nelle classifiche con gli amici.</p>${note}
   <div class="chips"><button class="chip on" data-acc="login">Accedi o registrati</button></div></div>`;
 }

@@ -1203,3 +1203,9 @@ header #lv #st{font-size:11.5px;font-weight:600;color:var(--mut);letter-spacing:
 .setsw{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14.5px;cursor:pointer}
 .setsw input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--acc)}
 .setsw small{display:block;margin-top:2px;font-size:13px;line-height:1.4}
+/* v0.119.1: «✅ Google collegato» è uno stato, non un pulsante: testo al centro come i pulsanti vicini, niente puntatore */
+span.chip{display:inline-flex;align-items:center;cursor:default}
+span.chip.done{background:color-mix(in srgb,var(--ok,#16a34a) 12%,var(--card));border-color:color-mix(in srgb,var(--ok,#16a34a) 40%,var(--line))}
+/* v0.119.1: nelle Impostazioni il riquadro «Controllo dei contenuti» e il link al gestionale si staccano dai pulsanti dell'account */
+.set-acc .pfmod{margin-top:16px}
+.set-acc .setl{margin-top:14px}

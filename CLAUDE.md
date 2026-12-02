@@ -81,7 +81,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Intestazione con l'anello dell'esperienza intorno alla foto e 🔥 ⭐ sotto il titolo, 🚀 e 🔖 sui corsi dell'universo (nessun SQL): v0.117.0, vedi «Intestazione e segni dei corsi».
 - Mappa, reperi e zoom della figura (contenuti 48): barra sotto la mappa, briciole accorciate, reperi sulla superficie dell'osso e nelle viste di zona, figura che segue il riquadro, 3D dei reperi (nessun SQL): v0.117.2, vedi «Reperi sull'osso e zoom (v0.117.2)».
 - Gestionale nuovo: cruscotto, utenti con filtri e CSV, casate assegnate dall'amministratore, stagioni decise dal gestionale, classi con docenti, registro, conteggio anonimo dei dispositivi, menu laterale (SQL: `20261210090000_dextera_gestionale2.sql`): v0.118.0, vedi «Gestionale nuovo». Online e SQL applicato il 02/12/2026; le funzioni non falliscono se manca `dextera_studio` (`private.studio_percorsi()`).
-- Tour a fumetti dell'app e guida del gestionale (nessun SQL): v0.119.0, vedi «Tour e guida».
+- Tour a fumetti dell'app e guida del gestionale (nessun SQL): v0.119.0, vedi «Tour e guida». Riquadro Account delle Impostazioni senza l'email ripetuta, con «✅ Google collegato» allineato e staccato dal riquadro dell'amministrazione (v0.119.1).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1462,8 +1462,9 @@ Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere 
 - **Gestionale** (`admin/admin.js`, sezione «guida a fumetti»): 14 passi sulle voci del menu (Domande e casi dentro Struttura), 2 per un docente
   («Le mie classi»); alla prima apertura (`autoGuida()`), poi «❓ Guida» in fondo al menu. Sul telefono apre il menu e alla fine lo rimette com'era.
   Stato in `dextera-guida-admin` / `dextera-guida-docente`.
-- Prove nuove in Chrome headless: il tour compare sopra l'app e rende `inert` il resto; nelle prove vecchie mettere prima
-  `localStorage.setItem('dextera-tour','{"v":1}')` (e `dextera-guida-admin` nel gestionale), altrimenti i clic non arrivano.
+- Prove in Chrome headless: il tour compare sopra l'app e rende `inert` il resto, quindi ogni prova (salvo `tour.mjs`) dopo `Page.enable`
+  aggiunge uno script che a ogni caricamento mette `dextera-tour`, `dextera-guida-admin` e `dextera-guida-docente` a `{"v":1}` se mancano
+  (aggiunto alle 53 prove delle note delle sessioni il 02/12/2026). Nelle prove nuove fare lo stesso.
 - Prova: `tour.mjs` (note delle sessioni, Chrome headless con un finto Supabase, 63 controlli). Non provato su un iPhone vero.
 
 ## Gestionale nuovo (v0.118.0, file SQL `20261210090000_dextera_gestionale2.sql`)

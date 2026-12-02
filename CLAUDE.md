@@ -83,6 +83,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Gestionale nuovo: cruscotto, utenti con filtri e CSV, casate assegnate dall'amministratore, stagioni decise dal gestionale, classi con docenti, registro, conteggio anonimo dei dispositivi, menu laterale (SQL: `20261210090000_dextera_gestionale2.sql`): v0.118.0, vedi «Gestionale nuovo». Online e SQL applicato il 02/12/2026; le funzioni non falliscono se manca `dextera_studio` (`private.studio_percorsi()`).
 - Tour a fumetti dell'app e guida del gestionale (nessun SQL): v0.119.0, vedi «Tour e guida». Riquadro Account delle Impostazioni senza l'email ripetuta, con «✅ Google collegato» allineato e staccato dal riquadro dell'amministrazione (v0.119.1).
 - Blindatura (SQL: schema `interno`, funzioni ponte, regole che negano tutto, tetto al contatore; `20261211090000_dextera_blindatura.sql`) e CSP nella pagina `revisione/`; controllo anti-robot Turnstile (v0.120.0): vedi «Blindatura». SQL applicato il 02/12/2026 (Security Advisor: resta solo la protezione dalle password trapelate).
+- Verifica in due passaggi per gli amministratori (SQL: `20261212090000_dextera_mfa.sql`): v0.121.0, vedi «Verifica in due passaggi». Prima l'app, poi il file SQL.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1589,8 +1590,26 @@ Chiesta dall'autore perché l'app si sta diffondendo (scuole interessate a una v
   **Ordine**: il CAPTCHA su Supabase si accende solo quando Dextera e BodyMania con il widget sono online (prima nessuno entra con
   email e password). Online il 02/12/2026 con il CAPTCHA acceso su Supabase: l'autore ha provato l'accesso con email e password, funziona.
 - Non si sistemano da SQL: protezione dalle password trapelate (solo piano Pro, l'autore per ora non lo prende). Limiti di
-  frequenza dell'accesso lasciati a 30 ogni 5 minuti; MFA attiva sull'account Supabase dell'autore. Gli account amministratori
-  dell'app non hanno ancora la verifica in due passaggi (servirebbe codice nuovo).
+  frequenza dell'accesso lasciati a 30 ogni 5 minuti; MFA attiva sull'account Supabase dell'autore. Verifica in due passaggi
+  degli amministratori dell'app: vedi «Verifica in due passaggi».
+
+## Verifica in due passaggi (v0.121.0, file SQL `20261212090000_dextera_mfa.sql`, 02/12/2026)
+- Un account in `dextera_admin` ha i poteri da amministratore solo con la sessione a livello `aal2` (codice di 6 cifre di un'app di
+  autenticazione, TOTP di Supabase Auth, gratuito). Server: `private.e_admin(u)` vale solo con `aal2` quando `u` è chi chiama (per gli
+  altri utenti, pg_cron e SQL Editor non cambia); `private.solo_admin()` risponde «serve la verifica in due passaggi» (hint
+  `dextera_mfa`). Così tutti i controlli (gestionale, moderazione nell'app, `admin` in `dextera_gruppi`, docente di ogni classe)
+  passano da lì. Restano i poteri da revisore di `staff_role` (proporre correzioni, contenuti a pagamento).
+- `dextera_mfa_stato()` (in `interno` con la funzione ponte, solo iscritti): `{admin, aal}`.
+- Gestionale (`gate()`, `showMfa()`, `mfaSubmit()` in `admin/admin.js`): dopo l'accesso, se è amministratore senza `aal2`, chiede il codice;
+  la prima volta attiva la verifica (QR codificato da noi, link `otpauth://` per chi è sul telefono, chiave scritta) e toglie le
+  attivazioni lasciate a metà. Senza il file SQL va avanti come prima. Sessione `dextera-auth` condivisa con app e revisione.
+- App: nelle Impostazioni l'amministratore senza verifica vede comunque «Apri il gestionale» con la spiegazione (`adminLink()` in
+  `js/impostazioni.js`); il «Controllo dei contenuti» compare dopo il codice, riaprendo l'app.
+- Telefono perso: SQL Editor, `select admin.azzera_mfa('email');` (toglie i fattori; al prossimo accesso si riattiva).
+- Prove: database vero in `begin … rollback` (aal1: cruscotto e moderazione bloccati, `admin` falso; aal2: tutto aperto; non
+  amministratore con aal2 bloccato; anonimo fuori da `dextera_mfa_stato`); gestionale con un finto Supabase nel browser (attivazione,
+  codice sbagliato, codice giusto → cruscotto; accesso successivo con il solo codice). Mai provato con un'app di autenticazione vera
+  prima della pubblicazione.
 
 ## Privacy (GDPR) e sicurezza (19/11/2026)
 - Database: righe dei profili visibili agli iscritti solo se attivi (o il proprio), colonne leggibili solo id, nome utente, foto,

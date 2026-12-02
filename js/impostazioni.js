@@ -33,9 +33,23 @@ function setTheme(t){
 const sec=(id,ic,t,body,sub='')=>`<section class="card setc set-${id}" aria-labelledby="sh-${id}"><div class="seth"><span class="sic" aria-hidden="true">${ic}</span><div><h2 id="sh-${id}">${t}</h2>${sub?`<small>${sub}</small>`:''}</div></div>${body}</section>`;
 const BR={pioggia:'Steady Rain',deep:'Deep Focus',vinile:'Vinyl Warmth',gentle:'Gentle Focus',timer:'Focus Timer',clicks:'Curious Clicks',groove:'Friendly Groove',no:'Nessuna musica'};
 
+/* Amministratore senza la verifica in due passaggi (file SQL dextera_mfa): per il server è un utente normale, quindi niente
+   «Controllo dei contenuti». Il link al gestionale resta: il codice si scrive lì, e la sessione è la stessa dell'app. */
+let mfaAdm=null,mfaUid='';
+function checkMfaAdm(){
+ if(!A.user||!A.sb||isAdmin()||!online()){mfaAdm=null;return;}
+ if(mfaUid===A.user.id&&mfaAdm!==null)return;
+ mfaUid=A.user.id;mfaAdm=false;
+ A.sb.rpc('dextera_mfa_stato').then(({data,error})=>{mfaAdm=!error&&!!(data&&data.admin&&data.aal!=='aal2');if(mfaAdm)refreshSet();}).catch(()=>{});
+}
+function adminLink(){
+ if(isAdmin())return '<p class="setl"><a href="admin/" target="_blank" rel="noopener">🛠️ Apri il gestionale</a></p>';
+ checkMfaAdm();
+ return mfaAdm?'<p class="setl"><a href="admin/" target="_blank" rel="noopener">🛠️ Apri il gestionale</a></p><p class="note">Sei amministratore: il gestionale chiede il codice della verifica in due passaggi. Dopo il codice, riapri l\'app per vedere anche il «Controllo dei contenuti».</p>':'';
+}
 function accountSec(){
  const who=A.user?esc(A.user.email||''):'';
- const body=configured?accountHtml()+adminCard()+(isAdmin()?'<p class="setl"><a href="admin/" target="_blank" rel="noopener">🛠️ Apri il gestionale</a></p>':'')
+ const body=configured?accountHtml()+adminCard()+adminLink()
   :'<p class="mut">Questa copia dell\'app funziona solo su questo dispositivo, senza account.</p>';
  return sec('acc','👤','Account',body,A.user?'Collegato: '+who:'Senza account');
 }

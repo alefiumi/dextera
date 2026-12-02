@@ -34,7 +34,7 @@ const STATI={aperta:'Aperta',risolta:'Risolta',scartata:'Scartata'};
 const FILT={aperta:'Aperte',risolta:'Risolte',scartata:'Scartate',tutte:'Tutte'};
 const TIPI_G={annuncio:'Annuncio',banner:'Banner',copertina:'Copertina del profilo'};
 
-const HINT={dextera_admin:'Solo gli amministratori possono farlo.',dextera_ricerca:'Scrivi almeno 2 caratteri (al massimo 100).',
+const HINT={dextera_admin:'Solo gli amministratori possono farlo.',dextera_mfa:'Serve la verifica in due passaggi: ricarica la pagina e scrivi il codice dell\'app di autenticazione.',dextera_ricerca:'Scrivi almeno 2 caratteri (al massimo 100).',
  dextera_conferma:'Per confermare scrivi AZZERA.',dextera_ambito:'Scegli che cosa azzerare.',dextera_utente:'Questo utente non esiste più.',
  dextera_stato:'Stato non valido.',dextera_deciso:'Questa segnalazione è già stata decisa: la decisione non si cambia.',
  dextera_segnalazione:'Questa segnalazione non esiste più.',dextera_tipo:'Tipo di segnalazione non valido.',
@@ -69,7 +69,7 @@ async function start(){
  try{session=(await V.sb.auth.getSession()).data.session;}catch(e){}
  if(!session){showLogin();return;}
  V.user=session.user;
- await checkStaff();
+ await gate();
 }
 function showLogin(err){
  say('');
@@ -82,6 +82,62 @@ function showLogin(err){
   <div class="row"><button class="btn acc">Accedi</button></div>
   <p class="small mut">Entri con Google? Accedi dall'app in questo browser (<a href="../">apri l'app</a>) e poi torna qui.</p></form>`;
 }
+/* Verifica in due passaggi (file SQL 20261212090000_dextera_mfa.sql): un amministratore ha i poteri solo se la sessione ha fatto il
+   secondo passaggio (aal2, codice di 6 cifre di un'app di autenticazione: TOTP di Supabase Auth). La sessione è la stessa dell'app
+   (dextera-auth): dopo il codice qui, anche l'app e la revisione in questo browser hanno i poteri, dalla prossima apertura.
+   Senza il file SQL dextera_mfa_stato non c'è: si va avanti come prima. */
+async function gate(){
+ const {data,error}=await V.sb.rpc('dextera_mfa_stato');
+ if(!error&&data&&data.admin&&data.aal!=='aal2'){await showMfa();return;}
+ await checkStaff();
+}
+const MFA_APPS='un\'app di autenticazione sul telefono (Google Authenticator, Microsoft Authenticator, Authy o le Password di iPhone)';
+async function showMfa(err){
+ say('Controllo la verifica in due passaggi…');
+ const {data:f,error}=await V.sb.auth.mfa.listFactors();
+ if(error){showNo('Non riesco a leggere la verifica in due passaggi: '+error.message);return;}
+ const ok=(f.totp||[]).filter(x=>x.status==='verified');
+ let body;
+ if(ok.length){
+  V.mfa={id:ok[0].id,nuovo:false};
+  body=`<p>Sei amministratore: per entrare scrivi il codice di 6 cifre che vedi ora nell'app di autenticazione (voce «Dextera»).</p>`;
+ }else{
+  // un'attivazione lasciata a metà (codice mai confermato) si toglie e si ricomincia
+  for(const x of (f.all||[]))if(x.status!=='verified')await V.sb.auth.mfa.unenroll({factorId:x.id}).catch(()=>{});
+  const {data:en,error:e2}=await V.sb.auth.mfa.enroll({factorType:'totp',friendlyName:'Dextera',issuer:'Dextera'});
+  if(e2){showNo('Non riesco ad attivare la verifica in due passaggi: '+e2.message+'. Controlla su Supabase che TOTP sia attivo (Authentication → Multi-Factor).');return;}
+  V.mfa={id:en.id,nuovo:true};
+  const key=(en.totp.secret||'').replace(/(.{4})/g,'$1 ').trim();
+  // supabase-js dà l'SVG del QR con davanti «data:image/svg+xml;utf-8,» senza codificarlo: lo si codifica qui (un # o un % lo romperebbero)
+  const svg=String(en.totp.qr_code||'').replace(/^data:image\/svg\+xml;[^,]*,/,''),qr=/^<svg[\s>]/.test(svg)?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):'';
+  body=`<p>Sei amministratore: per proteggere il gestionale serve la <b>verifica in due passaggi</b>. Si fa una volta sola, poi a ogni accesso chiede un codice.</p>
+  <ol><li>Installa ${MFA_APPS}.</li>
+   <li>Nell'app aggiungi un account e inquadra questo codice QR${qr?'':' (non disponibile: usa la chiave)'}.</li>
+   <li>Scrivi qui sotto il codice di 6 cifre che compare nell'app.</li></ol>
+  ${qr?`<img class="mfaqr" src="${esc(qr)}" alt="Codice QR per l'app di autenticazione" width="200" height="200">`:''}
+  <p class="small">Sei sul telefono? <a href="${esc(en.totp.uri||'')}">Apri nell'app di autenticazione</a>, oppure scrivi a mano la chiave:<br><code class="mfakey">${esc(key)}</code></p>
+  <p class="small mut">Se perdi il telefono, l'autore toglie la verifica dallo SQL Editor di Supabase (admin.azzera_mfa) e la riattivi qui.</p>`;
+ }
+ say('');
+ $('vista').innerHTML=`<form class="box" id="mfa" aria-labelledby="mfa-t">
+  <h2 id="mfa-t">Verifica in due passaggi</h2>${body}
+  ${err?`<p class="msg err" role="alert">${esc(err)}</p>`:''}
+  <label class="f">Codice di 6 cifre<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+  <div class="row"><button class="btn acc">${V.mfa.nuovo?'Attiva e entra':'Entra'}</button><button type="button" class="btn" data-a="out">Esci</button></div>
+  <p class="small mut">Account: ${esc(V.user&&V.user.email||'')}</p></form>`;
+ $('vista').querySelector('input[name=code]').focus();
+}
+async function mfaSubmit(f){
+ const code=f.code.value.replace(/\D/g,''),b=f.querySelector('button');
+ if(code.length!==6){showMfaErr('Il codice ha 6 cifre.');return;}
+ b.disabled=true;say('Controllo il codice…');
+ const {error}=await V.sb.auth.mfa.challengeAndVerify({factorId:V.mfa.id,code});
+ if(error){b.disabled=false;say('');showMfaErr(/invalid|expired/i.test(error.message||'')?'Codice sbagliato o scaduto: scrivi quello che vedi adesso nell\'app.':'Verifica non riuscita: '+error.message);return;}
+ try{const {data}=await V.sb.auth.getUser();if(data&&data.user)V.user=data.user;}catch(e){}
+ V.mfa=null;await checkStaff();
+}
+// l'errore va sotto il modulo senza rifare l'attivazione (un QR nuovo cambierebbe la chiave appena inquadrata)
+function showMfaErr(t){const f=$('mfa');if(!f)return;let m=f.querySelector('.msg.err');if(!m){m=document.createElement('p');m.className='msg err';m.setAttribute('role','alert');f.querySelector('label.f').before(m);}m.textContent=t;const i=f.querySelector('input[name=code]');i.select();i.focus();}
 async function checkStaff(){
  say('Controllo il ruolo…');
  const {data,error}=await V.sb.rpc('dextera_staff');
@@ -802,11 +858,12 @@ document.addEventListener('input',e=>{if(V.tab==='msg')messaggiInput(e.target);i
 /* ---------- eventi (delegati: la pagina si ridisegna spesso) ---------- */
 document.addEventListener('submit',async e=>{
  const f=e.target;
+ if(f.id==='mfa'){e.preventDefault();mfaSubmit(f);return;}
  if(f.id==='login'){e.preventDefault();const b=f.querySelector('button');b.disabled=true;say('Accedo…');
   let data,error;
   try{({data,error}=await V.sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value,options:{captchaToken:await captcha()}}));}catch(e){error=e;}
   if(error){showLogin(errText(error));say('');return;}
-  V.user=data.user;await checkStaff();return;}
+  V.user=data.user;await gate();return;}
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(f.id==='cerca'&&V.g2){e.preventDefault();const q=f.q.value.trim();if(q.length===1){status(HINT.dextera_ricerca,true);return;}utentiSubmit(f);return;}
  if(f.id==='cerca'){e.preventDefault();const q=f.q.value.trim();if(q.length<2){status(HINT.dextera_ricerca,true);return;}search(q);return;}

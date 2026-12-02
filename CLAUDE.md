@@ -1121,7 +1121,7 @@ soglie, e badge nuovi; icona = un'emoji. Prima bozza → «Pubblica» del gestio
   `dextera_badge*`, `dextera_soglia`). `badge_classes` è in comune con BodyMania: le righe di sempre non si toccano, alla pubblicazione si scrivono
   solo righe `dx-…` (servono a `badge_assertions`); le modifiche ai badge di sempre stanno solo nella versione di Dextera.
 - Prove (note delle sessioni): `regole_rls.mjs` (PGlite, 42) e `regole.mjs` (Chrome headless con un finto Supabase, 49); passano `gestionale.mjs`,
-  `revisioni.mjs`, `accesso.mjs` e le tre prove SQL. `profilo2.mjs` e `flotta2.mjs` falliscono uguali anche sulla 0.98.0 (`setTab` prima della figura).
+  `revisioni.mjs`, `accesso.mjs` e le tre prove SQL. `profilo2.mjs` e `flotta2.mjs` fallivano anche sulla 0.98.0 (`setTab` prima della figura): dal 02/12/2026 le prove aspettano `app.MOD` dopo «contenuti in cache» e passano.
 
 ## Contenuti di studio (gestionale, rilascio 4, v0.100.0, file SQL `20261204090000_dextera_studia.sql`)
 Sezione 11 della specifica, «4. Contenuti di studio, spenti». Scelte dell'autore (30/11/2026): mentre la scheda è spenta l'anteprima la vedono

@@ -89,7 +89,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Segreteria e anagrafica, primo rilascio della parte amministrativa (SQL: `20261214090000_dextera_segreteria.sql`): v0.123.0, vedi «Segreteria e anagrafica». Online e SQL applicato il 02/12/2026. Rilascio 3, documenti e attestati: v0.125.0, vedi «Documenti e attestati».
 - Iscrizioni e pagamenti, rilascio 2 della parte amministrativa (SQL: `20261215090000_dextera_iscrizioni.sql`): v0.124.0, vedi «Iscrizioni e pagamenti». Online e SQL applicato il 02/12/2026. Pagamento online con Stripe: v0.126.0, vedi «Pagamento online con Stripe».
 - Documenti e attestati, rilascio 3 della parte amministrativa (SQL: `20261216090000_dextera_documenti.sql`, bucket `dextera-documenti`): v0.125.0, vedi «Documenti e attestati». Online e SQL applicato il 02/12/2026.
-- Pagamento online con Stripe, per ora in modalità di prova (SQL: `20261217090000_dextera_stripe.sql`; Edge Functions `dextera-stripe-checkout` e `dextera-stripe-webhook`): v0.126.0, vedi «Pagamento online con Stripe». Da attivare dall'autore (passi nella sezione).
+- Pagamento online con Stripe, per ora in modalità di prova (SQL: `20261217090000_dextera_stripe.sql`; Edge Functions `dextera-stripe-checkout` e `dextera-stripe-webhook`): v0.126.0, vedi «Pagamento online con Stripe». Online il 02/12/2026: SQL applicato, Edge Functions pubblicate (webhook senza controllo del token), segreti di prova salvati dall'autore; manca solo «Prova» nel gestionale e il primo pagamento di prova.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

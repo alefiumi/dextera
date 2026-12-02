@@ -8,7 +8,7 @@ const data=s=>{if(!s)return '';const d=new Date(String(s).length===10?s+'T12:00:
 
 // caratteri di Windows-1252 fuori da Latin-1
 const W={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
-function pdfStr(s){
+export function pdfStr(s){
  let o='';
  for(const ch of String(s??'').normalize('NFC')){
   let c=W[ch]??ch.codePointAt(0);
@@ -20,7 +20,7 @@ function pdfStr(s){
  return '('+o+')';
 }
 // a capo per larghezza (stima: Helvetica ≈ 0,5 em per carattere)
-function wrap(s,size,width){
+export function wrap(s,size,width){
  const max=Math.max(10,Math.floor(width/(size*0.5))),out=[];
  for(const par of String(s??'').split(/\n/)){
   let line='';
@@ -55,19 +55,24 @@ export function ricevutaPdf(r){
  para(e.nota||'Ricevuta non fiscale.',8.5,false);
  T(50,40,7.5,false,'Documento generato da Dextera il '+data(new Date().toISOString())+'.');
  const content=ops.join('\n');
+ return pdfDoc(content,'Ricevuta '+r.numero,595,842);
+}
+// documento PDF di una pagina (w × h punti) con Helvetica (F1) e Helvetica-Bold (F2) e il contenuto già scritto
+export function pdfDoc(content,title,w,h){
  const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+  `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>`,
   '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
   '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
   `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
-  `<< /Title ${pdfStr('Ricevuta '+r.numero)} /Producer (Dextera) >>`];
+  `<< /Title ${pdfStr(title)} /Producer (Dextera) >>`];
  let pdf='%PDF-1.4\n';const off=[]; // tutto in ASCII (lettere accentate in ottale): lunghezza = byte, per la tabella xref
  objs.forEach((o,i)=>{off.push(pdf.length);pdf+=`${i+1} 0 obj\n${o}\nendobj\n`;});
  const x=pdf.length;
  pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n${off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info 7 0 R >>\nstartxref\n${x}\n%%EOF\n`;
  return new Blob([pdf],{type:'application/pdf'});
 }
-export function scaricaRicevuta(r){
- const a=document.createElement('a');a.href=URL.createObjectURL(ricevutaPdf(r));a.download='ricevuta-'+r.numero+'.pdf';
+export function scarica(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
 }
+export function scaricaRicevuta(r){scarica(ricevutaPdf(r),'ricevuta-'+r.numero+'.pdf');}

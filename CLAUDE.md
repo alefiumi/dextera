@@ -86,8 +86,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Verifica in due passaggi per gli amministratori (SQL: `20261212090000_dextera_mfa.sql`): v0.121.0, vedi «Verifica in due passaggi». Online, SQL applicato e verifica attivata dall'autore il 02/12/2026.
 - Conteggio dei dispositivi senza le prove e con l'azzeramento (SQL: `20261213090000_dextera_conta_vera.sql`): v0.122.0, vedi «Gestionale nuovo». Online, SQL applicato e conteggio azzerato dall'autore il 02/12/2026 (107 dispositivi, quasi tutti prove): i numeri valgono dal 03/12/2026.
 - Schermata di avvio su iPhone: l'alone del logo era tagliato in alto (sporgeva nel margine di `#gate`); ora lo spazio sopra il logo è suo (`margin-top`), stessa posizione (v0.122.1, solo CSS). Confermato dall'autore sul suo iPhone 15.
-- Segreteria e anagrafica, primo rilascio della parte amministrativa (SQL: `20261214090000_dextera_segreteria.sql`): v0.123.0, vedi «Segreteria e anagrafica». Online e SQL applicato il 02/12/2026. Poi: rilascio 3 documenti e attestati (prima va scelto dove salvare i file).
+- Segreteria e anagrafica, primo rilascio della parte amministrativa (SQL: `20261214090000_dextera_segreteria.sql`): v0.123.0, vedi «Segreteria e anagrafica». Online e SQL applicato il 02/12/2026. Rilascio 3, documenti e attestati: v0.125.0, vedi «Documenti e attestati».
 - Iscrizioni e pagamenti, rilascio 2 della parte amministrativa (SQL: `20261215090000_dextera_iscrizioni.sql`): v0.124.0, vedi «Iscrizioni e pagamenti». Online e SQL applicato il 02/12/2026. Pagamento online con Stripe: rilascio futuro sulle stesse tabelle.
+- Documenti e attestati, rilascio 3 della parte amministrativa (SQL: `20261216090000_dextera_documenti.sql`, bucket `dextera-documenti`): v0.125.0, vedi «Documenti e attestati». File SQL da applicare dall'autore dopo la pubblicazione.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1523,6 +1524,44 @@ ricevuta in PDF; nell'app lo studente vede iscrizioni e rate e chiede l'iscrizio
   iscrivi dalla scheda, registro, 375 px, tema scuro; app con rate, ricevuta, richiesta e annullamento, senza il file, copia offline, dati di
   BodyMania intatti). Passano `segreteria.mjs` (45, menu con «Iscrizioni») e la copia di `gestionale2.mjs` (88, menu di 13 voci, senza i
   controlli del conteggio anonimo).
+
+## Documenti e attestati (v0.125.0, file SQL `20261216090000_dextera_documenti.sql`)
+Scelte dell'autore (02/12/2026): file su Supabase Storage oppure su Google Drive come semplice link (scelta predefinita nel gestionale e per
+ogni documento; nessun collegamento vero a Drive); i documenti li carica solo la segreteria, lo studente li manda per email; attestati
+«proposti, poi firmati» (il gestionale propone chi ha finito, la segreteria emette; niente di automatico); verifica pubblica con codice e QR.
+- **Tipi di documento** (`dextera_doc_tipi`): nome, descrizione, validità in mesi (facoltativa), offerte che lo richiedono, archiviato.
+  `private.doc_richiesti(u)`: per ogni tipo richiesto da un'offerta con un'iscrizione aperta (richiesta, attiva, sospesa) lo stato
+  mancante / ricevuto / approvato / rifiutato / scaduto / in_scadenza (entro 30 giorni).
+- **Documenti** (`dextera_documenti`): persona, tipo, titolo, `archivio` `storage` (percorso `<persona>/<uuid>.<pdf|jpg|png|webp>` nel bucket
+  privato `dextera-documenti`, 5 MB, PDF e immagini) o `drive` (link https), stato ricevuto/approvato/rifiutato con la nota, `valido_fino`
+  (approvato senza data = oggi + validità del tipo). Il bucket e la sua regola su `storage.objects` (`(select interno.doc_staff())`: solo
+  segreteria e amministratori) si creano dal file in un blocco DO; **se dal SQL Editor la regola non si crea, aggiungerla dal pannello di
+  Storage con quella condizione**. Dal SQL non si cancellano i file: togliendo un documento il trigger mette il percorso in
+  `dextera_doc_da_cancellare`, e il gestionale lo toglie dallo Storage (subito e all'apertura della scheda) e lo conferma con
+  `dextera_admin_doc_cancellati`. Allo studente non arrivano mai file né link.
+- **Attestati** (`dextera_attestati`): codice `XXXX-XXXX-XX` (senza 0, 1, I, O), copia di intestatario, codice fiscale, emittente,
+  firmatario e ruolo (da `dextera_segreteria_conf`, colonne nuove `archivio`, `drive_cartella`, `firmatario`, `firmatario_ruolo`), titolo,
+  descrizione, ore, data; revoca con il motivo; uno solo non revocato per iscrizione (hint `dextera_att_doppio`). Restano verificabili anche
+  dopo la cancellazione dell'account (`user_id` diventa null). Proposte (`dextera_admin_attestati`): iscrizioni attive o concluse a offerte con
+  un percorso, con nodi accesi e saldo; il completamento (satelliti accesi ed esami dei pianeti sul file del percorso) lo calcola la pagina.
+- **Verifica pubblica** (`verifica/index.html`, `verifica.js`, fuori dalla copia offline): codice dal QR (`?c=`) o scritto, chiama
+  `dextera_attestato_verifica` (anche anon) e mostra valido o revocato con nome, attestato, ore, data, ente e firmatario (mai il codice fiscale).
+- **PDF**: `js/attestato.js` (A4 orizzontale, QR in basso a sinistra con il link di verifica) e `js/qr.js` (QR senza librerie, modo byte,
+  correzione M, versioni 1–10, provato con jsQR). `js/ricevuta.js` ora esporta anche `pdfDoc`, `pdfStr`, `wrap`, `scarica`.
+- **Gestionale** (`admin/documenti.js`, voci «📄 Documenti» e «🏅 Attestati» in Persone, anche per la segreteria; nel menu il numero dei
+  documenti da controllare): da controllare (apri il file, approva, rifiuta con la nota), mancanti con CSV, tipi, impostazioni (archivio
+  predefinito, cartella di Drive, firmatario); nella scheda della persona il riquadro Documenti e attestati (aggiungi con file o link, togli,
+  emetti l'attestato); scheda Attestati con proposte, emessi, PDF, verifica e revoca. Registro: azioni `documento` e `attestato`.
+- **App** (`js/documenti.js`, in `APP_FILES`): Impostazioni → «📄 Documenti e attestati» con l'account e la rete: documenti richiesti con lo
+  stato, «✉️ Mandalo per email» (mailto all'email della segreteria in conf) per quelli mancanti, da rifare, scaduti o in scadenza; consegnati;
+  attestati in PDF con il link alla verifica. Senza il file SQL o senza niente da mostrare la sezione non compare. Promemoria: pg_cron
+  `dextera-promemoria-documenti` (06:50 UTC) 30 giorni prima della scadenza e alla scadenza. «Scarica i miei dati» ha
+  `documenti_e_attestati`; `privacy.html`: una riga nuova.
+- Prove (note delle sessioni): `documenti_rls.mjs` (PGlite con un finto Storage, 62) e `documenti.mjs` (Chrome headless con un finto Supabase e
+  Storage, 56: da controllare, rifiuto, mancanti e CSV, tipo nuovo, impostazioni con Drive, caricamento nello Storage e limite di 5 MB, link
+  di Drive, togli con il file, emissione e PDF con il QR, proposte, revoca, registro, 375 px, tema scuro, pagina di verifica valida, revocata,
+  sconosciuta e scritta male, app con mailto e PDF, senza il file, copia offline). Passano `iscrizioni.mjs`, `segreteria.mjs` e la copia di
+  `gestionale2.mjs` (menu di 15 voci).
 
 ## Tour e guida (v0.119.0, nessun SQL)
 Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere dell'interfaccia con lo sfondo scurito (non schede a tutto schermo).

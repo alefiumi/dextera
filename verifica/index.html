@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dextera – Verifica di un attestato</title>
+<meta name="theme-color" content="#312e81">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<!-- Content-Security-Policy: solo script della pagina, dati solo verso Supabase -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://zxtamxgmvtgvpgngecyz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<script src="../js/tema.js"></script>
+<style>
+/* Stessi colori dell'app (css/style.css) */
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a30;--mut:#5f6b73;--acc:#0f766e;--ok:#15803d;--bad:#b91c1c;--line:#e3ded2;--okbg:#ecfdf3;--badbg:#fef2f2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12181b;--card:#1b2428;--ink:#e8eef0;--mut:#93a1a8;--acc:#2dd4bf;--ok:#4ade80;--bad:#f87171;--line:#2a363b;--okbg:#10291c;--badbg:#2e1515;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#12181b;--card:#1b2428;--ink:#e8eef0;--mut:#93a1a8;--acc:#2dd4bf;--ok:#4ade80;--bad:#f87171;--line:#2a363b;--okbg:#10291c;--badbg:#2e1515;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);
+ padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+main{max-width:36rem;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;gap:12px}
+header img{width:44px;height:44px;border-radius:12px}
+h1{font-size:1.35rem;margin:0}
+h2{font-size:1.1rem;margin:0;overflow-wrap:anywhere}
+p{margin:0}.mut{color:var(--mut)}.small{font-size:.88rem}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;flex:1 1 14rem;font-weight:600}
+input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;text-transform:uppercase;letter-spacing:.06em}
+button{font:inherit;font-weight:600;cursor:pointer;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--acc);color:#fff}
+:root[data-theme=dark] button{color:#062a27}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button{color:#062a27}}
+.esito{border-radius:14px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.esito.ok{background:var(--okbg);border:1px solid var(--ok)}.esito.no{background:var(--badbg);border:1px solid var(--bad)}
+.esito b.big{font-size:1.15rem;display:block}
+.esito.ok b.big{color:var(--ok)}.esito.no b.big{color:var(--bad)}
+.ic{font-size:1.6rem;line-height:1}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:420px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<main>
+ <header><img src="../icons/icon-192.png" alt=""><div><h1>Verifica di un attestato</h1><p class="mut small">Dextera · attestati emessi dalle scuole e dagli enti che usano Dextera</p></div></header>
+ <section class="box" aria-labelledby="vt">
+  <h2 id="vt">Codice dell'attestato</h2>
+  <p class="mut small">Il codice è in basso a sinistra sull'attestato, accanto al QR (per esempio 7KQM-2XHD-RA).</p>
+  <form id="vf" novalidate><label for="vc">Codice<input id="vc" name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" inputmode="text"></label><button>Verifica</button></form>
+ </section>
+ <section id="out" class="box" aria-live="polite" hidden></section>
+ <p class="mut small">La pagina mostra solo nome, corso, data ed ente dell'attestato. <a href="../privacy.html">Privacy</a></p>
+</main>
+<script type="module" src="verifica.js"></script>
+</body>
+</html>

@@ -383,15 +383,15 @@ function csvClasse(){
 }
 
 /* ---------- registro ---------- */
-const LOGT={'':'Tutto',casate:'Casate',stagioni:'Stagioni',classi:'Classi',azzeramenti:'Azzeramenti',accesso:'Accesso degli account',regole:'Regole e badge',struttura:'Struttura',messaggi:'Messaggi',revisioni:'Revisioni',segnalazioni:'Segnalazioni',ruoli:'Ruoli',anagrafica:'Anagrafica',anagrafica_importa:'Importazioni dell\'anagrafica',dispositivi_azzerati:'Conteggio dei dispositivi',iscrizione:'Iscrizioni e pagamenti'};
+const LOGT={'':'Tutto',casate:'Casate',stagioni:'Stagioni',classi:'Classi',azzeramenti:'Azzeramenti',accesso:'Accesso degli account',regole:'Regole e badge',struttura:'Struttura',messaggi:'Messaggi',revisioni:'Revisioni',segnalazioni:'Segnalazioni',ruoli:'Ruoli',anagrafica:'Anagrafica',anagrafica_importa:'Importazioni dell\'anagrafica',dispositivi_azzerati:'Conteggio dei dispositivi',iscrizione:'Iscrizioni e pagamenti',documento:'Documenti',attestato:'Attestati'};
 const AZN={casate:'Casata assegnata',casata_sblocca:'Cambio di casata sbloccato',stagione:'Stagione salvata',stagione_elimina:'Stagione eliminata',stagioni_chiudi:'Stagioni chiuse',
  classe:'Classe salvata',classe_codice:'Nuovo codice della classe',classe_elimina:'Classe eliminata',classe_aggiungi:'Persone aggiunte alla classe',classe_togli:'Persone tolte dalla classe',
  azzera:'Progressi azzerati',pubblica:'Versione pubblicata',messaggio:'Messaggio mandato',accettata:'Proposta accettata',respinta:'Proposta respinta',annullata:'Proposta annullata',
  rimosso:'Contenuto rimosso',approvato:'Contenuto approvato',admin:'Amministratore nominato',revisore:'Docente revisore nominato',segreteria:'Segreteria nominata',anagrafica:'Anagrafica modificata',anagrafica_importa:'Anagrafica importata da un CSV',conferma_email:'Email confermata a mano',
- email_password:'Email per la password',email_conferma:'Email di conferma rimandata',scollega:'Scollegato dai dispositivi',ripristina:'Account ripristinato',dispositivi_azzerati:'Conteggio dei dispositivi azzerato',iscrizione:'Iscrizioni e pagamenti'};
+ email_password:'Email per la password',email_conferma:'Email di conferma rimandata',scollega:'Scollegato dai dispositivi',ripristina:'Account ripristinato',dispositivi_azzerati:'Conteggio dei dispositivi azzerato',iscrizione:'Iscrizioni e pagamenti',documento:'Documenti',attestato:'Attestati'};
 function detTxt(x){
  const d=x.dettaglio||{},o=[];
- if(d.cosa)o.push(d.cosa);if(d.importo)o.push(d.importo);if(d.ricevuta)o.push('ricevuta '+d.ricevuta);if(d.totale)o.push('totale '+d.totale);
+ if(d.cosa)o.push(d.cosa);if(d.codice)o.push('codice '+d.codice);if(d.archivio)o.push(d.archivio);if(d.motivo)o.push('motivo: '+d.motivo);if(d.importo)o.push(d.importo);if(d.ricevuta)o.push('ricevuta '+d.ricevuta);if(d.totale)o.push('totale '+d.totale);
  if(d.ambito)o.push(pn(d.ambito));if(d.casata)o.push(d.casata==='caso'?'a caso':casName(d.casata));if(d.persone!=null)o.push(d.persone+' persone');if(d.cambiate!=null)o.push(d.cambiate+' cambiate');if(Array.isArray(d.campi))o.push(d.campi.map(c=>c.replace(/_/g,' ')).join(', '));if(d.righe!=null)o.push(d.righe+' righe');
  if(d.blocca)o.push('🔒 bloccato');if(d.senza)o.push('tutti i senza casata');if(d.nome)o.push('«'+d.nome+'»');if(d.ruolo)o.push(d.ruolo);if(d.versione!=null)o.push('versione '+d.versione);
  if(d.nota)o.push(d.nota);if(d.titolo)o.push('«'+d.titolo+'»');if(d.dato)o.push(d.dato);if(d.esito)o.push(d.esito);if(d.contenuto)o.push(d.contenuto);if(d.inizio)o.push(H.day(d.inizio)+' – '+H.day(d.fine));if(d.area)o.push(d.area);

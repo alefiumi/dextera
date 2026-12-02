@@ -87,7 +87,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Conteggio dei dispositivi senza le prove e con l'azzeramento (SQL: `20261213090000_dextera_conta_vera.sql`): v0.122.0, vedi «Gestionale nuovo». Online, SQL applicato e conteggio azzerato dall'autore il 02/12/2026 (107 dispositivi, quasi tutti prove): i numeri valgono dal 03/12/2026.
 - Schermata di avvio su iPhone: l'alone del logo era tagliato in alto (sporgeva nel margine di `#gate`); ora lo spazio sopra il logo è suo (`margin-top`), stessa posizione (v0.122.1, solo CSS). Confermato dall'autore sul suo iPhone 15.
 - Segreteria e anagrafica, primo rilascio della parte amministrativa (SQL: `20261214090000_dextera_segreteria.sql`): v0.123.0, vedi «Segreteria e anagrafica». Online e SQL applicato il 02/12/2026. Poi: rilascio 3 documenti e attestati (prima va scelto dove salvare i file).
-- Iscrizioni e pagamenti, rilascio 2 della parte amministrativa (SQL: `20261215090000_dextera_iscrizioni.sql`): v0.124.0, vedi «Iscrizioni e pagamenti». File SQL da applicare dall'autore dopo la pubblicazione. Pagamento online con Stripe: rilascio futuro sulle stesse tabelle.
+- Iscrizioni e pagamenti, rilascio 2 della parte amministrativa (SQL: `20261215090000_dextera_iscrizioni.sql`): v0.124.0, vedi «Iscrizioni e pagamenti». Online e SQL applicato il 02/12/2026. Pagamento online con Stripe: rilascio futuro sulle stesse tabelle.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

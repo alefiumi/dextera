@@ -14,6 +14,7 @@ import {classiHtml,joinClasse,esciClasse,setClassiRedraw,CL} from './classi.js';
 import {usoOn,setUso} from './uso.js';
 import {runTour} from './tour.js';
 import {anagHtml,anagVisible,saveAnag,delAnag,loadAnag,setAnagRedraw,anagInput} from './anagrafica.js';
+import {iscrHtml,iscrVisible,loadIscr,setIscrRedraw,iscrRicevuta,iscrOpen,iscrRichiedi,iscrAnnulla} from './iscrizioni.js';
 
 let HOOK={openLogin:()=>{}};
 export const setSetHooks=o=>{HOOK={...HOOK,...o};};
@@ -78,6 +79,9 @@ function privacySec(){
   (A.user?`<button type="button" class="chip bad" data-set="delacc"${online()?'':' disabled'}>🗑️ Elimina l'account</button>`:'')+'</div>'+
   `<label class="setsw"><input type="checkbox" data-set="uso"${usoOn()?' checked':''}> <span><b>Conta questo dispositivo nelle statistiche anonime</b><small class="mut">Una volta al giorno: un numero a caso del dispositivo, se l'app è installata, se c'è un account (non quale), il tipo di dispositivo e la versione. Serve a sapere quante persone usano Dextera.</small></span></label>`);
 }
+function iscrSec(){
+ return configured&&iscrVisible()?sec('iscr','🎓','Iscrizioni e pagamenti',iscrHtml(),'Corsi, rate, ricevute'):'';
+}
 function anagSec(){
  return configured&&anagVisible()?sec('anag','🪪','Dati personali',anagHtml(),'Facoltativi: nome, telefono, nascita, indirizzo, scuola'):'';
 }
@@ -121,7 +125,7 @@ let VER='';appVersion().then(v=>{VER=v;}).catch(()=>{});
 export function renderSet(){
  const sc=$('pw')?.scrollTop||0,ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.set?`[data-set="${ae.dataset.set}"]`+(ae.value&&ae.type==='radio'?`[value="${ae.value}"]`:''):'';
  $('panel').innerHTML=`<div class="setp"><div class="ghead seth0"><div class="kick">Impostazioni</div><h2>Impostazioni e aiuto</h2></div>
-  <div class="setg"><div class="setcol">${accountSec()}${anagSec()}${classiSec()}${lookSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
+  <div class="setg"><div class="setcol">${accountSec()}${iscrSec()}${anagSec()}${classiSec()}${lookSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
  fillVersion($('panel'));
  offlineState().then(o=>{const e=$('set-off');if(!e)return;e.textContent=o.app&&o.models?'✅ Pronta anche senza connessione, compreso tutto l\'atlante 3D.':o.app?'⏳ App pronta offline; l\'atlante 3D si sta salvando (tieni l\'app aperta con la connessione).':'⏳ Non ancora pronta offline: tieni l\'app aperta con la connessione per qualche secondo.';}).catch(()=>{});
  if($('pw'))$('pw').scrollTop=sc;
@@ -167,6 +171,10 @@ export function wireSet(panel){
   else if(k==='tour'){$('tab-path').click();setTimeout(()=>runTour('rivisto'),150);} // il tour parte dalla scheda Percorso
   else if(k==='an-del'){if(confirm('Cancellare i tuoi dati personali (nome, telefono, nascita, indirizzo, scuola…)? L\'account e i progressi restano.'))delAnag();}
   else if(k==='an-retry')loadAnag(true);
+  else if(k==='is-retry')loadIscr(true);
+  else if(k==='is-ric')iscrRicevuta(b.dataset.v);
+  else if(k==='is-open'){iscrOpen(b.dataset.id);if(b.dataset.id)setTimeout(()=>document.querySelector('form[data-set="is-form"] input')?.focus(),0);}
+  else if(k==='is-ann'){if(confirm('Annullare la richiesta di iscrizione?'))iscrAnnulla(b.dataset.id);}
   else if(k==='cl-esci'){if(confirm('Uscire dalla classe? I docenti non vedranno più i tuoi progressi. Per tornare serve di nuovo il codice.'))esciClasse(b.dataset.id);}
  });
  panel.addEventListener('change',e=>{
@@ -177,11 +185,13 @@ export function wireSet(panel){
  panel.addEventListener('submit',e=>{
   if(!isSet())return;
   const af=e.target.closest('form[data-set="an-form"]');if(af){e.preventDefault();saveAnag(af);return;}
+  const isf=e.target.closest('form[data-set="is-form"]');if(isf){e.preventDefault();if(confirm('Mandare alla segreteria la richiesta di iscrizione?'))iscrRichiedi(isf);return;}
   const f=e.target.closest('form[data-set="cl-form"]');if(!f)return;
   e.preventDefault();joinClasse(f.elements.cod.value);
  });
  setClassiRedraw(()=>{if(isSet()){renderSet();}});
  setAnagRedraw(()=>{if(isSet()){renderSet();}});
+ setIscrRedraw(()=>{if(isSet()){renderSet();}});
  panel.addEventListener('input',e=>{if(isSet())anagInput(e.target);});
  addEventListener('dextera-musica',refreshSet);
 }

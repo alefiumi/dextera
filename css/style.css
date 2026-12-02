@@ -1221,3 +1221,16 @@ span.chip.done{background:color-mix(in srgb,var(--ok,#16a34a) 12%,var(--card));b
 .gopt{border:1px solid var(--line);border-radius:12px;padding:0 12px;text-align:left}
 .gopt[open]{padding-bottom:10px}.gopt summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:var(--mut)}
 .gopt input{margin-top:8px}.gopt .note{margin:0 0 4px}
+
+/* Iscrizioni e pagamenti nelle Impostazioni (v0.124.0) */
+.set-iscr .isci{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--bg);min-width:0}
+.set-iscr .isci h3{margin:0 0 4px;font-size:17px;overflow-wrap:anywhere}
+.set-iscr .istato{margin:0 0 6px;font-weight:700;font-size:14px;color:var(--mut)}
+.set-iscr .istato.st-attiva{color:var(--acc)}.set-iscr .istato.st-sospesa{color:#c2410c}
+.set-iscr .israte{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.set-iscr .israte li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.set-iscr .israte li span{min-width:0;overflow-wrap:anywhere}
+.set-iscr .ispre{white-space:pre-wrap;overflow-wrap:anywhere}
+.set-iscr .ispay summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.set-iscr .ish{font-size:16px;margin:16px 0 4px}
+.set-iscr .lnkb{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer;min-height:24px}

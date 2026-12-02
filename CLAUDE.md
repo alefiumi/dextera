@@ -86,7 +86,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Verifica in due passaggi per gli amministratori (SQL: `20261212090000_dextera_mfa.sql`): v0.121.0, vedi «Verifica in due passaggi». Online, SQL applicato e verifica attivata dall'autore il 02/12/2026.
 - Conteggio dei dispositivi senza le prove e con l'azzeramento (SQL: `20261213090000_dextera_conta_vera.sql`): v0.122.0, vedi «Gestionale nuovo». Online, SQL applicato e conteggio azzerato dall'autore il 02/12/2026 (107 dispositivi, quasi tutti prove): i numeri valgono dal 03/12/2026.
 - Schermata di avvio su iPhone: l'alone del logo era tagliato in alto (sporgeva nel margine di `#gate`); ora lo spazio sopra il logo è suo (`margin-top`), stessa posizione (v0.122.1, solo CSS). Confermato dall'autore sul suo iPhone 15.
-- Segreteria e anagrafica, primo rilascio della parte amministrativa (SQL: `20261214090000_dextera_segreteria.sql`): v0.123.0, vedi «Segreteria e anagrafica». Online e SQL applicato il 02/12/2026. Poi: rilascio 2 iscrizioni e pagamenti, rilascio 3 documenti e attestati (prima va scelto dove salvare i file).
+- Segreteria e anagrafica, primo rilascio della parte amministrativa (SQL: `20261214090000_dextera_segreteria.sql`): v0.123.0, vedi «Segreteria e anagrafica». Online e SQL applicato il 02/12/2026. Poi: rilascio 3 documenti e attestati (prima va scelto dove salvare i file).
+- Iscrizioni e pagamenti, rilascio 2 della parte amministrativa (SQL: `20261215090000_dextera_iscrizioni.sql`): v0.124.0, vedi «Iscrizioni e pagamenti». File SQL da applicare dall'autore dopo la pubblicazione. Pagamento online con Stripe: rilascio futuro sulle stesse tabelle.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1486,6 +1487,42 @@ obbligatorio tranne l'email** (nessuno si deve bloccare: la segreteria contatta 
   con e senza verifica, menu, filtri, scheda con l'anagrafica, errori, CSV, importazione, registro, amministratore con il ruolo, registrazione,
   Dati personali, 375 px, tema scuro, copia offline, dati di BodyMania intatti).
   `gestionale2.mjs` passa (88) salvo i controlli del conteggio anonimo, che falliscono dalla v0.122.0 perché l'app non conta più da localhost.
+
+## Iscrizioni e pagamenti (v0.124.0, file SQL `20261215090000_dextera_iscrizioni.sql`)
+Scelte dell'autore (02/12/2026): pagamenti registrati a mano dalla segreteria ora, Stripe più avanti sulle stesse tabelle (metodo `online`
+riservato); iscrizione a un corso o percorso con l'anno e a una classe, che sblocca i contenuti a pagamento; rate, insoluti, promemoria e
+ricevuta in PDF; nell'app lo studente vede iscrizioni e rate e chiede l'iscrizione (la segreteria conferma).
+- **Offerte** (`dextera_offerte`): nome, anno, percorso, classe e prodotto facoltativi, descrizione, istruzioni per pagare, prezzo e piano delle
+  rate (`rate` [{importo_cent, scadenza}], la somma deve fare il prezzo, hint `dextera_rate_somma`), `accesso_fino`, `aperta` (si chiede dall'app),
+  archiviata. **Iscrizioni** (`dextera_iscrizioni`): richiesta → attiva/rifiutata; attiva → sospesa/ritirata/conclusa; sospesa → attiva/ritirata;
+  conclusa → attiva; una sola aperta per persona e offerta. **Rate** (`dextera_rate`): copiate dal piano alla conferma; la segreteria cambia solo
+  quelle non pagate (rinumerate dopo l'ultima pagata). **Ricevute** (`dextera_ricevute`): numero `AAAA-NNNN` per anno (`dextera_ricevute_contatore`),
+  copia di intestatario (anagrafica o nome utente), codice fiscale, causale ed emittente; un pagamento annullato tiene la ricevuta con data e
+  motivo. Intestazione (scuola o ente) in `dextera_segreteria_conf`.
+- `private.iscr_aggiorna`: con l'iscrizione attiva, un prodotto e (prezzo 0 o almeno una rata pagata) crea la riga di `entitlements` fino ad
+  `accesso_fino`, altrimenti la toglie; con la classe l'iscritto entra all'attivazione (anche sospesa) ed esce se ritirata.
+- Promemoria: `private.promemoria_rate()` con pg_cron (`dextera-promemoria-rate`, 06:45 UTC) manda la notifica 3 giorni prima della scadenza e
+  una quando la rata è scaduta (chiavi `rata:<id>:p`/`:s`, una volta per rata). Notifiche anche a conferma, rifiuto, cambio di stato, pagamento.
+  Registro: azione `iscrizione` con il dettaglio in `cosa` («Iscrizioni e pagamenti» in `admin/lms.js`).
+- Funzioni (in `interno` con la funzione ponte, regola della blindatura): gestionale con `private.solo_segreteria()` (`dextera_admin_offerte`,
+  `_offerta_salva`, `_iscrizioni`, `_iscrizione`, `_iscrivi`, `_iscrizione_stato`, `_rate_salva`, `_rata_paga`, `_rata_annulla`, `_insoluti`,
+  `_segreteria_conf_salva`); studente `dextera_mie_iscrizioni()`, `dextera_iscrizione_richiedi` (al massimo 5 in attesa), `dextera_iscrizione_annulla`.
+  Tabelle con RLS e nessun permesso diretto.
+- **Gestionale** (`admin/iscrizioni.js`, voce «🎓 Iscrizioni» in Persone, anche per la segreteria; nel menu il numero delle richieste): viste
+  Iscrizioni (filtri, CSV, scheda con stato, rate, «Registra pagamento», ricevute in PDF, annulla con il motivo, «Cambia le rate da pagare»),
+  Offerte (modulo con «Calcola le rate»: rate uguali, il resto sull'ultima), Insoluti (con email e telefono, CSV), Ricevute (intestazione e
+  ricevuta di prova). Nella scheda della persona (Utenti) il riquadro Iscrizioni con «Iscrivi a». Importi in centesimi (`parseEuro`).
+- **Ricevuta in PDF** (`js/ricevuta.js`, in `APP_FILES`, usata da app e gestionale): PDF scritto a mano, una pagina A4, Helvetica WinAnsi (lettere
+  accentate in ottale: tutto ASCII, così la tabella xref torna), ricevuta non fiscale.
+- **App** (`js/iscrizioni.js`, in `APP_FILES`): Impostazioni → «🎓 Iscrizioni e pagamenti» con l'account e la rete (niente copia sul telefono,
+  riletta al massimo ogni 2 minuti): iscrizioni con stato, rate pagate, scadute e da pagare, «Come pagare» (istruzioni dell'offerta, aperto con
+  una rata scaduta), ricevute; offerte aperte con «Chiedi l'iscrizione» e un messaggio facoltativo; «Annulla la richiesta». Senza il file SQL, o
+  senza niente da mostrare, la sezione non compare. «Scarica i miei dati» ha `account.iscrizioni_e_pagamenti`; `privacy.html`: una riga nuova.
+- Prove (note delle sessioni): `iscrizioni_rls.mjs` (PGlite, 70) e `iscrizioni.mjs` (Chrome headless con un finto Supabase, 53: gestionale della
+  segreteria, conferma, pagamento e ricevuta PDF, annullamento, rate cambiate, offerta nuova e somma sbagliata, insoluti e CSV, intestazione,
+  iscrivi dalla scheda, registro, 375 px, tema scuro; app con rate, ricevuta, richiesta e annullamento, senza il file, copia offline, dati di
+  BodyMania intatti). Passano `segreteria.mjs` (45, menu con «Iscrizioni») e la copia di `gestionale2.mjs` (88, menu di 13 voci, senza i
+  controlli del conteggio anonimo).
 
 ## Tour e guida (v0.119.0, nessun SQL)
 Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere dell'interfaccia con lo sfondo scurito (non schede a tutto schermo).

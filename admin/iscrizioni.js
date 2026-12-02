@@ -2,7 +2,8 @@
    Sezione «🎓 Iscrizioni» del menu con quattro viste: Iscrizioni (elenco con filtri e CSV, scheda con stato, rate, pagamenti e ricevute),
    Offerte (corso o percorso con anno, prezzo e piano delle rate, classe e prodotto facoltativi, aperta alle richieste dall'app),
    Insoluti (rate scadute, con CSV) e Ricevute (intestazione della scuola o dell'ente sulle ricevute). Nella scheda di una persona (Utenti)
-   il riquadro «Iscrizioni» con «Iscrivi a…». Pagamento registrato a mano (bonifico, contanti, POS, carta, altro) oppure online con Stripe:
+   il riquadro «Iscrizioni» con «Iscrivi a…»; nella vista Iscrizioni «+ Iscrivi uno studente» (cerca la persona, sceglie l'offerta) e in
+   Utenti, con le persone selezionate, «🎓 Iscrivi a un'offerta…» (una chiamata di dextera_admin_iscrivi per persona, con il riepilogo). Pagamento registrato a mano (bonifico, contanti, POS, carta, altro) oppure online con Stripe:
    vista «Online» (file 20261217090000_dextera_stripe.sql) con l'interruttore spento / prova / vero (vero solo per gli amministratori) e
    l'elenco dei pagamenti online (doppi e da controllare in evidenza, link alla dashboard di Stripe per i rimborsi).
    Importi in centesimi sul server, in euro nella pagina. Tutto il testo passa da esc(). */
@@ -32,7 +33,7 @@ export function parseEuro(s){
 }
 const eur=c=>(Number(c||0)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const addMonths=(iso,n)=>{const d=new Date(iso+'T12:00:00');const g=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(g,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d.toISOString().slice(0,10);};
-const I=()=>H.V.isc||(H.V.isc={vista:'iscr',off:null,list:null,filt:{offerta:'',stato:'aperte',q:''},det:null,sel:null,edit:null,rate:null,paga:null,ins:null,err:'',prodotti:null,classi:null,onl:null,onlFilt:''});
+const I=()=>H.V.isc||(H.V.isc={vista:'iscr',off:null,list:null,filt:{offerta:'',stato:'aperte',q:''},det:null,sel:null,edit:null,rate:null,paga:null,ins:null,err:'',prodotti:null,classi:null,onl:null,onlFilt:'',nuovo:null});
 const nomeP=x=>[x.nome,x.cognome].filter(Boolean).join(' ')||x.persona||x.email||'(senza nome)';
 const offNome=x=>x.offerta+(x.anno?' '+x.anno:'');
 
@@ -61,7 +62,7 @@ async function loadList(){
 async function loadOff(){const s=I();const {data,error}=await H.V.sb.rpc('dextera_admin_offerte');if(!error)s.off=data;else s.err=err(error);H.render();}
 async function loadIns(){const s=I();const {data,error}=await H.V.sb.rpc('dextera_admin_insoluti');s.ins=error?[]:data||[];if(error)s.err=err(error);H.render();}
 async function openDet(id,focus=true){
- const s=I();s.sel=id;s.det=null;s.rate=null;s.paga=null;H.render();
+ const s=I();s.sel=id;s.nuovo=null;s.det=null;s.rate=null;s.paga=null;H.render();
  const {data,error}=await H.V.sb.rpc('dextera_admin_iscrizione',{p_id:id});
  if(s.sel!==id)return;
  s.det=error?{err:err(error)}:data;H.render();
@@ -97,10 +98,54 @@ function listHtml(){
    <label class="f">Stato<select name="stato">${[['aperte','Aperte (richieste, attive, sospese)'],['richiesta','Richieste da confermare'],['attiva','Attive'],['sospesa','Sospese'],['insolute','Con rate scadute'],['conclusa','Concluse'],['ritirata','Ritirate'],['rifiutata','Rifiutate'],['','Tutte']].map(([k,t])=>`<option value="${k}"${f.stato===k?' selected':''}>${t}</option>`).join('')}</select></label>
    <div class="row"><button class="btn acc">Filtra</button><button type="button" class="btn" data-a="iscsv"${l&&l.length?'':' disabled'}>⬇️ Esporta CSV</button></div>
   </form>
+  <div class="row"><button type="button" class="btn acc" data-a="isnuovo" aria-expanded="${!!s.nuovo}">➕ Iscrivi uno studente</button></div>
   ${l==null?'<p class="mut">Carico…</p>':l.length?`<p class="small mut" role="status">${l.length} ${l.length===1?'iscrizione':'iscrizioni'}</p><ul class="list">${l.map(x=>`<li><button data-a="isopen" data-id="${e_(x.id)}" aria-current="${s.sel===x.id}"><span><b>${e_(nomeP(x))}</b> · ${e_(offNome(x))}<br>
     <span class="small mut">${STATO_IC[x.stato]||''} ${e_(STATI[x.stato]||x.stato)} · pagato ${euro(x.pagato_cent)} di ${euro(x.prezzo_cent)}${x.scadute?` · <b>⚠️ ${x.scadute} ${x.scadute===1?'rata scaduta':'rate scadute'}</b>`:x.prossima?' · prossima '+H.day(x.prossima):''}</span></span></button></li>`).join('')}</ul>`
    :'<p class="mut">Nessuna iscrizione con questi filtri.</p>'}
- </div><div id="isdet">${s.sel?detHtml():''}</div></div>`;
+ </div><div id="isdet">${s.nuovo?nuovoHtml():s.sel?detHtml():''}</div></div>`;
+}
+const offAperte=()=>(I().off?.offerte||[]).filter(x=>!x.archiviata);
+const offOpts=()=>offAperte().map(x=>`<option value="${e_(x.id)}">${e_(x.nome+(x.anno?' '+x.anno:''))} · ${euro(x.prezzo_cent)}${x.rate&&x.rate.length>1?' in '+x.rate.length+' rate':''}</option>`).join('');
+// iscrivi uno studente dalla vista Iscrizioni: cerca la persona, poi sceglie l'offerta
+function nuovoHtml(){
+ const n=I().nuovo;
+ if(!offAperte().length)return `<div class="box"><h2 id="isn-t">Iscrivi uno studente</h2><p class="mut">Non ci sono offerte: creane una nella vista <button type="button" class="lnk" data-a="isvista" data-v="off">Offerte</button>.</p>
+  <div class="row"><button type="button" class="btn" data-a="isnuovo">Chiudi</button></div></div>`;
+ return `<div class="box"><h2 id="isn-t">Iscrivi uno studente</h2>
+  <form id="isncerca" role="search" aria-label="Cerca lo studente"><label class="f">Studente (nome utente, email, nome e cognome, codice fiscale, telefono)<input type="search" name="q" minlength="2" maxlength="100" value="${e_(n.q)}" autocomplete="off"></label>
+   <div class="row"><button class="btn">Cerca</button></div></form>
+  ${n.res==null?'':n.res.length?`<ul class="mlist" aria-label="Persone trovate">${n.res.map(p=>`<li class="row sp"><span><b>${e_(p.nome||'(senza nome)')}</b> <span class="small mut">${e_(p.email||'')}</span></span>
+    <button type="button" class="btn mini${n.p&&n.p.id===p.id?' acc':''}" data-a="isnpick" data-id="${e_(p.id)}" aria-pressed="${!!(n.p&&n.p.id===p.id)}">${n.p&&n.p.id===p.id?'✓ Scelto':'Scegli'}</button></li>`).join('')}</ul>`:'<p class="mut">Nessuno trovato.</p>'}
+  ${n.p?`<form id="isnform" aria-labelledby="isnf-t"><h3 id="isnf-t">Iscrivere ${e_(n.p.nome||n.p.email||'')}</h3>
+   <label class="f">Offerta<select name="offerta">${offOpts()}</select></label>
+   <label class="f">Nota della segreteria (facoltativa, non la vede lo studente)<input type="text" name="nota" maxlength="500" autocomplete="off"></label>
+   <p class="small mut">L'iscrizione è subito attiva con le rate del piano dell'offerta (poi le puoi cambiare). Se l'offerta ha una classe, lo studente ci entra; riceve una notifica.</p>
+   <div class="row"><button class="btn acc">🎓 Iscrivi</button><button type="button" class="btn" data-a="isnuovo">Annulla</button></div></form>`
+   :`<div class="row"><button type="button" class="btn" data-a="isnuovo">Annulla</button></div>`}</div>`;
+}
+// iscrive più persone (selezione di Utenti) alla stessa offerta, una alla volta, con il riepilogo
+export async function iscriviTanti(ids){
+ const s=I(),V=H.V;
+ if(!s.off){const {data,error}=await V.sb.rpc('dextera_admin_offerte');if(error){H.status(err(error),true);return;}s.off=data;}
+ if(!offAperte().length){H.status('Non ci sono offerte: creane una in Iscrizioni → Offerte.',true);return;}
+ const dlg=H.$('conferma');
+ dlg.innerHTML=`<form method="dialog" id="isbulkf"><h2 id="conf-t">Iscrivere ${ids.length} ${ids.length===1?'persona':'persone'} a un'offerta?</h2>
+  <label class="f">Offerta<select name="offerta">${offOpts()}</select></label>
+  <p class="small mut">Le iscrizioni sono subito attive, con le rate del piano dell'offerta; chi è già iscritto a quell'offerta si salta. Ognuno riceve una notifica.</p>
+  <div class="row"><button class="btn" value="no" formnovalidate>Annulla</button><button class="btn acc" value="si">🎓 Iscrivi</button></div></form>`;
+ const f=H.$('isbulkf');
+ dlg.onclose=async()=>{if(dlg.returnValue!=='si')return;
+  const off=f.offerta.value,o=offAperte().find(x=>x.id===off);let fatti=0,gia=0;const errori=[];
+  H.say('Iscrivo '+ids.length+(ids.length===1?' persona…':' persone…'));
+  for(const id of ids){
+   const {error}=await V.sb.rpc('dextera_admin_iscrivi',{p_user:id,p_offerta:off});
+   if(!error)fatti++;else if(error.hint==='dextera_iscritto')gia++;else errori.push(err(error));
+  }
+  const msg=`«${o?o.nome+(o.anno?' '+o.anno:''):''}»: ${fatti} ${fatti===1?'iscritta':'iscritte'}`+(gia?`, ${gia} già ${gia===1?'iscritta':'iscritte'}`:'')+(errori.length?`, ${errori.length} non ${errori.length===1?'riuscita':'riuscite'} (${errori[0]})`:'')+'.';
+  if(errori.length)H.status(msg,true);else H.say(msg);
+  s.list=null;loadOff();
+ };
+ dlg.returnValue='';dlg.showModal();f.offerta.focus();
 }
 
 const AZ={richiesta:[['attiva','✅ Conferma l\'iscrizione','acc'],['rifiutata','Rifiuta…','bad']],attiva:[['sospesa','⏸️ Sospendi…',''],['conclusa','🏁 Concludi',''],['ritirata','Ritira…','bad']],
@@ -286,6 +331,9 @@ export async function iscrClick(a,b){
  if(a==='isvista'){s.vista=b.dataset.v;H.render();focusEl(`[data-a=isvista][data-v=${s.vista}]`);if(s.vista==='ins')loadIns();if(s.vista==='off')loadExtra();if(s.vista==='onl')loadOnline();return;}
  if(a==='isopen'||a==='isgo'){if(a==='isgo'||V.tab!=='isc'){V.tab='isc';s.vista='iscr';}else s.vista='iscr';H.render();await openDet(b.dataset.id);return;}
  if(a==='isuser'){V.tab='utenti';H.render();H.loadUser(b.dataset.id);return;}
+ if(a==='isnuovo'){s.nuovo=s.nuovo?null:{q:'',res:null,p:null};H.render();if(s.nuovo)focusEl('#isncerca input');else focusEl('[data-a=isnuovo]');return;}
+ if(a==='isnpick'){const p=(s.nuovo.res||[]).find(x=>x.id===b.dataset.id);s.nuovo.p=p||null;H.render();focusEl('#isnform select');return;}
+ if(a==='isbulk'){await iscriviTanti([...(V.ul&&V.ul.sel||[])]);return;}
  if(a==='iscsv'){download('dextera-iscrizioni-'+oggi()+'.csv',[['persona','nome','cognome','email','telefono','offerta','anno','stato','totale','pagato','da pagare','rate scadute','prossima scadenza','richiesta il'],
   ...s.list.map(x=>[x.persona,x.nome,x.cognome,x.email,x.telefono,x.offerta,x.anno,STATI[x.stato],eur(x.prezzo_cent),eur(x.pagato_cent),eur(x.prezzo_cent-x.pagato_cent),x.scadute,x.prossima||'',(x.richiesta_il||'').slice(0,10)])]);H.say('CSV esportato.');return;}
  if(a==='isinscsv'){download('dextera-insoluti-'+oggi()+'.csv',[['persona','nome','cognome','email','telefono','offerta','anno','rata','importo','scadenza','giorni di ritardo','stato'],
@@ -338,7 +386,7 @@ const formConf=f=>Object.fromEntries(['intestazione','indirizzo','codice','email
 
 export function iscrSubmit(f){
  const id=f.getAttribute('id');
- if(!['isfilt','ispagaf','isoform','isconf','isonl'].includes(id))return false;
+ if(!['isfilt','ispagaf','isoform','isconf','isonl','isncerca','isnform'].includes(id))return false;
  const s=I(),V=H.V;
  (async()=>{
   if(id==='isfilt'){s.filt={q:f.q.value.trim(),offerta:f.offerta.value,stato:f.stato.value};s.sel=null;s.det=null;await loadList();focusEl('#isfilt input');return;}
@@ -361,6 +409,19 @@ export function iscrSubmit(f){
    const {data,error}=await V.sb.rpc('dextera_admin_offerta_salva',{p});
    if(error){H.status(err(error),true);return;}
    s.edit=null;H.say('Offerta «'+data.nome+'» salvata.');await loadOff();focusEl(`[data-a=isoedit][data-id="${data.id}"]`);return;}
+  if(id==='isncerca'){
+   const q=f.q.value.trim();if(q.length<2){H.status('Scrivi almeno 2 caratteri.',true);return;}
+   s.nuovo={q,res:null,p:null};H.render();
+   const {data,error}=await V.sb.rpc('dextera_admin_cerca',{p_q:q});
+   if(error){H.status(err(error),true);return;}
+   s.nuovo.res=data||[];H.render();H.say(s.nuovo.res.length?s.nuovo.res.length+(s.nuovo.res.length===1?' persona trovata.':' persone trovate.'):'Nessuno trovato.');
+   focusEl(s.nuovo.res.length?'[data-a=isnpick]':'#isncerca input');return;}
+  if(id==='isnform'){
+   const n=s.nuovo,o=offAperte().find(x=>x.id===f.offerta.value);
+   const {data,error}=await V.sb.rpc('dextera_admin_iscrivi',{p_user:n.p.id,p_offerta:f.offerta.value,p_nota:f.nota.value.trim()||null});
+   if(error){H.status(err(error),true);return;}
+   s.nuovo=null;loadOff();await loadList();await openDet(data.id);
+   H.say('Iscrizione fatta: '+(n.p.nome||n.p.email||'studente')+' a «'+(o?o.nome+(o.anno?' '+o.anno:''):'')+'».');return;}
   if(id==='isonl'){
    const modo=(f.querySelector('input[name=modo]:checked')||{}).value;if(!modo)return;
    if(modo==='vero'&&s.onl.modo!=='vero'&&!confirm('Accendere i pagamenti VERI? Gli studenti pagheranno davvero con carta. Sulle Edge Functions deve esserci la chiave «live» di Stripe (sk_live_…), altrimenti il pagamento viene rifiutato.'))return;

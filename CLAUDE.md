@@ -89,6 +89,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Segreteria e anagrafica, primo rilascio della parte amministrativa (SQL: `20261214090000_dextera_segreteria.sql`): v0.123.0, vedi «Segreteria e anagrafica». Online e SQL applicato il 02/12/2026. Rilascio 3, documenti e attestati: v0.125.0, vedi «Documenti e attestati».
 - Iscrizioni e pagamenti, rilascio 2 della parte amministrativa (SQL: `20261215090000_dextera_iscrizioni.sql`): v0.124.0, vedi «Iscrizioni e pagamenti». Online e SQL applicato il 02/12/2026. Pagamento online con Stripe: v0.126.0, vedi «Pagamento online con Stripe».
 - Documenti e attestati, rilascio 3 della parte amministrativa (SQL: `20261216090000_dextera_documenti.sql`, bucket `dextera-documenti`): v0.125.0, vedi «Documenti e attestati». Online e SQL applicato il 02/12/2026.
+- Iscrivere dal gestionale senza passare dalla scheda della persona (nessun SQL): v0.126.1, vedi «Iscrizioni e pagamenti».
 - Pagamento online con Stripe, per ora in modalità di prova (SQL: `20261217090000_dextera_stripe.sql`; Edge Functions `dextera-stripe-checkout` e `dextera-stripe-webhook`): v0.126.0, vedi «Pagamento online con Stripe». Online il 02/12/2026: SQL applicato, Edge Functions pubblicate (webhook senza controllo del token), segreti di prova salvati dall'autore; manca solo «Prova» nel gestionale e il primo pagamento di prova.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
@@ -1514,6 +1515,10 @@ ricevuta in PDF; nell'app lo studente vede iscrizioni e rate e chiede l'iscrizio
   Iscrizioni (filtri, CSV, scheda con stato, rate, «Registra pagamento», ricevute in PDF, annulla con il motivo, «Cambia le rate da pagare»),
   Offerte (modulo con «Calcola le rate»: rate uguali, il resto sull'ultima), Insoluti (con email e telefono, CSV), Ricevute (intestazione e
   ricevuta di prova). Nella scheda della persona (Utenti) il riquadro Iscrizioni con «Iscrivi a». Importi in centesimi (`parseEuro`).
+  Dalla v0.126.1 si iscrive anche da Iscrizioni → «➕ Iscrivi uno studente» (cerca la persona con `dextera_admin_cerca`, sceglie l'offerta non
+  archiviata, nota facoltativa; poi si apre la scheda della nuova iscrizione) e da Utenti, con le persone selezionate, «🎓 Iscrivi a un'offerta…»
+  (`iscriviTanti()`: una chiamata di `dextera_admin_iscrivi` per persona, chi è già iscritto si salta, riepilogo iscritte / già iscritte / non riuscite).
+  Prova: `iscrizioni2.mjs` nelle note delle sessioni.
 - **Ricevuta in PDF** (`js/ricevuta.js`, in `APP_FILES`, usata da app e gestionale): PDF scritto a mano, una pagina A4, Helvetica WinAnsi (lettere
   accentate in ottale: tutto ASCII, così la tabella xref torna), ricevuta non fiscale.
 - **App** (`js/iscrizioni.js`, in `APP_FILES`): Impostazioni → «🎓 Iscrizioni e pagamenti» con l'account e la rete (niente copia sul telefono,

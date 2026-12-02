@@ -88,7 +88,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Schermata di avvio su iPhone: l'alone del logo era tagliato in alto (sporgeva nel margine di `#gate`); ora lo spazio sopra il logo è suo (`margin-top`), stessa posizione (v0.122.1, solo CSS). Confermato dall'autore sul suo iPhone 15.
 - Segreteria e anagrafica, primo rilascio della parte amministrativa (SQL: `20261214090000_dextera_segreteria.sql`): v0.123.0, vedi «Segreteria e anagrafica». Online e SQL applicato il 02/12/2026. Rilascio 3, documenti e attestati: v0.125.0, vedi «Documenti e attestati».
 - Iscrizioni e pagamenti, rilascio 2 della parte amministrativa (SQL: `20261215090000_dextera_iscrizioni.sql`): v0.124.0, vedi «Iscrizioni e pagamenti». Online e SQL applicato il 02/12/2026. Pagamento online con Stripe: rilascio futuro sulle stesse tabelle.
-- Documenti e attestati, rilascio 3 della parte amministrativa (SQL: `20261216090000_dextera_documenti.sql`, bucket `dextera-documenti`): v0.125.0, vedi «Documenti e attestati». File SQL da applicare dall'autore dopo la pubblicazione.
+- Documenti e attestati, rilascio 3 della parte amministrativa (SQL: `20261216090000_dextera_documenti.sql`, bucket `dextera-documenti`): v0.125.0, vedi «Documenti e attestati». Online e SQL applicato il 02/12/2026.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

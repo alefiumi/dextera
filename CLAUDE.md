@@ -40,7 +40,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   data d'esame (v0.76.0, vedi «Ripasso»); 2) esame del pianeta (v0.77.0, vedi «Esame del pianeta»); 3) Palestra con la figura per zone (v0.78.0, vedi «Palestra per zone»). Fasi 3–7: vedi la specifica.
 - Fase 4 – Flotta (SQL: costellazioni, stagioni, equipaggi): v0.85.0, vedi «Flotta». File SQL da applicare dall'autore.
 - Fase 5 – Profilo e competenze (SQL: righe in badge_classes, dextera_profili): v0.86.0, vedi «Profilo e competenze». Online e SQL applicato il 19/11/2026. Casata ed equipaggi nel Profilo: v0.87.0; obiettivo del giorno e date d'esame: v0.88.0.
-- Fase 6 – Altri corsi e percorsi (SQL: dextera_studio): v0.89.0 (correzione v0.89.1), vedi «Altri corsi e percorsi». Online e SQL applicato il 19/11/2026.
+- Fase 6 – Altri corsi e percorsi (SQL: dextera_studio): v0.89.0 (correzione v0.89.1), vedi «Altri corsi e percorsi». Online; il 02/12/2026 la tabella `dextera_studio` sul server non c'era (file da riapplicare).
 - Test UCBM, Biologia giocabile (nessun SQL): v0.90.0, vedi «Test UCBM». Chimica giocabile (solo contenuti); Fisica giocabile e simulazione completa: v0.90.1. Percorso UCBM con il solo Test e l'anatomia dentro Biologia (satelliti ospiti): v0.91.0, vedi «Satelliti ospiti».
 - Più percorsi (SQL: colonna percorso, dextera_percorsi_xp): v0.92.0, vedi «Più percorsi». Online e SQL applicato il 20/11/2026.
 - Casate su due livelli (SQL: dextera_casate, casate grandi e UCBM): v0.93.0, vedi «Casate su due livelli». Online e SQL applicato il 20/11/2026.
@@ -80,7 +80,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Impostazioni e aiuto sotto ⚙️ (account, sfondo, musica, app, privacy, Aiuto anche senza account) e musica più leggera (nessun SQL): v0.116.0 (correzione delle colonne sul computer v0.116.1), vedi «Impostazioni e aiuto».
 - Intestazione con l'anello dell'esperienza intorno alla foto e 🔥 ⭐ sotto il titolo, 🚀 e 🔖 sui corsi dell'universo (nessun SQL): v0.117.0, vedi «Intestazione e segni dei corsi».
 - Mappa, reperi e zoom della figura (contenuti 48): barra sotto la mappa, briciole accorciate, reperi sulla superficie dell'osso e nelle viste di zona, figura che segue il riquadro, 3D dei reperi (nessun SQL): v0.117.2, vedi «Reperi sull'osso e zoom (v0.117.2)».
-- Gestionale nuovo: cruscotto, utenti con filtri e CSV, casate assegnate dall'amministratore, stagioni decise dal gestionale, classi con docenti, registro, conteggio anonimo dei dispositivi, menu laterale (SQL: `20261210090000_dextera_gestionale2.sql`): v0.118.0, vedi «Gestionale nuovo». File SQL da applicare dall'autore **dopo** aver pubblicato l'app.
+- Gestionale nuovo: cruscotto, utenti con filtri e CSV, casate assegnate dall'amministratore, stagioni decise dal gestionale, classi con docenti, registro, conteggio anonimo dei dispositivi, menu laterale (SQL: `20261210090000_dextera_gestionale2.sql`): v0.118.0, vedi «Gestionale nuovo». Online e SQL applicato il 02/12/2026; le funzioni non falliscono se manca `dextera_studio` (`private.studio_percorsi()`).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

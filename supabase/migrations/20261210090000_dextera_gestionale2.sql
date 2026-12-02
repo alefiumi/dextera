@@ -546,6 +546,16 @@ end $$;
 -- ======================================================================================================================
 -- 5. funzioni del gestionale (solo amministratori)
 -- ======================================================================================================================
+-- «Cosa studi?» (dextera_studio, file 20261125090000_dextera_studio.sql): se la tabella manca le funzioni non devono fallire
+create or replace function private.studio_percorsi() returns table (user_id uuid, percorso text)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if to_regclass('public.dextera_studio') is not null then
+    return query execute 'select s.user_id, s.percorso from public.dextera_studio s';
+  end if;
+end $$;
+revoke all on function private.studio_percorsi() from public, anon, authenticated;
+
 -- Cruscotto: numeri chiave. Le date «attivo» sono quelle dell'ultimo giorno di gioco (profiles.last_day).
 create or replace function public.dextera_admin_cruscotto() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
@@ -563,10 +573,10 @@ begin
     'attivi7', (select count(*) from public.profiles where deleted_at is null and last_day >= o - 6),
     'attivi30', (select count(*) from public.profiles where deleted_at is null and last_day >= o - 29),
     'percorsi', (select coalesce(jsonb_agg(jsonb_build_object('percorso', k.percorso,
-        'scelto', (select count(*) from public.dextera_studio s where s.percorso = k.percorso),
+        'scelto', (select count(*) from private.studio_percorsi() s where s.percorso = k.percorso),
         'con_progressi', (select count(distinct g.user_id) from public.path_progress g where g.percorso = k.percorso),
         'xp', (select coalesce(sum(x.xp), 0) from public.dextera_percorsi_xp x where x.percorso = k.percorso)) order by k.percorso <> 'base', k.percorso), '[]'::jsonb)
-      from (select percorso from public.dextera_studio union select percorso from public.path_progress
+      from (select percorso from private.studio_percorsi() union select percorso from public.path_progress
             union select percorso from public.dextera_percorsi_xp) k),
     'nodi', (select coalesce(jsonb_agg(jsonb_build_object('percorso', t.percorso, 'id', t.node_id, 'n', t.n)), '[]'::jsonb)
       from (select g.percorso, g.node_id, count(*) as n from public.path_progress g
@@ -621,7 +631,7 @@ begin
     from auth.users u join public.profiles p2 on p2.id = u.id
     where (canc or p2.deleted_at is null)
       and (q is null or lower(coalesce(p2.username, '')) like l or lower(coalesce(u.email, '')) like l or u.id::text = lower(q))
-      and (per is null or exists (select 1 from public.dextera_studio s where s.user_id = u.id and s.percorso = per)
+      and (per is null or exists (select 1 from private.studio_percorsi() s where s.user_id = u.id and s.percorso = per)
                        or exists (select 1 from public.path_progress g where g.user_id = u.id and g.percorso = per)
                        or exists (select 1 from public.dextera_percorsi_xp x where x.user_id = u.id and x.percorso = per and x.xp > 0))
       and (att is null or (att = 'oggi' and p2.last_day >= o) or (att = '7' and p2.last_day >= o - 6) or (att = '30' and p2.last_day >= o - 29)
@@ -643,7 +653,7 @@ begin
         case when ord = 'iscrizione' then t.iscritto end desc nulls last, lower(t.nome) nulls last, t.email) as n,
       jsonb_build_object('id', t.id, 'nome', t.nome, 'email', t.email, 'xp', t.xp, 'ultimo_giorno', t.ultimo, 'iscritto_il', t.iscritto,
         'serie', p2.streak, 'cancellato_il', p2.deleted_at,
-        'percorso', (select s.percorso from public.dextera_studio s where s.user_id = t.id),
+        'percorso', (select s.percorso from private.studio_percorsi() s where s.user_id = t.id),
         'ruolo', (select s.ruolo from public.staff_role s where s.user_id = t.id),
         'casate', (select coalesce(jsonb_object_agg(z.ambito, z.c), '{}'::jsonb) from (
                      select 'base' as ambito, m.constellation_id as c from public.constellation_members m where m.user_id = t.id

@@ -1,0 +1,92 @@
+Dextera – il percorso dell'anatomia
+Copyright © 2026 Alessandro Fiumicelli. Tutti i diritti riservati.
+
+1. Cosa è protetto
+
+Salvo le parti elencate al punto 4, tutto il contenuto di questo repository è
+opera di Alessandro Fiumicelli (di seguito «l'autore») ed è protetto dalla legge
+sul diritto d'autore (L. 22 aprile 1941, n. 633) e dai trattati internazionali.
+Questo comprende in particolare:
+
+  - il codice sorgente dell'app, del gestionale, delle pagine di revisione e di
+    verifica, degli script di generazione, delle migrazioni SQL e delle Edge
+    Functions;
+  - i testi, i quesiti, i casi clinici, i percorsi, le mappe dei corsi e le
+    regole di gioco (cartelle testi/ e content/, salvo quanto indicato al
+    punto 4);
+  - il nome «Dextera», il logo, le icone, la grafica e l'impostazione
+    dell'interfaccia;
+  - la musica e i suoni della cartella audio/;
+  - la documentazione.
+
+2. Cosa NON è concesso
+
+Il fatto che il repository sia pubblicamente visibile non concede alcuna
+licenza. Senza un permesso scritto dell'autore non è consentito:
+
+  - copiare, modificare, tradurre, adattare o creare opere derivate, in tutto
+    o in parte;
+  - distribuire, pubblicare, ospitare su altri siti o rendere disponibile al
+    pubblico il codice o i contenuti, anche gratuitamente;
+  - usare il codice o i contenuti, anche in parte, per servizi, app, corsi o
+    prodotti propri o di terzi, commerciali o no;
+  - estrarre in modo sistematico quesiti, testi o dati, anche per addestrare
+    sistemi di intelligenza artificiale;
+  - togliere o modificare questo avviso e gli avvisi di copyright e di licenza.
+
+3. Cosa è concesso
+
+  - Usare l'app pubblicata all'indirizzo https://alefiumi.github.io/dextera per
+    lo studio personale, alle condizioni dei Termini di servizio (termini.html)
+    e dell'informativa sulla privacy (privacy.html).
+  - Consultare il codice su GitHub e farne la copia temporanea che il servizio
+    GitHub rende necessaria per la consultazione, come previsto dai suoi
+    termini d'uso.
+
+Per qualsiasi altro uso (scuole, enti, collaborazioni, versioni personalizzate)
+scrivere all'autore: alessandro.fiumicelli@gmail.com.
+
+4. Parti di terzi, con la loro licenza
+
+Le parti seguenti NON sono coperte dal punto 1 e restano soggette alla loro
+licenza, che prevale su questo avviso:
+
+  - Modelli 3D (atlante/*.glb), dati dell'atlante (atlante/dati.json) e
+    disegni 2D e posizioni dei reperi ricavati dai modelli (le forme e i punti
+    in content/corpo.json, content/cervello.json, content/cuore.json,
+    content/polmoni.json): opere derivate da Z-Anatomy
+    (https://github.com/Z-Anatomy/Models-of-human-anatomy, CC BY-SA 4.0), a sua
+    volta derivato da BodyParts3D, © The Database Center for Life Science
+    (CC BY-SA 2.1 Japan). Queste opere derivate sono distribuite con licenza
+    Creative Commons Attribuzione – Condividi allo stesso modo 4.0
+    Internazionale (CC BY-SA 4.0,
+    https://creativecommons.org/licenses/by-sa/4.0/deed.it).
+  - Nomi anatomici italiani e latini della Terminologia Anatomica 2, dal file
+    TA2.csv di Z-Anatomy (CC BY-SA 4.0).
+  - three.js (atlante/vendor/): licenza MIT, testo in
+    atlante/vendor/LICENSE-three.txt.
+  - supabase-js (vendor/supabase.js): licenza MIT, testo in
+    vendor/LICENSE-supabase.txt.
+
+Crediti completi in atlante/CREDITI.md.
+
+5. Nessuna garanzia
+
+I contenuti anatomici e clinici sono in gran parte scritti con l'aiuto di un
+sistema di intelligenza artificiale e sono in corso di verifica: non sono una
+fonte validata e non sostituiscono libri di testo, docenti o il parere di un
+professionista sanitario. Il software è fornito «così com'è», senza garanzie
+di alcun tipo, nei limiti consentiti dalla legge.
+
+6. Legge applicabile
+
+Questo avviso è regolato dalla legge italiana.
+
+---------------------------------------------------------------------------
+English summary (the Italian text prevails): Copyright © 2026 Alessandro
+Fiumicelli. All rights reserved. Public visibility of this repository grants no
+licence. No copying, modification, redistribution, hosting, derivative works,
+data extraction or AI training without written permission. Third-party parts
+listed in section 4 keep their own licences (CC BY-SA 4.0 for the
+Z-Anatomy-derived models, atlas data and 2D drawings; MIT for three.js and
+supabase-js).

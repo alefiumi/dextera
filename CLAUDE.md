@@ -31,6 +31,11 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - **Licenza** (03/12/2026): `LICENSE` «Tutti i diritti riservati» (codice, testi, quesiti, grafica, nome, musica), con le parti di terzi che
   restano con la loro licenza (derivati di Z-Anatomy CC BY-SA 4.0: `.glb`, `atlante/dati.json`, disegni e reperi 2D; three.js e supabase-js MIT).
   `README.md` breve; punto 6 dei Termini con la stessa regola. Un file nuovo di terzi va elencato in `LICENSE` e in `atlante/CREDITI.md`.
+  Dal 03/12/2026 (v0.129.3, scelta dell'autore) `LICENSE` protegge anche il **metodo Dextera** (punto 2: struttura a universo e nomi a tema,
+  percorso guidato, padronanza e ripasso a intervalli, meccaniche di gioco e di gruppo e la loro combinazione, «look and feel»), pensato per
+  ogni materia (ingegneria, informatica, economia, giurisprudenza, design…), con il divieto di riprodurlo altrove e licenze su accordo scritto;
+  stessa regola nel punto 6 dei Termini (impegno contrattuale di chi usa l'app) e nel README. Il diritto d'autore non protegge le idee in sé
+  (solo la loro espressione): per una tutela più forte servono marchio registrato, deposito con data certa e consulenza di un legale.
 - **Setup minimale**: `requisiti.txt` + `setup.sh`. Non aggiungere altri file di configurazione
   o documentazione senza motivo.
 - Lingua dell'interfaccia e dei contenuti: italiano. Telefono prima di tutto (iPhone, Safari), accessibilità WCAG 2.1 AA.

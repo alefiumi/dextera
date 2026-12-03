@@ -41,7 +41,12 @@ Le note di lavoro dettagliate sono in [`CLAUDE.md`](CLAUDE.md).
 
 **© 2026 Alessandro Fiumicelli. Tutti i diritti riservati.** Il codice e i contenuti di questo repository **non sono open
 source**: il fatto che il repository sia visibile non concede il permesso di copiarli, modificarli, ripubblicarli o usarli in
-altri progetti. I dettagli sono nel file [`LICENSE`](LICENSE).
+altri progetti.
+
+Lo stesso vale per il **metodo Dextera**, pensato per qualsiasi materia (anatomia e medicina sono solo la prima applicazione):
+la struttura di studio a universo con i suoi nomi, il percorso guidato, la padronanza e il ripasso a intervalli, le meccaniche
+di gioco e di gruppo e il modo in cui sono combinate non si possono riprodurre in altri prodotti, per nessuna materia, senza
+un permesso scritto. I dettagli sono nel file [`LICENSE`](LICENSE).
 
 Fanno eccezione le parti di terzi, che restano soggette alla loro licenza:
 
@@ -52,7 +57,8 @@ Fanno eccezione le parti di terzi, che restano soggette alla loro licenza:
 
 Crediti completi in [`atlante/CREDITI.md`](atlante/CREDITI.md).
 
-Per scuole, enti, collaborazioni o versioni personalizzate: alessandro.fiumicelli@gmail.com.
+Per licenze del metodo e della piattaforma (scuole, enti, aziende, altre materie), collaborazioni o versioni personalizzate:
+alessandro.fiumicelli@gmail.com.
 
 ## Privacy e termini
 

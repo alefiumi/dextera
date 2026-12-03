@@ -3,23 +3,48 @@ Copyright © 2026 Alessandro Fiumicelli. Tutti i diritti riservati.
 
 1. Cosa è protetto
 
-Salvo le parti elencate al punto 4, tutto il contenuto di questo repository è
+Salvo le parti elencate al punto 5, tutto il contenuto di questo repository è
 opera di Alessandro Fiumicelli (di seguito «l'autore») ed è protetto dalla legge
-sul diritto d'autore (L. 22 aprile 1941, n. 633) e dai trattati internazionali.
-Questo comprende in particolare:
+sul diritto d'autore (L. 22 aprile 1941, n. 633), dalle norme sulle banche di
+dati e dai trattati internazionali. Questo comprende in particolare:
 
   - il codice sorgente dell'app, del gestionale, delle pagine di revisione e di
     verifica, degli script di generazione, delle migrazioni SQL e delle Edge
     Functions;
   - i testi, i quesiti, i casi clinici, i percorsi, le mappe dei corsi e le
     regole di gioco (cartelle testi/ e content/, salvo quanto indicato al
-    punto 4);
+    punto 5), anche come banca di dati;
   - il nome «Dextera», il logo, le icone, la grafica e l'impostazione
     dell'interfaccia;
   - la musica e i suoni della cartella audio/;
-  - la documentazione.
+  - la documentazione, compresa la specifica del metodo.
 
-2. Cosa NON è concesso
+2. Il metodo Dextera
+
+È opera dell'autore, e protetta come tale, anche la sua elaborazione originale
+di un metodo di apprendimento con gioco (di seguito «il metodo Dextera»),
+pensato per qualsiasi materia: l'anatomia e la medicina sono solo la prima
+applicazione; il metodo vale allo stesso modo per ingegneria, elettronica,
+informatica, economia, giurisprudenza, design, geologia e ogni altra disciplina.
+Il metodo Dextera comprende, nella forma in cui è espresso nel codice, nella
+documentazione, nella specifica e nell'interfaccia:
+
+  - la struttura di uno studio a livelli presentata come un universo
+    (universo → galassia → sistema → pianeta → satellite → passi) e i nomi a tema
+    che la accompagnano;
+  - il percorso guidato dal basso verso l'alto, con passi in sequenza per ogni
+    argomento, un progetto o caso finale per argomento e una verifica per unità;
+  - la padronanza per ogni elemento, il ripasso a intervalli, la «luce» di
+    argomenti e unità che si spegne con il tempo, le date d'esame che accorciano
+    gli intervalli;
+  - le meccaniche di gioco e di gruppo: punti, livelli, serie di giorni con gli
+    scudi, obiettivo del giorno, badge e titoli, casate su due livelli, stagioni,
+    equipaggi con obiettivi e sfide, voto dei rappresentanti, tabellone;
+  - l'insieme di queste parti, il modo in cui sono combinate, ordinate e
+    collegate tra loro, i loro numeri e le loro regole, e l'aspetto e il modo
+    d'uso della piattaforma («look and feel»).
+
+3. Cosa NON è concesso
 
 Il fatto che il repository sia pubblicamente visibile non concede alcuna
 licenza. Senza un permesso scritto dell'autore non è consentito:
@@ -28,13 +53,20 @@ licenza. Senza un permesso scritto dell'autore non è consentito:
     o in parte;
   - distribuire, pubblicare, ospitare su altri siti o rendere disponibile al
     pubblico il codice o i contenuti, anche gratuitamente;
-  - usare il codice o i contenuti, anche in parte, per servizi, app, corsi o
-    prodotti propri o di terzi, commerciali o no;
+  - usare il codice, i contenuti o la documentazione, anche in parte, per
+    servizi, app, corsi o prodotti propri o di terzi, commerciali o no;
+  - riprodurre il metodo Dextera, così come descritto al punto 2, in un altro
+    prodotto o servizio, per l'anatomia o per qualsiasi altra materia, anche
+    riscrivendo il codice da zero o cambiando nomi, grafica o argomenti, quando
+    si parte da questo repository, dalla sua documentazione o dall'uso dell'app;
+  - ricavare dall'app o da questo repository, anche con tecniche di analisi o
+    di ingegneria inversa, la struttura, le regole o i numeri del metodo per
+    usarli altrove;
   - estrarre in modo sistematico quesiti, testi o dati, anche per addestrare
     sistemi di intelligenza artificiale;
   - togliere o modificare questo avviso e gli avvisi di copyright e di licenza.
 
-3. Cosa è concesso
+4. Cosa è concesso
 
   - Usare l'app pubblicata all'indirizzo https://alefiumi.github.io/dextera per
     lo studio personale, alle condizioni dei Termini di servizio (termini.html)
@@ -43,12 +75,14 @@ licenza. Senza un permesso scritto dell'autore non è consentito:
     GitHub rende necessaria per la consultazione, come previsto dai suoi
     termini d'uso.
 
-Per qualsiasi altro uso (scuole, enti, collaborazioni, versioni personalizzate)
-scrivere all'autore: alessandro.fiumicelli@gmail.com.
+Per qualsiasi altro uso (scuole, enti, aziende, collaborazioni, versioni
+personalizzate, applicazione del metodo ad altre materie) scrivere all'autore:
+alessandro.fiumicelli@gmail.com. L'autore può concedere licenze d'uso del metodo
+Dextera e della piattaforma con un accordo scritto.
 
-4. Parti di terzi, con la loro licenza
+5. Parti di terzi, con la loro licenza
 
-Le parti seguenti NON sono coperte dal punto 1 e restano soggette alla loro
+Le parti seguenti NON sono coperte dai punti 1 e 2 e restano soggette alla loro
 licenza, che prevale su questo avviso:
 
   - Modelli 3D (atlante/*.glb), dati dell'atlante (atlante/dati.json) e
@@ -70,7 +104,7 @@ licenza, che prevale su questo avviso:
 
 Crediti completi in atlante/CREDITI.md.
 
-5. Nessuna garanzia
+6. Nessuna garanzia
 
 I contenuti anatomici e clinici sono in gran parte scritti con l'aiuto di un
 sistema di intelligenza artificiale e sono in corso di verifica: non sono una
@@ -78,15 +112,21 @@ fonte validata e non sostituiscono libri di testo, docenti o il parere di un
 professionista sanitario. Il software è fornito «così com'è», senza garanzie
 di alcun tipo, nei limiti consentiti dalla legge.
 
-6. Legge applicabile
+7. Legge applicabile
 
 Questo avviso è regolato dalla legge italiana.
 
 ---------------------------------------------------------------------------
 English summary (the Italian text prevails): Copyright © 2026 Alessandro
 Fiumicelli. All rights reserved. Public visibility of this repository grants no
-licence. No copying, modification, redistribution, hosting, derivative works,
-data extraction or AI training without written permission. Third-party parts
-listed in section 4 keep their own licences (CC BY-SA 4.0 for the
+licence. This covers the code, the content and also the Dextera learning method
+as expressed here (the universe-shaped level structure and themed names, the
+guided bottom-up path, mastery and spaced review, game and team mechanics, and
+the way they are combined), which is designed for any subject, not only
+anatomy. No copying, modification, redistribution, hosting, derivative works,
+reproduction of the method in other products or subjects, reverse engineering,
+data extraction or AI training without written permission. Licences for the
+method and the platform are available by written agreement. Third-party parts
+listed in section 5 keep their own licences (CC BY-SA 4.0 for the
 Z-Anatomy-derived models, atlas data and 2D drawings; MIT for three.js and
 supabase-js).

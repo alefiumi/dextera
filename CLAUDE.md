@@ -124,6 +124,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Glossario dei nomi a tema nel gestionale («📖 Glossario» sotto «❓ Guida», nessun SQL): v0.126.3, vedi «Nomi a tema» in «Decisioni prese».
 - Nomi a tema nell'app dello studente (nessun SQL): v0.127.0. Galassia al posto di percorso e Sistema al posto di corso in «Cosa studi?» (con il nome semplice tra parentesi), universo, sistema, Profilo, Flotta, tour, aiuto e avvisi; scheda in basso «Universo»; «Torna all'universo» nelle lezioni. Prova: `nomi.mjs` nelle note delle sessioni.
 - Pagamento online con Stripe, per ora in modalità di prova (SQL: `20261217090000_dextera_stripe.sql`; Edge Functions `dextera-stripe-checkout` e `dextera-stripe-webhook`): v0.126.0, vedi «Pagamento online con Stripe». Online il 02/12/2026: SQL applicato, Edge Functions pubblicate (webhook senza controllo del token), segreti di prova salvati dall'autore; manca solo «Prova» nel gestionale e il primo pagamento di prova.
+- Nuovi account dal gestionale: studenti, docenti delle classi, docenti revisori, segreteria e amministratori (SQL: `20261218090000_dextera_account.sql`;
+  Edge Function `dextera-admin-account`): v0.128.0, vedi «Nuovi account». Da pubblicare la funzione e applicare il file (autore).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1644,6 +1646,37 @@ Scelta dell'autore (02/12/2026): prima tutto in modalità di prova di Stripe, i 
   sull'annullamento, «Paga online», errore, apertura di Stripe, ritorno pagato e annullato, 375 px, tema scuro). Passano anche
   `iscrizioni.mjs`, `segreteria.mjs`, `documenti.mjs`, la copia di `gestionale2.mjs` e le prove SQL di iscrizioni e documenti.
   Non provato con Stripe vero (serve l'account dell'autore).
+
+## Nuovi account (v0.128.0, file SQL `20261218090000_dextera_account.sql`, Edge Function `dextera-admin-account`)
+Chiesto dall'autore (03/12/2026): una sezione del gestionale per creare gli account di studenti, docenti, revisori, amministrazione e amministratori.
+- **Gestionale** (`admin/account.js`, voce «➕ Nuovi account» in Persone, dopo Utenti, anche per la segreteria): chi è (studente; docente di classe
+  = vede solo «Le mie classi»; docente revisore con le aree; amministrazione = ruolo `segreteria`; amministratore), classe (studente e docente) e
+  offerta (studente) facoltative, come entra (password temporanea, scelta di partenza, oppure invito per email), una persona (email, nome, cognome,
+  telefono) o un elenco (file CSV o righe incollate `email;nome;cognome;telefono`, con o senza intestazione, `;` `,` o tabulazione, doppioni tolti,
+  al massimo 200). Risultato per persona con l'esito, la password temporanea (si vede solo lì, «Copia», «Scarica le credenziali (CSV)», poi
+  «Ho consegnato le password: togli dalla pagina») e «Apri la scheda». La segreteria vede solo studente e docente.
+- **Dopo la creazione** la pagina usa le funzioni di sempre: `dextera_admin_ruolo` (staff, solo amministratore, con nome e aree),
+  `dextera_admin_classe_persone`, `dextera_admin_iscrivi`, `dextera_admin_anagrafica_salva` (solo per gli account nuovi: un'email già registrata usa
+  l'account che c'è, senza toccare la sua anagrafica). Un account in cancellazione non si usa: si ripristina dalla scheda (riquadro Accesso).
+- **Edge Function** (`supabase/functions/dextera-admin-account/handler.ts`, usa `rpc` e `corsHeaders` di `_shared/stripe.ts`; «Verify JWT» acceso):
+  con il token di chi chiama `dextera_admin_account_prepara(email, ruolo)` (permesso, email pulita, account già esistente); poi con la chiave di
+  servizio `POST /auth/v1/admin/users` (email confermata, password di 12 caratteri senza 0 O 1 l I, `user_metadata.dx_cambia_pw`) oppure
+  `POST /auth/v1/invite?redirect_to=<app>` (`dx_invito`, `dx_cambia_pw`); infine `dextera_admin_account_creato` (registro, azione `account`).
+  Errori come `{errore: hint}` (`dextera_account_*`, tradotti in `ERR` di `admin/account.js`). Niente librerie, niente segreti nuovi.
+- **Invito per email**: l'SMTP di prova di Supabase manda solo agli indirizzi del team del progetto (errore `dextera_account_smtp`) e poche email
+  all'ora: per gli inviti serve un SMTP personalizzato (Authentication → SMTP). Con la password temporanea non parte nessuna email.
+- **SQL**: nessuna tabella nuova; `interno.dextera_admin_account_prepara` e `_creato` con la funzione ponte (solo `authenticated`): segreteria con la
+  verifica in due passaggi o amministratore (`private.solo_segreteria()`); ruoli dello staff solo se `private.e_admin()` (hint
+  `dextera_account_permesso`); al massimo 300 account al giorno per tutto il gestionale (`dextera_account_troppi`). Registro: tipo «Account creati».
+- **App**: al primo accesso di un account con `dx_cambia_pw` (password temporanea, o link d'invito `#access_token…&type=invite`, tolto
+  dall'indirizzo da `client()`) la schermata di `showRecovery()` diventa «Scegli la tua password» (`A.first`), con la spunta di termini, informativa e
+  14 anni; `recoverPassword()` salva la password e nei metadati toglie `dx_cambia_pw`/`dx_invito` e scrive `privacy_v`, `terms_v`, `privacy_at`.
+  «Annulla ed esci» esce: al prossimo accesso la richiesta torna. I link con `#access_token` (invito, nuova password del gestionale) restano
+  nell'indirizzo finché `setSession` non ha finito (client con `detectSessionInUrl` spento intanto): alla prima apertura il service worker può
+  ricaricare la pagina per i contenuti nuovi e prima della v0.128.0 il link si perdeva.
+- **Per attivarla** (autore): 1) pubblicare l'app; 2) pubblicare la funzione (`supabase functions deploy dextera-admin-account`, «Verify JWT»
+  acceso); 3) applicare il file SQL dallo SQL Editor. Prove (note delle sessioni): `account_rls.mjs` (PGlite, 36), `account_fn.ts` (Deno, 18),
+  `account.mjs` (Chrome headless con un finto Supabase e un finto server Auth per il primo accesso nell'app, 43).
 
 ## Tour e guida (v0.119.0, nessun SQL)
 Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere dell'interfaccia con lo sfondo scurito (non schede a tutto schermo).

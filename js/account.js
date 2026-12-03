@@ -43,19 +43,23 @@ async function client(){
  // «implicit», perché il codice PKCE resterebbe nel browser dell'amministratore). Il client PKCE li rifiuta: li togliamo dall'indirizzo
  // prima di crearlo e apriamo la sessione con setSession. type=recovery → schermata «Scegli una nuova password», come il link dell'app.
  const h=new URLSearchParams(location.hash.slice(1)),imp=h.get('access_token')&&h.get('refresh_token')?{access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),type:h.get('type')}:null;
- if(imp)history.replaceState(null,'',location.pathname+location.search);
- A.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:AUTH_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+ // L'indirizzo si pulisce solo dopo setSession: alla prima apertura il service worker può ricaricare la pagina (contenuti nuovi) e il
+ // link andrebbe perso. Intanto il client non guarda l'indirizzo (detectSessionInUrl spento), così non rifiuta il link.
+ A.sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:AUTH_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:!imp,flowType:'pkce'}});
  A.sb.auth.onAuthStateChange((ev,session)=>{
   // link "Password dimenticata": schermata a tutto schermo per la nuova password (gate.js), non il profilo
   if(ev==='PASSWORD_RECOVERY'){A.recovery=true;A.view='';A.msg='';}
+  // account creato dal gestionale (password temporanea o invito): al primo accesso si sceglie la password e si accettano i termini
+  if(session&&session.user&&session.user.user_metadata&&session.user.user_metadata.dx_cambia_pw&&A.firstDone!==session.user.id){A.recovery=true;A.first=true;A.view='';A.msg='';}
   const u=session?session.user:null,changed=(u&&u.id)!==(A.user&&A.user.id);A.user=u;if(changed)A.profile=null;
   if(!u){A.profile=null;onChange();return;}
   // "dirty" vale per l'account a cui si riferisce: entrando con un altro account non si porta dietro
   if(changed){const l=lastAccount(),same=l&&l.uid===u.id;A.prevDirty=!!(l&&!same&&l.dirty);setLast({uid:u.id,email:u.email||'',dirty:!!(same&&l.dirty)});setTimeout(()=>sync(true),0);} // fuori dalla callback, come chiede supabase-js
  });
  if(imp){
-  if(imp.type==='recovery'){A.recovery=true;A.view='';A.msg='';}
+  if(imp.type==='recovery'||imp.type==='invite'){A.recovery=true;A.first=imp.type==='invite';A.view='';A.msg='';}
   const {error}=await A.sb.auth.setSession({access_token:imp.access_token,refresh_token:imp.refresh_token}).catch(e=>({error:e}));
+  history.replaceState(null,'',location.pathname+location.search);
   if(error){A.recovery=false;A.msg='Il link non vale più: chiedine uno nuovo con «Password dimenticata».';}
  }
  return A.sb;
@@ -137,8 +141,12 @@ export const signOut=()=>run(async()=>{
 const PWERR={'New password should be different from the old password.':'La nuova password deve essere diversa da quella di prima.'};
 async function closeOthers(){try{await A.sb.auth.signOut({scope:'others'});}catch(e){}}
 export const recoverPassword=pw=>run(async()=>{
- const {data,error}=await A.sb.auth.updateUser({password:pw});if(error)throw new Error(PWERR[error.message]||error.message);
- if(data&&data.user)A.user=data.user;await closeOthers();A.recovery=false;A.msg='Password cambiata. Le sessioni aperte su altri dispositivi sono state chiuse.';
+ // primo accesso di un account creato dal gestionale: con la password si tolgono i segni e si salvano informativa e termini accettati
+ const first=A.first,attrs=first?{password:pw,data:{dx_cambia_pw:null,dx_invito:null,privacy_v:PRIVACY_V,terms_v:TERMS_V,privacy_at:new Date().toISOString()}}:{password:pw};
+ const {data,error}=await A.sb.auth.updateUser(attrs);if(error)throw new Error(PWERR[error.message]||error.message);
+ if(data&&data.user)A.user=data.user;await closeOthers();A.recovery=false;
+ if(first){A.first=false;A.firstDone=A.user&&A.user.id;A.msg='Password salvata: da ora entri con la tua email e questa password.';}
+ else A.msg='Password cambiata. Le sessioni aperte su altri dispositivi sono state chiuse.';
 });
 export const setNewPassword=(pw,cur)=>run(async()=>{const had=hasPassword();
  if(had){

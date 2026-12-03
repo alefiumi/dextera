@@ -95,13 +95,16 @@ function renderLogin(){
 
 /* ---------- nuova password dal link "Password dimenticata" ---------- */
 // Il link fa entrare nell'account: finché non si sceglie la password nuova (o si esce) l'app resta qui, a tutto schermo.
+// Stessa schermata al primo accesso di un account creato dal gestionale (A.first: password temporanea o invito per email), con i
+// termini e l'informativa da accettare come nella registrazione.
 function showRecovery(){
- mode='recovery';show();const err=A.err?`<p class="err">${esc(A.err)}</p>`:'';
- box().innerHTML=`<div class="gform"><div class="kick">Password</div><h2>Scegli una nuova password</h2>${err}
-  <p class="mut">Per <b>${esc(A.user&&A.user.email||'')}</b>. Dopo il cambio si chiudono le sessioni aperte su altri dispositivi.</p>
-  <form data-g="recover"><input name="p" type="password" placeholder="Nuova password (almeno 8 caratteri)" aria-label="Nuova password (almeno 8 caratteri)" autocomplete="new-password" minlength="8" required>
+ mode='recovery';show();const err=A.err?`<p class="err">${esc(A.err)}</p>`:'',f=!!A.first;
+ box().innerHTML=`<div class="gform"><div class="kick">${f?'Benvenuto':'Password'}</div><h2>${f?'Scegli la tua password':'Scegli una nuova password'}</h2>${err}
+  <p class="mut">${f?`Il tuo account <b>${esc(A.user&&A.user.email||'')}</b> è stato creato dalla scuola. Scegli la password con cui entrerai da ora in poi.`
+   :`Per <b>${esc(A.user&&A.user.email||'')}</b>. Dopo il cambio si chiudono le sessioni aperte su altri dispositivi.`}</p>
+  <form data-g="recover">${f?'<label class="cons"><input type="checkbox" name="ok" required><span>Accetto i <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a>, ho letto l\'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e ho almeno 14 anni.</span></label>':''}<input name="p" type="password" placeholder="Nuova password (almeno 8 caratteri)" aria-label="Nuova password (almeno 8 caratteri)" autocomplete="new-password" minlength="8" required>
   <input name="p2" type="password" placeholder="Ripeti la nuova password" aria-label="Ripeti la nuova password" autocomplete="new-password" minlength="8" required>
-  <button class="btn"${A.busy?' disabled':''}>${A.busy?'Salvo…':'Salva la nuova password'}</button></form>
+  <button class="btn"${A.busy?' disabled':''}>${A.busy?'Salvo…':f?'Salva la password':'Salva la nuova password'}</button></form>
   <button class="lnk" data-g="rec-out">Annulla ed esci</button></div>`;
 }
 
@@ -168,7 +171,7 @@ export function wireGate(){
   else if(k==='resend'){const i=box().querySelector('input[name=e]');resendConfirm((i&&i.value.trim())||A.unconfirmed);}
   else if(k==='own-fresh'){box().innerHTML='<div class="spin"></div><p class="gst">Sincronizzo…</p>';resolveOwner('fresh');}
   else if(k==='own-imp'){A.err='';showOwner(true);}
-  else if(k==='rec-out'){A.recovery=false;mode='login';signOut().then(()=>{A.msg='';openLogin('');});}
+  else if(k==='rec-out'){A.recovery=false;A.first=false;mode='login';signOut().then(()=>{A.msg='';openLogin('');});}
   else if(k==='own-back'){A.err='';showOwner();}
   else if(k==='own-out'){A.conflict=null;mode='login';signOut().then(()=>{A.msg='';openLogin('');});}
   // esce e apre subito la scelta dell'account Google (la pagina va su Google e torna qui già dentro)

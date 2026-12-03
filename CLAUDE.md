@@ -90,6 +90,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Iscrizioni e pagamenti, rilascio 2 della parte amministrativa (SQL: `20261215090000_dextera_iscrizioni.sql`): v0.124.0, vedi «Iscrizioni e pagamenti». Online e SQL applicato il 02/12/2026. Pagamento online con Stripe: v0.126.0, vedi «Pagamento online con Stripe».
 - Documenti e attestati, rilascio 3 della parte amministrativa (SQL: `20261216090000_dextera_documenti.sql`, bucket `dextera-documenti`): v0.125.0, vedi «Documenti e attestati». Online e SQL applicato il 02/12/2026.
 - Iscrivere dal gestionale senza passare dalla scheda della persona (nessun SQL): v0.126.1, vedi «Iscrizioni e pagamenti».
+- Dati personali che non si salvavano nell'app (visto dall'autore il 03/12/2026) e spazi di «Iscrivi uno studente» nel gestionale (nessun SQL): v0.126.2.
+  L'app usava `upsert`, che sul server riscrive anche `user_id`, colonna senza permesso di aggiornamento (grant per colonna): ora `update` se la riga
+  c'è e `insert` se manca (`saveAnag()` in `js/anagrafica.js`). Non usare `upsert` sulle tabelle con il permesso di update solo su alcune colonne.
 - Pagamento online con Stripe, per ora in modalità di prova (SQL: `20261217090000_dextera_stripe.sql`; Edge Functions `dextera-stripe-checkout` e `dextera-stripe-webhook`): v0.126.0, vedi «Pagamento online con Stripe». Online il 02/12/2026: SQL applicato, Edge Functions pubblicate (webhook senza controllo del token), segreti di prova salvati dall'autore; manca solo «Prova» nel gestionale e il primo pagamento di prova.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 

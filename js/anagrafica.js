@@ -35,7 +35,10 @@ export async function saveAnag(f){
  if(!online()){AN.err='Serve la connessione.';AN.msg='';redraw();return;}
  const row={user_id:A.user.id};for(const [k] of CAMPI)row[k]=f.elements[k].value.trim()||null;
  AN.busy=true;AN.err='';AN.msg='';redraw();
- const {data,error}=await A.sb.from('dextera_anagrafica').upsert(row,{onConflict:'user_id'}).select('*').single();
+ // niente upsert: sul server user_id non si aggiorna (permesso per colonna) e l'upsert lo riscriverebbe, quindi verrebbe rifiutato
+ const q=A.sb.from('dextera_anagrafica'),{user_id,...campi}=row;
+ let {data,error}=AN.row&&AN.row.user_id?await q.update(campi).eq('user_id',user_id).select('*').maybeSingle():await q.insert(row).select('*').single();
+ if(!error&&!data)({data,error}=await A.sb.from('dextera_anagrafica').insert(row).select('*').single()); // la riga era stata cancellata altrove
  AN.busy=false;
  if(error){AN.err=errText(error);}else{AN.row=data;AN.draft={};AN.msg='Dati salvati.';}
  redraw();

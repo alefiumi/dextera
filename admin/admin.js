@@ -7,6 +7,7 @@
    un errore e nessun dato (file supabase/migrations/20261130090000_dextera_gestionale.sql). */
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
 import {captcha} from '../js/captcha.js';
+import {qr} from '../js/qr.js';
 import {startTour,tourOpen} from '../js/guida.js';
 import {BADGE_DATI,TIPI_NOMI} from '../js/badge-dati.js';
 import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick} from './studia.js';
@@ -96,6 +97,13 @@ async function gate(){
  await checkStaff();
 }
 const MFA_APPS='un\'app di autenticazione sul telefono (Google Authenticator, Microsoft Authenticator, Authy o le Password di iPhone)';
+// QR in SVG (moduli neri su fondo bianco, margine di 4 moduli)
+function qrSvgOf(text){
+ if(!/^otpauth:\/\//.test(text))return '';
+ const m=qr(text),n=m.length,q=4,w=n+2*q;let d='';
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${w}" width="200" height="200" shape-rendering="crispEdges" aria-hidden="true"><rect width="${w}" height="${w}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
 async function showMfa(err){
  say('Controllo la verifica in due passaggi…');
  const {data:f,error}=await V.sb.auth.mfa.listFactors();
@@ -113,20 +121,22 @@ async function showMfa(err){
   V.mfa={id:en.id,nuovo:true};
   const key=(en.totp.secret||'').replace(/(.{4})/g,'$1 ').trim();
   // supabase-js dà l'SVG del QR con davanti «data:image/svg+xml;utf-8,» senza codificarlo: lo si codifica qui (un # o un % lo romperebbero)
-  const svg=String(en.totp.qr_code||'').replace(/^data:image\/svg\+xml;[^,]*,/,''),qr=/^<svg[\s>]/.test(svg)?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):'';
+  // QR disegnato da noi dall'indirizzo otpauth:// (js/qr.js, lo stesso degli attestati); quello di supabase-js solo se il nostro non riesce
+  let qrSvg='';try{qrSvg=qrSvgOf(en.totp.uri||'');}catch(e){qrSvg='';}
+  const svg=String(en.totp.qr_code||'').replace(/^data:image\/svg\+xml;[^,]*,/,'').replace(/^<\?xml[^>]*>\s*/,''),qr=!qrSvg&&/^<svg[\s>]/.test(svg)?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg):'';
   body=`<p>Sei ${esc(V.mfaChi||'amministratore')}: per proteggere il gestionale serve la <b>verifica in due passaggi</b>. Si fa una volta sola, poi a ogni accesso chiede un codice.</p>
   <ol><li>Installa ${MFA_APPS}.</li>
-   <li>Nell'app aggiungi un account e inquadra questo codice QR${qr?'':' (non disponibile: usa la chiave)'}.</li>
+   <li>Nell'app aggiungi un account e inquadra questo codice QR${qrSvg||qr?'':' (non disponibile: usa la chiave)'}. Puoi inquadrarlo anche con un secondo dispositivo o salvarlo nel gestore di password, come copia di riserva: dopo la conferma non si vede più.</li>
    <li>Scrivi qui sotto il codice di 6 cifre che compare nell'app.</li></ol>
-  ${qr?`<img class="mfaqr" src="${esc(qr)}" alt="Codice QR per l'app di autenticazione" width="200" height="200">`:''}
+  ${qrSvg?`<div class="mfaqr" role="img" aria-label="Codice QR per l'app di autenticazione">${qrSvg}</div>`:qr?`<img class="mfaqr" src="${esc(qr)}" alt="Codice QR per l'app di autenticazione" width="200" height="200">`:''}
   <p class="small">Sei sul telefono? <a href="${esc(en.totp.uri||'')}">Apri nell'app di autenticazione</a>, oppure scrivi a mano la chiave:<br><code class="mfakey">${esc(key)}</code></p>
-  <p class="small mut">Se perdi il telefono, l'autore toglie la verifica dallo SQL Editor di Supabase (admin.azzera_mfa) e la riattivi qui.</p>`;
+  <p class="small mut">Se perdi il telefono, il super amministratore toglie la verifica dallo SQL Editor di Supabase (admin.azzera_mfa) e la riattivi qui.</p>`;
  }
  say('');
  $('vista').innerHTML=`<form class="box" id="mfa" aria-labelledby="mfa-t">
   <h2 id="mfa-t">Verifica in due passaggi</h2>${body}
   ${err?`<p class="msg err" role="alert">${esc(err)}</p>`:''}
-  <label class="f">Codice di 6 cifre<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+  <label class="f">Codice di 6 cifre<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
   <div class="row"><button class="btn acc">${V.mfa.nuovo?'Attiva e entra':'Entra'}</button><button type="button" class="btn" data-a="out">Esci</button></div>
   <p class="small mut">Account: ${esc(V.user&&V.user.email||'')}</p></form>`;
  $('vista').querySelector('input[name=code]').focus();

@@ -1703,6 +1703,10 @@ Scelta dell'autore (03/12/2026): un livello sopra l'amministratore, come nei ges
   Scollega, ruolo Amministratore, ruolo di un amministratore bloccato, accendi Studia, prodotti, messaggio a tutti, account di amministratore,
   «Pagamenti veri» disabilitato). Glossario con la tabella «Ruoli del gestionale»; guida aggiornata.
   Sotto «Esci» nel menu la versione dell'app («Dextera alpha v0.129.0», `.nver`, letta da `APP_VERSION` di `../sw.js`).
+  v0.129.2: nella schermata di attivazione della verifica in due passaggi il QR lo disegna il gestionale dall'indirizzo `otpauth://` (`qrSvgOf()` in
+  `admin/admin.js` con `js/qr.js`, in SVG; quello di supabase-js solo se il nostro non riesce: poteva cominciare con `<?xml` e non si vedeva),
+  con la nota che si può inquadrare anche con un secondo dispositivo o salvare nel gestore di password prima di confermare. Prova: `mfaqr.mjs`
+  (note delle sessioni: il QR della pagina letto con jsQR).
   v0.129.1: spazi del modulo «Nuovi account» (campo Telefono `type=tel` ora con lo stile degli altri campi, `#naform` a griglia con spazio tra le parti, più aria tra le opzioni di «Chi è»).
 - Prove (note delle sessioni): `superadmin_rls.mjs` (PGlite, 51) e `superadmin.mjs` (Chrome headless con un finto Supabase, 45: amministratore e
   super). Nelle prove del gestionale il finto `dextera_staff` dell'amministratore deve avere `super: true` per vedere tutto (aggiornati

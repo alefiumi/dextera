@@ -125,7 +125,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Nomi a tema nell'app dello studente (nessun SQL): v0.127.0. Galassia al posto di percorso e Sistema al posto di corso in «Cosa studi?» (con il nome semplice tra parentesi), universo, sistema, Profilo, Flotta, tour, aiuto e avvisi; scheda in basso «Universo»; «Torna all'universo» nelle lezioni. Prova: `nomi.mjs` nelle note delle sessioni.
 - Pagamento online con Stripe, per ora in modalità di prova (SQL: `20261217090000_dextera_stripe.sql`; Edge Functions `dextera-stripe-checkout` e `dextera-stripe-webhook`): v0.126.0, vedi «Pagamento online con Stripe». Online il 02/12/2026: SQL applicato, Edge Functions pubblicate (webhook senza controllo del token), segreti di prova salvati dall'autore; manca solo «Prova» nel gestionale e il primo pagamento di prova.
 - Nuovi account dal gestionale: studenti, docenti delle classi, docenti revisori, segreteria e amministratori (SQL: `20261218090000_dextera_account.sql`;
-  Edge Function `dextera-admin-account`): v0.128.0, vedi «Nuovi account». Da pubblicare la funzione e applicare il file (autore).
+  Edge Function `dextera-admin-account`): v0.128.0, vedi «Nuovi account». Online; funzione pubblicata il 03/12/2026 (versione in un file solo, uguale al codice del repository) e SQL applicato il 03/12/2026.
+- Super amministratore (SQL: `20261219090000_dextera_superadmin.sql`): v0.129.0, vedi «Super amministratore». Da applicare dall'autore dopo la
+  pubblicazione, poi `select admin.aggiungi_superadmin('alessandro.fiumicelli@gmail.com');` dallo SQL Editor.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1611,7 +1613,7 @@ Scelta dell'autore (02/12/2026): prima tutto in modalità di prova di Stripe, i 
   l'annullamento di una rata sono ora in `private.rata_registra()` e `private.rata_annulla()`, usati sia dalla segreteria sia da Stripe
   (le funzioni `dextera_admin_rata_paga`/`_annulla` sono rifatte con gli stessi argomenti; la segreteria non può usare il metodo `online`).
 - **Interruttore** `dextera_segreteria_conf.online`: `spento` (predefinito) | `prova` | `vero`. La segreteria accende e spegne la prova;
-  `vero` lo sceglie (e lo toglie) solo un amministratore. La Edge Function rifiuta il pagamento se la modalità non è quella della chiave di
+  `vero` lo sceglie (e lo toglie) solo un amministratore (dalla v0.129.0 solo il super amministratore). La Edge Function rifiuta il pagamento se la modalità non è quella della chiave di
   Stripe (`sk_test_…` = prova, `sk_live_…` = vero, hint `dextera_stripe_modalita`): con la prova accesa non si incassa mai per davvero.
 - **Flusso**: «💳 Paga online» accanto a ogni rata da pagare (iscrizione attiva o sospesa; `js/iscrizioni.js`, `iscrPaga()`) →
   `functions.invoke('dextera-stripe-checkout', {rata, ritorno})`. La funzione legge la rata con il token dello studente
@@ -1677,6 +1679,33 @@ Chiesto dall'autore (03/12/2026): una sezione del gestionale per creare gli acco
 - **Per attivarla** (autore): 1) pubblicare l'app; 2) pubblicare la funzione (`supabase functions deploy dextera-admin-account`, «Verify JWT»
   acceso); 3) applicare il file SQL dallo SQL Editor. Prove (note delle sessioni): `account_rls.mjs` (PGlite, 36), `account_fn.ts` (Deno, 18),
   `account.mjs` (Chrome headless con un finto Supabase e un finto server Auth per il primo accesso nell'app, 43).
+
+## Super amministratore (v0.129.0, file SQL `20261219090000_dextera_superadmin.sql`)
+Scelta dell'autore (03/12/2026): un livello sopra l'amministratore, come nei gestionali di solito. Super amministratore per ora l'autore.
+- **Amministratore**: vede tutto e fa il lavoro di ogni giorno (utenti, classi, iscrizioni, documenti, attestati, messaggi a una persona,
+  segnalazioni, revisioni, struttura, domande, regole, contenuti di Studia); crea account di studenti, docenti, revisori e segreteria e dà i
+  ruoli di revisore e segreteria. **Solo il super amministratore**: crea amministratori e dà, toglie o cambia il ruolo di un amministratore;
+  azzera i progressi; accende e spegne i pagamenti veri di Stripe; accende la scheda Studia per tutti e gestisce i prodotti; manda il messaggio
+  a tutti gli iscritti; ripristina un account in cancellazione; scollega da tutti i dispositivi (prima potevano anche la segreteria e
+  l'amministratore).
+- **Server** (il controllo vero): tabella `dextera_superadmin` (user_id → `dextera_admin` con cascata: chi smette di essere amministratore
+  smette anche di essere super; RLS, nessun accesso diretto). `private.e_superadmin(u)` = `private.e_admin(u)` (quindi con aal2) e una riga;
+  `private.solo_superadmin()` (prima `solo_admin()`, poi hint `dextera_superadmin`). Il file inserisce `perform private.solo_superadmin();`
+  dopo il primo `begin` di `interno.dextera_admin_azzera`, `_scollega`, `_ripristina`, `_studia_accendi`, `_prodotto_salva`, `_prodotto_togli`
+  (rieseguibile: se il controllo c'è già non tocca la funzione); in `_avviso` solo con `p_dest` nullo; in `_online_salva` `e_admin` → `e_superadmin`;
+  in `_ruolo` il controllo vale se il ruolo nuovo è `admin` o la persona è già amministratore. `dextera_admin_account_prepara`/`_creato`: ruolo
+  `admin` solo dal super (hint `dextera_superadmin`; la Edge Function lo passa così com'è, non serve ripubblicarla). `dextera_staff()` ha il campo `super`.
+- **Si nomina solo dallo SQL Editor**: `select admin.aggiungi_superadmin('email');` (lo rende anche amministratore) e
+  `select admin.togli_superadmin('email');` (resta amministratore). Consigliati due super amministratori (se uno perde l'accesso o il telefono
+  della verifica in due passaggi: `admin.azzera_mfa` vale anche per lui).
+- **Gestionale**: `V.super` da `dextera_staff` in `checkStaff()`; sotto l'email nel menu «⭐ Super amministratore» / «Amministratore» / «Segreteria».
+  All'amministratore normale i pulsanti riservati non si vedono, con la riga «… lo può fare solo il super amministratore» (Azzera, Ripristina,
+  Scollega, ruolo Amministratore, ruolo di un amministratore bloccato, accendi Studia, prodotti, messaggio a tutti, account di amministratore,
+  «Pagamenti veri» disabilitato). Glossario con la tabella «Ruoli del gestionale»; guida aggiornata.
+  Sotto «Esci» nel menu la versione dell'app («Dextera alpha v0.129.0», `.nver`, letta da `APP_VERSION` di `../sw.js`).
+- Prove (note delle sessioni): `superadmin_rls.mjs` (PGlite, 51) e `superadmin.mjs` (Chrome headless con un finto Supabase, 45: amministratore e
+  super). Nelle prove del gestionale il finto `dextera_staff` dell'amministratore deve avere `super: true` per vedere tutto (aggiornati
+  `account.mjs`, `stripe.mjs`, `gestionale2.mjs`; gli ultimi due hanno un errore atteso sul numero di voci del menu, da «Nuovi account»).
 
 ## Tour e guida (v0.119.0, nessun SQL)
 Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere dell'interfaccia con lo sfondo scurito (non schede a tutto schermo).

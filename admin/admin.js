@@ -38,7 +38,7 @@ const STATI={aperta:'Aperta',risolta:'Risolta',scartata:'Scartata'};
 const FILT={aperta:'Aperte',risolta:'Risolte',scartata:'Scartate',tutte:'Tutte'};
 const TIPI_G={annuncio:'Annuncio',banner:'Banner',copertina:'Copertina del profilo'};
 
-const HINT={dextera_admin:'Solo gli amministratori possono farlo.',dextera_mfa:'Serve la verifica in due passaggi: ricarica la pagina e scrivi il codice dell\'app di autenticazione.',dextera_ricerca:'Scrivi almeno 2 caratteri (al massimo 100).',
+const HINT={dextera_admin:'Solo gli amministratori possono farlo.',dextera_superadmin:'Solo il super amministratore può farlo.',dextera_mfa:'Serve la verifica in due passaggi: ricarica la pagina e scrivi il codice dell\'app di autenticazione.',dextera_ricerca:'Scrivi almeno 2 caratteri (al massimo 100).',
  dextera_conferma:'Per confermare scrivi AZZERA.',dextera_ambito:'Scegli che cosa azzerare.',dextera_utente:'Questo utente non esiste più.',
  dextera_stato:'Stato non valido.',dextera_deciso:'Questa segnalazione è già stata decisa: la decisione non si cambia.',
  dextera_segnalazione:'Questa segnalazione non esiste più.',dextera_tipo:'Tipo di segnalazione non valido.',
@@ -142,11 +142,13 @@ async function mfaSubmit(f){
 }
 // l'errore va sotto il modulo senza rifare l'attivazione (un QR nuovo cambierebbe la chiave appena inquadrata)
 function showMfaErr(t){const f=$('mfa');if(!f)return;let m=f.querySelector('.msg.err');if(!m){m=document.createElement('p');m.className='msg err';m.setAttribute('role','alert');f.querySelector('label.f').before(m);}m.textContent=t;const i=f.querySelector('input[name=code]');i.select();i.focus();}
+// versione dell'app sotto «Esci»: dal service worker (APP_VERSION in sw.js), la stessa che l'app mostra nel Profilo
+fetch('../sw.js',{cache:'no-cache'}).then(r=>r.text()).then(t=>{const m=/APP_VERSION\s*=\s*'([^']+)'/.exec(t);if(m){V.aver=m[1];const p=document.querySelector('#nav .nver');if(p)p.textContent='Dextera alpha v'+m[1];}}).catch(()=>{});
 async function checkStaff(){
  say('Controllo il ruolo…');
  const {data,error}=await V.sb.rpc('dextera_staff');
  if(error){showNo(errText(error));return;}
- V.segr=!!data&&data.ruolo==='segreteria';
+ V.segr=!!data&&data.ruolo==='segreteria';V.super=!!data&&data.ruolo==='admin'&&data.super===true;
  if(V.segr&&!SEGR_TABS.includes(V.tab))V.tab='dash';
  if(!data||!['admin','segreteria'].includes(data.ruolo)){
   // un docente di una classe (anche senza ruolo nel gestionale) vede solo «Le mie classi»
@@ -212,7 +214,7 @@ const navSel=k=>`#nav button[data-v="${k}"]`;
 const GUIDA=[
  {ic:'🛠️',t:'Benvenuto nel gestionale',x:'Ti mostro in poco tempo le sezioni del menu e cosa si fa in ognuna. Puoi saltare quando vuoi e rivedere tutto con <b>❓ Guida</b> in fondo al menu.'},
  {ic:'📊',t:'Cruscotto',k:'dash',x:'I numeri di oggi: iscritti, persone attive, dispositivi (anche senza account), grafici degli ultimi 30 giorni e le cose da fare (segnalazioni, revisioni).'},
- {ic:'👥',t:'Utenti',k:'utenti',x:'Cerca e filtra le persone ed esporta il CSV. Nella scheda di una persona: progressi, accesso (conferma dell\'email, nuova password, scollega), azzeramento, ruolo nel gestionale e messaggio.'},
+ {ic:'👥',t:'Utenti',k:'utenti',x:'Cerca e filtra le persone ed esporta il CSV. Nella scheda di una persona: progressi, accesso (conferma dell\'email, nuova password), ruolo nel gestionale e messaggio. Azzerare, scollegare dai dispositivi e ripristinare un account li fa solo il super amministratore.'},
  {ic:'➕',t:'Nuovi account',k:'nacc',x:'Crea gli account di studenti, docenti delle classi, docenti revisori, segreteria e amministratori, uno alla volta o da un elenco CSV, con una password temporanea da consegnare (o con l\'invito per email). Puoi metterli subito in una classe e iscriverli a un\'offerta.'},
  {ic:'🏫',t:'Classi',k:'classi',x:'Crea una classe con il suo codice, aggiungi docenti e studenti e segui l\'avanzamento. Gli studenti entrano con il codice da ⚙️ nell\'app.'},
  {ic:'🎓',t:'Iscrizioni e pagamenti',k:'isc',x:'Offerte con prezzo e rate, iscrizioni (anche quelle chieste dall\'app), pagamenti registrati a mano con la ricevuta in PDF e insoluti, con il CSV.'},
@@ -265,12 +267,18 @@ const GLOSS=[['Struttura dello studio',[
  ['Capo e vice','Rappresentanti eletti','votati nella casata'],
  ['XP e livello','Punti e livello',''],
  ['Serie 🔥','Giorni di fila',''],
- ['Maestria','Padronanza','da 0 a 3 per ogni struttura']]]];
+ ['Maestria','Padronanza','da 0 a 3 per ogni struttura']]],
+ ['Ruoli del gestionale',[
+ ['Super amministratore','Super amministratore','come l\'amministratore, e in più: crea amministratori e cambia il loro ruolo, azzera i progressi, pagamenti veri, Studia per tutti e prodotti, messaggio a tutti, ripristina e scollega gli account. Si nomina solo dallo SQL Editor'],
+ ['Amministratore','Amministratore','vede tutto e fa il lavoro di ogni giorno; crea account di studenti, docenti, revisori e segreteria'],
+ ['Segreteria','Amministrazione','utenti, classi, iscrizioni, documenti, attestati, messaggi a una persona'],
+ ['Docente revisore','Docente revisore','segna i dati della sua area nella pagina di revisione'],
+ ['Docente di classe','Docente di classe','vede solo «Le mie classi»']],['Ruolo','Nome semplice','Cosa può fare']]];
 function glossario(b){
  const dlg=$('conferma');
  dlg.innerHTML=`<form method="dialog" class="gloss"><h2 id="conf-t">📖 Glossario</h2>
   <p class="small mut">Nell'app lo studente vede i nomi a tema; qui, nelle iscrizioni, nelle ricevute e negli attestati si usano i nomi semplici.</p>
-  ${GLOSS.map(([g,r])=>`<h3>${esc(g)}</h3><div class="tscroll"><table><thead><tr><th scope="col">Nell'app</th><th scope="col">Nome semplice</th><th scope="col">Esempi</th></tr></thead>
+  ${GLOSS.map(([g,r,h=['Nell\'app','Nome semplice','Esempi']])=>`<h3>${esc(g)}</h3><div class="tscroll"><table><thead><tr>${h.map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead>
    <tbody>${r.map(([a,n,x])=>`<tr><th scope="row">${esc(a)}</th><td>${esc(n)}</td><td class="small">${esc(x)}</td></tr>`).join('')}</tbody></table></div>`).join('')}
   <div class="row"><button class="btn acc" value="ok">Chiudi</button></div></form>`;
  dlg.onclose=()=>{dlg.onclose=null;b&&b.isConnected&&b.focus();};
@@ -289,7 +297,8 @@ function draw(){
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
   <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>`<li><button data-a="tab" data-v="${k}" aria-pressed="${V.tab===k}"${V.tab===k?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`).join('')}</ul>`).join('')}
    <button type="button" class="btn nguide" data-a="guida">❓ Guida</button><button type="button" class="btn nguide" data-a="glossario">📖 Glossario</button>
-   <p class="nacc small mut">${esc(V.user&&V.user.email||'')}</p><button class="btn nout" data-a="out">Esci (anche dall'app in questo browser)</button></nav>
+   <p class="nacc small mut">${esc(V.user&&V.user.email||'')}${V.super?'<br>⭐ Super amministratore':V.segr?'<br>Segreteria':V.teacher?'':'<br>Amministratore'}</p><button class="btn nout" data-a="out">Esci (anche dall'app in questo browser)</button>
+   <p class="nver small mut">${V.aver?'Dextera alpha v'+esc(V.aver):''}</p></nav>
   <div id="pan">${body}</div></div>`;
 }
 function openUtenti(){
@@ -342,7 +351,8 @@ function detHtml(d){
    <dt>Punti Flotta</dt><dd class="num">${N(c.punti_flotta)}</dd><dt>Segnalazioni inviate</dt><dd class="num">${N(c.segnalazioni)}</dd></dl>
   ${(d.azzeramenti||[]).length?`<h3>Azzeramenti fatti</h3><ul>${d.azzeramenti.map(z=>`<li>${esc(pName(z.ambito))} · ${dt(z.il)}${z.da?' · da '+esc(z.da):''}</li>`).join('')}</ul>`:''}
   ${V.segr?'':ruoloHtml(p)}
-  ${V.segr?'':`<div class="warnbox"><h3>Azzera i progressi</h3>
+  ${!V.segr&&!V.super?'<p class="small mut">Azzerare i progressi lo può fare solo il super amministratore.</p>':''}
+  ${!V.super?'':`<div class="warnbox"><h3>Azzera i progressi</h3>
    <p class="small">Solo su richiesta della persona. Vale anche sui suoi telefoni: alla prossima sincronizzazione l'app cancella la stessa parte.</p>
    <div class="row"><label class="f">Che cosa azzerare<select id="amb">${opts.map(id=>`<option value="${esc(id)}">${esc(pName(id))}</option>`).join('')}<option value="tutto">Tutto (tutti i percorsi e i dati in comune)</option></select></label>
    <button class="btn bad" data-a="reset">Azzera…</button></div></div>`}
@@ -479,11 +489,11 @@ function staffHtml(){
 }
 function ruoloHtml(p){
  if(V.staff&&V.staff.err)return '';
- const me=V.user&&p.id===V.user.id,cur=(V.staff||[]).find(x=>x.id===p.id)||{};
+ const cur=(V.staff||[]).find(x=>x.id===p.id)||{},lock=cur.ruolo==='admin'&&!V.super,me=V.user&&p.id===V.user.id||lock;
  return `<form class="box" id="ruolo" data-id="${esc(p.id)}" aria-labelledby="ru-t" style="padding:12px;background:var(--bg)">
   <h3 id="ru-t">Ruolo nel gestionale</h3>
-  ${me?'<p class="small mut">È il tuo account: il ruolo lo può cambiare solo un altro amministratore.</p>':''}
-  <label class="f">Ruolo<select name="ruolo"${me?' disabled':''}><option value="">Nessuno (utente normale)</option>${Object.entries(RUOLI).map(([k,t])=>`<option value="${k}"${cur.ruolo===k?' selected':''}>${t}</option>`).join('')}</select></label>
+  ${lock?'<p class="small mut">È un amministratore: il suo ruolo lo cambia solo il super amministratore.</p>':me?'<p class="small mut">È il tuo account: il ruolo lo può cambiare solo un altro amministratore.</p>':''}
+  <label class="f">Ruolo<select name="ruolo"${me?' disabled':''}><option value="">Nessuno (utente normale)</option>${Object.entries(RUOLI).filter(([k])=>k!=='admin'||V.super||cur.ruolo==='admin').map(([k,t])=>`<option value="${k}"${cur.ruolo===k?' selected':''}>${t}</option>`).join('')}</select></label>
   <label class="f">Nome che vedono gli altri amministratori (es. Prof.ssa Rossi)<input type="text" name="nome" maxlength="80" value="${esc(cur.nome||'')}"${me?' disabled':''}></label>
   <label class="f">Descrizione dell'area (facoltativa)<input type="text" name="area" maxlength="200" value="${esc(cur.area||'')}"${me?' disabled':''}></label>
   <fieldset style="border:1px solid var(--line);border-radius:10px;padding:8px 12px"${me?' disabled':''}><legend class="small">Aree che può segnare (solo per il docente revisore; l'amministratore le ha tutte, la segreteria nessuna)</legend>
@@ -540,9 +550,10 @@ function accHtml(){
   ${a.io?'<p class="small mut">È il tuo account.</p>':''}
   <div class="row" style="flex-wrap:wrap">
    ${a.email_confermata_il?'':btn('aconf','Conferma l\'email','acc')+btn('aresend','Rimanda l\'email di conferma')}
-   ${a.cancellato_il?btn('arip','Ripristina l\'account','acc'):btn('apw',a.password?'Manda l\'email per una nuova password':'Manda l\'email per scegliere una password')}
-   ${ses.length&&!a.io?btn('aout','Scollega da tutti i dispositivi','bad'):''}
+   ${a.cancellato_il?(V.super?btn('arip','Ripristina l\'account','acc'):''):btn('apw',a.password?'Manda l\'email per una nuova password':'Manda l\'email per scegliere una password')}
+   ${ses.length&&!a.io&&V.super?btn('aout','Scollega da tutti i dispositivi','bad'):''}
   </div>
+  ${!V.super&&(a.cancellato_il||ses.length&&!a.io)?'<p class="small mut">Ripristinare un account in cancellazione e scollegare dai dispositivi lo può fare solo il super amministratore.</p>':''}
   <p class="small mut">Le email arrivano da Supabase: se non le trova, controlli nello spam. Con il piano gratuito se ne possono mandare poche all'ora.</p>
   ${(a.registro||[]).length?`<h4 style="margin:.6em 0 .2em">Azioni sull'account</h4><ul class="small">${a.registro.map(r=>`<li>${esc(AZIONI[r.azione]||r.azione)}${r.esito?' ('+esc(r.esito)+')':''} · ${dt(r.il)}${r.da?' · '+esc(r.da):''}</li>`).join('')}</ul>`:''}
  </section>`;
@@ -965,7 +976,7 @@ document.addEventListener('click',async e=>{
  else if(a==='msgto')messaggioA(b.dataset.id,b.dataset.n);
  else if(a.startsWith('sx')){e.preventDefault();strutturaClick(a,b);}
  else if(a.startsWith('st')||a==='sbldel'){e.preventDefault();studiaClick(a,b);}
- else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.msg=V.dash=V.ul=V.cas=V.casM=V.stg=V.stgE=V.cls=V.log=V.anag=V.imp=V.isc=V.iscU=V.doc=V.att=V.docU=V.nacc=null;V.g2=null;V.teacher=V.segr=false;showLogin();}
+ else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.msg=V.dash=V.ul=V.cas=V.casM=V.stg=V.stgE=V.cls=V.log=V.anag=V.imp=V.isc=V.iscU=V.doc=V.att=V.docU=V.nacc=null;V.g2=null;V.teacher=V.segr=V.super=false;showLogin();}
 });
 
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});

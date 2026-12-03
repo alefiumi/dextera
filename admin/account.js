@@ -18,7 +18,7 @@ export const RUOLI_A={studente:['🎓','Studente','Usa l\'app; puoi metterlo in 
  segreteria:['🗂️','Amministrazione (segreteria)','Persone, classi, iscrizioni, documenti, attestati e messaggi. Al primo accesso al gestionale attiva la verifica in due passaggi.'],
  admin:['🛠️','Amministratore','Tutto il gestionale. Al primo accesso attiva la verifica in due passaggi.']};
 const STAFF=['revisore','segreteria','admin'];
-const ERR={dextera_account_permesso:'Solo un amministratore può creare account di docenti revisori, segreteria e amministratori.',
+const ERR={dextera_superadmin:'Solo il super amministratore può creare account di amministratori.',dextera_account_permesso:'Solo un amministratore può creare account di docenti revisori, segreteria e amministratori.',
  dextera_account_email:'Email non valida.',dextera_account_troppi:'Raggiunto il limite di 300 account al giorno: riprova domani.',
  dextera_account_ruolo:'Ruolo non valido.',dextera_account_esiste:'Email già registrata.',
  dextera_account_email_limite:'Troppe email in poco tempo (limite di Supabase): usa la password temporanea o riprova più tardi.',
@@ -67,8 +67,8 @@ export function parseElenco(txt){
 const countTxt=pr=>!pr?'':(pr.err?pr.err+' ':'')+pr.rows.length+' '+(pr.rows.length===1?'persona':'persone')+' nell\'elenco.';
 /* ---------- disegno ---------- */
 export function accountHtml(){
- const s=S(),e=H.esc,ruoli=Object.entries(RUOLI_A).filter(([k])=>canStaff()||!STAFF.includes(k));
- if(!canStaff()&&STAFF.includes(s.ruolo))s.ruolo='studente';
+ const s=S(),e=H.esc,ruoli=Object.entries(RUOLI_A).filter(([k])=>(canStaff()||!STAFF.includes(k))&&(k!=='admin'||H.V.super));
+ if(!canStaff()&&STAFF.includes(s.ruolo)||s.ruolo==='admin'&&!H.V.super)s.ruolo='studente';
  const cl=s.ruolo==='studente'||s.ruolo==='docente',dis=s.busy?' disabled':'';
  const opt=(v,t,cur)=>`<option value="${e(v)}"${v===cur?' selected':''}>${e(t)}</option>`;
  const classi=s.classi==null?'<p class="small mut">Carico le classi…</p>':`<label class="f">${s.ruolo==='docente'?'Docente della classe':'Metti nella classe'} (facoltativo)<select name="classe"${dis}>${opt('','Nessuna',s.classe)}${s.classi.map(c=>opt(c.id,c.nome,s.classe)).join('')}</select></label>`;
@@ -86,7 +86,7 @@ export function accountHtml(){
    <p class="small" id="nacount" role="status">${countTxt(pr)}</p>`;
  const res=s.res?resHtml():'';
  return `<div class="box"><h2>➕ Nuovi account</h2>
-  <p class="small mut">Crea l'account e consegna le credenziali alla persona. Con la <b>password temporanea</b> entra con email e password e al primo accesso sceglie la sua (e accetta termini e informativa). Con l'<b>invito per email</b> riceve un link per scegliere la password: funziona solo se su Supabase è configurato un servizio email (SMTP).${canStaff()?'':' La segreteria crea studenti e docenti delle classi; gli account dello staff li crea un amministratore.'}</p>
+  <p class="small mut">Crea l'account e consegna le credenziali alla persona. Con la <b>password temporanea</b> entra con email e password e al primo accesso sceglie la sua (e accetta termini e informativa). Con l'<b>invito per email</b> riceve un link per scegliere la password: funziona solo se su Supabase è configurato un servizio email (SMTP).${canStaff()?(H.V.super?'':' Gli account di amministratore li crea solo il super amministratore.'):' La segreteria crea studenti e docenti delle classi; gli account dello staff li crea un amministratore.'}</p>
   <form id="naform">
    <fieldset${dis}><legend>Chi è</legend>${ruoli.map(([k,[ic,t,x]])=>`<label class="ck" style="align-items:flex-start"><input type="radio" name="ruolo" value="${k}"${s.ruolo===k?' checked':''}> <span><span aria-hidden="true">${ic}</span> <b>${e(t)}</b><br><span class="small mut">${e(x)}</span></span></label>`).join('')}</fieldset>
    ${aree}
@@ -160,7 +160,7 @@ async function crea(p,s){
  if(error){
   let hint='';const st=error.context&&error.context.status;
   try{const b=error.context&&typeof error.context.json==='function'?await error.context.json():null;hint=b&&b.errore||'';}catch(e){}
-  x.esito=ERR[hint]||(st===404||!st?NOFN:'Errore del server ('+st+'): riprova.');x.fatal=!hint||['dextera_account_sql','dextera_account_permesso','dextera_account_troppi','dextera_mfa','dextera_admin','dextera_accesso'].includes(hint);
+  x.esito=ERR[hint]||(st===404||!st?NOFN:'Errore del server ('+st+'): riprova.');x.fatal=!hint||['dextera_account_sql','dextera_account_permesso','dextera_superadmin','dextera_account_troppi','dextera_mfa','dextera_admin','dextera_accesso'].includes(hint);
   return x;
  }
  x.id=data.id;x.password=data.password||'';x.ok=true;

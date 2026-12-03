@@ -69,7 +69,7 @@ export function studiaHtml(){
  return `<div class="box" aria-labelledby="sts-t"><h2 id="sts-t">Scheda «Studia»</h2>
   <p>${S.acceso?'<b>Accesa</b>: gli studenti vedono i contenuti attivi.':'<b>Spenta</b>: gli studenti non la vedono. Tu e i docenti la vedete nell\'app come anteprima, con anche i contenuti non attivi.'}</p>
   <p class="small mut">${S.items.length} contenuti, ${att} attivi. Un video si attiva solo dopo che un docente l'ha visto; senza il segno l'app scrive «Da verificare».</p>
-  <div class="row"><button class="btn ${S.acceso?'':'acc'}" data-a="stacc">${S.acceso?'Spegni la scheda per tutti':'Accendi la scheda per tutti'}</button></div></div>
+  ${H.V.super?`<div class="row"><button class="btn ${S.acceso?'':'acc'}" data-a="stacc">${S.acceso?'Spegni la scheda per tutti':'Accendi la scheda per tutti'}</button></div>`:'<p class="small mut">Accendere o spegnere la scheda per tutti lo può fare solo il super amministratore.</p>'}</div>
  ${S.edit?formHtml(S.edit):''}
  <div class="box" aria-labelledby="stc-t"><h2 id="stc-t">Contenuti</h2>
   <div class="row"><label class="f">Corso<select id="stfilt"><option value="">Tutti i corsi</option>${corsi.map(c=>`<option value="${esc(c.id)}"${S.filt===c.id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
@@ -129,11 +129,12 @@ function prodHtml(){
  return `<div class="box" aria-labelledby="stp-t"><h2 id="stp-t">Prodotti</h2>
   <p class="small mut">Un prodotto sblocca i contenuti a pagamento che lo indicano, oppure tutti quelli di un corso. Il pagamento non c'è ancora: gli accessi si danno a mano nella scheda della persona (Utenti).</p>
   ${S.prodotti.length?`<ul class="small">${S.prodotti.map(p=>`<li style="margin:4px 0"><b>${esc(p.nome)}</b> <code>${esc(p.id)}</code>${p.corso?' · corso intero: '+esc(corsoById(p.corso)?.nome||p.corso):''} · ${p.contenuti} contenuti · ${p.accessi} accessi
-   <button class="btn" data-a="stpdel" data-id="${esc(p.id)}" style="min-height:36px;padding:4px 10px;margin-left:6px">Togli…</button></li>`).join('')}</ul>`:'<p class="mut small">Nessun prodotto.</p>'}
-  <form id="stprod" class="row" style="align-items:flex-end">
+   ${H.V.super?`<button class="btn" data-a="stpdel" data-id="${esc(p.id)}" style="min-height:36px;padding:4px 10px;margin-left:6px">Togli…</button>`:''}</li>`).join('')}</ul>`:'<p class="mut small">Nessun prodotto.</p>'}
+  ${H.V.super?'':'<p class="small mut">Aggiungere o togliere prodotti (i prezzi) lo può fare solo il super amministratore.</p>'}
+  ${!H.V.super?'':`<form id="stprod" class="row" style="align-items:flex-end">
    <label class="f">Nome<input type="text" name="nome" maxlength="80" required autocomplete="off"></label>
    <label class="f">Corso intero (facoltativo)<select name="corso"><option value="">Nessuno</option>${corsi.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join('')}</select></label>
-   <button class="btn acc">Aggiungi prodotto</button></form></div>`;
+   <button class="btn acc">Aggiungi prodotto</button></form>`}</div>`;
 }
 
 /* ---------- accessi di una persona (scheda Utenti) ---------- */

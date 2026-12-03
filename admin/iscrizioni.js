@@ -4,7 +4,7 @@
    Insoluti (rate scadute, con CSV) e Ricevute (intestazione della scuola o dell'ente sulle ricevute). Nella scheda di una persona (Utenti)
    il riquadro «Iscrizioni» con «Iscrivi a…»; nella vista Iscrizioni «+ Iscrivi uno studente» (cerca la persona, sceglie l'offerta) e in
    Utenti, con le persone selezionate, «🎓 Iscrivi a un'offerta…» (una chiamata di dextera_admin_iscrivi per persona, con il riepilogo). Pagamento registrato a mano (bonifico, contanti, POS, carta, altro) oppure online con Stripe:
-   vista «Online» (file 20261217090000_dextera_stripe.sql) con l'interruttore spento / prova / vero (vero solo per gli amministratori) e
+   vista «Online» (file 20261217090000_dextera_stripe.sql) con l'interruttore spento / prova / vero (vero solo per il super amministratore) e
    l'elenco dei pagamenti online (doppi e da controllare in evidenza, link alla dashboard di Stripe per i rimborsi).
    Importi in centesimi sul server, in euro nella pagina. Tutto il testo passa da esc(). */
 import {ricevutaPdf,scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
@@ -18,7 +18,7 @@ const HINT={dextera_rate_somma:'La somma delle rate deve essere uguale al prezzo
  dextera_iscritto:'Questa persona ha già un\'iscrizione aperta a questa offerta.',dextera_stato:'Questo cambio di stato non è ammesso.',
  dextera_pagata:'La rata è già pagata.',dextera_non_pagata:'La rata non risulta pagata.',dextera_metodo:'Scegli il metodo di pagamento.',
  dextera_data:'Data del pagamento non valida (non può essere nel futuro).',dextera_motivo:'Scrivi il motivo.',dextera_filtro:'Filtro non valido.',dextera_trovata:'Non esiste più.',dextera_online_modo:'Modalità non valida.',
- dextera_admin:'Solo un amministratore può accendere o spegnere i pagamenti veri.'};
+ dextera_admin:'Solo il super amministratore può accendere o spegnere i pagamenti veri.'};
 const err=e=>e&&HINT[e.hint]?HINT[e.hint]:missing(e)?'Sul server manca il file '+SQL_ISCR+': l\'autore deve applicarlo dallo SQL Editor di Supabase (dopo aver pubblicato l\'app).':H.errText(e);
 const e_=s=>H.esc(s);
 export const STATI={richiesta:'Richiesta',attiva:'Attiva',sospesa:'Sospesa',ritirata:'Ritirata',conclusa:'Conclusa',rifiutata:'Rifiutata'};
@@ -242,7 +242,7 @@ const ONL={aperto:'⏳ Aperto (lo studente è su Stripe)',pagato:'✅ Pagato',sc
  da_controllare:'⚠️ Da controllare',rimborsato:'↩️ Rimborsato'};
 const MODI=[['spento','Spento','Gli studenti pagano solo come dici nelle istruzioni dell\'offerta.'],
  ['prova','Prova','«Paga online» nell\'app con la chiave di prova di Stripe: nessun addebito vero (carta 4242 4242 4242 4242).'],
- ['vero','Pagamenti veri','Gli studenti pagano davvero con carta. Serve la chiave «live» di Stripe; lo accende solo un amministratore.']];
+ ['vero','Pagamenti veri','Gli studenti pagano davvero con carta. Serve la chiave «live» di Stripe; lo accende solo il super amministratore.']];
 const stripeLink=x=>x.payment_intent?`https://dashboard.stripe.com/${x.live?'':'test/'}payments/${encodeURIComponent(x.payment_intent)}`:'';
 function onlHtml(){
  const s=I(),g=s.onl;
@@ -252,7 +252,7 @@ function onlHtml(){
  const l=g.pagamenti||[];
  return `<form class="box" id="isonl" aria-labelledby="isonl-t"><h3 id="isonl-t">Pagamento online con Stripe</h3>
   <p class="small mut">Con il pagamento acceso, accanto a ogni rata da pagare lo studente trova «💳 Paga online» e paga sulla pagina di Stripe (la carta non passa da Dextera). La rata risulta pagata da sola, con la ricevuta, appena Stripe conferma. I rimborsi si fanno dalla dashboard di Stripe: un rimborso completo annulla da solo il pagamento della rata.</p>
-  <fieldset><legend class="small">Modalità</legend>${MODI.map(([k,t,d])=>`<label class="ck"><input type="radio" name="modo" value="${k}"${g.modo===k?' checked':''}${(k==='vero'||g.modo==='vero')&&!g.admin&&g.modo!==k?' disabled':''}> <span><b>${t}</b><br><span class="small mut">${d}</span></span></label>`).join('')}</fieldset>
+  <fieldset><legend class="small">Modalità</legend>${MODI.map(([k,t,d])=>`<label class="ck"><input type="radio" name="modo" value="${k}"${g.modo===k?' checked':''}${(k==='vero'||g.modo==='vero')&&!H.V.super&&g.modo!==k?' disabled':''}> <span><b>${t}</b><br><span class="small mut">${d}</span></span></label>`).join('')}</fieldset>
   ${g.modo==='vero'?'<p class="small"><b>🔴 Pagamenti veri accesi.</b></p>':g.modo==='prova'?'<p class="small">🧪 Prova accesa: nessun addebito vero.</p>':''}
   <div class="row"><button class="btn acc">Salva la modalità</button></div></form>
  <div class="box"><div class="row sp"><h3>Pagamenti online</h3>

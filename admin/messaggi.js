@@ -22,7 +22,9 @@ export function messaggioA(id,nome){const m=M();m.dest={id,nome};H.V.tab='msg';H
 
 export function messaggiHtml(){
  const m=M(),e=H.esc;
- const to=m.dest?`<p>A: <b>${e(m.dest.nome||'persona scelta')}</b> <button type="button" class="btn" data-a="msgall">Manda a tutti</button></p>`
+ const sup=!!H.V.super,no=!m.dest&&!sup;
+ const to=m.dest?`<p>A: <b>${e(m.dest.nome||'persona scelta')}</b> ${sup?'<button type="button" class="btn" data-a="msgall">Manda a tutti</button>':''}</p>`
+  :no?'<p>Per scrivere a una persona apri la sua scheda in Utenti e scegli «✉️ Manda un messaggio». <span class="small mut">Il messaggio a tutti gli iscritti lo manda solo il super amministratore.</span></p>'
   :'<p>A: <b>tutti gli iscritti attivi</b>. <span class="small mut">Per scrivere a una persona apri la sua scheda in Utenti e scegli «✉️ Manda un messaggio».</span></p>';
  const list=m.list===null?'<p class="mut">Carico…</p>':m.list.length?`<ul class="mlist">${m.list.map(v=>`<li><b>${e(v.titolo)}</b>${v.testo?`<br>${e(v.testo)}`:''}
    <br><span class="small mut">${e(when(v.il))} · ${v.dest?'a '+e(v.dest_nome||'una persona'):'a tutti'} · ricevuto da ${Number(v.persone)||0}, letto da ${Number(v.lette)||0}${v.da?' · da '+e(v.da):''}</span></li>`).join('')}</ul>`
@@ -33,7 +35,7 @@ export function messaggiHtml(){
    <label class="f">Titolo (fino a 140 caratteri)<input type="text" id="mst" name="t" maxlength="140" required value="${e(m.t)}"></label>
    <label class="f">Testo (facoltativo, fino a 600 caratteri)<textarea name="x" maxlength="600" rows="4">${e(m.x)}</textarea></label>
    ${m.err?`<p class="msg err" role="alert">${e(m.err)}</p>`:''}
-   <div class="row"><button class="btn acc" ${m.busy?'disabled':''}>${m.busy?'Invio…':'Invia'}</button></div></form></div>
+   <div class="row"><button class="btn acc" ${m.busy||no?'disabled':''}>${m.busy?'Invio…':'Invia'}</button></div></form></div>
   <div class="box"><h2>Messaggi mandati</h2>${list}</div>`;
 }
 export function messaggiInput(t){if(t.form?.id!=='msgform')return;const m=M();if(t.name==='t')m.t=t.value;if(t.name==='x')m.x=t.value;}

@@ -244,6 +244,36 @@ function runGuida(come){
  }});
 }
 // prima apertura: dopo il primo disegno, senza finestre aperte
+/* ---------- glossario (v0.126.3): nomi a tema dell'app e nomi semplici, deciso dall'autore il 03/12/2026 (CLAUDE.md, «Nomi a tema») ---------- */
+const GLOSS=[['Struttura dello studio',[
+ ['Universo','Catalogo dei percorsi','tutti i percorsi tra cui scegliere in «Cosa studi?»'],
+ ['Galassia','Percorso','il programma di studio: Completo, MCB, Test UCBM'],
+ ['Sistema','Materia','Neurologia, Patologia e clinica… (nel gestionale e nei file si chiama ancora «corso»)'],
+ ['Pianeta','Unità','Arto inferiore, Ortopedia e traumatologia'],
+ ['Satellite','Argomento','Ginocchio, Fratture'],
+ ['Passo','Attività','Ossa, Reperi, Caso clinico'],
+ ['Esame del pianeta','Verifica dell\'unità','20 domande più un caso clinico'],
+ ['Satellite acceso','Argomento completato','tutti i passi fatti']]],
+ ['Gioco e gruppi',[
+ ['Flotta','Comunità','classifiche, casate, equipaggi'],
+ ['Casata grande','Squadra dell\'app','Nova, Pulsar, Quasar, Nebula'],
+ ['Casata del percorso','Squadra del percorso','Osteon, Myon, Neuron, Cor; Bios, Alchemia, Physis'],
+ ['Equipaggio','Gruppo di studio','fino a 10 persone con un codice'],
+ ['Stagione','Periodo di gara','di solito un mese'],
+ ['Capo e vice','Rappresentanti eletti','votati nella casata'],
+ ['XP e livello','Punti e livello',''],
+ ['Serie 🔥','Giorni di fila',''],
+ ['Maestria','Padronanza','da 0 a 3 per ogni struttura']]]];
+function glossario(b){
+ const dlg=$('conferma');
+ dlg.innerHTML=`<form method="dialog" class="gloss"><h2 id="conf-t">📖 Glossario</h2>
+  <p class="small mut">Nell'app lo studente vede i nomi a tema; qui, nelle iscrizioni, nelle ricevute e negli attestati si usano i nomi semplici.</p>
+  ${GLOSS.map(([g,r])=>`<h3>${esc(g)}</h3><div class="tscroll"><table><thead><tr><th scope="col">Nell'app</th><th scope="col">Nome semplice</th><th scope="col">Esempi</th></tr></thead>
+   <tbody>${r.map(([a,n,x])=>`<tr><th scope="row">${esc(a)}</th><td>${esc(n)}</td><td class="small">${esc(x)}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+  <div class="row"><button class="btn acc" value="ok">Chiudi</button></div></form>`;
+ dlg.onclose=()=>{dlg.onclose=null;b&&b.isConnected&&b.focus();};
+ dlg.returnValue='';dlg.showModal();dlg.querySelector('h2').tabIndex=-1;dlg.querySelector('h2').focus();
+}
 function autoGuida(){
  if(guidaVista())return;
  setTimeout(()=>{if(!guidaVista()&&V.user&&$('nav')&&!document.querySelector('dialog[open]'))runGuida('prima');},700);
@@ -256,7 +286,7 @@ function draw(){
   :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='msg'?messaggiHtml():segHtml();
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
   <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>`<li><button data-a="tab" data-v="${k}" aria-pressed="${V.tab===k}"${V.tab===k?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`).join('')}</ul>`).join('')}
-   <button type="button" class="btn nguide" data-a="guida">❓ Guida</button>
+   <button type="button" class="btn nguide" data-a="guida">❓ Guida</button><button type="button" class="btn nguide" data-a="glossario">📖 Glossario</button>
    <p class="nacc small mut">${esc(V.user&&V.user.email||'')}</p><button class="btn nout" data-a="out">Esci (anche dall'app in questo browser)</button></nav>
   <div id="pan">${body}</div></div>`;
 }
@@ -903,6 +933,7 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b||b.closest('dialog'))return;
  const a=b.dataset.a;
  if(a==='guida'){runGuida('rivista');return;}
+ if(a==='glossario'){glossario(b);return;}
  if(a==='menu'){V.menu=!V.menu;render();document.querySelector('[data-a=menu]')?.focus();if(V.menu)document.querySelector('#nav [aria-pressed=true]')?.focus();return;}
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('is')){e.preventDefault();await iscrClick(a,b);return;}

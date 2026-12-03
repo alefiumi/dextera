@@ -32,6 +32,31 @@ Dove questo file e la specifica differiscono, vale la specifica.
   o documentazione senza motivo.
 - Lingua dell'interfaccia e dei contenuti: italiano. Telefono prima di tutto (iPhone, Safari), accessibilità WCAG 2.1 AA.
 
+- **Nomi a tema** (decisi dall'autore il 03/12/2026): nell'app dello studente i nomi dello spazio, con il nome semplice vicino la
+  prima volta e nell'`aria-label`; nel gestionale, nelle iscrizioni, nelle ricevute, negli attestati e nella privacy i nomi semplici.
+  Gli identificatori del codice e del database non cambiano. Il gestionale ha il pulsante «📖 Glossario» sotto «❓ Guida» (`GLOSS` e
+  `glossario()` in `admin/admin.js`: tenerlo uguale a questa tabella). Per ora l'app dello studente usa ancora i nomi di prima.
+
+  | Nell'app (a tema) | Nome semplice (gestionale, documenti) | Nel codice | Esempi |
+  |---|---|---|---|
+  | Universo | Catalogo dei percorsi | `index.json` → `percorsi` | «Cosa studi?» |
+  | Galassia | Percorso | percorso (`base`, `mcb`, `ucbm`) | Completo, MCB, Test UCBM |
+  | Sistema | Materia | corso (`mappa.json`) | Neurologia, Patologia e clinica |
+  | Pianeta | Unità | pianeta | Arto inferiore, Ortopedia e traumatologia |
+  | Satellite | Argomento | satellite | Ginocchio, Fratture |
+  | Passo | Attività | passo | Ossa, Reperi, Caso clinico |
+  | Esame del pianeta | Verifica dell'unità | esame | 20 domande più un caso |
+  | Satellite acceso | Argomento completato | `acceso` | tutti i passi fatti |
+  | Flotta | Comunità | `soc`, flotta | classifiche, casate, equipaggi |
+  | Casata grande | Squadra dell'app | casata `app` | Nova, Pulsar, Quasar, Nebula |
+  | Casata del percorso | Squadra del percorso | casata `base`/percorso | Osteon, Myon, Neuron, Cor |
+  | Equipaggio | Gruppo di studio | crew | fino a 10 persone con un codice |
+  | Stagione | Periodo di gara | stagione | di solito un mese |
+  | Capo e vice | Rappresentanti eletti | capi | votati nella casata |
+  | XP e livello | Punti e livello | xp | |
+  | Serie 🔥 | Giorni di fila | streak | |
+  | Maestria | Padronanza | mastery (0–3) | |
+
 ## Fasi (sezione 9 della specifica)
 - **Fase 0 – Fondazione e contenuti verificabili** (in corso, niente SQL): nome, icone e manifest; chiavi e cache
   `dextera-`; barra a 4 schede; testi in `testi/`; `content/mappa.json`; pagina `revisione/`.
@@ -93,6 +118,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Dati personali che non si salvavano nell'app (visto dall'autore il 03/12/2026) e spazi di «Iscrivi uno studente» nel gestionale (nessun SQL): v0.126.2.
   L'app usava `upsert`, che sul server riscrive anche `user_id`, colonna senza permesso di aggiornamento (grant per colonna): ora `update` se la riga
   c'è e `insert` se manca (`saveAnag()` in `js/anagrafica.js`). Non usare `upsert` sulle tabelle con il permesso di update solo su alcune colonne.
+- Glossario dei nomi a tema nel gestionale («📖 Glossario» sotto «❓ Guida», nessun SQL): v0.126.3, vedi «Nomi a tema» in «Decisioni prese».
 - Pagamento online con Stripe, per ora in modalità di prova (SQL: `20261217090000_dextera_stripe.sql`; Edge Functions `dextera-stripe-checkout` e `dextera-stripe-webhook`): v0.126.0, vedi «Pagamento online con Stripe». Online il 02/12/2026: SQL applicato, Edge Functions pubblicate (webhook senza controllo del token), segreti di prova salvati dall'autore; manca solo «Prova» nel gestionale e il primo pagamento di prova.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 

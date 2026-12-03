@@ -39,7 +39,7 @@ button{cursor:pointer}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--mut);flex:1 1 12rem;min-width:0}
 .box>label.f,.item>label.f,dialog label.f{flex:none} /* in colonna la base di 12rem diventerebbe un'altezza */
-input[type=text],input[type=search],input[type=email],input[type=password],select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);width:100%;color:var(--ink)}
+input[type=text],input[type=search],input[type=email],input[type=password],input[type=tel],select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);width:100%;color:var(--ink)}
 textarea{min-height:4.5em;resize:vertical}
 label.ck{display:flex;gap:8px;align-items:center;font-size:.95rem;min-height:44px}
 label.ck input{width:20px;height:20px}
@@ -110,7 +110,7 @@ body{font-size:15.5px}
 .btn{border-radius:999px;border-color:var(--edge);padding:8px 16px;box-shadow:0 1px 0 #0000000a}
 .btn:active{transform:translateY(1px)}
 .btn.mini{min-height:36px;min-width:44px;padding:4px 10px;font-size:.875rem}
-input[type=text],input[type=search],input[type=email],input[type=password],input[type=date],input[type=number],select,textarea{border-color:var(--edge);border-radius:12px;background:var(--card)}
+input[type=text],input[type=search],input[type=email],input[type=password],input[type=tel],input[type=date],input[type=number],select,textarea{border-color:var(--edge);border-radius:12px;background:var(--card)}
 input[type=date]{min-height:44px;padding:8px 10px;border:1px solid var(--edge);width:100%;color:var(--ink);font:inherit}
 .list button{border-radius:14px;background:var(--card)}
 .item{border-radius:16px}
@@ -156,6 +156,7 @@ dialog:has(.gloss){max-width:min(44rem,calc(100vw - 32px))}.gloss h3{margin:4px 
 .fgrid label.f{flex:none}
 /* anagrafica nella scheda della persona (segreteria.js) */
 .agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:10px;margin:8px 0}
+#naform{display:grid;gap:14px}#naform fieldset{padding:6px 14px 10px}#naform fieldset:first-of-type label.ck+label.ck{margin-top:8px}#naform .row{margin:0}#naform .seg{margin-top:4px}
 #nares .tscroll{overflow-x:auto}#nares th,#nares td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}#nares code{font-size:1rem;letter-spacing:.04em;user-select:all}#nares td .btn{min-height:36px}
 .agrid label.f{flex:none;min-width:0}.agrid input{width:100%;min-width:0}.agrid .row{grid-column:1/-1}
 .ulist li{display:flex;align-items:center;gap:8px}

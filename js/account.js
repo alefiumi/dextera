@@ -344,7 +344,7 @@ export async function sync(full){
     const rows=Object.entries(S.xpBy).filter(([k,v])=>/^[a-z0-9-]{1,40}$/.test(k)&&v>0).map(([percorso,xp])=>({user_id:uid,percorso,xp:Math.min(1e8,Math.round(xp))}));
     if(rows.length){const {error}=await sb.from('dextera_percorsi_xp').upsert(rows,{onConflict:'user_id,percorso'});if(error)throw error;}
     if(JSON.stringify(S.xpBy)===snap)delete S.xpU;}}
-   else A.pxMissing=PX_WARN;}catch(e){A.warn='Punti dei percorsi non sincronizzati: riprovo più tardi.';}
+   else A.pxMissing=PX_WARN;}catch(e){A.warn='Punti delle galassie non sincronizzati: riprovo più tardi.';}
   const rows=Object.entries(S.mastery).map(([item_id,level])=>({user_id:uid,item_id,level,updated_at:new Date().toISOString()}));
   if(rows.length){const {error:e4}=await sb.from('mastery').upsert(rows,{onConflict:'user_id,item_id'});if(e4)throw e4;}
   const q=queue.all();
@@ -370,10 +370,10 @@ export async function sync(full){
    A.warn=A.cardMissing?'Copertina, badge in vetrina e titolo restano su questo telefono (gli amici non li vedono) finché sul server non c\'è il file '+BADGE_SQL+'.':'Copertina e titolo non sincronizzati: riprovo più tardi.';}
   // «Cosa studi?» (fase 6): tabella dextera_studio; senza il file SQL la scelta resta su questo telefono
   try{await syncStudio(sb,uid,full);A.studioMissing='';}catch(e){const m=/dextera_studio|schema cache|does not exist|PGRST205|42P01/i.test((e.message||'')+(e.code||''));
-   A.studioMissing=m?'La scelta di «Cosa studi?» resta su questo telefono finché sul server non c\'è il file '+STUDIO_SQL+'.':'';if(!m)A.warn='Scelta dei corsi non sincronizzata: riprovo più tardi.';}
+   A.studioMissing=m?'La scelta di «Cosa studi?» resta su questo telefono finché sul server non c\'è il file '+STUDIO_SQL+'.':'';if(!m)A.warn='Scelta dei sistemi non sincronizzata: riprovo più tardi.';}
   // percorso, impostazioni e segnalazioni (fase 1): se sul server mancano le tabelle restano in coda qui, senza bloccare il resto
   try{await syncPercorso(sb,uid,full);}catch(e){A.warn=/path_progress|dextera_settings|error_report|schema cache|does not exist|PGRST205|42P01/i.test((e.message||'')+(e.code||''))
-   ?'Percorso e segnalazioni restano su questo telefono finché sul server non c\'è il file supabase/migrations/20261121090000_dextera_percorso.sql.':'Percorso non sincronizzato: riprovo più tardi.';}
+   ?'Progressi dell\'universo e segnalazioni restano su questo telefono finché sul server non c\'è il file supabase/migrations/20261121090000_dextera_percorso.sql.':'Progressi dell\'universo non sincronizzati: riprovo più tardi.';}
   // calendario del ripasso (fase 2): stessa regola, con il suo file SQL
   try{await syncRipasso(sb,uid,full);}catch(e){A.warn=/review_items|schema cache|does not exist|PGRST205|42P01/i.test((e.message||'')+(e.code||''))
    ?'Il calendario del ripasso resta su questo telefono finché sul server non c\'è il file supabase/migrations/20261122090000_dextera_ripasso.sql.':'Ripasso non sincronizzato: riprovo più tardi.';}
@@ -404,7 +404,7 @@ async function checkResets(sb,uid){
  if(!z||z.t!==t||mine&&rows.length){
   S.azz={uid,t};
   if(mine&&rows.length){A.azzMsg=rows.some(r=>r.ambito==='tutto')?'Su richiesta, l\'amministratore ha azzerato i tuoi progressi: ripartono da zero anche su questo telefono.'
-   :'Su richiesta, l\'amministratore ha azzerato i progressi di un percorso: sono stati tolti anche da questo telefono.';head();}
+   :'Su richiesta, l\'amministratore ha azzerato i progressi di una galassia: sono stati tolti anche da questo telefono.';head();}
   try{localStorage.setItem('dextera-v1',JSON.stringify(S));}catch(e){}
  }
 }
@@ -429,7 +429,7 @@ export function clearPart(a){
 // Copertina, badge in vetrina e titolo scelto (fase 5) in dextera_profili: si leggono da sé e dagli amici accettati.
 // All'accesso vince la modifica più recente (S.prof.ct contro aggiornato_il); poi si invia quando cambia (S.prof.cu).
 export const BADGE_SQL='supabase/migrations/20261124090000_dextera_badge.sql';
-const BADGE_WARN='I badge nuovi del percorso e della Flotta restano su questo telefono finché sul server non c\'è il file '+BADGE_SQL+'.';
+const BADGE_WARN='I badge nuovi dell\'universo e della Flotta restano su questo telefono finché sul server non c\'è il file '+BADGE_SQL+'.';
 // v0.94.0: con il file dei gruppi anche la foto di copertina caricata (copertina_img; S.prof.bimg). Senza la colonna si manda il resto
 // e la foto resta qui (S.prof.bu = da mandare quando arriva il file). Una foto nascosta da un amministratore torna vuota dal server.
 let CIMG=null; // la colonna copertina_img c'è? (null = non ancora provato)
@@ -462,7 +462,7 @@ async function syncCard(sb,uid,full){
 
 // «Cosa studi?» (fase 6): percorso e corsi scelti in dextera_studio, così valgono su tutti i dispositivi. All'accesso vince la scelta
 // più recente (S.studio.t contro aggiornato_il); poi si invia quando cambia (S.studio.u).
-export const PX_WARN='Punti, satelliti accesi ed esami dei percorsi diversi dal completo, ed equipaggi per percorso, restano su questo telefono finché sul server non c\'è il file '+PX_SQL+'.';
+export const PX_WARN='Punti, satelliti accesi ed esami delle galassie diverse da quella completa, ed equipaggi per galassia, restano su questo telefono finché sul server non c\'è il file '+PX_SQL+'.';
 export const STUDIO_SQL='supabase/migrations/20261125090000_dextera_studio.sql';
 const PID=/^[a-z0-9-]{1,40}$/;
 async function syncStudio(sb,uid,full){

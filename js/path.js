@@ -54,7 +54,7 @@ function simCard(C){
  if(!I||!I.n)return ar;
  const mm=Math.round(I.sec/60);
  return `<div class="card info exam"><div class="kick">Simulazione del test</div><h2>Prova come il giorno del test</h2>
-  <p class="mut">${I.n} domande a scelta tra 5, circa ${mm} minuti, +1 / −0,2 / 0.${I.parziale?' Parziale: solo le materie pronte, con il tempo in proporzione.':''} Sempre aperta: non serve finire il percorso.</p>
+  <p class="mut">${I.n} domande a scelta tra 5, circa ${mm} minuti, +1 / −0,2 / 0.${I.parziale?' Parziale: solo le materie pronte, con il tempo in proporzione.':''} Sempre aperta: non serve aver finito i pianeti.</p>
   ${last?`<p class="pn">Ultima: ${String(last.pt).replace('.',',')} punti su ${last.n} (${esc(P.itDate(last.d))})</p>`:''}
   <button class="btn" data-p="sim">Inizia la simulazione</button></div>`+ar;
 }
@@ -137,7 +137,7 @@ function rwText(rw){
  return `🎉 ${[np?`${np} ${np===1?'passo fatto':'passi fatti'}`:'',ns?`${ns} ${ns===1?'satellite acceso':'satelliti accesi'}`:''].filter(Boolean).join(' e ')}! +${xp} XP`;
 }
 export function renderPath(){
- if(!P.ready()){$('panel').innerHTML=`<div class="path"><div class="h">Il tuo percorso</div><p class="mut">I contenuti del percorso non sono ancora su questo telefono: apri l'app una volta con la connessione.</p></div>`;return;}
+ if(!P.ready()){$('panel').innerHTML=`<div class="path"><div class="h">Il tuo universo</div><p class="mut">I contenuti dell'universo non sono ancora su questo telefono: apri l'app una volta con la connessione.</p></div>`;return;}
  if(app.L){renderLesson();return;} // renderLesson cambia figura se la domanda è di un altro corso
  if(!S.studio)return studioScreen(); // «Cosa studi?» alla prima apertura (fase 6)
  const rw=P.checkProgress();if(rw.length){save();head();toast(rwText(rw));}
@@ -155,12 +155,12 @@ export function renderPath(){
  const IC={mappa:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.2" fill="none" transform="rotate(-20 12 12)"/></svg>',elenco:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none"/></svg>'};
  const tog=`<div class="seg2" role="group" aria-label="Vista">${[['mappa','Mappa'],['elenco','Elenco']].map(([v,n])=>`<button data-p="mode" data-v="${v}" aria-pressed="${ui.mode===v}" title="${n}">${IC[v]}<span class="sr">${n}</span></button>`).join('')}</div>`;
  // nel satellite la mappa mostra il suo pianeta con il satellite evidenziato (sul telefono è nascosta: contano i passi)
- const mapBody=ui.mode==='elenco'?`<div class="lcard">${listHtml(g)}</div>`:`<div class="mapw">${ui.lvl==='universo'?universeSvg():ui.lvl==='sistema'?systemSvg(g):planetSvg(curP,g,ui.lvl==='satellite'?sat:null)}<div class="mapbar"><p class="maph" aria-hidden="true">${ui.lvl==='universo'?'Tocca un corso per aprirlo':(ui.lvl==='sistema'?'Tocca un pianeta':'Tocca un satellite')+' · pizzica o trascina per esplorare'}</p>${zoomBar()}</div></div>`;
+ const mapBody=ui.mode==='elenco'?`<div class="lcard">${listHtml(g)}</div>`:`<div class="mapw">${ui.lvl==='universo'?universeSvg():ui.lvl==='sistema'?systemSvg(g):planetSvg(curP,g,ui.lvl==='satellite'?sat:null)}<div class="mapbar"><p class="maph" aria-hidden="true">${ui.lvl==='universo'?'Tocca un sistema per aprirlo':(ui.lvl==='sistema'?'Tocca un pianeta':'Tocca un satellite')+' · pizzica o trascina per esplorare'}</p>${zoomBar()}</div></div>`;
  const side=ui.lvl==='satellite'?satHtml(sat,g):infoHtml(g,curP);
  // pulsante Indietro: sale di un livello (nell'app installata su iPhone non c'è il tasto del browser)
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
  const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro">‹</button>`:'';
- $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa del percorso"><div class="phead">${back}${bc}${tog}</div>${mapBody}</section>
+ $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${mapBody}</section>
   <div class="pside">${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
  // briciole lunghe sul telefono: si vede la fine (dove sei)
  
@@ -198,18 +198,18 @@ function infoHtml(g,pl){
    <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${legend()}</div>${ST.studiaCard([[pl.id,'']])}${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
  }
  if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="kick">Universo</div><h2>Cosa studi?</h2>
-  <p class="mut">Ogni percorso è lo stesso universo visto con lenti diverse: i progressi valgono in tutti. Ogni corso è un sistema solare: i pianeti sono le grandi parti della materia, i satelliti gli argomenti da studiare. I corsi che segni vengono prima e da loro partono Continua e il Ripasso del giorno.</p>
+  <p class="mut">Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM…): è lo stesso universo visto con lenti diverse e i progressi valgono in tutte. Ogni sistema solare è una materia: i pianeti sono le sue unità, i satelliti gli argomenti da studiare. I sistemi che segni vengono prima e da loro partono Continua e il Ripasso del giorno.</p>
   ${studioForm(P.percorsoId(),S.studio?.corsi||[],false)}
   ${pbar(lit,all.length)}<p class="pn">${esc(C.nome)}: ${lit} satelliti accesi su ${all.length}</p></div>`;
  return `<div class="card info"><div class="kick">Sistema · ${esc(pName())}</div><h2>${esc(C.nome)}</h2>
-  <p class="mut">${P.pianeti().length} pianeti e ${all.length} satelliti, tutti aperti: parti ${neuroC(C)||P.isQuizC(C)?'dall\'argomento':'dalla regione'} che stai studiando a lezione. Tocca un pianeta per vedere i suoi satelliti.</p>${P.corsi().length>1?`<button class="lnk" data-p="lvl" data-lvl="universo">Cambia corso</button>`:''}
+  <p class="mut">${P.pianeti().length} pianeti e ${all.length} satelliti, tutti aperti: parti ${neuroC(C)||P.isQuizC(C)?'dall\'argomento':'dalla regione'} che stai studiando a lezione. Tocca un pianeta per vedere i suoi satelliti.</p>${P.corsi().length>1?`<button class="lnk" data-p="lvl" data-lvl="universo">Cambia sistema</button>`:''}
   ${pbar(lit,all.length)}<p class="pn">${lit} satelliti accesi su ${all.length}</p>${legend()}</div>${ST.studiaCard([[C.id,'']])}${simCard(C)}`;
 }
 // riga sulla luce del pianeta nel suo riquadro: a parole cosa dice il disegno
 function glowHtml(pl){
  const g=P.planetGlow(pl);
  const t={nuovo:'Il pianeta è spento: si accende man mano che fai i passi dei suoi satelliti.',
-  corso:`Il pianeta si sta accendendo: ${Math.round(g.p*100)}% del percorso fatto.`,
+  corso:`Il pianeta si sta accendendo: ${Math.round(g.p*100)}% della strada fatta.`,
   pronto:"Tutti i satelliti sono accesi: supera l'esame per dare al pianeta la luce piena.",
   esperto:g.f>=.99?'Luce piena: hai superato l\'esame e i ripassi sono in ordine.':'Il pianeta si scurisce piano piano quando si avvicina il ripasso: ripassa per tenerlo acceso.',
   ripassare:'Alcune strutture sono da ripassare: il pianeta si è scurito. Ripassa per riaccenderlo.'}[g.st];
@@ -232,10 +232,10 @@ function studioForm(pid,sel,first){
  const cat=P.percorsiCat(),cs=P.corsiDi(pid),on=c=>!sel.length||sel.includes(c.id);
  // percorso: menu a scomparsa (v0.107.0) con il percorso scelto in vista; dentro le scelte (radio). Scegliendo si richiude
  const cur=cat.find(x=>x.id===pid)||cat[0];
- return `<details class="pmenu"><summary><span class="kick">Percorso</span><span class="pmcur"><b>${esc(cur?.nome||'')}</b>${cur?.bozza?' <small class="tag">bozza</small>':''}</span><span class="pmarr" aria-hidden="true">▾</span></summary>
-  <fieldset class="pstudio"><legend class="sr">Scegli il percorso</legend>${cat.map(x=>`<label class="popt${x.ok?'':' off'}"><input type="radio" name="spercorso" data-p="spercorso" value="${esc(x.id)}"${x.id===pid?' checked':''}${x.ok?'':' disabled'}>
+ return `<details class="pmenu"><summary><span class="kick">Galassia</span><span class="pmcur"><b>${esc(cur?.nome||'')}</b>${cur?.bozza?' <small class="tag">bozza</small>':''}</span><span class="pmarr" aria-hidden="true">▾</span></summary>
+  <fieldset class="pstudio"><legend class="sr">Scegli la galassia (il percorso di studio)</legend>${cat.map(x=>`<label class="popt${x.ok?'':' off'}"><input type="radio" name="spercorso" data-p="spercorso" value="${esc(x.id)}"${x.id===pid?' checked':''}${x.ok?'':' disabled'}>
    <span><b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}${x.ok?'':' <small class="mut">in arrivo</small>'}</span></label>`).join('')}</fieldset></details>
-  ${materieHtml(pid)}<fieldset class="pstudio"><legend class="kick">I tuoi corsi</legend>${testDi(pid).length?'<p class="mut">L\'anatomia che il test chiede è dentro Biologia, nell\'argomento «Anatomia e fisiologia»: si studia sulle figure dei corsi di anatomia.</p>':''}${cs.map(c=>`<label class="popt"><input type="checkbox" data-p="scorso" value="${esc(c.id)}"${on(c)?' checked':''}>
+  ${materieHtml(pid)}<fieldset class="pstudio"><legend class="kick">I tuoi sistemi (materie)</legend>${testDi(pid).length?'<p class="mut">L\'anatomia che il test chiede è dentro Biologia, nell\'argomento «Anatomia e fisiologia»: si studia sulle figure dei sistemi di anatomia.</p>':''}${cs.map(c=>`<label class="popt"><input type="checkbox" data-p="scorso" value="${esc(c.id)}"${on(c)?' checked':''}>
    <span>${icoOf(c)} <b>${esc(c.nome)}</b> <small class="mut">${P.withPercorso(pid,()=>P.pianeti(c).length)||c.pianeti.length} pianeti</small></span></label>`).join('')}
 </fieldset>`;
 }
@@ -255,8 +255,8 @@ function materieHtml(pid){
 }
 function studioScreen(){
  const d=draft||(draft={percorso:'base',corsi:[]});
- $('panel').innerHTML=`<div class="path pv-studio"><div class="card info studio"><div class="kick">Benvenuto nel percorso</div><h2 id="sth" tabindex="-1">Cosa studi?</h2>
-  <p class="mut">Scegli il percorso e i corsi che ti interessano: vengono prima sulla mappa e da loro partono Continua, la stella guida e il Ripasso del giorno. Gli altri corsi restano aperti e i progressi valgono ovunque. Puoi cambiare quando vuoi dall'universo.</p>
+ $('panel').innerHTML=`<div class="path pv-studio"><div class="card info studio"><div class="kick">Benvenuto nell'universo</div><h2 id="sth" tabindex="-1">Cosa studi?</h2>
+  <p class="mut">Scegli la galassia (il tuo percorso di studio) e i sistemi (le materie) che ti interessano: vengono prima sulla mappa e da loro partono Continua, la stella guida e il Ripasso del giorno. Gli altri sistemi restano aperti e i progressi valgono ovunque. Puoi cambiare quando vuoi dall'universo.</p>
   ${studioForm(d.percorso,d.corsi,true)}
   <button class="btn" data-p="sgo">Inizia</button><button class="btn alt" data-p="sskip">Decidi dopo</button></div></div>`;
  try{$('sth').focus({preventScroll:true});}catch(e){}
@@ -364,13 +364,13 @@ function universeSvg(bw=ubox[0],bh=ubox[1]){
   const d=+(RM*k*.62).toFixed(1),r=+(Math.max(11,fs*1.05)).toFixed(1),x=+(X+d).toFixed(1),y=+(Y-d).toFixed(1);
   return `<g class="umark${cur?' ucur':''}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${(y+r*.36).toFixed(1)}" text-anchor="middle" style="font-size:${(r*1.05).toFixed(1)}px">${cur?'🚀':'🔖'}</text></g>`;};
  const sys=(c,p)=>{const pl=P.pianeti(c),ss=P.satelliti(null,c),lit=ss.filter(s=>P.lit(s)).length;
-  return `<a href="#" data-p="corso" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: ${pl.length} pianeti, ${ss.length} satelliti, ${lit} accesi${c===C?', aperto':''}${P.isMine(c)&&S.studio?.corsi?.length?', tra i tuoi corsi':''}"${c===C?' aria-current="true"':''}>
+  return `<a href="#" data-p="corso" data-id="${esc(c.id)}" role="button" aria-label="Sistema ${esc(c.nome)}: ${pl.length} pianeti, ${ss.length} satelliti, ${lit} accesi${c===C?', aperto':''}${P.isMine(c)&&S.studio?.corsi?.length?', tra i tuoi sistemi':''}"${c===C?' aria-current="true"':''}>
   ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+9}" class="hit"/>${disc(c,true)}${sun(0,0,21,c)}`,c)}${mark(c,p)}${lab(c,p,P.isMine(c)?'lab big':'lab big dim',`${pl.length} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`)}</a>`;};
  // corso in arrivo: pianeti spenti (senza luce: non ha passi), si tocca per vedere il programma
  const arr=(c,p)=>`<a href="#" data-p="arrivo" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: in arrivo, ${c.pianeti.length} pianeti. Tocca per vedere il programma"${ui.arr===c.id?' aria-current="true"':''}>
   ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+9}" class="hit"/>${disc(c,false)}${sun(0,0,18,c)}<circle cx="0" cy="0" r="18" fill="#05071a" opacity=".35"/>`,c)}${lab(c,p,'lab big dim','in arrivo')}</a>`;
  const P0=L.map((c,i)=>pos(i));const ci=L.indexOf(C);mapFocus=H>bh+1?(ci>=0?P0[ci]:[W/2,bh/2]):null;
- return `${svgOpen(H,'Universo dei corsi',W)}${galaxy(W,H,hash(P.percorsoId()||'base'),W/2,UTOP+(H-UTOP)/2,true)}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
+ return `${svgOpen(H,'Universo dei sistemi',W)}${galaxy(W,H,hash(P.percorsoId()||'base'),W/2,UTOP+(H-UTOP)/2,true)}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
 }
 function systemSvg(g){
  // pianeti su orbite ellittiche inclinate, ad angoli diversi (angolo aureo da un punto che dipende dal corso); intorno a ogni pianeta
@@ -544,9 +544,9 @@ export function pathChange(e){
   const box=e.target.closest('.card'),ids=[...box.querySelectorAll('input[data-p=scorso]')],pid=box.querySelector('input[data-p=spercorso]:checked')?.value||'base';
   let sel=ids.filter(x=>x.checked).map(x=>x.value);if(sel.length===ids.length)sel=[];
   if(sp){const ok=new Set(P.corsiDi(pid).map(c=>c.id));sel=sel.filter(x=>ok.has(x));}
-  if(sc&&!ids.some(x=>x.checked)){sc.checked=true;toast('Tieni almeno un corso.');return;}
+  if(sc&&!ids.some(x=>x.checked)){sc.checked=true;toast('Tieni almeno un sistema.');return;}
   if(!S.studio){draft={percorso:pid,corsi:sel};studioScreen();if(sp)$('panel').querySelector('.pmenu summary')?.focus({preventScroll:true});return;}
-  P.setStudio(pid,sel);if(sp){ui.c='';P.setCorso('');}save();keep();renderPath();toast(sp?'Percorso: '+pName():'Corsi aggiornati');
+  P.setStudio(pid,sel);if(sp){ui.c='';P.setCorso('');}save();keep();renderPath();toast(sp?'Galassia: '+pName():'Sistemi aggiornati');
   if(sp)$('panel').querySelector('.pmenu summary')?.focus({preventScroll:true});
   return;
  }

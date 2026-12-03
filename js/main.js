@@ -40,7 +40,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
  const hadController=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.addEventListener('message',e=>{
   if(e.data&&e.data.type==='content-updated'){if($('gate').hidden)toast('Contenuti aggiornati: li vedrai alla prossima apertura dell\'app.');
-   notify({tipo:'contenuti',gruppo:'sistema',titolo:'Contenuti aggiornati',testo:'Domande, testi e corsi nuovi arrivano alla prossima apertura dell\'app.',chiave:'cont:'+(Number(e.data.version)||0),loc:1});}
+   notify({tipo:'contenuti',gruppo:'sistema',titolo:'Contenuti aggiornati',testo:'Domande, testi e sistemi nuovi arrivano alla prossima apertura dell\'app.',chiave:'cont:'+(Number(e.data.version)||0),loc:1});}
   if(e.data&&e.data.type==='models-ready'){toast('✅ Atlante 3D salvato: encefalo, muscoli e tutti gli strati funzionano anche senza connessione.');refreshOfflineBadge();}
  });
  // Prima presa di controllo = app e contenuti sono stati copiati sul dispositivo.

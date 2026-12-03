@@ -390,7 +390,7 @@ function foot(slot){
 function headHtml(L){
  const tot=L.slots.length||1,done=Math.min(L.si,tot),h=!L.hearts0?'':`<span aria-label="Cuori: ${L.hearts} su ${L.maxH||L.hearts0}">${'❤️'.repeat(Math.max(0,L.hearts))}${'🖤'.repeat(Math.max(0,(L.hearts0||0)-L.hearts))}</span>`;
  // pulsante Indietro (v0.108.0, al posto della ✕): dice dove si torna
- const dove=L.kind==='sfida'?'alla Flotta':L.tab==='play'?'alla Palestra':L.kind==='esame'?'al pianeta':L.kind==='ripasso'&&!L.sat?'al percorso':'al satellite';
+ const dove=L.kind==='sfida'?'alla Flotta':L.tab==='play'?'alla Palestra':L.kind==='esame'?'al pianeta':L.kind==='ripasso'&&!L.sat?'all\'universo':'al satellite';
  return `<div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: torna ${dove}" title="Torna ${dove}"><span aria-hidden="true">‹</span> Indietro</button>
   <div class="lbar" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${done}"><i style="width:${done/tot*100}%"></i></div>${h}</div>`;
 }
@@ -576,7 +576,7 @@ function endScreen(L){
   (L.kind==='quiz'&&!done?`<button class="btn" data-l="again" data-k="quiz">Riprova</button>`:'')+
   (L.kind==='ripasso'&&L.daily&&P.moreAvail()?`<button class="btn" data-l="more">Altre ${Math.min(P.R().ripasso.altre,P.moreAvail())}</button>`:'')+
   (ex&&L.weak?L.weak.map(s=>`<button class="btn" data-l="exrev" data-id="${esc(s.id)}">↻ Ripassa ${esc(s.nome)}</button>`).join(''):'')+
-  `<button class="btn alt" data-l="quit">${ex?'Torna al pianeta':L.kind==='ripasso'&&!L.sat?'Torna al percorso':'Torna al satellite'}</button>`;
+  `<button class="btn alt" data-l="quit">${ex?'Torna al pianeta':L.kind==='ripasso'&&!L.sat?'Torna all\'universo':'Torna al satellite'}</button>`;
  const exh=ex?`<p class="party ${L.passed?'okh':'koh'}">${L.passed?'✅ Esame superato':'❌ Esame non superato'}</p>${L.caso?`<p>Caso clinico: ${L.solved?'risolto':'non risolto'}</p>`:''}`+
   (!L.passed?`<p>${L.ok<L.need?`Servivano almeno ${L.need} risposte giuste. `:''}${L.weak?.length?`I satelliti più deboli: <b>${L.weak.map(s=>esc(s.nome)).join('</b> e <b>')}</b>. Ripassali e poi riprova: le domande saranno diverse.`:''}</p>`:''):'';
  $('panel').innerHTML=`<div class="res"><div class="kick">Risultato</div><div class="h" id="lq" tabindex="-1">${title(L)}</div>${exh}${stars}<div class="rtiles"><div><b>${L.ok}/${L.n}</b><small>giuste</small></div><div><b>+${L.gain}</b><small>XP</small></div>${L.hearts0?`<div><b>${L.hearts>0?'❤️ '+L.hearts:'🖤 0'}</b><small>${L.hearts>0?'cuori':'cuori finiti'}</small></div>`:''}</div>

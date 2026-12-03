@@ -146,7 +146,7 @@ function results(L){
   <table class="stab"><caption class="sub">Per materia</caption><thead><tr><th scope="col">Materia</th><th scope="col">Giuste</th><th scope="col">Sbagliate</th><th scope="col">In bianco</th><th scope="col">Punti</th></tr></thead><tbody>${rows}</tbody></table>
   ${L.weak.length?`<div class="sub">Argomenti da ripassare</div><p class="mut">Dove hai sbagliato o lasciato in bianco di più.</p>${L.weak.map(t=>`<button class="btn alt" data-l="ssat" data-id="${esc(t.id)}">Studia «${esc(t.nome)}»</button>`).join('')}`:''}
   <div class="sub">Le domande, una per una</div><p class="mut">Prima quelle sbagliate e in bianco. Domande scritte dall'AI, da verificare.</p><ol class="srev">${order.map(j=>item(L.slots[j],j)).join('')}</ol>
-  <button class="btn" data-l="sagain">Nuova simulazione</button><button class="btn alt" data-l="quit">Torna al percorso</button></div>`;
+  <button class="btn" data-l="sagain">Nuova simulazione</button><button class="btn alt" data-l="quit">Torna all'universo</button></div>`;
  try{$('lq').focus({preventScroll:true});}catch(e){}
 }
 

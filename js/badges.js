@@ -72,7 +72,7 @@ const PSEP='-';
 export const ppBadgeId=(id,pid)=>pid&&pid!=='base'?id+PSEP+pid:id;
 export const isPpVariant=id=>{build();return BADGES5.some(b=>b.pp&&id.startsWith(b.id+PSEP));};
 const pName=pid=>(P.percorsiCat().find(x=>x.id===pid)?.nome)||pid;
-function variant(b,pid){return {...b,id:ppBadgeId(b.id,pid),name:b.name+' · '+pName(pid),desc:b.desc+' nel percorso '+pName(pid),pid};}
+function variant(b,pid){return {...b,id:ppBadgeId(b.id,pid),name:b.name+' · '+pName(pid),desc:b.desc+' nella galassia '+pName(pid),pid};}
 // un badge dal suo id (anche le varianti per percorso), per profilo, vetrina e titoli
 export function badgeById(id){
  build();

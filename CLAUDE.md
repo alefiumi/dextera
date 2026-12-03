@@ -35,7 +35,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - **Nomi a tema** (decisi dall'autore il 03/12/2026): nell'app dello studente i nomi dello spazio, con il nome semplice vicino la
   prima volta e nell'`aria-label`; nel gestionale, nelle iscrizioni, nelle ricevute, negli attestati e nella privacy i nomi semplici.
   Gli identificatori del codice e del database non cambiano. Il gestionale ha il pulsante «📖 Glossario» sotto «❓ Guida» (`GLOSS` e
-  `glossario()` in `admin/admin.js`: tenerlo uguale a questa tabella). Per ora l'app dello studente usa ancora i nomi di prima.
+  `glossario()` in `admin/admin.js`: tenerlo uguale a questa tabella). Dalla v0.127.0 l'app usa Galassia e Sistema (prima «percorso» e «corso») e la scheda in basso si chiama **Universo** (id `path`, `#tab-path`); i badge di sempre (es. «Primo corso») restano come in `badge_classes`, in comune con BodyMania.
 
   | Nell'app (a tema) | Nome semplice (gestionale, documenti) | Nel codice | Esempi |
   |---|---|---|---|
@@ -119,6 +119,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   L'app usava `upsert`, che sul server riscrive anche `user_id`, colonna senza permesso di aggiornamento (grant per colonna): ora `update` se la riga
   c'è e `insert` se manca (`saveAnag()` in `js/anagrafica.js`). Non usare `upsert` sulle tabelle con il permesso di update solo su alcune colonne.
 - Glossario dei nomi a tema nel gestionale («📖 Glossario» sotto «❓ Guida», nessun SQL): v0.126.3, vedi «Nomi a tema» in «Decisioni prese».
+- Nomi a tema nell'app dello studente (nessun SQL): v0.127.0. Galassia al posto di percorso e Sistema al posto di corso in «Cosa studi?» (con il nome semplice tra parentesi), universo, sistema, Profilo, Flotta, tour, aiuto e avvisi; scheda in basso «Universo»; «Torna all'universo» nelle lezioni. Prova: `nomi.mjs` nelle note delle sessioni.
 - Pagamento online con Stripe, per ora in modalità di prova (SQL: `20261217090000_dextera_stripe.sql`; Edge Functions `dextera-stripe-checkout` e `dextera-stripe-webhook`): v0.126.0, vedi «Pagamento online con Stripe». Online il 02/12/2026: SQL applicato, Edge Functions pubblicate (webhook senza controllo del token), segreti di prova salvati dall'autore; manca solo «Prova» nel gestionale e il primo pagamento di prova.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 

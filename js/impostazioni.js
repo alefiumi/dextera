@@ -94,7 +94,7 @@ function classiSec(){
 }
 // domande frequenti: risposte brevi su come funziona l'app (niente dati anatomici)
 const FAQ=[
- ['Come funziona il Percorso?','Ogni corso è un sistema solare: i pianeti sono le regioni, i satelliti le zone. Ogni satellite ha dei passi (per esempio ossa, reperi, muscoli, caso clinico): ogni passo è una lezione breve. Finiti i passi il satellite si accende; con tutti i satelliti accesi si apre l\'esame del pianeta.'],
+ ['Come funziona l\'Universo?','Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM) e ogni sistema solare una materia: i pianeti sono le unità, i satelliti gli argomenti. Ogni satellite ha dei passi (per esempio ossa, reperi, muscoli, caso clinico): ogni passo è una lezione breve. Finiti i passi il satellite si accende; con tutti i satelliti accesi si apre l\'esame del pianeta.'],
  ['Cos\'è il ripasso del giorno?','Le strutture che conosci tornano a intervalli sempre più lunghi (1, 3, 7, 14, 30 e 60 giorni). Il ripasso del giorno ne propone al massimo 10 e vale come giorno di serie. Se metti la data dell\'esame di un pianeta, i ripassi si avvicinano.'],
  ['Funziona senza connessione?','Sì. Apri l\'app una volta con la rete e aspetta il messaggio «Pronta»: da lì lezioni, Palestra e Atlante funzionano anche in modalità aereo. Classifiche, Flotta e notifiche dagli amici vogliono la rete; i progressi fatti offline partono appena torna.'],
  ['Mi serve un account?','No: senza account si gioca tutto e i progressi restano su questo dispositivo. Con un account (gratuito) li ritrovi su altri dispositivi, entri nelle classifiche e nella Flotta con gli amici.'],

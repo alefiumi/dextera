@@ -42,7 +42,7 @@ export function classiHtml(){
  if(CL.missing)return '<p class="mut">Le classi non sono ancora attive sul server.</p>';
  const rows=CL.list.map(c=>`<li class="clrow"><div><b>${esc(c.nome)}</b><small class="mut">${c.docenti?.length?'Docenti: '+c.docenti.map(esc).join(', '):'Nessun docente per ora'}</small></div>
   <button type="button" class="chip" data-set="cl-esci" data-id="${esc(c.id)}" aria-label="Esci dalla classe ${esc(c.nome)}">Esci</button></li>`).join('');
- return `<p class="mut">Nella classe i tuoi docenti vedono il tuo nome utente, XP, serie, ultima attività e i satelliti accesi del percorso. Non vedono la tua email.</p>
+ return `<p class="mut">Nella classe i tuoi docenti vedono il tuo nome utente, XP, serie, ultima attività e i satelliti accesi della galassia. Non vedono la tua email.</p>
   ${rows?`<ul class="cllist">${rows}</ul>`:'<p class="mut">Non sei in nessuna classe.</p>'}
   <form class="clform" data-set="cl-form"><label for="cl-cod">Codice della classe</label><div class="clin"><input id="cl-cod" name="cod" autocomplete="off" autocapitalize="characters" maxlength="8" inputmode="text" placeholder="ES. K7QW3M"><button type="submit" class="btn"${CL.busy?' disabled':''}>Entra</button></div></form>
   <p class="mut" role="status" aria-live="polite">${CL.err?'⚠️ '+esc(CL.err):CL.msg?'✅ '+esc(CL.msg):''}</p>`;

@@ -75,7 +75,7 @@ function pathsHtml(){
    <div class="pbar" role="progressbar" aria-label="Completamento di ${esc(x.nome)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
    <small class="mut">${pct}% completato · ${c.lit} su ${c.n} satelliti accesi${c.pianeti?` · ${c.esami} su ${c.pianeti} esami`:''}</small></li>`;}).join('');
  const {L:T}=level();
- return `<div class="card pfpc"><div class="kick">Percorsi</div><h2>Livello totale ${T}</h2><p class="mut">${S.xp.toLocaleString('it')} XP in tutto. Ogni percorso ha il suo livello con gli XP guadagnati lì; maestria, ripasso e passi fatti valgono in tutti.</p><ul class="pfpl">${rows}</ul></div>`;
+ return `<div class="card pfpc"><div class="kick">Galassie</div><h2>Livello totale ${T}</h2><p class="mut">${S.xp.toLocaleString('it')} XP in tutto. Ogni galassia (percorso di studio) ha il suo livello con gli XP guadagnati lì; maestria, ripasso e passi fatti valgono in tutti.</p><ul class="pfpl">${rows}</ul></div>`;
 }
 
 // Studio: obiettivo del giorno (anello come nel Percorso, scelta 30/60/120 XP), serie con gli scudi, date d'esame dei pianeti
@@ -99,16 +99,16 @@ function studyHtml(){
 function compHtml(){
  if(!P.ready())return ['',''];
  const cs=[...P.corsi(),...P.corsiOspiti()],c=cs.find(x=>x.id===PS.c)||P.corso();PS.c=c.id; // con i corsi dei satelliti ospiti (UCBM)
- const chips=cs.length>1?`<div class="chips pmods" role="group" aria-label="Corso">${cs.map(x=>`<button class="chip${x===c?' on':''}" aria-pressed="${x===c}" data-pf="pc" data-v="${esc(x.id)}">${esc(x.nome)}</button>`).join('')}</div>`:'';
+ const chips=cs.length>1?`<div class="chips pmods" role="group" aria-label="Sistema">${cs.map(x=>`<button class="chip${x===c?' on':''}" aria-pressed="${x===c}" data-pf="pc" data-v="${esc(x.id)}">${esc(x.nome)}</button>`).join('')}</div>`:'';
  const ax=radar(c,PS.r),seg=`<div class="seg3" role="group" aria-label="Vista del radar">${[['passi','Per passo'],['regioni','Per regione']].map(([v,t])=>`<button data-pf="rm" data-v="${v}" aria-pressed="${PS.r===v}">${t}</button>`).join('')}</div>`;
  const tot=ax.length?Math.round(ax.reduce((a,x)=>a+x.v,0)/ax.length*100):0;
  const comp=`<div class="card pfc"><div class="kick">Competenze</div><h2>${esc(c.nome)} · ${tot}%</h2>${chips}${seg}${radarSvg(ax,'Radar delle competenze, '+(PS.r==='passi'?'per passo':'per regione'))}
-  <p class="mut">Ogni asse è la maestria media di tutte le strutture del corso ${PS.r==='passi'?'per quel tipo di passo (i casi clinici: satelliti con il caso risolto)':'di quella regione'}, anche quelle non ancora iniziate.</p></div>`;
+  <p class="mut">Ogni asse è la maestria media di tutte le strutture del sistema ${PS.r==='passi'?'per quel tipo di passo (i casi clinici: satelliti con il caso risolto)':'di quella regione'}, anche quelle non ancora iniziate.</p></div>`;
  if(!hasSagoma(c))return ['',comp];
  const L=satList(c),lit=L.filter(x=>x.st==='acceso'||x.st==='brillante'||x.st==='ripassare').length;
  const sag=`<div class="card pfs"><div class="kick">Sagoma</div><h2>${lit} su ${L.length} satelliti accesi</h2>${chips}<div class="sagw">${sagoma(c)}</div>
   <ul class="legend aleg" aria-label="Colori della maestria">${['da studiare','iniziato','in corso','padroneggiato'].map((t,i)=>`<li><span class="mdot m${i}" aria-hidden="true">${i}</span>${t}</li>`).join('')}</ul>
-  <p class="mut">Tocca una zona o un simbolo per aprire il suo satellite nel Percorso.</p>
+  <p class="mut">Tocca una zona o un simbolo per aprire il suo satellite nell'Universo.</p>
   <details class="sats"><summary>Stato dei satelliti</summary><ul>${L.map(({s,st})=>`<li><button class="srow" data-pf="sat" data-id="${esc(s.id)}"><span class="sn">${esc(s.nome)}</span><small>${P.STATI[st]}</small></button></li>`).join('')}</ul></details></div>`;
  return [sag,comp];
 }

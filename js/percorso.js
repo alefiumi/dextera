@@ -389,7 +389,7 @@ export function fromLegacy(keys){
  return n;
 }
 export function legacyFlush(){const q=S.legacyQ;if(!q?.length||!ready())return 0;delete S.legacyQ;const n=fromLegacy(q);if(n)S.legacy=(S.legacy||0)+n;return n;}
-export const legacyText=n=>`🧭 Dai tuoi progressi di BodyMania: ${n} ${n===1?'struttura segnata come vista':'strutture segnate come viste'} nel Percorso.`;
+export const legacyText=n=>`🧭 Dai tuoi progressi di BodyMania: ${n} ${n===1?'struttura segnata come vista':'strutture segnate come viste'} nell'Universo.`;
 // chiavi di un satellite con dati usabili (le strutture con un dato segnalato non contano)
 export function satKeys(sat){const L=kidx().s.get(sat.id)||[],seen=new Set();
  return L.filter(([k,sid,ps])=>!seen.has(k)&&seen.add(k)&&usable({...ps,strutture:[sid]}).length).map(x=>x[0]);}

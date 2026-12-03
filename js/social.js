@@ -155,7 +155,7 @@ const lockTxt=amb=>{const b=FL.blockedUntil(amb);return b?`<p class="mut">La cas
 // testata della scheda e anteprima delle casate (senza account o finché sul server manca il file della Flotta)
 const HEAD=`<div class="card ghead fhero"><div class="kick">Flotta</div><h2>Amici, casate ed equipaggi</h2><p class="mut">Sfida gli amici ogni settimana, porta punti alla tua casata e raggiungi l'obiettivo con il tuo equipaggio.</p></div>`;
 const CASATE=[['Nova','#f59e0b','🌟'],['Pulsar','#22d3ee','💫'],['Quasar','#8b5cf6','🌀'],['Nebula','#ec4899','🌌']];
-const preview=t=>`<div class="card soon"><div class="kick">${t}</div><h3>Casate ed equipaggi</h3><p class="mut">Quattro casate in gara ogni mese, e in ogni percorso le sue: ogni XP di progresso vale un punto per le tue. E piccoli equipaggi di amici con il loro obiettivo della settimana e le sfide.</p>
+const preview=t=>`<div class="card soon"><div class="kick">${t}</div><h3>Casate ed equipaggi</h3><p class="mut">Quattro casate in gara ogni mese, e in ogni galassia le sue: ogni XP di progresso vale un punto per le tue. E piccoli equipaggi di amici con il loro obiettivo della settimana e le sfide.</p>
  <ul class="casate">${CASATE.map(([n,c,i])=>`<li style="--c:${c}"><span aria-hidden="true">${i}</span>${n}</li>`).join('')}</ul></div>`;
 const MISSING=`<p class="note">⚠️ Sul server manca il file ${FL.SQL_FILE}: casate, equipaggi e la classifica della settimana arrivano quando viene applicato. Intanto i tuoi punti si contano su questo telefono.</p>`;
 
@@ -255,9 +255,9 @@ function housesHtml(fl){
  const hrow=(r,i,tp)=>`<div class="lb hrow${r.k.id===my.id?' me':''}" style="--c:${esc(r.k.colore)}"><span class="pos">${r.p?(i<3?MED[i]:i+1):'–'}</span><span class="hsym s" aria-hidden="true">${esc(r.k.simbolo)}</span><span class="nm">${esc(r.k.nome)}${r.k.id===my.id?' <small>(la tua)</small>':''}<small class="hm">${r.a} ${r.a===1?'membro attivo':'membri attivi'}</small></span><b>${fmt(r.p)} punti</b><i class="lbbar" style="width:calc((100% - 44px) * ${Math.max(.02,r.p/tp).toFixed(3)})" aria-hidden="true"></i></div>`;
  // campionato del percorso aperto (solo fuori dal percorso completo, con il file SQL dei percorsi)
  const pid=FL.pid(),prow=pid!=='base'&&FL.PX.ok?ranking(scOf(fl,pid)):null,ptop=prow?Math.max(1,...prow.map(r=>r.p)):1;
- const camp=prow?card('Campionato · '+esc(pname(pid)),'',`<p class="mut">Solo i punti fatti nel percorso ${esc(pname(pid))}, al massimo ${Rf.tetto_giorno} al giorno a testa. Tuoi punti qui: ${FL.todayPoints(pid)} oggi, ${fmt(FL.seasonPoints(pid))} in questa stagione.</p>`+prow.map((r,i)=>hrow(r,i,ptop)).join('')):'';
+ const camp=prow?card('Campionato · '+esc(pname(pid)),'',`<p class="mut">Solo i punti fatti nella galassia ${esc(pname(pid))}, al massimo ${Rf.tetto_giorno} al giorno a testa. Tuoi punti qui: ${FL.todayPoints(pid)} oggi, ${fmt(FL.seasonPoints(pid))} in questa stagione.</p>`+prow.map((r,i)=>hrow(r,i,ptop)).join('')):'';
  const season=card(esc(seasonTitle()),'',`<p class="mut">Finisce il ${esc(lastTxt)}: vince la casata con più punti. Ogni XP di progresso di un membro vale un punto, al massimo ${Rf.tetto_giorno} al giorno a testa.</p>`+
-  rows.map((r,i)=>hrow(r,i,top)).join('')+'<p class="note">Le casate sommano i punti di tutti i percorsi.</p>');
+  rows.map((r,i)=>hrow(r,i,top)).join('')+'<p class="note">Le casate sommano i punti di tutte le galassie.</p>');
  const kn=id=>K.find(k=>k.id===id);
  const albo=fl.ss.length?card('Albo delle stagioni','',`<ul class="albo">${fl.ss.map(s=>{const w=kn(s.vincitore),pts=(s.classifica||[]).find(x=>x.casata===s.vincitore)?.punti;
   return `<li><span>${esc(seasonName(s.stagione,s))}</span><b>${w?`🏆 <span aria-hidden="true">${esc(w.simbolo)}</span> ${esc(w.nome)}${pts!=null?` · ${fmt(pts)} punti`:''}`:'nessun punto'}</b></li>`;}).join('')}</ul>`):'';
@@ -276,21 +276,21 @@ function houses2Html(fl){
  if(!my)return card('La tua casata','','<p class="mut">Casata non ancora assegnata: serve la connessione.</p>');
  const sn=FL.seasonNow(),nextTxt=dayTxt(nextDay(sn.fine)),lastTxt=dayTxt(sn.fine);
  const pl=S.set&&S.set.pianeta,opts=planetOptions(pl,'Nessuno'),mon='questa stagione';
- const mine=`<div class="card house" style="--c:${esc(my.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(my.simbolo)}</span><div><div class="kick">La tua casata grande</div><h3>${esc(my.nome)}</h3><p class="mut">${fmt(my.membri)} ${my.membri===1?'membro':'membri'} · raccoglie i punti di tutti i percorsi</p></div></div>${G.houseTop(my)}${tabelloneHtml(my.id)}
+ const mine=`<div class="card house" style="--c:${esc(my.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(my.simbolo)}</span><div><div class="kick">La tua casata grande</div><h3>${esc(my.nome)}</h3><p class="mut">${fmt(my.membri)} ${my.membri===1?'membro':'membri'} · raccoglie i punti di tutte le galassie</p></div></div>${G.houseTop(my)}${tabelloneHtml(my.id)}
   <div class="hnums"><div><b>${FL.todayPoints()}</b><small>punti oggi (al massimo ${Rf.tetto_giorno} per percorso)</small></div><div><b>${fmt(FL.seasonPoints())}</b><small>tuoi punti in ${mon}</small></div></div>
   ${opts?`<label class="fl" for="sopl">Pianeta che stai studiando</label><select id="sopl" class="soq" data-so="pl">${opts}</select><p class="mut">Lì i tuoi punti valgono doppio; il tetto di ${Rf.tetto_giorno} al giorno resta.</p>`:''}
   ${changeHtml(M,my,'app',nextTxt)}</div>`;
  const rows=rankOf(M,scOf(fl,'app')),top=Math.max(1,...rows.map(r=>r.p)),hr=hrowOf(my.id);
- const season=card(esc(seasonTitle()),'',`<p class="mut">Finisce il ${esc(lastTxt)}: vince la casata grande con più punti. Ogni XP di progresso di un membro vale un punto, al massimo ${Rf.tetto_giorno} al giorno a testa in ogni percorso.</p>`+
-  rows.map((r,i)=>hr(r,i,top)).join('')+'<p class="note">Ogni punto vale due volte: per la tua casata grande e per la casata del percorso in cui lo fai.</p>');
+ const season=card(esc(seasonTitle()),'',`<p class="mut">Finisce il ${esc(lastTxt)}: vince la casata grande con più punti. Ogni XP di progresso di un membro vale un punto, al massimo ${Rf.tetto_giorno} al giorno a testa in ogni galassia.</p>`+
+  rows.map((r,i)=>hr(r,i,top)).join('')+'<p class="note">Ogni punto vale due volte: per la tua casata grande e per la casata della galassia in cui lo fai.</p>');
  // casata del percorso aperto
  const PK=ofAmb(fl,pid),pm=PK.find(k=>k.id===FL.myCasata(pid));let camp='';
- if(!PK.length)camp=card('Casata del percorso','',`<p class="mut">Il percorso ${esc(pname(pid))} non ha ancora casate sue: i punti che fai qui vanno alla tua casata grande.</p>`);
- else if(!pm)camp=card('Casata del percorso','',`<p class="mut">Casata del percorso ${esc(pname(pid))} non ancora assegnata: serve la connessione.</p>`);
+ if(!PK.length)camp=card('Casata della galassia','',`<p class="mut">La galassia ${esc(pname(pid))} non ha ancora casate sue: i punti che fai qui vanno alla tua casata grande.</p>`);
+ else if(!pm)camp=card('Casata della galassia','',`<p class="mut">Casata della galassia ${esc(pname(pid))} non ancora assegnata: serve la connessione.</p>`);
  else{const pr=rankOf(PK,scOf(fl,pid)),pt=Math.max(1,...pr.map(r=>r.p)),hp=hrowOf(pm.id);
-  camp=`<div class="card house" style="--c:${esc(pm.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(pm.simbolo)}</span><div><div class="kick">Casata del percorso · ${esc(pname(pid))}</div><h3>${esc(pm.nome)}</h3><p class="mut">${fmt(pm.membri)} ${pm.membri===1?'membro':'membri'}</p></div></div>${G.houseTop(pm)}${tabelloneHtml(pm.id)}
-   <div class="hnums"><div><b>${FL.todayPoints(pid)}</b><small>punti oggi in questo percorso</small></div><div><b>${fmt(FL.seasonPoints(pid))}</b><small>tuoi punti in ${mon}</small></div></div>
-   <div class="sub">Campionato del percorso</div>${pr.map((r,i)=>hp(r,i,pt)).join('')}
+  camp=`<div class="card house" style="--c:${esc(pm.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(pm.simbolo)}</span><div><div class="kick">Casata della galassia · ${esc(pname(pid))}</div><h3>${esc(pm.nome)}</h3><p class="mut">${fmt(pm.membri)} ${pm.membri===1?'membro':'membri'}</p></div></div>${G.houseTop(pm)}${tabelloneHtml(pm.id)}
+   <div class="hnums"><div><b>${FL.todayPoints(pid)}</b><small>punti oggi in questa galassia</small></div><div><b>${fmt(FL.seasonPoints(pid))}</b><small>tuoi punti in ${mon}</small></div></div>
+   <div class="sub">Campionato della galassia</div>${pr.map((r,i)=>hp(r,i,pt)).join('')}
    ${changeHtml(PK,pm,pid,nextTxt)}</div>`;}
  const kn=id=>fl.k.find(k=>k.id===id);
  const albo=fl.ss.length?card('Albo delle stagioni','',`<ul class="albo">${fl.ss.map(s=>{const w=kn(s.vincitore),pts=(s.classifica||[]).find(x=>x.casata===s.vincitore)?.punti,pw=kn(s.percorsi?.[pid]?.vincitore);
@@ -303,7 +303,7 @@ function houses2Html(fl){
 export function fleetCard(){
  const kick='<div class="kick">Flotta</div>';
  if(!configured)return '';
- if(!A.user)return `<div class="card pfl">${kick}<h2>Casata ed equipaggi</h2><p class="mut">Con un account entri in una casata grande, in quella del tuo percorso, e puoi unirti a un equipaggio di amici.</p></div>`;
+ if(!A.user)return `<div class="card pfl">${kick}<h2>Casata ed equipaggi</h2><p class="mut">Con un account entri in una casata grande, in quella della tua galassia, e puoi unirti a un equipaggio di amici.</p></div>`;
  const fl=SO.fleet&&SO.fleet.uid===A.user.id?SO.fleet:null,f=FL.F(),my=fl?.k.find(k=>k.id===(fl.cx?FL.myCasata('app'):f.casata));
  const open=(v,t)=>`<button class="chip" data-pf="flotta" data-v="${v}">${t}</button>`;
  if(!fl||!my)return `<div class="card pfl">${kick}<h2>Casata ed equipaggi</h2><p class="mut">${A.fleetMissing?'Casate ed equipaggi arrivano quando sul server c\'è il file della Flotta. Intanto i tuoi punti si contano su questo telefono.':'Apri la scheda Flotta con la connessione per vedere la tua casata.'}</p><div class="chips">${open('houses','🚀 Apri la Flotta')}</div></div>`;
@@ -311,7 +311,7 @@ export function fleetCard(){
  // casata del percorso aperto (v0.93.0) e la sua posizione nel campionato del percorso
  const pid=FL.pid(),pm=fl.cx?fl.k.find(k=>k.id===FL.myCasata(pid)&&k.ambito===pid):null;
  const ps=pm?scOf(fl,pid).filter(r=>ofAmb(fl,pid).some(k=>k.id===r.constellation_id)).map(r=>({id:r.constellation_id,p:+r.punti||0})).sort((a,b)=>b.p-a.p):[],ppos=pm?ps.findIndex(r=>r.id===pm.id):-1;
- const pline=pm?`<p class="pfpcas" style="--c:${esc(pm.colore)}"><span aria-hidden="true">${esc(pm.simbolo)}</span> Casata del percorso ${esc(pname(pid))}: <b>${esc(pm.nome)}</b>${ppos>=0&&ps[ppos].p?` · ${ppos+1}ª`:''}</p>`:'';
+ const pline=pm?`<p class="pfpcas" style="--c:${esc(pm.colore)}"><span aria-hidden="true">${esc(pm.simbolo)}</span> Casata della galassia ${esc(pname(pid))}: <b>${esc(pm.nome)}</b>${ppos>=0&&ps[ppos].p?` · ${ppos+1}ª`:''}</p>`:'';
  const E=FL.FR().equipaggio,w=FL.monday();
  const crews=myCrews(fl).map(c=>{const n=(c.membri_ids||[]).length,goal=n*E.per_membro,tot=c.settimana===w?c.contributi:0,pl=planetById(c.pianeta),role=c.capo===A.user.id?' · 👑 capo':c.vice===A.user.id?' · ⭐ vice':'';
   const g=pl&&n>=E.min?`<div class="gbar" role="progressbar" aria-label="Obiettivo di ${esc(c.nome)}" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(tot,goal)}"><i style="width:${(Math.min(1,tot/goal)*100).toFixed(1)}%"></i></div><small class="mut">${tot}/${goal} contributi su ${esc(pl.nome)}${tot>=goal?' · 🏅 obiettivo raggiunto':''} · il tuo: ${FL.myContrib(c.pianeta)}</small>`
@@ -344,7 +344,7 @@ function chKeys(pl){
 function crewsHtml(fl){
  const E=FL.FR().equipaggio,full=fl.crews.length>=E.max_per_persona,off=online()?'':' disabled';
  const mc=myCrews(fl),oth=fl.crews.length-mc.length;
- const list=mc.map(c=>crewHtml(fl,c)).join(''),onote=oth?`<p class="note">Altri ${oth===1?'1 equipaggio':oth+' equipaggi'} in altri percorsi: li vedi aprendo quel percorso.</p>`:'';
+ const list=mc.map(c=>crewHtml(fl,c)).join(''),onote=oth?`<p class="note">Altri ${oth===1?'1 equipaggio':oth+' equipaggi'} in altre galassie: li vedi aprendo quella galassia.</p>`:'';
  const mk=full?'':card('Nuovo equipaggio','Crea un equipaggio',`<form data-so="mk" class="sofm"><label class="fl" for="sonm">Nome</label><input id="sonm" name="nome" class="soq" minlength="3" maxlength="30" required autocomplete="off" placeholder="Per esempio: Ossa rotte">
   <label class="fl" for="sompl">Pianeta dell'obiettivo</label><select id="sompl" name="pianeta" class="soq">${planetOptions('','Lo scegliete dopo')}</select>
   <button class="btn"${off}>Crea</button></form><p class="mut">Da ${E.min} a ${E.max} persone: dopo averlo creato condividi il codice d'invito.</p>`);
@@ -409,7 +409,7 @@ async function search(q){
 }
 // messaggi per gli errori del server (hint dei trigger in 20261123090000_dextera_flotta.sql)
 const HINTS={dextera_codice:'Codice non valido: controllalo e riprova.',dextera_gia:'Sei già in questo equipaggio.',dextera_pieno:'Questo equipaggio è al completo (10 membri).',
- dextera_max_equipaggi:'Sei già in 3 equipaggi: è il massimo.',dextera_cambio:'Hai già cambiato casata in questa stagione.',dextera_bloccata:'La tua casata l\'ha decisa l\'amministratore: per ora non si cambia.',dextera_ambito:'Questa casata è di un altro percorso.',dextera_vice:'Il vice deve essere un membro (e servono almeno 3 membri).',
+ dextera_max_equipaggi:'Sei già in 3 equipaggi: è il massimo.',dextera_cambio:'Hai già cambiato casata in questa stagione.',dextera_bloccata:'La tua casata l\'ha decisa l\'amministratore: per ora non si cambia.',dextera_ambito:'Questa casata è di un\'altra galassia.',dextera_vice:'Il vice deve essere un membro (e servono almeno 3 membri).',
  dextera_capo:'Solo il capo nomina il vice.',dextera_sfide:'Troppe sfide oggi in questo equipaggio: riprova domani.'};
 async function act(f,okMsg){
  if(!online()){toast('Serve la connessione.');return false;}

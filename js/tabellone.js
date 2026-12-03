@@ -46,7 +46,7 @@ function want(k,c){
 
 /* ---------- etichette ---------- */
 const MODI={lezione:'Lezione',ripasso:'Ripasso',zona:'Palestra per zone',esame:'Esame del pianeta',caso:'Caso clinico',sfida:'Sfida d\'equipaggio',
- simulazione:'Simulazione del test',percorso:'Percorso',badge:'Badge',puzzle:'Ricomponi',build:'Componi',bridge:'Tendine-ponte',find:'Trova la struttura',
+ simulazione:'Simulazione del test',percorso:'Universo',badge:'Badge',puzzle:'Ricomponi',build:'Componi',bridge:'Tendine-ponte',find:'Trova la struttura',
  musc:'Origine e inserzione',func:'Funzione → struttura',nc:'Nervi cranici',mix:'Misto',case:'Caso clinico',
  '3d-ossa':'3D · Ossa','3d-muscoli':'3D · Muscoli','3d-reperi':'3D · Reperi','3d-oi':'3D · Origine e inserzione','3d-ricomponi':'3D · Ricomponi',
  '3d-ponte':'3D · Tendine-ponte','3d-caso':'3D · Caso clinico','3d-nervi':'3D · Nervi cranici','3d-neuro':'3D · Neurologia','3d-cuore':'3D · Cuore e grandi vasi',

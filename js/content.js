@@ -52,9 +52,12 @@ export async function loadContent(){
 }
 // Corsi a quiz (Test UCBM, fase 6; corsi MCB): content/<quiz> (generato da testi.py da testi/ucbm-*.json, testi/mcb-*.json) ha i quesiti
 // e i passi dei satelliti. La mappa resta scritta a mano senza passi: qui i satelliti ricevono i loro passi; un pianeta senza passi resta
-// «in arrivo» (pl.in_arrivo) e il corso si apre appena un pianeta è pronto.
+// «in arrivo» (pl.in_arrivo) e il corso si apre appena un pianeta è pronto. In un pianeta pronto, un satellite senza passi resta «in arrivo»
+// (s.in_arrivo, galassia LUISS: escono prima 4 satelliti su 9): fuori dai conti, mostrato solo come programma. Galassia LUISS: il riquadro
+// «Strategia» di ogni satellite (u.strategie → s.strategia) e le prove intere del corso (u.prove → c.prove: il Test di partenza).
 function mergeQuiz(c,u){
  let any=false;
- for(const pl of c.pianeti){let has=false;for(const s of pl.satelliti){const ps=u.passi?.[s.id];if(ps&&ps.length){s.passi=ps;has=true;}}if(has)any=true;else pl.in_arrivo=true;}
+ for(const pl of c.pianeti){let has=false;for(const s of pl.satelliti){const ps=u.passi?.[s.id];if(ps&&ps.length){s.passi=ps;has=true;delete s.in_arrivo;}else if(!(s.passi||[]).length)s.in_arrivo=true;if(u.strategie?.[s.id])s.strategia=u.strategie[s.id];}if(has)any=true;else pl.in_arrivo=true;}
  if(any)delete c.in_arrivo;
+ if(u.prove)c.prove=u.prove;
 }

@@ -7,6 +7,7 @@ import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
 import {startLesson,startReview,startExam,renderLesson,lessonClick,lessonSubmit,setLessonExit} from './lezione.js';
 import {startSim,simInfo,setSimExit} from './simulazione.js';
+import {startAmm,prove,ultima,setAmmExit,LINK_UFFICIALE} from './ammissione.js';
 import * as ST from './studia.js';
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
 
@@ -28,6 +29,8 @@ export function initPath(h){
  });
  // dal risultato della simulazione UCBM: «Studia …» apre il satellite
  setSimExit(sat=>{if(sat){ui.lvl='satellite';ui.s=sat.id;ui.c=P.corsoNav(sat).id;P.setCorso(ui.c);keep();}hooks.setTab('path');});
+ // dal resoconto di una prova LUISS: «Studia …» apre il satellite
+ setAmmExit(sat=>{if(sat){ui.lvl='satellite';ui.s=sat.id;ui.c=P.corsoNav(sat).id;P.setCorso(ui.c);keep();}hooks.setTab('path');});
 }
 
 // apre un satellite nella scheda Percorso (dal foglio della zona della Palestra)
@@ -43,7 +46,9 @@ const PROBT={strutture:'Riconoscerle sulla figura',descrizione:'Riconoscerle da 
 const PROBQ={concetti:'Le idee chiave: prima una spiegazione, poi le domande',applicazione:'Problemi ed esercizi, anche con i calcoli',test:'Quesiti misti come quelli del test, con il tempo'};
 // passi dei corsi a quiz del percorso MCB (Patologia e clinica…)
 const PROBM={concetti:'Le idee chiave: prima una spiegazione, poi le domande',applicazione:'Casi pratici del massaggiatore',test:'Quesiti come quelli dell\'esame, con il tempo'};
-const probOf=c=>P.isUcbm(c)?PROBQ:P.isQuizC(c)?PROBM:c.modulo==='cervello'?PROBN:c.modulo==='cuore'||c.modulo==='polmoni'?PROBT:PROB;
+// passi della galassia «Test di ammissione LUISS»
+const PROBL={concetti:'La regola con un esempio svolto, poi le domande',applicazione:'Esercizi con la spiegazione dopo ogni risposta',test:'Quesiti come nel test, con il tempo'};
+const probOf=c=>P.isUcbm(c)?PROBQ:P.isLuiss(c)?PROBL:P.isQuizC(c)?PROBM:c.modulo==='cervello'?PROBN:c.modulo==='cuore'||c.modulo==='polmoni'?PROBT:PROB;
 const ICO={corpo:'🦴',cervello:'🧠',cuore:'🫀',polmoni:'🫁'};
 export const icoOf=c=>ICO[c?.modulo]||'🎓';
 // test UCBM: riquadro della simulazione (sempre aperta) e materie ancora in arrivo, nel sistema del corso
@@ -57,6 +62,17 @@ function simCard(C){
   <p class="mut">${I.n} domande a scelta tra 5, circa ${mm} minuti, +1 / −0,2 / 0.${I.parziale?' Parziale: solo le materie pronte, con il tempo in proporzione.':''} Sempre aperta: non serve aver finito i pianeti.</p>
   ${last?`<p class="pn">Ultima: ${String(last.pt).replace('.',',')} punti su ${last.n} (${esc(P.itDate(last.d))})</p>`:''}
   <button class="btn" data-p="sim">Inizia la simulazione</button></div>`+ar;
+}
+// galassia LUISS: prove intere (Test di partenza; poi le simulazioni complete) e avviso che Dextera non è di LUISS, nel sistema del corso
+function ammCard(C){
+ if(!P.isLuiss(C))return '';
+ const pr=prove(),Rs={minuti:75,domande:50,...(P.R().luiss?.simulazione||{})};
+ const cards=pr.map(p=>{const l=ultima(p.id),mm=Math.round(p.sec/60);
+  return `<div class="card info exam"><div class="kick">${p.id==='partenza'?'Da dove parti':'Simulazione'}</div><h2>${esc(p.nome)}</h2>
+   <p class="mut">${p.n} quesiti, ${mm} minuti, ${Rs.solo_avanti===false?'':'solo in avanti, '}+1 / ${String(Rs.sbagliata??-.25).replace('.',',').replace('-','−')} / 0.${p.id==='partenza'?' Una fotografia per area, non un voto: fallo prima di cominciare i satelliti.':''} Sempre aperta.</p>
+   ${l?`<p class="pn">Ultima: ${String(l.pt).replace('.',',')} punti su ${l.n} (${esc(P.itDate(l.d))})</p>`:''}
+   <button class="btn" data-p="amm" data-id="${esc(p.id)}">${l?'Rifai':'Inizia'} ${p.id==='partenza'?'il test':'la prova'}</button></div>`;}).join('');
+ return cards+`<div class="card info"><p class="mut"><small>Preparazione di Dextera, non prodotta né approvata da LUISS. Le simulazioni complete «stile LUISS» arriveranno qui.${(()=>{const A=P.pianetiArrivo(C);return A.length?` In arrivo anche ${A.length===1?'il pianeta':'i pianeti'} ${esc(A.map(x=>x.nome).join(', '))}.`:'';})()} Materiali ufficiali: <a href="${LINK_UFFICIALE}" target="_blank" rel="noopener">pagina di preparazione al test</a>.</small></p></div>`;
 }
 // nome del percorso aperto (catalogo di index.json)
 const pName=()=>(P.percorsiCat().find(x=>x.id===P.percorsoId())||{nome:app.PERCORSO?.nome||'Percorso completo'}).nome;
@@ -97,12 +113,13 @@ const PCS=[
  [['#a5f3fc','#0891b2'],['#bae6fd','#0284c7'],['#99f6e4','#0f766e'],['#cffafe','#155e75'],['#c7d2fe','#4338ca']],
  [['#fed7aa','#ea580c'],['#fdba74','#c2410c'],['#fecaca','#b91c1c'],['#fde68a','#b45309'],['#ffedd5','#9a3412']],
  [['#d9f99d','#65a30d'],['#bbf7d0','#16a34a'],['#fef08a','#a16207'],['#a7f3d0','#047857'],['#ecfccb','#3f6212']],
- [['#e2e8f0','#475569'],['#e0e7ff','#4f46e5'],['#f1f5f9','#334155'],['#dbeafe','#1e40af'],['#f5f5f4','#57534e']]];
+ [['#e2e8f0','#475569'],['#e0e7ff','#4f46e5'],['#f1f5f9','#334155'],['#dbeafe','#1e40af'],['#f5f5f4','#57534e']],
+ [['#c7d2fe','#4f46e5'],['#bfdbfe','#1d4ed8'],['#ddd6fe','#6d28d9'],['#a5b4fc','#3730a3'],['#e0e7ff','#4338ca']]];
 // sole di ogni corso nel colore del suo satellite nel logo di avvio (COLORI in logo.js, stessa posizione in mappa.json): corpo giallo,
-// neurologia viola, poi rosso, azzurro, verde, rosa, ciano, arancio, lime, argento: 10 colori diversi, uno per corso di mappa.json, così dentro
-// un percorso non ci sono due corsi dello stesso colore (testi.py controlla che i corsi non siano più di 10: oltre, aggiungi colori qui, in PCS e in COLORI)
+// neurologia viola, poi rosso, azzurro, verde, rosa, ciano, arancio, lime, argento, indaco: 11 colori diversi, uno per corso di mappa.json, così dentro
+// un percorso non ci sono due corsi dello stesso colore (testi.py controlla che i corsi non siano più di 11: oltre, aggiungi colori qui, in PCS e in COLORI)
 const SUNS=[['#fff3c4','#f6b93b','#e07b12'],['#ede9fe','#a78bfa','#6d28d9'],['#fee2e2','#f87171','#b91c1c'],['#dbeafe','#60a5fa','#1d4ed8'],['#d1fae5','#34d399','#047857'],
- ['#fce7f3','#f472b6','#be185d'],['#cffafe','#22d3ee','#0e7490'],['#ffedd5','#fb923c','#c2410c'],['#ecfccb','#a3e635','#4d7c0f'],['#f8fafc','#cbd5e1','#64748b']];
+ ['#fce7f3','#f472b6','#be185d'],['#cffafe','#22d3ee','#0e7490'],['#ffedd5','#fb923c','#c2410c'],['#ecfccb','#a3e635','#4d7c0f'],['#f8fafc','#cbd5e1','#64748b'],['#e0e7ff','#818cf8','#4338ca']];
 const sunIdx=c=>Math.max(0,app.MAPPA.corsi.indexOf(c))%SUNS.length;
 const DEFS=`<defs>${SUNS.map(([a,b,c],i)=>`<radialGradient id="gsun${i}" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient><radialGradient id="ghs${i}"><stop offset=".55" stop-color="${b}" stop-opacity=".35"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`).join('')}
  <radialGradient id="gcore"><stop offset="0" stop-color="#fff4d6" stop-opacity=".55"/><stop offset=".35" stop-color="#c4b5fd" stop-opacity=".22"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
@@ -195,7 +212,7 @@ function infoHtml(g,pl){
   return `<div class="card info"><div class="kick">Pianeta</div><h2>${esc(pl.nome)}</h2>
    <p class="mut">${L.length} satelliti. Le linee uniscono quelli che hanno strutture in comune: impararle in uno fa avanzare anche l'altro.</p>
    ${pbar(pl_lit,L.length)}<p class="pn">${pl_lit} accesi su ${L.length}</p>${glowHtml(pl)}
-   <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${legend()}</div>${ST.studiaCard([[pl.id,'']])}${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
+   <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${arrSats(pl)}${legend()}</div>${ST.studiaCard([[pl.id,'']])}${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
  }
  if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="kick">Universo</div><h2>Cosa studi?</h2>
   <p class="mut">Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM…): è lo stesso universo visto con lenti diverse e i progressi valgono in tutte. Ogni sistema solare è una materia: i pianeti sono le sue unità, i satelliti gli argomenti da studiare. I sistemi che segni vengono prima e da loro partono Continua e il Ripasso del giorno.</p>
@@ -203,8 +220,15 @@ function infoHtml(g,pl){
   ${pbar(lit,all.length)}<p class="pn">${esc(C.nome)}: ${lit} satelliti accesi su ${all.length}</p></div>`;
  return `<div class="card info"><div class="kick">Sistema · ${esc(pName())}</div><h2>${esc(C.nome)}</h2>
   <p class="mut">${P.pianeti().length} pianeti e ${all.length} satelliti, tutti aperti: parti ${neuroC(C)||P.isQuizC(C)?'dall\'argomento':'dalla regione'} che stai studiando a lezione. Tocca un pianeta per vedere i suoi satelliti.</p>${P.corsi().length>1?`<button class="lnk" data-p="lvl" data-lvl="universo">Cambia sistema</button>`:''}
-  ${pbar(lit,all.length)}<p class="pn">${lit} satelliti accesi su ${all.length}</p>${legend()}</div>${ST.studiaCard([[C.id,'']])}${simCard(C)}`;
+  ${pbar(lit,all.length)}<p class="pn">${lit} satelliti accesi su ${all.length}</p>${legend()}</div>${ammCard(C)}${ST.studiaCard([[C.id,'']])}${simCard(C)}`;
 }
+// satelliti ancora senza domande di un pianeta pronto (galassia LUISS): solo il nome e il programma, fuori dai conti
+function arrSats(pl){
+ const A=P.satellitiArrivo(pl);if(!A.length)return '';
+ return `<p class="kick">In arrivo</p><ul class="sl arr">${A.map(s=>`<li><b>${esc(s.nome)}</b>${s.programma?`<br><small class="mut">${esc(s.programma)}</small>`:''}</li>`).join('')}</ul>`;
+}
+// riquadro «Strategia» di un satellite (galassia LUISS): la procedura per quel tipo di quesito, con il metodo di eliminazione
+const stratHtml=sat=>sat.strategia?`<details class="card info strat" open><summary><span class="kick">Strategia</span> <small class="mut">da verificare</small></summary>${String(sat.strategia).split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</details>`:'';
 // riga sulla luce del pianeta nel suo riquadro: a parole cosa dice il disegno
 function glowHtml(pl){
  const g=P.planetGlow(pl);
@@ -453,7 +477,7 @@ function satHtml(sat,g){
  const skip=sat.passi.filter(p=>p.salta).map(p=>p.nome).join(', '),nd=L.filter(P.stepDone).length;
  return `<div class="card info sat"><div class="kick">${host?`${esc(host.nome)} · ${esc(P.corsoOf(sat).nome)}`:`${esc(pl.nome)} · satellite`}</div><div class="sath"><h2>${esc(sat.nome)}</h2><span class="badge s-${st}">${symIcon(st)}${P.STATI[st]} · ${nd}/${L.length}</span></div>
   ${pbar(nd,L.length)}${satRev(sat)}
-  ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${ST.studiaCard([[sat.id,''],...L.map(ps=>[ps.id,'Passo '+ps.n+' · '+ps.nome])])}${ospitiHtml(sat,g)}`;
+  ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${stratHtml(sat)}${ST.studiaCard([[sat.id,''],...L.map(ps=>[ps.id,'Passo '+ps.n+' · '+ps.nome])])}${ospitiHtml(sat,g)}`;
 }
 // satelliti ospiti (Test UCBM: l'anatomia dentro «Anatomia e fisiologia»), divisi per corso d'origine, con i passi scelti dal percorso
 function ospitiHtml(sat,g){
@@ -525,6 +549,7 @@ export function pathClick(e){
  else if(a==='rip'){let ks=P.dailyLeft();if(!ks.length){ks=P.moreDaily();save();}keep();if(!startReview(P.slotsOf(ks),{daily:true})){toast('Niente da ripassare adesso.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='ripsat'){const sat=P.satById(ui.s);keep();if(!startReview(P.slotsOf(P.satReview(sat)),{sat})){toast('Niente da ripassare in questo satellite.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='sim'){keep();if(!startSim()){toast('La simulazione non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
+ else if(a==='amm'){keep();if(!startAmm(b.dataset.id)){toast('La prova non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='esame'){const pl=P.pianeti().find(p=>p.id===ui.p);keep();if(!pl||!startExam(pl)){toast('L\'esame non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='3d'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);if(sat&&ps){keep();return hooks.play3d(ps.tipo,sat.id);}}
  else if(a==='studia'){keep();ST.openItem(b.dataset.id,{recall:it=>{const sl=ST.recallSlots(it);if(!startReview(sl,{sat:sl[0]?.sat||null,label:it.titolo})){toast('Nessuna domanda disponibile per questo contenuto.');return;}hooks.setTab('path');}});return;}

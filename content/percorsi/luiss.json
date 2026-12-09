@@ -1,0 +1,33 @@
+{
+ "version": 1,
+ "formato": 1,
+ "nota": "Bozza del percorso per il test di ammissione LUISS (lauree triennali e a ciclo unico), decisa il 9/12/2026: un solo corso, «Test di ammissione LUISS», con 3 pianeti (Testo, Numeri e dati, Logica) e 9 satelliti. Rilascio 1: giocabili Vero, falso o non ricavabile, Valutazioni, Problem solving e Grafici e tabelle (30 quesiti ciascuno, scritti dall'AI e da verificare), gli altri cinque «in arrivo»; il Test di partenza (50 quesiti) e il motore della simulazione completa «stile LUISS» (50 quesiti, 75 minuti, solo in avanti, +1 / 0 / −0,25 da verificare) sempre aperti. Le simulazioni ufficiali ricevute dall'autore entreranno come prove intere quando l'autore le manderà. Dextera non è prodotta né approvata da LUISS.",
+ "id": "luiss",
+ "nome": "Test di ammissione LUISS",
+ "bozza": true,
+ "corso": "luiss",
+ "mappa": {
+  "file": "mappa.json",
+  "version": 12
+ },
+ "rilascio": {
+  "numero": 1,
+  "pubblicato_il": "2026-12-09",
+  "da": "a mano: prima uscita della galassia LUISS (4 satelliti, Test di partenza)"
+ },
+ "nodi": [
+  {"id": "luiss", "tipo": "corso", "genitore": null, "ordine": 1},
+  {"id": "luiss-testo", "tipo": "pianeta", "genitore": "luiss", "ordine": 1},
+  {"id": "luiss-vf", "tipo": "satellite", "genitore": "luiss-testo", "ordine": 1},
+  {"id": "luiss-brano", "tipo": "satellite", "genitore": "luiss-testo", "ordine": 2},
+  {"id": "luiss-valutazioni", "tipo": "satellite", "genitore": "luiss-testo", "ordine": 3},
+  {"id": "luiss-numeri", "tipo": "pianeta", "genitore": "luiss", "ordine": 2},
+  {"id": "luiss-calcolo", "tipo": "satellite", "genitore": "luiss-numeri", "ordine": 1},
+  {"id": "luiss-problemi", "tipo": "satellite", "genitore": "luiss-numeri", "ordine": 2},
+  {"id": "luiss-geometria", "tipo": "satellite", "genitore": "luiss-numeri", "ordine": 3},
+  {"id": "luiss-grafici", "tipo": "satellite", "genitore": "luiss-numeri", "ordine": 4},
+  {"id": "luiss-logica", "tipo": "pianeta", "genitore": "luiss", "ordine": 3},
+  {"id": "luiss-condizioni", "tipo": "satellite", "genitore": "luiss-logica", "ordine": 1},
+  {"id": "luiss-negazioni", "tipo": "satellite", "genitore": "luiss-logica", "ordine": 2}
+ ]
+}

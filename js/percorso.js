@@ -74,10 +74,12 @@ export function pianeti(c=corso()){
 }
 export const corsiOspiti=()=>app.MAPPA.corsi.filter(c=>!pnode(c.id)&&!c.in_arrivo&&pianeti(c).length);
 export const pianetiArrivo=(c=corso())=>c.pianeti.filter(p=>pnode(p.id)&&p.in_arrivo);
+// un satellite «in arrivo» (corso a quiz, satellite ancora senza passi: galassia LUISS) non entra nei conti: satellitiArrivo()
 export function satelliti(p,c){
  const ord=id=>pnode(id)?.ordine??99;
- return (p?p.satelliti:pianeti(c).flatMap(x=>x.satelliti)).filter(s=>pnode(s.id)).slice().sort((a,b)=>ord(a.id)-ord(b.id));
+ return (p?p.satelliti:pianeti(c).flatMap(x=>x.satelliti)).filter(s=>pnode(s.id)&&!s.in_arrivo).slice().sort((a,b)=>ord(a.id)-ord(b.id));
 }
+export const satellitiArrivo=p=>p.satelliti.filter(s=>pnode(s.id)&&s.in_arrivo).sort((a,b)=>(pnode(a.id)?.ordine??99)-(pnode(b.id)?.ordine??99));
 const allPl=()=>corsi().flatMap(c=>pianeti(c));
 // satelliti ospiti: un nodo satellite del percorso con «ospite_di»: <id di un satellite del percorso> porta dentro quel satellite un
 // satellite di un altro corso, con i passi scelti in «passi» (Test UCBM: l'anatomia dentro «Anatomia e fisiologia» di Biologia, così
@@ -110,6 +112,10 @@ export const isTor=sid=>/^[cp]\./.test(String(sid));
 export const isQ=sid=>String(sid).startsWith('q.');
 export const qz=sid=>app.UCBM?.[sid]||null;
 export const isUcbm=c=>c?.id==='ucbm';
+// galassia «Test di ammissione LUISS» (9/12/2026): quesiti q.luiss.<argomento>.<n> con 3 o 4 opzioni, f (ordine fisso delle opzioni),
+// tb (tabella o grafico in tabella), t (trappola), ty (tipo); prove intere in c.prove (Test di partenza), giocate da ammissione.js
+export const isLuiss=c=>c?.id==='luiss';
+export const isLuissQ=sid=>String(sid).startsWith('q.luiss.');
 // corso a quiz (Test UCBM, corsi del percorso MCB): satelliti con i soli quesiti, senza figura (mappa → corso → quiz)
 export const isQuizC=c=>!!c&&(!!c.quiz||isUcbm(c));
 export const torMod=sid=>String(sid)[0]==='c'?'cuore':'polmoni';
@@ -179,7 +185,7 @@ export const NCAMPI={strutture:['nome','dove'],dove:['dove','nome'],funzione:['f
 // campo del testo di neurologia per tipo di passo (n, d, f, le, c in content/lezioni.json)
 export const TCAMPI={strutture:['nome','descrizione'],descrizione:['descrizione','nome']};
 // quesiti UCBM: concetto (solo passo 1), domanda, opzioni, risposta scritta se c'è, spiegazione
-export const QCAMPI=sid=>{const q=qz(sid);return q?[...(q.c?['concetto']:[]),'domanda','opzioni',...(q.s?['scritta']:[]),'spiegazione']:[];};
+export const QCAMPI=sid=>{const q=qz(sid);return q?[...(q.c?['concetto']:[]),'domanda',...(q.tb?['tabella']:[]),'opzioni',...(q.s?['scritta']:[]),'spiegazione',...(q.t?['trappola']:[])]:[];};
 export const NCAMPO={strutture:'n',dove:'d',funzione:'f',lesione:'le',connessioni:'c'};
 export const voce=sid=>app.LEZ.voci[sid]||null;
 export const dataIds=(sid,tipo)=>{const v=voce(sid);if(!v)return [];if(isQ(sid))return QCAMPI(sid).map(c=>v+'.'+c);return ((isNeuro(sid)?NCAMPI:isTor(sid)?TCAMPI:CAMPI)[tipo]||[]).map(c=>v+'.'+c);};

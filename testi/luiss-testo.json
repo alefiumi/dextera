@@ -1,0 +1,2348 @@
+{
+ "version": 1,
+ "tipo": "luiss-testo",
+ "nota": "Galassia «Test di ammissione LUISS» (sezione Test LUISS di Dextera, decisa il 9/12/2026): corso a quiz con 3 passi da 10 quesiti per satellite, passo 1 Il metodo (con il concetto da presentare prima della domanda), 2 Esercizi, 3 Quesiti come nel test (solo scelta, con il tempo). opzioni: 3 o 4, la prima è quella giusta; «ordine» (facoltativo) è l'ordine fisso in cui si mostrano (indici delle opzioni): vale per vero / falso / non ricavabile e per le valutazioni, che hanno sempre le stesse tre risposte nello stesso ordine; senza «ordine» l'app le mescola. tabella: dati di un grafico o di una tabella ({titolo, colonne, righe}), mostrati come tabella dopo il primo paragrafo della domanda. trappola: l'errore tipico, mostrato dopo la risposta. strategie: il riquadro «Strategia» di ogni satellite, compreso il metodo di eliminazione. Quesiti, strategie e criterio delle valutazioni (conferma solo se necessaria, va contro solo se la rende necessariamente falsa, nel dubbio non ha influenza) scritti dall'AI il 9/12/2026: tutto da verificare con un docente. Brani e dati sono inventati: non descrivono luoghi o fatti reali.",
+ "campi": {
+  "concetto": "Concetto (spiegazione prima della domanda)",
+  "domanda": "Domanda",
+  "opzioni": "Opzioni (la prima è quella giusta)",
+  "scritta": "Risposte scritte accettate",
+  "tabella": "Tabella o grafico (titolo, colonne, righe)",
+  "spiegazione": "Spiegazione",
+  "trappola": "Trappola (l'errore tipico)"
+ },
+ "strategie": {
+  "luiss-vf": {
+   "valore": "1. Leggi prima l'affermazione, poi il brano: così sai che cosa cercare.\n2. Ritrova nel brano la frase, o le frasi, che parlano di ciò che dice l'affermazione.\n3. Se il brano lo dice, o si deduce con certezza: vera. Se dice il contrario: falsa. Se per decidere dovresti aggiungere qualcosa che il brano non dice: non ricavabile.\n4. Controlla le parole che cambiano il significato: tutti, nessuno, sempre, solo, alcuni, la maggior parte, potrebbe, grazie a. Sono segnali da controllare, non scorciatoie.\n5. Non usare ciò che sai già sull'argomento: conta solo il brano.\nMetodo di eliminazione: per ogni risposta chiediti perché sarebbe sbagliata. «Falsa» richiede una frase del brano che dica il contrario: se non la trovi, scartala.",
+   "fonte": "AI",
+   "stato": "da verificare"
+  },
+  "luiss-valutazioni": {
+   "valore": "Le tre domande, nell'ordine:\n1. L'informazione riguarda proprio ciò che dice la convinzione (stessa persona, stessa cosa, stesso tempo)? Se no: non ha influenza.\n2. Basta da sola a rendere la convinzione vera (conferma) o falsa (va contro), anche con un piccolo ragionamento o un calcolo?\n3. È solo un indizio, ammette altre spiegazioni o riguarda solo una parte? Allora: non ha influenza.\nRicorda: un caso contrario smentisce «tutti», un caso favorevole non lo conferma; un confronto con un solo termine non conferma un primato.\nMetodo di eliminazione: «conferma» e «va contro» richiedono certezza. Se non riesci a dimostrarle, scartale: nel dubbio, non ha influenza.",
+   "fonte": "AI",
+   "stato": "da verificare"
+  }
+ },
+ "voci": [
+  {
+   "id": "luiss.vf.01",
+   "sat": "luiss-vf",
+   "passo": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Vera: l'affermazione è scritta nel brano o si deduce con certezza da ciò che è scritto, anche con parole diverse (una parafrasi). Prima di rispondere, ritrova nel brano la frase che la sostiene.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Negli ultimi dieci anni il numero di apicoltori nella provincia di Arsola è raddoppiato. Molti di loro sono giovani che hanno lasciato un lavoro in città. La produzione di miele, però, non è cresciuta allo stesso ritmo: nelle annate più calde e secche le api trovano meno fiori e ogni alveare produce meno miele.\nSecondo quanto contenuto nel brano, l'affermazione «Alcuni degli apicoltori di Arsola sono giovani che prima lavoravano in città» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che «molti» nuovi apicoltori sono giovani che hanno lasciato un lavoro in città: se sono molti, sono certamente anche «alcuni». L'affermazione dice la stessa cosa con parole diverse.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cercare nel brano le stesse parole dell'affermazione: una parafrasi corretta è vera anche se le parole cambiano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.02",
+   "sat": "luiss-vf",
+   "passo": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Falsa: l'affermazione contraddice qualcosa che il brano dice o che se ne deduce. Non basta che il brano non la dica: deve dire il contrario.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Il lago di Vessano si forma ogni primavera, quando la neve dei monti vicini si scioglie e riempie una conca naturale. In estate l'acqua evapora lentamente e a settembre, di solito, il lago è scomparso. Negli anni con poca neve il lago resta piccolo e scompare già a luglio.\nSecondo quanto contenuto nel brano, l'affermazione «Il lago di Vessano è presente tutto l'anno» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che il lago si forma in primavera e che a settembre, di solito, è scomparso: non c'è tutto l'anno. L'affermazione contraddice il brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «non ricavabile» perché il brano non usa le parole «tutto l'anno»: conta il significato, non le parole.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.03",
+   "sat": "luiss-vf",
+   "passo": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Non ricavabile: il brano non dà abbastanza informazioni per dire né che l'affermazione è vera né che è falsa. È la risposta giusta quando, per decidere, dovresti aggiungere qualcosa che il brano non dice.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "La biblioteca comunale di Ponterosso è aperta dal lunedì al sabato. Dal mese scorso, il giovedì l'orario di chiusura è stato spostato dalle 19 alle 22, per venire incontro agli studenti universitari che chiedevano spazi per studiare la sera. Il prestito dei libri resta possibile solo fino alle 19. La sala lettura ha sessanta posti, che il giovedì sera sono quasi sempre tutti occupati.\nSecondo quanto contenuto nel brano, l'affermazione «Il prolungamento dell'orario del giovedì è stato deciso dal sindaco» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano spiega perché l'orario è cambiato (le richieste degli studenti), ma non dice chi l'ha deciso. Non c'è nulla né a favore né contro: non ricavabile.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Completare il brano con ciò che sembra probabile («di solito decide il comune»).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.04",
+   "sat": "luiss-vf",
+   "passo": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Falsa o non ricavabile? È la trappola più frequente. Prima di dire «falsa», cerca la frase del brano che dice il contrario. Se non la trovi e ti stai basando su un'impressione, la risposta è «non ricavabile».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "La linea di autobus 14 collega la stazione all'ospedale in circa venticinque minuti. Da gennaio, nelle ore di punta, le corse passano ogni dieci minuti invece che ogni quindici. Nelle altre ore la frequenza è rimasta invariata. Il biglietto, valido novanta minuti, costa un euro e cinquanta.\nSecondo quanto contenuto nel brano, l'affermazione «Fuori dalle ore di punta, le corse della linea 14 passano ogni dieci minuti» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che nelle altre ore la frequenza è «rimasta invariata», ma non dice quale sia: i «quindici minuti» erano la frequenza delle ore di punta prima di gennaio. Non sappiamo ogni quanto passano le corse fuori dalle ore di punta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «falsa» pensando che fuori dalle ore di punta valgano i quindici minuti: quel dato riguarda le ore di punta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.05",
+   "sat": "luiss-vf",
+   "passo": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Le parole come «tutti», «nessuno», «sempre», «mai» (quantificatori universali) sono un segnale da controllare: un'affermazione con un quantificatore universale è vera solo se il brano lo garantisce davvero. Confronta parola per parola: «quasi tutti», «alcuni», «la maggior parte» non sono «tutti».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "In un'indagine su trecento lavoratori di un'azienda, quasi tutti hanno dichiarato di preferire l'orario flessibile a quello fisso. Solo una piccola parte ha detto di voler lavorare da casa più di due giorni alla settimana. L'azienda ha annunciato che dal prossimo anno introdurrà l'orario flessibile in via sperimentale.\nSecondo quanto contenuto nel brano, l'affermazione «Tutti i lavoratori intervistati preferiscono l'orario flessibile» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice «quasi tutti»: quindi alcuni non lo preferiscono. «Tutti» contraddice «quasi tutti».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «quasi tutti» come «tutti».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.06",
+   "sat": "luiss-vf",
+   "passo": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Successione non vuol dire causa: se il brano dice che B è successo dopo A, non dice che A ha causato B. Un'affermazione con «grazie a», «a causa di», «perché» è vera solo se il brano indica la causa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel paese di Castelbruno la sagra della castagna si tiene ogni anno a ottobre. Da quando, tre anni fa, il comune ha messo a disposizione un servizio di navette dai paesi vicini, i visitatori della sagra sono aumentati ogni anno.\nSecondo quanto contenuto nel brano, l'affermazione «I visitatori della sagra di Castelbruno sono aumentati grazie alle navette» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che i visitatori sono aumentati «da quando» ci sono le navette: è una successione nel tempo, non una causa. L'aumento potrebbe avere altre cause. Non ricavabile.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare «da quando» (prima… poi…) con «grazie a» (perché).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.07",
+   "sat": "luiss-vf",
+   "passo": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Si risponde solo con il brano: anche se sai (o credi di sapere) qualcosa sull'argomento, nel test conta solo ciò che è scritto. Ciò che sai da fuori non rende un'affermazione vera o falsa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Alcuni ricercatori ritengono che ai confini del sistema solare possa trovarsi un piccolo pianeta non ancora osservato. L'ipotesi nasce dal movimento insolito di alcuni corpi ghiacciati molto lontani dal Sole. Finora nessun telescopio è riuscito a individuarlo.\nSecondo quanto contenuto nel brano, l'affermazione «Il pianeta, se esiste, ha almeno un satellite» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano non dice nulla sui satelliti del pianeta: non ricavabile.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare ciò che si sa o si immagina sui pianeti (molti hanno satelliti) invece di ciò che dice il brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.08",
+   "sat": "luiss-vf",
+   "passo": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Certezza o ipotesi? Le parole «potrebbe», «sembra», «si ritiene», «invitano alla prudenza» indicano un'ipotesi. Un'affermazione che trasforma un'ipotesi in certezza («dimostra», «con certezza») contraddice il brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Uno studio condotto in una scuola media ha osservato che gli studenti che fanno colazione ogni mattina ottengono in media voti più alti in matematica. Gli autori invitano alla prudenza: le famiglie di questi studenti, infatti, hanno anche più tempo da dedicare ai compiti dei figli, e questo potrebbe spiegare in parte la differenza.\nSecondo quanto contenuto nel brano, l'affermazione «Gli autori dello studio affermano con certezza che fare colazione fa migliorare i voti in matematica» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Gli autori «invitano alla prudenza» e indicano un'altra possibile spiegazione: non affermano con certezza che la colazione migliori i voti. L'affermazione contraddice il brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi alla prima frase (l'osservazione) senza leggere la seconda (la prudenza degli autori).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.09",
+   "sat": "luiss-vf",
+   "passo": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Con i numeri e i confronti si può dedurre: se un valore «è cresciuto» fino a 40, prima era meno di 40. Una deduzione certa vale quanto una frase scritta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel 2025 la cooperativa Le Querce ha venduto 40 tonnellate di mele e 25 tonnellate di pere. Rispetto all'anno precedente, le vendite di mele sono cresciute, mentre quelle di pere sono rimaste stabili.\nSecondo quanto contenuto nel brano, l'affermazione «Nel 2024 la cooperativa Le Querce ha venduto più di 40 tonnellate di mele» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Nel 2025 le mele vendute sono 40 tonnellate e le vendite «sono cresciute» rispetto al 2024: quindi nel 2024 erano meno di 40. L'affermazione contraddice questa deduzione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «non ricavabile» perché il brano non scrive il dato del 2024: si deduce dalla crescita.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.10",
+   "sat": "luiss-vf",
+   "passo": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Spesso la risposta si ottiene unendo due frasi del brano. Qui: la biblioteca è aperta il giovedì fino alle 22 (prima frase), il prestito è possibile solo fino alle 19 (seconda frase).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "La biblioteca comunale di Ponterosso è aperta dal lunedì al sabato. Dal mese scorso, il giovedì l'orario di chiusura è stato spostato dalle 19 alle 22, per venire incontro agli studenti universitari che chiedevano spazi per studiare la sera. Il prestito dei libri resta possibile solo fino alle 19. La sala lettura ha sessanta posti, che il giovedì sera sono quasi sempre tutti occupati.\nSecondo quanto contenuto nel brano, l'affermazione «Il giovedì sera, dopo le 19, alla biblioteca di Ponterosso non si possono prendere libri in prestito» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il giovedì la biblioteca resta aperta fino alle 22, ma il prestito è possibile «solo fino alle 19»: dopo le 19 non si possono prendere libri in prestito. Si deduce mettendo insieme due frasi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che, se la biblioteca è aperta, si possa fare tutto fino alla chiusura.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.11",
+   "sat": "luiss-vf",
+   "passo": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "La biblioteca comunale di Ponterosso è aperta dal lunedì al sabato. Dal mese scorso, il giovedì l'orario di chiusura è stato spostato dalle 19 alle 22, per venire incontro agli studenti universitari che chiedevano spazi per studiare la sera. Il prestito dei libri resta possibile solo fino alle 19. La sala lettura ha sessanta posti, che il giovedì sera sono quasi sempre tutti occupati.\nSecondo quanto contenuto nel brano, l'affermazione «La biblioteca di Ponterosso è aperta tutti i giorni della settimana» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La biblioteca è aperta «dal lunedì al sabato»: la domenica è chiusa. L'affermazione contraddice il brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non controllare i giorni indicati nella prima frase.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.12",
+   "sat": "luiss-vf",
+   "passo": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "La biblioteca comunale di Ponterosso è aperta dal lunedì al sabato. Dal mese scorso, il giovedì l'orario di chiusura è stato spostato dalle 19 alle 22, per venire incontro agli studenti universitari che chiedevano spazi per studiare la sera. Il prestito dei libri resta possibile solo fino alle 19. La sala lettura ha sessanta posti, che il giovedì sera sono quasi sempre tutti occupati.\nSecondo quanto contenuto nel brano, l'affermazione «Il giovedì sera la sala lettura è frequentata soprattutto da studenti universitari» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che l'orario è stato prolungato su richiesta degli studenti universitari e che i posti sono quasi sempre occupati, ma non dice chi li occupa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dedurre chi frequenta la sala da chi ha chiesto il cambio di orario.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.13",
+   "sat": "luiss-vf",
+   "passo": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Negli ultimi dieci anni il numero di apicoltori nella provincia di Arsola è raddoppiato. Molti di loro sono giovani che hanno lasciato un lavoro in città. La produzione di miele, però, non è cresciuta allo stesso ritmo: nelle annate più calde e secche le api trovano meno fiori e ogni alveare produce meno miele.\nSecondo quanto contenuto nel brano, l'affermazione «Nella provincia di Arsola la produzione di miele è raddoppiata negli ultimi dieci anni» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Gli apicoltori sono raddoppiati, ma la produzione di miele «non è cresciuta allo stesso ritmo»: quindi non è raddoppiata.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Attribuire al miele il raddoppio che il brano riferisce agli apicoltori.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.14",
+   "sat": "luiss-vf",
+   "passo": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Uno studio condotto in una scuola media ha osservato che gli studenti che fanno colazione ogni mattina ottengono in media voti più alti in matematica. Gli autori invitano alla prudenza: le famiglie di questi studenti, infatti, hanno anche più tempo da dedicare ai compiti dei figli, e questo potrebbe spiegare in parte la differenza.\nSecondo quanto contenuto nel brano, l'affermazione «Nello studio, gli studenti che fanno colazione ogni mattina hanno in media voti di matematica più alti» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "È ciò che lo studio ha osservato, come dice la prima frase del brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «falsa» per la prudenza degli autori: la prudenza riguarda la causa, non l'osservazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.15",
+   "sat": "luiss-vf",
+   "passo": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "La linea di autobus 14 collega la stazione all'ospedale in circa venticinque minuti. Da gennaio, nelle ore di punta, le corse passano ogni dieci minuti invece che ogni quindici. Nelle altre ore la frequenza è rimasta invariata. Il biglietto, valido novanta minuti, costa un euro e cinquanta.\nSecondo quanto contenuto nel brano, l'affermazione «Nelle ore di punta, da gennaio, sulla linea 14 passano più corse all'ora di prima» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Una corsa ogni 10 minuti fa 6 corse all'ora; una ogni 15 minuti ne faceva 4. Quindi ora passano più corse.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere l'intervallo tra le corse (più breve) con il numero delle corse (più alto).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.16",
+   "sat": "luiss-vf",
+   "passo": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "La linea di autobus 14 collega la stazione all'ospedale in circa venticinque minuti. Da gennaio, nelle ore di punta, le corse passano ogni dieci minuti invece che ogni quindici. Nelle altre ore la frequenza è rimasta invariata. Il biglietto, valido novanta minuti, costa un euro e cinquanta.\nSecondo quanto contenuto nel brano, l'affermazione «Da gennaio il biglietto della linea 14 costa di più» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice quanto costa il biglietto, ma non quanto costava prima di gennaio né se il prezzo è cambiato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Associare il servizio migliore a un aumento di prezzo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.17",
+   "sat": "luiss-vf",
+   "passo": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il lago di Vessano si forma ogni primavera, quando la neve dei monti vicini si scioglie e riempie una conca naturale. In estate l'acqua evapora lentamente e a settembre, di solito, il lago è scomparso. Negli anni con poca neve il lago resta piccolo e scompare già a luglio.\nSecondo quanto contenuto nel brano, l'affermazione «La quantità di neve caduta influisce sulla grandezza del lago di Vessano» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che negli anni con poca neve il lago resta piccolo: la neve influisce sulla grandezza del lago.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che serva la parola «influisce»: si deduce dall'ultima frase.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.18",
+   "sat": "luiss-vf",
+   "passo": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "In un'indagine su trecento lavoratori di un'azienda, quasi tutti hanno dichiarato di preferire l'orario flessibile a quello fisso. Solo una piccola parte ha detto di voler lavorare da casa più di due giorni alla settimana. L'azienda ha annunciato che dal prossimo anno introdurrà l'orario flessibile in via sperimentale.\nSecondo quanto contenuto nel brano, l'affermazione «La maggior parte degli intervistati non vuole lavorare da casa più di due giorni alla settimana» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Solo «una piccola parte» vuole lavorare da casa più di due giorni: quindi la maggior parte non lo vuole.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non riconoscere che «solo una piccola parte» equivale a «la maggior parte no».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.19",
+   "sat": "luiss-vf",
+   "passo": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "In un'indagine su trecento lavoratori di un'azienda, quasi tutti hanno dichiarato di preferire l'orario flessibile a quello fisso. Solo una piccola parte ha detto di voler lavorare da casa più di due giorni alla settimana. L'azienda ha annunciato che dal prossimo anno introdurrà l'orario flessibile in via sperimentale.\nSecondo quanto contenuto nel brano, l'affermazione «Con l'orario flessibile la produttività dell'azienda aumenterà» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano parla delle preferenze dei lavoratori e dell'introduzione sperimentale dell'orario flessibile, non dei suoi effetti sulla produttività.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Considerare ovvio un effetto che il brano non nomina.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.20",
+   "sat": "luiss-vf",
+   "passo": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il regolamento del condominio di via Ferri vieta di lasciare le biciclette nell'androne. Le biciclette possono essere sistemate solo nel cortile interno, dove sono state installate dodici rastrelliere. I condòmini che non trovano posto possono chiedere all'amministratore di usare la cantina comune.\nSecondo quanto contenuto nel brano, l'affermazione «Nel condominio di via Ferri è permesso lasciare la bicicletta nell'androne se il cortile è pieno» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il regolamento vieta di lasciare le biciclette nell'androne, senza eccezioni; chi non trova posto può chiedere di usare la cantina.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Inventare un'eccezione che il brano non prevede.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.21",
+   "sat": "luiss-vf",
+   "passo": 3,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Negli ultimi dieci anni il numero di apicoltori nella provincia di Arsola è raddoppiato. Molti di loro sono giovani che hanno lasciato un lavoro in città. La produzione di miele, però, non è cresciuta allo stesso ritmo: nelle annate più calde e secche le api trovano meno fiori e ogni alveare produce meno miele.\nSecondo quanto contenuto nel brano, l'affermazione «Il miele di Arsola è venduto soprattutto nei mercati della città» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano non dice dove viene venduto il miele.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Collegare i giovani venuti dalla città alla vendita del miele in città.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.22",
+   "sat": "luiss-vf",
+   "passo": 3,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Uno studio condotto in una scuola media ha osservato che gli studenti che fanno colazione ogni mattina ottengono in media voti più alti in matematica. Gli autori invitano alla prudenza: le famiglie di questi studenti, infatti, hanno anche più tempo da dedicare ai compiti dei figli, e questo potrebbe spiegare in parte la differenza.\nSecondo quanto contenuto nel brano, l'affermazione «Gli studenti che non fanno colazione hanno voti più bassi anche in italiano» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lo studio riguarda i voti in matematica; dell'italiano il brano non dice nulla.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Estendere a un'altra materia un risultato che riguarda solo la matematica.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.23",
+   "sat": "luiss-vf",
+   "passo": 3,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il lago di Vessano si forma ogni primavera, quando la neve dei monti vicini si scioglie e riempie una conca naturale. In estate l'acqua evapora lentamente e a settembre, di solito, il lago è scomparso. Negli anni con poca neve il lago resta piccolo e scompare già a luglio.\nSecondo quanto contenuto nel brano, l'affermazione «Negli anni con poca neve il lago di Vessano dura meno a lungo» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Di solito il lago scompare a settembre; negli anni con poca neve scompare già a luglio: dura meno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi a «resta piccolo» senza leggere «scompare già a luglio».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.24",
+   "sat": "luiss-vf",
+   "passo": 3,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "In un'indagine su trecento lavoratori di un'azienda, quasi tutti hanno dichiarato di preferire l'orario flessibile a quello fisso. Solo una piccola parte ha detto di voler lavorare da casa più di due giorni alla settimana. L'azienda ha annunciato che dal prossimo anno introdurrà l'orario flessibile in via sperimentale.\nSecondo quanto contenuto nel brano, l'affermazione «L'azienda ha già introdotto l'orario flessibile per tutti i lavoratori» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'azienda «introdurrà» l'orario flessibile dal prossimo anno, e in via sperimentale: non l'ha già introdotto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non fare caso al tempo del verbo (futuro).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.25",
+   "sat": "luiss-vf",
+   "passo": 3,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Nel paese di Castelbruno la sagra della castagna si tiene ogni anno a ottobre. Da quando, tre anni fa, il comune ha messo a disposizione un servizio di navette dai paesi vicini, i visitatori della sagra sono aumentati ogni anno.\nSecondo quanto contenuto nel brano, l'affermazione «Il servizio di navette per la sagra di Castelbruno esiste da tre anni» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che il comune ha messo a disposizione le navette tre anni fa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dubitare di un'informazione detta in modo esplicito.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.26",
+   "sat": "luiss-vf",
+   "passo": 3,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Nel paese di Castelbruno la sagra della castagna si tiene ogni anno a ottobre. Da quando, tre anni fa, il comune ha messo a disposizione un servizio di navette dai paesi vicini, i visitatori della sagra sono aumentati ogni anno.\nSecondo quanto contenuto nel brano, l'affermazione «Negli ultimi tre anni il numero di visitatori della sagra è diminuito» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I visitatori «sono aumentati ogni anno» da tre anni: non sono diminuiti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere di fretta il verbo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.27",
+   "sat": "luiss-vf",
+   "passo": 3,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Alcuni ricercatori ritengono che ai confini del sistema solare possa trovarsi un piccolo pianeta non ancora osservato. L'ipotesi nasce dal movimento insolito di alcuni corpi ghiacciati molto lontani dal Sole. Finora nessun telescopio è riuscito a individuarlo.\nSecondo quanto contenuto nel brano, l'affermazione «È stato dimostrato che ai confini del sistema solare c'è un pianeta ancora sconosciuto» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Si tratta di un'ipotesi di alcuni ricercatori e nessun telescopio ha ancora individuato il pianeta: non è stato dimostrato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trasformare un'ipotesi in una certezza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.28",
+   "sat": "luiss-vf",
+   "passo": 3,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Nel 2025 la cooperativa Le Querce ha venduto 40 tonnellate di mele e 25 tonnellate di pere. Rispetto all'anno precedente, le vendite di mele sono cresciute, mentre quelle di pere sono rimaste stabili.\nSecondo quanto contenuto nel brano, l'affermazione «Nel 2025 le pere hanno fatto guadagnare alla cooperativa più delle mele» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dà le quantità vendute, non i prezzi né i guadagni: non si può dire.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confrontare i guadagni usando solo le quantità.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.29",
+   "sat": "luiss-vf",
+   "passo": 3,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il regolamento del condominio di via Ferri vieta di lasciare le biciclette nell'androne. Le biciclette possono essere sistemate solo nel cortile interno, dove sono state installate dodici rastrelliere. I condòmini che non trovano posto possono chiedere all'amministratore di usare la cantina comune.\nSecondo quanto contenuto nel brano, l'affermazione «Nel cortile del condominio di via Ferri ci sono dodici rastrelliere» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che nel cortile interno sono state installate dodici rastrelliere.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cercare una complicazione che non c'è.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.vf.30",
+   "sat": "luiss-vf",
+   "passo": 3,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il regolamento del condominio di via Ferri vieta di lasciare le biciclette nell'androne. Le biciclette possono essere sistemate solo nel cortile interno, dove sono state installate dodici rastrelliere. I condòmini che non trovano posto possono chiedere all'amministratore di usare la cantina comune.\nSecondo quanto contenuto nel brano, l'affermazione «In ogni rastrelliera del cortile si possono sistemare due biciclette» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice quante rastrelliere ci sono, ma non quante biciclette ne contiene ognuna.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Ricavare un dato che il brano non dà.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.01",
+   "sat": "luiss-valutazioni",
+   "passo": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Una valutazione ti dà una convinzione e una nuova informazione. Le risposte sono sempre tre, nello stesso ordine: non ha influenza, va contro, conferma. Conferma quando l'informazione dice, o implica per forza, proprio ciò che la persona crede.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Luca crede che la sua squadra abbia vinto la partita di sabato.\nNuova informazione: Il giornale locale riporta che la partita di sabato è finita 3 a 1 per la squadra di Luca.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione di Luca",
+      "non ha influenza sulla convinzione di Luca",
+      "va contro la convinzione di Luca"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'informazione dice proprio che la squadra di Luca ha vinto: conferma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cercare una complicazione che non c'è.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.02",
+   "sat": "luiss-valutazioni",
+   "passo": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Va contro quando l'informazione rende la convinzione necessariamente falsa: se l'informazione è vera, la convinzione non può esserlo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Giulia crede che il negozio sotto casa sia chiuso la domenica.\nNuova informazione: Sulla porta del negozio c'è il cartello «Aperto tutti i giorni, domenica compresa».\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Giulia",
+      "non ha influenza sulla convinzione di Giulia",
+      "conferma la convinzione di Giulia"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se il negozio è aperto anche la domenica, la convinzione di Giulia non può essere vera: va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «non ha influenza» perché il cartello non parla di Giulia: conta ciò che dice sulla convinzione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.03",
+   "sat": "luiss-valutazioni",
+   "passo": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Le tre domande da farsi: 1) l'informazione riguarda proprio ciò che dice la convinzione? 2) Basta da sola a renderla vera o falsa? 3) È solo un indizio? Se è solo un indizio, o ammette altre spiegazioni, la risposta è «non ha influenza».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Andrea crede che il suo collega Fabio parli bene lo spagnolo.\nNuova informazione: Fabio ha passato le vacanze in Spagna.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Andrea",
+      "va contro la convinzione di Andrea",
+      "conferma la convinzione di Andrea"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passare le vacanze in Spagna è al massimo un indizio: si può andare in Spagna senza parlare bene lo spagnolo. Non basta né a confermare né a smentire.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trattare un indizio come una prova.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.04",
+   "sat": "luiss-valutazioni",
+   "passo": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Un confronto con un solo termine non conferma un confronto con tutti. «Il più veloce» vuol dire più veloce di tutti gli altri: sapere che è più veloce di uno non basta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Sofia crede che il treno delle 8 sia il più veloce per arrivare a Milano.\nNuova informazione: Il treno delle 8 arriva a Milano prima del treno delle 9.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Sofia",
+      "va contro la convinzione di Sofia",
+      "conferma la convinzione di Sofia"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La convinzione confronta il treno delle 8 con tutti gli altri; l'informazione lo confronta con uno solo. Potrebbe esserci un treno ancora più veloce: non ha influenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che battere un treno voglia dire battere tutti i treni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.05",
+   "sat": "luiss-valutazioni",
+   "passo": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Una convinzione con «tutti» è smentita da un solo caso contrario. Basta un dipendente che non ha seguito il corso perché «tutti l'hanno seguito» sia falso.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Il direttore crede che tutti i dipendenti del reparto vendite abbiano seguito il corso sulla sicurezza.\nNuova informazione: Due dipendenti del reparto vendite non hanno mai seguito il corso sulla sicurezza.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione del direttore",
+      "non ha influenza sulla convinzione del direttore",
+      "conferma la convinzione del direttore"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se due dipendenti non hanno seguito il corso, non è vero che l'hanno seguito tutti: va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che due persone su tante siano un'eccezione trascurabile.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.06",
+   "sat": "luiss-valutazioni",
+   "passo": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Un'informazione che riguarda solo una parte di ciò che dice la convinzione non ha influenza. Un caso favorevole non conferma «tutti» (mentre un caso contrario lo smentisce).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Irene crede che tutti i suoi amici abbiano visto il nuovo film di animazione.\nNuova informazione: Tommaso, un amico di Irene, ha visto il film due volte.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Irene",
+      "va contro la convinzione di Irene",
+      "conferma la convinzione di Irene"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'informazione riguarda un solo amico: non dice nulla sugli altri. Non basta a confermare che l'abbiano visto tutti, e non lo smentisce.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «conferma» perché l'informazione va nella stessa direzione della convinzione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.07",
+   "sat": "luiss-valutazioni",
+   "passo": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "La conferma può arrivare anche con un ragionamento: se dall'informazione segue per forza la convinzione, la conferma. Fai il calcolo prima di decidere.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Il comune crede che il nuovo parcheggio sia più grande del vecchio.\nNuova informazione: Il vecchio parcheggio ha 80 posti; il nuovo ne ha 80 al piano terra e 40 al primo piano.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione del comune",
+      "non ha influenza sulla convinzione del comune",
+      "va contro la convinzione del comune"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il nuovo parcheggio ha 80 + 40 = 120 posti, più degli 80 del vecchio: conferma, con un piccolo ragionamento.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi al piano terra (80 posti in tutti e due) e rispondere «non ha influenza».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.08",
+   "sat": "luiss-valutazioni",
+   "passo": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Anche «va contro» può arrivare con un ragionamento: se dall'informazione segue per forza che la convinzione è falsa, va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nicola crede che il suo telefono sia ancora in garanzia.\nNuova informazione: La garanzia del telefono dura due anni e Nicola l'ha comprato tre anni fa.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Nicola",
+      "non ha influenza sulla convinzione di Nicola",
+      "conferma la convinzione di Nicola"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Due anni di garanzia, telefono comprato tre anni fa: la garanzia è scaduta. Va contro, con un ragionamento.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «non ha influenza» perché l'informazione non dice «la garanzia è scaduta».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.09",
+   "sat": "luiss-valutazioni",
+   "passo": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "In un confronto servono i dati di entrambi i termini. Se l'informazione ne dà uno solo, non può confermare né smentire il confronto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Beatrice crede che il parco della città sia più grande del giardino della villa comunale.\nNuova informazione: Il parco della città misura 5 ettari.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Beatrice",
+      "va contro la convinzione di Beatrice",
+      "conferma la convinzione di Beatrice"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Per confrontare servono tutti e due i termini: non sappiamo quanto misura il giardino della villa. Non ha influenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che 5 ettari «sembrino tanti» e rispondere conferma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.10",
+   "sat": "luiss-valutazioni",
+   "passo": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Nel dubbio, «non ha influenza». Le altre due risposte richiedono certezza: se riesci a immaginare una spiegazione diversa, anche poco probabile, l'informazione non basta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Laura crede che il suo vicino abbia un cane.\nNuova informazione: Laura sente spesso abbaiare dal giardino del vicino.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Laura",
+      "va contro la convinzione di Laura",
+      "conferma la convinzione di Laura"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'abbaiare fa pensare a un cane, ma potrebbe essere il cane di un ospite o di un parente: è solo un indizio. Non ha influenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «conferma» perché la spiegazione più probabile è un cane del vicino.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.11",
+   "sat": "luiss-valutazioni",
+   "passo": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Elena crede che almeno un suo compagno di classe suoni il pianoforte.\nNuova informazione: Marco, compagno di classe di Elena, si esibisce come pianista nei concerti della scuola.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione di Elena",
+      "non ha influenza sulla convinzione di Elena",
+      "va contro la convinzione di Elena"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La convinzione chiede «almeno uno»: Marco suona il pianoforte, quindi almeno un compagno lo suona. Conferma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere «almeno uno» con «tutti».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.12",
+   "sat": "luiss-valutazioni",
+   "passo": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il signor Rossi crede che la sua auto consumi meno di quella del vicino.\nNuova informazione: L'auto del signor Rossi è più nuova di quella del vicino.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione del signor Rossi",
+      "va contro la convinzione del signor Rossi",
+      "conferma la convinzione del signor Rossi"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un'auto più nuova non consuma per forza di meno: dipende dal modello, dal motore, dall'uso. Non ha influenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare una regola generale («le auto nuove consumano meno») come se fosse certa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.13",
+   "sat": "luiss-valutazioni",
+   "passo": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Chiara crede che il ristorante Da Nino accetti solo pagamenti in contanti.\nNuova informazione: Un'amica di Chiara ha pagato la cena da Nino con la carta di credito.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Chiara",
+      "non ha influenza sulla convinzione di Chiara",
+      "conferma la convinzione di Chiara"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se si può pagare con la carta, non è vero che si accettano solo i contanti: va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi al fatto che l'informazione riguarda l'amica e non Chiara.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.14",
+   "sat": "luiss-valutazioni",
+   "passo": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "La preside crede che lunedì nessuno studente della 3B sia stato assente.\nNuova informazione: Il registro di classe della 3B di lunedì non riporta alcuna assenza.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione della preside",
+      "non ha influenza sulla convinzione della preside",
+      "va contro la convinzione della preside"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il registro ufficiale dice che lunedì non ci sono state assenze: è proprio ciò che la preside crede. Conferma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Immaginare errori nel registro: si giudica l'informazione così com'è data.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.15",
+   "sat": "luiss-valutazioni",
+   "passo": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Matteo crede che sua sorella sia più alta di lui.\nNuova informazione: Matteo è alto 1,75 m e sua sorella 1,68 m.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Matteo",
+      "non ha influenza sulla convinzione di Matteo",
+      "conferma la convinzione di Matteo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La sorella (1,68 m) è più bassa di Matteo (1,75 m): va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere di fretta i numeri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.16",
+   "sat": "luiss-valutazioni",
+   "passo": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Un'azienda crede che a dicembre le sue vendite abbiano superato quelle di novembre.\nNuova informazione: A dicembre l'azienda ha venduto 1.200 pezzi, a novembre 950.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione dell'azienda",
+      "non ha influenza sulla convinzione dell'azienda",
+      "va contro la convinzione dell'azienda"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "1.200 è più di 950: le vendite di dicembre hanno superato quelle di novembre. Conferma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cercare un tranello in un confronto che ha entrambi i termini.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.17",
+   "sat": "luiss-valutazioni",
+   "passo": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Davide crede che il suo capo sia soddisfatto del suo lavoro.\nNuova informazione: Il capo di Davide gli ha assegnato un nuovo progetto importante.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Davide",
+      "va contro la convinzione di Davide",
+      "conferma la convinzione di Davide"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un nuovo progetto può avere molte ragioni (bisogno di personale, urgenza…): è solo un indizio. Non ha influenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Interpretare il gesto del capo come una prova di soddisfazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.18",
+   "sat": "luiss-valutazioni",
+   "passo": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Paola crede che la piscina comunale sia aperta anche ad agosto.\nNuova informazione: La piscina comunale chiude ogni anno dal 1° al 31 agosto per manutenzione.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Paola",
+      "non ha influenza sulla convinzione di Paola",
+      "conferma la convinzione di Paola"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se la piscina è chiusa per tutto agosto, non è aperta ad agosto: va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «non ha influenza» perché la frase parla di manutenzione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.19",
+   "sat": "luiss-valutazioni",
+   "passo": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Ugo crede che il suo collega Dario abiti in città.\nNuova informazione: Dario arriva in ufficio ogni giorno in bicicletta.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Ugo",
+      "va contro la convinzione di Ugo",
+      "conferma la convinzione di Ugo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Si può arrivare in bicicletta anche da fuori città: è solo un indizio. Non ha influenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dare per certo che chi va in bicicletta abiti vicino.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.20",
+   "sat": "luiss-valutazioni",
+   "passo": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Carlo crede che quest'anno il suo stipendio sia aumentato.\nNuova informazione: L'anno scorso Carlo guadagnava 1.500 euro al mese; quest'anno ne guadagna 1.620.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione di Carlo",
+      "non ha influenza sulla convinzione di Carlo",
+      "va contro la convinzione di Carlo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "1.620 euro è più di 1.500 euro: lo stipendio è aumentato. Conferma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che serva sapere di quanto è aumentato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.21",
+   "sat": "luiss-valutazioni",
+   "passo": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Marta crede che il suo volo parta dal terminal 1.\nNuova informazione: Sulla carta d'imbarco di Marta è indicato il terminal 2.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Marta",
+      "non ha influenza sulla convinzione di Marta",
+      "conferma la convinzione di Marta"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La carta d'imbarco indica un terminal diverso da quello che Marta crede: va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Immaginare cambi di terminal: si giudica l'informazione così com'è data.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.22",
+   "sat": "luiss-valutazioni",
+   "passo": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Roberto, che frequenta le scuole superiori, crede di poter entrare gratis al museo.\nNuova informazione: Il sito del museo indica: «Ingresso gratuito per gli studenti universitari, biglietto ridotto per gli studenti delle scuole superiori».\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Roberto",
+      "non ha influenza sulla convinzione di Roberto",
+      "conferma la convinzione di Roberto"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Roberto è uno studente delle superiori: per lui il biglietto è ridotto, non gratuito. Va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «gratuito per gli studenti» senza controllare quali studenti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.23",
+   "sat": "luiss-valutazioni",
+   "passo": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Anna crede che il suo amico Pietro sia nato in inverno.\nNuova informazione: Pietro è nato il 15 gennaio.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione di Anna",
+      "non ha influenza sulla convinzione di Anna",
+      "va contro la convinzione di Anna"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il 15 gennaio è in inverno: conferma, con un piccolo ragionamento.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «non ha influenza» perché l'informazione non usa la parola «inverno».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.24",
+   "sat": "luiss-valutazioni",
+   "passo": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il negoziante crede che le scarpe rosse siano le più vendute del negozio.\nNuova informazione: Questo mese il negozio ha venduto più scarpe rosse che scarpe nere.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione del negoziante",
+      "va contro la convinzione del negoziante",
+      "conferma la convinzione del negoziante"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il confronto è con un solo altro colore e riguarda un solo mese: le scarpe rosse potrebbero non essere le più vendute. Non ha influenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Prendere un confronto con un solo termine per un primato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.25",
+   "sat": "luiss-valutazioni",
+   "passo": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "L'allenatore crede che Gianni sia il giocatore più veloce della squadra.\nNuova informazione: Nei test di velocità Gianni ha ottenuto il tempo migliore di tutta la squadra.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione dell'allenatore",
+      "non ha influenza sulla convinzione dell'allenatore",
+      "va contro la convinzione dell'allenatore"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il tempo migliore di tutta la squadra vuol dire che Gianni è il più veloce: il confronto è con tutti. Conferma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Applicare in automatico la regola del confronto a un termine: qui il confronto è con tutta la squadra.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.26",
+   "sat": "luiss-valutazioni",
+   "passo": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Valeria crede che la mostra di fotografia chiuda prima di Natale.\nNuova informazione: La mostra di fotografia resterà aperta fino al 10 gennaio.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Valeria",
+      "non ha influenza sulla convinzione di Valeria",
+      "conferma la convinzione di Valeria"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se la mostra resta aperta fino al 10 gennaio, non chiude prima di Natale: va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non collegare le date.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.27",
+   "sat": "luiss-valutazioni",
+   "passo": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Giorgio crede che il nuovo ristorante del quartiere sia caro.\nNuova informazione: Il nuovo ristorante del quartiere ha molti clienti ogni sera.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Giorgio",
+      "va contro la convinzione di Giorgio",
+      "conferma la convinzione di Giorgio"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il numero dei clienti non dice nulla dei prezzi: non ha influenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Collegare il successo di un locale ai suoi prezzi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.28",
+   "sat": "luiss-valutazioni",
+   "passo": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "La professoressa crede che almeno metà della classe abbia superato la verifica.\nNuova informazione: Nella classe ci sono 24 studenti e 15 hanno superato la verifica.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione della professoressa",
+      "non ha influenza sulla convinzione della professoressa",
+      "va contro la convinzione della professoressa"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Metà di 24 è 12; 15 è più di 12: almeno metà della classe ha superato la verifica. Conferma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non fare il calcolo e rispondere «non ha influenza».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.29",
+   "sat": "luiss-valutazioni",
+   "passo": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il sindaco crede che tutte le scuole del comune abbiano una palestra.\nNuova informazione: Delle sei scuole del comune, cinque hanno una palestra.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione del sindaco",
+      "non ha influenza sulla convinzione del sindaco",
+      "conferma la convinzione del sindaco"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se una scuola su sei non ha la palestra, non è vero che tutte ce l'hanno: va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «conferma» perché quasi tutte le scuole hanno la palestra.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.val.30",
+   "sat": "luiss-valutazioni",
+   "passo": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Riccardo crede che Lisa sia la sorella di Nadia.\nNuova informazione: Lisa e Nadia hanno lo stesso cognome.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Riccardo",
+      "va contro la convinzione di Riccardo",
+      "conferma la convinzione di Riccardo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Due persone con lo stesso cognome possono essere cugine o non essere parenti: è solo un indizio. Non ha influenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trattare un indizio come una prova.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  }
+ ]
+}

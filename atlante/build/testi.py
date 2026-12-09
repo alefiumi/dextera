@@ -25,7 +25,9 @@ TIPI = ['muscoli', 'ossa', 'reperi', 'encefalo', 'torace', 'nervi-cranici', 'gru
 UCBM = sorted(f[:-5] for f in os.listdir(TESTI) if f.startswith('ucbm-') and f.endswith('.json'))
 # corsi a quiz del percorso MCB (rilascio 2: Patologia e clinica): testi/mcb-<corso>.json, stesso formato dei file UCBM
 MCB = sorted(f[:-5] for f in os.listdir(TESTI) if f.startswith('mcb-') and f.endswith('.json'))
-TIPI += UCBM + MCB
+# galassia «Test di ammissione LUISS» (9/12/2026): testi/luiss-<pianeta>.json (quesiti dei satelliti) e testi/luiss-partenza.json (Test di partenza)
+LUISS = sorted(f[:-5] for f in os.listdir(TESTI) if f.startswith('luiss-') and f.endswith('.json'))
+TIPI += UCBM + MCB + LUISS
 # domande scritte nel gestionale per i passi dell'anatomia e riportate nei file (importa_struttura.py): testi/domande.json, se c'è
 DOMANDE = ['domande'] if os.path.exists(os.path.join(TESTI, 'domande.json')) else []
 TIPI += DOMANDE
@@ -312,6 +314,9 @@ def lezioni():
     # corsi a quiz MCB: quesiti q.mcb.<corso>.<argomento>.<n> → voce mcb.<corso>.<argomento>.<n>
     for t in MCB:
         for v in carica(t): voci['q.' + v['id']] = v['id']
+    # galassia LUISS: quesiti q.luiss.<argomento>.<n> → voce luiss.<argomento>.<n> (anche quelli del Test di partenza, q.luiss.dt.<n>)
+    for t in LUISS:
+        for v in carica(t): voci['q.' + v['id']] = v['id']
     # domande del gestionale: quesiti q.dx.<satellite>.<n> → voce domanda.dx.<satellite>.<n>
     for t in DOMANDE:
         for v in carica(t): voci['q.' + v['id'][8:]] = v['id']
@@ -326,6 +331,7 @@ def lezioni():
 
 PASSI_UCBM = [(1, 'concetti', 'Concetti'), (2, 'applicazione', 'Applicazione'), (3, 'test', 'Quesiti del test')]
 PASSI_MCB = [(1, 'concetti', 'Concetti'), (2, 'applicazione', 'Applicazione'), (3, 'test', "Quesiti d'esame")]
+PASSI_LUISS = [(1, 'concetti', 'Il metodo'), (2, 'applicazione', 'Esercizi'), (3, 'test', 'Quesiti come nel test')]
 def ucbm():
     """content/ucbm.json: quesiti del test d'ingresso UCBM (testi/ucbm-*.json) e passi dei satelliti del corso 'ucbm'."""
     return quiz('ucbm', UCBM, r'^ucbm\.[a-z]{2,4}\.[a-z0-9]{2,20}\.\d{2}$', lambda i: 'q.' + i[5:], PASSI_UCBM, 'test UCBM')
@@ -337,11 +343,34 @@ def mcb():
         ch = quiz(t, [t], r'^mcb\.[a-z]{2,4}\.[a-z0-9]{2,20}\.\d{2}$', lambda i: 'q.' + i, PASSI_MCB, 'MCB ' + t[4:]) or ch
     return ch
 
-def quiz(cid, tipi, id_re, qid, nomi, label):
+def luiss():
+    """content/luiss.json: galassia «Test di ammissione LUISS». Quesiti e passi dei satelliti (testi/luiss-<pianeta>.json, 3 o 4 opzioni),
+    riquadri «Strategia» dei satelliti (strategie) e prove intere (prove: il Test di partenza da testi/luiss-partenza.json, ordine fisso)."""
+    if not LUISS: return False
+    sat_t = [t for t in LUISS if t != 'luiss-partenza']
+    strategie, err = {}, []
+    for t in sat_t:
+        carica(t)
+        for s_, d in (_cache[t].get('strategie') or {}).items():
+            if d.get('stato') not in STATI or d.get('fonte') not in FONTI or not str(d.get('valore') or '').strip(): err.append(f'{t}: strategia di {s_} non valida')
+            strategie[s_] = d['valore']
+    prove = {}
+    if 'luiss-partenza' in LUISS:
+        V = carica('luiss-partenza')
+        ns = [v.get('n') for v in V]
+        if sorted(ns) != list(range(1, len(V) + 1)): err.append('luiss-partenza: numeri delle domande (n) non in sequenza')
+        prove['partenza'] = {'nome': 'Test di partenza', 'ids': ['q.' + v['id'] for v in sorted(V, key=lambda v: v['n'])]}
+    if err: raise SystemExit('testi/luiss non valido:\n  ' + '\n  '.join(err))
+    return quiz('luiss', LUISS, r'^luiss\.[a-z]{2,6}\.\d{2}$', lambda i: 'q.' + i, PASSI_LUISS, 'LUISS', nopt=(3, 4),
+                extra={'strategie': strategie, 'prove': prove})
+
+def quiz(cid, tipi, id_re, qid, nomi, label, nopt=(5,), extra=None):
     """content/<mappa → corso → quiz>: quesiti e passi dei satelliti di un corso a quiz della mappa (Test UCBM, corsi MCB).
     La mappa resta scritta a mano senza passi: content.js li aggiunge al caricamento; un pianeta senza passi resta «in arrivo».
     Quesito: d domanda, o 5 opzioni (la prima giusta), s risposte scritte accettate (testi o numeri), c concetto (passo 1),
-    x spiegazione, u unità di misura, sat, p passo."""
+    x spiegazione, u unità di misura, sat, p passo. Solo LUISS (nopt 3 o 4): f ordine fisso delle opzioni (indici di o, dal campo «ordine»),
+    tb tabella {titolo, colonne, righe}, t trappola, ty tipo di quesito; le voci con «prova» (Test di partenza) hanno p 0 e non entrano nei passi,
+    ma portano area (ar), tipo di errore (er) e numero (n)."""
     M = json.load(open(os.path.join(ROOT, 'content/mappa.json')))
     co = next((c for c in M['corsi'] if c['id'] == cid), None)
     if not co: return False
@@ -353,19 +382,31 @@ def quiz(cid, tipi, id_re, qid, nomi, label):
             i = v['id']; q = qid(i)
             if not re.match(id_re, i): err.append(f'{i}: id non valido'); continue
             if v.get('sat') not in sats: err.append(f"{i}: satellite {v.get('sat')}")
-            if v.get('passo') not in (1, 2, 3): err.append(f"{i}: passo {v.get('passo')}")
+            prova = v.get('prova')
+            if not prova and v.get('passo') not in (1, 2, 3): err.append(f"{i}: passo {v.get('passo')}")
             o = val(v, 'opzioni') or []
             if not val(v, 'domanda'): err.append(f'{i}: manca la domanda')
-            if len(o) != 5 or len({x.strip().lower() for x in o}) != 5 or not all(isinstance(x, str) and x.strip() for x in o): err.append(f'{i}: servono 5 opzioni diverse')
+            if len(o) not in nopt or len({x.strip().lower() for x in o}) != len(o) or not all(isinstance(x, str) and x.strip() for x in o): err.append(f"{i}: servono {' o '.join(map(str, nopt))} opzioni diverse")
+            od = v.get('ordine')
+            if od is not None and sorted(od) != list(range(len(o))): err.append(f'{i}: ordine non valido')
+            tb = val(v, 'tabella')
+            if tb is not None and not (isinstance(tb, dict) and isinstance(tb.get('colonne'), list) and tb['colonne'] and isinstance(tb.get('righe'), list) and tb['righe']
+                                       and all(isinstance(r, list) and len(r) == len(tb['colonne']) for r in tb['righe'])): err.append(f'{i}: tabella non valida')
+            if nopt == (5,) and (od is not None or tb is not None or val(v, 'trappola')): err.append(f'{i}: ordine, tabella e trappola valgono solo per LUISS')
             if v.get('passo') == 1 and not val(v, 'concetto'): err.append(f'{i}: il passo 1 vuole il concetto')
             if v.get('passo') == 3 and val(v, 'scritta'): err.append(f'{i}: il passo 3 è solo a scelta (formato del test)')
             if not val(v, 'spiegazione'): err.append(f'{i}: manca la spiegazione')
             sc = val(v, 'scritta')
             if sc is not None and (not isinstance(sc, list) or not sc or not all(isinstance(x, (str, int, float)) for x in sc)): err.append(f'{i}: scritta non valida')
-            x = {'sat': v['sat'], 'p': v['passo'], 'd': val(v, 'domanda'), 'o': o, 'x': val(v, 'spiegazione')}
+            x = {'sat': v['sat'], 'p': 0 if prova else v['passo'], 'd': val(v, 'domanda'), 'o': o, 'x': val(v, 'spiegazione')}
             if val(v, 'concetto'): x['c'] = val(v, 'concetto')
             if sc: x['s'] = sc
             if v.get('unita'): x['u'] = v['unita']
+            if od is not None: x['f'] = od
+            if tb is not None: x['tb'] = tb
+            if val(v, 'trappola'): x['t'] = val(v, 'trappola')
+            if v.get('tipo') and nopt != (5,): x['ty'] = v['tipo']
+            if prova: x.update({'n': v['n'], 'ar': v.get('area', ''), 'er': v.get('errore', '')}); Q[q] = x; continue
             Q[q] = x; per.setdefault(v['sat'], {}).setdefault(v['passo'], []).append(q)
     if err: raise SystemExit(f'testi/{cid} non valido:\n  ' + '\n  '.join(err[:30]))
     passi = {}
@@ -373,7 +414,7 @@ def quiz(cid, tipi, id_re, qid, nomi, label):
         passi[sat] = [{'id': f'{sat}.{n}', 'n': n, 'tipo': tipo, 'nome': nome, 'aspetto': 'q', 'domande': ['scelta', 'nome'] if n < 3 else ['scelta'], 'giochi': [], 'strutture': sorted(P[n])}
                       for n, tipo, nome in nomi if P.get(n)]
     print(label + ':', len(Q), 'quesiti in', len(passi), 'satelliti')
-    return scrivi_versionato(os.path.join(ROOT, 'content', co['quiz']), {'quesiti': Q, 'passi': passi})
+    return scrivi_versionato(os.path.join(ROOT, 'content', co['quiz']), {'quesiti': Q, 'passi': passi, **(extra or {})})
 
 def domande():
     """content/domande.json: domande scritte nel gestionale per i passi dell'anatomia (testi/domande.json, riportate da importa_struttura.py).
@@ -413,8 +454,8 @@ def controlla_percorsi():
     if not os.path.isdir(d): return
     M = json.load(open(os.path.join(ROOT, 'content/mappa.json'))); C = json.load(open(os.path.join(ROOT, 'content/corpo.json')))
     casi = {c['id'] for c in C['cases']} | {v['caso'] for v in carica('casi') if v['modulo'] in ('neuro', 'cuore', 'polmoni')}; err = []; nodi = {}
-    # ogni corso ha il suo colore (SUNS e PCS in js/path.js, COLORI in js/logo.js: 10 colori): oltre, due corsi dello stesso percorso si ripeterebbero
-    if len(M['corsi']) > 10: err.append(f"mappa.json: {len(M['corsi'])} corsi, ma i colori dei soli sono 10: aggiungine in SUNS/PCS (js/path.js) e COLORI (js/logo.js)")
+    # ogni corso ha il suo colore (SUNS e PCS in js/path.js, COLORI in js/logo.js: 11 colori): oltre, due corsi dello stesso percorso si ripeterebbero
+    if len(M['corsi']) > 11: err.append(f"mappa.json: {len(M['corsi'])} corsi, ma i colori dei soli sono 11: aggiungine in SUNS/PCS (js/path.js) e COLORI (js/logo.js)")
     for co in M['corsi']:
         nodi[co['id']] = 'corso'
         for pl in co['pianeti']:
@@ -528,6 +569,7 @@ def main():
     changed = lezioni() or changed
     changed = ucbm() or changed
     changed = mcb() or changed
+    changed = luiss() or changed
     changed = domande() or changed
     idx = os.path.join(ROOT, 'content/index.json')
     if changed:

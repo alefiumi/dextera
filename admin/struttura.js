@@ -33,6 +33,9 @@ async function files(){
  await Promise.all(F.cat.map(async x=>{F.perc[x.id]=await J(x.file);}));
 }
 export const isQuiz=c=>!!(c&&(c.quiz||c.id==='ucbm'));
+// opzioni ammesse per una domanda di un corso a quiz: 5 (Test UCBM, MCB) o quelle del corso nella mappa (galassia LUISS: 3 o 4)
+export const quizOpt=c=>Array.isArray(c?.opzioni)&&c.opzioni.length?c.opzioni:[5];
+export const quizOptTxt=c=>{const n=quizOpt(c);return n.length>1?n.slice(0,-1).join(', ')+' o '+n.at(-1):String(n[0]);};
 const MODS=[['corpo','Apparato muscolo-scheletrico (figura del corpo)'],['cervello','Neurologia (figura del cervello)'],['cuore','Cuore e vasi (figura del cuore)'],['polmoni','Respiratorio (figura dei polmoni)'],['quiz','Corso a quiz (senza figura)']];
 const TIPI={corpo:['ossa','reperi','muscoli','connessioni','funzione','progetto'],cervello:['strutture','dove','funzione','lesione','connessioni','progetto'],
  cuore:['strutture','descrizione','progetto'],polmoni:['strutture','descrizione','progetto']};

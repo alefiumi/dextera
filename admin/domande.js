@@ -5,7 +5,7 @@
    (id q.dx.<satellite>.<n>), dove si mescolano alle domande generate dai dati. Un caso clinico è {clues, a, opts, r, mid?, bid?} nel
    suo modulo (corpo, neuro, cuore, polmoni). L'app li applica con js/struttura.js; importa_struttura.py li riporta in testi/. */
 import {applica,indice} from '../js/struttura.js';
-import {hh,F,S,rowsOf,rowOf,modulo,clone,canon,isQuiz,errS,redraw,tag,loadStruttura} from './struttura.js';
+import {hh,F,S,rowsOf,rowOf,modulo,clone,canon,isQuiz,quizOpt,quizOptTxt,errS,redraw,tag,loadStruttura} from './struttura.js';
 
 const J=f=>fetch('../content/'+f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.json();});
 export const CMODS=[['corpo','Muscolo-scheletrico (corpo)','corpo'],['neuro','Neurologia','cervello'],['cuore','Cuore e vasi','cuore'],['polmoni','Respiratorio','polmoni']];
@@ -52,7 +52,7 @@ export function dqControlli(){
  const W=vistaDQ();for(const e of W.err)if(/^q\.|^(corpo|neuro|cuore|polmoni)\./.test(e))E.push('Domande e casi: '+e);
  for(const r of rowsOf()){
   if(r.ambito==='domande'&&!r.tolto){const x=W.I.get(r.dati.passo),c=x&&corsoOf(W.I,x);if(!x)continue;
-   if(isQuiz(c)){if((r.dati.o||[]).length!==5)E.push(`Domanda «${short(r.dati.d)}»: nei corsi a quiz servono 5 opzioni`);
+   if(isQuiz(c)){if(!quizOpt(c).includes((r.dati.o||[]).length))E.push(`Domanda «${short(r.dati.d)}»: in ${c.nome} servono ${quizOptTxt(c)} opzioni`);
     if(x.n.n===1&&!r.dati.c)E.push(`Domanda «${short(r.dati.d)}»: nel passo 1 serve il concetto da presentare`);
     if(x.n.tipo==='test'&&(r.dati.s||[]).length)E.push(`Domanda «${short(r.dati.d)}»: il passo dei quesiti d'esame è solo a scelta (niente risposte scritte)`);}
    else if(!r.id.startsWith('q.dx.'))E.push(`Domanda ${r.id}: un quesito di un corso a quiz non si sposta in un passo dell'anatomia`);}
@@ -82,7 +82,7 @@ export function dcHtml(){
  const tolte=rowsOf().filter(r=>r.ambito==='domande'&&r.tolto);
  const casi=W.casi[D.cm]||[],tc=rowsOf().filter(r=>r.ambito==='casi'&&r.tolto&&r.id.startsWith(D.cm+'.'));
  return `<h3 id="dq-h">Domande</h3>
-  <p class="small mut">${q?'Nei corsi a quiz ogni domanda ha 5 opzioni (la prima è quella giusta): puoi correggerle, toglierle o aggiungerne.':'Nei corsi dell\'anatomia le domande nascono dai dati delle strutture; qui puoi aggiungere domande tue a scelta multipla o a risposta scritta, che si mescolano alle altre del passo.'}</p>
+  <p class="small mut">${q?`In questo corso ogni domanda ha ${quizOptTxt(c)} opzioni (la prima è quella giusta): puoi correggerle, toglierle o aggiungerne.${c?.opzioni?' Tabelle, trappole e ordine fisso delle risposte stanno solo nei file (testi/): qui non si cambiano e restano quelli dei file.':''}`:'Nei corsi dell\'anatomia le domande nascono dai dati delle strutture; qui puoi aggiungere domande tue a scelta multipla o a risposta scritta, che si mescolano alle altre del passo.'}</p>
   <label class="f">Corso<select id="dqcorso" data-dq="corso">${corsi.map(k=>`<option value="${esc(k.id)}"${k.id===D.corso?' selected':''}>${esc(k.nome)}</option>`).join('')}</select></label>
   ${c?(c.pianeti||[]).map(pl=>`<h4>${esc(pl.nome)}</h4>${(pl.satelliti||[]).map(s=>satHtml(s,q,W,D)).join('')}`).join(''):''}
   ${tolte.length?`<h4>Domande tolte nella bozza</h4><ul class="list">${tolte.map(r=>`<li class="item"><span>${esc(nomeRiga(r))}</span><div class="row"><button class="btn" data-a="sxdqdef" data-amb="domande" data-id="${esc(r.id)}">Rimetti com'è nei file</button></div></li>`).join('')}</ul>`:''}
@@ -117,9 +117,9 @@ export function dqFormHtml(E){
   <p class="small mut">${esc(c?.nome||'')} · ${esc(sat?.nome||'')} · id ${esc(E.id||'(nuovo)')}${R?' · cambiata nella bozza':''}</p>
   <label class="f">Passo<select name="passo">${ps.map(p=>`<option value="${esc(p.id)}"${p.id===f.passo?' selected':''}>Passo ${p.n} · ${esc(p.nome)}</option>`).join('')}</select></label>
   ${area('d','Domanda',f.d,true,2000)}
-  <fieldset><legend>Opzioni (${q?'tutte e 5':'almeno 2'})</legend>
-   ${[0,1,2,3,4].map(i=>inp('o'+i,i===0?'Risposta giusta':'Risposta sbagliata '+i,op[i],q||i<2,300)).join('')}
-   <p class="small mut">Nell'app le opzioni si mescolano.</p></fieldset>
+  <fieldset><legend>Opzioni (${q?(quizOpt(c).length>1?quizOptTxt(c):'tutte e '+quizOpt(c)[0]):'almeno 2'})</legend>
+   ${[0,1,2,3,4].map(i=>inp('o'+i,i===0?'Risposta giusta':'Risposta sbagliata '+i,op[i],q?i<Math.min(...quizOpt(c)):i<2,300)).join('')}
+   <p class="small mut">Nell'app le opzioni si mescolano${q&&c?.opzioni?', tranne dove il file fissa l\'ordine (vero / falso / non ricavabile, valutazioni): lì l\'ordine vale solo se il numero di opzioni non cambia':''}.</p></fieldset>
   ${area('x','Spiegazione (si vede dopo la risposta)',f.x,true,3000)}
   ${area('c',p1?'Concetto da presentare prima della domanda (obbligatorio nel passo 1)':'Concetto da presentare prima della domanda (facoltativo)',f.c,p1,4000)}
   ${test?'<p class="small mut">Passo dei quesiti d\'esame: solo a scelta, niente risposte scritte.</p>':inp('s','Risposte scritte accettate (facoltative, separate da punto e virgola; un numero si confronta con una tolleranza del 2%)',(f.s||[]).join('; '),false,1000)+inp('u','Unità di misura della risposta scritta (facoltativa, es. mol/L)',f.u,false,20)}
@@ -223,7 +223,7 @@ export async function dqSubmit(form){
   const x=W.I.get(f.passo),c=x&&corsoOf(W.I,x),q=isQuiz(c);
   if(!x)return bad(form,'passo','Scegli il passo.');
   if(!f.d)return bad(form,'d','Scrivi la domanda.');
-  if(q&&f.o.length!==5)return bad(form,'o'+f.o.length,'Nei corsi a quiz servono tutte e 5 le opzioni.');
+  if(q&&!quizOpt(c).includes(f.o.length))return bad(form,'o'+Math.min(f.o.length,4),`In questo corso servono ${quizOptTxt(c)} opzioni.`);
   if(f.o.length<2)return bad(form,'o1','Servono almeno la risposta giusta e una sbagliata.');
   if(new Set(f.o.map(o=>o.toLowerCase())).size!==f.o.length)return bad(form,'o1','Le opzioni devono essere tutte diverse.');
   if(!f.x)return bad(form,'x','Scrivi la spiegazione.');

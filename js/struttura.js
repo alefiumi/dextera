@@ -72,6 +72,9 @@ export function applica(mappa,PERC,righe,{quiz=false,Q=null,casi=null}={}){
    for(const x of steps){const i=x.n.strutture.indexOf(r.id);if(i>=0)x.n.strutture.splice(i,1);}
    if(r.tolto){delete Q[r.id];continue;}
    const q={sat:st.par.id,p:st.n.n};for(const k of ['d','o','x','c','s','u'])if(d[k]!=null)q[k]=JSON.parse(JSON.stringify(d[k]));
+   // galassia LUISS: tabella, trappola, tipo e ordine fisso stanno solo nei file (il server non li conosce): restano quelli del quesito dei file;
+   // l'ordine fisso vale solo se le opzioni sono ancora quante erano
+   const old=Q[r.id];if(old){for(const k of ['tb','t','ty'])if(old[k]!=null)q[k]=old[k];if(Array.isArray(old.f)&&old.f.length===(q.o||[]).length)q.f=old.f;}
    Q[r.id]=q;st.n.strutture.push(r.id);
   }
  }
@@ -88,7 +91,7 @@ export function applica(mappa,PERC,righe,{quiz=false,Q=null,casi=null}={}){
  // corsi a quiz: un pianeta senza passi resta «in arrivo», il corso si apre appena un pianeta è pronto (come mergeQuiz in content.js)
  if(quiz&&M.length)for(const c of mappa.corsi||[]){
   if(!c.quiz&&c.id!=='ucbm')continue;
-  for(const p of c.pianeti||[]){if((p.satelliti||[]).some(s=>(s.passi||[]).length))delete p.in_arrivo;else p.in_arrivo=true;}
+  for(const p of c.pianeti||[]){for(const s of p.satelliti||[]){if((s.passi||[]).length)delete s.in_arrivo;else s.in_arrivo=true;}if((p.satelliti||[]).some(s=>(s.passi||[]).length))delete p.in_arrivo;else p.in_arrivo=true;}
   if(!quizIn.has(c.id)){if((c.pianeti||[]).some(p=>!p.in_arrivo))delete c.in_arrivo;else c.in_arrivo=true;}
  }
  for(const [pid,P] of Object.entries(PERC||{})){

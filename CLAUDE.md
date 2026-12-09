@@ -48,7 +48,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   | Nell'app (a tema) | Nome semplice (gestionale, documenti) | Nel codice | Esempi |
   |---|---|---|---|
   | Universo | Catalogo dei percorsi | `index.json` → `percorsi` | «Cosa studi?» |
-  | Galassia | Percorso | percorso (`base`, `mcb`, `ucbm`) | Completo, MCB, Test UCBM |
+  | Galassia | Percorso | percorso (`base`, `mcb`, `ucbm`, `luiss`) | Completo, MCB, Test UCBM, Test di ammissione LUISS |
   | Sistema | Materia | corso (`mappa.json`) | Neurologia, Patologia e clinica |
   | Pianeta | Unità | pianeta | Arto inferiore, Ortopedia e traumatologia |
   | Satellite | Argomento | satellite | Ginocchio, Fratture |
@@ -133,6 +133,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Edge Function `dextera-admin-account`): v0.128.0, vedi «Nuovi account». Online; funzione pubblicata il 03/12/2026 (versione in un file solo, uguale al codice del repository) e SQL applicato il 03/12/2026.
 - Super amministratore (SQL: `20261219090000_dextera_superadmin.sql`): v0.129.0, vedi «Super amministratore». Da applicare dall'autore dopo la
   pubblicazione, poi `select admin.aggiungi_superadmin('alessandro.fiumicelli@gmail.com');` dallo SQL Editor.
+- Galassia «Test di ammissione LUISS», primo rilascio (SQL: 4 righe in badge_classes, `20261220090000_dextera_luiss.sql`): v0.130.0, `app_min` 0.130.0,
+  contenuti 50, `mappa.json` v12, vedi «Galassia LUISS». Da pubblicare; poi l'autore applica il file SQL.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1716,6 +1718,43 @@ Scelta dell'autore (03/12/2026): un livello sopra l'amministratore, come nei ges
 - Prove (note delle sessioni): `superadmin_rls.mjs` (PGlite, 51) e `superadmin.mjs` (Chrome headless con un finto Supabase, 45: amministratore e
   super). Nelle prove del gestionale il finto `dextera_staff` dell'amministratore deve avere `super: true` per vedere tutto (aggiornati
   `account.mjs`, `stripe.mjs`, `gestionale2.mjs`; gli ultimi due hanno un errore atteso sul numero di voci del menu, da «Nuovi account»).
+
+## Galassia LUISS (v0.130.0, file SQL `20261220090000_dextera_luiss.sql`, 09/12/2026)
+Dal pacchetto dell'autore «Sezione LUISS» (zip con programma, diagnostico di 50 quesiti, quattro moduli da 30 quesiti, regole del test):
+percorso `luiss` («Test di ammissione LUISS», `bozza`), un solo sistema `luiss` (11° corso, colore indaco: `COLORI` in `logo.js`, `SUNS`/`PCS`
+in `path.js`, controllo «≤ 11 corsi» in `testi.py`). Scelte dell'autore: tutti i 9 satelliti nella struttura, 4 giocabili (S1, S3, S5, S7) e gli
+altri «in arrivo»; Test di partenza = il diagnostico; motore delle simulazioni «stile LUISS» pronto, simulazioni complete in un rilascio dopo;
+Valutazioni (S3) pubblicato subito con il criterio rigoroso.
+- **Struttura** (`mappa.json` v12, nodi in `content/percorsi/luiss.json`): pianeti Testo (`luiss-vf` S1, `luiss-brano`, `luiss-valutazioni` S3),
+  Numeri e dati (`luiss-calcolo`, `luiss-problemi` S5, `luiss-geometria`, `luiss-grafici` S7), Logica (`luiss-condizioni`, `luiss-negazioni`; tutto
+  in arrivo). Ogni satellite ha `programma`; i pianeti hanno `titolo` («Esperto di testi»…: la regola dell'articolo di `expertTitle` sbagliava).
+  Un satellite senza passi dentro un pianeta pronto ha `s.in_arrivo` (`mergeQuiz` in `content.js`, anche in `struttura.js`): fuori da
+  `P.satelliti()` e dai conti, elencato sotto «In arrivo» nel pianeta (`P.satellitiArrivo`, `arrSats()` in `path.js`).
+- **Quesiti** (`testi/luiss-testo.json`, `luiss-numeri.json`, `luiss-partenza.json`, scritti dall'AI dal pacchetto: da verificare): 30 per
+  satellite, 10 per passo (1 «Il metodo», 2 «Esercizi», 3 «Quesiti come nel test», `PASSI_LUISS`), id `luiss.<vf|val|prob|graf>.NN`; 50 del Test di
+  partenza `luiss.dt.NN` (con `prova`, `n`, `area`, `errore`, fuori dai passi). `luiss()` in `testi.py` scrive `content/luiss.json` con
+  `quiz(..., nopt=(3,4), extra=…)`: campi nuovi solo LUISS `f` (ordine fisso delle risposte, indici di `o`: vero/falso/non ricavabile e
+  valutazioni), `tb` (tabella o grafico {titolo, colonne, righe}, disegnata dopo il primo paragrafo: `tabHtml()`/`qBody()` in `ammissione.js`,
+  tabella vera con `caption` e `th scope`), `t` (trappola, nella risposta), `ty` (tipo di quesito); in più `strategie` (riquadro «Strategia» del
+  satellite, `stratHtml()` in `path.js`) e `prove.partenza` {nome, ids}. Il server (domande del gestionale) accetta solo d, o, x, c, s, u: tabella,
+  trappola, tipo e ordine stanno solo nei file e `struttura.js` li tiene da lì (`f` solo se il numero di opzioni non cambia). Gestionale:
+  `quizOpt(c)` in `admin/struttura.js` (3 o 4 opzioni da `c.opzioni`, altrimenti 5). Revisione: tipi `luiss-*`, tabella, trappola, ordine fisso.
+  Nelle lezioni: secondi per quesito `regole.json` → `luiss.secondi` (90) nel passo 3 e nell'esame del pianeta.
+- **Prove intere** (`js/ammissione.js`, `L.kind='amm'`): riquadro «Da dove parti» nel sistema (`ammCard()` in `path.js`, `data-p="amm"`) con
+  l'avviso che Dextera non è prodotta né approvata da LUISS e il link alla pagina ufficiale di preparazione. Regole in `regole.json` →
+  `luiss.simulazione` (50 quesiti, 75 minuti in proporzione ai quesiti, +1 / −0,25 / 0 da verificare sul bando, `solo_avanti`, `extra` [30, 50],
+  `xp_giusta` 3, `ritmo` 90). Prima di iniziare: tempo standard o aggiuntivo del 30% o 50% (senza chiedere il motivo), carta e penna sì,
+  calcolatrice no. Durante: un cronometro per tutta la prova (avviso a 5 minuti, invio automatico allo scadere), indicatore di ritmo discreto,
+  solo in avanti («Lascia in bianco e vai avanti ›»), riepilogo e «Invia tutto e termina». Resoconto: punteggio grezzo su 50 (niente conversione in
+  centesimi: non è pubblicata), per area, i due tipi più deboli e tutti i tipi, tempo per quesito, omessi, revisione con spiegazione, trappola ed
+  errore tipico, «Studia …» sui satelliti delle aree sotto il 60%. Niente maestria né ripasso; XP per ogni giusta; storico sul telefono in
+  `S.luiss.prove.<id>` (ultimi 20); partita in coda con modo `simulazione`. Una simulazione nuova è solo una voce in più in `prove` (file in
+  `testi/`, `prova` nella voce): il motore è pronto.
+- Non nominare: prezzi, calendario, nomi di corsi o metodi altrui, promesse di risultati. Il diagnostico è «una fotografia del punto di partenza,
+  non un voto».
+- Provato in locale (python3 -m http.server, pannello del browser): scelta della galassia, sistema, Test di partenza con tempo aggiuntivo,
+  invio, resoconto, satellite con tabella, strategia e trappola, revisione. Nel pannello il service worker non si registra (anche uno vuoto):
+  la copia offline non è stata provata qui.
 
 ## Tour e guida (v0.119.0, nessun SQL)
 Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere dell'interfaccia con lo sfondo scurito (non schede a tutto schermo).

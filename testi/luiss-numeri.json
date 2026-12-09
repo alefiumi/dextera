@@ -1,0 +1,3172 @@
+{
+ "version": 1,
+ "tipo": "luiss-numeri",
+ "nota": "Galassia «Test di ammissione LUISS» (sezione Test LUISS di Dextera, decisa il 9/12/2026): corso a quiz con 3 passi da 10 quesiti per satellite, passo 1 Il metodo (con il concetto da presentare prima della domanda), 2 Esercizi, 3 Quesiti come nel test (solo scelta, con il tempo). opzioni: 3 o 4, la prima è quella giusta; «ordine» (facoltativo) è l'ordine fisso in cui si mostrano (indici delle opzioni): vale per vero / falso / non ricavabile e per le valutazioni, che hanno sempre le stesse tre risposte nello stesso ordine; senza «ordine» l'app le mescola. tabella: dati di un grafico o di una tabella ({titolo, colonne, righe}), mostrati come tabella dopo il primo paragrafo della domanda. trappola: l'errore tipico, mostrato dopo la risposta. strategie: il riquadro «Strategia» di ogni satellite, compreso il metodo di eliminazione. Quesiti, strategie e criterio delle valutazioni (conferma solo se necessaria, va contro solo se la rende necessariamente falsa, nel dubbio non ha influenza) scritti dall'AI il 9/12/2026: tutto da verificare con un docente. Brani e dati sono inventati: non descrivono luoghi o fatti reali.",
+ "campi": {
+  "concetto": "Concetto (spiegazione prima della domanda)",
+  "domanda": "Domanda",
+  "opzioni": "Opzioni (la prima è quella giusta)",
+  "scritta": "Risposte scritte accettate",
+  "tabella": "Tabella o grafico (titolo, colonne, righe)",
+  "spiegazione": "Spiegazione",
+  "trappola": "Trappola (l'errore tipico)"
+ },
+ "strategie": {
+  "luiss-problemi": {
+   "valore": "1. Leggi la domanda per prima: che cosa ti chiede, e in quale unità di misura?\n2. Separa i dati utili da quelli che non servono e porta tutto nelle stesse unità (minuti in ore, centimetri in chilometri).\n3. Riconosci la famiglia: lavoro a ritmo uguale (persone × tempo), lavoro a ritmo diverso (si sommano le parti fatte in un'ora), equazioni (una lettera per ciò che non conosci), distanza, velocità e tempo, proporzioni e percentuali (diretta o inversa?).\n4. Stima il risultato prima di calcolare e controlla alla fine che torni con il testo.\nMetodo di eliminazione: scarta le opzioni impossibili prima di fare i conti (insieme si fa prima del più veloce da solo; con più persone il tempo cala; il totale è più grande di una parte). Spesso ne resta una sola.",
+   "fonte": "AI",
+   "stato": "da verificare"
+  },
+  "luiss-grafici": {
+   "valore": "1. Prima della domanda leggi titolo, unità di misura e voci: «in migliaia», «%», «€» cambiano tutti i numeri.\n2. Rispondi alla domanda che c'è: valore o variazione? Valore assoluto o percentuale? Media o mediana?\n3. Usa solo i dati che hai. Se manca un'informazione necessaria, «non si può stabilire» è la risposta giusta.\n4. Stima prima di calcolare: spesso basta per scegliere.\nMetodo di eliminazione: scarta le opzioni con l'ordine di grandezza sbagliato o con l'unità di misura sbagliata, e quelle che rispondono a un'altra domanda (il valore più alto invece dell'aumento più grande).",
+   "fonte": "AI",
+   "stato": "da verificare"
+  }
+ },
+ "voci": [
+  {
+   "id": "luiss.prob.01",
+   "sat": "luiss-problemi",
+   "passo": 1,
+   "tipo": "Lavoro a ritmo uguale",
+   "unita": "ore",
+   "dati": {
+    "concetto": {
+     "valore": "Lavoro a ritmo uguale: tutti lavorano alla stessa velocità. Conviene misurare il lavoro in «ore-persona»: persone × ore. Se le persone diminuiscono, il tempo aumenta nella stessa proporzione (proporzionalità inversa).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "4 pittori, che lavorano tutti allo stesso ritmo, dipingono una recinzione in 9 ore. Quante ore servirebbero a un solo pittore?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "36 ore",
+      "9 ore",
+      "13 ore",
+      "2 ore e 15 minuti"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      36
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il lavoro totale è 4 × 9 = 36 «ore-pittore». Un pittore da solo deve farle tutte: 36 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dividere invece di moltiplicare (9 : 4 = 2,25 ore): con meno persone il tempo aumenta, non diminuisce.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.02",
+   "sat": "luiss-problemi",
+   "passo": 1,
+   "tipo": "Lavoro a ritmo uguale",
+   "unita": "giorni",
+   "dati": {
+    "concetto": {
+     "valore": "Prima di calcolare chiediti: se le persone aumentano, il tempo aumenta o diminuisce? Nel lavoro a ritmo uguale diminuisce: la proporzione è inversa, quindi si moltiplica (persone × tempo) e poi si divide.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "6 operai, tutti allo stesso ritmo, imbiancano una scuola in 10 giorni. Quanti giorni servono a 4 operai che lavorano allo stesso ritmo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "15 giorni",
+      "circa 7 giorni",
+      "12 giorni",
+      "20 giorni"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      15
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lavoro totale: 6 × 10 = 60 giorni-operaio. Con 4 operai: 60 : 4 = 15 giorni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare la proporzione diretta (4 × 10 : 6 ≈ 6,7): meno operai impiegano più tempo, non meno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.03",
+   "sat": "luiss-problemi",
+   "passo": 2,
+   "tipo": "Lavoro a ritmo uguale",
+   "unita": "pagine",
+   "dati": {
+    "domanda": {
+     "valore": "3 stampanti uguali stampano 900 pagine in 20 minuti. Quante pagine stampano 5 stampanti uguali in 12 minuti?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "900",
+      "1.500",
+      "540",
+      "750"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      900
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Una stampante stampa 900 : (3 × 20) = 15 pagine al minuto. 5 stampanti per 12 minuti: 5 × 12 × 15 = 900 pagine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cambiare solo una delle due grandezze: 1.500 sono le pagine di 5 stampanti in 20 minuti, 540 quelle di 3 stampanti in 12 minuti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.04",
+   "sat": "luiss-problemi",
+   "passo": 2,
+   "tipo": "Lavoro a ritmo uguale",
+   "unita": "ore",
+   "dati": {
+    "domanda": {
+     "valore": "Una squadra di 12 volontari pulisce un parco in 5 ore. Quanto tempo impiegherebbero 15 volontari che lavorano allo stesso ritmo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "4 ore",
+      "6 ore e 15 minuti",
+      "3 ore",
+      "4 ore e 30 minuti"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      4
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lavoro totale: 12 × 5 = 60 ore-persona. Con 15 volontari: 60 : 15 = 4 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Proporzione diretta: 15 × 5 : 12 = 6,25 ore (6 ore e 15 minuti). Con più persone il tempo scende.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.05",
+   "sat": "luiss-problemi",
+   "passo": 3,
+   "tipo": "Lavoro a ritmo uguale",
+   "dati": {
+    "domanda": {
+     "valore": "8 rubinetti uguali riempiono una vasca in 6 ore. Dopo 2 ore dall'apertura se ne chiudono 4. Quanto tempo serve in tutto per riempire la vasca?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10 ore",
+      "8 ore",
+      "12 ore",
+      "9 ore"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La vasca vale 8 × 6 = 48 «ore-rubinetto». In 2 ore 8 rubinetti ne fanno 16; ne restano 32, che 4 rubinetti fanno in 8 ore. In tutto 2 + 8 = 10 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere 8 ore: è solo il tempo dopo la chiusura, senza le prime 2 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.06",
+   "sat": "luiss-problemi",
+   "passo": 3,
+   "tipo": "Lavoro a ritmo uguale",
+   "dati": {
+    "domanda": {
+     "valore": "5 cuochi, tutti allo stesso ritmo, preparano 200 panini in 40 minuti. Quanti cuochi servono per preparare 300 panini in 30 minuti?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10",
+      "8",
+      "6",
+      "15"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un cuoco prepara 200 : (5 × 40) = 1 panino al minuto. Per 300 panini in 30 minuti servono 300 : 30 = 10 panini al minuto, cioè 10 cuochi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Considerare solo l'aumento dei panini (5 × 300 : 200 = 7,5) o solo il tempo più breve, invece di tutte e due le variazioni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.07",
+   "sat": "luiss-problemi",
+   "passo": 1,
+   "tipo": "Lavoro a ritmo diverso",
+   "unita": "ore",
+   "dati": {
+    "concetto": {
+     "valore": "Lavoro a ritmo diverso: non si sommano i tempi, si sommano le parti di lavoro fatte in un'ora. Chi impiega 3 ore fa 1/3 del lavoro all'ora. Si sommano le frazioni e si capovolge il risultato. Controllo veloce: insieme si fa sempre prima del più veloce da solo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Anna riempie di volantini una scatola in 3 ore, Bruno in 6 ore. Lavorando insieme, in quanto tempo la riempiono?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2 ore",
+      "4 ore e 30 minuti",
+      "9 ore",
+      "3 ore"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      2
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In un'ora Anna fa 1/3 del lavoro e Bruno 1/6. Insieme: 1/3 + 1/6 = 1/2 all'ora, quindi servono 2 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare la media dei tempi (4,5 ore) o sommarli (9 ore): insieme si impiega meno del più veloce da solo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.08",
+   "sat": "luiss-problemi",
+   "passo": 1,
+   "tipo": "Lavoro a ritmo diverso",
+   "unita": "ore",
+   "dati": {
+    "concetto": {
+     "valore": "Metodo di eliminazione: prima di calcolare togli le opzioni impossibili. Insieme i due rubinetti fanno prima del più veloce (4 ore): 8 e 16 ore sono da scartare subito.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un rubinetto riempie una vasca in 4 ore, un secondo rubinetto in 12 ore. Aperti insieme, in quanto tempo la riempiono?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "3 ore",
+      "8 ore",
+      "16 ore",
+      "2 ore"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      3
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In un'ora: 1/4 + 1/12 = 3/12 + 1/12 = 4/12 = 1/3 della vasca. Servono 3 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare la media (8 ore): il risultato deve essere meno di 4 ore, il tempo del rubinetto più veloce.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.09",
+   "sat": "luiss-problemi",
+   "passo": 2,
+   "tipo": "Lavoro a ritmo diverso",
+   "unita": "ore",
+   "dati": {
+    "domanda": {
+     "valore": "Marta prepara gli inviti per una festa in 5 ore, Luca in 20 ore. Lavorando insieme, in quanto tempo li preparano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "4 ore",
+      "12 ore e 30 minuti",
+      "25 ore",
+      "15 ore"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      4
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In un'ora: 1/5 + 1/20 = 4/20 + 1/20 = 5/20 = 1/4 del lavoro. Servono 4 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare la media (12,5 ore) o la somma (25 ore) dei tempi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.10",
+   "sat": "luiss-problemi",
+   "passo": 2,
+   "tipo": "Lavoro a ritmo diverso",
+   "unita": "ore",
+   "dati": {
+    "domanda": {
+     "valore": "Un rubinetto riempie una vasca in 6 ore; uno scarico, da solo, la svuota in 9 ore. Se si aprono insieme rubinetto e scarico con la vasca vuota, in quanto tempo la vasca si riempie?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "18 ore",
+      "3 ore",
+      "15 ore",
+      "7 ore e 30 minuti"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      18
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In un'ora il rubinetto riempie 1/6 e lo scarico toglie 1/9: 1/6 − 1/9 = 3/18 − 2/18 = 1/18. Servono 18 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sottrarre i tempi (9 − 6 = 3): si sottraggono le parti di lavoro fatte in un'ora, non i tempi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.11",
+   "sat": "luiss-problemi",
+   "passo": 3,
+   "tipo": "Lavoro a ritmo diverso",
+   "dati": {
+    "domanda": {
+     "valore": "Una tipografia stampa un catalogo in 10 giorni. Lavorando insieme a una seconda tipografia, lo stampa in 6 giorni. Quanti giorni impiegherebbe la seconda tipografia da sola?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "15 giorni",
+      "4 giorni",
+      "16 giorni",
+      "8 giorni"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Insieme fanno 1/6 al giorno, la prima 1/10. La seconda: 1/6 − 1/10 = 5/30 − 3/30 = 2/30 = 1/15. Da sola impiega 15 giorni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sottrarre i tempi (10 − 6 = 4 giorni).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.12",
+   "sat": "luiss-problemi",
+   "passo": 3,
+   "tipo": "Lavoro a ritmo diverso",
+   "dati": {
+    "domanda": {
+     "valore": "Tre operai montano un'impalcatura. Da soli, il primo impiegherebbe 6 giorni, il secondo 12 e il terzo 4. In quanti giorni la montano lavorando tutti insieme?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2 giorni",
+      "circa 7 giorni",
+      "22 giorni",
+      "3 giorni"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In un giorno: 1/6 + 1/12 + 1/4 = 2/12 + 1/12 + 3/12 = 6/12 = 1/2. Servono 2 giorni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare la media dei tempi (22 : 3 ≈ 7) o sommarli: insieme si fa prima del più veloce (4 giorni).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.13",
+   "sat": "luiss-problemi",
+   "passo": 1,
+   "tipo": "Problemi con le equazioni",
+   "unita": "€",
+   "dati": {
+    "concetto": {
+     "valore": "Problemi con le equazioni: dai un nome (una lettera) alla grandezza che non conosci, traduci ogni frase in un'uguaglianza e risolvi. Alla fine controlla il risultato nel testo: è il modo più rapido per scoprire un errore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un quaderno e una penna costano insieme 5,50 €. Il quaderno costa 2,50 € più della penna. Quanto costa la penna?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "1,50 €",
+      "3,00 €",
+      "2,75 €",
+      "4,00 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      1.5
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Penna = p, quaderno = p + 2,50. Quindi p + p + 2,50 = 5,50, cioè 2p = 3, p = 1,50 €. Controllo: quaderno 4,00 €, totale 5,50 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare 5,50 − 2,50 = 3,00 €: così il quaderno costerebbe 5,50 € e il totale sarebbe 8,50 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.14",
+   "sat": "luiss-problemi",
+   "passo": 1,
+   "tipo": "Problemi con le equazioni",
+   "dati": {
+    "concetto": {
+     "valore": "Traduci il testo un pezzo alla volta: «a un numero si aggiunge 7» → x + 7; «moltiplicandolo per 3 e togliendo 5» → 3x − 5. L'ordine delle operazioni conta: prima si moltiplica, poi si toglie.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Se a un numero si aggiunge 7 si ottiene lo stesso risultato che si ottiene moltiplicandolo per 3 e togliendo 5. Qual è il numero?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "6",
+      "11",
+      "12",
+      "3"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      6
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "x + 7 = 3x − 5, quindi 12 = 2x e x = 6. Controllo: 6 + 7 = 13 e 3 × 6 − 5 = 13.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi a 2x = 12 e rispondere 12, oppure togliere 5 prima di moltiplicare (3(x − 5) = x + 7 dà 11).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.15",
+   "sat": "luiss-problemi",
+   "passo": 2,
+   "tipo": "Problemi con le equazioni",
+   "unita": "moto",
+   "dati": {
+    "domanda": {
+     "valore": "In un parcheggio ci sono solo auto e moto: in tutto 30 veicoli e 100 ruote. Quante sono le moto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10",
+      "20",
+      "15",
+      "25"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      10
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Auto = a, moto = 30 − a. Ruote: 4a + 2(30 − a) = 100, cioè 2a + 60 = 100, a = 20. Le moto sono 30 − 20 = 10.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere 20: è il numero delle auto, non delle moto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.16",
+   "sat": "luiss-problemi",
+   "passo": 2,
+   "tipo": "Problemi con le equazioni",
+   "unita": "anni",
+   "dati": {
+    "domanda": {
+     "valore": "Carlo ha 12 anni più di sua sorella. Tra 4 anni l'età di Carlo sarà il doppio di quella della sorella. Quanti anni ha oggi la sorella?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "8",
+      "4",
+      "12",
+      "6"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      8
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Sorella = s, Carlo = s + 12. Tra 4 anni: s + 16 = 2(s + 4), quindi s + 16 = 2s + 8 e s = 8. Controllo: oggi 8 e 20; tra 4 anni 12 e 24.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare di aggiungere 4 anni a tutti e due.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.17",
+   "sat": "luiss-problemi",
+   "passo": 3,
+   "tipo": "Problemi con le equazioni",
+   "dati": {
+    "domanda": {
+     "valore": "Bea, Ciro e Dario si dividono 84 €. Bea riceve il doppio di Ciro e Dario riceve 4 € più di Ciro. Quanto riceve Bea?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "40 €",
+      "20 €",
+      "24 €",
+      "42 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Ciro = c, Bea = 2c, Dario = c + 4. Quindi c + 2c + c + 4 = 84, 4c = 80, c = 20. Bea riceve 40 €. Controllo: 20 + 40 + 24 = 84.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere 20 €: è la parte di Ciro, la lettera scelta come incognita.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.18",
+   "sat": "luiss-problemi",
+   "passo": 3,
+   "tipo": "Problemi con le equazioni",
+   "dati": {
+    "domanda": {
+     "valore": "La somma di tre numeri interi consecutivi è 93. Qual è il più grande dei tre?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "32",
+      "31",
+      "33",
+      "30"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Chiama n il numero di mezzo: (n − 1) + n + (n + 1) = 3n = 93, n = 31. I numeri sono 30, 31 e 32: il più grande è 32.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere 31: è il numero di mezzo, non il più grande.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.19",
+   "sat": "luiss-problemi",
+   "passo": 1,
+   "tipo": "Distanza, velocità e tempo",
+   "unita": "km/h",
+   "dati": {
+    "concetto": {
+     "valore": "Distanza, velocità e tempo: distanza = velocità × tempo; velocità = distanza : tempo; tempo = distanza : velocità. Prima di calcolare porta tutto nelle stesse unità: i minuti diventano frazioni di ora (15 min = 0,25 h, 20 min = 1/3 h, 30 min = 0,5 h).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un'auto percorre 180 km in 2 ore e 15 minuti. Qual è la sua velocità media?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "80 km/h",
+      "90 km/h",
+      "circa 84 km/h",
+      "72 km/h"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      80
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "2 ore e 15 minuti sono 2,25 ore (15 minuti = un quarto d'ora). Velocità = distanza : tempo = 180 : 2,25 = 80 km/h.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scrivere 2 ore e 15 minuti come «2,15 ore»: 15 minuti sono 0,25 ore, non 0,15.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.20",
+   "sat": "luiss-problemi",
+   "passo": 1,
+   "tipo": "Distanza, velocità e tempo",
+   "dati": {
+    "concetto": {
+     "valore": "Attenzione al passaggio da ore decimali a minuti: si moltiplica la parte decimale per 60. 1,5 ore = 1 ora + 0,5 × 60 minuti = 1 ora e 30 minuti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un ciclista procede a 18 km/h. Quanto tempo impiega a percorrere 27 km?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "1 ora e 30 minuti",
+      "1 ora e 50 minuti",
+      "1 ora e 5 minuti",
+      "2 ore"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Tempo = distanza : velocità = 27 : 18 = 1,5 ore, cioè 1 ora e 30 minuti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere 1,5 ore come «1 ora e 50 minuti»: mezz'ora sono 30 minuti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.21",
+   "sat": "luiss-problemi",
+   "passo": 2,
+   "tipo": "Distanza, velocità e tempo",
+   "unita": "m",
+   "dati": {
+    "domanda": {
+     "valore": "Un pedone cammina a 5 km/h. Quanti metri percorre in 12 minuti?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "1.000 m",
+      "600 m",
+      "60 m",
+      "1.200 m"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      1000
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "12 minuti sono 12/60 = 0,2 ore. Distanza = 5 × 0,2 = 1 km = 1.000 m.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Moltiplicare 5 per 12 senza convertire i minuti in ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.22",
+   "sat": "luiss-problemi",
+   "passo": 2,
+   "tipo": "Distanza, velocità e tempo",
+   "unita": "ore",
+   "dati": {
+    "domanda": {
+     "valore": "Due treni partono alla stessa ora da due città distanti 300 km e si vengono incontro sulla stessa linea, uno a 70 km/h e l'altro a 80 km/h. Dopo quanto tempo si incontrano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2 ore",
+      "4 ore",
+      "3 ore e 45 minuti",
+      "1 ora e 30 minuti"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      2
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Venendosi incontro, ogni ora la distanza tra i treni diminuisce di 70 + 80 = 150 km. 300 : 150 = 2 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare la media delle velocità (75 km/h → 4 ore) o la velocità di un solo treno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.23",
+   "sat": "luiss-problemi",
+   "passo": 3,
+   "tipo": "Distanza, velocità e tempo",
+   "dati": {
+    "domanda": {
+     "valore": "Un furgone va da una città a un'altra, distanti 120 km, a 60 km/h e torna indietro, sulla stessa strada, a 40 km/h. Qual è la velocità media sull'intero viaggio di andata e ritorno?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "48 km/h",
+      "50 km/h",
+      "45 km/h",
+      "52 km/h"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Andata: 120 : 60 = 2 ore. Ritorno: 120 : 40 = 3 ore. In tutto 240 km in 5 ore: 240 : 5 = 48 km/h.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare la media delle due velocità (50 km/h): il furgone passa più tempo alla velocità più bassa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.24",
+   "sat": "luiss-problemi",
+   "passo": 3,
+   "tipo": "Distanza, velocità e tempo",
+   "dati": {
+    "domanda": {
+     "valore": "Elena parte in auto alle 9:00 e viaggia a 60 km/h. Fabio parte dallo stesso punto alle 9:30, sulla stessa strada, a 90 km/h. A che ora Fabio raggiunge Elena?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10:30",
+      "10:00",
+      "11:00",
+      "10:15"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Alle 9:30 Elena ha già fatto 30 km. Fabio recupera 90 − 60 = 30 km ogni ora: per 30 km serve 1 ora. La raggiunge alle 10:30.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Contare l'ora di recupero dalle 9:00 invece che dalla partenza di Fabio (9:30).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.25",
+   "sat": "luiss-problemi",
+   "passo": 1,
+   "tipo": "Proporzioni e percentuali",
+   "unita": "pizze",
+   "dati": {
+    "concetto": {
+     "valore": "Proporzioni: chiediti se le due grandezze crescono insieme (proporzionalità diretta: più farina, più pizze) o se una cresce quando l'altra cala (inversa: più operai, meno giorni). Nella diretta il rapporto resta uguale; nell'inversa resta uguale il prodotto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Con 3 kg di farina una pizzeria prepara 45 pizze. Quante pizze può preparare, allo stesso modo, con 5 kg di farina?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "75",
+      "27",
+      "47",
+      "60"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      75
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Più farina, più pizze nella stessa proporzione: 3 : 45 = 5 : x, quindi x = 45 × 5 : 3 = 75.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Impostare una proporzione inversa (45 × 3 : 5 = 27): con più farina le pizze aumentano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.26",
+   "sat": "luiss-problemi",
+   "passo": 1,
+   "tipo": "Proporzioni e percentuali",
+   "unita": "femmine",
+   "dati": {
+    "concetto": {
+     "valore": "Un rapporto «3 a 5» divide il totale in 3 + 5 = 8 parti uguali. Trova quanto vale una parte (totale : 8) e moltiplica.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "In una classe il rapporto tra maschi e femmine è 3 a 5. Gli studenti sono 24. Quante sono le femmine?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "15",
+      "9",
+      "8",
+      "12"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      15
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "3 a 5 vuol dire che su ogni 3 + 5 = 8 studenti, 5 sono femmine. 24 : 8 = 3 gruppi; femmine = 5 × 3 = 15.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dividere 24 per 3 o per 5 senza sommare le parti; 9 sono i maschi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.27",
+   "sat": "luiss-problemi",
+   "passo": 2,
+   "tipo": "Proporzioni e percentuali",
+   "unita": "km",
+   "dati": {
+    "domanda": {
+     "valore": "Su una carta in scala 1:50.000 due paesi distano 6 cm. Qual è la distanza reale in linea d'aria?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "3 km",
+      "30 km",
+      "300 m",
+      "50 km"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      3
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "1 cm sulla carta = 50.000 cm reali. 6 × 50.000 = 300.000 cm = 3.000 m = 3 km.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sbagliare le conversioni da centimetri a chilometri (300.000 cm sono 3 km, non 30 km).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.28",
+   "sat": "luiss-problemi",
+   "passo": 2,
+   "tipo": "Proporzioni e percentuali",
+   "unita": "iscritti",
+   "dati": {
+    "domanda": {
+     "valore": "In una palestra il 35% degli iscritti sono uomini. Le donne sono 260. Quanti sono gli iscritti in tutto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "400",
+      "351",
+      "circa 743",
+      "300"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      400
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Le donne sono il 100% − 35% = 65% degli iscritti. 260 : 0,65 = 400.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Aggiungere il 35% a 260 (351) o dividere 260 per 0,35 (≈ 743): 260 è il 65% del totale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.29",
+   "sat": "luiss-problemi",
+   "passo": 3,
+   "tipo": "Proporzioni e percentuali",
+   "dati": {
+    "domanda": {
+     "valore": "Un ingranaggio A con 30 denti fa 40 giri al minuto ed è collegato a un ingranaggio B con 20 denti. Quanti giri al minuto fa B?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "60",
+      "circa 27",
+      "40",
+      "50"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In un minuto passano 30 × 40 = 1.200 denti da A a B. B ha 20 denti: 1.200 : 20 = 60 giri. L'ingranaggio più piccolo gira più veloce (proporzionalità inversa).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare la proporzione diretta (20 × 40 : 30 ≈ 27): meno denti vuol dire più giri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.prob.30",
+   "sat": "luiss-problemi",
+   "passo": 3,
+   "tipo": "Proporzioni e percentuali",
+   "dati": {
+    "domanda": {
+     "valore": "Il prezzo di un giubbotto aumenta del 20% e poi, durante i saldi, diminuisce del 20%. Rispetto al prezzo iniziale, il prezzo finale è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "più basso del 4%",
+      "uguale",
+      "più alto del 4%",
+      "più basso del 20%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Con 100 € iniziali: +20% → 120 €; −20% di 120 € → 96 €. Il prezzo finale è il 4% più basso.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che +20% e −20% si annullino: il secondo 20% si calcola su un prezzo più alto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.01",
+   "sat": "luiss-grafici",
+   "passo": 1,
+   "tipo": "Grafico a torta",
+   "dati": {
+    "concetto": {
+     "valore": "Prima regola: leggi il titolo, le unità di misura e le voci prima della domanda. Qui il grafico dà percentuali e il titolo dà il totale (2.400 €): la spesa di una voce è la sua percentuale del totale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico a torta: come una famiglia divide una spesa mensile di 2.400 €).\nQuanto spende la famiglia, ogni mese, per il cibo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico a torta: spese mensili di una famiglia, totale 2.400 €",
+      "colonne": [
+       "Voce",
+       "Quota"
+      ],
+      "righe": [
+       [
+        "Casa",
+        "35%"
+       ],
+       [
+        "Cibo",
+        "25%"
+       ],
+       [
+        "Trasporti",
+        "15%"
+       ],
+       [
+        "Tempo libero",
+        "10%"
+       ],
+       [
+        "Bollette",
+        "10%"
+       ],
+       [
+        "Altro",
+        "5%"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "600 €",
+      "25 €",
+      "625 €",
+      "480 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il cibo è il 25% di 2.400 €: 2.400 × 0,25 = 600 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere con la percentuale (25) invece che con la cifra, o calcolare la quota su un totale sbagliato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.02",
+   "sat": "luiss-grafici",
+   "passo": 1,
+   "tipo": "Grafico lineare",
+   "dati": {
+    "concetto": {
+     "valore": "Seconda regola: rispondi alla domanda che c'è, non a quella che ti aspetti. «Il valore più alto» e «l'aumento più grande» sono domande diverse: in un grafico lineare l'aumento è il tratto che sale di più, non il punto più alto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico lineare: visitatori di un museo, in migliaia, da gennaio a giugno).\nIn quale mese c'è stato l'aumento di visitatori più grande rispetto al mese precedente?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico lineare: visitatori di un museo, in migliaia",
+      "colonne": [
+       "Mese",
+       "Gen",
+       "Feb",
+       "Mar",
+       "Apr",
+       "Mag",
+       "Giu"
+      ],
+      "righe": [
+       [
+        "Visitatori (migliaia)",
+        "12",
+        "10",
+        "15",
+        "18",
+        "25",
+        "30"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Maggio",
+      "Giugno",
+      "Marzo",
+      "Aprile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Aumenti rispetto al mese prima: marzo +5, aprile +3, maggio +7, giugno +5 (migliaia). Il più grande è a maggio.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere giugno perché ha il valore più alto: la domanda chiede l'aumento, non il valore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.03",
+   "sat": "luiss-grafici",
+   "passo": 1,
+   "tipo": "Grafico lineare",
+   "dati": {
+    "concetto": {
+     "valore": "Terza regola: usa solo i dati che hai. Se per rispondere ti serve un'informazione che non c'è, la risposta è «non si può stabilire»: nel test è un'opzione vera, non un tranello.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico lineare: visitatori di un museo, in migliaia, da gennaio a giugno).\nQuanti dei visitatori di marzo venivano dall'estero?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico lineare: visitatori di un museo, in migliaia",
+      "colonne": [
+       "Mese",
+       "Gen",
+       "Feb",
+       "Mar",
+       "Apr",
+       "Mag",
+       "Giu"
+      ],
+      "righe": [
+       [
+        "Visitatori (migliaia)",
+        "12",
+        "10",
+        "15",
+        "18",
+        "25",
+        "30"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non si può stabilire con i dati forniti",
+      "circa 7.500",
+      "circa 1.500",
+      "15.000"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il grafico dà solo il numero totale dei visitatori per mese: non dice da dove vengono. Non si può stabilire.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Inventare una quota che il grafico non dà.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.04",
+   "sat": "luiss-grafici",
+   "passo": 1,
+   "tipo": "Grafico lineare",
+   "dati": {
+    "concetto": {
+     "valore": "Variazione percentuale = (valore finale − valore iniziale) : valore iniziale × 100. Si divide sempre per il valore di partenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico lineare: visitatori di un museo, in migliaia, da gennaio a giugno).\nDi quanto per cento sono aumentati i visitatori da gennaio a giugno?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico lineare: visitatori di un museo, in migliaia",
+      "colonne": [
+       "Mese",
+       "Gen",
+       "Feb",
+       "Mar",
+       "Apr",
+       "Mag",
+       "Giu"
+      ],
+      "righe": [
+       [
+        "Visitatori (migliaia)",
+        "12",
+        "10",
+        "15",
+        "18",
+        "25",
+        "30"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "del 150%",
+      "del 18%",
+      "del 250%",
+      "del 60%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Da 12 a 30 mila: aumento di 18 mila. Variazione percentuale = 18 : 12 = 1,5 = 150%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Prendere la differenza (18) come percentuale, o il rapporto 30 : 12 = 2,5 come «250%» (quello è il valore finale in percentuale di quello iniziale).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.05",
+   "sat": "luiss-grafici",
+   "passo": 1,
+   "tipo": "Istogramma",
+   "dati": {
+    "concetto": {
+     "valore": "La quota di una parte è parte : totale. Il totale va calcolato con i dati della stessa colonna (lo stesso anno). Per stimare: 100 su 440 è poco meno di un quarto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (istogramma a barre raggruppate: iscritti a tre corsi sportivi di un centro comunale, per anno).\nNel 2024, quale quota degli iscritti ai tre corsi faceva danza?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "istogramma: iscritti a tre corsi sportivi, per anno",
+      "colonne": [
+       "Corso",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "righe": [
+       [
+        "Nuoto",
+        "120",
+        "150",
+        "180"
+       ],
+       [
+        "Calcio",
+        "200",
+        "190",
+        "210"
+       ],
+       [
+        "Danza",
+        "80",
+        "100",
+        "90"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "circa il 23%",
+      "circa il 33%",
+      "circa il 18%",
+      "il 10%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Iscritti nel 2024: 150 + 190 + 100 = 440. Danza: 100 : 440 ≈ 0,227, circa il 23%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che con tre corsi ognuno sia un terzo (33%), o usare i dati di un altro anno (80 : 440 ≈ 18%).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.06",
+   "sat": "luiss-grafici",
+   "passo": 1,
+   "tipo": "Istogramma",
+   "dati": {
+    "concetto": {
+     "valore": "La media è la somma dei valori divisa per quanti sono. Controllo rapido: la media sta sempre tra il valore più piccolo e il più grande.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (istogramma a barre raggruppate: iscritti a tre corsi sportivi di un centro comunale, per anno).\nQuanti iscritti ha avuto in media ciascun corso nel 2025?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "istogramma: iscritti a tre corsi sportivi, per anno",
+      "colonne": [
+       "Corso",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "righe": [
+       [
+        "Nuoto",
+        "120",
+        "150",
+        "180"
+       ],
+       [
+        "Calcio",
+        "200",
+        "190",
+        "210"
+       ],
+       [
+        "Danza",
+        "80",
+        "100",
+        "90"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "160",
+      "180",
+      "240",
+      "150"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Iscritti nel 2025: 180 + 210 + 90 = 480. Media: 480 : 3 = 160.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dividere per 2 invece che per 3, o prendere il valore di mezzo (180) al posto della media.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.07",
+   "sat": "luiss-grafici",
+   "passo": 1,
+   "tipo": "Tabella",
+   "dati": {
+    "concetto": {
+     "valore": "Leggi con precisione il nome di ogni colonna: «incasso» non è «guadagno», «iscritti» non è «presenti». Se la domanda chiede una grandezza diversa da quelle della tabella, controlla se si può davvero calcolare.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (tre negozi della stessa catena).\nQuanto ha guadagnato il negozio C, al netto delle spese, nell'ultimo anno?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "tre negozi della stessa catena",
+      "colonne": [
+       "Negozio",
+       "Dipendenti",
+       "Superficie (m²)",
+       "Incasso annuo (migliaia di €)"
+      ],
+      "righe": [
+       [
+        "A",
+        "4",
+        "120",
+        "360"
+       ],
+       [
+        "B",
+        "6",
+        "200",
+        "480"
+       ],
+       [
+        "C",
+        "5",
+        "150",
+        "425"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non si può stabilire con i dati forniti",
+      "425.000 €",
+      "85.000 €",
+      "2.833 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La tabella dà l'incasso, cioè quanto è entrato, non le spese: senza le spese non si può calcolare il guadagno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere l'incasso con il guadagno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.08",
+   "sat": "luiss-grafici",
+   "passo": 1,
+   "tipo": "Tabella",
+   "dati": {
+    "concetto": {
+     "valore": "Le unità di misura del titolo valgono per tutti i numeri della colonna: «migliaia di €» vuol dire che 480 sono 480.000 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (tre negozi della stessa catena).\nQual è l'incasso annuo per metro quadrato del negozio B?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "tre negozi della stessa catena",
+      "colonne": [
+       "Negozio",
+       "Dipendenti",
+       "Superficie (m²)",
+       "Incasso annuo (migliaia di €)"
+      ],
+      "righe": [
+       [
+        "A",
+        "4",
+        "120",
+        "360"
+       ],
+       [
+        "B",
+        "6",
+        "200",
+        "480"
+       ],
+       [
+        "C",
+        "5",
+        "150",
+        "425"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2.400 €",
+      "2,4 €",
+      "24.000 €",
+      "400 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'incasso è in migliaia di euro: 480.000 €. 480.000 : 200 m² = 2.400 € per m².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare che l'incasso è in migliaia (480 : 200 = 2,4).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.09",
+   "sat": "luiss-grafici",
+   "passo": 1,
+   "tipo": "Grafico lineare",
+   "dati": {
+    "concetto": {
+     "valore": "In un grafico lineare un tratto orizzontale vuol dire «nessuna variazione». Leggi bene quale anno si confronta con quale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico lineare: prezzo medio di un litro di latte, in euro, a fine anno).\nIn quale anno il prezzo del latte è rimasto uguale a quello dell'anno precedente?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico lineare: prezzo medio di un litro di latte (€)",
+      "colonne": [
+       "Anno",
+       "2021",
+       "2022",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "righe": [
+       [
+        "Prezzo (€)",
+        "1,20",
+        "1,35",
+        "1,50",
+        "1,50",
+        "1,62"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2024",
+      "2023",
+      "2025",
+      "2022"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Nel 2023 e nel 2024 il prezzo è 1,50 €: nel 2024 non è cambiato rispetto all'anno prima.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere 2023: è l'anno di partenza del tratto piatto, ma nel 2023 il prezzo era salito rispetto al 2022.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.10",
+   "sat": "luiss-grafici",
+   "passo": 1,
+   "tipo": "Istogramma",
+   "dati": {
+    "concetto": {
+     "valore": "Stima prima di calcolare: i valori vanno da 3 a 9, la media deve stare in mezzo. 22 è da scartare subito.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (istogramma: ore di sole medie al giorno, per stagione, in due città).\nQual è la media delle ore di sole al giorno delle quattro stagioni a Nordia?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "istogramma: ore di sole medie al giorno",
+      "colonne": [
+       "Città",
+       "Inverno",
+       "Primavera",
+       "Estate",
+       "Autunno"
+      ],
+      "righe": [
+       [
+        "Nordia",
+        "3",
+        "6",
+        "9",
+        "4"
+       ],
+       [
+        "Sudia",
+        "5",
+        "8",
+        "11",
+        "6"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "5,5",
+      "6",
+      "22",
+      "4,5"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "3 + 6 + 9 + 4 = 22; 22 : 4 = 5,5 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere con la somma (22) o con un valore letto a occhio.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.11",
+   "sat": "luiss-grafici",
+   "passo": 2,
+   "tipo": "Grafico a torta",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico a torta: come una famiglia divide una spesa mensile di 2.400 €).\nDi quanti euro la spesa per la casa supera quella per i trasporti?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico a torta: spese mensili di una famiglia, totale 2.400 €",
+      "colonne": [
+       "Voce",
+       "Quota"
+      ],
+      "righe": [
+       [
+        "Casa",
+        "35%"
+       ],
+       [
+        "Cibo",
+        "25%"
+       ],
+       [
+        "Trasporti",
+        "15%"
+       ],
+       [
+        "Tempo libero",
+        "10%"
+       ],
+       [
+        "Bollette",
+        "10%"
+       ],
+       [
+        "Altro",
+        "5%"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "480 €",
+      "20 €",
+      "840 €",
+      "360 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Casa 35%, trasporti 15%: differenza 20% di 2.400 € = 480 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere con la differenza delle percentuali (20) invece che in euro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.12",
+   "sat": "luiss-grafici",
+   "passo": 2,
+   "tipo": "Grafico a torta",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico a torta: come una famiglia divide una spesa mensile di 2.400 €).\nSe la spesa per i trasporti aumentasse di 120 € e, per lasciare uguale il totale, si riducesse di 120 € solo quella per il tempo libero, quale quota del totale avrebbe il tempo libero?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico a torta: spese mensili di una famiglia, totale 2.400 €",
+      "colonne": [
+       "Voce",
+       "Quota"
+      ],
+      "righe": [
+       [
+        "Casa",
+        "35%"
+       ],
+       [
+        "Cibo",
+        "25%"
+       ],
+       [
+        "Trasporti",
+        "15%"
+       ],
+       [
+        "Tempo libero",
+        "10%"
+       ],
+       [
+        "Bollette",
+        "10%"
+       ],
+       [
+        "Altro",
+        "5%"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "5%",
+      "10%",
+      "15%",
+      "7,5%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il tempo libero vale il 10% di 2.400 € = 240 €. Togliendo 120 € resta 120 €, che è il 5% di 2.400 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Lasciare la quota com'era (10%) o spostare sul tempo libero la quota dei trasporti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.13",
+   "sat": "luiss-grafici",
+   "passo": 2,
+   "tipo": "Istogramma",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (istogramma a barre raggruppate: iscritti a tre corsi sportivi di un centro comunale, per anno).\nQuale corso ha avuto l'aumento percentuale di iscritti più grande dal 2023 al 2025?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "istogramma: iscritti a tre corsi sportivi, per anno",
+      "colonne": [
+       "Corso",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "righe": [
+       [
+        "Nuoto",
+        "120",
+        "150",
+        "180"
+       ],
+       [
+        "Calcio",
+        "200",
+        "190",
+        "210"
+       ],
+       [
+        "Danza",
+        "80",
+        "100",
+        "90"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Nuoto",
+      "Calcio",
+      "Danza",
+      "l'aumento è uguale per tutti e tre"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Nuoto: da 120 a 180, +50%. Calcio: da 200 a 210, +5%. Danza: da 80 a 90, +12,5%. Il più grande è nuoto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere calcio perché ha più iscritti: conta la variazione rispetto al valore di partenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.14",
+   "sat": "luiss-grafici",
+   "passo": 2,
+   "tipo": "Istogramma",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (istogramma a barre raggruppate: iscritti a tre corsi sportivi di un centro comunale, per anno).\nDi quanto per cento è aumentato il numero totale degli iscritti ai tre corsi dal 2023 al 2025?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "istogramma: iscritti a tre corsi sportivi, per anno",
+      "colonne": [
+       "Corso",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "righe": [
+       [
+        "Nuoto",
+        "120",
+        "150",
+        "180"
+       ],
+       [
+        "Calcio",
+        "200",
+        "190",
+        "210"
+       ],
+       [
+        "Danza",
+        "80",
+        "100",
+        "90"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "del 20%",
+      "dell'80%",
+      "del 16,7% circa",
+      "dell'8%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Totale 2023: 120 + 200 + 80 = 400. Totale 2025: 480. Aumento: 80 : 400 = 20%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Prendere l'aumento assoluto (80) come percentuale, o dividere per il valore finale (80 : 480 ≈ 16,7%).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.15",
+   "sat": "luiss-grafici",
+   "passo": 2,
+   "tipo": "Tabella",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (tre negozi della stessa catena).\nQuale negozio ha l'incasso per dipendente più alto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "tre negozi della stessa catena",
+      "colonne": [
+       "Negozio",
+       "Dipendenti",
+       "Superficie (m²)",
+       "Incasso annuo (migliaia di €)"
+      ],
+      "righe": [
+       [
+        "A",
+        "4",
+        "120",
+        "360"
+       ],
+       [
+        "B",
+        "6",
+        "200",
+        "480"
+       ],
+       [
+        "C",
+        "5",
+        "150",
+        "425"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "A",
+      "B",
+      "C",
+      "A e C hanno lo stesso"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Incasso per dipendente (migliaia di €): A 360 : 4 = 90; B 480 : 6 = 80; C 425 : 5 = 85. Il più alto è A.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere B perché ha l'incasso totale più alto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.16",
+   "sat": "luiss-grafici",
+   "passo": 2,
+   "tipo": "Tabella",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (tre negozi della stessa catena).\nQual è la superficie media dei tre negozi?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "tre negozi della stessa catena",
+      "colonne": [
+       "Negozio",
+       "Dipendenti",
+       "Superficie (m²)",
+       "Incasso annuo (migliaia di €)"
+      ],
+      "righe": [
+       [
+        "A",
+        "4",
+        "120",
+        "360"
+       ],
+       [
+        "B",
+        "6",
+        "200",
+        "480"
+       ],
+       [
+        "C",
+        "5",
+        "150",
+        "425"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "circa 157 m²",
+      "150 m²",
+      "235 m²",
+      "470 m²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "120 + 200 + 150 = 470 m²; 470 : 3 ≈ 156,7, circa 157 m².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere con il valore di mezzo (150) o con la somma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.17",
+   "sat": "luiss-grafici",
+   "passo": 2,
+   "tipo": "Grafico lineare",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico lineare: prezzo medio di un litro di latte, in euro, a fine anno).\nDi quanto per cento è aumentato il prezzo del latte dal 2021 al 2025?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico lineare: prezzo medio di un litro di latte (€)",
+      "colonne": [
+       "Anno",
+       "2021",
+       "2022",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "righe": [
+       [
+        "Prezzo (€)",
+        "1,20",
+        "1,35",
+        "1,50",
+        "1,50",
+        "1,62"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "del 35%",
+      "del 42%",
+      "del 26% circa",
+      "del 3,5%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Da 1,20 € a 1,62 €: aumento di 0,42 €. 0,42 : 1,20 = 0,35 = 35%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere l'aumento in centesimi (42) come percentuale, o dividere per il prezzo finale (0,42 : 1,62 ≈ 26%).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.18",
+   "sat": "luiss-grafici",
+   "passo": 2,
+   "tipo": "Tabella",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (studenti di un liceo per indirizzo).\nQuale percentuale degli studenti del liceo sono ragazze?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "studenti di un liceo per indirizzo",
+      "colonne": [
+       "Indirizzo",
+       "Ragazze",
+       "Ragazzi"
+      ],
+      "righe": [
+       [
+        "Classico",
+        "150",
+        "90"
+       ],
+       [
+        "Scientifico",
+        "180",
+        "220"
+       ],
+       [
+        "Linguistico",
+        "140",
+        "60"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "circa il 56%",
+      "circa il 44%",
+      "circa il 47%",
+      "circa il 64%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Ragazze: 150 + 180 + 140 = 470. Studenti: 470 + 90 + 220 + 60 = 840. 470 : 840 ≈ 0,56, circa il 56%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Calcolare la quota dei ragazzi (370 : 840 ≈ 44%).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.19",
+   "sat": "luiss-grafici",
+   "passo": 2,
+   "tipo": "Tabella",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (studenti di un liceo per indirizzo).\nIn quale indirizzo la quota di ragazze sul totale degli studenti dell'indirizzo è più alta?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "studenti di un liceo per indirizzo",
+      "colonne": [
+       "Indirizzo",
+       "Ragazze",
+       "Ragazzi"
+      ],
+      "righe": [
+       [
+        "Classico",
+        "150",
+        "90"
+       ],
+       [
+        "Scientifico",
+        "180",
+        "220"
+       ],
+       [
+        "Linguistico",
+        "140",
+        "60"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Linguistico",
+      "Scientifico",
+      "Classico",
+      "è uguale nei tre indirizzi"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Classico 150 su 240 (62,5%); scientifico 180 su 400 (45%); linguistico 140 su 200 (70%). La più alta è al linguistico.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere lo scientifico perché ha più ragazze in valore assoluto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.20",
+   "sat": "luiss-grafici",
+   "passo": 2,
+   "tipo": "Istogramma",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (istogramma: ore di sole medie al giorno, per stagione, in due città).\nIn quale stagione la differenza di ore di sole tra Sudia e Nordia è più grande?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "istogramma: ore di sole medie al giorno",
+      "colonne": [
+       "Città",
+       "Inverno",
+       "Primavera",
+       "Estate",
+       "Autunno"
+      ],
+      "righe": [
+       [
+        "Nordia",
+        "3",
+        "6",
+        "9",
+        "4"
+       ],
+       [
+        "Sudia",
+        "5",
+        "8",
+        "11",
+        "6"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "è uguale in tutte le stagioni",
+      "in estate",
+      "in inverno",
+      "in primavera"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In ogni stagione Sudia ha 2 ore di sole in più di Nordia (5−3, 8−6, 11−9, 6−4): la differenza è sempre la stessa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere l'estate perché le barre sono più alte.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.21",
+   "sat": "luiss-grafici",
+   "passo": 3,
+   "tipo": "Grafico lineare",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico lineare: visitatori di un museo, in migliaia, da gennaio a giugno).\nQual è stato, nel semestre, il numero medio di visitatori al mese?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico lineare: visitatori di un museo, in migliaia",
+      "colonne": [
+       "Mese",
+       "Gen",
+       "Feb",
+       "Mar",
+       "Apr",
+       "Mag",
+       "Giu"
+      ],
+      "righe": [
+       [
+        "Visitatori (migliaia)",
+        "12",
+        "10",
+        "15",
+        "18",
+        "25",
+        "30"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "circa 18.300",
+      "21.000",
+      "22.000",
+      "circa 15.700"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "12 + 10 + 15 + 18 + 25 + 30 = 110 mila. 110 : 6 ≈ 18,3 mila, circa 18.300.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare la media tra il primo e l'ultimo mese (21.000) o dividere per 5 mesi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.22",
+   "sat": "luiss-grafici",
+   "passo": 3,
+   "tipo": "Grafico a torta",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico a torta: come una famiglia divide una spesa mensile di 2.400 €).\nQuale voce ha la stessa spesa delle bollette?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico a torta: spese mensili di una famiglia, totale 2.400 €",
+      "colonne": [
+       "Voce",
+       "Quota"
+      ],
+      "righe": [
+       [
+        "Casa",
+        "35%"
+       ],
+       [
+        "Cibo",
+        "25%"
+       ],
+       [
+        "Trasporti",
+        "15%"
+       ],
+       [
+        "Tempo libero",
+        "10%"
+       ],
+       [
+        "Bollette",
+        "10%"
+       ],
+       [
+        "Altro",
+        "5%"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Tempo libero",
+      "Trasporti",
+      "Altro",
+      "nessuna"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Bollette e tempo libero hanno la stessa quota (10%) dello stesso totale: stessa spesa, 240 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere di fretta le quote vicine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.23",
+   "sat": "luiss-grafici",
+   "passo": 3,
+   "tipo": "Grafico lineare",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico lineare: prezzo medio di un litro di latte, in euro, a fine anno).\nSe dal 2025 al 2026 il prezzo aumentasse di tanti centesimi quanti ne è aumentato dal 2024 al 2025, quale sarebbe il prezzo a fine 2026?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico lineare: prezzo medio di un litro di latte (€)",
+      "colonne": [
+       "Anno",
+       "2021",
+       "2022",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "righe": [
+       [
+        "Prezzo (€)",
+        "1,20",
+        "1,35",
+        "1,50",
+        "1,50",
+        "1,62"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "1,74 €",
+      "1,62 €",
+      "1,80 €",
+      "1,86 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Dal 2024 al 2025 il prezzo è salito di 1,62 − 1,50 = 0,12 €. 1,62 + 0,12 = 1,74 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare l'aumento di un altro periodo (per esempio 0,24 € dal 2023 al 2025, che dà 1,86 €).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.24",
+   "sat": "luiss-grafici",
+   "passo": 3,
+   "tipo": "Tabella",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (studenti di un liceo per indirizzo).\nQual è il rapporto tra i ragazzi del classico e i ragazzi del linguistico?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "studenti di un liceo per indirizzo",
+      "colonne": [
+       "Indirizzo",
+       "Ragazze",
+       "Ragazzi"
+      ],
+      "righe": [
+       [
+        "Classico",
+        "150",
+        "90"
+       ],
+       [
+        "Scientifico",
+        "180",
+        "220"
+       ],
+       [
+        "Linguistico",
+        "140",
+        "60"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "3 a 2",
+      "2 a 3",
+      "3 a 7",
+      "5 a 3"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Ragazzi: classico 90, linguistico 60. 90 : 60 = 3 : 2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire l'ordine dei due termini (2 a 3) o usare le ragazze.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.25",
+   "sat": "luiss-grafici",
+   "passo": 3,
+   "tipo": "Istogramma",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (istogramma: ore di sole medie al giorno, per stagione, in due città).\nIn quale stagione Sudia ha più sole di Nordia in proporzione, cioè con il rapporto più alto tra le ore di sole delle due città?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "istogramma: ore di sole medie al giorno",
+      "colonne": [
+       "Città",
+       "Inverno",
+       "Primavera",
+       "Estate",
+       "Autunno"
+      ],
+      "righe": [
+       [
+        "Nordia",
+        "3",
+        "6",
+        "9",
+        "4"
+       ],
+       [
+        "Sudia",
+        "5",
+        "8",
+        "11",
+        "6"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "in inverno",
+      "in estate",
+      "in autunno",
+      "è uguale in tutte le stagioni"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Rapporti Sudia : Nordia: inverno 5 : 3 ≈ 1,67; primavera 8 : 6 ≈ 1,33; estate 11 : 9 ≈ 1,22; autunno 6 : 4 = 1,5. Il più alto è in inverno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere la differenza (sempre 2 ore) con il rapporto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.26",
+   "sat": "luiss-grafici",
+   "passo": 3,
+   "tipo": "Tabella",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (biglietti venduti da un cinema in una settimana).\nQuale percentuale dei biglietti della settimana è stata venduta di sabato e domenica?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "biglietti venduti da un cinema in una settimana",
+      "colonne": [
+       "Giorno",
+       "Lun",
+       "Mar",
+       "Mer",
+       "Gio",
+       "Ven",
+       "Sab",
+       "Dom"
+      ],
+      "righe": [
+       [
+        "Biglietti",
+        "80",
+        "70",
+        "120",
+        "90",
+        "210",
+        "300",
+        "250"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "circa il 49%",
+      "circa il 29%",
+      "il 55%",
+      "circa il 33%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Sabato e domenica: 300 + 250 = 550. Settimana: 1.120. 550 : 1.120 ≈ 0,49, circa il 49%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Contare i giorni invece dei biglietti (2 giorni su 7 ≈ 29%).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.27",
+   "sat": "luiss-grafici",
+   "passo": 3,
+   "tipo": "Tabella",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (biglietti venduti da un cinema in una settimana).\nIl biglietto costa 8 € dal lunedì al giovedì e 10 € dal venerdì alla domenica. Quanto ha incassato il cinema nella settimana?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "biglietti venduti da un cinema in una settimana",
+      "colonne": [
+       "Giorno",
+       "Lun",
+       "Mar",
+       "Mer",
+       "Gio",
+       "Ven",
+       "Sab",
+       "Dom"
+      ],
+      "righe": [
+       [
+        "Biglietti",
+        "80",
+        "70",
+        "120",
+        "90",
+        "210",
+        "300",
+        "250"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10.480 €",
+      "8.960 €",
+      "11.200 €",
+      "10.080 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lunedì–giovedì: 80 + 70 + 120 + 90 = 360 biglietti × 8 € = 2.880 €. Venerdì–domenica: 210 + 300 + 250 = 760 × 10 € = 7.600 €. In tutto 10.480 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare un solo prezzo per tutta la settimana (1.120 × 8 = 8.960 € oppure 1.120 × 10 = 11.200 €).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.28",
+   "sat": "luiss-grafici",
+   "passo": 3,
+   "tipo": "Tabella",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (biglietti venduti da un cinema in una settimana).\nQual è la mediana dei biglietti venduti ogni giorno?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "biglietti venduti da un cinema in una settimana",
+      "colonne": [
+       "Giorno",
+       "Lun",
+       "Mar",
+       "Mer",
+       "Gio",
+       "Ven",
+       "Sab",
+       "Dom"
+      ],
+      "righe": [
+       [
+        "Biglietti",
+        "80",
+        "70",
+        "120",
+        "90",
+        "210",
+        "300",
+        "250"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "120",
+      "160",
+      "90",
+      "185"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In ordine: 70, 80, 90, 120, 210, 250, 300. Il valore centrale (il quarto di sette) è 120.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Calcolare la media (1.120 : 7 = 160) invece della mediana, o non mettere i valori in ordine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.29",
+   "sat": "luiss-grafici",
+   "passo": 3,
+   "tipo": "Tabella",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri la tabella che segue (biglietti venduti da un cinema in una settimana).\nQuante persone hanno visto più di un film in quella settimana?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "biglietti venduti da un cinema in una settimana",
+      "colonne": [
+       "Giorno",
+       "Lun",
+       "Mar",
+       "Mer",
+       "Gio",
+       "Ven",
+       "Sab",
+       "Dom"
+      ],
+      "righe": [
+       [
+        "Biglietti",
+        "80",
+        "70",
+        "120",
+        "90",
+        "210",
+        "300",
+        "250"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non si può stabilire con i dati forniti",
+      "1.120",
+      "560",
+      "0"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La tabella conta i biglietti, non le persone: non sappiamo se qualcuno ne ha comprati più di uno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare i biglietti come se fossero persone.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.graf.30",
+   "sat": "luiss-grafici",
+   "passo": 3,
+   "tipo": "Grafico lineare",
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri il grafico che segue (grafico lineare: prezzo medio di un litro di latte, in euro, a fine anno).\nDi quanti centesimi è aumentato il prezzo del latte dal 2022 al 2023?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico lineare: prezzo medio di un litro di latte (€)",
+      "colonne": [
+       "Anno",
+       "2021",
+       "2022",
+       "2023",
+       "2024",
+       "2025"
+      ],
+      "righe": [
+       [
+        "Prezzo (€)",
+        "1,20",
+        "1,35",
+        "1,50",
+        "1,50",
+        "1,62"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "15",
+      "1,5",
+      "30",
+      "12"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "1,50 € − 1,35 € = 0,15 €, cioè 15 centesimi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere euro e centesimi (0,15 € non è 1,5 centesimi).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  }
+ ]
+}

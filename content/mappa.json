@@ -1,5 +1,5 @@
 {
- "version": 11,
+ "version": 12,
  "nota": "Mappa delle competenze di Dextera (sezione 2 della specifica). Id delle strutture: ossa e muscoli come in content/corpo.json, reperi 'r.' + nome inglese di atlante/dati.json (lm) in minuscolo con i trattini. I reperi sono quelli visibili da fuori nel 3D (atlante/build/visibili.json); sulle ossa condivise tra più satelliti la divisione per posizione è in divisione_reperi, confermata dall'autore. Corso «neurologia» (dal corso del Dott. Benevento): strutture con id n.<voce di testi/neuro.json>; passi strutture, dove, funzione, lesione, connessioni e progetto (casi di testi/casi.json, modulo neuro).",
  "divisione_reperi": {
   "stato": "confermato",
@@ -1449,6 +1449,48 @@
       {"id": "mcb-app-genitale", "nome": "Apparato genitale", "ordine": 3, "passi": []},
       {"id": "mcb-app-endocrino", "nome": "Apparato endocrino", "ordine": 4, "passi": []},
       {"id": "mcb-app-immunitario", "nome": "Sistema immunitario", "ordine": 5, "passi": []}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "luiss",
+   "nome": "Test di ammissione LUISS",
+   "modulo": null,
+   "in_arrivo": true,
+   "quiz": "luiss.json",
+   "opzioni": [3, 4],
+   "nota": "Galassia «Test di ammissione LUISS» (decisa il 9/12/2026): corso a quiz con 3 passi da 10 quesiti per satellite (Il metodo, Esercizi, Quesiti come nel test), 3 o 4 opzioni per quesito come nel test (opzioni). I passi arrivano da content/luiss.json, generato da testi.py da testi/luiss-testo.json e luiss-numeri.json (quesiti scritti dall'AI: da verificare); un satellite senza passi resta «in arrivo». Prima uscita: Vero, falso o non ricavabile, Valutazioni, Problem solving, Grafici e tabelle, con il Test di partenza (50 quesiti, testi/luiss-partenza.json) e il motore della simulazione «stile LUISS» (js/ammissione.js). Pianeti e satelliti seguono le aree della preparazione al test; nessun syllabus ufficiale è pubblicato.",
+   "fonte": "Formato del test dalle pagine ufficiali di preparazione al test di ammissione (50 quesiti, 75 minuti); punteggio +1 / 0 / −0,25 e navigazione solo in avanti dalla guida del ciclo precedente: da verificare sul bando 2027/28. Dextera non è prodotta né approvata da LUISS.",
+   "pianeti": [
+    {
+     "id": "luiss-testo",
+     "titolo": "Esperto di testi",
+     "nome": "Testo",
+     "satelliti": [
+      {"id": "luiss-vf", "nome": "Vero, falso o non ricavabile", "ordine": 1, "programma": "Brani brevi: un'affermazione è vera, falsa o non ricavabile? Parafrasi, quantificatori, causa e successione, ipotesi e certezze.", "passi": []},
+      {"id": "luiss-brano", "nome": "Le domande sul brano", "ordine": 2, "programma": "Quale affermazione è corretta o NON è corretta, tema centrale, parole che cambiano il significato.", "passi": []},
+      {"id": "luiss-valutazioni", "nome": "Valutazioni", "ordine": 3, "programma": "Convinzione e nuova informazione: conferma, va contro o non ha influenza (criterio a tre domande).", "passi": []}
+     ]
+    },
+    {
+     "id": "luiss-numeri",
+     "titolo": "Esperto di numeri e dati",
+     "nome": "Numeri e dati",
+     "satelliti": [
+      {"id": "luiss-calcolo", "nome": "Aritmetica e algebra", "ordine": 1, "programma": "Frazioni, potenze, percentuali, equazioni e proporzioni, senza calcolatrice.", "passi": []},
+      {"id": "luiss-problemi", "nome": "Problem solving", "ordine": 2, "programma": "Le cinque famiglie: lavoro a ritmo uguale e diverso, equazioni, distanza, velocità e tempo, proporzioni e percentuali.", "passi": []},
+      {"id": "luiss-geometria", "nome": "Geometria e rette", "ordine": 3, "programma": "Figure piane, teorema di Pitagora, rette nel piano cartesiano.", "passi": []},
+      {"id": "luiss-grafici", "nome": "Grafici e tabelle", "ordine": 4, "programma": "Grafici lineari, istogrammi, grafici a torta e tabelle: valori, variazioni, quote, medie; quando i dati non bastano.", "passi": []}
+     ]
+    },
+    {
+     "id": "luiss-logica",
+     "titolo": "Esperto di logica",
+     "nome": "Logica",
+     "satelliti": [
+      {"id": "luiss-condizioni", "nome": "Condizioni e sillogismi", "ordine": 1, "programma": "Condizioni necessarie e sufficienti, se… allora, contronominale, sillogismi, «almeno N».", "passi": []},
+      {"id": "luiss-negazioni", "nome": "Negazioni, analogie, ordinamenti", "ordine": 2, "programma": "Negare «ogni», «o», doppie negazioni; analogie; relazioni d'ordine e posizioni.", "passi": []}
      ]
     }
    ]

@@ -1,0 +1,2266 @@
+{
+ "version": 1,
+ "tipo": "luiss-partenza",
+ "nota": "Test di partenza della galassia «Test di ammissione LUISS»: 50 quesiti originali (nessun quesito ufficiale), stessa ripartizione per aree della preparazione: testo breve e comprensione 10, valutazioni 10, ragionamento logico 10, problem solving 8, matematica e geometria 7, ragionamento critico numerico 5. Ripresi dal test diagnostico del pacchetto dell'autore (bozza generata, calcoli controllati con script, da validare da un docente), senza i riferimenti alle lezioni; corretta la spiegazione della domanda 42 (diceva «A», la risposta è C). Ordine e opzioni come nel file: «ordine» è l'ordine fisso in cui si mostrano le opzioni (la prima di «opzioni» è la giusta). sat: il satellite dove si studia quel tipo di quesito (anche se in arrivo). area, tipo, errore (tipo di errore previsto), difficoltà 1–3: per il resoconto. Non sono nei passi dei satelliti: si usano solo nella prova.",
+ "campi": {
+  "concetto": "Concetto (spiegazione prima della domanda)",
+  "domanda": "Domanda",
+  "opzioni": "Opzioni (la prima è quella giusta)",
+  "scritta": "Risposte scritte accettate",
+  "tabella": "Tabella o grafico (titolo, colonne, righe)",
+  "spiegazione": "Spiegazione",
+  "trappola": "Trappola (l'errore tipico)"
+ },
+ "voci": [
+  {
+   "id": "luiss.dt.01",
+   "sat": "luiss-vf",
+   "prova": "partenza",
+   "n": 1,
+   "area": "Testo breve e comprensione",
+   "errore": "lettura",
+   "difficolta": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il museo civico di Valdora ha riaperto dopo due anni di lavori di restauro. Le sale dedicate alla ceramica medievale sono state ampliate e il percorso è ora accessibile anche a chi si muove in carrozzina. Il biglietto intero costa otto euro, mentre l'ingresso è gratuito per i minori di quattordici anni. Secondo la direzione, nei primi tre mesi dalla riapertura i visitatori sono stati più numerosi di quelli dell'intero anno precedente alla chiusura.\nSecondo quanto contenuto nel brano, l'affermazione «Dopo la riapertura, in tre mesi il museo di Valdora ha avuto più visitatori di quanti ne avesse avuti nell'ultimo anno prima della chiusura» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano lo dice esplicitamente (ultima frase).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dubitare di un'informazione esplicita perché sembra sorprendente.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.02",
+   "sat": "luiss-valutazioni",
+   "prova": "partenza",
+   "n": 2,
+   "area": "Valutazioni",
+   "errore": "trappola del formato",
+   "difficolta": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Marta crede che per iscriversi alla palestra del suo quartiere sia necessario presentare un certificato medico.\nNuova informazione: Marta ha letto sul sito della palestra che «senza certificato medico di idoneità non è possibile completare l'iscrizione».\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione di Marta",
+      "non ha influenza sulla convinzione di Marta",
+      "va contro la convinzione di Marta"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'informazione afferma proprio ciò che Marta crede: conferma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cercare una complicazione che non c'è.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.03",
+   "sat": "luiss-negazioni",
+   "prova": "partenza",
+   "n": 3,
+   "area": "Ragionamento logico",
+   "errore": "impostazione",
+   "difficolta": 2,
+   "tipo": "Relazioni d'ordine",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Cinque amici (Anna, Bruno, Carla, Dino, Elisa) siedono in fila su cinque sedie numerate da 1 a 5. Anna occupa la sedia 1; Bruno è seduto accanto ad Anna; Dino occupa la sedia centrale; Elisa non è seduta accanto a Dino. Chi occupa la sedia 4?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Carla",
+      "Elisa",
+      "Bruno",
+      "Dino"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Anna 1, Bruno 2 (accanto ad Anna), Dino 3 (centrale). Restano le sedie 4 e 5: Elisa non può stare accanto a Dino, quindi sta in 5 e Carla in 4.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Assegnare le posizioni senza usare il vincolo «non accanto».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.04",
+   "sat": "luiss-problemi",
+   "prova": "partenza",
+   "n": 4,
+   "area": "Problem solving",
+   "errore": "calcolo",
+   "difficolta": 1,
+   "tipo": "Percentuali composte",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Un paio di scarpe costa 80 € e viene scontato del 25%; sul prezzo scontato si applica poi un ulteriore sconto di 10 €. Quanto si paga?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "50 €",
+      "45 €",
+      "52 €",
+      "60 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "80 × 0,75 = 60; 60 − 10 = 50.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "45 = tratta il 25% come 25 €; 52 = somma gli sconti come percentuali.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.05",
+   "sat": "luiss-calcolo",
+   "prova": "partenza",
+   "n": 5,
+   "area": "Matematica e geometria",
+   "errore": "calcolo",
+   "difficolta": 1,
+   "tipo": "Equazioni equivalenti",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Quale delle seguenti equazioni è equivalente a 3(x − 2) + 4 = 2x + 7?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "x = 9",
+      "5x = 9",
+      "x = 13",
+      "x = 5"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "3x − 6 + 4 = 2x + 7 → 3x − 2 = 2x + 7 → x = 9.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare di distribuire il 3 su entrambi i termini.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.06",
+   "sat": "luiss-grafici",
+   "prova": "partenza",
+   "n": 6,
+   "area": "Ragionamento critico numerico",
+   "errore": "calcolo",
+   "difficolta": 3,
+   "tipo": "Istogramma (dati)",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri anche il grafico che segue (istogramma a barre raggruppate: vendite di biciclette in centinaia di pezzi, per trimestre e anno).\nIn quale anno la quota delle vendite del secondo trimestre sul totale annuo è stata la più alta?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "istogramma a barre raggruppate: vendite di biciclette in centinaia di pezzi, per trimestre e anno",
+      "colonne": [
+       "Anno",
+       "T1",
+       "T2",
+       "T3",
+       "T4"
+      ],
+      "righe": [
+       [
+        "2022",
+        "12",
+        "30",
+        "24",
+        "10"
+       ],
+       [
+        "2023",
+        "15",
+        "36",
+        "30",
+        "12"
+       ],
+       [
+        "2024",
+        "18",
+        "45",
+        "33",
+        "14"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2024",
+      "2022",
+      "2023",
+      "è stata uguale in tutti e tre gli anni"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Totali: 76, 93, 110. Quote T2: 30/76 ≈ 39,5%; 36/93 ≈ 38,7%; 45/110 ≈ 40,9%. La più alta è nel 2024.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere l'anno con il valore assoluto più alto senza calcolare la quota.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.07",
+   "sat": "luiss-vf",
+   "prova": "partenza",
+   "n": 7,
+   "area": "Testo breve e comprensione",
+   "errore": "lettura",
+   "difficolta": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Nel borgo di Santa Lena la raccolta delle olive inizia di solito a ottobre e si conclude entro novembre. Le cooperative locali producono olio extravergine, che viene venduto in gran parte direttamente nelle case dei produttori. Negli ultimi anni alcuni agricoltori hanno introdotto la raccolta meccanica, ma la maggior parte continua a raccogliere a mano.\nSecondo quanto contenuto nel brano, l'affermazione «A Santa Lena la maggior parte degli agricoltori ha sostituito la raccolta a mano con quella meccanica» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che «alcuni» hanno introdotto la raccolta meccanica e che «la maggior parte» continua a mano: l'affermazione lo contraddice.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere «alcuni» con «la maggior parte».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.08",
+   "sat": "luiss-valutazioni",
+   "prova": "partenza",
+   "n": 8,
+   "area": "Valutazioni",
+   "errore": "trappola del formato",
+   "difficolta": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Paolo crede che il suo vicino Elio sia un ottimo cuoco.\nNuova informazione: Paolo ha saputo che Elio cucina per i suoi amici ogni domenica.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Paolo",
+      "conferma la convinzione di Paolo",
+      "va contro la convinzione di Paolo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Cucinare spesso non prova di essere bravo: l'informazione non riguarda la qualità.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare un indizio per una prova.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.09",
+   "sat": "luiss-negazioni",
+   "prova": "partenza",
+   "n": 9,
+   "area": "Ragionamento logico",
+   "errore": "impostazione",
+   "difficolta": 2,
+   "tipo": "Relazioni d'ordine",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "In una gara con cinque concorrenti (A, B, C, D, E), senza pari merito: A ha tagliato il traguardo prima di B e dopo C; D è arrivato subito dopo B; E è arrivato prima di C. Chi è arrivato terzo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "A",
+      "C",
+      "B",
+      "E"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "E è prima di C, C prima di A, A prima di B, D subito dopo B: ordine E, C, A, B, D. Terzo: A.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi a due vincoli senza costruire l'ordine completo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.10",
+   "sat": "luiss-problemi",
+   "prova": "partenza",
+   "n": 10,
+   "area": "Problem solving",
+   "errore": "impostazione",
+   "difficolta": 1,
+   "tipo": "Lavoro a ritmo uguale",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "4 operai che lavorano allo stesso ritmo costruiscono un muro in 12 giorni. Quanti giorni servono a 6 operai?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "8",
+      "9",
+      "16",
+      "18"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lavoro totale = 4 × 12 = 48 giorni-operaio; 48 ÷ 6 = 8.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "18 = proporzione diretta invece che inversa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.11",
+   "sat": "luiss-calcolo",
+   "prova": "partenza",
+   "n": 11,
+   "area": "Matematica e geometria",
+   "errore": "calcolo",
+   "difficolta": 2,
+   "tipo": "Potenze frazionarie",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Quale delle seguenti espressioni è uguale a 8^(2/3)?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "4",
+      "2",
+      "16/3",
+      "64"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "8^(2/3) = (∛8)² = 2² = 4.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "16/3 = moltiplicare base ed esponente.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.12",
+   "sat": "luiss-vf",
+   "prova": "partenza",
+   "n": 12,
+   "area": "Testo breve e comprensione",
+   "errore": "lettura",
+   "difficolta": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "L'azienda Brenno, che produce biciclette elettriche, ha annunciato l'apertura di un nuovo stabilimento nel nord Italia. L'investimento previsto è di quaranta milioni di euro e dovrebbe creare circa trecento posti di lavoro entro tre anni. Il presidente ha dichiarato che la scelta del sito è dovuta alla vicinanza con i principali fornitori di componenti.\nSecondo quanto contenuto nel brano, l'affermazione «Lo stabilimento Brenno sorgerà in una zona in cui la disoccupazione è superiore alla media nazionale» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano non fornisce alcun dato sulla disoccupazione della zona: né conferma né smentisce.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare ciò che si sa del mondo invece del testo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.13",
+   "sat": "luiss-valutazioni",
+   "prova": "partenza",
+   "n": 13,
+   "area": "Valutazioni",
+   "errore": "trappola del formato",
+   "difficolta": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Irene crede che il museo che vuole visitare sia aperto anche il lunedì.\nNuova informazione: Irene ha letto sul sito del museo che il museo osserva un giorno di chiusura settimanale, il lunedì.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Irene",
+      "conferma la convinzione di Irene",
+      "non ha influenza sulla convinzione di Irene"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se il lunedì il museo è chiuso, la convinzione è smentita: va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "—",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.14",
+   "sat": "luiss-condizioni",
+   "prova": "partenza",
+   "n": 14,
+   "area": "Ragionamento logico",
+   "errore": "impostazione",
+   "difficolta": 3,
+   "tipo": "«Almeno N» / principio dei cassetti",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "9 studenti si iscrivono a 3 laboratori; ciascuno si iscrive a uno solo. Se ne deduce che sicuramente:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "in almeno un laboratorio ci sono almeno tre studenti",
+      "in un laboratorio ci sono sei studenti",
+      "in ogni laboratorio ci sono tre studenti",
+      "nessun laboratorio ha meno di due studenti"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se ogni laboratorio avesse al massimo 2 studenti, in tutto sarebbero al massimo 6, non 9. Quindi almeno un laboratorio ne ha almeno 3. Le altre sono possibili ma non sicure.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare «possibile» con «sicuro».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.15",
+   "sat": "luiss-grafici",
+   "prova": "partenza",
+   "n": 15,
+   "area": "Ragionamento critico numerico",
+   "errore": "calcolo",
+   "difficolta": 2,
+   "tipo": "Grafico a torta (dati)",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri anche il grafico che segue (grafico a torta: ripartizione del budget annuo di un'associazione).\nSapendo che il budget per gli eventi è di 30.000 €, a quanto ammonta il budget complessivo per Sede e Comunicazione?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico a torta: ripartizione del budget annuo di un'associazione",
+      "colonne": [
+       "Voce",
+       "Quota"
+      ],
+      "righe": [
+       [
+        "Personale",
+        "40%"
+       ],
+       [
+        "Eventi",
+        "25%"
+       ],
+       [
+        "Sede",
+        "20%"
+       ],
+       [
+        "Comunicazione",
+        "10%"
+       ],
+       [
+        "Altro",
+        "5%"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "36.000 €",
+      "42.000 €",
+      "30.000 €",
+      "24.000 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "30.000 € = 25% → budget totale 120.000 €. Sede + Comunicazione = 30% → 36.000 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "30.000 € = confondere il valore noto con quello richiesto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.16",
+   "sat": "luiss-problemi",
+   "prova": "partenza",
+   "n": 16,
+   "area": "Problem solving",
+   "errore": "impostazione",
+   "difficolta": 2,
+   "tipo": "Lavoro a ritmo diverso",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Un rubinetto riempie una vasca in 6 ore, un secondo rubinetto in 3 ore. Aperti insieme, in quanto tempo riempiono la vasca?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2 ore",
+      "3 ore",
+      "4 ore e 30 minuti",
+      "9 ore"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In un'ora: 1/6 + 1/3 = 1/2 della vasca. Servono 2 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "4,5 h = media dei due tempi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.17",
+   "sat": "luiss-vf",
+   "prova": "partenza",
+   "n": 17,
+   "area": "Testo breve e comprensione",
+   "errore": "lettura",
+   "difficolta": 2,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Uno studio condotto su seicento studenti universitari ha rilevato che chi dormiva meno di sei ore per notte nei giorni precedenti un esame otteneva in media voti più bassi di chi ne dormiva almeno sette. Gli autori precisano però che lo studio non permette di stabilire un rapporto di causa ed effetto: gli studenti che dormono poco potrebbero essere anche quelli che organizzano peggio lo studio.\nSecondo quanto contenuto nel brano, l'affermazione «Secondo gli autori dello studio, dormire poco è la causa dei voti più bassi» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Gli autori dicono espressamente che lo studio non permette di stabilire un rapporto di causa ed effetto: l'affermazione li contraddice.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trasformare una correlazione in causa-effetto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.18",
+   "sat": "luiss-valutazioni",
+   "prova": "partenza",
+   "n": 18,
+   "area": "Valutazioni",
+   "errore": "trappola del formato",
+   "difficolta": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Sara crede che durante la sua settimana di vacanza a Ischia, di 7 giorni, potrà fare almeno un'uscita in barca.\nNuova informazione: Sara ha letto che le uscite in barca sono sospese a giorni alterni per manutenzione.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione di Sara",
+      "va contro la convinzione di Sara",
+      "non ha influenza sulla convinzione di Sara"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Con sospensione a giorni alterni, su 7 giorni consecutivi ce ne sono almeno 3 con uscite possibili: la convinzione risulta necessariamente vera. Conferma per ragionamento, non per citazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che «sospese» vada contro la convinzione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.19",
+   "sat": "luiss-negazioni",
+   "prova": "partenza",
+   "n": 19,
+   "area": "Ragionamento logico",
+   "errore": "impostazione",
+   "difficolta": 1,
+   "tipo": "Negazione di «ogni»",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "«Tutte le sere dopo cena cammino per un'ora». Se la precedente affermazione è falsa, quale delle seguenti è sicuramente vera?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "almeno una sera dopo cena non ho camminato per un'ora",
+      "non cammino mai dopo cena",
+      "almeno una sera ho camminato per due ore",
+      "cammino solo la mattina"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La negazione di «tutte» è «almeno una sera non».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «tutte» con «nessuna».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.20",
+   "sat": "luiss-calcolo",
+   "prova": "partenza",
+   "n": 20,
+   "area": "Matematica e geometria",
+   "errore": "impostazione",
+   "difficolta": 2,
+   "tipo": "Proporzioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "L'equazione y = 5x/2 può essere espressa con una proporzione. Quale?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "x : 2 = y : 5",
+      "x : 5 = y : 2",
+      "x : y = 10 : 4",
+      "x : y = 5 : 2"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "y = 5x/2 → y/x = 5/2 → x : 2 = y : 5.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare i termini della proporzione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.21",
+   "sat": "luiss-problemi",
+   "prova": "partenza",
+   "n": 21,
+   "area": "Problem solving",
+   "errore": "unità di misura",
+   "difficolta": 2,
+   "tipo": "Distanza–velocità–tempo",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Un ciclista percorre 45 km in 1 ora e 30 minuti, a velocità costante. Quanti chilometri percorrerà in 2 ore e 20 minuti alla stessa velocità?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "70 km",
+      "66 km",
+      "60 km",
+      "75 km"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Velocità: 45 ÷ 1,5 = 30 km/h. 2 h 20 min = 7/3 h; 30 × 7/3 = 70.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "66 = scrivere 2 h 20 min come 2,2 h.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.22",
+   "sat": "luiss-vf",
+   "prova": "partenza",
+   "n": 22,
+   "area": "Testo breve e comprensione",
+   "errore": "lettura",
+   "difficolta": 1,
+   "tipo": "Vero / falso / non ricavabile",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "La città di Ardesia ha introdotto una tariffa unica di un euro per i trasporti pubblici dal primo marzo. Prima della riforma il biglietto costava un euro e cinquanta e gli abbonamenti mensili erano tre. Il comune stima che la nuova tariffa porterà a una riduzione degli incassi del dieci per cento, compensata in parte da maggiori finanziamenti regionali.\nSecondo quanto contenuto nel brano, l'affermazione «Dopo la riforma, ad Ardesia il biglietto dei trasporti pubblici costa meno di prima» è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vera, poiché è contenuta nel brano o da esso deducibile",
+      "falsa, poiché contraddice un'affermazione che è contenuta nel brano o da esso deducibile",
+      "non ricavabile dal testo, poiché non ci sono abbastanza informazioni nel brano per trarre conclusioni certe"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Prima 1,50 €, ora 1 €: costa meno (deduzione immediata dai due dati).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cercare una trappola dove non c'è.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.23",
+   "sat": "luiss-valutazioni",
+   "prova": "partenza",
+   "n": 23,
+   "area": "Valutazioni",
+   "errore": "trappola del formato",
+   "difficolta": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Anna crede che il suo negozio di fiori abbia l'incasso più alto della sua via.\nNuova informazione: Anna ha saputo che l'incasso del suo negozio è aumentato del 10% rispetto all'anno scorso.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Anna",
+      "va contro la convinzione di Anna",
+      "conferma la convinzione di Anna"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un aumento rispetto all'anno scorso non dice nulla sul confronto con gli altri negozi della via.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confermare un confronto con un solo termine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.24",
+   "sat": "luiss-negazioni",
+   "prova": "partenza",
+   "n": 24,
+   "area": "Ragionamento logico",
+   "errore": "impostazione",
+   "difficolta": 3,
+   "tipo": "Negazione di «o»",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Un'insegnante dice: «domani assegnerò un compito di matematica o uno di storia». Se l'affermazione è falsa, allora è vero che:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "domani non assegnerà né il compito di matematica né quello di storia",
+      "domani assegnerà entrambi i compiti",
+      "domani assegnerà solo il compito di matematica",
+      "domani assegnerà solo il compito di storia"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«A o B» è falsa solo se A e B sono entrambe false.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che «o» escluda la presenza di entrambi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.25",
+   "sat": "luiss-geometria",
+   "prova": "partenza",
+   "n": 25,
+   "area": "Matematica e geometria",
+   "errore": "calcolo",
+   "difficolta": 2,
+   "tipo": "Rette parallele",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Qual è il coefficiente angolare di una retta parallela alla retta 4x − 2y = 6?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2",
+      "4",
+      "−1/2",
+      "−2"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "−2y = −4x + 6 → y = 2x − 3: m = 2. Le parallele hanno lo stesso m.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "4 = leggere il coefficiente di x senza riscrivere in forma y = mx + q.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.26",
+   "sat": "luiss-grafici",
+   "prova": "partenza",
+   "n": 26,
+   "area": "Ragionamento critico numerico",
+   "errore": "lettura",
+   "difficolta": 2,
+   "tipo": "Tabella",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri anche la tabella che segue.\nIn quale biblioteca ogni iscritto ha preso in prestito in media più libri all'anno?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "",
+      "colonne": [
+       "Biblioteca",
+       "Libri",
+       "Iscritti",
+       "Prestiti annui"
+      ],
+      "righe": [
+       [
+        "Nord",
+        "12.000",
+        "800",
+        "6.400"
+       ],
+       [
+        "Centro",
+        "20.000",
+        "1.250",
+        "7.500"
+       ],
+       [
+        "Sud",
+        "9.000",
+        "600",
+        "5.400"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Sud",
+      "In nessuna: è uguale ovunque",
+      "Centro",
+      "Nord"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Prestiti per iscritto: Nord 6.400/800 = 8; Centro 7.500/1.250 = 6; Sud 5.400/600 = 9.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare la colonna dei prestiti totali, senza dividere per gli iscritti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.27",
+   "sat": "luiss-brano",
+   "prova": "partenza",
+   "n": 27,
+   "area": "Testo breve e comprensione",
+   "errore": "lettura",
+   "difficolta": 2,
+   "tipo": "Quale affermazione è corretta / NON è corretta",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il lago di Orsena, di origine glaciale, ha una superficie di circa dodici chilometri quadrati e una profondità massima di centoventi metri. Le sue acque, particolarmente limpide, sono risultate balneabili in tutte le rilevazioni degli ultimi cinque anni. Nel 2019 il comune ha vietato la navigazione a motore, consentendola solo ai mezzi a remi e a vela, per proteggere la fauna ittica.\nSecondo quanto contenuto nel brano, è corretto affermare che:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "dal 2019 sul lago di Orsena è vietata la navigazione a motore",
+      "sul lago è vietata la navigazione a qualunque imbarcazione",
+      "il lago ha una profondità media di centoventi metri",
+      "il divieto è stato introdotto per mantenere limpide le acque"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il divieto di navigazione a motore dal 2019 è esplicito. Le altre: «massima» ≠ «media»; remi e vela sono consentiti; il motivo è la fauna ittica.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Distorsioni: massima/media, parziale/totale, motivo diverso.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.28",
+   "sat": "luiss-valutazioni",
+   "prova": "partenza",
+   "n": 28,
+   "area": "Valutazioni",
+   "errore": "trappola del formato",
+   "difficolta": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Matteo crede che per partecipare al torneo di scacchi sia sufficiente iscriversi entro il 30 settembre.\nNuova informazione: Matteo ha letto nel regolamento che l'iscrizione è valida solo se accompagnata dal versamento della quota di partecipazione.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Matteo",
+      "non ha influenza sulla convinzione di Matteo",
+      "conferma la convinzione di Matteo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Serve anche il versamento: iscriversi non basta. Va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «sufficiente» come «necessario».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.29",
+   "sat": "luiss-condizioni",
+   "prova": "partenza",
+   "n": 29,
+   "area": "Ragionamento logico",
+   "errore": "impostazione",
+   "difficolta": 2,
+   "tipo": "Condizione necessaria",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "«Solo chi ha il biglietto può entrare in sala». Luca è entrato in sala. Quale delle seguenti è sicuramente vera?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Luca ha il biglietto",
+      "Luca avrebbe potuto entrare anche senza biglietto",
+      "Luca è un abbonato",
+      "chiunque abbia il biglietto entra in sala"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Solo chi ha il biglietto entra» = se entra, allora ha il biglietto. Luca è entrato, quindi ha il biglietto. Non vale il contrario.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire la condizione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.30",
+   "sat": "luiss-problemi",
+   "prova": "partenza",
+   "n": 30,
+   "area": "Problem solving",
+   "errore": "impostazione",
+   "difficolta": 3,
+   "tipo": "Equazioni (età)",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Marta ha il triplo degli anni di sua figlia. Tra 10 anni Marta avrà il doppio degli anni della figlia. Quanti anni ha oggi la figlia?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10",
+      "5",
+      "20",
+      "15"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "M = 3F; M + 10 = 2(F + 10) → 3F + 10 = 2F + 20 → F = 10.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Impostare «tra 10 anni» solo su una delle due età.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.31",
+   "sat": "luiss-geometria",
+   "prova": "partenza",
+   "n": 31,
+   "area": "Matematica e geometria",
+   "errore": "calcolo",
+   "difficolta": 1,
+   "tipo": "Rette e asse x",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Quale delle seguenti rette interseca l'asse x nel punto di ascissa x = 5?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "y = 2x − 10",
+      "y = 5x − 2",
+      "y = x + 5",
+      "y = 2x + 10"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Sull'asse x è y = 0: con x = 5, y = 2·5 − 10 = 0.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare ascissa e ordinata.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.32",
+   "sat": "luiss-brano",
+   "prova": "partenza",
+   "n": 32,
+   "area": "Testo breve e comprensione",
+   "errore": "lettura",
+   "difficolta": 2,
+   "tipo": "Quale affermazione è corretta / NON è corretta",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "La biblioteca di quartiere di via Mella è aperta dal lunedì al sabato e offre, oltre al prestito dei libri, un servizio gratuito di aiuto compiti per le scuole medie. Negli ultimi due anni gli iscritti sono passati da novecento a milleduecento. Per i prossimi mesi è previsto l'ampliamento dell'orario serale, ma solo il giovedì.\nSecondo quanto contenuto nel brano, cosa NON è corretto affermare?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "l'orario serale sarà ampliato in tutti i giorni di apertura",
+      "l'aiuto compiti è pensato per gli studenti delle scuole medie",
+      "la biblioteca è chiusa la domenica",
+      "in due anni gli iscritti sono aumentati di trecento unità"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'ampliamento serale riguarda «solo il giovedì»: l'affermazione è l'unica non corretta. Le altre tre sono contenute o deducibili.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «NON» e rispondere con un'affermazione vera.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.33",
+   "sat": "luiss-valutazioni",
+   "prova": "partenza",
+   "n": 33,
+   "area": "Valutazioni",
+   "errore": "trappola del formato",
+   "difficolta": 3,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Chiara crede che la sua amica Luisa voglia cambiare lavoro.\nNuova informazione: Chiara ha visto Luisa uscire dall'ufficio con una scatola di oggetti personali.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Chiara",
+      "conferma la convinzione di Chiara",
+      "va contro la convinzione di Chiara"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Può essere un indizio, ma ci sono altre spiegazioni (trasloco di scrivania, pulizia dell'ufficio…): non ha influenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare un indizio per una prova.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.34",
+   "sat": "luiss-condizioni",
+   "prova": "partenza",
+   "n": 34,
+   "area": "Ragionamento logico",
+   "errore": "impostazione",
+   "difficolta": 2,
+   "tipo": "Sillogismo",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "«Tutti i ciclisti del club sono iscritti alla gara. Nessun iscritto alla gara ha meno di 16 anni». Se le due affermazioni sono vere, allora è anche vero che:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "nessun ciclista del club ha meno di 16 anni",
+      "tutti gli iscritti alla gara sono ciclisti del club",
+      "alcuni ciclisti del club hanno meno di 16 anni",
+      "chi non è del club ha meno di 16 anni"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Ciclisti del club ⊂ iscritti; iscritti ∩ under 16 = ∅. Quindi i ciclisti del club non sono under 16.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire «tutti i A sono B».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.35",
+   "sat": "luiss-problemi",
+   "prova": "partenza",
+   "n": 35,
+   "area": "Problem solving",
+   "errore": "impostazione",
+   "difficolta": 1,
+   "tipo": "Proporzioni e rapporti",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "In una classe il rapporto tra ragazze e ragazzi è 3 : 2. Se gli studenti sono 30 in tutto, quante sono le ragazze?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "18",
+      "12",
+      "15",
+      "20"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "3 + 2 = 5 parti; 30 ÷ 5 = 6 per parte; ragazze = 3 × 6 = 18.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "12 = ragazzi; 20 = 2/3 di 30.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.36",
+   "sat": "luiss-grafici",
+   "prova": "partenza",
+   "n": 36,
+   "area": "Ragionamento critico numerico",
+   "errore": "lettura",
+   "difficolta": 1,
+   "tipo": "Grafico lineare (dati)",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si consideri anche il grafico che segue (grafico lineare: temperatura media mensile in una città, in °C).\nTra quali due mesi consecutivi l'aumento della temperatura è stato maggiore?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "tabella": {
+     "valore": {
+      "titolo": "grafico lineare: temperatura media mensile in una città, in °C",
+      "colonne": [
+       "Mese",
+       "Gen",
+       "Feb",
+       "Mar",
+       "Apr",
+       "Mag",
+       "Giu"
+      ],
+      "righe": [
+       [
+        "°C",
+        "4",
+        "6",
+        "10",
+        "14",
+        "19",
+        "23"
+       ]
+      ]
+     },
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Da aprile a maggio",
+      "Da maggio a giugno",
+      "Da gennaio a febbraio",
+      "Da marzo ad aprile"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Aumenti: +2, +4, +4, +5, +4. Il maggiore è aprile–maggio (+5).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Guardare il valore assoluto invece della differenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.37",
+   "sat": "luiss-brano",
+   "prova": "partenza",
+   "n": 37,
+   "area": "Testo breve e comprensione",
+   "errore": "calcolo",
+   "difficolta": 3,
+   "tipo": "Quale affermazione è corretta / NON è corretta",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Nel 2023 la città di Montefosco ha raccolto 48.000 tonnellate di rifiuti, di cui il 60% è stato avviato a riciclo. Nel 2024 la quantità complessiva è scesa a 45.000 tonnellate, mentre la quota avviata a riciclo è salita al 64%.\nSecondo quanto contenuto nel brano, è corretto affermare che:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "la quantità di rifiuti avviata a riciclo è rimasta invariata tra il 2023 e il 2024",
+      "la quantità di rifiuti non riciclati è aumentata",
+      "la quantità di rifiuti riciclati è aumentata, perché la percentuale è salita",
+      "la quantità di rifiuti riciclati è diminuita, perché il totale è diminuito"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "2023: 0,60 × 48.000 = 28.800 t. 2024: 0,64 × 45.000 = 28.800 t. Invariata. I non riciclati sono scesi da 19.200 a 16.200 t.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confrontare solo le percentuali o solo i totali.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.38",
+   "sat": "luiss-valutazioni",
+   "prova": "partenza",
+   "n": 38,
+   "area": "Valutazioni",
+   "errore": "trappola del formato",
+   "difficolta": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Davide crede che l'azienda per cui lavora sia chiusa il giorno di Natale e a Capodanno.\nNuova informazione: Davide ha ricevuto una comunicazione dell'amministrazione: «gli uffici resteranno chiusi dal 24 dicembre al 2 gennaio».\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "conferma la convinzione di Davide",
+      "non ha influenza sulla convinzione di Davide",
+      "va contro la convinzione di Davide"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il 25 dicembre e il 1° gennaio sono compresi nell'intervallo: la convinzione è necessariamente vera.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Aspettarsi la citazione esatta dei due giorni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.39",
+   "sat": "luiss-negazioni",
+   "prova": "partenza",
+   "n": 39,
+   "area": "Ragionamento logico",
+   "errore": "impostazione",
+   "difficolta": 2,
+   "tipo": "Doppia negazione",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "«Non è vero che nessuno studente ha superato l'esame» equivale a dire che:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "almeno uno studente ha superato l'esame",
+      "tutti gli studenti hanno superato l'esame",
+      "almeno uno studente non ha superato l'esame",
+      "nessuno studente ha superato l'esame"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Negare «nessuno ha superato» significa che almeno uno ha superato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere la doppia negazione come «tutti».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.40",
+   "sat": "luiss-geometria",
+   "prova": "partenza",
+   "n": 40,
+   "area": "Matematica e geometria",
+   "errore": "impostazione",
+   "difficolta": 2,
+   "tipo": "Geometria piana (rettangolo)",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Un rettangolo ha perimetro 36 cm e la base è il doppio dell'altezza. Qual è la sua area?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "72 cm²",
+      "36 cm²",
+      "81 cm²",
+      "54 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "b + h = 18, b = 2h → h = 6, b = 12; area 72.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare il perimetro come somma di due lati invece che di quattro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.41",
+   "sat": "luiss-problemi",
+   "prova": "partenza",
+   "n": 41,
+   "area": "Problem solving",
+   "errore": "calcolo",
+   "difficolta": 2,
+   "tipo": "Variazione percentuale",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il prezzo di un abbonamento aumenta del 20% e poi diminuisce del 20%. Rispetto al prezzo iniziale, il prezzo finale è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "più basso del 4%",
+      "uguale",
+      "più alto del 4%",
+      "più basso del 20%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "1,2 × 0,8 = 0,96: il 96% del prezzo iniziale, cioè −4%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Credere che +20% e −20% si annullino.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.42",
+   "sat": "luiss-brano",
+   "prova": "partenza",
+   "n": 42,
+   "area": "Testo breve e comprensione",
+   "errore": "lettura",
+   "difficolta": 2,
+   "tipo": "Quale affermazione è corretta / NON è corretta",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Secondo un'indagine, tra i pendolari di una grande città il 45% usa i mezzi pubblici, il 35% l'auto e il resto la bicicletta o va a piedi. Tra chi usa l'auto, due su tre dichiarano che passerebbero ai mezzi pubblici se il servizio fosse più frequente.\nSecondo quanto contenuto nel brano, cosa NON è corretto affermare?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "più della metà di chi usa l'auto non cambierebbe mezzo anche con un servizio più frequente",
+      "i pendolari che usano i mezzi pubblici sono più numerosi di quelli che usano l'auto",
+      "tra chi usa l'auto, la maggioranza passerebbe ai mezzi pubblici con più corse",
+      "il 20% dei pendolari usa la bicicletta o va a piedi"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "100 − 45 − 35 = 20%. Due su tre cambierebbero: chi non cambia è un terzo, meno della metà. Quindi l'affermazione falsa è la C.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Ignorare «NON» e il passaggio da «due su tre» a «un terzo».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.43",
+   "sat": "luiss-valutazioni",
+   "prova": "partenza",
+   "n": 43,
+   "area": "Valutazioni",
+   "errore": "trappola del formato",
+   "difficolta": 1,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Elena crede che la sua nuova auto elettrica possa percorrere 500 km con una sola ricarica.\nNuova informazione: Elena ha letto nel libretto che l'autonomia massima dichiarata è di 380 km.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "va contro la convinzione di Elena",
+      "non ha influenza sulla convinzione di Elena",
+      "conferma la convinzione di Elena"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se il massimo dichiarato è 380 km, 500 km non sono raggiungibili: va contro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "—",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.44",
+   "sat": "luiss-negazioni",
+   "prova": "partenza",
+   "n": 44,
+   "area": "Ragionamento logico",
+   "errore": "impostazione",
+   "difficolta": 1,
+   "tipo": "Analogia",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "BISTURI sta a CHIRURGO come PENNELLO sta a:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "pittore",
+      "colore",
+      "tela",
+      "museo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Relazione strumento–chi lo usa per mestiere: bisturi–chirurgo, pennello–pittore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere un termine associato ma con relazione diversa (tela, colore).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.45",
+   "sat": "luiss-grafici",
+   "prova": "partenza",
+   "n": 45,
+   "area": "Ragionamento critico numerico",
+   "errore": "impostazione",
+   "difficolta": 3,
+   "tipo": "Dati e vincoli",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Nel rispondere alla prossima domanda si considerino anche i dati che seguono.\nLa miscela di caffè A costa 12 € al kg e si vende in confezioni da 250 g; la miscela B costa 18 € al kg e si vende in confezioni da 500 g.\nUn cliente acquista solo confezioni intere e spende esattamente 33 €. Quale delle seguenti affermazioni è necessariamente vera?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Ha acquistato almeno due confezioni di miscela A",
+      "Ha acquistato almeno una confezione di miscela B",
+      "Ha acquistato un numero pari di confezioni di miscela A",
+      "Ha acquistato più confezioni di B che di A"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Confezione A = 3 €, confezione B = 9 €. 3a + 9b = 33 → a + 3b = 11, con a, b interi ≥ 0: (11,0), (8,1), (5,2), (2,3). In ogni caso a ≥ 2. Le altre affermazioni sono vere solo in alcuni casi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Indicare un'affermazione vera in un caso invece che in tutti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.46",
+   "sat": "luiss-geometria",
+   "prova": "partenza",
+   "n": 46,
+   "area": "Matematica e geometria",
+   "errore": "calcolo",
+   "difficolta": 2,
+   "tipo": "Teorema di Pitagora",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Un triangolo rettangolo ha i cateti di 6 cm e 8 cm. Qual è l'area del quadrato costruito sull'ipotenusa?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "100 cm²",
+      "10 cm²",
+      "48 cm²",
+      "196 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Ipotenusa² = 36 + 64 = 100.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "10 = lunghezza dell'ipotenusa; 196 = (6+8)².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.47",
+   "sat": "luiss-problemi",
+   "prova": "partenza",
+   "n": 47,
+   "area": "Problem solving",
+   "errore": "unità di misura",
+   "difficolta": 2,
+   "tipo": "Unità di misura",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Una cisterna contiene 2,4 m³ di acqua. Quanti secchi da 12 litri servono per svuotarla?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "200",
+      "2.000",
+      "20",
+      "240"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "2,4 m³ = 2.400 litri; 2.400 ÷ 12 = 200.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "20 e 2.000 = errore di fattore 10 sull'equivalenza m³–litri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.48",
+   "sat": "luiss-brano",
+   "prova": "partenza",
+   "n": 48,
+   "area": "Testo breve e comprensione",
+   "errore": "lettura",
+   "difficolta": 1,
+   "tipo": "Quale affermazione è corretta / NON è corretta",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Negli ultimi anni molte città hanno sperimentato i cosiddetti «orti urbani», piccoli appezzamenti pubblici affidati ai cittadini. Oltre alla produzione di ortaggi, i comuni segnalano effetti sulla vita sociale: gli assegnatari dichiarano di conoscere meglio i vicini e di frequentare di più gli spazi comuni. Alcuni amministratori sottolineano però che i risultati dipendono dalle regole di gestione, che devono essere chiare e fatte rispettare.\nSecondo il brano, quale effetto degli orti urbani segnalano i comuni?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "un maggiore contatto degli assegnatari con i vicini",
+      "l'obbligo per tutti i cittadini di coltivare un appezzamento",
+      "l'eliminazione della necessità di regole di gestione",
+      "una riduzione del prezzo degli ortaggi nei mercati"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano cita la maggiore conoscenza dei vicini. Le altre opzioni non compaiono o contraddicono il testo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere un'opzione plausibile ma non scritta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.49",
+   "sat": "luiss-valutazioni",
+   "prova": "partenza",
+   "n": 49,
+   "area": "Valutazioni",
+   "errore": "trappola del formato",
+   "difficolta": 2,
+   "tipo": "Convinzione + nuova informazione",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Franco crede che il ristorante «Da Nina» sia il più economico del paese.\nNuova informazione: Franco ha visto che il menù fisso di «Da Nina» costa quindici euro.\nLa nuova informazione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha influenza sulla convinzione di Franco",
+      "va contro la convinzione di Franco",
+      "conferma la convinzione di Franco"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un solo prezzo non permette alcun confronto con gli altri ristoranti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confermare un confronto con un solo termine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.dt.50",
+   "sat": "luiss-condizioni",
+   "prova": "partenza",
+   "n": 50,
+   "area": "Ragionamento logico",
+   "errore": "impostazione",
+   "difficolta": 2,
+   "tipo": "Condizionale e contronominale",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "«Se piove, la partita è rinviata». La partita non è stata rinviata. Quale delle seguenti è sicuramente vera?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "non ha piovuto",
+      "la partita si è giocata con il sole",
+      "ha piovuto",
+      "se non piove la partita non è rinviata"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Contronominale: se non è rinviata, allora non ha piovuto. Le altre sono inversioni o aggiunte non dedotte.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire il condizionale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  }
+ ]
+}

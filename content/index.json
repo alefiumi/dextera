@@ -1,6 +1,6 @@
 {
- "version": 48,
- "app_min": "0.91.0",
+ "version": 50,
+ "app_min": "0.130.0",
  "modules": [
   "corpo",
   "cervello",
@@ -16,12 +16,14 @@
   "percorsi/base.json",
   "percorsi/ucbm.json",
   "percorsi/mcb.json",
+  "percorsi/luiss.json",
   "ucbm.json",
   "mcb-patologia.json",
   "mcb-terapie.json",
   "mcb-scienze.json",
   "mcb-igiene.json",
-  "mcb-apparati.json"
+  "mcb-apparati.json",
+  "luiss.json"
  ],
  "percorsi": [
   {
@@ -47,6 +49,12 @@
    "id": "mcb",
    "nome": "MCB",
    "file": "percorsi/mcb.json",
+   "bozza": true
+  },
+  {
+   "id": "luiss",
+   "nome": "Test di ammissione LUISS",
+   "file": "percorsi/luiss.json",
    "bozza": true
   }
  ]

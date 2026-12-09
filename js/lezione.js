@@ -12,6 +12,7 @@ import * as P from './percorso.js';
 import {openReport} from './segnala.js';
 import {account} from './account.js';
 import {simRender,simClick} from './simulazione.js';
+import {ammRender,ammClick,qBody} from './ammissione.js';
 import {rivediFor,openItem} from './studia.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -125,6 +126,8 @@ function showRep(sid,named=true){const r=P.rep(sid);if(showRepere(sid,named?r.n:
 const qShort=d=>{const t=String(d||'').replace(/\s+/g,' ').trim();return t.length>70?t.slice(0,68).replace(/\s\S*$/,'')+'…':t;};
 const paras=t=>String(t||'').split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('');
 const UC=()=>P.R().ucbm||{secondi:100,scelta_max:2,tolleranza:.02};
+// secondi per quesito nel passo dei quesiti del test e nell'esame del pianeta: galassia LUISS 90 (regole.json → luiss.secondi)
+const qSec=sid=>P.isLuissQ(sid)?(P.R().luiss?.secondi||90):UC().secondi;
 function qType(L,slot,m){
  const q=P.qz(slot.sid),k=slot.sid,Rl=P.R().lezione,w=!!(q.s&&q.s.length);
  if(L.kind==='esame'||slot.ps.tipo==='test')return 'scelta'; // formato del test
@@ -153,7 +156,7 @@ function qOk(sid,v){
 }
 // la lezione si gioca senza figura (scheda a tutto schermo) quando la domanda in corso è un quesito UCBM
 function noFig(L){
- if(L.kind==='sim')return true;
+ if(L.kind==='sim'||L.kind==='amm')return true;
  if(L.screen==='caso')return false;
  if(L.screen==='q'){const sl=L.cur&&(L.cur.done||L.cur.slotI===L.si)?L.cur.slot:L.slots[Math.min(L.si,L.slots.length-1)];return !!sl&&P.isQ(sl.sid);}
  return L.slots.length>0&&L.slots.every(x=>P.isQ(x.sid));
@@ -260,7 +263,7 @@ let TK=null;
 const stopTick=()=>{if(TK){clearInterval(TK);TK=null;}};
 // domande con il tempo: l'esame del pianeta e, nelle lezioni, il passo «Quesiti del test» del test UCBM
 const timed=(L,q)=>!!q&&(L.kind==='esame'||(L.kind==='lezione'&&P.isQ(q.slot.sid)&&q.slot.ps.tipo==='test'));
-const secs=q=>q&&P.isQ(q.slot.sid)?UC().secondi:P.R().esame.secondi;
+const secs=q=>q&&P.isQ(q.slot.sid)?qSec(q.slot.sid):P.R().esame.secondi;
 function tick(){
  const L=app.L,q=L&&L.cur,el=$('ltim');
  // fuori dalla schermata della domanda (altra scheda, risposta data) il cronometro si ferma a schermo: la scadenza resta
@@ -299,7 +302,8 @@ function pickType(L,slot){
 const mu=sid=>P.muscle(sid);
 function satStruct(tipo,sat=app.L.sat){const ps=sat&&P.passi(sat).find(p=>p.tipo===tipo);return ps?P.usable(ps):[];}
 function options(slot){
- if(P.isQ(slot.sid))return shuffle((P.qz(slot.sid).o||[]).map((label,i)=>({id:String(i),label})));
+ // galassia LUISS: vero / falso / non ricavabile e valutazioni hanno sempre lo stesso ordine delle risposte (Q.f, indici di o)
+ if(P.isQ(slot.sid)){const Q=P.qz(slot.sid),o=Q.o||[];if(Array.isArray(Q.f)&&Q.f.length===o.length)return Q.f.map(i=>({id:String(i),label:o[i]}));return shuffle(o.map((label,i)=>({id:String(i),label})));}
  const {sid,ps}=slot,n=P.R().lezione.opzioni-1,lab=id=>info(id).n,st=t=>satStruct(t,slot.sat||app.L.sat);
  const fill=(right,pools,label)=>{const out=[right],seen=new Set([norm(label(right))]);
   for(const pool of pools)for(const id of shuffle(pool)){if(out.length>n)break;const k=norm(label(id));if(!seen.has(k)){seen.add(k);out.push(id);}}
@@ -322,7 +326,7 @@ const roleName=r=>r==='o'?'origine':'inserzione';
 // testo della domanda (e la figura da preparare)
 function prompt(q){
  const {sid,ps}=q.slot,I=info(sid),t=q.t;
- if(P.isQ(sid)){const Q=P.qz(sid);return `${t==='nome'?'Scrivi la risposta'+(Q.u?` (in ${esc(Q.u)})`:'')+'.':'Scegli la risposta giusta.'}<div class="qq">${paras(Q.d)}</div>`;}
+ if(P.isQ(sid)){const Q=P.qz(sid);return `${t==='nome'?'Scrivi la risposta'+(Q.u?` (in ${esc(Q.u)})`:'')+'.':'Scegli la risposta giusta.'}<div class="qq">${qBody(Q)}</div>`;}
  if(P.isTor(sid)){
   if(ps.tipo==='descrizione'){showTor(sid,false);return `${t==='scelta'?'Di quale struttura si parla?':'Scrivi il nome della struttura descritta.'}<div class="clue">${esc(nmask(I.d,I.n))}</div>`;}
   if(t==='tocco'){showTor(sid,false);return `Tocca sulla figura:<br><b>${esc(I.n)}</b>`;}
@@ -370,8 +374,9 @@ function accepted(q){
 // dati della domanda per l'etichetta di verifica e per «Segnala un errore»
 function dataItems(slot){
  const {sid,ps}=slot,v=P.voce(sid),I=info(sid);
- if(P.isQ(sid)){const Q=P.qz(sid)||{},val={concetto:Q.c,domanda:Q.d,opzioni:(Q.o||[]).join(' · '),scritta:(Q.s||[]).join(' · '),spiegazione:Q.x};
-  const lab={concetto:'Concetto',domanda:'Domanda',opzioni:'Opzioni (la prima è quella giusta)',scritta:'Risposte scritte accettate',spiegazione:'Spiegazione'};
+ if(P.isQ(sid)){const Q=P.qz(sid)||{},tb=Q.tb,val={concetto:Q.c,domanda:Q.d,opzioni:(Q.o||[]).join(' · '),scritta:(Q.s||[]).join(' · '),spiegazione:Q.x,trappola:Q.t,
+   tabella:tb?[tb.titolo,(tb.colonne||[]).join(' | '),...(tb.righe||[]).map(r=>r.join(' | '))].filter(Boolean).join('\n'):''};
+  const lab={concetto:'Concetto',domanda:'Domanda',opzioni:'Opzioni (la prima è quella giusta)',scritta:'Risposte scritte accettate',spiegazione:'Spiegazione',tabella:'Tabella o grafico',trappola:'Trappola'};
   return v?P.QCAMPI(sid).map(c=>({id:v+'.'+c,label:lab[c],value:val[c]||''})):[];}
  if(P.isTor(sid)){const val={nome:I.n,descrizione:I.d},lab={nome:'Nome',descrizione:'Descrizione'};return v?(P.TCAMPI[ps.tipo]||[]).map(c=>({id:v+'.'+c,label:lab[c],value:val[c]||''})):[];}
  if(P.isNeuro(sid)){const n=nx(sid),val={nome:n.n,dove:n.d,funzione:n.f,lesione:n.le,connessioni:n.c},lab={nome:'Nome',dove:'Dove si trova',funzione:'Funzione',lesione:'Lesione',connessioni:'Connessioni'};
@@ -400,6 +405,7 @@ function renderLesson0(){
  const L=app.L;if(!L)return;
  figMode(L);
  if(L.kind==='sim')return simRender(L);
+ if(L.kind==='amm')return ammRender(L);
  const md=needMod(L);if(md&&app.MODS[md]&&app.MOD.id!==md){onExit(md);return;} // useMod ridisegna la figura e torna qui
  if(L.hearts0==null)L.hearts0=L.hearts;
  clearMarks();
@@ -430,8 +436,8 @@ function renderLesson0(){
 const focusQ=()=>{const e=$('lin')||$('lq');try{e?.focus({preventScroll:true});}catch(x){}};
 function intro(L){
  const n=L.slots.length,E=P.R().esame;
- const sec=P.isQ(L.slots[0]?.sid)?UC().secondi:E.secondi,uc=P.isQ(L.slots[0]?.sid);
- const txt=L.kind==='esame'?`${n} domande${uc?' a scelta tra 5, come nel test,':''} sui satelliti di ${L.pl.nome}, con ${sec} secondi per ognuna: il tempo rimasto si vede in alto e allo scadere la risposta conta come sbagliata. Niente aiuti e niente cuori. ${L.caso?'Poi un caso clinico, senza tempo: risolvilo entro il '+E.caso_indizio_max+'° indizio con al massimo '+(E.caso_errori_max===1?'un errore':E.caso_errori_max+' errori')+'. ':''}Per superarlo servono almeno ${examNeed(n)} risposte giuste${L.caso?' e il caso risolto':''}: diventi «${P.expertTitle(L.pl)}» e guadagni ${E.xp} XP. A ogni tentativo le domande cambiano.`
+ const sec=P.isQ(L.slots[0]?.sid)?qSec(L.slots[0].sid):E.secondi,uc=P.isQ(L.slots[0]?.sid);
+ const txt=L.kind==='esame'?`${n} domande${uc?(P.isLuissQ(L.slots[0].sid)?' a scelta tra 3 o 4, come nel test,':' a scelta tra 5, come nel test,'):''} sui satelliti di ${L.pl.nome}, con ${sec} secondi per ognuna: il tempo rimasto si vede in alto e allo scadere la risposta conta come sbagliata. Niente aiuti e niente cuori. ${L.caso?'Poi un caso clinico, senza tempo: risolvilo entro il '+E.caso_indizio_max+'° indizio con al massimo '+(E.caso_errori_max===1?'un errore':E.caso_errori_max+' errori')+'. ':''}Per superarlo servono almeno ${examNeed(n)} risposte giuste${L.caso?' e il caso risolto':''}: diventi «${P.expertTitle(L.pl)}» e guadagni ${E.xp} XP. A ogni tentativo le domande cambiano.`
   :L.kind==='prova'?`Una domanda di richiamo per ogni struttura (${n}), da toccare sulla figura o da scrivere, senza cuori. Le strutture che indovini salgono a maestria 2. Con almeno il ${Math.round(P.R().prova.soglia*100)}% di risposte giuste il passo è fatto. Un tentativo al giorno.`
   :`${n} domande dagli altri passi del satellite, con ${L.hearts} cuori. Con almeno l'${Math.round(P.R().progetto.quiz_soglia*100)}% di risposte giuste il satellite si accende. Il caso clinico di questo satellite non è ancora stato scritto: per ora il progetto è questo quiz.`;
  $('panel').innerHTML=headHtml(L)+`<div class="q" id="lq" tabindex="-1"><small>${title(L)}</small></div><p>${txt}</p><button class="btn" data-l="go">Inizia</button>`;
@@ -492,7 +498,7 @@ function feedback(L,q){
  const picked=P.isQ(sid)?'':q.picked?(q.t==='nome'?`«${esc(q.picked)}»`:esc(neu?(q.t==='tocco'?app.MOD.byId[q.picked]?.n||q.picked:info(q.picked).n):conn(q.slot)||q.t==='tocco'?P.bone(q.picked)?.n||q.picked:info(q.picked).n)):'';
  let why='';
  if(P.isQ(sid)){const Q=P.qz(sid),pk=q.picked==null?'':q.t==='nome'?`«${esc(q.picked)}»`:`«${esc(Q.o[+q.picked])}»`;
-  why=`<div class="qq">${paras(Q.d)}</div><p>${ok?'':said??`Hai risposto ${pk}. `}Risposta giusta: <b>${esc(Q.o[0])}</b>.</p>${Q.x?`<div class="qx">${paras(Q.x)}</div>`:''}`;}
+  why=`<div class="qq">${qBody(Q)}</div><p>${ok?'':said??`Hai risposto ${pk}. `}Risposta giusta: <b>${esc(Q.o[0])}</b>.</p>${Q.x?`<div class="qx">${paras(Q.x)}</div>`:''}${Q.t?`<p class="qtrap"><b>Trappola:</b> ${esc(Q.t)}</p>`:''}`;}
  else if(P.isTor(sid)){showTor(sid,false);mark(sid,'ok');if(!ok&&q.t==='tocco'&&q.picked&&app.MOD.byId[q.picked])mark(q.picked,'bad');
   const pk=q.picked?(q.t==='nome'?`«${esc(q.picked)}»`:esc(app.MOD.byId[q.picked]?.n?clean(app.MOD.byId[q.picked].n):info(q.picked).n)):'';
   why=`<p>${said??`Hai indicato ${pk}. `}È <b>${esc(I.n)}</b>${I.l?` <i>${esc(I.l)}</i>`:''}.</p><p>${esc(I.d)}</p>`;}
@@ -658,6 +664,7 @@ export function lessonClick(e){
  if(a==='quit'){quitLesson();return true;}
  if(a==='v3d'||a==='v2d'){L.v3d=a==='v3d';renderLesson();setTimeout(()=>$('panel').querySelector(`[data-l=${a}]`)?.focus(),0);return true;}
  if(L.kind==='sim'&&a!=='report'){simClick(L,a,b);return true;}
+ if(L.kind==='amm'&&a!=='report'){ammClick(L,a,b);return true;}
  if(a==='report'){const items=L.screen==='caso'?casoItems(L):L.cur?dataItems(L.cur.slot):[];if(items.length)openReport(items,!!account.user);return true;}
  if(L.screen==='caso'){if(a==='hyp')casoHyp(+b.dataset.i);else if(a==='cans')casoAns(+b.dataset.i);else if(a==='clue'){L.clues++;L.fb='';casoScreen(L);}else if(a==='casoend')casoEnd();return true;}
  if(a==='go'){if(L.kind==='esame'){P.examStart(L.pl,L.slots,L.caso);save();}L.screen='q';renderLesson();}

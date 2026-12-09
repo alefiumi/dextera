@@ -8,13 +8,16 @@
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
 import {captcha} from '../js/captcha.js';
 import {refreshCorr,corrList} from '../js/correzioni.js';
-const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia','mcb-terapie','mcb-scienze','mcb-igiene','mcb-apparati','domande'];
+const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia','mcb-terapie','mcb-scienze','mcb-igiene','mcb-apparati','luiss-testo','luiss-numeri','luiss-partenza','domande'];
 // domande scritte nel gestionale per i passi dell'anatomia (testi/domande.json, riportate da importa_struttura.py): il file c'è solo dopo la prima
 const FACOLT=new Set(['domande']);
 // test d'ingresso UCBM (fase 6): quesiti per materia (testi/ucbm-<materia>.json); ogni voce è un quesito, mostrato anche come lo vede lo studente
 const PASSO_Q={1:'Concetti',2:'Applicazione',3:'Quesiti del test'};
 // corsi a quiz del percorso MCB (testi/mcb-<corso>.json): stesso formato, il passo 3 si chiama «Quesiti d'esame»
-const isQz=t=>/^(ucbm|mcb)-/.test(t),passoQ=(t,n)=>n===3&&t.startsWith('mcb-')?'Quesiti d\'esame':PASSO_Q[n]||'';
+// galassia «Test di ammissione LUISS» (testi/luiss-*.json): 3 o 4 opzioni, ordine fisso (vero / falso / non ricavabile, valutazioni),
+// tabella e trappola; il Test di partenza (luiss-partenza) non ha passo
+const PASSO_L={1:'Il metodo',2:'Esercizi',3:'Quesiti come nel test'};
+const isQz=t=>/^(ucbm|mcb|luiss)-/.test(t),isL=t=>t.startsWith('luiss-'),passoQ=(t,n)=>t==='luiss-partenza'?'Test di partenza':isL(t)?PASSO_L[n]||'':n===3&&t.startsWith('mcb-')?'Quesiti d\'esame':PASSO_Q[n]||'';
 const STATI=['da verificare','verificato','corretto','segnalato'];
 const FONTI=['Z-Anatomy','TA2','AI','docente','lezione'];   // lezione: materiale del corso (guida e slide del docente)
 const SEP=' | ';           // valori che sono elenchi (opzioni dei casi, membri dei gruppi)
@@ -28,7 +31,8 @@ const TIPO_IT={'inverti_aree':'Origine e inserzione scambiate','aree_origine':'A
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=s=>s.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const testo=v=>Array.isArray(v)?v.join(SEP):(v==null?'':String(v));
+// tabella di un quesito LUISS ({titolo, colonne, righe}): una riga per riga della tabella
+const testo=v=>Array.isArray(v)?v.join(SEP):v&&typeof v==='object'&&Array.isArray(v.colonne)?[v.titolo,v.colonne.join(SEP),...(v.righe||[]).map(r=>r.join(SEP))].filter(Boolean).join('\n'):(v==null?'':String(v));
 const norm=s=>String(s).normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
 let R={nome:'',esiti:{}};  // esiti: id del dato → {e:'giusto'|'sbagliato', c:correzione, n:nota, t:data}
@@ -70,13 +74,13 @@ async function carica(){
    else if(tipo==='gruppi'){const [,k,r]=v.id.split('.');if(k==='ossa')sats=satOf(['g.'+r]);else if(k==='encefalo'||k==='strato-encefalo')sez='enc';else if(/^(strato-)?(cuore|polmoni)$/.test(k))sez='tor';}
    else if(tipo==='torace'){sez='tor';atl=v.ref;}
    else if(tipo==='encefalo'||tipo==='nervi-cranici'){sez='enc';if(tipo==='encefalo')atl=v.ref;if(tipo==='nervi-cranici')nome='Nervo '+v.numero+' – '+nome;}
-   else if(isQz(tipo)){sats=[v.sat];const d=String(v.dati?.domanda?.valore||'');nome=`Quesito ${+v.id.split('.').pop()} · ${passoQ(tipo,v.passo)}: ${d.length>80?d.slice(0,78)+'…':d}`;}
+   else if(isQz(tipo)){sats=[v.sat];const d=String(v.dati?.domanda?.valore||'');nome=`Quesito ${+v.id.split('.').pop()} · ${passoQ(tipo,v.passo)}${v.tipo&&isL(tipo)?' · '+v.tipo:''}: ${d.length>80?d.slice(0,78)+'…':d}`;}
    else if(tipo==='domande'){const [sid,,pn]=PASSO[v.passo]||[];sats=sid?[sid]:[];const d=String(v.dati?.domanda?.valore||'');nome=`Domanda ${+v.id.split('.').pop()} · ${pn||v.passo}: ${d.length>80?d.slice(0,78)+'…':d}`;}
    else if(tipo==='correzioni'){sez='corr';nome=(TIPO_IT[v.tipo]||v.tipo)+(v.muscolo?': '+v.muscolo:v.cerca?': «'+v.cerca+'»':v.parte?': '+v.parte:'');
     if(v.muscolo){sats=satOf([slug(v.muscolo)]);atl=v.muscolo;}}
    if(!sats.length&&!sez)sez='altro';
    const voce={id:v.id,tipo,nome,ref:v.ref,atl,sats,sez,lez:v.lezione||'',campi:F.campi||{motivo:'Motivo'},dati:[]};
-   if(isQz(tipo))voce.quiz={passo:v.passo,nome:passoQ(tipo,v.passo),unita:v.unita||''};
+   if(isQz(tipo))voce.quiz={passo:v.passo??(v.n?'n. '+v.n:''),nome:passoQ(tipo,v.passo),unita:v.unita||'',luiss:isL(tipo),ordine:v.ordine||null};
    if(tipo==='domande'){const [,n,pn]=PASSO[v.passo]||[];voce.quiz={passo:n||v.passo,nome:pn||'',unita:v.unita||'',libera:true};}
    if(tipo==='casi'&&v.modulo==='neuro')voce.caso={n:+String(v.caso).replace(/\D/g,''),struttura:v.struttura,snome:NOMEN[v.struttura]||'',sat:v.satellite};
    const dati=v.dati?Object.entries(v.dati):[['motivo',{valore:v.motivo,fonte:v.fonte,stato:v.stato,verifica:v.verifica}]];
@@ -167,14 +171,16 @@ function quizHtml(voce){
  const lst=k=>(corr(k)?corr(k).split('|'):(d[k]?.valore||'').split(SEP)).map(s=>s.trim()).filter(Boolean);
  const opz=lst('opzioni'),scr=lst('scritta'),avv=[];
  if(voce.quiz.libera){if(opz.length<2||opz.length>6)avv.push(`Le opzioni sono ${opz.length}: ne servono da 2 a 6.`);}
+ else if(voce.quiz.luiss){if(opz.length<3||opz.length>4)avv.push(`Le opzioni sono ${opz.length}: ne servono 3 o 4.`);}
  else if(opz.length!==5)avv.push(`Le opzioni sono ${opz.length}: servono 5.`);
  if(new Set(opz.map(norm)).size<opz.length)avv.push('Ci sono opzioni ripetute.');
  const par=t=>String(t).split(/\n+/).filter(Boolean).map(x=>`<p class="small">${esc(x)}</p>`).join('');
  return `<div class="caso"><details open><summary class="small"><b>Come lo vede lo studente</b> · passo ${voce.quiz.passo} (${esc(voce.quiz.nome||'')})</summary>
   ${val('concetto')?`<p class="small mut">Prima della domanda, il concetto:</p>${par(val('concetto'))}`:''}
-  <p class="small"><b>${esc(val('domanda'))}</b></p>
-  <ul class="opz">${opz.map((o,i)=>i===0?`<li class="giusta"><span aria-hidden="true">✓</span> ${esc(o)} <span class="sr">(risposta giusta)</span></li>`:`<li>${esc(o)}</li>`).join('')}</ul>
-  <p class="small mut">Nell'app le opzioni si mescolano. ${voce.quiz.passo===3&&!voce.quiz.libera?'Passo 3: solo scelta, con il tempo.':scr.length?`Risposta scritta accettata: ${scr.map(x=>'«'+esc(x)+'»').join(', ')}${voce.quiz.unita?' (in '+esc(voce.quiz.unita)+')':''}. Accenti, maiuscole e articoli non contano; i numeri valgono con il 2% di tolleranza.`:'Solo scelta (nessuna risposta scritta).'}</p>
+  <p class="small"><b>${esc(val('domanda'))}</b></p>${d.tabella?`<pre class="small">${esc(val('tabella'))}</pre>`:''}
+  <ul class="opz">${(voce.quiz.ordine&&voce.quiz.ordine.length===opz.length?voce.quiz.ordine:opz.map((_,i)=>i)).map(i=>[opz[i],i]).map(([o,i])=>i===0?`<li class="giusta"><span aria-hidden="true">✓</span> ${esc(o)} <span class="sr">(risposta giusta)</span></li>`:`<li>${esc(o)}</li>`).join('')}</ul>
+  ${val('trappola')?`<p class="small"><b>Trappola:</b> ${esc(val('trappola'))}</p>`:''}
+  <p class="small mut">${voce.quiz.ordine?'Le risposte si mostrano sempre in quest\'ordine.':'Nell\'app le opzioni si mescolano.'} ${voce.quiz.passo===3&&!voce.quiz.libera?'Passo 3: solo scelta, con il tempo.':scr.length?`Risposta scritta accettata: ${scr.map(x=>'«'+esc(x)+'»').join(', ')}${voce.quiz.unita?' (in '+esc(voce.quiz.unita)+')':''}. Accenti, maiuscole e articoli non contano; i numeri valgono con il 2% di tolleranza.`:'Solo scelta (nessuna risposta scritta).'}</p>
   ${val('spiegazione')?`<p class="small"><b>Spiegazione:</b> ${esc(val('spiegazione'))}</p>`:''}</details>
   ${avv.map(a=>`<p class="avv" role="note">⚠️ ${esc(a)}</p>`).join('')}
   <div class="row noprint"><button class="btn small" data-tutto="${esc(voce.id)}">Segna giusti i dati ancora da segnare</button></div></div>`;

@@ -646,6 +646,18 @@ button.sg.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}b
 ol.srev{text-align:left;padding-left:0;list-style:none}ol.srev li{border-bottom:1px solid var(--line);padding:4px 0}
 ol.srev summary{min-height:44px;padding:8px 0;cursor:pointer}
 .res ul{text-align:left}
+/* Galassia «Test di ammissione LUISS» (v0.130.0): tabelle e grafici dei quesiti, trappola, Strategia del satellite, prove intere */
+.qtw{overflow-x:auto;margin:6px 0 10px;-webkit-overflow-scrolling:touch}
+table.qt{border-collapse:collapse;font-weight:400;font-size:15px;font-variant-numeric:tabular-nums;min-width:60%}
+table.qt caption{text-align:left;font-size:13px;color:var(--mut);padding-bottom:4px}
+table.qt th,table.qt td{border:1px solid var(--line);padding:5px 8px;text-align:right}
+table.qt thead th,table.qt th[scope=row]{background:var(--bg);text-align:left;font-weight:600}
+.qtrap{border-left:3px solid var(--bad);padding-left:10px;margin:6px 0}
+details.strat summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}
+details.strat p{margin:0 0 6px}
+.apace{font-size:13px;margin:2px 0 6px}
+.aextra{margin:10px 0}
+details.atipi{margin:8px 0}details.atipi summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 
 /* Percorsi nel Profilo (v0.92.0): livello e completamento di ogni percorso */
 .pfpl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}

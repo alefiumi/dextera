@@ -134,9 +134,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Super amministratore (SQL: `20261219090000_dextera_superadmin.sql`): v0.129.0, vedi «Super amministratore». Da applicare dall'autore dopo la
   pubblicazione, poi `select admin.aggiungi_superadmin('alessandro.fiumicelli@gmail.com');` dallo SQL Editor.
 - Galassia «Test di ammissione LUISS», primo rilascio (SQL: 4 righe in badge_classes, `20261220090000_dextera_luiss.sql`): v0.130.0, `app_min` 0.130.0,
-  contenuti 50, `mappa.json` v12, vedi «Galassia LUISS». Pubblicata; l'autore applica il file SQL.
+  contenuti 50, `mappa.json` v12, vedi «Galassia LUISS». Pubblicata; file SQL applicato dall'autore (09/12/2026, i 4 badge `*-luiss` letti dal server).
 - Galassia LUISS, secondo rilascio (nessun SQL): v0.131.0, contenuti 51, `mappa.json` v13: tutti i 9 satelliti giocabili (270 quesiti), riquadro
-  «Le materie del test» anche per LUISS, colonna centrale corretta su computer. Da pubblicare.
+  «Le materie del test» anche per LUISS, colonna centrale corretta su computer. Pubblicata (09/12/2026).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

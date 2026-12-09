@@ -259,20 +259,20 @@ function studioForm(pid,sel,first){
  return `<details class="pmenu"><summary><span class="kick">Galassia</span><span class="pmcur"><b>${esc(cur?.nome||'')}</b>${cur?.bozza?' <small class="tag">bozza</small>':''}</span><span class="pmarr" aria-hidden="true">▾</span></summary>
   <fieldset class="pstudio"><legend class="sr">Scegli la galassia (il percorso di studio)</legend>${cat.map(x=>`<label class="popt${x.ok?'':' off'}"><input type="radio" name="spercorso" data-p="spercorso" value="${esc(x.id)}"${x.id===pid?' checked':''}${x.ok?'':' disabled'}>
    <span><b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}${x.ok?'':' <small class="mut">in arrivo</small>'}</span></label>`).join('')}</fieldset></details>
-  ${materieHtml(pid)}<fieldset class="pstudio"><legend class="kick">I tuoi sistemi (materie)</legend>${testDi(pid).length?'<p class="mut">L\'anatomia che il test chiede è dentro Biologia, nell\'argomento «Anatomia e fisiologia»: si studia sulle figure dei sistemi di anatomia.</p>':''}${cs.map(c=>`<label class="popt"><input type="checkbox" data-p="scorso" value="${esc(c.id)}"${on(c)?' checked':''}>
+  ${materieHtml(pid)}<fieldset class="pstudio"><legend class="kick">I tuoi sistemi (materie)</legend>${testDi(pid).some(c=>c.id==='ucbm')?'<p class="mut">L\'anatomia che il test chiede è dentro Biologia, nell\'argomento «Anatomia e fisiologia»: si studia sulle figure dei sistemi di anatomia.</p>':''}${cs.map(c=>`<label class="popt"><input type="checkbox" data-p="scorso" value="${esc(c.id)}"${on(c)?' checked':''}>
    <span>${icoOf(c)} <b>${esc(c.nome)}</b> <small class="mut">${P.withPercorso(pid,()=>P.pianeti(c).length)||c.pianeti.length} pianeti</small></span></label>`).join('')}
 </fieldset>`;
 }
-// materie del corso del test d'ingresso del percorso (Test UCBM), in arrivo o già in parte giocabile: un riquadro apribile per materia
+// materie del corso del test d'ingresso del percorso (Test UCBM, Test LUISS), in arrivo o già in parte giocabile: un riquadro apribile per materia
 // con gli argomenti del programma; le materie pronte (pianeti con i passi) sono segnate «pronta»
-const MICO={'ucbm-biologia':'🧬','ucbm-chimica':'⚗️','ucbm-fisica':'🧲'};
-const testDi=pid=>[...P.arrivoDi(pid),...P.corsiDi(pid).filter(P.isUcbm)];
+const MICO={'ucbm-biologia':'🧬','ucbm-chimica':'⚗️','ucbm-fisica':'🧲','luiss-testo':'📖','luiss-numeri':'🔢','luiss-logica':'🧩'};
+const testDi=pid=>[...P.arrivoDi(pid),...P.corsiDi(pid).filter(c=>P.isUcbm(c)||P.isLuiss(c))]; // anche LUISS (v0.131.0): senza domande per materia, nessuna ripartizione ufficiale
 // «A», «A e B», «A, B e C»
 const elenco=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1];
 function materieHtml(pid){
  return testDi(pid).map(c=>{const ok=c.in_arrivo?[]:c.pianeti.filter(pl=>!pl.in_arrivo),no=c.pianeti.filter(pl=>c.in_arrivo||pl.in_arrivo);
   return `<fieldset class="pstudio materie"><legend class="kick">Le materie del test</legend>
-  <p class="mut">${c.pianeti.map(pl=>esc(pl.nome)).join(', ')}${c.pianeti.every(pl=>pl.domande_test)?`: ${c.pianeti.map(pl=>pl.domande_test).join(' + ')} domande`:''}. Tocca una materia per vedere gli argomenti. ${ok.length?`${ok.length>1?'Pronte':'Pronta'}: ${esc(elenco(ok.map(p=>p.nome)))}, con la simulazione del test. `:''}${no.length?`Le domande di ${esc(elenco(no.map(p=>p.nome)))} arriveranno.`:''}</p>
+  <p class="mut">${c.pianeti.map(pl=>esc(pl.nome)).join(', ')}${c.pianeti.every(pl=>pl.domande_test)?`: ${c.pianeti.map(pl=>pl.domande_test).join(' + ')} domande`:''}. Tocca una materia per vedere gli argomenti. ${ok.length?`${ok.length>1?'Pronte':'Pronta'}: ${esc(elenco(ok.map(p=>p.nome)))}, ${P.isLuiss(c)?'con il Test di partenza':'con la simulazione del test'}. `:''}${no.length?`Le domande di ${esc(elenco(no.map(p=>p.nome)))} arriveranno.`:''}</p>
   ${c.pianeti.map(pl=>`<details class="mat"><summary><span>${MICO[pl.id]||'🪐'} <b>${esc(pl.nome)}</b> <small class="mut">${ok.includes(pl)?'pronta · ':''}${pl.domande_test?pl.domande_test+' domande · ':''}${pl.satelliti.length} argomenti</small></span></summary>
    <ul class="sl arr">${pl.satelliti.map(s=>`<li><b>${esc(s.nome)}</b>${s.programma?`<br><small class="mut">${esc(s.programma)}</small>`:''}</li>`).join('')}</ul></details>`).join('')}
   ${c.fonte?`<p class="mut"><small>${esc(c.fonte)}</small></p>`:''}</fieldset>`;}).join('');

@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "tipo": "luiss-testo",
  "nota": "Galassia «Test di ammissione LUISS» (sezione Test LUISS di Dextera, decisa il 9/12/2026): corso a quiz con 3 passi da 10 quesiti per satellite, passo 1 Il metodo (con il concetto da presentare prima della domanda), 2 Esercizi, 3 Quesiti come nel test (solo scelta, con il tempo). opzioni: 3 o 4, la prima è quella giusta; «ordine» (facoltativo) è l'ordine fisso in cui si mostrano (indici delle opzioni): vale per vero / falso / non ricavabile e per le valutazioni, che hanno sempre le stesse tre risposte nello stesso ordine; senza «ordine» l'app le mescola. tabella: dati di un grafico o di una tabella ({titolo, colonne, righe}), mostrati come tabella dopo il primo paragrafo della domanda. trappola: l'errore tipico, mostrato dopo la risposta. strategie: il riquadro «Strategia» di ogni satellite, compreso il metodo di eliminazione. Quesiti, strategie e criterio delle valutazioni (conferma solo se necessaria, va contro solo se la rende necessariamente falsa, nel dubbio non ha influenza) scritti dall'AI il 9/12/2026: tutto da verificare con un docente. Brani e dati sono inventati: non descrivono luoghi o fatti reali.",
  "campi": {
@@ -14,6 +14,11 @@
  "strategie": {
   "luiss-vf": {
    "valore": "1. Leggi prima l'affermazione, poi il brano: così sai che cosa cercare.\n2. Ritrova nel brano la frase, o le frasi, che parlano di ciò che dice l'affermazione.\n3. Se il brano lo dice, o si deduce con certezza: vera. Se dice il contrario: falsa. Se per decidere dovresti aggiungere qualcosa che il brano non dice: non ricavabile.\n4. Controlla le parole che cambiano il significato: tutti, nessuno, sempre, solo, alcuni, la maggior parte, potrebbe, grazie a. Sono segnali da controllare, non scorciatoie.\n5. Non usare ciò che sai già sull'argomento: conta solo il brano.\nMetodo di eliminazione: per ogni risposta chiediti perché sarebbe sbagliata. «Falsa» richiede una frase del brano che dica il contrario: se non la trovi, scartala.",
+   "fonte": "AI",
+   "stato": "da verificare"
+  },
+  "luiss-brano": {
+   "valore": "1. Leggi la domanda prima del brano: corretta o NON corretta? Tema, titolo o dettaglio?\n2. Per «corretta / NON corretta» controlla ogni opzione sul brano, una per una, ritrovando la frase che ne parla.\n3. Guarda le parole che spostano il senso: tutti, alcuni, quasi, circa, solo, subito, perché, potrebbe. Distingui fatti, opinioni («il comune considera…») e ipotesi («potrebbero»).\n4. Per tema e titolo: scegli l'opzione in cui sta tutto il brano; scarta i dettagli (troppo stretti) e le generalizzazioni (troppo larghe).\n5. Doppie negazioni: trova la parte centrale della frase, poi applica una negazione alla volta. Contare le negazioni dice se il senso è positivo o negativo, ma non basta con tutti, nessuno, alcuni: il contrario di «tutti» è «almeno uno no».\nMetodo di eliminazione: scarta le opzioni con una parola sbagliata (un numero, un «tutti», un «subito») e quelle che il brano non dice, anche se plausibili. Nelle domande con NON, ricordati che cerchi l'unica sbagliata.",
    "fonte": "AI",
    "stato": "da verificare"
   },
@@ -1179,6 +1184,1046 @@
     },
     "trappola": {
      "valore": "Ricavare un dato che il brano non dà.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.01",
+   "sat": "luiss-brano",
+   "passo": 1,
+   "tipo": "Quale affermazione è corretta",
+   "dati": {
+    "concetto": {
+     "valore": "«Quale affermazione è corretta?»: una sola opzione regge, le altre hanno un difetto preciso. Per ogni opzione ritrova nel brano la frase che ne parla e controlla le parole che spostano il senso (tutti, alcuni, abbassare o non aumentare, perché). Scegli solo quella che il brano sostiene davvero.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Il mercato coperto di Lorvea, costruito nel 1932, ha riaperto a marzo dopo tre anni di restauri. Al piano terra sono tornati i banchi di frutta, verdura e pesce; il primo piano, che un tempo ospitava i magazzini, è diventato una sala per corsi di cucina aperta alle scuole. Il comune ha deciso di non aumentare gli affitti dei banchi per i primi due anni, così che i commercianti storici potessero restare. Alcuni di loro, però, hanno scelto di chiudere: dicono che in tre anni i clienti si sono abituati a fare la spesa al supermercato.\nQuale delle seguenti affermazioni è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Il primo piano del mercato oggi ha un uso diverso da quello di un tempo.",
+      "Tutti i commercianti storici sono tornati nel mercato.",
+      "Il comune ha abbassato gli affitti dei banchi.",
+      "Il mercato è rimasto chiuso tre anni perché i clienti preferivano il supermercato."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che il primo piano «un tempo ospitava i magazzini» e ora è una sala per corsi di cucina: l'uso è cambiato. Le altre: «alcuni» commercianti hanno chiuso (non tutti sono tornati); gli affitti non sono stati aumentati, il che non vuol dire abbassati; il mercato era chiuso per i restauri, e il supermercato è la ragione per cui alcuni commercianti hanno chiuso dopo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «non aumentare» come «abbassare»: non cambiare un prezzo non è ridurlo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.02",
+   "sat": "luiss-brano",
+   "passo": 1,
+   "tipo": "Quale affermazione è corretta",
+   "dati": {
+    "concetto": {
+     "valore": "Associazione o causa? Se un brano dice che due cose «vanno insieme» (chi dorme poco è più spesso stanco), non dice che una provochi l'altra. Diffida delle opzioni con «dimostra», «causa», «provoca» se il brano parla solo di un legame osservato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Una ricerca su duemila studenti delle scuole superiori ha rilevato che chi dorme meno di sette ore per notte riferisce più spesso di sentirsi stanco durante le lezioni. I ricercatori sottolineano che lo studio mostra un'associazione, non un rapporto di causa: gli studenti che dormono poco, per esempio, potrebbero anche usare di più lo smartphone la sera. Secondo gli autori servono altri studi per capire se andare a letto prima migliori davvero l'attenzione in classe.\nQuale delle seguenti affermazioni è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Lo studio non permette di dire con certezza che dormire poco causi la stanchezza in classe.",
+      "Lo studio dimostra che lo smartphone riduce le ore di sonno.",
+      "Andare a letto prima migliora l'attenzione in classe.",
+      "Tutti gli studenti che dormono meno di sette ore si sentono stanchi a lezione."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I ricercatori dicono che lo studio mostra «un'associazione, non un rapporto di causa». Lo smartphone è solo un esempio di possibile spiegazione («potrebbero»), andare a letto prima è ciò che servono altri studi per capire, e il brano parla di chi «riferisce più spesso» di sentirsi stanco, non di tutti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trasformare un'associazione (due cose che vanno insieme) in una causa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.03",
+   "sat": "luiss-brano",
+   "passo": 1,
+   "tipo": "Dettagli del brano",
+   "dati": {
+    "concetto": {
+     "valore": "Domande sui dettagli: cerca nel brano la parola chiave della domanda (qui «estate», «aperto») e leggi solo la frase intorno. La risposta è lì, spesso con le stesse parole o quasi. Una risposta solo plausibile, ma non scritta, è sbagliata.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Il faro di Capo Serio fu acceso per la prima volta nel 1878. Per quasi un secolo un guardiano vi abitò con la famiglia, salendo ogni sera i centoventi gradini che portano alla lampada. Dal 1971 il faro funziona in modo automatico e la casa del guardiano è rimasta vuota fino al 2019, quando è stata trasformata in un piccolo museo del mare. Il museo è aperto solo d'estate, perché d'inverno la strada che porta al capo è spesso chiusa per le frane.\nPerché il museo del mare è aperto solo d'estate?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Perché d'inverno la strada che porta al capo è spesso chiusa per le frane.",
+      "Perché d'inverno il faro funziona in modo automatico.",
+      "Perché d'estate ci sono più turisti.",
+      "Perché il museo è molto piccolo."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano lo dice in modo esplicito: il museo è aperto solo d'estate «perché d'inverno la strada che porta al capo è spesso chiusa per le frane». I turisti d'estate sono una ragione plausibile, ma il brano non la dà.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere una ragione plausibile che il brano non dice (i turisti) invece di quella scritta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.04",
+   "sat": "luiss-brano",
+   "passo": 1,
+   "tipo": "Tema centrale e titolo",
+   "dati": {
+    "concetto": {
+     "valore": "Tema centrale: l'argomento di cui parla tutto il brano, non una sola frase. Prova così: ogni frase del brano ci sta dentro? Un dettaglio vero ma parziale è troppo stretto; un argomento più largo di quello che il brano tratta, o che il brano non nomina, è troppo largo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "A Valdrena il servizio di biciclette condivise è partito due anni fa con trecento biciclette. Nel primo anno quasi la metà dei noleggi è avvenuta nel fine settimana; nel secondo anno, dopo l'apertura di tre nuove piste ciclabili verso la zona industriale, i noleggi nei giorni lavorativi sono più che raddoppiati. Il comune considera il servizio un successo, ma i negozianti del centro lamentano che le stazioni delle biciclette hanno tolto posti auto.\nQual è il tema centrale del brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "L'andamento del servizio di biciclette condivise di Valdrena e i giudizi che riceve.",
+      "Le proteste dei negozianti del centro contro il comune.",
+      "I vantaggi della bicicletta per la salute.",
+      "La costruzione delle piste ciclabili verso la zona industriale."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano racconta come è andato il servizio (partenza, primo e secondo anno) e riporta il giudizio del comune e le critiche dei negozianti. Proteste e piste ciclabili sono dettagli; la salute non è mai nominata.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere un dettaglio del brano (le piste, i negozianti) al posto dell'argomento che li tiene insieme.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.05",
+   "sat": "luiss-brano",
+   "passo": 1,
+   "tipo": "Parole che cambiano il significato",
+   "dati": {
+    "concetto": {
+     "valore": "Parole che cambiano il significato: circa, quasi, almeno, al massimo, alcuni, molti, tutti, nessuno, spesso, sempre. Una sola parola può rendere vera o falsa un'opzione: quando confronti un'opzione con il brano, controlla queste parole una per una.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nel parco naturale del Monte Arvo vivono circa quaranta lupi. Secondo i guardiaparco, i branchi escono spesso dai confini del parco in cerca di cibo, soprattutto in inverno. Gli attacchi al bestiame sono rari, ma negli ultimi due anni alcuni allevatori hanno installato recinti elettrici, con un contributo della regione.\nNel brano si legge che nel parco vivono «circa» quaranta lupi. Questo significa che:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "il numero dei lupi è una stima, vicina a quaranta.",
+      "nel parco vivono esattamente quaranta lupi.",
+      "nel parco vivono più di quaranta lupi.",
+      "il numero dei lupi non è noto."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Circa» indica un valore approssimato: i lupi sono più o meno quaranta, forse qualcuno in più o in meno. Non è un numero esatto, ma nemmeno un numero sconosciuto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Ignorare la parola «circa» e leggere il numero come esatto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.06",
+   "sat": "luiss-brano",
+   "passo": 1,
+   "tipo": "Parole che cambiano il significato",
+   "dati": {
+    "concetto": {
+     "valore": "I quantificatori si leggono per quello che garantiscono, non di più. «Alcuni» e «diversi» dicono che ce n'è più d'uno; non dicono quanti. «La maggior parte» vuol dire più della metà; «quasi tutti» lascia fuori qualcuno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Da qualche anno molte biblioteche di quartiere organizzano gruppi di lettura per ragazzi. Gli incontri non hanno voti né compiti: si legge un libro scelto insieme e se ne parla una volta al mese. I bibliotecari raccontano che diversi ragazzi, all'inizio poco interessati, hanno cominciato a prendere in prestito anche altri libri. Non ci sono ancora dati che dicano se questi gruppi facciano leggere di più i ragazzi in generale, ma le iscrizioni crescono ogni anno.\nNel brano si legge che «diversi ragazzi» hanno cominciato a prendere in prestito altri libri. Che cosa significa «diversi», qui?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Un certo numero di ragazzi, ma non tutti.",
+      "Tutti i ragazzi dei gruppi di lettura.",
+      "La maggior parte dei ragazzi dei gruppi.",
+      "Ragazzi che non fanno parte dei gruppi."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Qui «diversi» vuol dire «parecchi, un certo numero»: il brano non dice che siano tutti né che siano la maggioranza. Non significa «differenti», perché si parla proprio dei ragazzi dei gruppi, «all'inizio poco interessati».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Allargare «diversi» a «la maggior parte» o «tutti».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.07",
+   "sat": "luiss-brano",
+   "passo": 1,
+   "tipo": "Doppie negazioni",
+   "dati": {
+    "concetto": {
+     "valore": "Doppia negazione: scomponi la frase. Trova la parte centrale («Paolo non ha mai visitato Roma»), poi applica la negazione esterna («non è vero che»). Due negazioni sulla stessa idea danno un'affermazione, ma solo nella misura che il testo garantisce: il contrario di «mai» è «almeno una volta», non «sempre».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "«Non è vero che Paolo non abbia mai visitato Roma.» Quale affermazione ha lo stesso significato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Paolo ha visitato Roma almeno una volta.",
+      "Paolo non ha mai visitato Roma.",
+      "Paolo visita Roma spesso.",
+      "Di Paolo e Roma non si sa nulla."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Paolo non ha mai visitato Roma» viene negata da «non è vero che»: quindi almeno una volta Paolo ci è stato. Non si può dire che ci vada spesso: la negazione di «mai» è «almeno una volta».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi a metà della frase («non abbia mai visitato») o esagerare la conclusione («spesso»).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.08",
+   "sat": "luiss-brano",
+   "passo": 1,
+   "tipo": "Doppie negazioni",
+   "dati": {
+    "concetto": {
+     "valore": "«Non escluso», «non impossibile», «non improbabile»: la negazione di un'impossibilità è una possibilità, non una certezza. Distingui sempre ciò che è possibile («può», «potrebbe») da ciò che è certo («deve», «necessariamente»).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "«Non è escluso che domani piova.» Quale affermazione ha lo stesso significato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "È possibile che domani piova.",
+      "Domani pioverà di sicuro.",
+      "Domani non pioverà.",
+      "È impossibile che domani piova."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Escluso» vuol dire impossibile: «non è escluso» vuol dire che è possibile. Non dice che pioverà di sicuro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trasformare una possibilità in una certezza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.09",
+   "sat": "luiss-brano",
+   "passo": 1,
+   "tipo": "Dettagli del brano",
+   "dati": {
+    "concetto": {
+     "valore": "Quando un brano ha più numeri, prima di rispondere scrivi a che cosa si riferisce ciascuno (qui: 2 ore andata, 2 ritorno, 3 di sosta). Le opzioni sbagliate sono spesso gli altri numeri del brano, o la loro somma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Ogni domenica di primavera un treno a vapore percorre la vecchia linea tra Sorbo e Valle Fonda, chiusa al traffico ordinario nel 1985. Il viaggio dura due ore all'andata e due al ritorno, con una sosta di tre ore a Valle Fonda. I biglietti si comprano solo online e i posti sono limitati: per le prime domeniche di aprile, di solito, si esauriscono in pochi giorni. Gli organizzatori stanno valutando di aggiungere anche alcune corse in autunno.\nQuanto tempo trascorrono i passeggeri a Valle Fonda prima di ripartire?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Tre ore",
+      "Due ore",
+      "Quattro ore",
+      "Sette ore"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice: «con una sosta di tre ore a Valle Fonda». Due ore è la durata di ogni tratta, quattro il tempo totale sul treno, sette la durata di tutta la gita.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere i numeri del brano: ogni numero risponde a una domanda diversa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.10",
+   "sat": "luiss-brano",
+   "passo": 1,
+   "tipo": "Parole che cambiano il significato",
+   "dati": {
+    "concetto": {
+     "valore": "Verbi come «può», «potrebbe», «forse», «è possibile» indicano possibilità; «deve», «sicuramente», «necessariamente» indicano certezza. Un'opzione che trasforma una possibilità del brano in un fatto è sbagliata.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Una ricerca su duemila studenti delle scuole superiori ha rilevato che chi dorme meno di sette ore per notte riferisce più spesso di sentirsi stanco durante le lezioni. I ricercatori sottolineano che lo studio mostra un'associazione, non un rapporto di causa: gli studenti che dormono poco, per esempio, potrebbero anche usare di più lo smartphone la sera. Secondo gli autori servono altri studi per capire se andare a letto prima migliori davvero l'attenzione in classe.\nNel brano, la parola «potrebbero» indica che l'uso dello smartphone la sera è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "una possibile spiegazione, non un fatto accertato dallo studio.",
+      "la causa dimostrata della stanchezza in classe.",
+      "un dato raccolto dalla ricerca su tutti gli studenti.",
+      "una spiegazione esclusa dai ricercatori."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Potrebbero» esprime una possibilità: i ricercatori propongono lo smartphone come esempio di un altro fattore che potrebbe spiegare il legame, senza dire di averlo misurato. Non lo escludono, ma non lo danno per certo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «potrebbero» come «fanno».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.11",
+   "sat": "luiss-brano",
+   "passo": 2,
+   "tipo": "Quale affermazione NON è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "Il mercato coperto di Lorvea, costruito nel 1932, ha riaperto a marzo dopo tre anni di restauri. Al piano terra sono tornati i banchi di frutta, verdura e pesce; il primo piano, che un tempo ospitava i magazzini, è diventato una sala per corsi di cucina aperta alle scuole. Il comune ha deciso di non aumentare gli affitti dei banchi per i primi due anni, così che i commercianti storici potessero restare. Alcuni di loro, però, hanno scelto di chiudere: dicono che in tre anni i clienti si sono abituati a fare la spesa al supermercato.\nQuale delle seguenti affermazioni NON è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Il restauro del mercato è durato due anni.",
+      "Al piano terra del mercato si vende anche pesce.",
+      "Gli affitti dei banchi non aumenteranno nei primi due anni.",
+      "La sala del primo piano è aperta alle scuole."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il restauro è durato tre anni, non due: questa è l'affermazione sbagliata. I due anni del brano sono quelli in cui gli affitti non aumentano. Le altre tre sono scritte nel brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Nelle domande con «NON» scegliere un'affermazione vera, dimenticando la negazione. Altra trappola: i numeri scambiati (due e tre anni).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.12",
+   "sat": "luiss-brano",
+   "passo": 2,
+   "tipo": "Quale affermazione è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "Il faro di Capo Serio fu acceso per la prima volta nel 1878. Per quasi un secolo un guardiano vi abitò con la famiglia, salendo ogni sera i centoventi gradini che portano alla lampada. Dal 1971 il faro funziona in modo automatico e la casa del guardiano è rimasta vuota fino al 2019, quando è stata trasformata in un piccolo museo del mare. Il museo è aperto solo d'estate, perché d'inverno la strada che porta al capo è spesso chiusa per le frane.\nQuale delle seguenti affermazioni è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Dal 1971 non serve più una persona per accendere la lampada del faro.",
+      "Il museo del mare è aperto tutto l'anno.",
+      "Il guardiano del faro abitava da solo.",
+      "Il faro è stato spento nel 1971."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Dal 1971 il faro «funziona in modo automatico»: nessuno deve più salire ad accenderlo. Il museo è aperto solo d'estate, il guardiano abitava con la famiglia e il faro non è stato spento: è diventato automatico.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere «automatico» con «spento».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.13",
+   "sat": "luiss-brano",
+   "passo": 2,
+   "tipo": "Quale affermazione NON è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "Il faro di Capo Serio fu acceso per la prima volta nel 1878. Per quasi un secolo un guardiano vi abitò con la famiglia, salendo ogni sera i centoventi gradini che portano alla lampada. Dal 1971 il faro funziona in modo automatico e la casa del guardiano è rimasta vuota fino al 2019, quando è stata trasformata in un piccolo museo del mare. Il museo è aperto solo d'estate, perché d'inverno la strada che porta al capo è spesso chiusa per le frane.\nQuale delle seguenti affermazioni NON è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "La casa del guardiano è diventata un museo subito dopo l'automazione del faro.",
+      "Per raggiungere la lampada si salivano centoventi gradini.",
+      "D'inverno la strada che porta al capo è spesso chiusa.",
+      "Il museo si trova nell'ex casa del guardiano."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La casa è rimasta vuota dal 1971 «fino al 2019»: non è diventata museo subito. Le altre tre affermazioni sono nel brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non accorgersi del «subito»: è una parola sola, ma rende falsa l'affermazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.14",
+   "sat": "luiss-brano",
+   "passo": 2,
+   "tipo": "Quale affermazione è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "A Valdrena il servizio di biciclette condivise è partito due anni fa con trecento biciclette. Nel primo anno quasi la metà dei noleggi è avvenuta nel fine settimana; nel secondo anno, dopo l'apertura di tre nuove piste ciclabili verso la zona industriale, i noleggi nei giorni lavorativi sono più che raddoppiati. Il comune considera il servizio un successo, ma i negozianti del centro lamentano che le stazioni delle biciclette hanno tolto posti auto.\nQuale delle seguenti affermazioni è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Nel secondo anno i noleggi nei giorni lavorativi sono stati più del doppio di quelli del primo anno.",
+      "Le nuove piste ciclabili hanno fatto raddoppiare i noleggi del fine settimana.",
+      "Nel primo anno la maggior parte dei noleggi è avvenuta nel fine settimana.",
+      "Tutti gli abitanti di Valdrena considerano il servizio un successo."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che nel secondo anno i noleggi nei giorni lavorativi «sono più che raddoppiati». Il raddoppio riguarda i giorni lavorativi, non il fine settimana; nel primo anno nel fine settimana c'è stata «quasi la metà» dei noleggi, cioè meno della metà; il successo è il giudizio del comune, non di tutti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «quasi la metà» come «la maggior parte»: quasi la metà è meno della metà.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.15",
+   "sat": "luiss-brano",
+   "passo": 2,
+   "tipo": "Parole che cambiano il significato",
+   "dati": {
+    "domanda": {
+     "valore": "A Valdrena il servizio di biciclette condivise è partito due anni fa con trecento biciclette. Nel primo anno quasi la metà dei noleggi è avvenuta nel fine settimana; nel secondo anno, dopo l'apertura di tre nuove piste ciclabili verso la zona industriale, i noleggi nei giorni lavorativi sono più che raddoppiati. Il comune considera il servizio un successo, ma i negozianti del centro lamentano che le stazioni delle biciclette hanno tolto posti auto.\nSecondo il brano, l'idea che il servizio di biciclette sia un successo è:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "l'opinione del comune.",
+      "un fatto dimostrato dai numeri del brano.",
+      "l'opinione dei negozianti del centro.",
+      "l'opinione di tutti i cittadini."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice: «il comune considera il servizio un successo». È un giudizio di una parte, riportato come tale; i negozianti, anzi, si lamentano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere un'opinione riportata nel brano con un fatto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.16",
+   "sat": "luiss-brano",
+   "passo": 2,
+   "tipo": "Quale affermazione è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "Nel parco naturale del Monte Arvo vivono circa quaranta lupi. Secondo i guardiaparco, i branchi escono spesso dai confini del parco in cerca di cibo, soprattutto in inverno. Gli attacchi al bestiame sono rari, ma negli ultimi due anni alcuni allevatori hanno installato recinti elettrici, con un contributo della regione.\nQuale delle seguenti affermazioni è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Alcuni allevatori hanno installato recinti elettrici con un contributo della regione.",
+      "Tutti gli allevatori della zona hanno installato recinti elettrici.",
+      "I lupi del parco attaccano spesso il bestiame.",
+      "I lupi restano sempre dentro i confini del parco."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che «alcuni allevatori hanno installato recinti elettrici, con un contributo della regione». Gli attacchi sono «rari», i branchi escono «spesso» dal parco, e non si parla di tutti gli allevatori.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Allargare «alcuni» a «tutti», o «rari» a «spesso».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.17",
+   "sat": "luiss-brano",
+   "passo": 2,
+   "tipo": "Tema centrale e titolo",
+   "dati": {
+    "domanda": {
+     "valore": "Da qualche anno molte biblioteche di quartiere organizzano gruppi di lettura per ragazzi. Gli incontri non hanno voti né compiti: si legge un libro scelto insieme e se ne parla una volta al mese. I bibliotecari raccontano che diversi ragazzi, all'inizio poco interessati, hanno cominciato a prendere in prestito anche altri libri. Non ci sono ancora dati che dicano se questi gruppi facciano leggere di più i ragazzi in generale, ma le iscrizioni crescono ogni anno.\nQuale titolo riassume meglio il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Gruppi di lettura in biblioteca: un'esperienza che piace, con effetti ancora da misurare",
+      "I gruppi di lettura fanno leggere di più tutti i ragazzi",
+      "Biblioteche senza voti né compiti: la scuola è finita",
+      "Perché i ragazzi non leggono più"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano descrive i gruppi, dice che le iscrizioni crescono e che alcuni ragazzi leggono di più, ma avverte che non ci sono dati sull'effetto generale. Il primo titolo tiene insieme tutto. Il secondo afferma ciò che il brano dice di non sapere; il terzo e il quarto parlano d'altro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere un titolo che va oltre il brano (un effetto dimostrato) o che prende solo un dettaglio.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.18",
+   "sat": "luiss-brano",
+   "passo": 2,
+   "tipo": "Quale affermazione è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "Ogni domenica di primavera un treno a vapore percorre la vecchia linea tra Sorbo e Valle Fonda, chiusa al traffico ordinario nel 1985. Il viaggio dura due ore all'andata e due al ritorno, con una sosta di tre ore a Valle Fonda. I biglietti si comprano solo online e i posti sono limitati: per le prime domeniche di aprile, di solito, si esauriscono in pochi giorni. Gli organizzatori stanno valutando di aggiungere anche alcune corse in autunno.\nQuale delle seguenti affermazioni è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Sulla linea tra Sorbo e Valle Fonda non circolano più treni ordinari.",
+      "Il treno a vapore viaggia tutte le domeniche dell'anno.",
+      "Le corse in autunno sono già state decise.",
+      "I biglietti si possono comprare anche in stazione."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La linea è «chiusa al traffico ordinario» dal 1985. Il treno a vapore viaggia solo le domeniche di primavera, le corse in autunno sono solo in valutazione, i biglietti si comprano solo online.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trasformare «stanno valutando» in una decisione presa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.19",
+   "sat": "luiss-brano",
+   "passo": 2,
+   "tipo": "Doppie negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "«Non tutti gli iscritti non hanno pagato la quota.» Quale affermazione ha lo stesso significato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Almeno un iscritto ha pagato la quota.",
+      "Tutti gli iscritti hanno pagato la quota.",
+      "Nessun iscritto ha pagato la quota.",
+      "Almeno un iscritto non ha pagato la quota."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La parte centrale è «gli iscritti non hanno pagato»; «non tutti» dice che questo non vale per tutti: quindi almeno uno ha pagato. Contare le negazioni dice solo che il senso è positivo: non dice «tutti hanno pagato».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Contare le due negazioni e concludere «tutti hanno pagato»: il quantificatore («non tutti») va trattato a parte.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.20",
+   "sat": "luiss-brano",
+   "passo": 2,
+   "tipo": "Doppie negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "«Nessuno dei presenti ha negato di aver ricevuto l'invito.» Quale affermazione ne segue con certezza?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Nessuno dei presenti ha detto di non aver ricevuto l'invito.",
+      "Tutti i presenti hanno ricevuto l'invito.",
+      "Tutti i presenti hanno detto di non aver ricevuto l'invito.",
+      "Alcuni presenti non hanno ricevuto l'invito."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Negare di aver ricevuto» vuol dire dire di non averlo ricevuto. Nessuno l'ha fatto. Questo non dimostra che tutti l'abbiano ricevuto: magari qualcuno non ha detto nulla.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Andare oltre ciò che la frase garantisce: non aver negato non è lo stesso che aver confermato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.21",
+   "sat": "luiss-brano",
+   "passo": 3,
+   "tipo": "Tema centrale e titolo",
+   "dati": {
+    "domanda": {
+     "valore": "Il mercato coperto di Lorvea, costruito nel 1932, ha riaperto a marzo dopo tre anni di restauri. Al piano terra sono tornati i banchi di frutta, verdura e pesce; il primo piano, che un tempo ospitava i magazzini, è diventato una sala per corsi di cucina aperta alle scuole. Il comune ha deciso di non aumentare gli affitti dei banchi per i primi due anni, così che i commercianti storici potessero restare. Alcuni di loro, però, hanno scelto di chiudere: dicono che in tre anni i clienti si sono abituati a fare la spesa al supermercato.\nQuale titolo riassume meglio il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Il mercato di Lorvea riapre, tra novità e difficoltà",
+      "Lorvea: i supermercati battono i mercati",
+      "Una scuola di cucina in centro",
+      "Gli affitti più bassi della regione"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano racconta la riapertura con le novità (sala per i corsi, affitti fermi) e le difficoltà (alcuni commercianti chiudono). Gli altri titoli prendono un dettaglio, generalizzano o dicono cose che il brano non dice.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere un titolo a effetto che il brano non sostiene.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.22",
+   "sat": "luiss-brano",
+   "passo": 3,
+   "tipo": "Quale affermazione NON è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "Una ricerca su duemila studenti delle scuole superiori ha rilevato che chi dorme meno di sette ore per notte riferisce più spesso di sentirsi stanco durante le lezioni. I ricercatori sottolineano che lo studio mostra un'associazione, non un rapporto di causa: gli studenti che dormono poco, per esempio, potrebbero anche usare di più lo smartphone la sera. Secondo gli autori servono altri studi per capire se andare a letto prima migliori davvero l'attenzione in classe.\nQuale delle seguenti affermazioni NON è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Secondo i ricercatori, dormire poco provoca stanchezza in classe.",
+      "La ricerca ha coinvolto studenti delle scuole superiori.",
+      "Gli autori ritengono che servano altri studi.",
+      "Chi dorme meno di sette ore dice più spesso di sentirsi stanco a lezione."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I ricercatori dicono proprio il contrario: lo studio mostra un'associazione, «non un rapporto di causa». Le altre tre affermazioni sono nel brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Attribuire agli autori la conclusione che loro stessi evitano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.23",
+   "sat": "luiss-brano",
+   "passo": 3,
+   "tipo": "Quale affermazione NON è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "Nel parco naturale del Monte Arvo vivono circa quaranta lupi. Secondo i guardiaparco, i branchi escono spesso dai confini del parco in cerca di cibo, soprattutto in inverno. Gli attacchi al bestiame sono rari, ma negli ultimi due anni alcuni allevatori hanno installato recinti elettrici, con un contributo della regione.\nQuale delle seguenti affermazioni NON è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "In inverno i lupi non escono mai dal parco.",
+      "Il numero dei lupi del parco è una stima.",
+      "I branchi escono dal parco anche in cerca di cibo.",
+      "La regione ha contribuito alla spesa per alcuni recinti."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I branchi escono dal parco «soprattutto in inverno»: dire che in inverno non escono mai contraddice il brano. «Circa quaranta» è una stima; il contributo della regione riguarda i recinti di alcuni allevatori.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non notare «soprattutto in inverno».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.24",
+   "sat": "luiss-brano",
+   "passo": 3,
+   "tipo": "Quale affermazione è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "Da qualche anno molte biblioteche di quartiere organizzano gruppi di lettura per ragazzi. Gli incontri non hanno voti né compiti: si legge un libro scelto insieme e se ne parla una volta al mese. I bibliotecari raccontano che diversi ragazzi, all'inizio poco interessati, hanno cominciato a prendere in prestito anche altri libri. Non ci sono ancora dati che dicano se questi gruppi facciano leggere di più i ragazzi in generale, ma le iscrizioni crescono ogni anno.\nQuale delle seguenti affermazioni è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "I gruppi di lettura si incontrano una volta al mese.",
+      "Nei gruppi i ragazzi ricevono un voto sui libri letti.",
+      "È dimostrato che i gruppi fanno leggere di più i ragazzi.",
+      "Tutti i ragazzi dei gruppi prendono in prestito altri libri."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il brano dice che si parla del libro «una volta al mese». Gli incontri non hanno voti, l'effetto generale non è dimostrato («non ci sono ancora dati»), e solo «diversi» ragazzi prendono altri libri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare un'impressione dei bibliotecari per un risultato dimostrato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.25",
+   "sat": "luiss-brano",
+   "passo": 3,
+   "tipo": "Quale affermazione NON è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "Ogni domenica di primavera un treno a vapore percorre la vecchia linea tra Sorbo e Valle Fonda, chiusa al traffico ordinario nel 1985. Il viaggio dura due ore all'andata e due al ritorno, con una sosta di tre ore a Valle Fonda. I biglietti si comprano solo online e i posti sono limitati: per le prime domeniche di aprile, di solito, si esauriscono in pochi giorni. Gli organizzatori stanno valutando di aggiungere anche alcune corse in autunno.\nQuale delle seguenti affermazioni NON è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "La gita, dalla partenza al ritorno a Sorbo, dura quattro ore.",
+      "Il viaggio di andata dura quanto quello di ritorno.",
+      "I posti sul treno sono limitati.",
+      "I biglietti si vendono solo online."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Due ore di andata, tre di sosta e due di ritorno fanno sette ore, non quattro. Le altre tre affermazioni sono nel brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare solo le ore di viaggio e dimenticare la sosta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.26",
+   "sat": "luiss-brano",
+   "passo": 3,
+   "tipo": "Parole che cambiano il significato",
+   "dati": {
+    "domanda": {
+     "valore": "Ogni domenica di primavera un treno a vapore percorre la vecchia linea tra Sorbo e Valle Fonda, chiusa al traffico ordinario nel 1985. Il viaggio dura due ore all'andata e due al ritorno, con una sosta di tre ore a Valle Fonda. I biglietti si comprano solo online e i posti sono limitati: per le prime domeniche di aprile, di solito, si esauriscono in pochi giorni. Gli organizzatori stanno valutando di aggiungere anche alcune corse in autunno.\nSecondo il brano, le corse in autunno:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "sono una possibilità che gli organizzatori stanno considerando.",
+      "partiranno il prossimo autunno.",
+      "sono state escluse dagli organizzatori.",
+      "c'erano già prima del 1985."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Stanno valutando» vuol dire che ci stanno pensando: non è ancora una decisione, in nessuno dei due sensi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere un'intenzione come una decisione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.27",
+   "sat": "luiss-brano",
+   "passo": 3,
+   "tipo": "Doppie negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "«Marta non ha smesso di non rispondere ai messaggi.» Quale affermazione ha lo stesso significato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Marta continua a non rispondere ai messaggi.",
+      "Marta ha ricominciato a rispondere ai messaggi.",
+      "Marta risponde sempre ai messaggi.",
+      "Marta non ha mai risposto a un messaggio."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Marta «non risponde»; «non ha smesso» di farlo vuol dire che continua. Quindi continua a non rispondere. Non si può dire che non abbia mai risposto: parla di ciò che fa ora.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi alla prima negazione o annullare le negazioni senza guardare il verbo «smettere».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.28",
+   "sat": "luiss-brano",
+   "passo": 3,
+   "tipo": "Doppie negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "«Non è vero che tutti i negozi del paese sono chiusi la domenica.» Quale affermazione ne segue con certezza?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Almeno un negozio del paese è aperto la domenica.",
+      "Tutti i negozi del paese sono aperti la domenica.",
+      "Nessun negozio del paese è chiuso la domenica.",
+      "Nessun negozio del paese è aperto la domenica."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Negare «tutti sono chiusi» vuol dire che almeno uno non è chiuso, cioè è aperto. Non dice quanti: potrebbe essere uno solo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «tutti» con «nessuno»: il contrario di «tutti chiusi» è «almeno uno aperto».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.29",
+   "sat": "luiss-brano",
+   "passo": 3,
+   "tipo": "Doppie negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "«Non posso non ammettere che hai ragione.» Quale affermazione ha lo stesso significato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Devo ammettere che hai ragione.",
+      "Non ammetto che hai ragione.",
+      "Hai torto.",
+      "Forse hai ragione."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Non posso non ammettere» vuol dire che non ho la possibilità di evitare di ammetterlo: devo ammetterlo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere solo l'ultima parte («non ammettere»).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.br.30",
+   "sat": "luiss-brano",
+   "passo": 3,
+   "tipo": "Quale affermazione NON è corretta",
+   "dati": {
+    "domanda": {
+     "valore": "A Valdrena il servizio di biciclette condivise è partito due anni fa con trecento biciclette. Nel primo anno quasi la metà dei noleggi è avvenuta nel fine settimana; nel secondo anno, dopo l'apertura di tre nuove piste ciclabili verso la zona industriale, i noleggi nei giorni lavorativi sono più che raddoppiati. Il comune considera il servizio un successo, ma i negozianti del centro lamentano che le stazioni delle biciclette hanno tolto posti auto.\nQuale delle seguenti affermazioni NON è corretta, secondo il brano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Il servizio è partito con più di trecento biciclette.",
+      "I negozianti del centro lamentano la perdita di posti auto.",
+      "Nel secondo anno sono state aperte nuove piste ciclabili.",
+      "Il servizio esiste da due anni."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il servizio è partito «con trecento biciclette», non con più di trecento. Le altre affermazioni sono nel brano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non notare «più di»: trecento non è più di trecento.",
      "fonte": "AI",
      "stato": "da verificare"
     }

@@ -1,0 +1,2107 @@
+{
+ "version": 1,
+ "tipo": "luiss-logica",
+ "nota": "Galassia «Test di ammissione LUISS» (sezione Test LUISS di Dextera, decisa il 9/12/2026): corso a quiz con 3 passi da 10 quesiti per satellite, passo 1 Il metodo (con il concetto da presentare prima della domanda), 2 Esercizi, 3 Quesiti come nel test (solo scelta, con il tempo). opzioni: 3 o 4, la prima è quella giusta; «ordine» (facoltativo) è l'ordine fisso in cui si mostrano (indici delle opzioni): vale per vero / falso / non ricavabile e per le valutazioni, che hanno sempre le stesse tre risposte nello stesso ordine; senza «ordine» l'app le mescola. tabella: dati di un grafico o di una tabella ({titolo, colonne, righe}), mostrati come tabella dopo il primo paragrafo della domanda. trappola: l'errore tipico, mostrato dopo la risposta. strategie: il riquadro «Strategia» di ogni satellite, compreso il metodo di eliminazione. Quesiti, strategie e criterio delle valutazioni (conferma solo se necessaria, va contro solo se la rende necessariamente falsa, nel dubbio non ha influenza) scritti dall'AI il 9/12/2026: tutto da verificare con un docente. Brani e dati sono inventati: non descrivono luoghi o fatti reali.",
+ "campi": {
+  "concetto": "Concetto (spiegazione prima della domanda)",
+  "domanda": "Domanda",
+  "opzioni": "Opzioni (la prima è quella giusta)",
+  "scritta": "Risposte scritte accettate",
+  "tabella": "Tabella o grafico (titolo, colonne, righe)",
+  "spiegazione": "Spiegazione",
+  "trappola": "Trappola (l'errore tipico)"
+ },
+ "strategie": {
+  "luiss-condizioni": {
+   "valore": "1. Riconosci la condizione dalle parole: «se», «quando», «ogni volta che» = sufficiente; «solo se», «è necessario», «serve» = necessaria; «se e solo se» = tutte e due.\n2. Da «se A allora B» segue solo «se non B allora non A» (contronominale). Non seguono «se B allora A» né «se non A allora non B».\n3. «B solo se A» equivale a «se B allora A».\n4. Una regola «se A allora B» è violata solo da «A sì, B no»; una condizione necessaria è violata da «B senza A».\n5. Sillogismi: disegna gli insiemi e prova a disegnarli in modo che la conclusione sia falsa; se ci riesci, la conclusione non è certa.\n6. «Almeno N» esclude solo i numeri più piccoli, «al massimo N» solo i più grandi.\nMetodo di eliminazione: scarta le opzioni che invertono la frase e quelle vere nella realtà ma non dimostrate dalle premesse. «Non si può stabilire» è giusta solo se i casi possibili danno risposte diverse.",
+   "fonte": "AI",
+   "stato": "da verificare"
+  },
+  "luiss-negazioni": {
+   "valore": "Negazioni: la negazione è vera esattamente quando la frase è falsa. «Tutti» → «almeno uno no»; «nessuno» → «almeno uno sì»; «qualcuno» → «nessuno»; «A e B» → «non A oppure non B»; «A o B» → «né A né B»; «se A allora B» → «A e non B»; «almeno N» → «al massimo N − 1».\nAnalogie: dai un nome alla relazione tra i primi due termini (strumento, parte e tutto, prodotto, contrario, piccolo dell'animale, riparo, ciò che si misura), poi cerca la stessa relazione nello stesso ordine; scarta le coppie che mescolano nomi e aggettivi.\nOrdinamenti: scrivi ogni indizio come una disuguaglianza (Anna > Bea), uniscile in una fila, poi ricontrolla tutti gli indizi. Se gli indizi non bastano a decidere tra due persone, scegli solo ciò che è vero in ogni ordine possibile.\nMetodo di eliminazione: nelle negazioni scarta il «contrario estremo» (tutti → nessuno); negli ordinamenti prova le opzioni una per una contro gli indizi.",
+   "fonte": "AI",
+   "stato": "da verificare"
+  }
+ },
+ "voci": [
+  {
+   "id": "luiss.cond.01",
+   "sat": "luiss-condizioni",
+   "passo": 1,
+   "tipo": "Condizione sufficiente",
+   "dati": {
+    "concetto": {
+     "valore": "Condizione sufficiente: «se A, allora B». A basta perché avvenga B, ma B può avvenire anche per altre strade. L'unica trasformazione sempre valida è il contronominale: «se non B, allora non A».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "«Se piove, la partita viene rinviata.» Quale affermazione è necessariamente vera?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Se la partita non è stata rinviata, non ha piovuto.",
+      "Se non piove, la partita si gioca.",
+      "Se la partita è stata rinviata, ha piovuto.",
+      "La partita viene rinviata solo se piove."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Da «se A allora B» segue con certezza solo il contronominale «se non B allora non A»: se la partita non è stata rinviata, non può aver piovuto. Le altre invertono la frase: la partita potrebbe essere rinviata anche per altri motivi (neve, un lutto).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire la frase («se B allora A») o negarla tutta («se non A allora non B»): non sono equivalenti all'originale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.02",
+   "sat": "luiss-condizioni",
+   "passo": 1,
+   "tipo": "Condizione necessaria",
+   "dati": {
+    "concetto": {
+     "valore": "Condizione necessaria: «B solo se A» (oppure «per B è necessario A»). Senza A, B non può avvenire. Equivale a «se B, allora A» e a «se non A, allora non B». Non dice che A basti per avere B.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "«Puoi entrare solo se hai il biglietto.» Quale affermazione ha lo stesso significato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Se sei entrato, hai il biglietto.",
+      "Se hai il biglietto, entri.",
+      "Se non sei entrato, non hai il biglietto.",
+      "Chiunque abbia il biglietto entra."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Solo se» introduce una condizione necessaria: senza biglietto non si entra. Quindi chi è entrato ha il biglietto. Avere il biglietto, però, non garantisce di entrare (si può arrivare tardi, o scegliere di non andare).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «solo se» come «se»: il biglietto è necessario, non sufficiente.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.03",
+   "sat": "luiss-condizioni",
+   "passo": 1,
+   "tipo": "Situazioni incompatibili",
+   "dati": {
+    "concetto": {
+     "valore": "Una regola «se A, allora B» è violata in un solo caso: A vero e B falso. Tutti gli altri casi (A falso, comunque sia B) sono compatibili. Per trovare la situazione incompatibile cerca «A sì, B no».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Regola: «Se un prodotto è in offerta, ha l'etichetta gialla.» Quale situazione è incompatibile con la regola?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Un prodotto in offerta senza etichetta gialla.",
+      "Un prodotto non in offerta con l'etichetta gialla.",
+      "Un prodotto non in offerta senza etichetta gialla.",
+      "Un prodotto in offerta con l'etichetta gialla."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La regola è violata solo quando la condizione c'è (in offerta) e la conseguenza manca (niente etichetta gialla). Un prodotto non in offerta può avere o no l'etichetta: la regola non ne parla.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che l'etichetta gialla spetti solo ai prodotti in offerta: la regola non lo dice.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.04",
+   "sat": "luiss-condizioni",
+   "passo": 1,
+   "tipo": "Situazioni incompatibili",
+   "dati": {
+    "concetto": {
+     "valore": "Una condizione necessaria A per B («per B serve A») è violata quando B avviene senza A. Cerca il caso «B sì, A no».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Regola: «Per votare è necessario essere maggiorenni.» Quale situazione è incompatibile con la regola?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Un sedicenne che ha votato.",
+      "Un maggiorenne che non ha votato.",
+      "Un maggiorenne che ha votato.",
+      "Un sedicenne che non ha votato."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Essere maggiorenni è necessario per votare: chi non è maggiorenne non può votare. Il sedicenne che ha votato viola la regola. Un maggiorenne può votare oppure no.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che ogni maggiorenne debba votare: la condizione è necessaria, non obbligatoria né sufficiente.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.05",
+   "sat": "luiss-condizioni",
+   "passo": 1,
+   "tipo": "Condizione sufficiente",
+   "dati": {
+    "concetto": {
+     "valore": "Riconoscere il tipo di condizione dalle parole: «se», «quando», «ogni volta che», «basta che» introducono una condizione sufficiente; «solo se», «soltanto se», «è necessario che», «serve» introducono una condizione necessaria; «se e solo se» le due insieme.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nella frase «Se studi, superi l'esame», studiare è una condizione:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "sufficiente per superare l'esame.",
+      "necessaria per superare l'esame.",
+      "necessaria e sufficiente per superare l'esame.",
+      "né necessaria né sufficiente per superare l'esame."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Se» introduce una condizione sufficiente: secondo la frase, studiare basta per superare l'esame. La frase non dice che sia l'unico modo (non dice «solo se»).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere «se» con «solo se».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.06",
+   "sat": "luiss-condizioni",
+   "passo": 1,
+   "tipo": "Sillogismi",
+   "dati": {
+    "concetto": {
+     "valore": "Sillogismi: disegna gli insiemi. «Tutti gli A sono B» = il cerchio A dentro il cerchio B. La conclusione deve valere in ogni disegno compatibile con le premesse: se esiste un disegno in cui è falsa, non è certa. Usa solo le premesse, non quello che sai.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Tutti i gatti sono mammiferi. Tutti i mammiferi sono vertebrati. Quale conclusione è certa?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Tutti i gatti sono vertebrati.",
+      "Tutti i vertebrati sono gatti.",
+      "Tutti i mammiferi sono gatti.",
+      "Alcuni vertebrati non sono mammiferi."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I gatti stanno dentro l'insieme dei mammiferi, che sta dentro quello dei vertebrati: quindi i gatti sono vertebrati. Le altre invertono gli insiemi, o (l'ultima) possono essere vere nella realtà ma non seguono dalle premesse.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere una frase vera nella realtà ma che non segue dalle premesse, o invertire «tutti gli A sono B» in «tutti i B sono A».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.07",
+   "sat": "luiss-condizioni",
+   "passo": 1,
+   "tipo": "Sillogismi",
+   "dati": {
+    "concetto": {
+     "valore": "«Alcuni A sono B» vuol dire che almeno un A è anche B, e niente di più. Quando una premessa ha «alcuni», prova a disegnare la parte comune lontano dall'insieme che ti interessa: se le premesse restano vere, la conclusione non è certa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Tutti i pittori della mostra sono giovani. Alcuni giovani sono stranieri. Quale conclusione è certa?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Non si può stabilire se qualche pittore della mostra è straniero.",
+      "Alcuni pittori della mostra sono stranieri.",
+      "Nessun pittore della mostra è straniero.",
+      "Tutti gli stranieri sono pittori della mostra."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I pittori sono dentro i giovani; gli stranieri si sovrappongono ai giovani in parte. Gli stranieri possono stare nella parte dei pittori oppure fuori: tutti e due i disegni rispettano le premesse. Quindi non si può stabilire.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Concludere «alcuni pittori sono stranieri»: gli stranieri giovani possono essere tutti fuori dalla mostra.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.08",
+   "sat": "luiss-condizioni",
+   "passo": 1,
+   "tipo": "Sillogismi",
+   "dati": {
+    "concetto": {
+     "valore": "«Nessun A è B» = due insiemi separati, senza parte comune. Se un terzo insieme sta tutto dentro A, è anch'esso separato da B.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nessun rettile ha le piume. Tutti i serpenti sono rettili. Quale conclusione è certa?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Nessun serpente ha le piume.",
+      "Alcuni serpenti hanno le piume.",
+      "Tutti gli animali senza piume sono rettili.",
+      "Non si può dire nulla sui serpenti."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I serpenti stanno dentro i rettili, e i rettili sono del tutto fuori dagli animali con le piume: quindi nessun serpente ha le piume.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire «nessun rettile ha le piume» in «chi non ha le piume è un rettile».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.09",
+   "sat": "luiss-condizioni",
+   "passo": 1,
+   "tipo": "«Almeno» e «al massimo»",
+   "dati": {
+    "concetto": {
+     "valore": "«Almeno N» = N o più (esclude solo i numeri più piccoli). «Al massimo N» = N o meno (esclude solo i numeri più grandi). «Più di N» esclude anche N.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "«In questa classe almeno 5 studenti suonano uno strumento.» Quale situazione è incompatibile con l'affermazione?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Solo 3 studenti suonano uno strumento.",
+      "7 studenti suonano uno strumento.",
+      "Esattamente 5 studenti suonano uno strumento.",
+      "Tutti gli studenti suonano uno strumento."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Almeno 5» vuol dire 5 o più: esclude solo i numeri minori di 5. Tre studenti sono meno di 5.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «almeno 5» come «esattamente 5»: 7 o tutti vanno bene.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.10",
+   "sat": "luiss-condizioni",
+   "passo": 1,
+   "tipo": "«Almeno» e «al massimo»",
+   "dati": {
+    "concetto": {
+     "valore": "«Al massimo N» fissa un tetto: va bene ogni numero da 0 a N. Non obbliga a nulla: anche zero rispetta la regola.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "«Ogni studente può portare al massimo due libri.» Quale situazione viola la regola?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Luca ha portato tre libri.",
+      "Anna non ha portato libri.",
+      "Marco ha portato due libri.",
+      "Sara ha portato un libro."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Al massimo due» vuol dire due o meno, anche zero. Solo tre libri superano il limite.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che «al massimo due» obblighi a portarne qualcuno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.11",
+   "sat": "luiss-condizioni",
+   "passo": 2,
+   "tipo": "Condizione sufficiente",
+   "dati": {
+    "domanda": {
+     "valore": "«Se Giulia vince la gara, va in vacanza.» Giulia è in vacanza. Che cosa si può concludere?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Non si può stabilire se Giulia ha vinto la gara.",
+      "Giulia ha vinto la gara.",
+      "Giulia non ha vinto la gara.",
+      "Giulia vincerà anche la prossima gara."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Vincere basta per andare in vacanza, ma Giulia potrebbe andarci anche senza aver vinto. Dalla vacanza non si risale con certezza alla vittoria.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire la condizione: dal fatto che la conseguenza è avvenuta non si deduce la condizione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.12",
+   "sat": "luiss-condizioni",
+   "passo": 2,
+   "tipo": "Condizione sufficiente",
+   "dati": {
+    "domanda": {
+     "valore": "«Se Giulia vince la gara, va in vacanza.» Giulia non è andata in vacanza. Che cosa si può concludere?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Giulia non ha vinto la gara.",
+      "Giulia ha vinto la gara.",
+      "Non si può stabilire se Giulia ha vinto la gara.",
+      "Giulia andrà in vacanza più tardi."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "È il contronominale: se avesse vinto, sarebbe andata in vacanza. Non ci è andata, quindi non ha vinto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «non si può stabilire» per prudenza: qui il contronominale dà una risposta certa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.13",
+   "sat": "luiss-condizioni",
+   "passo": 2,
+   "tipo": "Condizione necessaria",
+   "dati": {
+    "domanda": {
+     "valore": "«Il negozio è aperto solo se il proprietario è in città.» Oggi il proprietario è in città. Che cosa si può concludere?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Non si può stabilire se oggi il negozio è aperto.",
+      "Oggi il negozio è aperto.",
+      "Oggi il negozio è chiuso.",
+      "Il proprietario oggi lavora nel negozio."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La presenza del proprietario è necessaria, non sufficiente: senza di lui il negozio è chiuso, ma con lui in città il negozio può essere aperto o chiuso.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trattare la condizione necessaria come sufficiente.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.14",
+   "sat": "luiss-condizioni",
+   "passo": 2,
+   "tipo": "Condizione necessaria",
+   "dati": {
+    "domanda": {
+     "valore": "«Il negozio è aperto solo se il proprietario è in città.» Oggi il negozio è aperto. Che cosa si può concludere?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Oggi il proprietario è in città.",
+      "Oggi il proprietario non è in città.",
+      "Non si può stabilire dove sia il proprietario.",
+      "Il negozio è aperto tutti i giorni."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se il negozio è aperto, la condizione necessaria c'è: il proprietario è in città. «B solo se A» equivale a «se B, allora A».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «non si può stabilire»: quando avviene ciò che richiede la condizione necessaria, la condizione c'è di sicuro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.15",
+   "sat": "luiss-condizioni",
+   "passo": 2,
+   "tipo": "Situazioni incompatibili",
+   "dati": {
+    "domanda": {
+     "valore": "«Per essere selezionati è necessario, ma non sufficiente, avere la patente.» Quale situazione è compatibile con la regola?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Sara ha la patente e non è stata selezionata.",
+      "Marco non ha la patente ed è stato selezionato.",
+      "Anna è stata selezionata pur non avendo la patente."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La patente serve (necessaria) ma non basta (non sufficiente): chi ha la patente può non essere selezionato, come Sara. Chi è selezionato senza patente viola la regola.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «non sufficiente» come «non necessaria».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.16",
+   "sat": "luiss-condizioni",
+   "passo": 2,
+   "tipo": "Condizione sufficiente",
+   "dati": {
+    "domanda": {
+     "valore": "Qual è il contronominale di «Se un numero è divisibile per 6, è divisibile per 3»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Se un numero non è divisibile per 3, non è divisibile per 6.",
+      "Se un numero è divisibile per 3, è divisibile per 6.",
+      "Se un numero non è divisibile per 6, non è divisibile per 3.",
+      "Un numero è divisibile per 6 solo se non è divisibile per 3."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il contronominale di «se A allora B» è «se non B allora non A»: si scambiano e si negano. Qui: se non è divisibile per 3, non è divisibile per 6. È vero: 9 è divisibile per 3 ma non per 6, mentre ogni multiplo di 6 è multiplo di 3.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare senza negare (l'inversa, falsa: 9) o negare senza scambiare (la contraria, falsa: 9).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.17",
+   "sat": "luiss-condizioni",
+   "passo": 2,
+   "tipo": "Condizione sufficiente",
+   "dati": {
+    "domanda": {
+     "valore": "Quale situazione basta a dimostrare che è falsa l'affermazione «Se un'auto è elettrica, è silenziosa»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Un'auto elettrica rumorosa.",
+      "Un'auto a benzina silenziosa.",
+      "Un'auto a benzina rumorosa.",
+      "Un'auto elettrica silenziosa."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'affermazione è falsa solo se c'è un'auto elettrica (condizione vera) che non è silenziosa (conseguenza falsa). Le auto a benzina non c'entrano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cercare un caso con la conseguenza senza la condizione (benzina silenziosa): non smentisce nulla.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.18",
+   "sat": "luiss-condizioni",
+   "passo": 2,
+   "tipo": "Sillogismi",
+   "dati": {
+    "domanda": {
+     "valore": "Alcuni medici sono sportivi. Tutti gli sportivi si alzano presto. Quale conclusione è certa?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Alcuni medici si alzano presto.",
+      "Tutti i medici si alzano presto.",
+      "Chi si alza presto è sportivo.",
+      "Nessun medico si alza presto."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I medici sportivi (almeno uno) sono sportivi, e tutti gli sportivi si alzano presto: quindi almeno qualche medico si alza presto. Degli altri medici non si sa nulla.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Allargare «alcuni» a «tutti».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.19",
+   "sat": "luiss-condizioni",
+   "passo": 2,
+   "tipo": "Sillogismi",
+   "dati": {
+    "domanda": {
+     "valore": "Tutti i soci del club hanno la tessera. Paolo ha la tessera. Quale conclusione è certa?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Non si può stabilire se Paolo è socio del club.",
+      "Paolo è socio del club.",
+      "Paolo non è socio del club.",
+      "Tutti quelli con la tessera sono soci del club."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I soci sono dentro l'insieme di chi ha la tessera, ma la tessera può averla anche chi non è socio. Paolo può stare dentro o fuori dall'insieme dei soci.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire «tutti i soci hanno la tessera» in «chi ha la tessera è socio».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.20",
+   "sat": "luiss-condizioni",
+   "passo": 2,
+   "tipo": "«Almeno» e «al massimo»",
+   "dati": {
+    "domanda": {
+     "valore": "In una gara di 10 atleti, almeno 3 sono stati squalificati. Quale affermazione è certamente vera?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Al massimo 7 atleti non sono stati squalificati.",
+      "Esattamente 3 atleti sono stati squalificati.",
+      "Almeno 7 atleti non sono stati squalificati.",
+      "Più di 3 atleti sono stati squalificati."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se gli squalificati sono 3 o più, i non squalificati sono 7 o meno: al massimo 7.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «almeno 3» come «esattamente 3», e quindi «7 non squalificati» come certo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.21",
+   "sat": "luiss-condizioni",
+   "passo": 3,
+   "tipo": "Condizione necessaria",
+   "dati": {
+    "domanda": {
+     "valore": "«Chi non si iscrive entro venerdì non può partecipare.» Quale affermazione ne segue con certezza?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Chi partecipa si è iscritto entro venerdì.",
+      "Chi si iscrive entro venerdì partecipa.",
+      "Chi non partecipa non si è iscritto entro venerdì.",
+      "Chi si iscrive dopo venerdì può partecipare lo stesso."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La frase dice che iscriversi entro venerdì è necessario per partecipare. Quindi chi partecipa si è iscritto in tempo. Non dice che l'iscrizione basti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trattare l'iscrizione come sufficiente.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.22",
+   "sat": "luiss-condizioni",
+   "passo": 3,
+   "tipo": "Condizione sufficiente",
+   "dati": {
+    "domanda": {
+     "valore": "«Se il termostato segna più di 25 gradi, il condizionatore si accende.» Il condizionatore è spento. Che cosa si può concludere?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Il termostato non segna più di 25 gradi.",
+      "Il termostato segna meno di 20 gradi.",
+      "Il condizionatore è guasto.",
+      "Non si può stabilire nulla sul termostato."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Contronominale: se segnasse più di 25 gradi, il condizionatore si accenderebbe. È spento, quindi il termostato non segna più di 25 gradi. Non sappiamo quanto segni con precisione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Andare oltre il contronominale («meno di 20») o inventare una causa (il guasto).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.23",
+   "sat": "luiss-condizioni",
+   "passo": 3,
+   "tipo": "Condizione sufficiente",
+   "dati": {
+    "domanda": {
+     "valore": "«Ogni volta che Marco va al mare, prende il treno.» Oggi Marco ha preso il treno. Che cosa si può concludere?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Non si può stabilire se oggi Marco è andato al mare.",
+      "Oggi Marco è andato al mare.",
+      "Oggi Marco non è andato al mare.",
+      "Marco prende il treno solo per andare al mare."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Andare al mare basta perché Marco prenda il treno, ma Marco può prendere il treno anche per altri motivi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «ogni volta che» come «solo quando».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.24",
+   "sat": "luiss-condizioni",
+   "passo": 3,
+   "tipo": "Condizione necessaria",
+   "dati": {
+    "domanda": {
+     "valore": "«Si vince il premio se e solo se si indovinano tutte le risposte.» Luca non ha vinto il premio. Che cosa si può concludere?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Luca non ha indovinato tutte le risposte.",
+      "Luca non ha indovinato nessuna risposta.",
+      "Luca ha indovinato tutte le risposte.",
+      "Non si può stabilire nulla."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Se e solo se»: indovinare tutto è necessario e sufficiente. Luca non ha vinto, quindi non ha indovinato tutte le risposte: almeno una è sbagliata. Non vuol dire che le abbia sbagliate tutte.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «tutte» con «nessuna».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.25",
+   "sat": "luiss-condizioni",
+   "passo": 3,
+   "tipo": "Sillogismi",
+   "dati": {
+    "domanda": {
+     "valore": "Nessun ospite dell'albergo ha l'auto. Alcuni turisti sono ospiti dell'albergo. Quale conclusione è certa?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Alcuni turisti non hanno l'auto.",
+      "Nessun turista ha l'auto.",
+      "Tutti i turisti hanno l'auto.",
+      "Alcuni ospiti dell'albergo hanno l'auto."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I turisti che sono ospiti dell'albergo (almeno uno) non hanno l'auto. Degli altri turisti non si sa nulla.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Allargare la conclusione a tutti i turisti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.26",
+   "sat": "luiss-condizioni",
+   "passo": 3,
+   "tipo": "Sillogismi",
+   "dati": {
+    "domanda": {
+     "valore": "Tutti i violinisti dell'orchestra sono diplomati. Nessun diplomato è minorenne. Quale conclusione è certa?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Nessun violinista dell'orchestra è minorenne.",
+      "Alcuni violinisti dell'orchestra sono minorenni.",
+      "Tutti i maggiorenni sono violinisti dell'orchestra.",
+      "Alcuni minorenni sono diplomati."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I violinisti stanno dentro i diplomati, e i diplomati sono separati dai minorenni: quindi nessun violinista è minorenne.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire gli insiemi («tutti i maggiorenni sono violinisti»).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.27",
+   "sat": "luiss-condizioni",
+   "passo": 3,
+   "tipo": "Condizione necessaria",
+   "dati": {
+    "domanda": {
+     "valore": "«Per superare la prova è necessario dare almeno 18 risposte giuste su 30.» Anna ha dato 20 risposte giuste, Bruno 17. Quale affermazione è certamente vera?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Bruno non ha superato la prova.",
+      "Anna ha superato la prova.",
+      "Anna e Bruno hanno superato la prova.",
+      "Nessuno dei due ha superato la prova."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Le 18 risposte giuste sono una condizione necessaria: Bruno, con 17, non l'ha raggiunta e non può aver superato la prova. Per Anna la condizione c'è, ma non è detto che basti: la regola non dice che 18 risposte giuste siano sufficienti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trattare la condizione necessaria come sufficiente e dare per certo che Anna abbia superato la prova.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.28",
+   "sat": "luiss-condizioni",
+   "passo": 3,
+   "tipo": "Condizione sufficiente",
+   "dati": {
+    "domanda": {
+     "valore": "Se è festivo, la biblioteca è chiusa. Se la biblioteca è chiusa, Elena studia a casa. Oggi Elena studia in biblioteca. Che cosa si può concludere?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Oggi non è festivo.",
+      "Oggi è festivo.",
+      "Oggi la biblioteca è chiusa.",
+      "Non si può stabilire se oggi è festivo."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Elena è in biblioteca, quindi la biblioteca è aperta (se fosse chiusa, Elena studierebbe a casa). La biblioteca è aperta, quindi non è festivo (se lo fosse, sarebbe chiusa). Due contronominali in fila.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi al primo passaggio, o rispondere «non si può stabilire» senza provare la catena all'indietro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.29",
+   "sat": "luiss-condizioni",
+   "passo": 3,
+   "tipo": "Condizione necessaria",
+   "dati": {
+    "domanda": {
+     "valore": "«Solo i soci possono votare in assemblea.» Carla ha votato in assemblea. Che cosa si può concludere?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Carla è socia.",
+      "Carla non è socia.",
+      "Tutti i soci hanno votato.",
+      "Non si può stabilire se Carla è socia."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Essere soci è necessario per votare: se Carla ha votato, è socia. Non si sa se tutti i soci abbiano votato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «non si può stabilire»: chi ha votato soddisfa per forza la condizione necessaria.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.cond.30",
+   "sat": "luiss-condizioni",
+   "passo": 3,
+   "tipo": "«Almeno» e «al massimo»",
+   "dati": {
+    "domanda": {
+     "valore": "In un gruppo di 5 amici, ognuno ha almeno un fratello o una sorella. Quale affermazione è certamente vera?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Nessuno dei 5 amici è figlio unico.",
+      "Ognuno dei 5 amici ha esattamente un fratello.",
+      "Almeno uno dei 5 amici ha due fratelli.",
+      "Tutti e 5 gli amici hanno una sorella."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Avere almeno un fratello o una sorella vuol dire non essere figlio unico. Quanti siano, e se siano fratelli o sorelle, non si sa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «almeno uno» come «esattamente uno», o scegliere tra fratello e sorella quando la frase dice «o».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.01",
+   "sat": "luiss-negazioni",
+   "passo": 1,
+   "tipo": "Negazioni",
+   "dati": {
+    "concetto": {
+     "valore": "Negare un quantificatore: la negazione di «tutti sono…» è «almeno uno non è…»; la negazione di «nessuno è…» è «almeno uno è…»; la negazione di «qualcuno è…» è «nessuno è…». La negazione deve essere vera esattamente quando la frase di partenza è falsa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Qual è la negazione di «Tutti i ragazzi hanno superato l'esame»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Almeno un ragazzo non ha superato l'esame.",
+      "Nessun ragazzo ha superato l'esame.",
+      "Alcuni ragazzi hanno superato l'esame.",
+      "Tutti i ragazzi hanno fallito l'esame."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Per smentire «tutti hanno superato» basta un ragazzo che non l'ha superato. «Nessuno ha superato» è il contrario estremo, non la negazione: dice molto di più.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «tutti» con «nessuno».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.02",
+   "sat": "luiss-negazioni",
+   "passo": 1,
+   "tipo": "Negazioni",
+   "dati": {
+    "concetto": {
+     "valore": "La negazione di «nessuno» è «almeno uno», non «tutti». Prova sempre: se fosse arrivata in ritardo una persona sola, la frase di partenza sarebbe falsa? Sì: allora la negazione deve essere vera anche in quel caso.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Qual è la negazione di «Nessuno è arrivato in ritardo»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Almeno una persona è arrivata in ritardo.",
+      "Tutti sono arrivati in ritardo.",
+      "Nessuno è arrivato in orario.",
+      "Qualcuno è arrivato in orario."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La frase è falsa appena una persona arriva in ritardo: la negazione è «almeno una persona è arrivata in ritardo».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «nessuno» con «tutti».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.03",
+   "sat": "luiss-negazioni",
+   "passo": 1,
+   "tipo": "Negazioni",
+   "dati": {
+    "concetto": {
+     "valore": "Negare «o» ed «e»: la negazione di «A o B» è «né A né B» (non A e non B); la negazione di «A e B» è «non A oppure non B» (basta che ne manchi una).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Qual è la negazione di «Luca studia inglese o francese»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Luca non studia né inglese né francese.",
+      "Luca non studia inglese o non studia francese.",
+      "Luca studia solo una delle due lingue.",
+      "Luca studia inglese e francese."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Inglese o francese» è vera se Luca ne studia almeno una. È falsa solo se non ne studia nessuna: «né inglese né francese».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare solo i pezzi e lasciare «o»: la negazione di «A o B» è «non A e non B».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.04",
+   "sat": "luiss-negazioni",
+   "passo": 1,
+   "tipo": "Negazioni",
+   "dati": {
+    "concetto": {
+     "valore": "«A e B» richiede tutte e due le cose: per negarla basta che ne manchi una. «Marta parla spagnolo ma non tedesco» è un caso della negazione, non la negazione intera.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Qual è la negazione di «Marta parla spagnolo e tedesco»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Marta non parla spagnolo oppure non parla tedesco.",
+      "Marta non parla né spagnolo né tedesco.",
+      "Marta parla solo spagnolo.",
+      "Marta parla spagnolo ma non tedesco."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La frase è vera solo se Marta parla tutte e due le lingue. Basta che non ne parli una perché sia falsa: «non parla spagnolo oppure non parla tedesco».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «e» con «né… né…»: è troppo, la frase è già falsa se manca una sola lingua.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.05",
+   "sat": "luiss-negazioni",
+   "passo": 1,
+   "tipo": "Analogie",
+   "dati": {
+    "concetto": {
+     "valore": "Analogie (A sta a B come C sta a D): prima dai un nome alla relazione tra A e B (strumento, parte e tutto, prodotto, contrario, causa ed effetto, luogo, piccolo dell'animale…), poi cerca la stessa relazione, nello stesso ordine, tra C e le opzioni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Pittore sta a pennello come scrittore sta a:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "penna",
+      "libro",
+      "lettore",
+      "romanzo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il pennello è lo strumento con cui lavora il pittore; la penna è lo strumento con cui lavora lo scrittore. Libro e romanzo sono ciò che lo scrittore produce, non lo strumento.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere un termine legato allo scrittore ma con una relazione diversa (il prodotto invece dello strumento).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.06",
+   "sat": "luiss-negazioni",
+   "passo": 1,
+   "tipo": "Analogie",
+   "dati": {
+    "concetto": {
+     "valore": "Rispetta l'ordine dei termini: se il primo è un animale e il secondo il suo riparo, la risposta deve essere un animale che vive in quel riparo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Ape sta ad alveare come ? sta a tana.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "volpe",
+      "uccello",
+      "nido",
+      "bosco"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'alveare è il riparo dell'ape; la tana è il riparo della volpe. Uccello va col nido, non con la tana; nido e bosco sono luoghi, non animali.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere un termine dello stesso campo (nido) senza rispettare l'ordine animale : riparo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.07",
+   "sat": "luiss-negazioni",
+   "passo": 1,
+   "tipo": "Analogie",
+   "dati": {
+    "concetto": {
+     "valore": "Quando A e B sono contrari, anche C e D devono esserlo. Un'associazione di idee (salita → fatica) non è la stessa relazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Freddo sta a caldo come ? sta a salita.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "discesa",
+      "montagna",
+      "fatica",
+      "pendenza"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Freddo e caldo sono contrari; il contrario di salita è discesa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere qualcosa che si associa alla salita (montagna, fatica) invece del suo contrario.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.08",
+   "sat": "luiss-negazioni",
+   "passo": 1,
+   "tipo": "Relazioni d'ordine",
+   "dati": {
+    "concetto": {
+     "valore": "Relazioni d'ordine: scrivi ogni indizio come una disuguaglianza separata (Anna > Bea), poi uniscile in una sola fila partendo da chi compare in più indizi. Alla fine controlla la fila con ogni indizio.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Anna è più alta di Bea. Carlo è più basso di Bea. Dario è più alto di Anna. Qual è l'ordine dal più alto al più basso?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Dario, Anna, Bea, Carlo",
+      "Anna, Dario, Bea, Carlo",
+      "Dario, Bea, Anna, Carlo",
+      "Anna, Bea, Dario, Carlo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Scrivi ogni indizio come una disuguaglianza: Anna > Bea, Bea > Carlo, Dario > Anna. Incatenale: Dario > Anna > Bea > Carlo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Mettere in ordine i nomi così come compaiono nel testo, senza incatenare gli indizi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.09",
+   "sat": "luiss-negazioni",
+   "passo": 1,
+   "tipo": "Negazioni",
+   "dati": {
+    "concetto": {
+     "valore": "«Non tutti» = «almeno uno no». Non garantisce che qualcuno sì: tienilo a mente quando un'opzione aggiunge informazioni che la frase non dà.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "«Non tutti gli invitati sono venuti alla festa.» Quale affermazione ha lo stesso significato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Almeno un invitato non è venuto alla festa.",
+      "Nessun invitato è venuto alla festa.",
+      "Almeno un invitato è venuto alla festa.",
+      "La maggior parte degli invitati non è venuta."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Non tutti sono venuti» vuol dire che almeno uno è mancato. Non dice quanti sono venuti: potrebbero non essere venuti nessuno, o tutti tranne uno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «non tutti» come «nessuno», o aggiungere che almeno uno è venuto (non è garantito).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.10",
+   "sat": "luiss-negazioni",
+   "passo": 1,
+   "tipo": "Negazioni",
+   "dati": {
+    "concetto": {
+     "valore": "La negazione di «almeno N» è «meno di N», cioè «al massimo N − 1». La negazione di «al massimo N» è «più di N».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Qual è la negazione di «Almeno tre amici verranno alla festa»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Al massimo due amici verranno alla festa.",
+      "Nessun amico verrà alla festa.",
+      "Più di tre amici verranno alla festa.",
+      "Esattamente tre amici verranno alla festa."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Almeno tre» vuol dire tre o più; il contrario è «meno di tre», cioè due, uno o nessuno: «al massimo due».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «almeno tre» con «nessuno»: è solo uno dei casi della negazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.11",
+   "sat": "luiss-negazioni",
+   "passo": 2,
+   "tipo": "Negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "Qual è la negazione di «Ogni giorno Paolo va in palestra»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "C'è almeno un giorno in cui Paolo non va in palestra.",
+      "Paolo non va mai in palestra.",
+      "Paolo va in palestra solo qualche giorno.",
+      "Ogni giorno Paolo resta a casa."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Basta un giorno senza palestra per rendere falsa la frase. «Non va mai» è il contrario estremo. «Solo qualche giorno» aggiunge che in qualche giorno ci va, cosa che la negazione non garantisce.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «ogni giorno» con «mai».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.12",
+   "sat": "luiss-negazioni",
+   "passo": 2,
+   "tipo": "Negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "Qual è la negazione di «Qualche negozio è aperto»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Nessun negozio è aperto.",
+      "Qualche negozio è chiuso.",
+      "Tutti i negozi sono aperti.",
+      "Quasi tutti i negozi sono chiusi."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Qualche negozio è aperto» è falsa solo se non ce n'è nemmeno uno aperto: «nessun negozio è aperto».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «aperto» lasciando «qualche»: «qualche negozio è chiuso» può essere vera insieme alla frase di partenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.13",
+   "sat": "luiss-negazioni",
+   "passo": 2,
+   "tipo": "Negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "Qual è la negazione di «Se piove, prendo l'ombrello»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Piove e non prendo l'ombrello.",
+      "Se non piove, non prendo l'ombrello.",
+      "Se piove, non prendo l'ombrello.",
+      "Non piove e prendo l'ombrello."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Se piove, prendo l'ombrello» è falsa in un solo caso: piove e non prendo l'ombrello. Quella è la sua negazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare con un'altra frase con «se»: la negazione di «se A allora B» è «A e non B».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.14",
+   "sat": "luiss-negazioni",
+   "passo": 2,
+   "tipo": "Negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "«Non è vero che qualche studente non abbia capito la lezione.» Quale affermazione ha lo stesso significato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Tutti gli studenti hanno capito la lezione.",
+      "Qualche studente ha capito la lezione.",
+      "Nessuno studente ha capito la lezione.",
+      "Qualche studente non ha capito la lezione."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La frase interna è «qualche studente non ha capito»; negarla vuol dire che non c'è nemmeno uno studente che non abbia capito: tutti hanno capito.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi a «qualche studente ha capito»: è vero, ma dice meno di quello che la frase garantisce.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.15",
+   "sat": "luiss-negazioni",
+   "passo": 2,
+   "tipo": "Analogie",
+   "dati": {
+    "domanda": {
+     "valore": "Completa: X sta a chirurgo come martello sta a Y.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "X = bisturi; Y = falegname",
+      "X = ospedale; Y = chiodo",
+      "X = paziente; Y = legno",
+      "X = bisturi; Y = chiodo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il bisturi è lo strumento del chirurgo; il martello è lo strumento del falegname. La relazione è strumento : chi lo usa, nello stesso ordine sui due lati.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sistemare bene un lato solo (bisturi) e sbagliare l'altro (chiodo non è chi usa il martello).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.16",
+   "sat": "luiss-negazioni",
+   "passo": 2,
+   "tipo": "Analogie",
+   "dati": {
+    "domanda": {
+     "valore": "Pagina sta a libro come:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "petalo sta a fiore",
+      "acqua sta a bicchiere",
+      "scrittore sta a romanzo",
+      "ruota sta a strada"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La pagina è una parte del libro; il petalo è una parte del fiore. L'acqua sta nel bicchiere (contenuto), lo scrittore produce il romanzo, la ruota corre sulla strada.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere una coppia legata da un'altra relazione (contenuto e contenitore).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.17",
+   "sat": "luiss-negazioni",
+   "passo": 2,
+   "tipo": "Analogie",
+   "dati": {
+    "domanda": {
+     "valore": "Medico sta a diagnosi come giudice sta a:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "sentenza",
+      "tribunale",
+      "avvocato",
+      "legge"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La diagnosi è la decisione che conclude il lavoro del medico; la sentenza è la decisione che conclude il lavoro del giudice. Il tribunale è il luogo, l'avvocato un'altra persona del processo, la legge ciò che il giudice applica.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere il luogo di lavoro (tribunale) invece di ciò che il giudice produce.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.18",
+   "sat": "luiss-negazioni",
+   "passo": 2,
+   "tipo": "Relazioni d'ordine",
+   "dati": {
+    "domanda": {
+     "valore": "In una gara di cinque corridori: Giada arriva prima di Elena; Elena arriva prima di Franco; Hugo arriva prima di Giada; Ivo arriva subito dopo Elena. Chi arriva terzo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Elena",
+      "Giada",
+      "Ivo",
+      "Franco"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Dagli indizi: Hugo prima di Giada, Giada prima di Elena, Elena prima di Franco, e Ivo subito dopo Elena. L'unico ordine è Hugo, Giada, Elena, Ivo, Franco: terza è Elena.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare «subito dopo»: Ivo deve stare proprio dietro Elena, prima di Franco.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.19",
+   "sat": "luiss-negazioni",
+   "passo": 2,
+   "tipo": "Relazioni d'ordine",
+   "dati": {
+    "domanda": {
+     "valore": "Marco è più vecchio di Nina. Olga è più vecchia di Nina. Quale affermazione è certamente vera?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Nina è la più giovane dei tre.",
+      "Marco è il più vecchio dei tre.",
+      "Olga è più vecchia di Marco.",
+      "Marco e Olga hanno la stessa età."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Nina è più giovane sia di Marco sia di Olga: è la più giovane. Tra Marco e Olga gli indizi non dicono chi sia più vecchio.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Decidere un ordine tra Marco e Olga che gli indizi non danno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.20",
+   "sat": "luiss-negazioni",
+   "passo": 2,
+   "tipo": "Relazioni d'ordine",
+   "dati": {
+    "domanda": {
+     "valore": "In un palazzo di quattro piani (dal 1° al 4°) abitano Rossi, Bianchi, Verdi e Neri, una famiglia per piano. Rossi abita sopra Verdi. Bianchi abita al 4° piano. Neri abita sotto Verdi. A che piano abita Rossi?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "3°",
+      "2°",
+      "1°",
+      "4°"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Bianchi è al 4°. Restano 1°, 2° e 3° per Neri, Verdi e Rossi con Neri sotto Verdi e Verdi sotto Rossi: Neri al 1°, Verdi al 2°, Rossi al 3°.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare che il 4° piano è già occupato da Bianchi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.21",
+   "sat": "luiss-negazioni",
+   "passo": 3,
+   "tipo": "Negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "«Non è vero che tutti i treni di oggi sono in ritardo.» Quale affermazione ne segue con certezza?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Almeno un treno di oggi non è in ritardo.",
+      "Nessun treno di oggi è in ritardo.",
+      "Tutti i treni di oggi sono in orario.",
+      "La maggior parte dei treni di oggi è in orario."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Negare «tutti sono in ritardo» vuol dire che almeno uno non lo è. Non si sa quanti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «tutti» con «nessuno».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.22",
+   "sat": "luiss-negazioni",
+   "passo": 3,
+   "tipo": "Negazioni",
+   "dati": {
+    "domanda": {
+     "valore": "«Non mancano i motivi per non partire.» Quale affermazione ha lo stesso significato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Ci sono motivi per non partire.",
+      "Non ci sono motivi per non partire.",
+      "Ci sono motivi per partire.",
+      "Bisogna partire."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Non mancano i motivi» vuol dire che i motivi ci sono. Quali motivi? «Per non partire». Quindi: ci sono motivi per non partire.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Annullare tutte le negazioni a caso: «non mancano» si annulla in «ci sono», ma «per non partire» resta com'è.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.23",
+   "sat": "luiss-negazioni",
+   "passo": 3,
+   "tipo": "Analogie",
+   "dati": {
+    "domanda": {
+     "valore": "Termometro sta a temperatura come bilancia sta a:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "peso",
+      "chilogrammo",
+      "negozio",
+      "equilibrio"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il termometro misura la temperatura; la bilancia misura il peso. Il chilogrammo è l'unità di misura, non la grandezza misurata (come il grado per la temperatura).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere l'unità di misura (chilogrammo) al posto della grandezza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.24",
+   "sat": "luiss-negazioni",
+   "passo": 3,
+   "tipo": "Analogie",
+   "dati": {
+    "domanda": {
+     "valore": "Cavallo sta a puledro come mucca sta a:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vitello",
+      "toro",
+      "latte",
+      "stalla"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il puledro è il piccolo del cavallo; il vitello è il piccolo della mucca. Il toro è il maschio adulto, il latte un prodotto, la stalla il luogo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere un termine legato alla mucca ma con un'altra relazione (il maschio, il prodotto, il luogo).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.25",
+   "sat": "luiss-negazioni",
+   "passo": 3,
+   "tipo": "Analogie",
+   "dati": {
+    "domanda": {
+     "valore": "Generoso sta ad avaro come coraggioso sta a:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "vigliacco",
+      "eroe",
+      "coraggio",
+      "forte"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Generoso e avaro sono aggettivi di significato opposto; l'opposto di coraggioso è vigliacco. «Eroe» e «coraggio» sono nomi, «forte» non è un contrario.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Mescolare nomi e aggettivi: se A e B sono aggettivi, anche D deve esserlo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.26",
+   "sat": "luiss-negazioni",
+   "passo": 3,
+   "tipo": "Relazioni d'ordine",
+   "dati": {
+    "domanda": {
+     "valore": "Quattro amici sono seduti in fila. Teo è all'estrema sinistra. Luca non è a un'estremità. Sara è subito a destra di Luca. Ugo è seduto accanto a Teo. Chi è all'estrema destra?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Sara",
+      "Ugo",
+      "Luca",
+      "Teo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Teo è al posto 1 e Ugo, accanto a lui, al posto 2. Luca non è a un'estremità, quindi è al posto 3, e Sara, subito alla sua destra, al posto 4.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi prima dell'ultimo indizio: senza «Ugo accanto a Teo» Luca potrebbe essere al posto 2 o 3.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.27",
+   "sat": "luiss-negazioni",
+   "passo": 3,
+   "tipo": "Relazioni d'ordine",
+   "dati": {
+    "domanda": {
+     "valore": "Al bar il caffè costa più del tè. Il succo costa meno del tè, ma più dell'acqua. Qual è la bevanda più economica?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "L'acqua",
+      "Il succo",
+      "Il tè",
+      "Il caffè"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Caffè > tè > succo > acqua: la più economica è l'acqua.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere «il succo» perché «costa meno» compare accanto al succo: la frase prosegue con «ma più dell'acqua».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.28",
+   "sat": "luiss-negazioni",
+   "passo": 3,
+   "tipo": "Relazioni d'ordine",
+   "dati": {
+    "domanda": {
+     "valore": "Elisa ha preso un voto più alto di Fabio, ma più basso di Gaia. Hiro ha preso un voto più basso di Fabio. Chi ha preso il secondo voto più alto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Elisa",
+      "Fabio",
+      "Gaia",
+      "Hiro"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Gaia > Elisa > Fabio > Hiro: il secondo voto più alto è di Elisa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Mettere Elisa prima di Gaia perché nel testo compare per prima.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.29",
+   "sat": "luiss-negazioni",
+   "passo": 3,
+   "tipo": "Relazioni d'ordine",
+   "dati": {
+    "domanda": {
+     "valore": "Paola è più alta di Rita. Sofia è più bassa di Paola. Quale affermazione è certamente vera?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Paola è la più alta delle tre.",
+      "Rita è più alta di Sofia.",
+      "Sofia è la più bassa delle tre.",
+      "Rita è la più bassa delle tre."
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Paola è più alta di Rita e di Sofia: è la più alta. Tra Rita e Sofia gli indizi non dicono chi sia più alta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere un ordine tra Rita e Sofia che gli indizi non danno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.neg.30",
+   "sat": "luiss-negazioni",
+   "passo": 3,
+   "tipo": "Relazioni d'ordine",
+   "dati": {
+    "domanda": {
+     "valore": "In una gara Ada arriva prima di Bruno e dopo Caio. Dino arriva prima di Caio. Ema arriva dopo Bruno. Chi arriva ultimo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Ema",
+      "Bruno",
+      "Dino",
+      "Ada"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Incatenando: Dino prima di Caio, Caio prima di Ada, Ada prima di Bruno, Bruno prima di Ema. L'ordine è Dino, Caio, Ada, Bruno, Ema: ultimo è Ema.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere «prima» e «dopo» in «Ada arriva prima di Bruno e dopo Caio».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  }
+ ]
+}

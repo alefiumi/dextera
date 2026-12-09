@@ -8,7 +8,7 @@
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
 import {captcha} from '../js/captcha.js';
 import {refreshCorr,corrList} from '../js/correzioni.js';
-const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia','mcb-terapie','mcb-scienze','mcb-igiene','mcb-apparati','luiss-testo','luiss-numeri','luiss-partenza','domande'];
+const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia','mcb-terapie','mcb-scienze','mcb-igiene','mcb-apparati','luiss-testo','luiss-numeri','luiss-logica','luiss-partenza','domande'];
 // domande scritte nel gestionale per i passi dell'anatomia (testi/domande.json, riportate da importa_struttura.py): il file c'è solo dopo la prima
 const FACOLT=new Set(['domande']);
 // test d'ingresso UCBM (fase 6): quesiti per materia (testi/ucbm-<materia>.json); ogni voce è un quesito, mostrato anche come lo vede lo studente

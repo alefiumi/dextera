@@ -53,7 +53,7 @@ export async function loadContent(){
 // Corsi a quiz (Test UCBM, fase 6; corsi MCB): content/<quiz> (generato da testi.py da testi/ucbm-*.json, testi/mcb-*.json) ha i quesiti
 // e i passi dei satelliti. La mappa resta scritta a mano senza passi: qui i satelliti ricevono i loro passi; un pianeta senza passi resta
 // «in arrivo» (pl.in_arrivo) e il corso si apre appena un pianeta è pronto. In un pianeta pronto, un satellite senza passi resta «in arrivo»
-// (s.in_arrivo, galassia LUISS: escono prima 4 satelliti su 9): fuori dai conti, mostrato solo come programma. Galassia LUISS: il riquadro
+// (s.in_arrivo; la galassia LUISS è uscita con 4 satelliti su 9, dalla v0.131.0 tutti e 9): fuori dai conti, mostrato solo come programma. Galassia LUISS: il riquadro
 // «Strategia» di ogni satellite (u.strategie → s.strategia) e le prove intere del corso (u.prove → c.prove: il Test di partenza).
 function mergeQuiz(c,u){
  let any=false;

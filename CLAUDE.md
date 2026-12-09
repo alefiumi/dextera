@@ -134,7 +134,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Super amministratore (SQL: `20261219090000_dextera_superadmin.sql`): v0.129.0, vedi «Super amministratore». Da applicare dall'autore dopo la
   pubblicazione, poi `select admin.aggiungi_superadmin('alessandro.fiumicelli@gmail.com');` dallo SQL Editor.
 - Galassia «Test di ammissione LUISS», primo rilascio (SQL: 4 righe in badge_classes, `20261220090000_dextera_luiss.sql`): v0.130.0, `app_min` 0.130.0,
-  contenuti 50, `mappa.json` v12, vedi «Galassia LUISS». Da pubblicare; poi l'autore applica il file SQL.
+  contenuti 50, `mappa.json` v12, vedi «Galassia LUISS». Pubblicata; l'autore applica il file SQL.
+- Galassia LUISS, secondo rilascio (nessun SQL): v0.131.0, contenuti 51, `mappa.json` v13: tutti i 9 satelliti giocabili (270 quesiti), riquadro
+  «Le materie del test» anche per LUISS, colonna centrale corretta su computer. Da pubblicare.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1752,6 +1754,17 @@ Valutazioni (S3) pubblicato subito con il criterio rigoroso.
   `testi/`, `prova` nella voce): il motore è pronto.
 - Non nominare: prezzi, calendario, nomi di corsi o metodi altrui, promesse di risultati. Il diagnostico è «una fotografia del punto di partenza,
   non un voto».
+- **Secondo rilascio** (v0.131.0, 09/12/2026, chiesto dall'autore): i 5 satelliti «in arrivo» hanno i loro 30 quesiti (10 per passo, con
+  `strategie`): `luiss-brano` (`luiss.br.NN`, 7 brani nuovi), `luiss-calcolo` (`luiss.calc.NN`), `luiss-geometria` (`luiss.geo.NN`, niente solidi)
+  in `testi/luiss-testo.json` e `luiss-numeri.json`; `luiss-condizioni` (`luiss.cond.NN`) e `luiss-negazioni` (`luiss.neg.NN`, ordinamenti con
+  soluzione unica controllata) nel file nuovo `testi/luiss-logica.json` (`testi.py` legge da solo ogni `testi/luiss-*.json`; tipo aggiunto in
+  `TIPI` della revisione). Scritti dall'AI: da verificare. Nessun satellite resta «in arrivo» (il meccanismo resta per i rilasci futuri).
+  Riquadro «Le materie del test» (`materieHtml()`/`testDi()` in `path.js`) anche per LUISS: icone 📖 🔢 🧩 in `MICO`, «con il Test di partenza»
+  al posto di «con la simulazione del test», senza `domande_test` (la ripartizione per area non è pubblicata); la frase sull'anatomia dentro
+  Biologia solo se c'è UCBM. Simulazioni intere: il pacchetto dice di usare solo le tre simulazioni ricevute, non ancora arrivate; nessuna
+  simulazione estratta dalla banca come per UCBM finché l'autore non decide.
+  Su computer, nelle schermate senza figura (`.pg`) riquadro «Esatto!» (`#panel .fbh`) e pulsanti Avanti/Inizia avevano un margine proprio che
+  vinceva su `.pg #panel>*` e uscivano a sinistra della colonna: regola `body.pg #panel>:is(*,.fbh,button.btn)` in fondo a `style.css`.
 - Provato in locale (python3 -m http.server, pannello del browser): scelta della galassia, sistema, Test di partenza con tempo aggiuntivo,
   invio, resoconto, satellite con tabella, strategia e trappola, revisione. Nel pannello il service worker non si registra (anche uno vuoto):
   la copia offline non è stata provata qui.

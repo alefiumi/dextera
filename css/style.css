@@ -971,6 +971,9 @@ button.opt[data-l=opt]:active,button.opt[data-l=cans]:active,button.opt[data-l=h
 #panel button.btn[data-l=next],#panel button.btn[data-l=go]{display:block;width:100%;text-align:center;font-size:17px;font-weight:700;min-height:52px;border-radius:16px;background:var(--acc);color:var(--on-acc);border-color:var(--acc);box-shadow:0 4px 0 color-mix(in srgb,var(--acc) 60%,#000);margin:12px 0 4px}
 #panel button.btn[data-l=next]:active,#panel button.btn[data-l=go]:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
 @media (prefers-reduced-motion:reduce){#panel button.btn[data-l=next]:active,#panel button.btn[data-l=go]:active{transform:none}}
+/* schermate senza figura (.pg: quesiti UCBM e LUISS, prove intere): ogni elemento resta nella colonna centrale, anche quelli con un
+   margine proprio (riquadro «Esatto!», pulsanti Avanti e Inizia); :is() alza la precedenza sopra #panel .fbh e #panel button.btn (v0.131.0) */
+body.pg #panel>:is(*,.fbh,button.btn){margin-left:auto;margin-right:auto}
 .lname input{border-width:2px}.lname input:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 .res{padding:6px 0}
 .res>.kick{color:var(--acc)}

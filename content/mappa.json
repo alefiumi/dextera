@@ -1,5 +1,5 @@
 {
- "version": 12,
+ "version": 13,
  "nota": "Mappa delle competenze di Dextera (sezione 2 della specifica). Id delle strutture: ossa e muscoli come in content/corpo.json, reperi 'r.' + nome inglese di atlante/dati.json (lm) in minuscolo con i trattini. I reperi sono quelli visibili da fuori nel 3D (atlante/build/visibili.json); sulle ossa condivise tra più satelliti la divisione per posizione è in divisione_reperi, confermata dall'autore. Corso «neurologia» (dal corso del Dott. Benevento): strutture con id n.<voce di testi/neuro.json>; passi strutture, dove, funzione, lesione, connessioni e progetto (casi di testi/casi.json, modulo neuro).",
  "divisione_reperi": {
   "stato": "confermato",
@@ -1460,7 +1460,7 @@
    "in_arrivo": true,
    "quiz": "luiss.json",
    "opzioni": [3, 4],
-   "nota": "Galassia «Test di ammissione LUISS» (decisa il 9/12/2026): corso a quiz con 3 passi da 10 quesiti per satellite (Il metodo, Esercizi, Quesiti come nel test), 3 o 4 opzioni per quesito come nel test (opzioni). I passi arrivano da content/luiss.json, generato da testi.py da testi/luiss-testo.json e luiss-numeri.json (quesiti scritti dall'AI: da verificare); un satellite senza passi resta «in arrivo». Prima uscita: Vero, falso o non ricavabile, Valutazioni, Problem solving, Grafici e tabelle, con il Test di partenza (50 quesiti, testi/luiss-partenza.json) e il motore della simulazione «stile LUISS» (js/ammissione.js). Pianeti e satelliti seguono le aree della preparazione al test; nessun syllabus ufficiale è pubblicato.",
+   "nota": "Galassia «Test di ammissione LUISS» (decisa il 9/12/2026): corso a quiz con 3 passi da 10 quesiti per satellite (Il metodo, Esercizi, Quesiti come nel test), 3 o 4 opzioni per quesito come nel test (opzioni). I passi arrivano da content/luiss.json, generato da testi.py da testi/luiss-testo.json, luiss-numeri.json e luiss-logica.json (quesiti scritti dall'AI: da verificare); un satellite senza passi resta «in arrivo». Prima uscita (v0.130.0): Vero, falso o non ricavabile, Valutazioni, Problem solving, Grafici e tabelle, con il Test di partenza (50 quesiti, testi/luiss-partenza.json) e il motore della simulazione «stile LUISS» (js/ammissione.js). Dalla v0.131.0 tutti i 9 satelliti hanno i passi (270 quesiti più i 50 del Test di partenza). Pianeti e satelliti seguono le aree della preparazione al test; nessun syllabus ufficiale è pubblicato.",
    "fonte": "Formato del test dalle pagine ufficiali di preparazione al test di ammissione (50 quesiti, 75 minuti); punteggio +1 / 0 / −0,25 e navigazione solo in avanti dalla guida del ciclo precedente: da verificare sul bando 2027/28. Dextera non è prodotta né approvata da LUISS.",
    "pianeti": [
     {

@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "tipo": "luiss-numeri",
  "nota": "Galassia «Test di ammissione LUISS» (sezione Test LUISS di Dextera, decisa il 9/12/2026): corso a quiz con 3 passi da 10 quesiti per satellite, passo 1 Il metodo (con il concetto da presentare prima della domanda), 2 Esercizi, 3 Quesiti come nel test (solo scelta, con il tempo). opzioni: 3 o 4, la prima è quella giusta; «ordine» (facoltativo) è l'ordine fisso in cui si mostrano (indici delle opzioni): vale per vero / falso / non ricavabile e per le valutazioni, che hanno sempre le stesse tre risposte nello stesso ordine; senza «ordine» l'app le mescola. tabella: dati di un grafico o di una tabella ({titolo, colonne, righe}), mostrati come tabella dopo il primo paragrafo della domanda. trappola: l'errore tipico, mostrato dopo la risposta. strategie: il riquadro «Strategia» di ogni satellite, compreso il metodo di eliminazione. Quesiti, strategie e criterio delle valutazioni (conferma solo se necessaria, va contro solo se la rende necessariamente falsa, nel dubbio non ha influenza) scritti dall'AI il 9/12/2026: tutto da verificare con un docente. Brani e dati sono inventati: non descrivono luoghi o fatti reali.",
  "campi": {
@@ -12,8 +12,18 @@
   "trappola": "Trappola (l'errore tipico)"
  },
  "strategie": {
+  "luiss-calcolo": {
+   "valore": "1. Stima prima di calcolare: l'ordine di grandezza spesso basta a scartare due opzioni.\n2. Frazioni: stesso denominatore per sommare; per dividere moltiplica per il reciproco. Decimali: in un prodotto le cifre dopo la virgola si sommano.\n3. Potenze con la stessa base: nel prodotto sommi gli esponenti, nel quoziente li sottrai, nella potenza di potenza li moltiplichi. Esponente 1/2 = radice quadrata.\n4. Percentuali: la variazione si calcola sul valore di partenza; due aumenti del 10% non fanno il 20%.\n5. Equivalenze: conta i gradini; ogni gradino vale 10 per le lunghezze, 100 per le superfici, 1.000 per i volumi (1 litro = 1 dm³).\n6. Equazioni e proporzioni: alla fine sostituisci il risultato e controlla.\nMetodo di eliminazione: senza calcolatrice conviene provare le opzioni nell'equazione o nella proporzione; scarta quelle con l'unità di misura o l'ordine di grandezza sbagliati.",
+   "fonte": "AI",
+   "stato": "da verificare"
+  },
   "luiss-problemi": {
    "valore": "1. Leggi la domanda per prima: che cosa ti chiede, e in quale unità di misura?\n2. Separa i dati utili da quelli che non servono e porta tutto nelle stesse unità (minuti in ore, centimetri in chilometri).\n3. Riconosci la famiglia: lavoro a ritmo uguale (persone × tempo), lavoro a ritmo diverso (si sommano le parti fatte in un'ora), equazioni (una lettera per ciò che non conosci), distanza, velocità e tempo, proporzioni e percentuali (diretta o inversa?).\n4. Stima il risultato prima di calcolare e controlla alla fine che torni con il testo.\nMetodo di eliminazione: scarta le opzioni impossibili prima di fare i conti (insieme si fa prima del più veloce da solo; con più persone il tempo cala; il totale è più grande di una parte). Spesso ne resta una sola.",
+   "fonte": "AI",
+   "stato": "da verificare"
+  },
+  "luiss-geometria": {
+   "valore": "1. Disegna la figura, anche a mano libera, e scrivi sopra le misure date.\n2. Area o perimetro? Guarda le unità nelle opzioni: cm² è un'area, cm una lunghezza.\n3. Formule da avere pronte: rettangolo b × h; triangolo b × h : 2; trapezio (B + b) × h : 2; rombo D × d : 2; cerchio π r² e 2 π r.\n4. Ogni volta che c'è un angolo retto (diagonali, distanze tra punti, altezze), pensa a Pitagora; ricorda le terne 3-4-5, 6-8-10, 5-12-13.\n5. Rette y = mx + q: m è la pendenza, q il punto sull'asse y. Parallele: stessa m. Perpendicolari: m₁ × m₂ = −1. Un punto sta sulla retta se sostituendo la x esce la sua y.\nMetodo di eliminazione: sostituisci i punti delle opzioni nelle equazioni; scarta i risultati impossibili (una diagonale più lunga della somma dei lati, un'area con l'unità di una lunghezza).",
    "fonte": "AI",
    "stato": "da verificare"
   },
@@ -24,6 +34,1158 @@
   }
  },
  "voci": [
+  {
+   "id": "luiss.calc.01",
+   "sat": "luiss-calcolo",
+   "passo": 1,
+   "tipo": "Frazioni e decimali",
+   "dati": {
+    "concetto": {
+     "valore": "Per sommare due frazioni le porti allo stesso denominatore (il minimo comune multiplo dei denominatori), poi sommi solo i numeratori. Stima di controllo: 3/4 è quasi 1 e 1/6 è poco, quindi il risultato è poco meno di 1.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quanto fa 3/4 + 1/6?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "11/12",
+      "4/10",
+      "2/5",
+      "1/6"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      "11/12"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il minimo comune denominatore di 4 e 6 è 12: 3/4 = 9/12 e 1/6 = 2/12. 9/12 + 2/12 = 11/12.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare numeratori e denominatori (3 + 1 = 4, 4 + 6 = 10): le frazioni si sommano solo con lo stesso denominatore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.02",
+   "sat": "luiss-calcolo",
+   "passo": 1,
+   "tipo": "Frazioni e decimali",
+   "dati": {
+    "concetto": {
+     "valore": "Da decimale a frazione: al numeratore il numero senza virgola, al denominatore 1 seguito da tanti zeri quante sono le cifre dopo la virgola (0,35 → 35/100). Poi semplifichi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quale frazione è uguale a 0,35?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "7/20",
+      "35/10",
+      "7/2",
+      "3/5"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      "7/20"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "0,35 = 35/100. Dividendo numeratore e denominatore per 5: 7/20.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Mettere 10 al denominatore (35/10 = 3,5): con due cifre dopo la virgola il denominatore è 100.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.03",
+   "sat": "luiss-calcolo",
+   "passo": 1,
+   "tipo": "Potenze e radici",
+   "dati": {
+    "concetto": {
+     "valore": "Proprietà delle potenze con la stessa base: nel prodotto si sommano gli esponenti (aᵐ × aⁿ = aᵐ⁺ⁿ), nel quoziente si sottraggono (aᵐ : aⁿ = aᵐ⁻ⁿ), la potenza di una potenza moltiplica gli esponenti ((aᵐ)ⁿ = aᵐˣⁿ).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quanto fa 2³ × 2⁴?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2⁷",
+      "2¹²",
+      "4⁷",
+      "4¹²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Con la stessa base, nel prodotto gli esponenti si sommano: 2³ × 2⁴ = 2³⁺⁴ = 2⁷ (cioè 128).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Moltiplicare gli esponenti (2¹²) o moltiplicare anche le basi (4⁷).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.04",
+   "sat": "luiss-calcolo",
+   "passo": 1,
+   "tipo": "Potenze e radici",
+   "dati": {
+    "concetto": {
+     "valore": "Esponente 1/2 vuol dire radice quadrata: a^(1/2) = √a. La radice di una frazione è la radice del numeratore fratto la radice del denominatore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quanto vale (9/25)^(1/2)?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "3/5",
+      "9/50",
+      "81/625",
+      "5/3"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      "3/5",
+      "0,6"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'esponente 1/2 è la radice quadrata: √(9/25) = √9 / √25 = 3/5. Controllo: (3/5)² = 9/25.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Moltiplicare per 1/2 (9/50) invece di fare la radice, o elevare al quadrato (81/625).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.05",
+   "sat": "luiss-calcolo",
+   "passo": 1,
+   "tipo": "Percentuali",
+   "dati": {
+    "concetto": {
+     "valore": "Percentuale di un numero: numero × percentuale : 100. Senza calcolatrice conviene spezzarla: il 10% si trova spostando la virgola di un posto, il 5% è la metà del 10%, l'1% sposta la virgola di due posti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quanto è il 15% di 240?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "36",
+      "16",
+      "3,6",
+      "225"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      36
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "15% di 240 = 240 × 15 : 100 = 36. Più veloce: il 10% è 24, il 5% è 12, insieme 36.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Spostare male la virgola (3,6) o sottrarre invece di calcolare la parte (225 = 240 − 15).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.06",
+   "sat": "luiss-calcolo",
+   "passo": 1,
+   "tipo": "Percentuali",
+   "unita": "%",
+   "dati": {
+    "concetto": {
+     "valore": "Variazione percentuale = (valore finale − valore iniziale) : valore iniziale × 100. Il denominatore è sempre il valore di partenza: per questo +25% e −20% possono descrivere lo stesso salto (da 80 a 100 e da 100 a 80).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Il prezzo di un libro passa da 80 € a 100 €. Di quanto è aumentato, in percentuale?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "25%",
+      "20%",
+      "80%",
+      "125%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      25
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Aumento: 100 − 80 = 20 €. Rispetto al prezzo iniziale: 20 : 80 = 0,25, cioè il 25%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dividere per il valore finale (20 : 100 = 20%): la variazione si calcola sempre sul valore di partenza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.07",
+   "sat": "luiss-calcolo",
+   "passo": 1,
+   "tipo": "Equivalenze",
+   "dati": {
+    "concetto": {
+     "valore": "Equivalenze: conta i gradini tra le due unità (km, hm, dam, m, dm, cm, mm). Per le lunghezze ogni gradino vale 10, per le superfici 100, per i volumi 1.000. Scendendo verso unità più piccole si moltiplica.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "2,4 m² sono uguali a:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "24.000 cm²",
+      "240 cm²",
+      "2.400 cm²",
+      "240.000 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Da m² a cm² ci sono due gradini (m² → dm² → cm²) e per le superfici ogni gradino vale 100: 2,4 × 100 × 100 = 24.000 cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare il fattore 10 delle lunghezze (240) o un solo gradino (2.400): per le superfici ogni gradino vale 100.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.08",
+   "sat": "luiss-calcolo",
+   "passo": 1,
+   "tipo": "Equazioni e sistemi",
+   "dati": {
+    "concetto": {
+     "valore": "Equazione di primo grado: sposta i termini con la x da una parte e i numeri dall'altra, cambiando il segno a ciò che passa dall'altra parte dell'uguale. Alla fine dividi per il numero davanti alla x. Controlla sempre sostituendo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Risolvi: 5x − 7 = 2x + 8",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "x = 5",
+      "x = −5",
+      "x = 1/3",
+      "x = 15/7"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      5
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Porta le x a sinistra e i numeri a destra: 5x − 2x = 8 + 7, quindi 3x = 15 e x = 5. Controllo: 5 × 5 − 7 = 18 e 2 × 5 + 8 = 18.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sbagliare i segni nello spostare i termini (x = −5).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.09",
+   "sat": "luiss-calcolo",
+   "passo": 1,
+   "tipo": "Proporzioni e medie",
+   "dati": {
+    "concetto": {
+     "valore": "Proporzione a : b = c : d: il prodotto dei medi (b × c) è uguale al prodotto degli estremi (a × d). Per trovare un termine incognito moltiplichi i due termini «in croce» con lui e dividi per il terzo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Trova x nella proporzione 4 : 10 = 6 : x",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "15",
+      "2,4",
+      "12",
+      "60"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      15
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In una proporzione il prodotto dei medi è uguale al prodotto degli estremi: 4 × x = 10 × 6 = 60, quindi x = 15.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Moltiplicare i termini sbagliati (4 × 6 : 10 = 2,4) o fermarsi al prodotto (60).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.10",
+   "sat": "luiss-calcolo",
+   "passo": 1,
+   "tipo": "Proporzioni e medie",
+   "dati": {
+    "concetto": {
+     "valore": "Media = somma dei valori : numero dei valori. Funziona anche al contrario: somma = media × numero dei valori. Quando la domanda chiede un valore mancante, passa dal totale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Luca ha preso 6, 7 e 8 nei primi tre compiti. Che voto deve prendere nel quarto per avere la media di 7,5?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "9",
+      "7",
+      "8",
+      "10"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      9
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Per avere 7,5 di media su 4 compiti la somma deve essere 7,5 × 4 = 30. Finora ha 6 + 7 + 8 = 21: serve 30 − 21 = 9.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare la media dei voti già presi (7) senza ragionare sul totale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.11",
+   "sat": "luiss-calcolo",
+   "passo": 2,
+   "tipo": "Frazioni e decimali",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto sono i 2/3 dei 3/4 di 120?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "60",
+      "80",
+      "90",
+      "45"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      60
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I 3/4 di 120 sono 90; i 2/3 di 90 sono 60. Più veloce: 2/3 × 3/4 = 1/2, e la metà di 120 è 60.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi a metà calcolo (90 sono i 3/4 di 120) o applicare una sola frazione (80 sono i 2/3 di 120).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.12",
+   "sat": "luiss-calcolo",
+   "passo": 2,
+   "tipo": "Frazioni e decimali",
+   "dati": {
+    "domanda": {
+     "valore": "Quale di queste frazioni è la più grande?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2/3",
+      "5/8",
+      "3/5",
+      "7/12"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Con denominatore comune 120: 2/3 = 80/120, 5/8 = 75/120, 3/5 = 72/120, 7/12 = 70/120. La più grande è 2/3. In alternativa: 2/3 ≈ 0,67, 5/8 = 0,625, 3/5 = 0,6, 7/12 ≈ 0,58.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Guardare solo il numeratore o solo il denominatore più grande.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.13",
+   "sat": "luiss-calcolo",
+   "passo": 2,
+   "tipo": "Potenze e radici",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto fa 10⁻² × 10⁵ : 10²?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10",
+      "1.000",
+      "0,1",
+      "10⁻⁹"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      10
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Stessa base: si sommano e sottraggono gli esponenti. −2 + 5 − 2 = 1, quindi 10¹ = 10.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare il segno meno dell'esponente (2 + 5 − 2 = 5) o moltiplicare gli esponenti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.14",
+   "sat": "luiss-calcolo",
+   "passo": 2,
+   "tipo": "Potenze e radici",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto fa √50 + √8?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "7√2",
+      "√58",
+      "10√2",
+      "4√2"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "√50 = √(25 × 2) = 5√2 e √8 = √(4 × 2) = 2√2. Sommando i termini simili: 5√2 + 2√2 = 7√2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare sotto la stessa radice (√58): la radice di una somma non è la somma delle radici.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.15",
+   "sat": "luiss-calcolo",
+   "passo": 2,
+   "tipo": "Percentuali",
+   "unita": "€",
+   "dati": {
+    "domanda": {
+     "valore": "Dopo uno sconto del 30% un paio di scarpe costa 56 €. Quanto costava prima dello sconto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "80 €",
+      "72,80 €",
+      "86 €",
+      "186,67 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      80
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Dopo lo sconto si paga il 70% del prezzo iniziale. 56 € = 70% del prezzo, quindi il prezzo è 56 : 0,70 = 80 €. Controllo: il 30% di 80 è 24, e 80 − 24 = 56.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Aggiungere il 30% a 56 € (72,80 €): lo sconto era calcolato sul prezzo iniziale, non su quello finale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.16",
+   "sat": "luiss-calcolo",
+   "passo": 2,
+   "tipo": "Percentuali",
+   "unita": "%",
+   "dati": {
+    "domanda": {
+     "valore": "Un abbonamento aumenta del 10% un anno e di un altro 10% l'anno dopo. In tutto, di quanto è aumentato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "21%",
+      "20%",
+      "11%",
+      "10%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      21
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Con 100 € iniziali: +10% → 110 €; +10% di 110 € → 121 €. In tutto +21%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare le percentuali (20%): il secondo aumento si calcola su un prezzo già aumentato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.17",
+   "sat": "luiss-calcolo",
+   "passo": 2,
+   "tipo": "Equivalenze",
+   "unita": "litri",
+   "dati": {
+    "domanda": {
+     "valore": "Quanti litri contiene un serbatoio di 0,45 m³?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "450",
+      "45",
+      "4.500",
+      "0,45"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      450
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "1 litro = 1 dm³, e da m³ a dm³ c'è un gradino che per i volumi vale 1.000: 0,45 × 1.000 = 450 dm³, cioè 450 litri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare il fattore 10 o 100 invece di 1.000 per i volumi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.18",
+   "sat": "luiss-calcolo",
+   "passo": 2,
+   "tipo": "Equazioni e sistemi",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvi il sistema: x + y = 10 e x − y = 4",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "x = 7, y = 3",
+      "x = 3, y = 7",
+      "x = 6, y = 4",
+      "x = 5, y = 5"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Sommando le due equazioni: 2x = 14, quindi x = 7. Dalla prima: y = 10 − 7 = 3. Controllo: 7 − 3 = 4.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire i valori (x = 3, y = 7): non rispetta x − y = 4. Controlla sempre in tutte e due le equazioni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.19",
+   "sat": "luiss-calcolo",
+   "passo": 2,
+   "tipo": "Proporzioni e medie",
+   "unita": "€",
+   "dati": {
+    "domanda": {
+     "valore": "3 kg di farina costano 4,20 €. Quanto costano 5 kg della stessa farina?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "7,00 €",
+      "6,20 €",
+      "2,52 €",
+      "8,40 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      7,
+      "7,00"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un kg costa 4,20 : 3 = 1,40 €. 5 kg costano 5 × 1,40 = 7,00 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Aggiungere 2 € perché ci sono 2 kg in più (6,20 €) o invertire la proporzione (2,52 €).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.20",
+   "sat": "luiss-calcolo",
+   "passo": 2,
+   "tipo": "Equazioni e sistemi",
+   "dati": {
+    "domanda": {
+     "valore": "Se x + y = 5 e x · y = 4, quanto vale x² + y²?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "17",
+      "21",
+      "25",
+      "9"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      17
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "(x + y)² = x² + 2xy + y². Quindi 25 = x² + y² + 8, e x² + y² = 17. Controllo con i numeri: x = 1 e y = 4 danno 1 + 16 = 17.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che (x + y)² sia uguale a x² + y² (25): manca il doppio prodotto 2xy.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.21",
+   "sat": "luiss-calcolo",
+   "passo": 3,
+   "tipo": "Frazioni e decimali",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto fa 1 : (1/2 + 1/3)?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "6/5",
+      "5/6",
+      "5",
+      "1/5"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "1/2 + 1/3 = 3/6 + 2/6 = 5/6. Dividere 1 per 5/6 vuol dire moltiplicare per il reciproco: 6/5.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi alla somma (5/6) senza fare la divisione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.22",
+   "sat": "luiss-calcolo",
+   "passo": 3,
+   "tipo": "Frazioni e decimali",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto fa 0,2 × 0,3?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "0,06",
+      "0,6",
+      "0,006",
+      "6"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "2 × 3 = 6; le cifre decimali in tutto sono due, quindi 0,06.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Mettere una sola cifra decimale (0,6): nel prodotto le cifre decimali si sommano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.23",
+   "sat": "luiss-calcolo",
+   "passo": 3,
+   "tipo": "Potenze e radici",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto fa (2³)² : 2⁴?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "4",
+      "2",
+      "16",
+      "8"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "(2³)² = 2⁶ (gli esponenti si moltiplicano); 2⁶ : 2⁴ = 2² = 4.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare gli esponenti nella potenza di potenza (2⁵ : 2⁴ = 2).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.24",
+   "sat": "luiss-calcolo",
+   "passo": 3,
+   "tipo": "Percentuali",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto è il 25% del 30% di 400?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "30",
+      "120",
+      "100",
+      "220"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il 30% di 400 è 120; il 25% di 120 è 30.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi al primo passaggio (120) o sommare le percentuali (55% di 400 = 220).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.25",
+   "sat": "luiss-calcolo",
+   "passo": 3,
+   "tipo": "Percentuali",
+   "dati": {
+    "domanda": {
+     "valore": "Gli abitanti di un paese passano da 2.500 a 2.000. Qual è la variazione percentuale?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "−20%",
+      "−25%",
+      "−50%",
+      "−80%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Diminuzione: 500 abitanti. Rispetto al valore iniziale: 500 : 2.500 = 0,20, cioè −20%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dividere per il valore finale (500 : 2.000 = 25%).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.26",
+   "sat": "luiss-calcolo",
+   "passo": 3,
+   "tipo": "Equivalenze",
+   "dati": {
+    "domanda": {
+     "valore": "1,2 dm² sono uguali a:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "120 cm²",
+      "12 cm²",
+      "1.200 cm²",
+      "0,12 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Da dm² a cm² c'è un gradino, che per le superfici vale 100: 1,2 × 100 = 120 cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare il fattore 10 delle lunghezze (12 cm²).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.27",
+   "sat": "luiss-calcolo",
+   "passo": 3,
+   "tipo": "Equazioni e sistemi",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvi: 3(x − 2) = x + 4",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "x = 5",
+      "x = 3",
+      "x = 1",
+      "x = 2"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "3x − 6 = x + 4, quindi 2x = 10 e x = 5. Controllo: 3 × 3 = 9 e 5 + 4 = 9.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Moltiplicare per 3 solo la x (3x − 2 = x + 4 dà x = 3).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.28",
+   "sat": "luiss-calcolo",
+   "passo": 3,
+   "tipo": "Equazioni e sistemi",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvi: x/2 + x/3 = 10",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "x = 12",
+      "x = 2",
+      "x = 6",
+      "x = 50"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Denominatore comune 6: 3x/6 + 2x/6 = 5x/6 = 10, quindi x = 12. Controllo: 6 + 4 = 10.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare i denominatori come se x/2 + x/3 fosse x/5 (x = 50), o dimenticare il denominatore (5x = 10).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.29",
+   "sat": "luiss-calcolo",
+   "passo": 3,
+   "tipo": "Proporzioni e medie",
+   "dati": {
+    "domanda": {
+     "valore": "Quattro amici hanno in media 20 anni. Si aggiunge un quinto amico e la media sale a 22 anni. Quanti anni ha il quinto amico?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "30",
+      "22",
+      "24",
+      "26"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Prima la somma delle età è 20 × 4 = 80. Dopo è 22 × 5 = 110. Il quinto amico ha 110 − 80 = 30 anni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che il nuovo arrivato abbia l'età della nuova media (22).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.calc.30",
+   "sat": "luiss-calcolo",
+   "passo": 3,
+   "tipo": "Potenze e radici",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto fa 0,0004 × 5.000?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2",
+      "20",
+      "0,2",
+      "200"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "0,0004 = 4 × 10⁻⁴ e 5.000 = 5 × 10³. Il prodotto è 20 × 10⁻¹ = 2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sbagliare di una potenza di 10 nel contare gli zeri e le cifre decimali.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
   {
    "id": "luiss.prob.01",
    "sat": "luiss-problemi",
@@ -1210,6 +2372,1125 @@
     },
     "trappola": {
      "valore": "Pensare che +20% e −20% si annullino: il secondo 20% si calcola su un prezzo più alto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.01",
+   "sat": "luiss-geometria",
+   "passo": 1,
+   "tipo": "Aree e perimetri",
+   "unita": "cm²",
+   "dati": {
+    "concetto": {
+     "valore": "Area e perimetro: il perimetro è la lunghezza del contorno (si misura in cm), l'area è la superficie dentro (si misura in cm²). Rettangolo: area = base × altezza; perimetro = 2 × (base + altezza). L'unità di misura nelle opzioni ti dice già quale delle due ti chiedono.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un rettangolo ha i lati di 8 cm e 5 cm. Qual è la sua area?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "40 cm²",
+      "26 cm²",
+      "13 cm²",
+      "80 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      40
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Area del rettangolo = base × altezza = 8 × 5 = 40 cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Calcolare il perimetro (2 × (8 + 5) = 26 cm) al posto dell'area.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.02",
+   "sat": "luiss-geometria",
+   "passo": 1,
+   "tipo": "Aree e perimetri",
+   "unita": "cm²",
+   "dati": {
+    "concetto": {
+     "valore": "Triangolo: area = base × altezza : 2. L'altezza è perpendicolare alla base (non è un lato obliquo). Trapezio: (base maggiore + base minore) × altezza : 2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un triangolo ha base 10 cm e altezza 6 cm. Qual è la sua area?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "30 cm²",
+      "60 cm²",
+      "16 cm²",
+      "15 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      30
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Area del triangolo = base × altezza : 2 = 10 × 6 : 2 = 30 cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare di dividere per 2 (60 cm²): un triangolo è metà del rettangolo con la stessa base e la stessa altezza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.03",
+   "sat": "luiss-geometria",
+   "passo": 1,
+   "tipo": "Teorema di Pitagora",
+   "unita": "cm",
+   "dati": {
+    "concetto": {
+     "valore": "Teorema di Pitagora (solo nei triangoli rettangoli): ipotenusa² = cateto² + cateto². Per un cateto: cateto² = ipotenusa² − altro cateto². Terne da ricordare: 3-4-5 e i suoi multipli (6-8-10, 9-12-15), 5-12-13.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "In un triangolo rettangolo i cateti misurano 6 cm e 8 cm. Quanto misura l'ipotenusa?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10 cm",
+      "14 cm",
+      "7 cm",
+      "100 cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      10
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Teorema di Pitagora: ipotenusa² = 6² + 8² = 36 + 64 = 100, quindi l'ipotenusa è √100 = 10 cm.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare i cateti (14 cm) o dimenticare la radice (100).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.04",
+   "sat": "luiss-geometria",
+   "passo": 1,
+   "tipo": "Aree e perimetri",
+   "unita": "cm²",
+   "dati": {
+    "concetto": {
+     "valore": "Trapezio: area = (B + b) × h : 2, cioè la media delle due basi per l'altezza. Controllo di buon senso: l'area sta tra quella del rettangolo con la base minore (8 × 5 = 40) e quella con la base maggiore (12 × 5 = 60).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un trapezio ha le basi di 12 cm e 8 cm e l'altezza di 5 cm. Qual è la sua area?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "50 cm²",
+      "100 cm²",
+      "25 cm²",
+      "480 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      50
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Area del trapezio = (base maggiore + base minore) × altezza : 2 = (12 + 8) × 5 : 2 = 50 cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare di dividere per 2 (100 cm²) o moltiplicare tutte le misure (12 × 8 × 5 = 480).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.05",
+   "sat": "luiss-geometria",
+   "passo": 1,
+   "tipo": "Cerchio",
+   "dati": {
+    "concetto": {
+     "valore": "Cerchio: area = π r²; circonferenza = 2 π r = π × diametro. Attenzione se il testo dà il diametro: il raggio è la metà.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Qual è l'area di un cerchio di raggio 5 cm?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "25π cm²",
+      "10π cm²",
+      "5π cm²",
+      "100π cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Area del cerchio = π × raggio² = π × 25 = 25π cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere area e circonferenza (10π cm è la circonferenza) o usare il diametro al posto del raggio (100π).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.06",
+   "sat": "luiss-geometria",
+   "passo": 1,
+   "tipo": "Cerchio",
+   "dati": {
+    "concetto": {
+     "valore": "Circonferenza = π × d = 2 π r. Se la domanda dà il diametro, non serve passare dal raggio. Se le opzioni sono in cm (non in cm²), stai cercando una lunghezza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quanto misura la circonferenza di un cerchio con diametro 14 cm?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "14π cm",
+      "7π cm",
+      "28π cm",
+      "49π cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Circonferenza = π × diametro = 14π cm (oppure 2 × π × 7).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Calcolare l'area (49π cm²) o raddoppiare il diametro (28π).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.07",
+   "sat": "luiss-geometria",
+   "passo": 1,
+   "tipo": "Rette nel piano",
+   "dati": {
+    "concetto": {
+     "valore": "Retta y = mx + q: m è la pendenza (m > 0 la retta sale, m < 0 scende, m = 0 è orizzontale), q è il punto in cui la retta taglia l'asse y, cioè (0; q).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Com'è la retta y = −2x + 3?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Decrescente, e taglia l'asse y nel punto (0; 3)",
+      "Crescente, e taglia l'asse y nel punto (0; 3)",
+      "Decrescente, e taglia l'asse y nel punto (0; −2)",
+      "Crescente, e passa per l'origine"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Nella forma y = mx + q, m = −2 è la pendenza: negativa, quindi la retta scende (decrescente). q = 3 è il punto in cui taglia l'asse y: (0; 3).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare m e q: −2 è la pendenza, non il punto sull'asse y.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.08",
+   "sat": "luiss-geometria",
+   "passo": 1,
+   "tipo": "Rette nel piano",
+   "dati": {
+    "concetto": {
+     "valore": "Parallele: stessa pendenza m (e q diverso; se anche q è uguale, è la stessa retta). Perpendicolari: il prodotto delle pendenze è −1, cioè una pendenza è l'opposto del reciproco dell'altra (2 e −1/2).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quale retta è parallela a y = 3x + 1?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "y = 3x − 5",
+      "y = −3x + 1",
+      "y = −(1/3)x + 1",
+      "y = x + 3"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Due rette sono parallele quando hanno la stessa pendenza m. y = 3x − 5 ha m = 3 come y = 3x + 1 (q diverso: non è la stessa retta).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Guardare q (il termine noto) invece di m.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.09",
+   "sat": "luiss-geometria",
+   "passo": 1,
+   "tipo": "Rette nel piano",
+   "dati": {
+    "concetto": {
+     "valore": "Perpendicolari: m₁ × m₂ = −1. Dalla pendenza m trovi la perpendicolare cambiando il segno e capovolgendo: 2 → −1/2; −3 → 1/3.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quale retta è perpendicolare a y = 2x + 1?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "y = −(1/2)x + 4",
+      "y = 2x − 3",
+      "y = −2x + 1",
+      "y = (1/2)x + 4"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Due rette sono perpendicolari quando il prodotto delle pendenze è −1: 2 × (−1/2) = −1. Quindi la pendenza giusta è −1/2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Prendere solo l'opposto (−2) o solo il reciproco (1/2): servono tutti e due.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.10",
+   "sat": "luiss-geometria",
+   "passo": 1,
+   "tipo": "Angoli",
+   "unita": "°",
+   "dati": {
+    "concetto": {
+     "valore": "Angoli: la somma degli angoli interni è 180° in ogni triangolo e 360° in ogni quadrilatero. In un poligono con n lati la somma è (n − 2) × 180°.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un triangolo ha due angoli di 50° e 70°. Quanto misura il terzo angolo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "60°",
+      "120°",
+      "240°",
+      "30°"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      60
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La somma degli angoli interni di un triangolo è 180°: 180° − 50° − 70° = 60°.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi alla somma dei due angoli (120°).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.11",
+   "sat": "luiss-geometria",
+   "passo": 2,
+   "tipo": "Aree e perimetri",
+   "unita": "cm²",
+   "dati": {
+    "domanda": {
+     "valore": "Un quadrato ha il perimetro di 36 cm. Qual è la sua area?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "81 cm²",
+      "36 cm²",
+      "144 cm²",
+      "18 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      81
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il lato è 36 : 4 = 9 cm; l'area è 9 × 9 = 81 cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere perimetro e area (36), o usare il perimetro come lato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.12",
+   "sat": "luiss-geometria",
+   "passo": 2,
+   "tipo": "Aree e perimetri",
+   "unita": "cm",
+   "dati": {
+    "domanda": {
+     "valore": "Un rettangolo ha area 48 cm² e base 8 cm. Qual è il suo perimetro?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "28 cm",
+      "14 cm",
+      "40 cm",
+      "56 cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      28
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'altezza è 48 : 8 = 6 cm. Perimetro = 2 × (8 + 6) = 28 cm.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare solo base e altezza (14 cm), dimenticando che i lati sono quattro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.13",
+   "sat": "luiss-geometria",
+   "passo": 2,
+   "tipo": "Teorema di Pitagora",
+   "unita": "cm",
+   "dati": {
+    "domanda": {
+     "valore": "Un triangolo rettangolo ha l'ipotenusa di 13 cm e un cateto di 5 cm. Quanto misura l'altro cateto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "12 cm",
+      "8 cm",
+      "18 cm",
+      "√194 cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      12
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Cateto² = 13² − 5² = 169 − 25 = 144, quindi il cateto è 12 cm (terna 5-12-13).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sottrarre le misure senza i quadrati (8 cm) o sommare i quadrati (√194) come se 13 fosse un cateto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.14",
+   "sat": "luiss-geometria",
+   "passo": 2,
+   "tipo": "Teorema di Pitagora",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto misura la diagonale di un quadrato con il lato di 4 cm?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "4√2 cm",
+      "8 cm",
+      "16 cm",
+      "2√2 cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La diagonale è l'ipotenusa di un triangolo rettangolo con cateti 4 e 4: √(16 + 16) = √32 = 4√2 cm. In generale la diagonale del quadrato è lato × √2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare i due lati (8 cm): la diagonale è più corta di due lati.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.15",
+   "sat": "luiss-geometria",
+   "passo": 2,
+   "tipo": "Cerchio",
+   "dati": {
+    "domanda": {
+     "valore": "Un cerchio ha l'area di 36π cm². Quanto misura la sua circonferenza?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "12π cm",
+      "6π cm",
+      "36π cm",
+      "18π cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "π r² = 36π, quindi r² = 36 e r = 6 cm. Circonferenza = 2 π r = 12π cm.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi al raggio (6π) o pensare che area e circonferenza abbiano lo stesso numero.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.16",
+   "sat": "luiss-geometria",
+   "passo": 2,
+   "tipo": "Rette nel piano",
+   "dati": {
+    "domanda": {
+     "valore": "Per quale punto passa la retta y = 2x − 1?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "(3; 5)",
+      "(5; 3)",
+      "(2; 5)",
+      "(0; 1)"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Si sostituisce la x del punto: per x = 3, y = 2 × 3 − 1 = 5. Il punto (3; 5) sta sulla retta. Le altre: (5; 3) dà 9; (2; 5) dà 3; (0; 1) dà −1.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare le coordinate: nel punto (x; y) la prima è la x.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.17",
+   "sat": "luiss-geometria",
+   "passo": 2,
+   "tipo": "Rette nel piano",
+   "dati": {
+    "domanda": {
+     "valore": "Qual è la pendenza della retta che passa per i punti (1; 2) e (3; 8)?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "3",
+      "1/3",
+      "6",
+      "2"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      3
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Pendenza m = (differenza delle y) : (differenza delle x) = (8 − 2) : (3 − 1) = 6 : 2 = 3.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare il rapporto al contrario (x su y: 1/3) o fermarsi alla differenza delle y (6).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.18",
+   "sat": "luiss-geometria",
+   "passo": 2,
+   "tipo": "Rette nel piano",
+   "dati": {
+    "domanda": {
+     "valore": "Qual è l'equazione della retta che passa per i punti (0; 4) e (2; 0)?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "y = −2x + 4",
+      "y = 2x + 4",
+      "y = −(1/2)x + 4",
+      "y = −2x + 2"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Taglia l'asse y in (0; 4), quindi q = 4. Pendenza: (0 − 4) : (2 − 0) = −2. La retta è y = −2x + 4. Controllo: per x = 2, y = 0.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sbagliare il segno della pendenza: la retta passa da y = 4 a y = 0 andando a destra, quindi scende.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.19",
+   "sat": "luiss-geometria",
+   "passo": 2,
+   "tipo": "Rette nel piano",
+   "dati": {
+    "domanda": {
+     "valore": "Come sono tra loro la retta y = 4 e la retta x = 2?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Perpendicolari",
+      "Parallele",
+      "Coincidenti",
+      "Incidenti, ma non perpendicolari"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "y = 4 è una retta orizzontale (parallela all'asse x), x = 2 è una retta verticale (parallela all'asse y): si incontrano ad angolo retto, nel punto (2; 4).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che due rette con un numero solo siano parallele: una è orizzontale, l'altra verticale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.20",
+   "sat": "luiss-geometria",
+   "passo": 2,
+   "tipo": "Aree e perimetri",
+   "unita": "cm²",
+   "dati": {
+    "domanda": {
+     "valore": "Un rombo ha le diagonali di 10 cm e 6 cm. Qual è la sua area?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "30 cm²",
+      "60 cm²",
+      "16 cm²",
+      "15 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "scritta": {
+     "valore": [
+      30
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Area del rombo = diagonale maggiore × diagonale minore : 2 = 10 × 6 : 2 = 30 cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare di dividere per 2 (60 cm²).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.21",
+   "sat": "luiss-geometria",
+   "passo": 3,
+   "tipo": "Teorema di Pitagora",
+   "dati": {
+    "domanda": {
+     "valore": "Un rettangolo ha i lati di 6 cm e 8 cm. Quanto misura la diagonale?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10 cm",
+      "14 cm",
+      "48 cm",
+      "12 cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La diagonale divide il rettangolo in due triangoli rettangoli con cateti 6 e 8: √(36 + 64) = 10 cm.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare i lati (14) o calcolare l'area (48).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.22",
+   "sat": "luiss-geometria",
+   "passo": 3,
+   "tipo": "Aree e perimetri",
+   "dati": {
+    "domanda": {
+     "valore": "Qual è l'area del triangolo con i vertici nei punti (0; 0), (6; 0) e (0; 4)?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "12",
+      "24",
+      "10",
+      "20"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "È un triangolo rettangolo con i cateti sugli assi: 6 sull'asse x e 4 sull'asse y. Area = 6 × 4 : 2 = 12.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare di dividere per 2 (24).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.23",
+   "sat": "luiss-geometria",
+   "passo": 3,
+   "tipo": "Aree e perimetri",
+   "dati": {
+    "domanda": {
+     "valore": "Se il lato di un quadrato aumenta del 20%, di quanto aumenta la sua area?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "44%",
+      "40%",
+      "20%",
+      "21%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Con lato 10 l'area è 100. Con lato 12 (+20%) l'area è 144: +44%. In generale l'area si moltiplica per 1,2² = 1,44.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che l'area aumenti come il lato (20%) o il doppio (40%): l'area dipende dal quadrato del lato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.24",
+   "sat": "luiss-geometria",
+   "passo": 3,
+   "tipo": "Cerchio",
+   "dati": {
+    "domanda": {
+     "valore": "Se il raggio di un cerchio raddoppia, la sua area:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "quadruplica",
+      "raddoppia",
+      "triplica",
+      "resta uguale"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'area è π r². Con raggio 2r: π (2r)² = 4 π r². L'area diventa 4 volte più grande.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che l'area cresca come il raggio: raddoppia la circonferenza, non l'area.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.25",
+   "sat": "luiss-geometria",
+   "passo": 3,
+   "tipo": "Teorema di Pitagora",
+   "dati": {
+    "domanda": {
+     "valore": "Qual è la distanza tra i punti (1; 2) e (4; 6)?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "5",
+      "7",
+      "25",
+      "√7"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Differenze: 4 − 1 = 3 sulle x e 6 − 2 = 4 sulle y. Sono i cateti di un triangolo rettangolo: distanza = √(9 + 16) = 5.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare le differenze (3 + 4 = 7) o dimenticare la radice (25).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.26",
+   "sat": "luiss-geometria",
+   "passo": 3,
+   "tipo": "Angoli",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto misura ogni angolo interno di un esagono regolare?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "120°",
+      "60°",
+      "135°",
+      "108°"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La somma degli angoli interni di un esagono è (6 − 2) × 180° = 720°. In un esagono regolare sono uguali: 720° : 6 = 120°.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere l'angolo interno con quello dei sei triangoli equilateri al centro (60°).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.27",
+   "sat": "luiss-geometria",
+   "passo": 3,
+   "tipo": "Rette nel piano",
+   "dati": {
+    "domanda": {
+     "valore": "Quale retta passa per l'origine ed è perpendicolare a y = −3x + 2?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "y = (1/3)x",
+      "y = 3x",
+      "y = −(1/3)x",
+      "y = −3x"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La perpendicolare ha pendenza opposta e reciproca di −3: 1/3. Passa per l'origine, quindi q = 0: y = (1/3)x.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cambiare solo il segno (y = 3x) o solo capovolgere (y = −(1/3)x).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.28",
+   "sat": "luiss-geometria",
+   "passo": 3,
+   "tipo": "Rette nel piano",
+   "dati": {
+    "domanda": {
+     "valore": "In quale punto si incontrano le rette y = x + 1 e y = −x + 5?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "(2; 3)",
+      "(3; 2)",
+      "(1; 2)",
+      "(3; 4)"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Nel punto d'incontro le y sono uguali: x + 1 = −x + 5, quindi 2x = 4 e x = 2; y = 2 + 1 = 3. Il punto è (2; 3).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare x e y nel punto, o controllare il punto su una sola delle due rette: (3; 4) sta solo sulla prima.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.29",
+   "sat": "luiss-geometria",
+   "passo": 3,
+   "tipo": "Cerchio",
+   "dati": {
+    "domanda": {
+     "valore": "Un cerchio è inscritto in un quadrato con il lato di 10 cm. Quanto vale l'area della parte del quadrato fuori dal cerchio?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "(100 − 25π) cm²",
+      "(100 − 100π) cm²",
+      "(100 − 10π) cm²",
+      "25π cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il cerchio inscritto ha il diametro uguale al lato: raggio 5 cm, area 25π cm². Il quadrato ha area 100 cm². La parte fuori dal cerchio è 100 − 25π cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare il lato come raggio (100π) o sottrarre la circonferenza (10π) invece dell'area.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "luiss.geo.30",
+   "sat": "luiss-geometria",
+   "passo": 3,
+   "tipo": "Teorema di Pitagora",
+   "dati": {
+    "domanda": {
+     "valore": "Un triangolo rettangolo ha i cateti di 9 cm e 12 cm. Qual è il suo perimetro?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "36 cm",
+      "21 cm",
+      "54 cm",
+      "108 cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Ipotenusa = √(81 + 144) = √225 = 15 cm (terna 3-4-5 moltiplicata per 3). Perimetro = 9 + 12 + 15 = 36 cm.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare solo i cateti (21 cm), dimenticando l'ipotenusa, o calcolare l'area (54 cm²).",
      "fonte": "AI",
      "stato": "da verificare"
     }

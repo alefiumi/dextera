@@ -149,10 +149,12 @@ export function qNum(v){
  let x=parseFloat(m[1].replace('−','-'));if(m[2])x*=Math.pow(10,parseInt(m[2].replace('−','-')));if(m[3])x/=parseFloat(m[3]);if(m[4])x/=100;
  return Number.isFinite(x)?x:null;
 }
-function qOk(sid,v){
+export function qOk(sid,v){
  const q=P.qz(sid),L=q.s||[],tol=UC().tolleranza??.02,nums=L.map(x=>typeof x==='number'?x:/^\s*[-+]?\d+([.,]\d+)?\s*$/.test(x)?parseFloat(String(x).replace(',','.')):null).filter(x=>x!==null);
- if(nums.length){const x=qNum(v);if(x!==null&&nums.some(n=>Math.abs(x-n)<=Math.abs(n)*tol+1e-12))return true;}
- return L.filter(x=>typeof x==='string').flatMap(alts).includes(norm(v));
+ // v0.132.0: si accettano anche «x = 5», «25%» quando l'unità è % e i punti delle migliaia all'italiana («1.000»)
+ const w=String(v||'').replace(/^\s*[a-z]\s*=\s*/i,''),cand=[w];if(/^\s*[-+−]?\d{1,3}(\.\d{3})+(?!\d)/.test(w)&&!/,/.test(w))cand.push(w.replace(/\./g,''));
+ if(nums.length)for(const c of cand){let x=qNum(c);if(x===null)continue;const xs=[x];if(q.u==='%'&&/%/.test(c))xs.push(x*100);if(xs.some(y=>nums.some(n=>Math.abs(y-n)<=Math.abs(n)*tol+1e-12)))return true;}
+ const S=L.filter(x=>typeof x==='string').flatMap(alts);return S.includes(norm(v))||S.includes(norm(w));
 }
 // la lezione si gioca senza figura (scheda a tutto schermo) quando la domanda in corso è un quesito UCBM
 function noFig(L){
@@ -438,7 +440,7 @@ function intro(L){
  const n=L.slots.length,E=P.R().esame;
  const sec=P.isQ(L.slots[0]?.sid)?qSec(L.slots[0].sid):E.secondi,uc=P.isQ(L.slots[0]?.sid);
  const txt=L.kind==='esame'?`${n} domande${uc?(P.isLuissQ(L.slots[0].sid)?' a scelta tra 3 o 4, come nel test,':' a scelta tra 5, come nel test,'):''} sui satelliti di ${L.pl.nome}, con ${sec} secondi per ognuna: il tempo rimasto si vede in alto e allo scadere la risposta conta come sbagliata. Niente aiuti e niente cuori. ${L.caso?'Poi un caso clinico, senza tempo: risolvilo entro il '+E.caso_indizio_max+'° indizio con al massimo '+(E.caso_errori_max===1?'un errore':E.caso_errori_max+' errori')+'. ':''}Per superarlo servono almeno ${examNeed(n)} risposte giuste${L.caso?' e il caso risolto':''}: diventi «${P.expertTitle(L.pl)}» e guadagni ${E.xp} XP. A ogni tentativo le domande cambiano.`
-  :L.kind==='prova'?`Una domanda di richiamo per ogni struttura (${n}), da toccare sulla figura o da scrivere, senza cuori. Le strutture che indovini salgono a maestria 2. Con almeno il ${Math.round(P.R().prova.soglia*100)}% di risposte giuste il passo è fatto. Un tentativo al giorno.`
+  :L.kind==='prova'?(uc?`${n} quesiti del passo, senza cuori. Quelli che indovini salgono a maestria 2.`:`Una domanda di richiamo per ogni struttura (${n}), da toccare sulla figura o da scrivere, senza cuori. Le strutture che indovini salgono a maestria 2.`)+` Con almeno il ${Math.round(P.R().prova.soglia*100)}% di risposte giuste il passo è fatto. Un tentativo al giorno.`
   :`${n} domande dagli altri passi del satellite, con ${L.hearts} cuori. Con almeno l'${Math.round(P.R().progetto.quiz_soglia*100)}% di risposte giuste il satellite si accende. Il caso clinico di questo satellite non è ancora stato scritto: per ora il progetto è questo quiz.`;
  $('panel').innerHTML=headHtml(L)+`<div class="q" id="lq" tabindex="-1"><small>${title(L)}</small></div><p>${txt}</p><button class="btn" data-l="go">Inizia</button>`;
  focusQ();

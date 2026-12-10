@@ -140,7 +140,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Controllo dopo il secondo rilascio (nessun SQL): v0.132.0, contenuti 52. Rilettura dei 150 quesiti nuovi (risposte e calcoli giusti, una frase
   corretta in `luiss.neg.09`); tutti i passi 1 dei 4 satelliti non ancora aperti giocati nel browser. Risposte scritte (`qOk()` in `lezione.js`,
   ora esportata): accetta anche «x = 5», «25%» quando l'unità è % e i punti delle migliaia («1.000»); provato su tutte le risposte scritte di UCBM
-  (391) e LUISS (44). Introduzione di «Lo so già: mettimi alla prova» senza «da toccare sulla figura» nei corsi a quiz. Da pubblicare.
+  (391) e LUISS (44). Introduzione di «Lo so già: mettimi alla prova» senza «da toccare sulla figura» nei corsi a quiz. Pubblicata (10/12/2026).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

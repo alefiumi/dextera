@@ -2,7 +2,7 @@
    con le briciole di pane e l'interruttore Mappa / Elenco, i 6 passi del satellite, obiettivo del giorno e serie.
    La mappa è un SVG leggero: orbite ferme, movimento solo come animazione d'ingresso, ogni corpo celeste si tocca su almeno 44 pt.
    Le regole stanno in percorso.js, la lezione in lezione.js. Scelte dell'interfaccia in 'dextera-percorso-ui'. */
-import {dexImg,NOMI} from './dex.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
+import {dexImg,NOMI,dexGuida,morphGuida,stopMorph} from './dex.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
 import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
@@ -179,7 +179,9 @@ export function renderPath(){
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
  const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro">‹</button>`:'';
  $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${mapBody}</section>
-  <div class="pside">${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
+  <div class="pside">${ui.lvl!=='universo'?dexGuida(C):''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
+ // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro)
+ if(ui.lvl==='universo'){stopMorph();dexSys='';}else if(dexSys!==C.id){dexSys=C.id;morphGuida($('panel'),C);}
  // briciole lunghe sul telefono: si vede la fine (dove sei)
  
  // mappa navigabile: spostamento, zoom, pizzico (mapnav.js); ogni mappa ricorda la sua vista
@@ -195,6 +197,7 @@ function ripHtml(){
  const sub=n?`${n} ${n===1?'struttura':'strutture'} da richiamare · +${P.R().ripasso.xp_puntuale} XP ciascuna`:done?'Fatto per oggi ✓':more?'Fatto per oggi ✓ · altre in attesa':'Niente da ripassare oggi';
  return `<button class="cont rip${n?'':' quiet'}" data-p="rip"${n||more?'':' disabled'}><span class="ci" aria-hidden="true">${n?'★':'↻'}</span><span class="ct"><span class="cs">Ripasso del giorno</span><b>${n?'Ripassa ora':more?`Altre ${Math.min(P.R().ripasso.altre,more)}`:'Tutto in ordine'}</b><small>${sub}</small></span><span class="cg" aria-hidden="true">›</span></button>`;
 }
+let dexSys=''; // ultimo sistema in cui DEX ha fatto la metamorfosi nell'Universo
 function topHtml(g){
  const day=S.day&&S.day.d===P.today()?S.day:{xp:0},goal=P.goal(),pct=Math.min(1,(day.xp||0)/goal);
  const ring=`<div class="ring" role="img" aria-label="Obiettivo del giorno: ${day.xp||0} XP su ${goal}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/><circle cx="18" cy="18" r="15" class="rf" stroke-dasharray="${(pct*94.2).toFixed(1)} 94.2"/></svg><span>${day.xp||0}/${goal}</span></div>`;

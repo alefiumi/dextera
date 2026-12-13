@@ -146,7 +146,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - DEX e DexAtlante, DEX fase 0 e fase 1 (nessun SQL, v0.133.0–0.134.0, **non pubblicata**, nessun commit): mascotte DEX statica con segnaposto,
   sezione Atlante rinominata DexAtlante e legata al sistema aperto; 1C (tour) e 1D (testi e glossari) applicate dopo il via dell'autore.
   DEX fase 2 (v0.135.0): comparsa breve di DEX, metamorfosi interrompibile nella barra di DexAtlante (nessuna con «riduci movimento»),
-  stato vuoto della Palestra per i corsi senza giochi a tema.
+  stato vuoto della Palestra per i corsi senza giochi a tema. v0.136.0: DEX e metamorfosi anche nello studio (Universo dentro un sistema,
+  intestazione delle lezioni); Palestra senza giochi solo nelle galassie dei test d'ammissione (UCBM, LUISS).
   Vedi «DEX e DexAtlante» e `docs/dex/`.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
@@ -338,7 +339,7 @@ Contenuto del gioco:
 
 Mai provato su un dispositivo reale dall'AI (vale per BodyMania e per Dextera): il tocco e il trascinamento li ha provati solo l'autore.
 
-## DEX e DexAtlante (v0.133.0–0.135.0, nessun SQL, 13/12/2026)
+## DEX e DexAtlante (v0.133.0–0.136.0, nessun SQL, 13/12/2026)
 Decisioni dell'autore: **DEX** è la mascotte (compagno di esplorazione anatomica, futuro assistente; creatura eterica mutaforma, turchese con le
 estremità rosse e ramate, anello al lato del naso; niente robot, gadget, *Guida galattica*, «DEX-42»); **DexAtlante** è il nome della sezione
 Atlante 2D e 3D; Dextera resta il nome dell'app; Dexpedia solo un'idea. Dettagli, fasi e criteri in `docs/dex/`: `identita.md` (personaggio,
@@ -347,8 +348,10 @@ stato iniziale, registro delle decisioni, criteri e prove), `censimento-testi.md
 Le fasi di DEX si chiamano «DEX fase N» per non confonderle con le fasi della specifica. Chi sviluppa non impersona DEX.
 - DEX fase 2 (v0.135.0): `dexMorph(el,forma)`/`stopMorph()` in `dex.js` (forma del sistema per 1,9 s nella barra `#aswh`, una volta per corso,
   `morphed` in `ui.js`; si ferma con tocco, tasto, cambio di scheda, secondo piano; niente con `prefers-reduced-motion`), `.dx-in` per DEX
-  dai 48 px; segnaposto delle forme = tondo con l'emoji. Palestra: `setTab('play')` usa `atlasCtx()` come DexAtlante e senza moduli mostra
-  `courseEmpty(x,false)` («Niente giochi per …»), tranne con un allenamento aperto (`app.L.tab==='play'`).
+  dai 48 px; segnaposto delle forme = tondo con l'emoji. v0.136.0: `dexGuida(C)`/`morphGuida()` in `dex.js`, riga in `renderPath` (`path.js`,
+  `dexSys`) dentro un sistema; `.lhdex` in `headHtml` e `dexLesson()` in `lezione.js` (metamorfosi al primo schermo, `L.dxm`, 60 ms dopo il
+  ridisegno). Palestra: `SENZA_GIOCHI` (UCBM, LUISS) e `giochiOk()` in `dex.js`; `setTab('play')` mostra `gymEmpty()` in quelle galassie, tranne
+  con un allenamento aperto (`app.L.tab==='play'`); nelle altre tutti i giochi.
 - `js/nomi.js` (v0.134.0, senza import): `NOMI`, il nome della sezione in un solo punto, usato dall'app, da `atlante/atlante.js` e dal gestionale.
   Tour (`js/tour.js`): `VER = 2`, passi con `nuovo: 2` (benvenuto con DEX, passo 10 DexAtlante); chi aveva visto la versione 1 vede solo quei
   due fumetti («Novità», `nt`/`nx`), chi è nuovo il tour intero.

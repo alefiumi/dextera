@@ -42,8 +42,13 @@ animazioni lavorano sul segnaposto e useranno i disegni da soli quando saranno i
 - Comparsa: DEX dai 48 px in su entra con 0,42 s di dissolvenza e piccola scala (`.dx-in`, solo CSS, una volta, niente ciclo).
 - Metamorfosi nella barra di DexAtlante (vedi [dexatlante.md](dexatlante.md)): 0,5 s di passaggio, 1,4 s nella forma, 0,4 s di ritorno;
   interrompibile; nessuna con «riduci movimento» (`prefers-reduced-motion`, controllata in JS e in CSS). Nessuna fluttuazione continua.
-- Palestra: un corso senza contenuti di anatomia (corsi a quiz) mostra lo stato vuoto «Niente giochi per <sistema>», come DexAtlante,
-  con i sistemi della galassia che hanno i giochi e «Vai all'Universo». Allenamenti per zone e sfide della Flotta già aperti non cambiano.
+- Metamorfosi anche nello studio (v0.136.0): riga «DEX ti accompagna in <sistema>» nell'Universo dentro un sistema e DEX nell'intestazione
+  delle lezioni (vedi [dexatlante.md](dexatlante.md)).
+- Palestra (v0.136.0, deciso dall'autore il 13/12/2026): la regola è **per galassia**, non per sistema. Le galassie dei test d'ammissione
+  (UCBM, LUISS: `SENZA_GIOCHI` in `js/dex.js`) mostrano «Niente giochi in questa galassia», come DexAtlante, con le galassie che i giochi li
+  hanno e «Vai all'Universo»; Completo, MCB (e in futuro Fisioterapia e Medicina) hanno tutti i giochi qualunque sistema si studi. Nella
+  v0.135.0 la regola era per sistema (i sistemi a quiz di MCB non avevano giochi): superata. Allenamenti per zone e sfide della Flotta già
+  aperti non cambiano.
 - Provato nel browser (Chromium): passaggio, ritorno, interruzione con un tasto, nessuna metamorfosi rifacendo lo stesso corso, nessuna
   con «riduci movimento» simulato, stato vuoto della Palestra e ritorno ai giochi cambiando corso; console pulita. Non provato su iPhone.
 

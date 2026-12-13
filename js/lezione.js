@@ -14,6 +14,7 @@ import {account} from './account.js';
 import {simRender,simClick} from './simulazione.js';
 import {ammRender,ammClick,qBody} from './ammissione.js';
 import {rivediFor,openItem} from './studia.js';
+import {dexImg,dexMorph,formaDi} from './dex.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let onExit=()=>{};export const setLessonExit=f=>{onExit=f;};
@@ -399,10 +400,20 @@ function headHtml(L){
  // pulsante Indietro (v0.108.0, al posto della ✕): dice dove si torna
  const dove=L.kind==='sfida'?'alla Flotta':L.tab==='play'?'alla Palestra':L.kind==='esame'?'al pianeta':L.kind==='ripasso'&&!L.sat?'all\'universo':'al satellite';
  return `<div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: torna ${dove}" title="Torna ${dove}"><span aria-hidden="true">‹</span> Indietro</button>
-  <div class="lbar" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${done}"><i style="width:${done/tot*100}%"></i></div>${h}</div>`;
+  <span class="dxslot lhdex">${dexImg('naturale',28)}</span><div class="lbar" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${done}"><i style="width:${done/tot*100}%"></i></div>${h}</div>`;
 }
 const title=L=>L.kind==='sfida'?'Sfida · '+esc(L.zone.label):L.kind==='palestra'?'Palestra · '+esc(L.zone.label):L.kind==='esame'?'Esame · '+esc(L.pl.nome):L.kind==='ripasso'?(L.label?'Richiamo · '+esc(L.label):L.daily?'Ripasso del giorno':'Ripasso · '+esc(L.sat?.nome||'')):({lezione:'Lezione',prova:'Lo so già: mettimi alla prova',quiz:'Quiz finale',caso:'Caso clinico'}[L.kind])+' · '+esc(L.ps.nome);
-export function renderLesson(){W3=null;renderLesson0();window.dispatchEvent(new CustomEvent('dextera-3d',{detail:W3?{on:true,...W3}:{on:false}}));}
+/* DEX nella lezione (DEX fase 2, v0.136.0): piccolo nell'intestazione; al primo schermo di ogni lezione fa la metamorfosi nella forma del
+   sistema (P.corso(), che segue il satellite aperto). Si ferma al primo tocco; niente con «riduci movimento» (dexMorph in dex.js). */
+function dexLesson(L){
+ if(!L||L.dxm)return;
+ const el=$('panel').querySelector('.lhdex'),f=formaDi(P.corso());
+ if(!el)return; // schermo senza intestazione (figura che cambia modulo): si riprova al prossimo
+ L.dxm=1;if(!f)return;
+ // dopo il ridisegno: chi apre la lezione può cambiare scheda subito dopo (setTab ferma le metamorfosi)
+ setTimeout(()=>{if(app.L!==L)return;const e=$('panel').querySelector('.lhdex');if(e)dexMorph(e,f,{px:28});},60);
+}
+export function renderLesson(){W3=null;renderLesson0();dexLesson(app.L);window.dispatchEvent(new CustomEvent('dextera-3d',{detail:W3?{on:true,...W3}:{on:false}}));}
 function renderLesson0(){
  const L=app.L;if(!L)return;
  figMode(L);

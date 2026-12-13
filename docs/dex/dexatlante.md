@@ -65,7 +65,11 @@ Oggi tutte le forme mostrano il segnaposto: nessun disegno esiste (vedi [identit
   da `setTab` in `js/ui.js`). Il sottotitolo dice nel frattempo «DEX · encefalo» (al posto di «Illustrazione stilizzata»: nella barra c'è posto
   per poche parole; la metamorfosi non sta mai sopra la figura o il modello). Si ferma subito con un tocco o un tasto ovunque, con il cambio di
   scheda o la pagina in secondo piano; con «riduci movimento» non parte. Senza disegni la forma è il segnaposto con l'emoji del sistema
-  (🦴 🧠 🫀); i polmoni non hanno forma (DEX resta naturale). Non fatto: la metamorfosi nella scheda del sistema dell'Universo.
+  (🦴 🧠 🫀); i polmoni non hanno forma (DEX resta naturale).
+- **Nello studio (v0.136.0, chiesto dall'autore: «sarà DEX che guiderà lo studente nello studio»)**: nell'Universo, dentro un sistema
+  (sistema, pianeta, satellite), la riga «DEX ti accompagna in <sistema>» sopra «Continua»; entrando in un sistema DEX fa la metamorfosi
+  (una volta finché non si torna all'Universo o si cambia sistema). Nelle lezioni DEX piccolo nell'intestazione, con la metamorfosi al primo
+  schermo di ogni lezione. Stesse regole: breve, interrompibile, niente con «riduci movimento»; corsi a quiz senza forma, DEX naturale.
 - Proposta iniziale (per memoria): entrando in DexAtlante o scegliendo un sistema, DEX può mostrare per un attimo la forma del sistema
   (dissolvenza o scala, 300–600 ms, interrompibile, ferma con «riduci movimento»), con la scritta «Illustrazione stilizzata», poi lascia il posto
   al modello vero. Una forma generica introduce un sistema, **non identifica una struttura diversa** (la forma di femore non vale per «un osso

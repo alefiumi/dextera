@@ -17,7 +17,7 @@ import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
 import {openSat} from './path.js';
 import {openFleet} from './social.js';
 import {setMusicTab,closeMus,wireMusic} from './musica.js';
-import {NOMI,dexImg,atlasCtx,corsiConAtlante,dexMorph,stopMorph} from './dex.js';
+import {NOMI,dexImg,atlasCtx,corsiConAtlante,dexMorph,stopMorph,giochiOk,SENZA_GIOCHI} from './dex.js';
 // DexAtlante e DEX (v0.133.0): nomi dal punto unico (dex.js) e immagini di DEX (segnaposto finché mancano i disegni)
 document.querySelectorAll('[data-nome]').forEach(e=>{e.textContent=NOMI[e.dataset.nome];});
 document.querySelectorAll('[data-nome-label]').forEach(e=>{const t=NOMI[e.dataset.nomeLabel];e.setAttribute('aria-label',t);e.title=t;});
@@ -84,17 +84,24 @@ window.addEventListener('message',e=>{
    l'atlante 3D apre l'apparato del corso (encefalo, cuore e vasi, polmoni; per il corpo la vista iniziale) quando il corso cambia.
    Un corso senza contenuti dell'atlante (corsi a quiz) ha lo stato vuoto. atlForce: richiesta esplicita (partita 3D della Palestra,
    voce della maestria del Profilo), vale finché si resta nella scheda. syn3: corso per cui l'atlante 3D è già stato preparato.
-   Palestra (v0.135.0): stessa regola dello stato vuoto: un corso senza contenuti di anatomia non ha giochi a tema e lo dice (gymEmpty);
-   gli allenamenti già aperti (zone del Percorso, sfide della Flotta) restano come sono.
+   Palestra (v0.136.0): la regola è per galassia (SENZA_GIOCHI in dex.js: UCBM e LUISS, test d'ammissione): lì la Palestra dice che non ha
+   giochi (gymEmpty); nelle altre galassie tutti i giochi, qualunque sistema sia aperto. Allenamenti già aperti (zone, sfide della Flotta) restano.
    Metamorfosi (DEX fase 2): entrando in DexAtlante con un corso nuovo DEX prende per un attimo la forma del sistema (dexMorph in dex.js). */
 let atlForce=false,syn3='',morphed='';
-function courseEmpty(x,atl){
+function gymEmpty(){
+ const cat=P.percorsiCat(),gal=cat.find(g=>g.id===P.percorsoId())?.nome||'',ok=cat.filter(g=>g.ok&&!SENZA_GIOCHI.has(g.id)).map(g=>'«'+escH(g.nome)+'»');
+ const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1];
+ $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">Palestra</div><h2>Niente giochi in questa galassia</h2></div></div>
+  <p>Al momento la Palestra non ha giochi per la galassia <b>«${escH(gal)}»</b>: si studia con le domande dell'Universo.</p>`+
+  (ok.length?`<p class="mut">I giochi della Palestra sono di anatomia: li trovi ${ok.length<2?'nella galassia':'nelle galassie'} ${el(ok)}.</p>`:'')+
+  `<button class="btn wide" data-go="path">🪐 Vai all'Universo</button></div>`;
+}
+function atlasEmpty(x){
  const C=corsiConAtlante(),gal=P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'';
  const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1],n=escH(x.c.nome);
- $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">${atl?`${escH(NOMI.atlante)} · ${escH(NOMI.atlanteSotto)}`:'Palestra'}</div><h2>${atl?'Niente da esplorare':'Niente giochi'} per ${n}</h2></div></div>
-  <p>${atl?`Il sistema che stai studiando, <b>${n}</b>, non ha figure né modelli nell'atlante: si studia con le domande dell'Universo.`
-   :`Al momento la Palestra non ha giochi per il sistema che stai studiando, <b>${n}</b>: si studia con le domande dell'Universo.`}</p>`+
-  (C.length?`<p class="mut">In questa galassia ${atl?'l\'atlante c\'è':'i giochi ci sono'} per ${escH(el(C.map(c=>c.nome)))}. Apri uno di questi sistemi nell'Universo e ${atl?`${escH(NOMI.atlante)} mostrerà le sue strutture`:'la Palestra mostrerà i suoi giochi'}.</p>`
+ $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">${escH(NOMI.atlante)} · ${escH(NOMI.atlanteSotto)}</div><h2>Niente da esplorare per ${n}</h2></div></div>
+  <p>Il sistema che stai studiando, <b>${n}</b>, non ha figure né modelli nell'atlante: si studia con le domande dell'Universo.</p>`+
+  (C.length?`<p class="mut">In questa galassia l'atlante c'è per ${escH(el(C.map(c=>c.nome)))}. Apri uno di questi sistemi nell'Universo e ${escH(NOMI.atlante)} mostrerà le sue strutture.</p>`
    :`<p class="mut">La galassia «${escH(gal)}» non ha sistemi di anatomia.</p>`)+
   `<button class="btn wide" data-go="path">🪐 Vai all'Universo</button></div>`;
 }
@@ -106,8 +113,9 @@ export function setTab(t){
  stopMorph();lesson3d({on:false});
  if(t!=='play'&&app.L?.tab==='play')leaveZone(); // allenamento della Palestra lasciato a metà: si chiude (torna la lezione messa da parte)
  if(t!=='atlas')atlForce=false;
- const atl=t==='atlas',ctx=atl?!atlForce:t==='play'&&app.L?.tab!=='play'; // la Palestra con un allenamento aperto non cambia
- const ax=ctx?atlasCtx():null,empty=!!ax&&!ax.mods.length;
+ const atl=t==='atlas',ax=atl&&!atlForce?atlasCtx():null;
+ const gymNo=t==='play'&&app.L?.tab!=='play'&&!giochiOk(); // la Palestra con un allenamento aperto non cambia
+ const empty=gymNo||!!ax&&!ax.mods.length;
  // DexAtlante 2D: figura sul modulo del corso (useMod ridisegna e torna qui)
  if(atl&&ax&&!empty&&app.av==='2d'&&!ax.mods.includes(app.MOD?.id)){app.tab=t;useMod(ax.mods[0]);return;}
  $('fig').querySelectorAll('[data-mm]').forEach(b=>{b.hidden=atl&&!!ax&&!empty&&!ax.mods.includes(b.dataset.mm)&&b.dataset.mm!==app.MOD.id;});
@@ -116,7 +124,7 @@ export function setTab(t){
  if(t!=='prog'&&t!=='set')$('pw').setAttribute('aria-labelledby','tab-'+t);
  $('me').classList.toggle('on',t==='prog');$('set').classList.toggle('on',t==='set');$('set').setAttribute('aria-expanded',String(t==='set'));closeNotif(false);closeMus(false);setMusicTab(t);
  $('asw').hidden=t!=='atlas'||empty;$('asw').querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===app.av));
- if(empty){showAtlas(false);app.G=null;clearGhosts();clearMarks();courseEmpty(ax,atl);return;}
+ if(empty){showAtlas(false);app.G=null;clearGhosts();clearMarks();if(gymNo)gymEmpty();else atlasEmpty(ax);return;}
  if(atl&&ax&&ax.forma&&morphed!==ax.c.id){morphed=ax.c.id;dexMorph($('aswh').querySelector('.dxslot'),ax.forma,{px:30,sub:$('aswh').querySelector('small')});}
  const a3=t==='atlas'&&app.av==='3d';showAtlas(a3);
  if(a3&&ax&&syn3!==ax.c.id){syn3=ax.c.id;toAtlas({type:'corso',sys:ax.d3});} // atlante 3D sull'apparato del corso

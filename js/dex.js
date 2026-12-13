@@ -86,5 +86,19 @@ export function atlasCtx(){
  const one=mods.length===1?MODULI[mods[0]]:null;
  return {c,mods,d3:one?one.d3:null,forma:one?one.forma:null};
 }
+/* DEX guida lo studio (v0.136.0): nell'Universo, dentro un sistema, una riga «DEX ti accompagna in <sistema>»; nelle lezioni DEX piccolo
+   nell'intestazione. Entrando nello studio di un sistema con una forma (corsi di anatomia) DEX fa la metamorfosi; corsi a quiz: forma naturale. */
+const escD=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const formaDi=c=>c&&c.modulo&&MODULI[c.modulo]?MODULI[c.modulo].forma:null;
+export const dexGuida=c=>`<div class="dxguida"><span class="dxslot">${dexImg('naturale',40)}</span><span class="dxg-t"><small>${NOMI.dex} ti accompagna in</small><b>${escD(c.nome)}</b></span></div>`;
+export function morphGuida(root,c){
+ const s=root&&root.querySelector('.dxguida'),f=formaDi(c);
+ return !!s&&!!f&&dexMorph(s.querySelector('.dxslot'),f,{px:40,sub:s.querySelector('small')});
+}
+/* Palestra (v0.136.0, deciso dall'autore il 13/12/2026): i giochi sono di anatomia e valgono per galassia, non per sistema. Le galassie dei
+   test d'ammissione non hanno giochi a tema e la Palestra lo dice; le altre (Completo, MCB, e in futuro Fisioterapia e Medicina) li hanno
+   tutti, qualunque sistema si stia studiando. Una galassia nuova senza giochi si aggiunge qui. */
+export const SENZA_GIOCHI=Object.freeze(new Set(['ucbm','luiss']));
+export const giochiOk=()=>!P.ready()||!SENZA_GIOCHI.has(P.percorsoId());
 // sistemi della galassia aperta che hanno contenuti nell'atlante (per lo stato vuoto)
 export const corsiConAtlante=()=>P.corsi().filter(c=>c.modulo&&app.MODS[c.modulo]);

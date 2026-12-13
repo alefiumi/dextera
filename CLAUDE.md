@@ -147,7 +147,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   sezione Atlante rinominata DexAtlante e legata al sistema aperto; 1C (tour) e 1D (testi e glossari) applicate dopo il via dell'autore.
   DEX fase 2 (v0.135.0): comparsa breve di DEX, metamorfosi interrompibile nella barra di DexAtlante (nessuna con «riduci movimento»),
   stato vuoto della Palestra per i corsi senza giochi a tema. v0.136.0: DEX e metamorfosi anche nello studio (Universo dentro un sistema,
-  intestazione delle lezioni); Palestra senza giochi solo nelle galassie dei test d'ammissione (UCBM, LUISS).
+  intestazione delle lezioni); Palestra senza giochi solo nelle galassie dei test d'ammissione (UCBM, LUISS). Pubblicata (13/12/2026).
   Vedi «DEX e DexAtlante» e `docs/dex/`.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 

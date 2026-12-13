@@ -1,0 +1,90 @@
+/* DEX e DexAtlante (Fase 1, v0.133.0). Specifica del personaggio e decisioni in docs/dex/.
+   - Nomi dell'interfaccia in un punto solo (NOMI, in nomi.js): il nome della sezione Atlante si cambia lì.
+     Identificatori, schede (`atlas`), chiavi salvate (`dextera-atlante`…) e cartelle (`atlante/`) restano quelli di prima.
+   - Immagini di DEX: ASSET elenca solo i file che esistono davvero in img/dex/ (oggi nessuno: c'è solo la tavola concept,
+     che non si usa come avatar). Senza file si disegna un segnaposto neutro dichiarato (classe .dex-ph), mai un disegno inventato.
+     Quando arriva un disegno: il file in img/dex/, il nome qui in ASSET, il file in APP_FILES di sw.js e APP_VERSION +1.
+   - Contesto di DexAtlante: viene solo dal corso aperto nell'app (P.corso(), il sistema scelto nell'Universo). Nessuna seconda scelta.
+   DEX fase 2 (v0.135.0): animazioni brevi solo CSS (comparsa, metamorfosi), interrompibili, nessuna con «riduci movimento»;
+   niente dialoghi, niente AI (fasi 3–5, solo documentate). */
+import {app} from './state.js';
+import * as P from './percorso.js';
+
+import {NOMI} from './nomi.js';
+export {NOMI};                 // nomi a tema: il file piccolo che usa anche l'atlante 3D
+
+/* Pose previste (brief in docs/dex/identita.md). Valore = nome del file in img/dex/ quando esiste; null = segnaposto. */
+export const ASSET=Object.freeze({
+ naturale:null, // dex-neutral.webp: forma naturale, vista 3/4
+ curioso:null,  // dex-curious.webp
+ icona:null,    // dex-icon.webp: leggibile a 24–48 px (pulsante DexAtlante)
+ // forme di metamorfosi (solo illustrazioni stilizzate, mai al posto dei modelli anatomici; usate dalla Fase 2)
+ 'forma-cuore':null,'forma-encefalo':null,'forma-osso':null,'forma-neurone':null
+});
+
+/* Segnaposto delle forme di metamorfosi finché mancano i disegni: l'emoji della struttura dentro il tondo di DEX (dichiarato, non è il
+   disegno). Nome della forma per la scritta che accompagna la metamorfosi. */
+const FORMA={cuore:['🫀','cuore'],encefalo:['🧠','encefalo'],osso:['🦴','osso'],neurone:['✳️','neurone']};
+/* Immagine di DEX: il file se c'è, altrimenti il segnaposto. Sempre decorativa (aria-hidden): accanto c'è sempre il testo.
+   px: lato in pixel; sotto 28 px il segnaposto non ha scritta. Dai 48 px DEX compare con una breve animazione (.dx-in, solo CSS). */
+export function dexImg(posa='naturale',px=48,cls=''){
+ const f=ASSET[posa]||(posa.startsWith('forma-')?null:ASSET.naturale);
+ if(px>=48)cls+=' dx-in';
+ if(f)return `<img class="dex ${cls}" src="img/dex/${f}" width="${px}" height="${px}" alt="" aria-hidden="true" decoding="async">`;
+ const fm=posa.startsWith('forma-')?FORMA[posa.slice(6)]:null;
+ return `<span class="dex dex-ph ${cls}" style="--dx:${px}px" aria-hidden="true" data-posa="${posa}">${fm?fm[0]:px>=28?'DEX':''}</span>`;
+}
+
+/* Metamorfosi (DEX fase 2): DEX prende per un attimo la forma del sistema e torna naturale. Solo un'illustrazione stilizzata accanto al
+   nome, mai sopra la figura o il modello. Breve (0,5 s di passaggio, 1,4 s nella forma, 0,4 s di ritorno), non blocca nulla: un tocco o un
+   tasto ovunque, il cambio di scheda o la pagina in secondo piano la fermano subito sulla posa finale. Con «riduci movimento» non parte.
+   el: contenitore dell'immagine di DEX; sub: elemento di testo che per la durata dice «DEX · cuore»… (facoltativo). */
+const still=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+let M=null;
+export function stopMorph(){
+ if(!M)return;
+ const m=M;M=null;clearTimeout(m.t);
+ removeEventListener('pointerdown',stopMorph,true);removeEventListener('keydown',stopMorph,true);document.removeEventListener('visibilitychange',stopMorph);
+ if(m.el.isConnected){m.el.innerHTML=m.back;m.el.classList.remove('dx-morph','dx-back');}
+ if(m.sub&&m.sub.isConnected)m.sub.textContent=m.subBack;
+}
+export function dexMorph(el,forma,{px=30,sub=null}={}){
+ stopMorph();
+ if(!el||!FORMA[forma]||still()||document.hidden)return false;
+ M={el,back:el.innerHTML,sub,subBack:sub?sub.textContent:'',t:0};
+ el.innerHTML=dexImg('forma-'+forma,px);el.classList.add('dx-morph');
+ if(sub)sub.textContent=`${NOMI.dex} · ${FORMA[forma][1]}`;
+ addEventListener('pointerdown',stopMorph,true);addEventListener('keydown',stopMorph,true);document.addEventListener('visibilitychange',stopMorph);
+ M.t=setTimeout(()=>{
+  if(!M)return;
+  el.classList.remove('dx-morph');el.innerHTML=M.back;void el.offsetWidth;el.classList.add('dx-back');
+  if(sub)sub.textContent=M.subBack;
+  M.t=setTimeout(stopMorph,450);
+ },1900);
+ return true;
+}
+
+/* Configurazione di DexAtlante per modulo 2D (content/index.json → modules). Estendibile: un modulo nuovo aggiunge una riga.
+   d3: cosa apre l'atlante 3D (null = vista iniziale, tutto il corpo con lo scheletro); forma: forma di DEX prevista (null = naturale). */
+export const MODULI=Object.freeze({
+ corpo:   {d3:null,      forma:'osso'},
+ cervello:{d3:'encefalo',forma:'encefalo'},
+ cuore:   {d3:'cuore',   forma:'cuore'},
+ polmoni: {d3:'polmoni', forma:null}
+});
+
+/* Contesto dal corso aperto: {c, mods: moduli 2D da mostrare, d3, forma}.
+   - corso con `modulo` (mappa.json): quel modulo;
+   - corso senza modulo che ospita satelliti di anatomia (Test UCBM): i moduli dei corsi ospiti;
+   - altrimenti (corsi a quiz: MCB, LUISS…) nessun modulo = stato vuoto.
+   null se i contenuti non sono ancora sul telefono (si comporta come prima). */
+export function atlasCtx(){
+ if(!P.ready()||!app.MODS)return null;
+ const c=P.corso();if(!c)return null;
+ let mods=c.modulo?[c.modulo]:[...new Set(P.corsiOspiti().map(x=>x.modulo).filter(Boolean))];
+ mods=mods.filter(m=>app.MODS[m]);
+ const one=mods.length===1?MODULI[mods[0]]:null;
+ return {c,mods,d3:one?one.d3:null,forma:one?one.forma:null};
+}
+// sistemi della galassia aperta che hanno contenuti nell'atlante (per lo stato vuoto)
+export const corsiConAtlante=()=>P.corsi().filter(c=>c.modulo&&app.MODS[c.modulo]);

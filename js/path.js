@@ -2,6 +2,7 @@
    con le briciole di pane e l'interruttore Mappa / Elenco, i 6 passi del satellite, obiettivo del giorno e serie.
    La mappa è un SVG leggero: orbite ferme, movimento solo come animazione d'ingresso, ogni corpo celeste si tocca su almeno 44 pt.
    Le regole stanno in percorso.js, la lezione in lezione.js. Scelte dell'interfaccia in 'dextera-percorso-ui'. */
+import {dexImg,NOMI} from './dex.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
 import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
@@ -214,7 +215,7 @@ function infoHtml(g,pl){
    ${pbar(pl_lit,L.length)}<p class="pn">${pl_lit} accesi su ${L.length}</p>${glowHtml(pl)}
    <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${arrSats(pl)}${legend()}</div>${ST.studiaCard([[pl.id,'']])}${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
  }
- if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="kick">Universo</div><h2>Cosa studi?</h2>
+ if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">Universo</div><h2>Cosa studi?</h2></div></div>
   <p class="mut">Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM…): è lo stesso universo visto con lenti diverse e i progressi valgono in tutte. Ogni sistema solare è una materia: i pianeti sono le sue unità, i satelliti gli argomenti da studiare. I sistemi che segni vengono prima e da loro partono Continua e il Ripasso del giorno.</p>
   ${studioForm(P.percorsoId(),S.studio?.corsi||[],false)}
   ${pbar(lit,all.length)}<p class="pn">${esc(C.nome)}: ${lit} satelliti accesi su ${all.length}</p></div>`;
@@ -279,7 +280,7 @@ function materieHtml(pid){
 }
 function studioScreen(){
  const d=draft||(draft={percorso:'base',corsi:[]});
- $('panel').innerHTML=`<div class="path pv-studio"><div class="card info studio"><div class="kick">Benvenuto nell'universo</div><h2 id="sth" tabindex="-1">Cosa studi?</h2>
+ $('panel').innerHTML=`<div class="path pv-studio"><div class="card info studio"><div class="dxhd">${dexImg('curioso',64)}<div><div class="kick">Benvenuto nell'universo</div><h2 id="sth" tabindex="-1">Cosa studi?</h2></div></div>
   <p class="mut">Scegli la galassia (il tuo percorso di studio) e i sistemi (le materie) che ti interessano: vengono prima sulla mappa e da loro partono Continua, la stella guida e il Ripasso del giorno. Gli altri sistemi restano aperti e i progressi valgono ovunque. Puoi cambiare quando vuoi dall'universo.</p>
   ${studioForm(d.percorso,d.corsi,true)}
   <button class="btn" data-p="sgo">Inizia</button><button class="btn alt" data-p="sskip">Decidi dopo</button></div></div>`;
@@ -527,7 +528,8 @@ function glossary(){
   ['Esame del pianeta',`${P.R().esame.domande} domande a tempo e un caso clinico; si apre con tutti i satelliti del pianeta accesi e superato dà il titolo «Esperto di…»`],
   ['Brillante','satellite acceso con tutte le strutture a un intervallo di 30 giorni o più'],['Lo so già','una prova per saltare un passo che conosci già (una al giorno per passo)'],
   ['Cuori','3 per lezione: ogni errore ne toglie uno'],['Obiettivo del giorno','gli XP da fare oggi; con almeno 30 XP il giorno conta per la serie'],
-  ['Scudo 🛡','uno ogni 7 giorni di serie (al massimo 2): salva la serie se salti un giorno'],['Da verificare','testo scritto dall\'AI, non ancora controllato da un docente']];
+  ['Scudo 🛡','uno ogni 7 giorni di serie (al massimo 2): salva la serie se salti un giorno'],['Da verificare','testo scritto dall\'AI, non ancora controllato da un docente'],
+  [NOMI.dex,'il compagno di esplorazione di Dextera'],[NOMI.atlante,'l\'atlante anatomico 2D e 3D del sistema che studi']];
  return `<details class="gloss"><summary>Glossario: le parole dell'app</summary><dl>${G.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>`;
 }
 

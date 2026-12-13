@@ -10,6 +10,7 @@ import {openSat} from './path.js';
 import {fleetCard,openFleet,refreshFleet} from './social.js';
 import {GALLERIA,galleryHtml,banId,safeImg,shrinkBanner,adminCard,GR,GR_SQL} from './gruppi.js';
 import {radar,radarSvg,sagoma,hasSagoma,satList,titoli,titolo,vetrinaMax} from './competenze.js';
+import {NOMI} from './nomi.js';
 
 let editing=false,draft=null,pmod=null; // pmod: modulo di cui si guarda la maestria (corpo o cervello)
 const ROLES=['Studente di fisioterapia','Fisioterapista','Studente di medicina','Medico','Studente di scienze motorie','Chinesiologo','Altro'];
@@ -55,7 +56,7 @@ export function renderProg(){
  const ord=Object.fromEntries(M.GR.map((g,i)=>[g.id,i]));
  const rows=IL.slice().sort((a,b)=>(ord[a.group?a.id:a.g]??99)-(ord[b.group?b.id:b.g]??99)).map(b=>{const m=S.mastery[b.id]||0;return `<div class="row" data-id="${b.id}" data-mod="${M.id}"><span>${b.n}</span><span class="dots" aria-label="maestria ${m} su 3">${'●'.repeat(m)}<span class="off">${'●'.repeat(3-m)}</span></span></div>`;}).join('');
  const seg=`<div class="chips pmods" role="group" aria-label="Modulo">`+Object.values(app.MODS).map(x=>`<button class="chip${x.id===M.id?' on':''}" aria-pressed="${x.id===M.id}" data-pf="mod" data-v="${x.id}">${esc(x.label)}</button>`).join('')+'</div>';
- const mast=`<div class="card pfm"><div class="kick">Maestria</div><h2>${mastered} su ${IL.length} ${app.grp?'gruppi':'strutture'}</h2><p class="mut">${app.grp?'Gruppi padroneggiati':'Strutture padroneggiate'}. ${tot?'Tocca una voce per aprirla nell\'Atlante.':'Gioca un round per iniziare a riempire i progressi.'}</p>
+ const mast=`<div class="card pfm"><div class="kick">Maestria</div><h2>${mastered} su ${IL.length} ${app.grp?'gruppi':'strutture'}</h2><p class="mut">${app.grp?'Gruppi padroneggiati':'Strutture padroneggiate'}. ${tot?`Tocca una voce per aprirla in ${NOMI.atlante}.`:'Gioca un round per iniziare a riempire i progressi.'}</p>
   <div class="pbar" aria-hidden="true"><i style="width:${IL.length?Math.round(mastered/IL.length*100):0}%"></i></div>${seg}<div class="mrows">${rows}</div></div>`;
  // due colonne sul computer; sul telefono una sola nell'ordine profilo, numeri, badge, account e privacy, maestria (order in style.css)
  const [sag,comp]=compHtml();

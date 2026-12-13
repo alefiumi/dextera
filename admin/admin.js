@@ -8,6 +8,7 @@
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
 import {captcha} from '../js/captcha.js';
 import {qr} from '../js/qr.js';
+import {NOMI} from '../js/nomi.js';
 import {startTour,tourOpen} from '../js/guida.js';
 import {BADGE_DATI,TIPI_NOMI} from '../js/badge-dati.js';
 import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick} from './studia.js';
@@ -277,7 +278,9 @@ const GLOSS=[['Struttura dello studio',[
  ['Capo e vice','Rappresentanti eletti','votati nella casata'],
  ['XP e livello','Punti e livello',''],
  ['Serie 🔥','Giorni di fila',''],
- ['Maestria','Padronanza','da 0 a 3 per ogni struttura']]],
+ ['Maestria','Padronanza','da 0 a 3 per ogni struttura'],
+ [NOMI.atlante,'Atlante anatomico','figura 2D e modello 3D del sistema che si studia'],
+ [NOMI.dex,'Mascotte','il compagno di esplorazione dello studente']]],
  ['Ruoli del gestionale',[
  ['Super amministratore','Super amministratore','come l\'amministratore, e in più: crea amministratori e cambia il loro ruolo, azzera i progressi, pagamenti veri, Studia per tutti e prodotti, messaggio a tutti, ripristina e scollega gli account. Si nomina solo dallo SQL Editor'],
  ['Amministratore','Amministratore','vede tutto e fa il lavoro di ogni giorno; crea account di studenti, docenti, revisori e segreteria'],

@@ -6,6 +6,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {OutlineEffect} from 'three/addons/effects/OutlineEffect.js';
 import {applyCorr} from '../js/correzioni.js';  // correzioni dei docenti accettate (copia dell'app, stessa origine)
+import {NOMI} from '../js/nomi.js';             // nomi a tema (DexAtlante), stesso file dell'app
+// pagina aperta da sola (per esempio dalla revisione): titolo e intestazione dal nome unico; l'HTML ha lo stesso testo come riserva
+document.title='Dextera – '+NOMI.atlante+' 3D';{const hb=document.querySelector('body>header b');if(hb)hb.textContent=NOMI.atlante+' 3D';}
 
 const $=id=>document.getElementById(id);
 const view=$('view');
@@ -455,14 +458,14 @@ function panel(){
    `<div class="chips">${DATA.objs[l.parent]?`<button class="chip" data-part="${l.parent}">Vai all'osso</button>`:''}<button class="chip" data-go="home">Chiudi</button></div>`+(t?AI:'')+FONTE;
  }else if(S.part){
   const u=S.part.userData,ls=u.layer==='ossa'?(lmByParent.get(u.name)||[]):[],t=descOf(u.base),brain=u.layer==='encefalo'||u.layer==='meningi';
-  h=`<div class="kick">Atlante 3D</div><div class="h">${itOf(u.base)} <i>${sideName(u.side)}</i></div><div class="mut"><i>${laOf(u.base)}</i> · ${u.base}</div>
+  h=`<div class="kick">${NOMI.atlante} 3D</div><div class="h">${itOf(u.base)} <i>${sideName(u.side)}</i></div><div class="mut"><i>${laOf(u.base)}</i> · ${u.base}</div>
    <div class="row">${u.org?(u.org==='vene'&&/sinus/i.test(u.base)?'Seno venoso':ORGN[u.org]):TIPO[u.layer]||''}${u.g&&u.g!=='Cranial meninges'&&!u.org?' · '+itOf(u.g):''}${u.layer==='inserzioni'?' · '+(u.kind==='o'?'origine':'inserzione'):''}${brain&&u.st>=0?' · strato: '+ST[u.st].n.toLowerCase():''}</div>`+
    (t?`<p>${t}</p>`:'')+
    (ls.length?`<div class="sub">Reperi su questa parte (${ls.length})</div><div class="chips">${ls.map(l=>chip('',`data-lm="${l.id}"`,itOf(l.b))).join('')}</div>`:'')+
    `<div class="chips">${musOf(S.part)?`<button class="chip on" data-mu="${musOf(S.part)}">Scheda del muscolo</button>`:''}${brain?'<button class="chip on" data-go="brain">🧠 Sezioni e strati</button>':''}${u.org?`<button class="chip on" data-sys="${sysOf(u.org)}">${SYS[sysOf(u.org)].ic} ${SYS[sysOf(u.org)].n}</button>`:''}<button class="chip" data-hide="1">Nascondi</button><button class="chip" data-go="layers">Strati</button><button class="chip" data-go="home">Chiudi</button></div>`+(t?AI:'')+FONTE;
  }else if(S.list==='brain'){
   const on=(v,attr,txt)=>`<button class="chip${v?' on':''}" ${attr}>${txt}</button>`;
-  h=`<div class="kick">Atlante 3D · sezioni e strati</div><div class="h">🧠 Encefalo</div>${S.loading?'<p class="mut">Carico encefalo e meningi…</p>':''}
+  h=`<div class="kick">${NOMI.atlante} 3D · sezioni e strati</div><div class="h">🧠 Encefalo</div>${S.loading?'<p class="mut">Carico encefalo e meningi…</p>':''}
    <div class="sub">Sezione sui piani anatomici</div><div class="chips">${on(!S.cut.ax,'data-cut="none"','Nessuna')}${Object.entries(AX).map(([k,a])=>on(S.cut.ax===k,`data-cut="${k}"`,a.it)).join('')}</div>`+
    (S.cut.ax?`<input type="range" id="cutr" aria-label="Posizione del piano di taglio" min="0" max="1000" value="${Math.round(S.cut.t*1000)}" style="width:100%"><div class="mut">${S.cut.ax==='axial'?'Sposta il piano dal basso in alto':S.cut.ax==='coronal'?'Sposta il piano da dietro in avanti':'Sposta il piano da destra a sinistra'}. Si vede la parte ${S.cut.ax==='axial'?'inferiore, dall\'alto':S.cut.ax==='coronal'?'posteriore, da davanti':'sinistra, dal lato destro'}.</div>`:'')+
    `<div class="sub">Scomposizione: togli uno strato alla volta</div><input type="range" id="levr" aria-label="Strati dell'encefalo da togliere" min="0" max="${ST.length-1}" step="1" value="${S.lev}" style="width:100%">
@@ -474,7 +477,7 @@ function panel(){
  }else if(SYS[S.list]){
   const K=S.list,X=SYS[K],on=S.lay[K],b=(v,attr,txt)=>`<button class="chip${v?' on':''}" ${attr}>${txt}</button>`;
   const cur=Object.entries(X.P).find(([,l])=>Object.keys(X.L).every(k=>on[k]===l.includes(k)));
-  h=`<div class="kick">Atlante 3D · apparato</div><div class="h">${X.ic} ${X.n}</div>${S.loading?'<p class="mut">Carico il modello…</p>':''}
+  h=`<div class="kick">${NOMI.atlante} 3D · apparato</div><div class="h">${X.ic} ${X.n}</div>${S.loading?'<p class="mut">Carico il modello…</p>':''}
    <div class="sub">Viste pronte</div><div class="chips">${Object.keys(X.P).map(k=>b(cur&&cur[0]===k,`data-spre="${k}"`,X.PN[k])).join('')}</div>
    <div class="sub">Strati: accendi e spegni</div><div class="chips">${Object.entries(X.L).map(([k,l])=>b(on[k],`data-slay="${k}"`,l.n)).join('')}</div>
    <div class="mut">${Object.entries(X.L).filter(([k])=>on[k]).map(([,l])=>`<b>${l.n}</b>: ${l.t}`).join('<br>')}</div>
@@ -484,7 +487,7 @@ function panel(){
    <div class="chips">${soloBtn(K,X.n.toLowerCase())}${Object.entries(SYS).filter(([k])=>k!==K).map(([k,x])=>`<button class="chip${S.on[k]?' on':''}" data-sys="${k}">${S.on[k]?'Insieme a: ':'Aggiungi '}${x.ic} ${x.n}</button>`).join('')}<button class="chip" data-sysoff="1">Esci da ${X.n.toLowerCase()}</button><button class="chip" data-go="layers">Strati</button><button class="chip" data-go="home">Chiudi</button></div>`;
  }else if(S.list==='layers'){
   const on=(v,attr,txt)=>`<button class="chip${v?' on':''}" ${attr}>${txt}</button>`,lay=k=>on(V[k],`data-layer="${k}"`,LAYERS[k].n);
-  h=`<div class="kick">Atlante 3D</div><div class="h">🧩 Strati</div>${S.loading?'<p class="mut">Carico lo strato…</p>':''}
+  h=`<div class="kick">${NOMI.atlante} 3D</div><div class="h">🧩 Strati</div>${S.loading?'<p class="mut">Carico lo strato…</p>':''}
    <div class="sub">Ossa</div><div class="chips">${on(S.bones==='on','data-bones="on"','Visibili')}${on(S.bones==='ghost','data-bones="ghost"','Trasparenti')}${on(S.bones==='off','data-bones="off"','Nascoste')}${on(S.allLm,'data-lmt="1"','Tutti i reperi')}</div>
    <div class="sub">Apparato locomotore</div><div class="chips">${lay('muscoli')}${lay('fasce')}${lay('legamenti')}${lay('inserzioni')}</div>
    <div class="sub">Sistema nervoso</div><div class="chips">${lay('encefalo')}${lay('midollo')}${lay('nervi')}${lay('meningi')}${lay('sensi')}<button class="chip" data-go="brain">🧠 Sezioni e strati</button></div>
@@ -494,7 +497,7 @@ function panel(){
  }else if(S.list==='muscles'){
   const q=S.q.toLowerCase(),all=Object.entries(DATA.mus).filter(([r,m])=>!q||m.n.toLowerCase().includes(q)||r.includes(q)).sort((a,b)=>a[1].n.localeCompare(b[1].n));
   const gs=[...new Set(all.map(([,m])=>m.g))].sort((a,b)=>itOf(a).localeCompare(itOf(b)));
-  h=`<div class="kick">Atlante 3D · ${all.length} muscoli</div><div class="h">💪 Muscoli</div><input id="q" placeholder="Cerca un muscolo…" value="${S.q}">`+
+  h=`<div class="kick">${NOMI.atlante} 3D · ${all.length} muscoli</div><div class="h">💪 Muscoli</div><input id="q" placeholder="Cerca un muscolo…" value="${S.q}">`+
    gs.map(g=>`<div class="sub">${itOf(g)||'Altri'}</div><div class="chips">${all.filter(([,m])=>m.g===g).map(([r,m])=>chip('',`data-mu="${r}"`,m.n.replace(/^Muscol[oi] /,''))).join('')}</div>`).join('')+
    `<p class="note">Testi di origine, inserzione, azione e innervazione scritti dall'AI: da verificare su un atlante.</p><div class="chips"><button class="chip" data-go="home">Chiudi</button></div>`;
  }else if(S.list==='search'){
@@ -516,11 +519,11 @@ function panel(){
    for(const [k,c] of Object.entries(COMBO))if((has(c.n)||has(c.la))&&!seenT.has('#'+k))res.push([c.n,'gruppo di muscoli',`data-combo="${k}"`]);
    res.sort((a,b)=>a[0].length-b[0].length);res.unshift(...top);
   }
-  h=`<div class="kick">Atlante 3D</div><div class="h">🔎 Cerca</div><input id="q" placeholder="Nome di un osso, muscolo, nervo, repere…" value="${S.q}">
+  h=`<div class="kick">${NOMI.atlante} 3D</div><div class="h">🔎 Cerca</div><input id="q" placeholder="Nome di un osso, muscolo, nervo, repere…" value="${S.q}">
    <div class="chips">${res.slice(0,40).map(r=>chip('',r[2],r[0],r[1])).join('')}</div>${q.length>1&&!res.length?'<p class="mut">Nessun risultato.</p>':''}
    <div class="chips"><button class="chip" data-go="home">Chiudi</button></div>`;
  }else{
-  h=`<div class="kick">Atlante 3D</div><div class="h">Il corpo in 3D</div><p class="mut">Tocca una parte per vederne il nome. Un dito ruota, due dita ingrandiscono e spostano, doppio tocco avvicina.</p>
+  h=`<div class="kick">${NOMI.atlante} 3D</div><div class="h">Il corpo in 3D</div><p class="mut">Tocca una parte per vederne il nome. Un dito ruota, due dita ingrandiscono e spostano, doppio tocco avvicina.</p>
    <div class="chips hub"><button class="chip" data-go="layers">🧩 Strati</button><button class="chip" data-go="muscles">💪 Muscoli</button><button class="chip" data-go="brain">🧠 Encefalo</button><button class="chip" data-sys="cuore">🫀 Cuore e vasi</button><button class="chip" data-sys="polmoni">🫁 Polmoni</button><button class="chip" data-go="search">🔎 Cerca</button></div>`+cutHtml('body')+FONTE;
  }
  const keep=document.activeElement&&document.activeElement.id==='q';
@@ -1108,10 +1111,23 @@ async function showRef(d){
   if(k){const lay=DATA.objs[k][0];try{await loadFile(lay);}catch(e){return;}V[lay]=true;if(lay!=='ossa')S.bones='ghost';const m=byName.get(k);if(m)selectPart(m,true);}}
 }
 function setMini(on){document.body.classList.toggle('mini',!!on);wakeHook(2500);}
+/* DexAtlante (v0.133.0): l'app manda il corso aperto quando cambia (sys: 'encefalo', 'cuore', 'polmoni' o null = vista iniziale,
+   da MODULI in js/dex.js). Riparte da una scena pulita e apre il pannello dell'apparato; mai durante una partita o nella vista ridotta. */
+function useCorso(d){
+ if(GAME||document.body.classList.contains('mini'))return;
+ S.mus=S.combo=S.lm=S.part=null;S.q='';S.solo=null;S.cut.ax=null;S.lev=0;S.allLm=false;S.bones='on';
+ for(const k in V)V[k]=false;S.on={cuore:false,polmoni:false};meshes.forEach(m=>m.userData.hidden=false);
+ const k=d&&d.sys;
+ flyTo(center.clone().add(new THREE.Vector3(0,0,fitDist())),center.clone(),false); // si riparte dal corpo intero, poi l'apparato
+ if(k==='encefalo')openBrain().catch(()=>{});
+ else if(k&&SYS[k])openSys(k).catch(()=>{});
+ else{S.list=null;refresh();}
+}
 window.addEventListener('message',e=>{
  if(e.origin!==location.origin||!e.data||!e.data.bm)return;
  if(e.data.type==='show'){setMini(e.data.mini);showRef(e.data);}
  else if(e.data.type==='mini')setMini(e.data.on);
+ else if(e.data.type==='corso')useCorso(e.data);
  if(e.data.type==='game')startGame(e.data.set,e.data);
  else if(e.data.type==='theme')setTheme(e.data.theme,false);
 });

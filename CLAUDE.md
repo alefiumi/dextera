@@ -37,7 +37,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   stessa regola nel punto 6 dei Termini (impegno contrattuale di chi usa l'app) e nel README. Il diritto d'autore non protegge le idee in sé
   (solo la loro espressione): per una tutela più forte servono marchio registrato, deposito con data certa e consulenza di un legale.
 - **Setup minimale**: `requisiti.txt` + `setup.sh`. Non aggiungere altri file di configurazione
-  o documentazione senza motivo.
+  o documentazione senza motivo. Eccezione chiesta dall'autore (13/12/2026): `docs/dex/` con la specifica di DEX e DexAtlante.
 - Lingua dell'interfaccia e dei contenuti: italiano. Telefono prima di tutto (iPhone, Safari), accessibilità WCAG 2.1 AA.
 
 - **Nomi a tema** (decisi dall'autore il 03/12/2026): nell'app dello studente i nomi dello spazio, con il nome semplice vicino la
@@ -55,6 +55,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   | Passo | Attività | passo | Ossa, Reperi, Caso clinico |
   | Esame del pianeta | Verifica dell'unità | esame | 20 domande più un caso |
   | Satellite acceso | Argomento completato | `acceso` | tutti i passi fatti |
+  | DexAtlante | Atlante anatomico | scheda `atlas`, `atlante/` | figura 2D e modello 3D (dal 13/12/2026, v0.133.0) |
+  | DEX | Mascotte | `js/dex.js` | compagno di esplorazione (vedi «DEX e DexAtlante») |
   | Flotta | Comunità | `soc`, flotta | classifiche, casate, equipaggi |
   | Casata grande | Squadra dell'app | casata `app` | Nova, Pulsar, Quasar, Nebula |
   | Casata del percorso | Squadra del percorso | casata `base`/percorso | Osteon, Myon, Neuron, Cor |
@@ -141,6 +143,11 @@ Dove questo file e la specifica differiscono, vale la specifica.
   corretta in `luiss.neg.09`); tutti i passi 1 dei 4 satelliti non ancora aperti giocati nel browser. Risposte scritte (`qOk()` in `lezione.js`,
   ora esportata): accetta anche «x = 5», «25%» quando l'unità è % e i punti delle migliaia («1.000»); provato su tutte le risposte scritte di UCBM
   (391) e LUISS (44). Introduzione di «Lo so già: mettimi alla prova» senza «da toccare sulla figura» nei corsi a quiz. Pubblicata (10/12/2026).
+- DEX e DexAtlante, DEX fase 0 e fase 1 (nessun SQL, v0.133.0–0.134.0, **non pubblicata**, nessun commit): mascotte DEX statica con segnaposto,
+  sezione Atlante rinominata DexAtlante e legata al sistema aperto; 1C (tour) e 1D (testi e glossari) applicate dopo il via dell'autore.
+  DEX fase 2 (v0.135.0): comparsa breve di DEX, metamorfosi interrompibile nella barra di DexAtlante (nessuna con «riduci movimento»),
+  stato vuoto della Palestra per i corsi senza giochi a tema.
+  Vedi «DEX e DexAtlante» e `docs/dex/`.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -169,7 +176,7 @@ Codice di BodyMania con nome, chiavi e schede di Dextera. Diviso in:
   `game.js` (Palestra, anche per zone), `puzzle.js`, `progress.js`, `ui.js` (cambio di modulo e tab, clic),
   `gate.js` (schermata di avvio), `account.js`, `badges.js`, `social.js` (scheda Flotta), `path.js` (scheda Percorso, per ora un segnaposto con pianeti e satelliti di `content/mappa.json`), `install.js` (pannello "Installa e usa offline": istruzioni per browser, stato della copia offline).
 - Barra in basso a 4 schede (`setTab` in `js/ui.js`): **Percorso** (`path`, segnaposto fino alla fase 1),
-  **Palestra** (`play`, l'ex Gioca: tutti i giochi 2D e 3D), **Atlante** (`atlas`: l'ex Esplora in 2D e l'atlante 3D,
+  **Palestra** (`play`, l'ex Gioca: tutti i giochi 2D e 3D), **Atlante** (`atlas`, nell'app **DexAtlante** dalla v0.133.0: l'ex Esplora in 2D e l'atlante 3D,
   scelti con i pulsanti `#asw` in alto; scelta in `dextera-atlante`), **Flotta** (`soc`, l'ex Amici). Il **Profilo**
   (`prog`) non ha una scheda: si apre toccando la foto in alto a sinistra (`#me`, disegnata da `head()` in `state.js`).
   Percorso, Profilo e Flotta usano tutto lo schermo senza figura (classe `pg` su `body`).
@@ -331,7 +338,32 @@ Contenuto del gioco:
 
 Mai provato su un dispositivo reale dall'AI (vale per BodyMania e per Dextera): il tocco e il trascinamento li ha provati solo l'autore.
 
-## Atlante 3D (scheda "🦴 Atlante" dell'app, vista 3D)
+## DEX e DexAtlante (v0.133.0–0.135.0, nessun SQL, 13/12/2026)
+Decisioni dell'autore: **DEX** è la mascotte (compagno di esplorazione anatomica, futuro assistente; creatura eterica mutaforma, turchese con le
+estremità rosse e ramate, anello al lato del naso; niente robot, gadget, *Guida galattica*, «DEX-42»); **DexAtlante** è il nome della sezione
+Atlante 2D e 3D; Dextera resta il nome dell'app; Dexpedia solo un'idea. Dettagli, fasi e criteri in `docs/dex/`: `identita.md` (personaggio,
+direzione artistica, tono, regole, disegni mancanti), `dexatlante.md` (specifica e incompatibilità del pacchetto), `roadmap.md` (fasi DEX 0–5,
+stato iniziale, registro delle decisioni, criteri e prove), `censimento-testi.md` e `glossario.md` (1C e 1D, approvate e applicate nella v0.134.0).
+Le fasi di DEX si chiamano «DEX fase N» per non confonderle con le fasi della specifica. Chi sviluppa non impersona DEX.
+- DEX fase 2 (v0.135.0): `dexMorph(el,forma)`/`stopMorph()` in `dex.js` (forma del sistema per 1,9 s nella barra `#aswh`, una volta per corso,
+  `morphed` in `ui.js`; si ferma con tocco, tasto, cambio di scheda, secondo piano; niente con `prefers-reduced-motion`), `.dx-in` per DEX
+  dai 48 px; segnaposto delle forme = tondo con l'emoji. Palestra: `setTab('play')` usa `atlasCtx()` come DexAtlante e senza moduli mostra
+  `courseEmpty(x,false)` («Niente giochi per …»), tranne con un allenamento aperto (`app.L.tab==='play'`).
+- `js/nomi.js` (v0.134.0, senza import): `NOMI`, il nome della sezione in un solo punto, usato dall'app, da `atlante/atlante.js` e dal gestionale.
+  Tour (`js/tour.js`): `VER = 2`, passi con `nuovo: 2` (benvenuto con DEX, passo 10 DexAtlante); chi aveva visto la versione 1 vede solo quei
+  due fumetti («Novità», `nt`/`nx`), chi è nuovo il tour intero.
+- `js/dex.js`: `NOMI` (riesportato da `nomi.js`; `index.html` ha `data-nome`/`data-nome-label` riempiti da `ui.js`), `ASSET`
+  (disegni di DEX: oggi nessuno, solo la tavola concept del pacchetto dell'autore, che non si usa come avatar), `dexImg()` (file o segnaposto
+  dichiarato `.dex-ph`), `MODULI` e `atlasCtx()`: contesto di DexAtlante dal sistema aperto `P.corso()` (modulo del corso; UCBM: moduli dei
+  satelliti ospiti; corsi a quiz: stato vuoto). Identificatori, scheda `atlas`, chiavi `dextera-atlante…`, cartella `atlante/` invariati.
+- `ui.js` `setTab('atlas')`: figura 2D sul modulo del corso e solo i suoi pulsanti; 3D: messaggio `{type:'corso',sys}` → `useCorso()` in
+  `atlante.js` (Encefalo, Cuore e vasi, Polmoni o vista iniziale; mai in partita o nella vista ridotta); stato vuoto `atlasEmpty()`; evento
+  `dextera-corso` da `setCorso()`/`applyStudio()` in `percorso.js` (cambio di corso con la sezione aperta); `atlForce` per partite 3D della
+  Palestra e voci della maestria del Profilo.
+- DEX statico (segnaposto): pulsante in basso, barra di DexAtlante, «Cosa studi?», riquadro dell'Universo, stato vuoto. Niente animazioni, dialoghi, AI.
+- Prova: browser integrato con `python3 -m http.server`, 18 criteri su 20 (gli altri due sono 1C e 1D), offline con il server spento; non provato su telefoni veri.
+
+## Atlante 3D (scheda "🦴 Atlante" dell'app, vista 3D; dal 13/12/2026 si chiama DexAtlante)
 `atlante/` è un atlante 3D ruotabile in stile cartoon, a strati sovrapponibili (three.js in `atlante/vendor/`,
 logica in `atlante/atlante.js`). È una pagina a sé (`atlante/index.html`, si apre anche da sola) che l'app mostra in un
 iframe nella scheda Atlante, vista 3D: `showAtlas()` in `js/ui.js` la carica la prima volta che si apre e la tiene in

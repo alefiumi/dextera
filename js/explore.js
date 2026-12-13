@@ -4,6 +4,7 @@ import {app,bone,members,itemOf} from './state.js';
 import {clearMarks,mark,visible,visibleIn,focusItem,vName} from './figure.js';
 import {esc} from './studia-testo.js';
 import {isStandalone} from './install.js';
+import {NOMI} from './nomi.js';
 
 // viste in cui la struttura si vede bene (almeno un quarto della sagoma), da suggerire quando nella vista attuale quasi non si vede
 function seenIn(id){
@@ -19,7 +20,7 @@ export function renderExplore(){
  app.sel=null;const body=app.MOD.id==='corpo';
  const h=(app.MOD.expl?app.MOD.expl.h:body?'Atlante 2D · lo scheletro':'Atlante 2D · il cervello').replace(/^Atlante 2D · /,'');
  const t=app.MOD.expl?app.MOD.expl.t:body?'Tocca un osso per vedere nome, funzione e muscoli collegati; tocca un muscolo per vedere origine (O) e inserzione (I). In alto scegli la vista (anteriore, posteriore, laterali, superiore, inferiore) e ossa singole o gruppi.':'Tocca una struttura per vedere nome e funzione. In alto scegli la vista (laterali, mediale, anteriore, posteriore, superiore, inferiore o basale) e giri e solchi o lobi e aree.';
- $('panel').innerHTML=`<div class="atl">${hd('Atlante 2D',h[0].toUpperCase()+h.slice(1))}<p class="mut">${t}</p>`+
+ $('panel').innerHTML=`<div class="atl">${hd(NOMI.atlante+' 2D',h[0].toUpperCase()+h.slice(1))}<p class="mut">${t}</p>`+
   '<p class="tip">🔍 Per ingrandire: ＋ −, pizzica o tocca due volte; con un dito sposti la figura ingrandita.</p>'+LEG+
   (app.MOD.id==='cervello'?'<button class="btn alt act wide" data-act="ncl">📖 I 12 nervi cranici</button>':'')+
   (isStandalone()?'':'<div class="card ainst"><b>📲 Usala come un\'app</b><p class="mut">Installata sul telefono si apre a tutto schermo e funziona anche senza rete.</p><button class="btn act" data-act="inst">Installa l\'app</button><button class="lnk act" data-act="insthelp">Altri telefoni e uso offline</button></div>')+
@@ -27,7 +28,7 @@ export function renderExplore(){
 }
 export function showNc(){
  clearMarks();
- $('panel').innerHTML=`<div class="atl">${hd('Atlante 2D · cervello','I 12 nervi cranici')}<ol class="ncl">`+app.NC.map(n=>`<li><div><b>${n.n}</b> ${n.nm} <span class="ntg">${n.t}</span></div><div class="mut">${n.f}</div></li>`).join('')+'</ol><button class="btn alt act wide" data-act="back">‹ Indietro</button></div>';
+ $('panel').innerHTML=`<div class="atl">${hd(NOMI.atlante+' 2D · cervello','I 12 nervi cranici')}<ol class="ncl">`+app.NC.map(n=>`<li><div><b>${n.n}</b> ${n.nm} <span class="ntg">${n.t}</span></div><div class="mut">${n.f}</div></li>`).join('')+'</ol><button class="btn alt act wide" data-act="back">‹ Indietro</button></div>';
 }
 // id: struttura singola o gruppo. Con un gruppo si vedono i membri; con una singola il gruppo e i muscoli collegati.
 export function selectBone(id){

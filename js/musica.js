@@ -11,6 +11,7 @@
      parte (non era ancora scaricato) si riprova al tocco successivo.
    - In secondo piano la musica si ferma e riprende al ritorno. */
 import {$,toast} from './util.js';
+import {NOMI} from './nomi.js';
 
 const KEY='dextera-musica',CACHE='dextera-audio-1';
 export const BRANI={
@@ -20,7 +21,7 @@ export const BRANI={
   {id:'groove',n:'Friendly Groove',f:'audio/gioco-friendly-groove.m4a'}]
 };
 const SUONI={ok:'audio/suono-giusta.m4a',ko:'audio/suono-errore.m4a'};
-const MODI={studio:{t:'Musica da studio',ic:'📚',dove:'Universo, Atlante e Profilo'},gioco:{t:'Musica da gioco',ic:'🎮',dove:'Palestra e Flotta'}};
+const MODI={studio:{t:'Musica da studio',ic:'📚',dove:`Universo, ${NOMI.atlante} e Profilo`},gioco:{t:'Musica da gioco',ic:'🎮',dove:'Palestra e Flotta'}};
 const ORDINI=[['seq','In sequenza'],['loop','Ripeti il brano'],['rnd','Casuale']];
 const DEF={studio:{b:'pioggia',o:'seq'},gioco:{b:'timer',o:'seq'},vol:40,suoni:true,vs:70};
 

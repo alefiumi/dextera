@@ -29,7 +29,9 @@ export const corsi=()=>app.MAPPA.corsi.filter(c=>pnode(c.id)&&!c.in_arrivo).sort
 export const corsiArrivo=()=>app.MAPPA.corsi.filter(c=>pnode(c.id)&&c.in_arrivo).sort(byOrd);
 export const corpoCorso=()=>app.MAPPA.corsi.find(c=>c.modulo==='corpo')||app.MAPPA.corsi[0];
 let CUR='';
-export const setCorso=id=>{CUR=id||'';};
+// evento dextera-corso: il corso aperto può essere cambiato (DexAtlante aperto si aggiorna, ui.js)
+const corsoEv=()=>{try{window.dispatchEvent(new Event('dextera-corso'));}catch(e){}};
+export const setCorso=id=>{const was=CUR;CUR=id||'';if(was!==CUR)corsoEv();};
 // corso aperto: quello scelto nella scheda Percorso, altrimenti il primo dei corsi scelti in «Cosa studi?», poi quello del percorso
 export const corso=()=>{const L=corsi();return L.find(c=>c.id===CUR)||L.find(c=>isMine(c)&&S.studio?.corsi?.length)||L.find(c=>c.id===app.PERCORSO.corso)||L[0]||corpoCorso();};
 
@@ -38,7 +40,8 @@ export const corso=()=>{const L=corsi();return L.find(c=>c.id===CUR)||L.find(c=>
    elencato in index.json → percorsi) diventa app.PERCORSO; i corsi scelti vengono prima nell'universo e da loro partono Continua,
    stella guida e Ripasso del giorno. corsi vuoto = tutti. I progressi valgono in tutti i percorsi (stessi nodi e chiavi). */
 export const percorsoId=()=>app.PERCORSO?.id||'base';
-export function applyStudio(){const id=S.studio?.percorso;app.PERCORSO=(id&&app.PERCORSI?.[id])||app.PBASE||app.PERCORSO;}
+// anche la scelta arrivata dal server (syncStudio) può cambiare il corso aperto: l'evento parte sempre
+export function applyStudio(){const id=S.studio?.percorso;app.PERCORSO=(id&&app.PERCORSI?.[id])||app.PBASE||app.PERCORSO;corsoEv();}
 export function setStudio(percorso,ids){S.studio={percorso:percorso||'base',corsi:[...new Set(ids||[])],t:Date.now(),u:1};applyStudio();}
 export const isMine=c=>!S.studio?.corsi?.length||S.studio.corsi.includes(c.id);
 // percorsi del catalogo: {id, nome, file, bozza, ok (il file c'è sul telefono)}; senza file = «in arrivo»

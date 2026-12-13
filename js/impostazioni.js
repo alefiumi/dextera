@@ -16,6 +16,7 @@ import {runTour} from './tour.js';
 import {anagHtml,anagVisible,saveAnag,delAnag,loadAnag,setAnagRedraw,anagInput} from './anagrafica.js';
 import {docHtml,docVisible,loadDoc as loadDocs,setDocRedraw,docPdf} from './documenti.js';
 import {iscrHtml,iscrVisible,loadIscr,setIscrRedraw,iscrRicevuta,iscrOpen,iscrRichiedi,iscrAnnulla,iscrPaga} from './iscrizioni.js';
+import {NOMI} from './nomi.js';
 
 let HOOK={openLogin:()=>{}};
 export const setSetHooks=o=>{HOOK={...HOOK,...o};};
@@ -96,7 +97,7 @@ function classiSec(){
 const FAQ=[
  ['Come funziona l\'Universo?','Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM) e ogni sistema solare una materia: i pianeti sono le unità, i satelliti gli argomenti. Ogni satellite ha dei passi (per esempio ossa, reperi, muscoli, caso clinico): ogni passo è una lezione breve. Finiti i passi il satellite si accende; con tutti i satelliti accesi si apre l\'esame del pianeta.'],
  ['Cos\'è il ripasso del giorno?','Le strutture che conosci tornano a intervalli sempre più lunghi (1, 3, 7, 14, 30 e 60 giorni). Il ripasso del giorno ne propone al massimo 10 e vale come giorno di serie. Se metti la data dell\'esame di un pianeta, i ripassi si avvicinano.'],
- ['Funziona senza connessione?','Sì. Apri l\'app una volta con la rete e aspetta il messaggio «Pronta»: da lì lezioni, Palestra e Atlante funzionano anche in modalità aereo. Classifiche, Flotta e notifiche dagli amici vogliono la rete; i progressi fatti offline partono appena torna.'],
+ ['Funziona senza connessione?','Sì. Apri l\'app una volta con la rete e aspetta il messaggio «Pronta»: da lì lezioni, Palestra e '+NOMI.atlante+' funzionano anche in modalità aereo. Classifiche, Flotta e notifiche dagli amici vogliono la rete; i progressi fatti offline partono appena torna.'],
  ['Mi serve un account?','No: senza account si gioca tutto e i progressi restano su questo dispositivo. Con un account (gratuito) li ritrovi su altri dispositivi, entri nelle classifiche e nella Flotta con gli amici.'],
  ['Ho cambiato telefono: come ritrovo i progressi?','Accedi con lo stesso account (email e password o Google): i progressi tornano da soli. Senza account i progressi restano sul vecchio dispositivo.'],
  ['La musica non parte o si sente piano','Tocca un punto qualsiasi dello schermo: i telefoni fanno partire l\'audio solo dopo un tocco. Su iPhone, con l\'interruttore del silenzio attivo la musica suona da iOS 17 in poi. Brani e volumi si cambiano da 🎵 in alto o qui in Musica e suoni.'],
@@ -131,7 +132,7 @@ export function renderSet(){
  $('panel').innerHTML=`<div class="setp"><div class="ghead seth0"><div class="kick">Impostazioni</div><h2>Impostazioni e aiuto</h2></div>
   <div class="setg"><div class="setcol">${accountSec()}${iscrSec()}${docSec()}${anagSec()}${classiSec()}${lookSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
  fillVersion($('panel'));
- offlineState().then(o=>{const e=$('set-off');if(!e)return;e.textContent=o.app&&o.models?'✅ Pronta anche senza connessione, compreso tutto l\'atlante 3D.':o.app?'⏳ App pronta offline; l\'atlante 3D si sta salvando (tieni l\'app aperta con la connessione).':'⏳ Non ancora pronta offline: tieni l\'app aperta con la connessione per qualche secondo.';}).catch(()=>{});
+ offlineState().then(o=>{const e=$('set-off');if(!e)return;e.textContent=o.app&&o.models?`✅ Pronta anche senza connessione, compresi i modelli 3D di ${NOMI.atlante}.`:o.app?`⏳ App pronta offline; i modelli 3D di ${NOMI.atlante} si stanno salvando (tieni l'app aperta con la connessione).`:'⏳ Non ancora pronta offline: tieni l\'app aperta con la connessione per qualche secondo.';}).catch(()=>{});
  if($('pw'))$('pw').scrollTop=sc;
  if(fk)$('panel').querySelector(fk)?.focus({preventScroll:true});
 }

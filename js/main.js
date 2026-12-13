@@ -19,6 +19,7 @@ import {renderPath} from './path.js';
 import {tick,checkApp,syncNotifiche} from './notifiche.js';
 import {contaUso} from './uso.js';
 import {autoTour} from './tour.js';
+import {NOMI} from './nomi.js';
 
 /* ---------- sfondo chiaro o scuro: nelle Impostazioni (impostazioni.js); tema.js lo applica prima di disegnare ---------- */
 const root=document.documentElement;
@@ -41,18 +42,18 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
  navigator.serviceWorker.addEventListener('message',e=>{
   if(e.data&&e.data.type==='content-updated'){if($('gate').hidden)toast('Contenuti aggiornati: li vedrai alla prossima apertura dell\'app.');
    notify({tipo:'contenuti',gruppo:'sistema',titolo:'Contenuti aggiornati',testo:'Domande, testi e sistemi nuovi arrivano alla prossima apertura dell\'app.',chiave:'cont:'+(Number(e.data.version)||0),loc:1});}
-  if(e.data&&e.data.type==='models-ready'){toast('✅ Atlante 3D salvato: encefalo, muscoli e tutti gli strati funzionano anche senza connessione.');refreshOfflineBadge();}
+  if(e.data&&e.data.type==='models-ready'){toast(`✅ Modelli 3D di ${NOMI.atlante} salvati: encefalo, muscoli e tutti gli strati funzionano anche senza connessione.`);refreshOfflineBadge();}
  });
  // Prima presa di controllo = app e contenuti sono stati copiati sul dispositivo.
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(!hadController)toast('✅ Pronta: da ora l\'app funziona anche senza connessione. Sto salvando anche l\'atlante 3D.');
+  if(!hadController)toast('✅ Pronta: da ora l\'app funziona anche senza connessione. Sto salvando anche i modelli 3D di '+NOMI.atlante+'.');
   refreshOfflineBadge();
  });
  refreshOfflineBadge();
  // toccando la spunta si vede lo stato, senza lasciare la schermata in cui si è
  $('off').addEventListener('click',async()=>{const o=await offlineState();toast(o.app&&o.models
   ?'✅ Disponibile offline: puoi giocare anche senza connessione. I progressi restano salvati sul dispositivo.'
-  :o.app?'⏳ L\'app funziona già offline; sto salvando l\'atlante 3D (circa 7 MB): tieni l\'app aperta con la connessione.'
+  :o.app?'⏳ L\'app funziona già offline; sto salvando i modelli 3D di '+NOMI.atlante+' (circa 7 MB): tieni l\'app aperta con la connessione.'
   :'⏳ Copia offline in preparazione: tieni l\'app aperta con la connessione qualche secondo.');});
  navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service worker non registrato',e));
  // Nell'app installata chiede al sistema di non cancellare la copia locale per liberare spazio.

@@ -1,0 +1,107 @@
+# DEX e DexAtlante: roadmap, decisioni, stato, criteri di accettazione
+
+Le fasi di DEX si chiamano **DEX fase 0–5** per non confonderle con le fasi 0–7 della specifica di Dextera in `CLAUDE.md`.
+Non si passa da soli alla fase successiva: ogni fase parte solo con il via dell'autore.
+
+## Stato iniziale dell'app (prima di DEX, 13/12/2026)
+- Dextera alpha **v0.132.0** pubblicata dal ramo `main`; contenuti `version` 52 (`app_min` 0.130.0); `MODEL_VERSION` 1.
+- 4 galassie con file (Completo, MCB, Test UCBM, Test LUISS) più 2 «in arrivo» (Fisioterapia, Medicina); 11 sistemi in `content/mappa.json`,
+  4 con un modulo 2D (corpo, cervello, cuore, polmoni), gli altri a quiz.
+- Barra in basso: Universo, Palestra, **Atlante** (🦴, scheda `atlas`), Flotta. Nella sezione, interruttore «Atlante 2D / Atlante 3D» (`#asw`),
+  scelta salvata in `dextera-atlante`. L'Atlante **non dipendeva dal corso**: mostrava il modulo 2D aperto per ultimo (anche dalla Palestra o dalle
+  lezioni) e il 3D come lasciato.
+- Nessuna mascotte, nessun disegno di personaggio, nessuna cartella di documentazione oltre a `CLAUDE.md`, `README.md`,
+  `Dextera-descrizione-e-didattica.md`, `atlante/CREDITI.md`.
+- Tour a fumetti `js/tour.js` versione 1 (12 passi, il decimo «🦴 Atlante»); guida del gestionale; glossario dell'app in `path.js`.
+- Testi «Atlante» censiti in [censimento-testi.md](censimento-testi.md).
+
+## Fasi
+| Fase | Contenuto | Stato |
+|---|---|---|
+| **DEX fase 0** | analisi, documentazione (questi file), stato iniziale, criteri di accettazione della fase 1 | fatta (13/12/2026) |
+| **DEX fase 1** | 1A mascotte statica; 1B pulsante e contenuti di DexAtlante dal corso; 1C tutorial; 1D legende e terminologia; 1E verifica | 1A e 1B fatte (v0.133.0); 1C e 1D fatte dopo il via dell'autore (v0.134.0); 1E fatta; **non pubblicata, nessun commit** |
+| DEX fase 2 | animazioni e metamorfosi leggere, interrompibili, ferme con «riduci movimento» | fatta con i segnaposto (v0.135.0, chiesta dall'autore il 13/12/2026), non pubblicata; da rivedere quando arrivano i disegni |
+| DEX fase 3 | assistente contestuale con dialoghi già scritti, senza modelli linguistici, offline | solo documentata |
+| DEX fase 4 | tutor con regole fisse sui dati veri dello studente (maestria, ripasso, errori) | solo documentata |
+| DEX fase 5 | assistente con AI, solo con l'approvazione esplicita dell'autore: backend, nessuna chiave nel frontend, facoltativo, offline preservato | solo documentata |
+
+In DEX fase 1 non si usa nessun servizio di intelligenza artificiale.
+
+### DEX fase 3, 4, 5 (specifica per dopo)
+- **3:** motore locale (il pacchetto ha un prototipo in `starter/`: dialoghi, modalità silenzioso/contestuale/copilota, limiti, schema di risposta),
+  adattatore dagli eventi veri dell'app (vedi la tabella delle incompatibilità in [dexatlante.md](dexatlante.md)), preferenza `dextera-dex-mode`,
+  test con `node --test`. Mai durante prove valutate.
+- **4:** regole fisse sui dati che l'app ha già (`S.mastery`, `S.rev`, errori nelle lezioni): suggerimenti di ripasso, punti deboli. Nessun dato inventato.
+- **5:** Edge Function Supabase con il segreto lato server, verifica del token, limiti di uso, contesto minimo (niente email, foto, dati sanitari,
+  dati di altri), risposta validata con lo schema, sempre come testo; offline e senza account si torna ai dialoghi della fase 3. Prompt del
+  personaggio nel pacchetto (`docs/prompt-runtime.md`), separato dal lavoro di sviluppo. Costi e servizio da approvare.
+
+## DEX fase 2: cosa è stato fatto (v0.135.0)
+L'autore ha chiesto la fase 2 anche senza i disegni, insieme allo stato vuoto della Palestra. Quindi il punto 5 qui sotto è superato: le
+animazioni lavorano sul segnaposto e useranno i disegni da soli quando saranno in `ASSET`.
+- Comparsa: DEX dai 48 px in su entra con 0,42 s di dissolvenza e piccola scala (`.dx-in`, solo CSS, una volta, niente ciclo).
+- Metamorfosi nella barra di DexAtlante (vedi [dexatlante.md](dexatlante.md)): 0,5 s di passaggio, 1,4 s nella forma, 0,4 s di ritorno;
+  interrompibile; nessuna con «riduci movimento» (`prefers-reduced-motion`, controllata in JS e in CSS). Nessuna fluttuazione continua.
+- Palestra: un corso senza contenuti di anatomia (corsi a quiz) mostra lo stato vuoto «Niente giochi per <sistema>», come DexAtlante,
+  con i sistemi della galassia che hanno i giochi e «Vai all'Universo». Allenamenti per zone e sfide della Flotta già aperti non cambiano.
+- Provato nel browser (Chromium): passaggio, ritorno, interruzione con un tasto, nessuna metamorfosi rifacendo lo stesso corso, nessuna
+  con «riduci movimento» simulato, stato vuoto della Palestra e ritorno ai giochi cambiando corso; console pulita. Non provato su iPhone.
+
+## Proposta per la DEX fase 2 (scritta prima, per memoria)
+1. Componente unico `dexMorph(forma)` in `js/dex.js`: mostra la forma del sistema (es. cuore) con dissolvenza e leggera scala, 300–600 ms, poi
+   torna alla forma naturale; si interrompe a ogni tocco o cambio di schermata; con «riduci movimento» nessuna animazione (si vede subito la posa finale).
+2. Dove: all'ingresso in DexAtlante quando il corso è cambiato, e nella scheda del sistema nell'Universo. Mai sopra la figura o il modello: nella
+   barra di DexAtlante o nel riquadro, con la scritta «Illustrazione stilizzata».
+3. Solo CSS (`@keyframes`, `prefers-reduced-motion`), nessuna libreria, nessun ciclo continuo: niente lavoro quando la pagina è ferma
+   (l'atlante 3D disegna solo quando serve e deve restare così).
+4. Lievi movimenti di DEX (fluttuazione 3–4 s, battito di ciglia) solo se l'autore li vuole e solo dove non distraggono dallo studio; fermi in
+   secondo piano e fuori schermo.
+5. Prerequisito: i disegni delle forme (`forma-cuore`, `forma-encefalo`, `forma-osso`, `forma-neurone`) e della forma naturale; per i polmoni
+   decidere se serve una forma. Senza disegni la fase 2 non ha senso: non si animano segnaposto.
+6. Criteri: nessuna perdita di fluidità sull'iPhone dell'autore, nessuna animazione con «riduci movimento», nessun ritardo all'apertura delle
+   sezioni (la metamorfosi non blocca mai i comandi), console pulita.
+
+## Registro delle decisioni
+| Data | Decisione | Chi |
+|---|---|---|
+| 13/12/2026 | DEX: nome, ruolo, tratti, narrativa (vedi [identita.md](identita.md)); la tavola concept master vale più delle varianti | autore |
+| 13/12/2026 | «DexAtlante» è il nome della sezione Atlante (2D e 3D); Dextera resta l'app; Dexpedia solo idea futura | autore |
+| 13/12/2026 | Nome della sezione in un solo punto; identificatori, rotte, chiavi e dati non si rinominano | autore |
+| 13/12/2026 | Il contesto di DexAtlante viene solo dal corso aperto, senza una seconda scelta | autore |
+| 13/12/2026 | La tavola intera non si usa come avatar: segnaposto dichiarati finché mancano i disegni isolati | autore |
+| 13/12/2026 | Tutorial e testi (1C, 1D) si cambiano solo dopo aver mostrato all'autore censimento, proposte e glossario | autore |
+| 13/12/2026 | Il nome è in `js/dex.js` (`NOMI`); un modulo `js/dex.js` invece della cartella `js/dex/` del pacchetto | sviluppo |
+| 13/12/2026 | «Corso» = sistema aperto (`P.corso()`); UCBM usa i moduli dei suoi satelliti ospiti; i sistemi a quiz hanno lo stato vuoto | sviluppo, da confermare dall'autore |
+| 13/12/2026 | Una partita 3D della Palestra e una voce della maestria del Profilo aprono DexAtlante anche con un corso senza atlante (richiesta esplicita) | sviluppo, da confermare |
+| 13/12/2026 | Al cambio di corso il 3D riparte da una scena pulita (gli strati accesi a mano si spengono) | sviluppo, da confermare |
+| 13/12/2026 | Documentazione in `docs/dex/` (non c'era una cartella di documentazione; richiesta dall'autore) | sviluppo |
+
+## Criteri di accettazione della DEX fase 1 e risultati
+Provato in locale con `python3 -m http.server` (configurazione «dextera» del pannello del browser, porta 8790) nel browser integrato
+(Chromium), il 13/12/2026, su una copia di lavoro alla v0.133.0. **Non provato su iPhone o Android veri.**
+
+| # | Criterio | Esito |
+|---|---|---|
+| 1 | Pulsante in basso «DexAtlante» con DEX, etichetta accessibile che dice a cosa serve | ✅ |
+| 2 | Nome della sezione in un solo punto (`NOMI` in `js/dex.js`) | ✅ `js/nomi.js` (v0.134.0): pulsante, barra, iframe, stato vuoto, tour, testi dell'app, atlante 3D, glossari |
+| 3 | Nessun identificatore, chiave salvata, rotta o dato rinominato | ✅ (scheda `atlas`, `dextera-atlante`, `atlante/` invariati) |
+| 4 | DEX statico dove ha senso, mai il ritaglio della tavola, segnaposto sostituibile | ✅ pulsante, barra di DexAtlante, «Cosa studi?», riquadro dell'Universo, stato vuoto; icona di DEX nel passo 10 del tour |
+| 5 | DexAtlante 2D sul modulo del corso, solo i moduli del corso | ✅ muscolo-scheletrico → corpo; neurologia → cervello; UCBM → 4 moduli |
+| 6 | DexAtlante 3D sull'apparato del corso | ✅ neurologia → Encefalo; cuore e vasi → Cuore e vasi (corpo intero); respiratorio → Polmoni; muscolo-scheletrico e UCBM → vista iniziale |
+| 7 | Cambio di corso con DexAtlante aperto, in 2D e in 3D | ✅ (scelta cambiata con `setStudio`, come fa la sincronizzazione) |
+| 8 | Corso senza contenuti: stato vuoto chiaro | ✅ LUISS («non ha sistemi di anatomia»), MCB Patologia e clinica (elenca i 4 sistemi con l'atlante) |
+| 9 | Nessuna seconda scelta del corso | ✅ lo stato vuoto manda all'Universo |
+| 10 | Giochi 3D della Palestra anche con un corso senza atlante; «Esci» come prima | ✅ |
+| 11 | Voce della maestria del Profilo apre la struttura | ✅ (osso etmoide, con LUISS aperto) |
+| 12 | Palestra (tutti i moduli, gioco Trova) e lezione dopo DexAtlante | ✅ |
+| 13 | Tour: il fumetto del passo 10 si posa su DexAtlante | ✅ testo nuovo (v0.134.0) |
+| 14 | Telefono 375 e 320 px, computer 1280 px, sfondo chiaro e scuro | ✅ (sotto 360 px il sottotitolo si nasconde) |
+| 15 | Accessibilità: etichette, gruppo 2D/3D con nome, immagini di DEX decorative, niente animazioni | ✅ controllato con l'albero di accessibilità; nessuna prova con VoiceOver |
+| 16 | Offline e PWA: `js/dex.js` nella copia offline; con il server spento app, DexAtlante 2D e 3D (encefalo) si aprono | ✅ |
+| 17 | Progressi conservati, nessuna chiave nuova, niente dati di BodyMania | ✅ nessuna scrittura nuova in localStorage; nessuna chiave fuori da `dextera-` |
+| 18 | Console senza errori | ✅ |
+| 19 | Tutorial aggiornati senza rifare tutto l'onboarding (1C) | ✅ tour `VER = 2`: chi aveva la versione 1 vede solo «Novità» (2 fumetti), chi è nuovo il tour intero (12); provato |
+| 20 | Legende e testi senza riferimenti vecchi, glossario permanente (1D) | ✅ 20 voci del censimento applicate o lasciate come deciso; DEX e DexAtlante nel glossario dell'app e del gestionale |
+
+Da provare sul telefono dell'autore: leggibilità del segnaposto a 24 px nella barra in basso, barra di DexAtlante su iPhone, cambio di sistema
+e ritorno in DexAtlante, uso offline nell'app installata.

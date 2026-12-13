@@ -14,7 +14,7 @@ percorso MCB (Massaggiatore e Capo Bagnino) e al test d'ingresso di Medicina UCB
 
 - **Universo**: percorso guidato con lezioni brevi, ripasso a intervalli, esame del pianeta e caso clinico finale.
 - **Palestra**: giochi 2D e 3D (Trova la struttura, Ricomponi, Origine e inserzione, Casi clinici…), anche per zone.
-- **Atlante**: figura 2D e atlante 3D a strati (ossa, muscoli, legamenti, sistema nervoso, vasi, visceri).
+- **DexAtlante**: atlante anatomico, figura 2D e modello 3D a strati (ossa, muscoli, legamenti, sistema nervoso, vasi, visceri).
 - **Flotta**: amici, classifiche, casate ed equipaggi.
 - Funziona **offline** (PWA installabile); l'account è facoltativo.
 - **Gestionale** (`admin/`) per amministratori, segreteria e docenti; pagina di **revisione** dei contenuti (`revisione/`) e

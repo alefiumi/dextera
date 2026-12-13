@@ -1264,3 +1264,35 @@ span.chip.done{background:color-mix(in srgb,var(--ok,#16a34a) 12%,var(--card));b
 .set-docu .ish{font-size:16px;margin:16px 0 4px}
 .set-docu .lnkb{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer;min-height:24px}
 .set-docu .anbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.set-docu a.chip{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+
+/* ---------- DEX e DexAtlante (v0.133.0, js/dex.js, docs/dex/) ----------
+   Segnaposto di DEX finché mancano i disegni del personaggio isolato: un tondo nei colori della tavola (turchese con il bordo ramato),
+   con la scritta DEX dai 28 px in su. Non è il personaggio: sostituito dai file di img/dex/ quando ci sono (ASSET in dex.js). Statico. */
+.dex{flex:none;display:inline-block;width:var(--dx,48px);height:var(--dx,48px);vertical-align:middle}
+img.dex{object-fit:contain}
+.dex-ph{display:inline-grid;place-items:center;border-radius:50%;box-sizing:border-box;
+ background:radial-gradient(circle at 35% 30%,#55c8c5 0,#287f85 62%,#1d5f66 100%);border:max(2px,calc(var(--dx,48px)*.06)) solid #c65b43;
+ box-shadow:0 0 0 1px #e9af5866,0 2px 8px #101c2c33;color:#f4ddae;font:800 calc(var(--dx,48px)*.27)/1 system-ui,sans-serif;letter-spacing:.04em}
+/* pulsante in basso: il segnaposto al posto dell'emoji, stessa misura */
+body>nav button i.dxslot{font-size:0}
+/* barra di DexAtlante: DEX e nome a sinistra, 2D e 3D a destra */
+#asw .aswh{flex:1.5 1 0;min-width:0;display:flex;align-items:center;gap:7px;padding:0 6px 0 4px;color:var(--ink)}
+#asw .aswh b{display:block;font-size:14px;line-height:1.15}#asw .aswh small{display:block;font-size:11px;color:var(--mut);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#asw .aswh>span:last-child{min-width:0}
+#asw.seg3 button{flex:1 1 0}
+/* moduli della figura che non sono del corso aperto (DexAtlante) */
+.tbar [data-mm][hidden]{display:none}
+/* intestazioni con DEX («Cosa studi?», universo, stato vuoto di DexAtlante) */
+.dxhd{display:flex;gap:12px;align-items:center}.dxhd>div{min-width:0}
+.dxvuoto .ahd .dex{flex:none}.dxvuoto p{margin:10px 0}
+@media (max-width:359px){#asw .aswh small{display:none}}
+/* DEX fase 2 (v0.135.0): animazioni brevi, solo CSS, nessun ciclo continuo. .dx-in: comparsa di DEX dai 48 px; .dx-morph: passaggio alla
+   forma del sistema nella barra di DexAtlante (dexMorph in dex.js); .dx-back: ritorno alla forma naturale. Con «riduci movimento» nessuna. */
+.dex-ph[data-posa^="forma-"]{font-size:calc(var(--dx,48px)*.56);letter-spacing:0}
+.dex.dx-in{animation:dxIn .42s cubic-bezier(.2,.8,.3,1) both}
+@keyframes dxIn{from{opacity:0;transform:translateY(6px) scale(.92)}to{opacity:1;transform:none}}
+.dx-morph .dex{animation:dxMorph .5s cubic-bezier(.2,.8,.3,1.25) both}
+@keyframes dxMorph{0%{opacity:.25;transform:scale(.55) rotate(-14deg);filter:blur(2px)}100%{opacity:1;transform:none;filter:none}}
+.dx-back .dex{animation:dxBack .42s ease-out both}
+@keyframes dxBack{0%{opacity:.35;transform:scale(1.18) rotate(8deg)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dex.dx-in,.dx-morph .dex,.dx-back .dex{animation:none}}

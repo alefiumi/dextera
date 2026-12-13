@@ -17,6 +17,12 @@ import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
 import {openSat} from './path.js';
 import {openFleet} from './social.js';
 import {setMusicTab,closeMus,wireMusic} from './musica.js';
+import {NOMI,dexImg,atlasCtx,corsiConAtlante,dexMorph,stopMorph} from './dex.js';
+// DexAtlante e DEX (v0.133.0): nomi dal punto unico (dex.js) e immagini di DEX (segnaposto finché mancano i disegni)
+document.querySelectorAll('[data-nome]').forEach(e=>{e.textContent=NOMI[e.dataset.nome];});
+document.querySelectorAll('[data-nome-label]').forEach(e=>{const t=NOMI[e.dataset.nomeLabel];e.setAttribute('aria-label',t);e.title=t;});
+document.querySelectorAll('.dxslot').forEach(e=>{e.innerHTML=dexImg(e.dataset.dex,+e.dataset.px);});
+$('asw').setAttribute('aria-label',NOMI.atlante+': vista 2D o 3D');
 // pulsante di repere o muscolo scelto nella scheda dell'Atlante 2D: resta evidenziato (aria-pressed)
 const pressChip=t=>{for(const b of document.querySelectorAll('#panel .mc[aria-pressed]'))b.setAttribute('aria-pressed',b===t?'true':'false');};
 
@@ -32,7 +38,7 @@ const AV='dextera-atlante';
 try{app.av=localStorage.getItem(AV)==='3d'?'3d':'2d';}catch(e){app.av='2d';}
 function showAtlas(on){
  $('fig').hidden=$('pw').hidden=on;$('atlas').hidden=!on;
- if(on&&!$('atlas').firstChild)$('atlas').innerHTML='<iframe src="atlante/index.html" title="Atlante 3D" allow="fullscreen"></iframe>';
+ if(on&&!$('atlas').firstChild)$('atlas').innerHTML=`<iframe src="atlante/index.html" title="${NOMI.atlante} 3D" allow="fullscreen"></iframe>`;
 }
 function setAv(v){app.av=v;try{localStorage.setItem(AV,v);}catch(e){}if(app.tab==='atlas')setTab('atlas');}
 $('asw').addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(b&&b.dataset.av!==app.av)setAv(b.dataset.av);});
@@ -47,7 +53,7 @@ function play3d(set,sat){
  const s=sat?P.satById(sat):null;
  const neuro=set==='neuro'?P.neuro3d(s?[s]:null):null;
  const sel=s&&P.T3D[set]?{items:P.corpo3d([s],set),lab:s.nome}:null;
- app.av='3d';setTab('atlas');
+ app.av='3d';atlForce=true;setTab('atlas'); // la partita si gioca anche se il corso aperto non ha l'atlante (stato vuoto)
  if(atlasReady)atlasWin().postMessage(gameMsg(set,neuro,sel),location.origin);else pending3d=[set,neuro,sel];
 }
 /* Figura in 3D dentro la lezione (v0.111.0): al posto della figura 2D il modello dell'atlante (in modo «mini», senza barra né scheda)
@@ -65,7 +71,7 @@ function lesson3d(d){
 }
 window.addEventListener('dextera-3d',e=>lesson3d(e.detail));
 // Atlante 2D: «🧊 Vedi sul 3D» di una struttura apre l'atlante 3D intero su di lei
-window.addEventListener('dextera-atlante3d',e=>{app.av='3d';try{localStorage.setItem(AV,'3d');}catch(x){}setTab('atlas');toAtlas({type:'show',id:e.detail.id||'',ref:e.detail.ref||'',mini:false});});
+window.addEventListener('dextera-atlante3d',e=>{syn3=atlasCtx()?.c.id||'';app.av='3d';try{localStorage.setItem(AV,'3d');}catch(x){}setTab('atlas');toAtlas({type:'show',id:e.detail.id||'',ref:e.detail.ref||'',mini:false});});
 window.addEventListener('message',e=>{
  const d=e.data;if(e.origin!==location.origin||!d||!d.bm||e.source!==atlasWin())return;
  if(d.type==='ready'){atlasReady=true;if(pending3d){atlasWin().postMessage(gameMsg(...pending3d),location.origin);pending3d=null;}if(pendingShow){atlasWin().postMessage({bm:1,...pendingShow},location.origin);pendingShow=null;}}
@@ -73,17 +79,48 @@ window.addEventListener('message',e=>{
  else if(d.type==='end'){if(d.done)S.xp+=20;queue.add({module:'3d',mode:d.set,score:d.score|0,total:d.total|0,xp:d.gain|0});save();head();}
  else if(d.type==='menu')setTab('play');
 });
-/* Schede: Percorso (path), Palestra (play, l'ex Gioca), Atlante (atlas: 2D o 3D), Flotta (soc, l'ex Amici).
+/* DexAtlante (v0.133.0): i contenuti seguono il corso aperto (P.corso(), il sistema scelto nell'Universo; atlasCtx() in dex.js).
+   A ogni apertura la figura 2D passa al modulo del corso se quella aperta non è sua, e i pulsanti dei moduli mostrano solo i suoi;
+   l'atlante 3D apre l'apparato del corso (encefalo, cuore e vasi, polmoni; per il corpo la vista iniziale) quando il corso cambia.
+   Un corso senza contenuti dell'atlante (corsi a quiz) ha lo stato vuoto. atlForce: richiesta esplicita (partita 3D della Palestra,
+   voce della maestria del Profilo), vale finché si resta nella scheda. syn3: corso per cui l'atlante 3D è già stato preparato.
+   Palestra (v0.135.0): stessa regola dello stato vuoto: un corso senza contenuti di anatomia non ha giochi a tema e lo dice (gymEmpty);
+   gli allenamenti già aperti (zone del Percorso, sfide della Flotta) restano come sono.
+   Metamorfosi (DEX fase 2): entrando in DexAtlante con un corso nuovo DEX prende per un attimo la forma del sistema (dexMorph in dex.js). */
+let atlForce=false,syn3='',morphed='';
+function courseEmpty(x,atl){
+ const C=corsiConAtlante(),gal=P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'';
+ const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1],n=escH(x.c.nome);
+ $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">${atl?`${escH(NOMI.atlante)} · ${escH(NOMI.atlanteSotto)}`:'Palestra'}</div><h2>${atl?'Niente da esplorare':'Niente giochi'} per ${n}</h2></div></div>
+  <p>${atl?`Il sistema che stai studiando, <b>${n}</b>, non ha figure né modelli nell'atlante: si studia con le domande dell'Universo.`
+   :`Al momento la Palestra non ha giochi per il sistema che stai studiando, <b>${n}</b>: si studia con le domande dell'Universo.`}</p>`+
+  (C.length?`<p class="mut">In questa galassia ${atl?'l\'atlante c\'è':'i giochi ci sono'} per ${escH(el(C.map(c=>c.nome)))}. Apri uno di questi sistemi nell'Universo e ${atl?`${escH(NOMI.atlante)} mostrerà le sue strutture`:'la Palestra mostrerà i suoi giochi'}.</p>`
+   :`<p class="mut">La galassia «${escH(gal)}» non ha sistemi di anatomia.</p>`)+
+  `<button class="btn wide" data-go="path">🪐 Vai all'Universo</button></div>`;
+}
+// corso cambiato con DexAtlante aperto, o con la Palestra sul menu (non durante una partita o un allenamento)
+window.addEventListener('dextera-corso',()=>{if(app.tab==='atlas')setTab('atlas');else if(app.tab==='play'&&!app.G&&app.L?.tab!=='play')setTab('play');});
+/* Schede: Percorso (path), Palestra (play, l'ex Gioca), Atlante (atlas: 2D o 3D, DexAtlante), Flotta (soc, l'ex Amici).
    Il Profilo (prog) non ha una scheda: si apre toccando la foto in alto (#me). */
 export function setTab(t){
- lesson3d({on:false});
+ stopMorph();lesson3d({on:false});
  if(t!=='play'&&app.L?.tab==='play')leaveZone(); // allenamento della Palestra lasciato a metà: si chiude (torna la lezione messa da parte)
- app.tab=t;document.body.classList.toggle('pg',t==='prog'||t==='set'||t==='soc'||(t==='path'&&!app.L)); // percorso (fuori dalla lezione), profilo e flotta: tutto lo schermo, senza figura
+ if(t!=='atlas')atlForce=false;
+ const atl=t==='atlas',ctx=atl?!atlForce:t==='play'&&app.L?.tab!=='play'; // la Palestra con un allenamento aperto non cambia
+ const ax=ctx?atlasCtx():null,empty=!!ax&&!ax.mods.length;
+ // DexAtlante 2D: figura sul modulo del corso (useMod ridisegna e torna qui)
+ if(atl&&ax&&!empty&&app.av==='2d'&&!ax.mods.includes(app.MOD?.id)){app.tab=t;useMod(ax.mods[0]);return;}
+ $('fig').querySelectorAll('[data-mm]').forEach(b=>{b.hidden=atl&&!!ax&&!empty&&!ax.mods.includes(b.dataset.mm)&&b.dataset.mm!==app.MOD.id;});
+ app.tab=t;document.body.classList.toggle('pg',t==='prog'||t==='set'||t==='soc'||(t==='path'&&!app.L)||empty); // percorso (fuori dalla lezione), profilo, flotta, DexAtlante e Palestra senza contenuti: tutto lo schermo, senza figura
  document.querySelectorAll('body>nav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t);});
  if(t!=='prog'&&t!=='set')$('pw').setAttribute('aria-labelledby','tab-'+t);
  $('me').classList.toggle('on',t==='prog');$('set').classList.toggle('on',t==='set');$('set').setAttribute('aria-expanded',String(t==='set'));closeNotif(false);closeMus(false);setMusicTab(t);
- $('asw').hidden=t!=='atlas';$('asw').querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===app.av));
- const a3=t==='atlas'&&app.av==='3d';showAtlas(a3);if(a3)return;
+ $('asw').hidden=t!=='atlas'||empty;$('asw').querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===app.av));
+ if(empty){showAtlas(false);app.G=null;clearGhosts();clearMarks();courseEmpty(ax,atl);return;}
+ if(atl&&ax&&ax.forma&&morphed!==ax.c.id){morphed=ax.c.id;dexMorph($('aswh').querySelector('.dxslot'),ax.forma,{px:30,sub:$('aswh').querySelector('small')});}
+ const a3=t==='atlas'&&app.av==='3d';showAtlas(a3);
+ if(a3&&ax&&syn3!==ax.c.id){syn3=ax.c.id;toAtlas({type:'corso',sys:ax.d3});} // atlante 3D sull'apparato del corso
+ if(a3)return;
  clearGhosts();clearMarks();baseView();resetZoom(false);refreshMastery();({path:renderPath,atlas:renderExplore,play:renderMenu,prog:renderProg,set:renderSet,soc:renderSocial})[t]();if(t==='soc')loadSocial();
 }
 $('me').addEventListener('click',()=>setTab('prog'));
@@ -161,7 +198,7 @@ $('panel').addEventListener('click',e=>{
  else if(t.classList.contains('next'))nextQ();
  else if(t.classList.contains('again'))startGame(G.mode);
  else if(t.classList.contains('menu'))renderMenu();
- else if(t.classList.contains('row')){app.av='2d';if(t.dataset.mod&&t.dataset.mod!==app.MOD.id){app.tab='atlas';useMod(t.dataset.mod);}setTab('atlas');selectBone(t.dataset.id);}
+ else if(t.classList.contains('row')){app.av='2d';atlForce=true;if(t.dataset.mod&&t.dataset.mod!==app.MOD.id){app.tab='atlas';useMod(t.dataset.mod);}setTab('atlas');selectBone(t.dataset.id);}
  else if(t.dataset.go){if(t.dataset.go==='atlas')app.av='2d';setTab(t.dataset.go);}
 });
 // scheda Percorso: scelta dell'obiettivo del giorno e risposte scritte delle lezioni

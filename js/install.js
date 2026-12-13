@@ -1,5 +1,6 @@
 /* Installazione e uso offline: istruzioni per browser e stato della copia locale. */
 import {$} from './util.js';
+import {NOMI} from './nomi.js';
 
 const HINT='dextera-installhint'; // striscia "Installa l'app" chiusa: non si ripropone
 
@@ -50,8 +51,8 @@ export async function fillVersion(root=document){const v=await appVersion();root
 export async function showInstall(){
  const p=platform(),me=HOW[p],inst=isStandalone();
  const o=await offlineState(),ready=o.app&&o.models;
- const status=ready?'<p class="tip">✅ <b>Pronta anche senza connessione</b> su questo dispositivo, compreso tutto l\'atlante 3D.</p>'
-  :o.app?'<p class="tip">⏳ <b>App pronta offline; sto salvando l\'atlante 3D</b> (encefalo, muscoli, vasi…, circa 7 MB). Tieni l\'app aperta con la connessione per un minuto.</p>'
+ const status=ready?'<p class="tip">✅ <b>Pronta anche senza connessione</b> su questo dispositivo, compresi i modelli 3D di '+NOMI.atlante+'.</p>'
+  :o.app?'<p class="tip">⏳ <b>App pronta offline; sto salvando i modelli 3D di '+NOMI.atlante+'</b> (encefalo, muscoli, vasi…, circa 7 MB). Tieni l\'app aperta con la connessione per un minuto.</p>'
   :'serviceWorker' in navigator?'<p class="tip">⏳ <b>Non ancora pronta offline.</b> Tieni l\'app aperta con la connessione per qualche secondo, finché compare il messaggio "Pronta".</p>'
   :'<p class="tip">⚠️ Questo browser non permette l\'uso offline.</p>';
  const others=Object.entries(HOW).filter(([k])=>k!==p).map(([,v])=>`<p><b>${v[0]}</b>: ${v[1]}</p>`).join('');
@@ -117,6 +118,6 @@ export async function refreshOfflineBadge(){
  if(!('serviceWorker' in navigator)||location.protocol==='file:'){b.hidden=true;return;}
  const o=await offlineState(),ok=o.app&&o.models;
  b.hidden=false;b.className=ok?'ok':'wait';b.textContent=ok?'✓':'⏳';
- b.title=ok?'Disponibile offline':o.app?'Salvo l\'atlante 3D per l\'uso offline':'Copia offline in preparazione';
+ b.title=ok?'Disponibile offline':o.app?'Salvo i modelli 3D di '+NOMI.atlante+' per l\'uso offline':'Copia offline in preparazione';
  b.setAttribute('aria-label',b.title);
 }

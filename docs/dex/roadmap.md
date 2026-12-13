@@ -40,8 +40,10 @@ In DEX fase 1 non si usa nessun servizio di intelligenza artificiale.
 L'autore ha chiesto la fase 2 anche senza i disegni, insieme allo stato vuoto della Palestra. Quindi il punto 5 qui sotto è superato: le
 animazioni lavorano sul segnaposto e useranno i disegni da soli quando saranno in `ASSET`.
 - Comparsa: DEX dai 48 px in su entra con 0,42 s di dissolvenza e piccola scala (`.dx-in`, solo CSS, una volta, niente ciclo).
-- Metamorfosi nella barra di DexAtlante (vedi [dexatlante.md](dexatlante.md)): 0,5 s di passaggio, 1,4 s nella forma, 0,4 s di ritorno;
+- Metamorfosi nella barra di DexAtlante (vedi [dexatlante.md](dexatlante.md)): dalla v0.137.0 dissolvenza incrociata (0,3 s di comparsa della forma sopra DEX, 1,4 s nella forma, 0,3 s di ritorno, testo fermo: l'autore ha trovato brutta la prima versione con rotazione e sfocatura);
   interrompibile; nessuna con «riduci movimento» (`prefers-reduced-motion`, controllata in JS e in CSS). Nessuna fluttuazione continua.
+- v0.137.0: nel sistema e nel pianeta la riga di DEX sta sopra la mappa, compatta (sul telefono sotto la mappa restava fuori schermo e la
+  metamorfosi non si vedeva); nel satellite resta in cima ai riquadri.
 - Metamorfosi anche nello studio (v0.136.0): riga «DEX ti accompagna in <sistema>» nell'Universo dentro un sistema e DEX nell'intestazione
   delle lezioni (vedi [dexatlante.md](dexatlante.md)).
 - Palestra (v0.136.0, deciso dall'autore il 13/12/2026): la regola è **per galassia**, non per sistema. Le galassie dei test d'ammissione

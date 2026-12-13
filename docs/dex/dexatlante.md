@@ -62,8 +62,8 @@ Oggi tutte le forme mostrano il segnaposto: nessun disegno esiste (vedi [identit
 - In Fase 1 la forma è solo configurazione: nessuna metamorfosi, nessuna animazione, nessuna forma disegnata.
 - **Fatto nella DEX fase 2 (v0.135.0, chiesta dall'autore il 13/12/2026)**: entrando in DexAtlante con un corso diverso dall'ultimo (anche la
   prima volta dopo l'avvio) DEX, nella barra in alto, prende per 1,9 s la forma del sistema e torna naturale (`dexMorph()` in `js/dex.js`, chiamata
-  da `setTab` in `js/ui.js`). Il sottotitolo dice nel frattempo «DEX · encefalo» (al posto di «Illustrazione stilizzata»: nella barra c'è posto
-  per poche parole; la metamorfosi non sta mai sopra la figura o il modello). Si ferma subito con un tocco o un tasto ovunque, con il cambio di
+  da `setTab` in `js/ui.js`). Dalla v0.137.0 è una dissolvenza incrociata (la forma compare sopra DEX e svanisce) e il sottotitolo non cambia più: l'autore
+  ha trovato brutto il passaggio di prima (scambio di colpo con rotazione e sfocatura, testo che saltava). La metamorfosi non sta mai sopra la figura o il modello. Si ferma subito con un tocco o un tasto ovunque, con il cambio di
   scheda o la pagina in secondo piano; con «riduci movimento» non parte. Senza disegni la forma è il segnaposto con l'emoji del sistema
   (🦴 🧠 🫀); i polmoni non hanno forma (DEX resta naturale).
 - **Nello studio (v0.136.0, chiesto dall'autore: «sarà DEX che guiderà lo studente nello studio»)**: nell'Universo, dentro un sistema

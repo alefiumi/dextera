@@ -125,7 +125,7 @@ export function setTab(t){
  $('me').classList.toggle('on',t==='prog');$('set').classList.toggle('on',t==='set');$('set').setAttribute('aria-expanded',String(t==='set'));closeNotif(false);closeMus(false);setMusicTab(t);
  $('asw').hidden=t!=='atlas'||empty;$('asw').querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===app.av));
  if(empty){showAtlas(false);app.G=null;clearGhosts();clearMarks();if(gymNo)gymEmpty();else atlasEmpty(ax);return;}
- if(atl&&ax&&ax.forma&&morphed!==ax.c.id){morphed=ax.c.id;dexMorph($('aswh').querySelector('.dxslot'),ax.forma,{px:30,sub:$('aswh').querySelector('small')});}
+ if(atl&&ax&&ax.forma&&morphed!==ax.c.id){morphed=ax.c.id;dexMorph($('aswh').querySelector('.dxslot'),ax.forma,{px:30});}
  const a3=t==='atlas'&&app.av==='3d';showAtlas(a3);
  if(a3&&ax&&syn3!==ax.c.id){syn3=ax.c.id;toAtlas({type:'corso',sys:ax.d3});} // atlante 3D sull'apparato del corso
  if(a3)return;

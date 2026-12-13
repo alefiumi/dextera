@@ -36,31 +36,29 @@ export function dexImg(posa='naturale',px=48,cls=''){
 }
 
 /* Metamorfosi (DEX fase 2): DEX prende per un attimo la forma del sistema e torna naturale. Solo un'illustrazione stilizzata accanto al
-   nome, mai sopra la figura o il modello. Breve (0,5 s di passaggio, 1,4 s nella forma, 0,4 s di ritorno), non blocca nulla: un tocco o un
-   tasto ovunque, il cambio di scheda o la pagina in secondo piano la fermano subito sulla posa finale. Con «riduci movimento» non parte.
-   el: contenitore dell'immagine di DEX; sub: elemento di testo che per la durata dice «DEX · cuore»… (facoltativo). */
+   nome, mai sopra la figura o il modello. Dissolvenza incrociata (v0.137.0): la forma compare sopra DEX (0,3 s), resta 1,4 s e svanisce
+   (0,3 s); niente scambio di colpo, rotazioni, sfocature o testo che cambia (prima la scritta accanto saltava). Non blocca nulla: un tocco
+   o un tasto ovunque, il cambio di scheda o la pagina in secondo piano la fanno svanire subito. Con «riduci movimento» non parte.
+   el: contenitore dell'immagine di DEX (.dxslot). Il secondo argomento delle opzioni (sub) non è più usato. */
 const still=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 let M=null;
 export function stopMorph(){
  if(!M)return;
- const m=M;M=null;clearTimeout(m.t);
+ const m=M;M=null;clearTimeout(m.t);cancelAnimationFrame(m.f);
  removeEventListener('pointerdown',stopMorph,true);removeEventListener('keydown',stopMorph,true);document.removeEventListener('visibilitychange',stopMorph);
- if(m.el.isConnected){m.el.innerHTML=m.back;m.el.classList.remove('dx-morph','dx-back');}
- if(m.sub&&m.sub.isConnected)m.sub.textContent=m.subBack;
+ m.el.classList.remove('dx-on');
+ if(m.el.isConnected&&!document.hidden)setTimeout(()=>m.ov.remove(),320);else m.ov.remove();
 }
-export function dexMorph(el,forma,{px=30,sub=null}={}){
+export function dexMorph(el,forma,{px=30}={}){
  stopMorph();
  if(!el||!FORMA[forma]||still()||document.hidden)return false;
- M={el,back:el.innerHTML,sub,subBack:sub?sub.textContent:'',t:0};
- el.innerHTML=dexImg('forma-'+forma,px);el.classList.add('dx-morph');
- if(sub)sub.textContent=`${NOMI.dex} · ${FORMA[forma][1]}`;
+ el.querySelectorAll('.dxov').forEach(o=>o.remove());
+ const ov=document.createElement('span');ov.className='dxov';ov.setAttribute('aria-hidden','true');ov.innerHTML=dexImg('forma-'+forma,px);
+ el.appendChild(ov);
+ M={el,ov,t:0,f:0};
  addEventListener('pointerdown',stopMorph,true);addEventListener('keydown',stopMorph,true);document.addEventListener('visibilitychange',stopMorph);
- M.t=setTimeout(()=>{
-  if(!M)return;
-  el.classList.remove('dx-morph');el.innerHTML=M.back;void el.offsetWidth;el.classList.add('dx-back');
-  if(sub)sub.textContent=M.subBack;
-  M.t=setTimeout(stopMorph,450);
- },1900);
+ M.f=requestAnimationFrame(()=>{if(M&&M.ov===ov)M.f=requestAnimationFrame(()=>{if(M&&M.ov===ov)el.classList.add('dx-on');});});
+ M.t=setTimeout(()=>{if(M&&M.ov===ov)stopMorph();},1700);
  return true;
 }
 
@@ -93,7 +91,7 @@ export const formaDi=c=>c&&c.modulo&&MODULI[c.modulo]?MODULI[c.modulo].forma:nul
 export const dexGuida=c=>`<div class="dxguida"><span class="dxslot">${dexImg('naturale',40)}</span><span class="dxg-t"><small>${NOMI.dex} ti accompagna in</small><b>${escD(c.nome)}</b></span></div>`;
 export function morphGuida(root,c){
  const s=root&&root.querySelector('.dxguida'),f=formaDi(c);
- return !!s&&!!f&&dexMorph(s.querySelector('.dxslot'),f,{px:40,sub:s.querySelector('small')});
+ return !!s&&!!f&&dexMorph(s.querySelector('.dxslot'),f,{px:40});
 }
 /* Palestra (v0.136.0, deciso dall'autore il 13/12/2026): i giochi sono di anatomia e valgono per galassia, non per sistema. Le galassie dei
    test d'ammissione non hanno giochi a tema e la Palestra lo dice; le altre (Completo, MCB, e in futuro Fisioterapia e Medicina) li hanno

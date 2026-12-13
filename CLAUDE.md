@@ -148,6 +148,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   DEX fase 2 (v0.135.0): comparsa breve di DEX, metamorfosi interrompibile nella barra di DexAtlante (nessuna con «riduci movimento»),
   stato vuoto della Palestra per i corsi senza giochi a tema. v0.136.0: DEX e metamorfosi anche nello studio (Universo dentro un sistema,
   intestazione delle lezioni); Palestra senza giochi solo nelle galassie dei test d'ammissione (UCBM, LUISS). Pubblicata (13/12/2026).
+  v0.137.0: metamorfosi rifatta come dissolvenza incrociata (`.dxov` sopra DEX, classe `.dx-on`), senza rotazione, sfocatura né testo che cambia;
+  la riga di DEX sta sopra la mappa in sistema e pianeta (sotto, sul telefono, era fuori schermo), mappa più bassa di 56 px. Pubblicata (14/12/2026).
   Vedi «DEX e DexAtlante» e `docs/dex/`.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 

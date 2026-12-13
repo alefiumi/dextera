@@ -5,7 +5,7 @@
      che non si usa come avatar). Senza file si disegna un segnaposto neutro dichiarato (classe .dex-ph), mai un disegno inventato.
      Quando arriva un disegno: il file in img/dex/, il nome qui in ASSET, il file in APP_FILES di sw.js e APP_VERSION +1.
    - Contesto di DexAtlante: viene solo dal corso aperto nell'app (P.corso(), il sistema scelto nell'Universo). Nessuna seconda scelta.
-   DEX fase 2 (v0.135.0): animazioni brevi solo CSS (comparsa, metamorfosi), interrompibili, nessuna con «riduci movimento»;
+   DEX fase 2 (v0.135.0): animazioni brevi solo CSS (comparsa, metamorfosi), interrompibili; con «riduci movimento» niente comparsa e metamorfosi in sola dissolvenza;
    niente dialoghi, niente AI (fasi 3–5, solo documentate). */
 import {app} from './state.js';
 import * as P from './percorso.js';
@@ -38,9 +38,9 @@ export function dexImg(posa='naturale',px=48,cls=''){
 /* Metamorfosi (DEX fase 2): DEX prende per un attimo la forma del sistema e torna naturale. Solo un'illustrazione stilizzata accanto al
    nome, mai sopra la figura o il modello. Dissolvenza incrociata (v0.137.0): la forma compare sopra DEX (0,3 s), resta 1,4 s e svanisce
    (0,3 s); niente scambio di colpo, rotazioni, sfocature o testo che cambia (prima la scritta accanto saltava). Non blocca nulla: un tocco
-   o un tasto ovunque, il cambio di scheda o la pagina in secondo piano la fanno svanire subito. Con «riduci movimento» non parte.
+   o un tasto ovunque, il cambio di scheda o la pagina in secondo piano la fanno svanire subito. Con «riduci movimento» (v0.138.0, chiesto
+   dall'autore il 14/12/2026) è una dissolvenza semplice, solo opacità, senza ingrandimento: è il sostituto che Apple stessa usa per i movimenti.
    el: contenitore dell'immagine di DEX (.dxslot). Il secondo argomento delle opzioni (sub) non è più usato. */
-const still=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 let M=null;
 export function stopMorph(){
  if(!M)return;
@@ -51,7 +51,7 @@ export function stopMorph(){
 }
 export function dexMorph(el,forma,{px=30}={}){
  stopMorph();
- if(!el||!FORMA[forma]||still()||document.hidden)return false;
+ if(!el||!FORMA[forma]||document.hidden)return false;
  el.querySelectorAll('.dxov').forEach(o=>o.remove());
  const ov=document.createElement('span');ov.className='dxov';ov.setAttribute('aria-hidden','true');ov.innerHTML=dexImg('forma-'+forma,px);
  el.appendChild(ov);

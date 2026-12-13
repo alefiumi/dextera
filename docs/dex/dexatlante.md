@@ -64,12 +64,13 @@ Oggi tutte le forme mostrano il segnaposto: nessun disegno esiste (vedi [identit
   prima volta dopo l'avvio) DEX, nella barra in alto, prende per 1,9 s la forma del sistema e torna naturale (`dexMorph()` in `js/dex.js`, chiamata
   da `setTab` in `js/ui.js`). Dalla v0.137.0 è una dissolvenza incrociata (la forma compare sopra DEX e svanisce) e il sottotitolo non cambia più: l'autore
   ha trovato brutto il passaggio di prima (scambio di colpo con rotazione e sfocatura, testo che saltava). La metamorfosi non sta mai sopra la figura o il modello. Si ferma subito con un tocco o un tasto ovunque, con il cambio di
-  scheda o la pagina in secondo piano; con «riduci movimento» non parte. Senza disegni la forma è il segnaposto con l'emoji del sistema
+  scheda o la pagina in secondo piano; con «riduci movimento» dalla v0.138.0 è una dissolvenza semplice (solo opacità; scelta dell'autore,
+  che ha l'opzione attiva sull'iPhone e prima non vedeva nulla). Senza disegni la forma è il segnaposto con l'emoji del sistema
   (🦴 🧠 🫀); i polmoni non hanno forma (DEX resta naturale).
 - **Nello studio (v0.136.0, chiesto dall'autore: «sarà DEX che guiderà lo studente nello studio»)**: nell'Universo, dentro un sistema
   (sistema, pianeta, satellite), la riga «DEX ti accompagna in <sistema>» sopra «Continua»; entrando in un sistema DEX fa la metamorfosi
   (una volta finché non si torna all'Universo o si cambia sistema). Nelle lezioni DEX piccolo nell'intestazione, con la metamorfosi al primo
-  schermo di ogni lezione. Stesse regole: breve, interrompibile, niente con «riduci movimento»; corsi a quiz senza forma, DEX naturale.
+  schermo di ogni lezione. Stesse regole: breve, interrompibile, sola dissolvenza con «riduci movimento»; corsi a quiz senza forma, DEX naturale.
 - Proposta iniziale (per memoria): entrando in DexAtlante o scegliendo un sistema, DEX può mostrare per un attimo la forma del sistema
   (dissolvenza o scala, 300–600 ms, interrompibile, ferma con «riduci movimento»), con la scritta «Illustrazione stilizzata», poi lascia il posto
   al modello vero. Una forma generica introduce un sistema, **non identifica una struttura diversa** (la forma di femore non vale per «un osso

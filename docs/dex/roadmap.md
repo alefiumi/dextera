@@ -41,7 +41,8 @@ L'autore ha chiesto la fase 2 anche senza i disegni, insieme allo stato vuoto de
 animazioni lavorano sul segnaposto e useranno i disegni da soli quando saranno in `ASSET`.
 - Comparsa: DEX dai 48 px in su entra con 0,42 s di dissolvenza e piccola scala (`.dx-in`, solo CSS, una volta, niente ciclo).
 - Metamorfosi nella barra di DexAtlante (vedi [dexatlante.md](dexatlante.md)): dalla v0.137.0 dissolvenza incrociata (0,3 s di comparsa della forma sopra DEX, 1,4 s nella forma, 0,3 s di ritorno, testo fermo: l'autore ha trovato brutta la prima versione con rotazione e sfocatura);
-  interrompibile; nessuna con «riduci movimento» (`prefers-reduced-motion`, controllata in JS e in CSS). Nessuna fluttuazione continua.
+  interrompibile; con «riduci movimento» (`prefers-reduced-motion`, in CSS) dalla v0.138.0 dissolvenza semplice senza ingrandimento,
+  chiesta dall'autore il 14/12/2026 (ha l'opzione attiva sull'iPhone); la comparsa `.dx-in` resta spenta. Nessuna fluttuazione continua.
 - v0.137.0: nel sistema e nel pianeta la riga di DEX sta sopra la mappa, compatta (sul telefono sotto la mappa restava fuori schermo e la
   metamorfosi non si vedeva); nel satellite resta in cima ai riquadri.
 - Metamorfosi anche nello studio (v0.136.0): riga «DEX ti accompagna in <sistema>» nell'Universo dentro un sistema e DEX nell'intestazione

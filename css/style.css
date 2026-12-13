@@ -1297,7 +1297,8 @@ body>nav button i.dxslot{font-size:0}
 .dxov{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transform:scale(.86);
  transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.3,1)}
 .dx-on>.dxov{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.dex.dx-in{animation:none}.dxslot>.dex,.dxov{transition:none}}
+/* «riduci movimento» (v0.138.0): niente comparsa; la metamorfosi resta come dissolvenza semplice (solo opacità, nessun ingrandimento) */
+@media (prefers-reduced-motion:reduce){.dex.dx-in{animation:none}.dxslot>.dex,.dxov{transition:opacity .35s ease}.dxslot.dx-on>.dex,.dxov{transform:none}}
 /* DEX guida lo studio (v0.136.0): riga nell'Universo dentro un sistema e DEX piccolo nell'intestazione delle lezioni */
 .dxguida{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .dxguida .dxg-t{min-width:0;display:flex;flex-direction:column}

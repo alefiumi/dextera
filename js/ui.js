@@ -13,6 +13,7 @@ import {renderPath,initPath,pathClick,pathChange,pathSubmit} from './path.js';
 import {lessonTap,lessonClick,lessonSubmit,leaveZone,startPack,packMod,setPlayExit,startLeggi} from './lezione.js';
 import {pkGet,pkScarica} from './pacchetti.js';
 import {openHtmlGame} from './giocohtml.js';
+import {openAcquisto} from './acquisti.js';
 import {ambitoDi,MOTORI3D} from './pacchetto.js';
 import {gymAmbito,atlasGrafici,lab3dVuoto,haAmbito,voci,quesitiGrafico,modelliAmbito} from './ambiti.js';
 import {lavagna} from './lavagna.js';
@@ -237,6 +238,7 @@ $('panel').addEventListener('click',e=>{
  else if(t.classList.contains('mode')&&t.dataset.mode==='pk'&&pkGet(t.dataset.pk,t.dataset.act)?.a?.motore==='html'){const g=pkGet(t.dataset.pk,t.dataset.act);openHtmlGame(g.m,g.a);}
  else if(t.classList.contains('mode')&&t.dataset.mode==='pk'&&MOTORI3D.includes(pkGet(t.dataset.pk,t.dataset.act)?.a?.motore)){const g=pkGet(t.dataset.pk,t.dataset.act);play3dPk(g.m,g.a);}
  else if(t.classList.contains('mode')&&t.dataset.mode==='pk'){const md=packMod(t.dataset.pk,t.dataset.act);if(md&&app.MODS[md]&&app.MOD.id!==md)useMod(md);if(!startPack(t.dataset.pk,t.dataset.act))toast('Questo gioco non ha niente da giocare in questa versione dell\'app.');}
+ else if(t.classList.contains('mode')&&t.dataset.mode==='pkchiuso'&&t.dataset.off)openAcquisto(t.dataset.off,t.dataset.pt||'');
  else if(t.classList.contains('mode')&&t.dataset.mode==='pkchiuso')toast(`🔒 Fa parte di «${t.dataset.pr||'un prodotto'}»: per giocarlo serve un accesso. Chiedilo all'autore dell'app.`);
  else if(t.classList.contains('mode')){const m=t.dataset.mode;if(m.startsWith('3d-'))play3d(m.slice(3),t.dataset.sat);else startGame(m);}
  else if(t.classList.contains('opt')&&G&&G.cur.t==='musc')answerMusc(t.dataset.id);

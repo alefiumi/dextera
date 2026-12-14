@@ -6,6 +6,7 @@ import {startPuzzle} from './puzzle.js';
 import * as P from './percorso.js';
 import {startZone,renderLesson,leaveZone,setPlayExit,lessonMod,packSlots} from './lezione.js';
 import {pkList,pkChiusi} from './pacchetti.js';
+import {acqLoad,offertaPer,prezzo} from './acquisti.js';
 import {MOTORI,TIPI as PK_TIPI,AMBITI,ambitoDi,ancoraDi,MOTORI3D} from './pacchetto.js';
 import {openSat} from './path.js';
 import {NOMI} from './nomi.js';
@@ -117,9 +118,11 @@ export function pkSecs(dove,senzaFigura=false){
  // le tessere dei suoi giochi come le altre, coperte da un velo scuro con il lucchetto (v0.165.0: titoli, descrizioni e icone dal server,
  // file 20261228090000_dextera_pacchetti_vetrina.sql; senza quel file una sola tessera con il nome del pacchetto)
  const PK_TI={giochi:'🎮',esercizi:'✏️',modello3d:'🧊'};
- const velo=m=>`<span class="pkvelo" aria-hidden="true"><span class="pkluc">🔒</span></span><span class="pkmsg">Fa parte di «${esc(m.prodotto||'un prodotto')}»: per giocarlo serve un accesso. Chiedilo all'autore dell'app.</span>`;
- const chiusa=(m,ic,t,d)=>`<button class="mode tile pkchiuso" data-mode="pkchiuso" data-pr="${esc(m.prodotto||'')}" aria-disabled="true"><span class="ti" aria-hidden="true">${esc(ic)}</span><b>${esc(t)}</b><small>${esc(d)}</small>${velo(m)}</button>`;
- const chiusi=pkChiusi(c).filter(qui).map(m=>{
+ // con un'offerta ad acquisto immediato (v0.166.0, acquisti.js) la striscia dice «Acquista · prezzo» e il tocco apre l'acquisto
+ const velo=(m,o)=>`<span class="pkvelo" aria-hidden="true"><span class="pkluc">🔒</span></span><span class="pkmsg">${o?`Fa parte di «${esc(m.prodotto||o.nome)}»<span class="pkacq">Acquista · ${esc(prezzo(o))}</span>`:`Fa parte di «${esc(m.prodotto||'un prodotto')}»: per giocarlo serve un accesso. Chiedilo all'autore dell'app.`}</span>`;
+ const chiusa=(m,ic,t,d)=>{const o=offertaPer(m.prodottoId);return `<button class="mode tile pkchiuso" data-mode="pkchiuso" data-pr="${esc(m.prodotto||'')}" data-pt="${esc(m.titolo)}"${o?` data-off="${esc(o.id)}"`:' aria-disabled="true"'}><span class="ti" aria-hidden="true">${esc(ic)}</span><b>${esc(t)}</b><small>${esc(d)}</small>${velo(m,o)}</button>`;};
+ const CH=pkChiusi(c).filter(qui);if(CH.length)acqLoad();
+ const chiusi=CH.map(m=>{
   const at=m.attivita.filter(a=>!(senzaFigura&&(a.motore==='trova'||MOTORI3D.includes(a.motore))));
   const t=at.length?at.map(a=>chiusa(m,a.icona||PK_ICO[a.motore]||'🎮',a.titolo,a.descrizione||MOTORI[a.motore]||'')).join(''):chiusa(m,PK_TI[m.tipo]||'🎮',m.titolo,PK_TIPI[m.tipo]||'Giochi');
   return `<h3 class="gsec gc-pk"><span class="tag">🔒 A pagamento</span>${esc(m.titolo)}</h3>${m.descrizione?`<p class="mut pkd">${esc(m.descrizione)}</p>`:''}<div class="tiles gc-pk">${t}</div>`;}).join('');

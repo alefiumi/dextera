@@ -3,7 +3,8 @@ import {$,toast,notify} from './util.js';
 import {app,S,head,save,onSave} from './state.js';
 import {loadContent} from './content.js';
 import {useMod,setTab} from './ui.js';
-import {pagamentoRitorno} from './iscrizioni.js';
+import {pagamentoRitorno,setOnPagato} from './iscrizioni.js';
+import {setAcqRedraw,SEGNO as ACQ_SEGNO} from './acquisti.js';
 import {isStandalone,offlineReady,offlineState,refreshOfflineBadge} from './install.js';
 import {addAccountListener,wireAccount,account} from './account.js';
 import {refreshProg,wireProfile} from './progress.js';
@@ -96,6 +97,13 @@ try{
  {let uid=account.user?.id||null;addAccountListener(async()=>{const u=account.user?.id||null;if(u===uid)return;uid=u;
   if(await refreshPacchetti(4000)&&app.MAPPA){applyPacchetti(app.UCBM,new Set(app.MAPPA.corsi.map(x=>x.id)));if(app.tab==='play'&&!app.G&&app.L?.tab!=='play')setTab('play');fillPacchetti();}});}
  tick();checkApp();syncNotifiche(true); // notifiche: controlli del giorno, app aggiornata, server
+ // acquisto diretto (v0.166.0, acquisti.js): le offerte arrivano dopo la Palestra, che si ridisegna; pagata la rata dell'acquisto, il pacchetto
+ // si apre: si rileggono i pacchetti e si torna nella Palestra
+ setAcqRedraw(()=>{if(app.tab==='play'&&!app.G&&app.L?.tab!=='play')setTab('play');});
+ setOnPagato(async rata=>{let s=null;try{s=JSON.parse(localStorage.getItem(ACQ_SEGNO)||'null');}catch(e){}if(!s||s.rata!==rata)return;
+  try{localStorage.removeItem(ACQ_SEGNO);}catch(e){}
+  if(await refreshPacchetti(6000)&&app.MAPPA){applyPacchetti(app.UCBM,new Set(app.MAPPA.corsi.map(x=>x.id)));fillPacchetti();}
+  setTab('play');toast(`🔓 «${String(s.t||'').slice(0,80)}» è tuo: lo trovi qui nella Palestra.`,8000);});
  if(pagamentoRitorno())setTab('set'); // ritorno dalla pagina di pagamento di Stripe (iscrizioni.js)
  autoTour(); // tour dell'app (tour.js): una volta, quando la schermata di avvio è chiusa e non c'è una lezione aperta
 }catch(e){

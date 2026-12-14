@@ -12,6 +12,8 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export const IS={data:null,uid:null,missing:false,err:'',msg:'',busy:false,loading:false,open:null,t:0,modo:'spento',paying:null,ret:null};
 let redraw=()=>{};
 export const setIscrRedraw=f=>{redraw=f;};
+// chiamata quando una rata pagata con Stripe risulta pagata al ritorno (acquisto diretto dei pacchetti, main.js)
+let onPagato=()=>{};export const setOnPagato=f=>{onPagato=f;};
 const missing=e=>e&&(e.code==='PGRST202'||/could not find the function|schema cache/i.test(e.message||''));
 const day=s=>{if(!s)return '';const d=new Date(String(s).length===10?s+'T12:00:00':s);return isNaN(d)?esc(s):d.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});};
 const STATI={richiesta:'In attesa di conferma',attiva:'Attiva',sospesa:'Sospesa',ritirata:'Chiusa',conclusa:'Conclusa'};
@@ -116,7 +118,7 @@ export function pagamentoRitorno(){
   if(!A.user||!A.sb){if(++r.n<20)setTimeout(check,1500);return;}
   await loadIscr(true);
   const rata=(IS.data&&IS.data.iscrizioni||[]).flatMap(i=>i.rate||[]).find(x=>x.id===r.rata);
-  if(rata&&rata.pagata_il){IS.msg=`Pagamento ricevuto: ${euro(rata.importo_cent)}${rata.ricevuta?', ricevuta n. '+rata.ricevuta:''}.`;IS.ret=null;redraw();return;}
+  if(rata&&rata.pagata_il){IS.msg=`Pagamento ricevuto: ${euro(rata.importo_cent)}${rata.ricevuta?', ricevuta n. '+rata.ricevuta:''}.`;IS.ret=null;redraw();try{onPagato(rata.id);}catch(e){}return;}
   if(++r.n<12)setTimeout(check,2500);
   else{IS.msg='Il pagamento è fatto: la conferma di Stripe arriva tra poco. Se la rata non risulta pagata entro un\'ora, scrivi alla segreteria.';IS.ret=null;redraw();}
  };

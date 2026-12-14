@@ -112,6 +112,7 @@ La proposta iniziale aveva tre rilasci; i primi due sono fatti, con qualche aggi
    - Motori `ricomponi3d` e `ponte3d` (v0.161.0): completano il rilascio 2, vedi «Ricomponi e Collega 3D».
 3. **Giochi HTML** con codice proprio in un iframe isolato (v0.163.0), vedi «Giochi HTML».
 4. **Pacchetti a pagamento** con prodotti e accessi di Studia (v0.162.0), vedi «Pacchetti a pagamento».
+5. **Acquisto diretto** dei pacchetti a pagamento con Stripe, senza la segreteria (v0.166.0), vedi «Acquisto diretto».
 
 I giochi di oggi restano come sono; potranno diventare «pacchetti di sistema» più avanti, senza fretta.
 
@@ -340,3 +341,21 @@ Deciso dall'autore il 14/12/2026: i pacchetti possono essere a pagamento, con i 
 - Provato in Chrome (isolamento: niente localStorage, cookie, rete, pagina dell'app, `eval`, finestre; partita, XP, maestria, coda, Rigioca,
   gioco che cambia pagina chiuso, risposta con id non valido scartata, offline, telefono, prova nel gestionale) e con PGlite (file SQL).
   Provato dall'autore su iPhone (14/12/2026) con l'esempio «Ossa e regioni».
+
+## Acquisto diretto (v0.166.0, file SQL `20261229090000_dextera_acquisto_diretto.sql`)
+Decisione dell'autore (14/12/2026): chi vede un pacchetto chiuso lo può comprare subito, senza aspettare la segreteria.
+- **Gestionale**, Iscrizioni e pagamenti → Offerte: casella «🛒 Acquisto immediato». Vuole un prodotto (quello del pacchetto) e un prezzo; la rata
+  è una sola, di oggi, e la fa il server (le rate scritte a mano non contano). Le offerte senza la casella funzionano come prima.
+- **App**: con l'account, se un'offerta aperta ad acquisto immediato vende il prodotto di un pacchetto chiuso, la striscia delle sue tessere dice
+  «Acquista · prezzo» (`js/acquisti.js`, offerte lette con `dextera_acquisti` al massimo ogni 2 minuti, solo se ci sono pacchetti chiusi).
+  Toccando: finestra con pacchetto, prezzo e (in modalità di prova) «non viene addebitato niente»; «Acquista» chiama `dextera_acquista`, che crea
+  l'iscrizione già attiva con la rata (o riusa quella di un acquisto lasciato a metà), poi apre la pagina di Stripe come le rate delle
+  iscrizioni (`iscrPaga`). Al ritorno, quando la rata risulta pagata, l'accesso al prodotto c'è già (`private.iscr_aggiorna`): l'app rilegge i
+  pacchetti, torna nella Palestra e dice «… è tuo». Il segno `dextera-acquisto` (con la rata) distingue l'acquisto dal pagamento di una rata.
+- Senza account o con il pagamento online spento la tessera resta come in v0.165.0 («Chiedilo all'autore dell'app»).
+- **Acquisti lasciati a metà** (nessuna rata pagata): non sono insoluti; `private.acquisti_abbandonati()` li cancella dopo 2 giorni (pg_cron
+  ogni notte alle 3:40), se non c'è un pagamento online aperto o pagato. Chi ci riprova ritrova la stessa rata.
+- Ricevuta e storico restano in ⚙️ Impostazioni → Iscrizioni e pagamenti, come per le altre rate.
+- Provato con PGlite (offerta immediata, elenco, acquisto, rata a Stripe, pacchetto aperto solo dopo il pagamento, abbandonati, insoluti) e in
+  Chrome con un finto Supabase (tessere, finestra, errori, ritorno da Stripe, gestionale). Il pagamento vero su Stripe in modalità di prova è
+  da provare dall'autore dopo aver applicato il file SQL.

@@ -58,7 +58,7 @@ export function applyPacchetti(Q,corsi){
  for(const p of pkCfg().list){
   if(p.chiuso){const i=p.info;CHIUSI.push({id:p.id,titolo:i.titolo,descrizione:typeof i.descrizione==='string'?i.descrizione:'',tipo:i.tipo,ambito:i.ambito,dove:i.dove&&typeof i.dove==='object'?i.dove:{},chiuso:true,
    // vetrina dei giochi (v0.165.0, file 20261228090000_dextera_pacchetti_vetrina.sql): solo titolo, descrizione, icona e motore
-   attivita:(Array.isArray(i.attivita)?i.attivita:[]).filter(a=>a&&typeof a.id==='string'&&typeof a.titolo==='string'&&typeof a.motore==='string').slice(0,100).map(a=>({id:a.id,motore:a.motore,titolo:a.titolo,descrizione:typeof a.descrizione==='string'?a.descrizione:'',icona:typeof a.icona==='string'?a.icona:''})),prodotto:String(p.prodotto&&p.prodotto.nome||'')});continue;}
+   attivita:(Array.isArray(i.attivita)?i.attivita:[]).filter(a=>a&&typeof a.id==='string'&&typeof a.titolo==='string'&&typeof a.motore==='string').slice(0,100).map(a=>({id:a.id,motore:a.motore,titolo:a.titolo,descrizione:typeof a.descrizione==='string'?a.descrizione:'',icona:typeof a.icona==='string'?a.icona:''})),prodotto:String(p.prodotto&&p.prodotto.nome||''),prodottoId:String(p.prodotto&&p.prodotto.id||'')});continue;}
   const m=p.manifesto,v=valida(m,{corsi});
   if(v.err.length){console.warn('Pacchetto «'+p.id+'» ignorato:',v.err);continue;}
   if(m.app_min&&APPV&&cmpVer(m.app_min,APPV)>0)continue;

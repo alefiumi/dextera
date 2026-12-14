@@ -16,7 +16,7 @@ const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&
 const HINT={dextera_rate_somma:'La somma delle rate deve essere uguale al prezzo.',dextera_rata:'Una rata non è valida: serve un importo maggiore di zero e la data di scadenza.',
  dextera_rate_troppe:'Al massimo 24 rate.',dextera_offerta_nome:'Scrivi il nome dell\'offerta.',dextera_prezzo:'Prezzo non valido.',dextera_offerta:'Dati non validi.',
  dextera_iscritto:'Questa persona ha già un\'iscrizione aperta a questa offerta.',dextera_stato:'Questo cambio di stato non è ammesso.',
- dextera_pagata:'La rata è già pagata.',dextera_non_pagata:'La rata non risulta pagata.',dextera_metodo:'Scegli il metodo di pagamento.',
+ dextera_pagata:'La rata è già pagata.',dextera_immediato:'L\'acquisto immediato vuole un prodotto e un prezzo.',dextera_non_pagata:'La rata non risulta pagata.',dextera_metodo:'Scegli il metodo di pagamento.',
  dextera_data:'Data del pagamento non valida (non può essere nel futuro).',dextera_motivo:'Scrivi il motivo.',dextera_filtro:'Filtro non valido.',dextera_trovata:'Non esiste più.',dextera_online_modo:'Modalità non valida.',
  dextera_admin:'Solo il super amministratore può accendere o spegnere i pagamenti veri.'};
 const err=e=>e&&HINT[e.hint]?HINT[e.hint]:missing(e)?'Sul server manca il file '+SQL_ISCR+': l\'autore deve applicarlo dallo SQL Editor di Supabase (dopo aver pubblicato l\'app).':H.errText(e);
@@ -203,7 +203,7 @@ function offHtml(){
  return `<div class="cols"><div class="box"><h3>Offerte</h3>
   <p class="small mut">Un'offerta è un corso o un percorso con anno e prezzo (per esempio «MCB 2026/27»). Con una classe l'iscritto ci entra da solo; con un prodotto, dalla prima rata pagata vede i contenuti a pagamento.</p>
   <div class="row"><button class="btn acc" data-a="isnew">＋ Nuova offerta</button></div>
-  ${o.offerte.length?`<ul class="list">${o.offerte.map(x=>`<li><button data-a="isoedit" data-id="${e_(x.id)}" aria-current="${s.edit&&s.edit.id===x.id}"><span><b>${e_(x.nome)}${x.anno?' '+e_(x.anno):''}</b>${x.archiviata?' · archiviata':x.aperta?' · 📨 aperta alle richieste':''}<br>
+  ${o.offerte.length?`<ul class="list">${o.offerte.map(x=>`<li><button data-a="isoedit" data-id="${e_(x.id)}" aria-current="${s.edit&&s.edit.id===x.id}"><span><b>${e_(x.nome)}${x.anno?' '+e_(x.anno):''}</b>${x.archiviata?' · archiviata':x.aperta?' · 📨 aperta alle richieste':''}${x.immediato?' · 🛒 acquisto immediato':''}<br>
    <span class="small mut">${euro(x.prezzo_cent)}${x.rate.length>1?' in '+x.rate.length+' rate':''} · ${x.attive} ${x.attive===1?'iscritto':'iscritti'}${x.richieste?' · '+x.richieste+' da confermare':''} · incassato ${euro(x.incassato_cent)}${x.da_incassare_cent?' · da incassare '+euro(x.da_incassare_cent):''}</span></span></button></li>`).join('')}</ul>`:'<p class="mut">Nessuna offerta.</p>'}
  </div><div>${s.edit?offForm(s.edit):''}</div></div>`;
 }
@@ -225,6 +225,7 @@ function offForm(x){
   <div class="row"><button type="button" class="btn" data-a="isrcalc">🧮 Calcola le rate (una al mese)</button></div>
   ${rateEditor(x.rate||[],'iso')}
   <label class="ck"><input type="checkbox" name="aperta"${x.aperta?' checked':''}> Aperta: gli studenti la vedono nell'app e possono chiedere l'iscrizione</label>
+  <label class="ck"><input type="checkbox" name="immediato"${x.immediato?' checked':''}> 🛒 Acquisto immediato: nella Palestra i pacchetti con questo prodotto mostrano «Acquista»; si paga subito con Stripe, senza la conferma della segreteria (serve un prodotto; una sola rata, quella dell'acquisto)</label>
   ${x.id?`<label class="ck"><input type="checkbox" name="archiviata"${x.archiviata?' checked':''}> Archiviata (non si vede più nell'app né nei filtri)</label>`:''}
   <div class="row"><button class="btn acc">Salva l'offerta</button><button type="button" class="btn" data-a="isocancel">Annulla</button></div></form>`;
 }
@@ -322,7 +323,7 @@ export function iscrInput(t){
 function keepForm(){
  const f=H.$('isoform'),x=I().edit;if(!f||!x)return;
  for(const k of ['nome','anno','percorso','classe_id','prodotto','accesso_fino','descrizione','istruzioni','prima'])if(f.elements[k])x[k]=f.elements[k].value;
- x.prezzo=f.elements.prezzo.value;x.nrate=+f.elements.nrate.value;x.aperta=f.elements.aperta.checked;if(f.elements.archiviata)x.archiviata=f.elements.archiviata.checked;
+ x.prezzo=f.elements.prezzo.value;x.nrate=+f.elements.nrate.value;x.aperta=f.elements.aperta.checked;if(f.elements.immediato)x.immediato=f.elements.immediato.checked;if(f.elements.archiviata)x.archiviata=f.elements.archiviata.checked;
 }
 const focusEl=sel=>{const e=document.querySelector(sel);if(e)e.focus();};
 
@@ -399,13 +400,15 @@ export function iscrSubmit(f){
   if(id==='isoform'){
    keepForm();const x=s.edit,tot=parseEuro(x.prezzo);
    if(Number.isNaN(tot)){H.status(HINT.dextera_prezzo+' Scrivi il prezzo, per esempio 900,00.',true);focusEl('#isoform input[name=prezzo]');return;}
+   if(x.immediato&&(!x.prodotto||!(tot>0))){H.status(HINT.dextera_immediato,true);return;}
+   if(x.immediato)x.rate=[{imp:eur(tot),sc:oggi()}]; // la rata dell'acquisto la fa il server
    if(tot>0&&!x.rate.length){x.nrate=x.nrate||1;await iscrClick('isrcalc',{dataset:{}});}
    const rate=x.rate.map(r=>({importo_cent:parseEuro(r.imp),scadenza:r.sc}));
    if(rate.some(r=>Number.isNaN(r.importo_cent)||r.importo_cent<1||!r.scadenza)){H.status(HINT.dextera_rata,true);return;}
    const somma=rate.reduce((a,r)=>a+r.importo_cent,0);
    if(somma!==tot){H.status('La somma delle rate ('+euro(somma)+') non è il prezzo ('+euro(tot)+'): correggi una rata o premi «Calcola le rate».',true);return;}
    const p={id:x.id||null,nome:x.nome,anno:x.anno,percorso:x.percorso||null,classe_id:x.classe_id||null,prodotto:x.prodotto||null,accesso_fino:x.accesso_fino||null,
-    descrizione:x.descrizione,istruzioni:x.istruzioni,prezzo_cent:tot,rate,aperta:!!x.aperta,archiviata:!!x.archiviata};
+    descrizione:x.descrizione,istruzioni:x.istruzioni,prezzo_cent:tot,rate,aperta:!!x.aperta,archiviata:!!x.archiviata,immediato:!!x.immediato};
    const {data,error}=await V.sb.rpc('dextera_admin_offerta_salva',{p});
    if(error){H.status(err(error),true);return;}
    s.edit=null;H.say('Offerta «'+data.nome+'» salvata.');await loadOff();focusEl(`[data-a=isoedit][data-id="${data.id}"]`);return;}

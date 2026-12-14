@@ -205,6 +205,10 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Vetrina dei pacchetti chiusi: le tessere dei loro giochi (titolo, icona, descrizione dal server, senza contenuti) velate di nero, 🔒 e la
   striscia con il testo dell'accesso: v0.165.0, pubblicata (14/12/2026); SQL `20261228090000_dextera_pacchetti_vetrina.sql`
   applicato (verificato: «Ossa e regioni» chiuso con la sua tessera, senza manifesto).
+- Acquisto diretto dei pacchetti a pagamento: offerta di Iscrizioni e pagamenti con la casella «🛒 Acquisto immediato» (prodotto e prezzo, una
+  rata); nella Palestra le tessere chiuse dicono «Acquista · prezzo», l'iscrizione nasce attiva e si paga subito con Stripe; pagata, il pacchetto
+  si apre (`js/acquisti.js`): v0.166.0, da pubblicare; SQL `20261229090000_dextera_acquisto_diretto.sql` da applicare dopo. Vedi `docs/pacchetti.md`,
+  «Acquisto diretto».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

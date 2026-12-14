@@ -50,7 +50,7 @@ quadrato; originali dell'autore più grandi, non nel repository):
 | `dex-neutral.webp` (versione pulita del 14/12/2026) | `naturale` | dai 48 px (stati vuoti, «Cosa studi?» se curioso manca); sotto i 48 px si usa l'icona, perché la forma alta e sfrangiata non si legge |
 | `dex-curious.webp` | `curioso`, `icona` | «Cosa studi?», riquadro dell'Universo, pulsante DexAtlante, barra di DexAtlante, riga «DEX ti accompagna», lezioni |
 | `dex-happy`, `dex-thoughtful`, `dex-surprised`, `dex-determined`, `dex-sly` (`.webp`) | `felice`, `pensieroso`, `sorpreso`, `determinato`, `sornione` | fumetti della DEX fase 3 (v0.141.0): la posa di ogni momento è in `js/dex-dialoghi.js` |
-| `dex-sleepy.webp` (v0.142.0, disegno dell'autore; dalla v0.142.1 senza le «zzz», niente scritte nei disegni) | `assonnato` | di notte (0–5): saluto nell'Universo e, dalla v0.144.0, fumetti e intestazione delle lezioni |
+| `dex-sleepy.webp` (v0.142.0, disegno dell'autore; dalla v0.142.1 senza le «zzz», niente scritte nei disegni) | `assonnato` | di notte (da mezzanotte alle 6, dalla v0.144.1; prima 0–5): saluto nell'Universo e, dalla v0.144.0, fumetti e intestazione delle lezioni |
 | `dex-morph-heart`, `-brain`, `-femur`, `-neuron`, `-lungs` (`.webp`) | `forma-cuore`, `forma-encefalo`, `forma-osso`, `forma-neurone`, `forma-polmoni` | metamorfosi (Cuore e vasi, Neurologia, Muscolo-scheletrico, Apparato respiratorio; il neurone dalla v0.140.0 nei pianeti di Neurologia «Basi del sistema nervoso» e «Midollo e sistema periferico») |
 
 Da fare: un'icona dedicata (`dex-icon`, prompt 2), oggi sostituita da DEX curioso. La forma dell'osso (rifatta dall'autore il 14/12/2026) è un

@@ -73,7 +73,7 @@ export const DIALOGHI=Object.freeze({
   'Un altro pezzo di mappa esplorato.',
   'Finita. Una pausa ora aiuta a fissare quanto visto.']},
 
- /* ---------- Universo: primo accesso del giorno (una volta al giorno): mattina 5–12, pomeriggio 12–18, sera 18–24, notte 0–5 ---------- */
+ /* ---------- Universo: primo accesso del giorno (una volta al giorno): mattina 6–12, pomeriggio 12–18, sera 18–24, notte 0–6 ---------- */
  saluto_mattina:{posa:'curioso',frasi:[
   'Buongiorno! Una rotta breve per cominciare?',
   'Mattina: buon momento per il ripasso del giorno.',
@@ -87,7 +87,7 @@ export const DIALOGHI=Object.freeze({
   'Sera tranquilla: un ripasso breve prima di chiudere?',
   'Eccoci di nuovo a bordo. Una rotta corta, stasera?']},
 
- /* dalle 0 alle 5 (v0.142.0, scelta dell'autore): DEX assonnato, nessun invito a studiare; una frase sola, decisa dall'autore */
+ /* da mezzanotte alle 6 (dalla v0.144.1; v0.142.0, scelta dell'autore): DEX assonnato, nessun invito a studiare; una frase sola, decisa dall'autore */
  saluto_notte:{posa:'assonnato',frasi:[
   'A bordo anche di notte. Una cosa breve, poi si riposa.']},
 

@@ -79,11 +79,11 @@ test('saluto una volta al giorno, secondo l\'ora',()=>{
  assert.equal(V.primoDelGiorno('2026-12-15'),true);
  assert.equal(V.momentoSaluto(8),'saluto_mattina');assert.equal(V.momentoSaluto(15),'saluto_pomeriggio');
  assert.equal(V.momentoSaluto(21),'saluto_sera');assert.equal(V.momentoSaluto(2),'saluto_notte');
- assert.equal(V.momentoSaluto(0),'saluto_notte');assert.equal(V.momentoSaluto(5),'saluto_mattina');assert.equal(V.momentoSaluto(4),'saluto_notte');
+ assert.equal(V.momentoSaluto(0),'saluto_notte');assert.equal(V.momentoSaluto(6),'saluto_mattina');assert.equal(V.momentoSaluto(5),'saluto_notte');
  for(const m of ['saluto_notte','saluto_mattina','saluto_pomeriggio','saluto_sera','consiglio','vuoto_atlante','vuoto_palestra'])assert.ok(DIALOGHI[m],m);
 });
 
-test('notte: dalle 0 alle 5',()=>{
- for(const h of [0,2,4])assert.equal(V.notte(h),true,String(h));
- for(const h of [5,12,23])assert.equal(V.notte(h),false,String(h));
+test('notte: da mezzanotte alle 6',()=>{
+ for(const h of [0,2,5])assert.equal(V.notte(h),true,String(h));
+ for(const h of [6,12,23])assert.equal(V.notte(h),false,String(h));
 });

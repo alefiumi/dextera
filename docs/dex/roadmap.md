@@ -63,7 +63,7 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
 ### Correzioni dopo la prova dell'autore (v0.142.0, 14/12/2026)
 - Alle 2 di notte DEX diceva «Sera tranquilla: un ripasso breve prima di chiudere?»: dalle 0 alle 5 c'è il saluto della notte, con la frase
   scelta dall'autore («A bordo anche di notte. Una cosa breve, poi si riposa.») e **DEX assonnato** (`assonnato`, `img/dex/dex-sleepy.webp`,
-  disegno dell'autore). Fasce: mattina 5–12, pomeriggio 12–18, sera 18–24, notte 0–5.
+  disegno dell'autore). Fasce: mattina 5–12, pomeriggio 12–18, sera 18–24, notte 0–5 (dalla v0.144.1 notte 0–6 e mattina 6–12, decisione dell'autore).
 - Nell'Universo due DEX uguali uno sopra l'altro (riga «DEX ti accompagna» e fumetto) sembravano un doppione: dove DEX è già visibile subito
   sopra, il fumetto è una nuvoletta senza immagine con la punta verso di lui (`.dxsay-c`, `dexBolla(…, coda=true)`), e quel DEX prende la posa
   del momento (`dexPosa()` in `dex.js`). Nelle lezioni, sul risultato e negli stati vuoti il fumetto resta con il suo DEX.
@@ -71,7 +71,7 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
   nuvoletta sotto (prima il saluto stava nel riquadro «Cosa studi?», sul telefono sotto la mappa). Nelle lezioni, sul risultato e negli stati vuoti
   DEX sta sopra la nuvoletta e la punta guarda verso di lui (dopo la prova dell'autore: prima era a sinistra). Sul telefono la riga sopra la mappa ha le scritte su due righe accanto a DEX, come nel satellite.
 
-- v0.144.0 (chiesto dall'autore): di notte (0–5, `notte()` in `dex-voce.js`) DEX è assonnato anche nelle lezioni: nei fumetti dopo le
+- v0.144.0 (chiesto dall'autore): di notte (0–5, dalla v0.144.1 da mezzanotte alle 6; `notte()` in `dex-voce.js`) DEX è assonnato anche nelle lezioni: nei fumetti dopo le
   risposte, sul risultato e nell'intestazione.
 
 ## DEX fase 2: cosa è stato fatto (v0.135.0)

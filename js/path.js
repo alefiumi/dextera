@@ -209,8 +209,9 @@ let dexSys=''; // ultimo sistema in cui DEX ha fatto la metamorfosi nell'Univers
 let dxSaluto=null,dxHtml='';
 // v0.143.0 (chiesto dall'autore): anche nell'Universo la riga «DEX ti accompagna in <galassia>» sopra la mappa, con la nuvoletta sotto
 const galNome=()=>P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'Universo';
+// v0.145.1: un saluto di notte e uno di giorno (prima uno solo al giorno: dopo il saluto delle 2 quello del mattino non arrivava, e viceversa)
 function dexTalk(){
- if(!dxSaluto&&V.parla()&&V.primoDelGiorno(P.today()))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto(),{},'',true)};
+ if(!dxSaluto&&V.parla()&&V.primoDelGiorno(P.today()+(V.notte()?'-notte':'')))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto(),{},'',true)};
  if(dxSaluto&&dxSaluto.lvl!==ui.lvl)dxSaluto={lvl:'',h:''};
  const ask=V.modo()==='copilota'?`<button class="lnk dxask" data-p="dexc">💬 Un consiglio di ${NOMI.dex}</button>`:'';
  const h=(dxSaluto&&dxSaluto.h)||'';

@@ -18,7 +18,7 @@ export const DIALOGHI=Object.freeze({
   '{n} giuste di seguito. Il ritmo c\'è.',
   '{n} di fila. Queste strutture cominciano a sembrare familiari.',
   'Ancora giusta: {n} di seguito, senza scossoni.']},
- maestria:{posa:'felice',frasi:[
+ maestria:{posa:'sorpreso',frasi:[ // v0.145.1: sorpreso (prima felice), scelta dell'autore
   '{nome}: maestria piena raggiunta. Un punto fermo sulla mappa.',
   'Maestria 3 per {nome}: territorio conosciuto.',
   '{nome} arriva a maestria 3. Una rotta ormai sicura.',

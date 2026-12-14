@@ -35,7 +35,7 @@ export const DIALOGHI=Object.freeze({
   'Il cronometro ha vinto questo giro. Al prossimo si recupera.']},
 
  /* ---------- schermata del risultato ---------- */
- esame_ok:{posa:'felice',frasi:[
+ esame_ok:{posa:'determinato',frasi:[ // v0.144.3: determinato (prima felice), scelta dell'autore
   'Esame superato: il titolo è meritato.',
   'Esame superato. Un pianeta intero, attraversato fino in fondo.',
   'Promozione sul campo: esame superato.']},

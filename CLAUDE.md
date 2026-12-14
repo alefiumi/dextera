@@ -156,7 +156,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   ora anche l'Apparato respiratorio ha la sua forma). Vedi `docs/dex/identita.md`. Pubblicata (14/12/2026).
   v0.140.0: fluttuazione lenta di DEX nei riquadri calmi (circa 20 s, poi ferma; mai in lezioni), forma del neurone per pianeta
   (`FORMA_PIANETA`: Basi del sistema nervoso, Midollo e sistema periferico). Pubblicata (14/12/2026).
-  v0.141.0 (DEX fase 3, piano approvato dall'autore il 14/12/2026, **non pubblicata**): DEX parla con battute già scritte, senza AI e offline
+  v0.141.0 (DEX fase 3, piano approvato dall'autore il 14/12/2026, pubblicata il 14/12/2026): DEX parla con battute già scritte, senza AI e offline
   (fumetti dopo le risposte, sul risultato, saluto del giorno, stati vuoti; modalità in Impostazioni; muto nelle prove valutate).
   Vedi «DEX e DexAtlante» e `docs/dex/`.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.

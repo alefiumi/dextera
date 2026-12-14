@@ -180,8 +180,9 @@ export function renderPath(){
  // pulsante Indietro: sale di un livello (nell'app installata su iPhone non c'è il tasto del browser)
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
  const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro">‹</button>`:'';
- // v0.150.1 (chiesto dall'autore): su computer la mappa resta in cima a sinistra e DEX va tra i riquadri a destra; sul telefono sopra la mappa
- const dxBlock=ui.lvl==='universo'?dexGuida({nome:galNome()})+dxHtml:dexGuida(C)+dxHtml,dxSide=ui.lvl==='satellite'||wide();
+ // v0.152.0 (chiesto dall'autore): la riga di DEX torna sopra la mappa su ogni schermo; le nuvolette stanno sopra la mappa, in sovrimpressione
+ // (CSS .pmain>.dxtalk): la mappa non si accorcia né scende. Nel satellite tutto resta nei riquadri a destra come prima.
+ const dxBlock=ui.lvl==='universo'?dexGuida({nome:galNome()})+dxHtml:dexGuida(C)+dxHtml,dxSide=ui.lvl==='satellite';
  $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
   <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
  $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);

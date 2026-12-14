@@ -71,6 +71,8 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
   nuvoletta sotto (prima il saluto stava nel riquadro «Cosa studi?», sul telefono sotto la mappa). Nelle lezioni, sul risultato e negli stati vuoti
   DEX sta sopra la nuvoletta e la punta guarda verso di lui (dopo la prova dell'autore: prima era a sinistra). Sul telefono la riga sopra la mappa ha le scritte su due righe accanto a DEX, come nel satellite.
 
+- v0.152.0 (chiesto dall'autore): la riga di DEX torna sopra la mappa su ogni schermo (annullata la v0.150.1); le nuvolette sopra la mappa
+  sono in sovrimpressione (`.pmain>.dxtalk` alto 0, figli in posizione assoluta), così la mappa resta intera e al suo posto.
 - v0.151.0 (chiesto dall'autore): ogni fumetto di DEX si chiude con ✕ (in alto a destra) e resta chiuso anche se la schermata si
   ridisegna (`data-dxk`, `CHIUSE` e un MutationObserver in `dex.js`). Dialoghi: un momento con `passi` (in `dex-dialoghi.js`) mostra una
   battuta per volta con «n/tot» e «›»; a ogni battuta DEX cambia posa in dissolvenza e il testo compare sfumando; all'ultima resta solo ✕.

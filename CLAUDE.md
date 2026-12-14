@@ -189,7 +189,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   `20261224090000_dextera_pacchetti_ambiti.sql` da applicare dopo. Vedi `docs/pacchetti.md`, «Ambiti, laboratorio, grafici e formule».
 - Corsi con ambiti (`ambiti` in `mappa.json`; LUISS: economia e matematica): Palestra e DexAtlante senza corpo, con la lavagna dei
   grafici (`js/lavagna.js`, `js/ambiti.js`): «Leggi il grafico» (22 quesiti), atlante dei grafici e delle formule (`content/grafici.json`, 20 voci
-  dell'AI da verificare), Laboratorio 3D dell'ambito; pacchetti filtrati per ambito: v0.160.0, contenuti 53, da pubblicare, nessun file SQL.
+  dell'AI da verificare), Laboratorio 3D dell'ambito; pacchetti filtrati per ambito: v0.160.0, contenuti 53, pubblicata (14/12/2026), nessun file SQL.
   Vedi `docs/pacchetti.md`, «Corsi con ambiti».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 

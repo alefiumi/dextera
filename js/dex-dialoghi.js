@@ -29,6 +29,11 @@ export const DIALOGHI=Object.freeze({
   'Succede a chiunque studi sul serio. La spiegazione qui sotto aiuta.',
   'Nessun problema: è proprio così che una struttura si fissa.',
   'Strada sbagliata, ma ora la mappa è più chiara.']},
+ /* v0.148.0 (chiesto dall'autore): tre errori di fila, DEX determinato: niente colpa, si cambia passo */
+ errore_fila:{posa:'determinato',frasi:[
+  'Momento difficile, succede. Leggi bene la spiegazione e si riparte.',
+  'Tre risposte difficili di fila: rallentiamo e rileggiamo insieme.',
+  'Qui serve un passo alla volta. La spiegazione sotto è la chiave.']},
  tempo:{posa:'pensieroso',frasi:[
   'Il tempo è volato. Con calma: la risposta è qui sotto.',
   'Tempo scaduto. Leggi la spiegazione, poi si riparte.',

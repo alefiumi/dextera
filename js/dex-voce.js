@@ -36,11 +36,13 @@ export function battuta(momento,vars={},rnd=Math.random){
    st: stato di DEX nella lezione ({gap, run, ko}, sta in app.L.dx); r: {ok, timeout, maestria3}. Restituisce il momento o null.
    Il primo momento utile può arrivare già alla prima risposta; dopo una battuta, almeno 3 risposte prima della successiva. */
 export const GAP=3;
-export const nuovoStato=()=>({gap:GAP-1,run:0,ko:false});
+export const nuovoStato=()=>({gap:GAP-1,run:0,ko:false,koRun:0});
 export function suRisposta(st,{ok,timeout=false,maestria3=false}){
  const prevKo=st.ko;
- st.run=ok?st.run+1:0;st.ko=!ok;st.gap++;
+ st.run=ok?st.run+1:0;st.ko=!ok;st.gap++;st.koRun=ok?0:(st.koRun||0)+1;
  let m=null;
+ // v0.148.0 (chiesto dall'autore): al terzo errore di fila DEX determinato incoraggia, anche se ha parlato da poco
+ if(!ok&&st.koRun===3){st.gap=0;return 'errore_fila';}
  if(!ok)m=timeout?'tempo':'errore';
  else if(maestria3)m='maestria';
  else if(prevKo)m='giusta_ripresa';

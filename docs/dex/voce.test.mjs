@@ -59,6 +59,9 @@ test('nelle lezioni al massimo una battuta ogni 3 risposte',()=>{
  const s2=V.nuovoStato();
  assert.equal(V.suRisposta(s2,{ok:true}),null);                // una giusta qualunque: niente
  assert.equal(V.suRisposta(s2,{ok:true,maestria3:true}),'maestria');
+ const s3=V.nuovoStato();V.suRisposta(s3,{ok:false});V.suRisposta(s3,{ok:false});
+ assert.equal(V.suRisposta(s3,{ok:false}),'errore_fila');            // terzo errore di fila: parla subito
+ assert.equal(V.suRisposta(s3,{ok:false}),null);
 });
 
 test('risultato: una sola battuta, la più importante',()=>{

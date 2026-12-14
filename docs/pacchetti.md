@@ -329,6 +329,9 @@ Deciso dall'autore il 14/12/2026: i pacchetti possono essere a pagamento, con i 
 - **Server**: `private.pacchetto_valido` accetta il motore `html` e i file `.html|.js|.css` solo con un gioco HTML; gli archivi
   `dextera-pacchetti` e `dextera-pacchetti-privati` accettano `text/html`, `text/javascript`, `text/css`. Un gioco HTML può essere a pagamento
   come ogni pacchetto.
+- **Esempio da caricare**: `docs/esempi/ossa-e-regioni/` (e lo stesso in `ossa-e-regioni.zip`): «Ossa e regioni», 8 ossa a caso su 12 da
+  mettere nella regione giusta; domande in `dati` del manifesto, CSS, immagine e script in file a parte, manifesto senza `file` (li aggiunge il
+  gestionale). Mostra come usare `DEXTERA.dati`, `DEXTERA.risposta` e `DEXTERA.fine`.
 - Provato in Chrome (isolamento: niente localStorage, cookie, rete, pagina dell'app, `eval`, finestre; partita, XP, maestria, coda, Rigioca,
   gioco che cambia pagina chiuso, risposta con id non valido scartata, offline, telefono, prova nel gestionale) e con PGlite (file SQL).
   Non provato su Safari e su un telefono vero.

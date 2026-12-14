@@ -192,11 +192,11 @@ async function provaGioco(b){
    H.say('');}}
  const a=m&&(m.attivita||[]).find(x=>x.id===b.dataset.act);
  if(!a||!files[a.file]){H.status('Gioco non trovato.',true);return;}
- let dlg=document.getElementById('pkgh');if(!dlg){dlg=document.createElement('dialog');dlg.id='pkgh';dlg.className='pk3d';dlg.setAttribute('aria-labelledby','pkgh-t');document.body.appendChild(dlg);
+ let dlg=document.getElementById('pkgh');if(!dlg){dlg=document.createElement('dialog');dlg.id='pkgh';dlg.className='pkgh';dlg.setAttribute('aria-labelledby','pkgh-t');document.body.appendChild(dlg);
   dlg.addEventListener('close',()=>{const f=dlg.querySelector('iframe');if(f)f.remove();GH=null;});}
  dlg.innerHTML=`<form method="dialog"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="pkgh-t">🕹️ «${esc(a.titolo)}» · ${esc(m.id)} ${esc(m.versione)}</h2><button class="btn" value="ok">Chiudi</button></div></form>
-  <iframe src="../gioco/index.html" title="${esc(a.titolo)}" referrerpolicy="no-referrer" style="width:100%;height:min(60vh,520px);border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
-  <h3>Messaggi del gioco</h3><ol class="small" id="pkgh-log" aria-live="polite"><li class="mut">Ancora nessuno.</li></ol>`;
+  <iframe src="../gioco/index.html" title="${esc(a.titolo)}" referrerpolicy="no-referrer"></iframe>
+  <div class="pkghlog"><h3>Messaggi del gioco</h3><ol class="small" id="pkgh-log" aria-live="polite"><li class="mut">Ancora nessuno.</li></ol></div>`;
  const f=dlg.querySelector('iframe'),log=dlg.querySelector('#pkgh-log');let n=0;
  const add=t=>{if(!n)log.innerHTML='';n++;const li=document.createElement('li');li.textContent=t;log.appendChild(li);};
  if(GH)removeEventListener('message',GH);

@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4f7f6;color:#1d2b28}
+main{max-width:520px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px}
+header h1{margin:0;font-size:1.25rem}
+.sub{margin:2px 0 0;color:#5b6b67;font-size:.9rem}
+.punti{margin-left:auto;background:#0f766e;color:#fff;border-radius:999px;padding:4px 12px;font-weight:700}
+.barra{height:8px;background:#dde7e4;border-radius:4px;margin:14px 0 18px;overflow:hidden}
+#avanz{height:100%;width:0;background:#14b8a6;transition:width .3s}
+.n{margin:0;color:#5b6b67;font-size:.85rem}
+.osso{font-size:1.7rem;font-weight:800;margin:6px 0 16px}
+.scelte{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scelte button{font:inherit;font-size:1rem;padding:16px 10px;border:2px solid #cfdcd8;border-radius:14px;background:#fff;color:inherit;cursor:pointer}
+.scelte button:hover:not(:disabled){border-color:#14b8a6}
+.scelte button.ok{background:#d1fae5;border-color:#059669}
+.scelte button.ko{background:#fee2e2;border-color:#dc2626}
+.scelte button:disabled{cursor:default}
+.esito{min-height:1.5em;font-weight:600;margin:14px 0 0}
+#fine{text-align:center;padding-top:30px}
+.grande{font-size:2.2rem;font-weight:800;margin:0 0 8px}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ossa e regioni</title>
+<link rel="stylesheet" href="css/gioco.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="img/osso.png" alt="" width="40" height="40">
+    <div>
+      <h1>Ossa e regioni</h1>
+      <p class="sub">A quale regione appartiene l'osso?</p>
+    </div>
+    <span id="punti" class="punti" aria-live="polite">0</span>
+  </header>
+  <div class="barra" aria-hidden="true"><div id="avanz"></div></div>
+  <section id="gioco">
+    <p class="n" id="n"></p>
+    <p class="osso" id="osso"></p>
+    <div class="scelte" id="scelte"></div>
+    <p class="esito" id="esito" aria-live="polite"></p>
+  </section>
+  <section id="fine" hidden>
+    <p class="grande" id="ris"></p>
+    <p id="msg"></p>
+  </section>
+</main>
+<script src="js/gioco.js"></script>
+</body>
+</html>

@@ -1,9 +1,8 @@
 /* DEX e DexAtlante (Fase 1, v0.133.0). Specifica del personaggio e decisioni in docs/dex/.
    - Nomi dell'interfaccia in un punto solo (NOMI, in nomi.js): il nome della sezione Atlante si cambia lì.
      Identificatori, schede (`atlas`), chiavi salvate (`dextera-atlante`…) e cartelle (`atlante/`) restano quelli di prima.
-   - Immagini di DEX: ASSET elenca solo i file che esistono davvero in img/dex/ (oggi nessuno: c'è solo la tavola concept,
-     che non si usa come avatar). Senza file si disegna un segnaposto neutro dichiarato (classe .dex-ph), mai un disegno inventato.
-     Quando arriva un disegno: il file in img/dex/, il nome qui in ASSET, il file in APP_FILES di sw.js e APP_VERSION +1.
+   - Immagini di DEX: ASSET elenca i file in img/dex/ (disegni dell'autore dalla v0.139.0). Senza file si disegna un segnaposto
+     dichiarato (classe .dex-ph). Per cambiare un disegno: il file in img/dex/, il nome qui in ASSET, il file in APP_FILES di sw.js e APP_VERSION +1.
    - Contesto di DexAtlante: viene solo dal corso aperto nell'app (P.corso(), il sistema scelto nell'Universo). Nessuna seconda scelta.
    DEX fase 2 (v0.135.0): animazioni brevi solo CSS (comparsa, metamorfosi), interrompibili; con «riduci movimento» niente comparsa e metamorfosi in sola dissolvenza;
    niente dialoghi, niente AI (fasi 3–5, solo documentate). */
@@ -13,24 +12,28 @@ import * as P from './percorso.js';
 import {NOMI} from './nomi.js';
 export {NOMI};                 // nomi a tema: il file piccolo che usa anche l'atlante 3D
 
-/* Pose previste (brief in docs/dex/identita.md). Valore = nome del file in img/dex/ quando esiste; null = segnaposto. */
+/* Pose (brief in docs/dex/identita.md, prompt in docs/dex/prompt-disegni.md). Valore = nome del file in img/dex/; null = segnaposto.
+   v0.139.0: disegni dell'autore (generati con un'AI dalla tavola concept, 14/12/2026), WebP 256 px con trasparenza. L'icona piccola dedicata
+   non c'è ancora: per ora l'icona usa DEX curioso, che resta leggibile anche a 24 px. */
 export const ASSET=Object.freeze({
- naturale:null, // dex-neutral.webp: forma naturale, vista 3/4
- curioso:null,  // dex-curious.webp
- icona:null,    // dex-icon.webp: leggibile a 24–48 px (pulsante DexAtlante)
- // forme di metamorfosi (solo illustrazioni stilizzate, mai al posto dei modelli anatomici; usate dalla Fase 2)
- 'forma-cuore':null,'forma-encefalo':null,'forma-osso':null,'forma-neurone':null
+ naturale:'dex-neutral.webp',
+ curioso:'dex-curious.webp',
+ icona:'dex-curious.webp',
+ felice:'dex-happy.webp',pensieroso:'dex-thoughtful.webp',sorpreso:'dex-surprised.webp',determinato:'dex-determined.webp',sornione:'dex-sly.webp',
+ // forme di metamorfosi (solo illustrazioni stilizzate, mai al posto dei modelli anatomici)
+ 'forma-cuore':'dex-morph-heart.webp','forma-encefalo':'dex-morph-brain.webp','forma-osso':'dex-morph-femur.webp',
+ 'forma-neurone':'dex-morph-neuron.webp','forma-polmoni':'dex-morph-lungs.webp'
 });
 
-/* Segnaposto delle forme di metamorfosi finché mancano i disegni: l'emoji della struttura dentro il tondo di DEX (dichiarato, non è il
-   disegno). Nome della forma per la scritta che accompagna la metamorfosi. */
-const FORMA={cuore:['🫀','cuore'],encefalo:['🧠','encefalo'],osso:['🦴','osso'],neurone:['✳️','neurone']};
+/* Forme di metamorfosi: emoji usata come segnaposto se manca il file, e nome della forma. */
+const FORMA={cuore:['🫀','cuore'],encefalo:['🧠','encefalo'],osso:['🦴','osso'],neurone:['✳️','neurone'],polmoni:['🫁','polmoni']};
 /* Immagine di DEX: il file se c'è, altrimenti il segnaposto. Sempre decorativa (aria-hidden): accanto c'è sempre il testo.
    px: lato in pixel; sotto 28 px il segnaposto non ha scritta. Dai 48 px DEX compare con una breve animazione (.dx-in, solo CSS). */
 export function dexImg(posa='naturale',px=48,cls=''){
- const f=ASSET[posa]||(posa.startsWith('forma-')?null:ASSET.naturale);
+ // sotto i 48 px la forma naturale (alta e sfrangiata) non si legge: si usa l'icona (DEX curioso, compatto)
+ const f=(posa==='naturale'&&px<48?ASSET.icona:ASSET[posa])||(posa.startsWith('forma-')?null:ASSET.naturale);
  if(px>=48)cls+=' dx-in';
- if(f)return `<img class="dex ${cls}" src="img/dex/${f}" width="${px}" height="${px}" alt="" aria-hidden="true" decoding="async">`;
+ if(f)return `<img class="dex ${cls}" src="img/dex/${f}" style="--dx:${px}px" width="${px}" height="${px}" alt="" aria-hidden="true" decoding="async">`;
  const fm=posa.startsWith('forma-')?FORMA[posa.slice(6)]:null;
  return `<span class="dex dex-ph ${cls}" style="--dx:${px}px" aria-hidden="true" data-posa="${posa}">${fm?fm[0]:px>=28?'DEX':''}</span>`;
 }
@@ -68,7 +71,7 @@ export const MODULI=Object.freeze({
  corpo:   {d3:null,      forma:'osso'},
  cervello:{d3:'encefalo',forma:'encefalo'},
  cuore:   {d3:'cuore',   forma:'cuore'},
- polmoni: {d3:'polmoni', forma:null}
+ polmoni: {d3:'polmoni', forma:'polmoni'}
 });
 
 /* Contesto dal corso aperto: {c, mods: moduli 2D da mostrare, d3, forma}.

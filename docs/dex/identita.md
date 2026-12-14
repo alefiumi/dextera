@@ -41,29 +41,30 @@ oro `#E9AF58`, luce di bordo `#F4DDAE`, notte `#101C2C`. L'interfaccia continua 
 di DEX valgono solo per DEX. Il testo sopra i colori di DEX deve rispettare il contrasto WCAG AA.
 
 ## Asset grafici
-**Oggi non esiste nessun disegno del personaggio isolato.** Il pacchetto contiene solo la tavola concept intera (personaggio grande,
-sei espressioni, quattro metamorfosi, palette, sfondo): non si usa come avatar e non si ritaglia in automatico.
+**Dalla v0.139.0 (14/12/2026) ci sono i disegni**, generati dall'autore con un'AI dalla tavola concept seguendo
+[prompt-disegni.md](prompt-disegni.md). In `img/dex/`, WebP 256×256 con trasparenza (ritagliati al bordo del disegno e messi al centro di un
+quadrato; originali dell'autore più grandi, non nel repository):
 
-### Segnaposto (Fase 1)
-`dexImg(posa, px)` in `js/dex.js` disegna il file della posa se è elencato in `ASSET`, altrimenti un segnaposto dichiarato: un tondo
-turchese con il bordo ramato e la scritta «DEX» (dai 28 px in su; sotto, solo il tondo). Non è il personaggio e non va scambiato per un
-design: serve a tenere il posto con la misura giusta. È sempre decorativo (`aria-hidden`), perché accanto c'è sempre il testo.
+| File | Posa in `ASSET` (`js/dex.js`) | Dove si vede |
+|---|---|---|
+| `dex-neutral.webp` (versione pulita del 14/12/2026) | `naturale` | dai 48 px (stati vuoti, «Cosa studi?» se curioso manca); sotto i 48 px si usa l'icona, perché la forma alta e sfrangiata non si legge |
+| `dex-curious.webp` | `curioso`, `icona` | «Cosa studi?», riquadro dell'Universo, pulsante DexAtlante, barra di DexAtlante, riga «DEX ti accompagna», lezioni |
+| `dex-happy`, `dex-thoughtful`, `dex-surprised`, `dex-determined`, `dex-sly` (`.webp`) | `felice`, `pensieroso`, `sorpreso`, `determinato`, `sornione` | pronti per la Fase 3 (dialoghi e feedback), oggi non usati |
+| `dex-morph-heart`, `-brain`, `-femur`, `-neuron`, `-lungs` (`.webp`) | `forma-cuore`, `forma-encefalo`, `forma-osso`, `forma-neurone`, `forma-polmoni` | metamorfosi (Cuore e vasi, Neurologia, Muscolo-scheletrico, Apparato respiratorio; il neurone non è ancora assegnato a un corso) |
 
-**Per sostituirlo** con un disegno vero: file in `img/dex/`, nome del file nella posa giusta di `ASSET` (`js/dex.js`), file in
-`APP_FILES` di `sw.js`, `APP_VERSION` +1. Nessun altro cambiamento: tutti i punti in cui DEX compare usano `dexImg()`.
+Da fare: un'icona dedicata (`dex-icon`, prompt 2), oggi sostituita da DEX curioso. La forma dell'osso (rifatta dall'autore il 14/12/2026) è un
+femore stilizzato con testa, collo, grande trocantere e condili. Le forme restano illustrazioni e non sostituiscono i modelli.
 
-### Disegni mancanti (da produrre, nessuno è presente)
-Formato: PNG master RGBA 1024×1024 e WebP con trasparenza a 512 e 256 px; stessa vista 3/4, scala, tratti e anello in tutti;
-niente scritte, bordi, sfondi o ombre esterne pesanti; controllati su sfondo chiaro e scuro.
+### Segnaposto
+Se una posa non ha file, `dexImg(posa, px)` disegna un segnaposto dichiarato: un tondo turchese con il bordo ramato e la scritta «DEX»
+(le forme: l'emoji della struttura). Sempre decorativo (`aria-hidden`), perché accanto c'è sempre il testo.
 
-| File | Posa in `ASSET` | Dove serve | Priorità |
-|---|---|---|---|
-| `dex-icon.webp` | `icona` | pulsante DexAtlante in basso (24 px) e barra di DexAtlante (30 px): silhouette leggibile piccolissima | alta |
-| `dex-neutral.webp` | `naturale` | stato vuoto di DexAtlante (64 px); forma naturale per i corsi senza forma dedicata | alta |
-| `dex-curious.webp` | `curioso` | «Cosa studi?» (64 px) e riquadro dell'Universo (48 px) | alta |
-| `dex-happy.webp`, `dex-thoughtful.webp`, `dex-surprised.webp`, `dex-determined.webp`, `dex-sly.webp` | da aggiungere | le altre espressioni della tavola, per la Fase 3 (feedback e dialoghi) | media |
-| `dex-morph-heart.webp`, `dex-morph-brain.webp`, `dex-morph-femur.webp`, `dex-morph-neuron.webp` | `forma-cuore`, `forma-encefalo`, `forma-osso`, `forma-neurone` | forme di metamorfosi (Fase 2, attive dalla v0.135.0 con il segnaposto: tondo di DEX con l'emoji del sistema) | Fase 2 |
-| forma per i polmoni | da decidere | il corso Apparato respiratorio oggi usa la forma naturale: la tavola non ha una forma dei polmoni | da decidere |
+**Per cambiare un disegno:** file in `img/dex/`, nome del file nella posa giusta di `ASSET` (`js/dex.js`), file in `APP_FILES` di `sw.js`,
+`APP_VERSION` +1. Nessun altro cambiamento: tutti i punti in cui DEX compare usano `dexImg()`.
+
+### Formato per i disegni nuovi
+PNG master RGBA almeno 1024×1024 con trasparenza; stessa vista 3/4, scala, tratti e anello in tutti; niente scritte, bordi, sfondi o ombre
+esterne pesanti; controllati su sfondo chiaro e scuro.
 
 Brief per chi disegna (o per un generatore usato dall'autore): usare come unico riferimento la tavola master; isolare la forma naturale
 mantenendo identità, punte ramate e anello laterale; sfondo davvero trasparente; per le espressioni cambiare solo espressione e una

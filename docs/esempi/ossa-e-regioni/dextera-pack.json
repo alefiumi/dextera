@@ -1,7 +1,7 @@
 {
   "formato": 1,
   "id": "ossa-e-regioni",
-  "versione": "1.0.0",
+  "versione": "1.0.1",
   "tipo": "giochi",
   "ambito": "anatomia",
   "titolo": "Ossa e regioni (gioco HTML di prova)",
@@ -23,7 +23,7 @@
         "domande": 8,
         "regioni": [
           {"id": "cranio", "nome": "Cranio"},
-          {"id": "tronco", "nome": "Tronco"},
+          {"id": "tronco", "nome": "Colonna e torace"},
           {"id": "arto-sup", "nome": "Arto superiore"},
           {"id": "arto-inf", "nome": "Arto inferiore"}
         ],
@@ -36,7 +36,7 @@
           {"id": "atlante", "nome": "Atlante (C1)", "r": "tronco"},
           {"id": "omero", "nome": "Omero", "r": "arto-sup"},
           {"id": "radio", "nome": "Radio", "r": "arto-sup"},
-          {"id": "scafoide", "nome": "Scafoide", "r": "arto-sup"},
+          {"id": "scafoide", "nome": "Scafoide (carpo)", "r": "arto-sup"},
           {"id": "femore", "nome": "Femore", "r": "arto-inf"},
           {"id": "patella", "nome": "Patella (rotula)", "r": "arto-inf"},
           {"id": "calcagno", "nome": "Calcagno", "r": "arto-inf"}

@@ -45,7 +45,7 @@ export const DIALOGHI=Object.freeze({
   'Non stavolta. Ripassa i satelliti indicati: la prossima andrà meglio.',
   'Esame non superato, ma ora si sa dove lavorare. Si riprova.',
   'Ogni tentativo mostra la rotta. Un ripasso e si torna all\'esame.']},
- fine_satellite:{posa:'felice',frasi:[ // v0.144.2: felice (prima sorpreso), scelta dell'autore
+ fine_satellite:{posa:'sorpreso',frasi:[ // v0.145.2: di nuovo sorpreso, come la maestria 3 (scelta dell'autore; nella v0.144.2 era felice)
   'Un satellite acceso! Da qui si vede più lontano.',
   'Satellite acceso: un nuovo punto luminoso sulla mappa.',
   'Si è acceso un satellite. Bella scoperta, davvero.']},

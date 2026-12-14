@@ -13,8 +13,9 @@ const UNA=new Set(['saluto_notte']); // frase unica scelta dall'autore
 test('le battute rispettano il tono (docs/dex/identita.md)',()=>{
  for(const [m,D] of Object.entries(DIALOGHI)){
   assert.ok(POSE.includes(D.posa),`${m}: posa ${D.posa}`);
-  assert.ok(D.frasi.length>=(UNA.has(m)?1:2),`${m}: almeno 2 frasi`);
-  for(const f of D.frasi){
+  if(D.passi){assert.ok(D.passi.length>=2,`${m}: dialogo di almeno 2 battute`);for(const p of D.passi)assert.ok(POSE.includes(p.posa),`${m}: posa ${p.posa}`);}
+  else assert.ok(D.frasi.length>=(UNA.has(m)?1:2),`${m}: almeno 2 frasi`);
+  for(const f of D.passi?D.passi.map(p=>p.testo):D.frasi){
    const parole=f.replace(/\{\w+\}/g,'X').split(/\s+/).filter(Boolean).length;
    assert.ok(parole>=4&&parole<=16,`${m}: «${f}» ha ${parole} parole`);
    assert.ok((f.match(/[.!?](\s|$)/g)||[]).length<=2,`${m}: «${f}» più di 2 frasi`);
@@ -97,6 +98,11 @@ test('esame: due espressioni, la seconda determinato',()=>{
  for(const m of ['esame_ok','esame_ko']){const b=V.battuta(m);assert.equal(b.poi,'determinato');assert.ok(POSE.includes(DIALOGHI[m].poi));}
  assert.equal(V.battuta('esame_ok').posa,'felice');assert.equal(V.battuta('esame_ko').posa,'pensieroso');
  assert.equal(V.battuta('errore').poi,null);
+});
+
+test('dialogo: tutte le battute in ordine, la presentazione una volta sola',()=>{
+ const b=V.battuta('presentazione');assert.equal(b.passi.length,DIALOGHI.presentazione.passi.length);assert.equal(b.testo,b.passi[0].testo);assert.equal(b.posa,b.passi[0].posa);
+ assert.equal(V.primaVolta(),true);assert.equal(V.primaVolta(),false);
 });
 
 test('notte: da mezzanotte alle 6',()=>{

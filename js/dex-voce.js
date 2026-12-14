@@ -25,11 +25,15 @@ export const puoParlare=(kind,fase='risposta')=>typeof kind==='string'&&(fase===
 /* battuta: {posa, testo} con i segnaposto sostituiti; mai uguale all'ultima dello stesso momento. rnd per i test. */
 const ULT=new Map();
 export function battuta(momento,vars={},rnd=Math.random){
- const D=DIALOGHI[momento];if(!D||!D.frasi.length)return null;
+ const D=DIALOGHI[momento];if(!D)return null;
+ // v0.151.0: dialogo (più battute in fila, una per volta): sempre lo stesso, dalla prima battuta
+ if(D.passi){const passi=D.passi.map(p=>({posa:p.posa,testo:p.testo.replace(/\{(\w+)\}/g,(_,k)=>vars[k]!=null?String(vars[k]):'')}));return passi.length?{posa:passi[0].posa,poi:null,testo:passi[0].testo,passi}:null;}
+ if(!D.frasi.length)return null;
  const ult=ULT.get(momento),scelte=D.frasi.length>1?D.frasi.map((_,i)=>i).filter(i=>i!==ult):[0];
  const i=scelte[Math.min(scelte.length-1,Math.floor(rnd()*scelte.length))];ULT.set(momento,i);
  const testo=D.frasi[i].replace(/\{(\w+)\}/g,(_,k)=>vars[k]!=null?String(vars[k]):'');
- return {posa:D.posa,poi:D.poi||null,testo};
+ const passi=D.passi?D.passi.map(p=>({posa:p.posa,testo:p.testo.replace(/\{(\w+)\}/g,(_,k)=>vars[k]!=null?String(vars[k]):'')})):null;
+ return {posa:D.posa,poi:D.poi||null,testo,passi};
 }
 
 /* ---------- lezioni: una risposta ----------
@@ -71,4 +75,6 @@ export function momentoFine(f){
 export const notte=(ora=new Date().getHours())=>ora<6; // v0.144.1: da mezzanotte alle 6 (prima alle 5), deciso dall'autore
 // v0.142.0: di notte niente «sera» (prima era «sera» e alle 2 DEX proponeva un ripasso)
 export const momentoSaluto=(ora=new Date().getHours())=>notte(ora)?'saluto_notte':ora<12?'saluto_mattina':ora<18?'saluto_pomeriggio':'saluto_sera';
+// v0.151.0: la presentazione di DEX (dialogo) compare una volta sola sul dispositivo
+export function primaVolta(){try{if(localStorage.getItem('dextera-dex-presentato'))return false;localStorage.setItem('dextera-dex-presentato','1');return true;}catch(e){return false;}}
 export function primoDelGiorno(oggi){if(ls.get(KEY_G)===oggi)return false;ls.set(KEY_G,oggi);return true;}

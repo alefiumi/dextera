@@ -76,9 +76,50 @@ export function dexMorph(el,forma,{px=30}={}){
 export function dexBolla(momento,vars={},cls='',coda=false,posa=null){
  if(!V.parla())return '';
  const b=V.battuta(momento,vars);if(!b)return '';
- if(posa&&ASSET[posa]){b.posa=posa;b.poi=null;} // es. assonnato di notte nelle lezioni (v0.144.0): resta assonnato, niente seconda espressione
- const img=coda?'':`<span class="dxslot"${b.poi&&ASSET[b.poi]?` data-poi="${escD(b.poi)}"`:''}>${dexImg(b.posa,40)}</span>`;
- return `<p class="dxsay${coda?' dxsay-c':''} ${cls}" data-momento="${escD(momento)}" data-posa="${escD(b.posa)}">${img}<span class="dxb"><span class="sr">${NOMI.dex}: </span>${escD(b.testo)}</span></p>`;
+ if(posa&&ASSET[posa]){b.posa=posa;b.poi=null;if(b.passi)b.passi=b.passi.map(p=>({...p,posa}));} // es. assonnato di notte (v0.144.0): resta assonnato
+ const k=String(++DXK),dlg=b.passi&&b.passi.length>1;
+ if(dlg)DLG.set(k,{passi:b.passi,i:0,coda});
+ const p0=dlg?b.passi[0]:b;
+ const img=coda?'':`<span class="dxslot"${!dlg&&b.poi&&ASSET[b.poi]?` data-poi="${escD(b.poi)}"`:''}>${dexImg(p0.posa,40)}</span>`;
+ // v0.151.0: ✕ per chiudere il fumetto; nei dialoghi «›» per la battuta successiva (dexDlg)
+ const nav=dlg?`<span class="dxnav"><small class="dxn" aria-hidden="true">1/${b.passi.length}</small><button type="button" class="dxnext" aria-label="Avanti: battuta successiva di ${NOMI.dex}">›</button></span>`:'';
+ return `<div class="dxsay${coda?' dxsay-c':''}${dlg?' dxdlg':''} ${cls}" data-dxk="${k}" data-momento="${escD(momento)}" data-posa="${escD(p0.posa)}">${img}<span class="dxb"><span class="sr">${NOMI.dex}: </span><span class="dxt" aria-live="polite">${escD(p0.testo)}</span>${nav}<button type="button" class="dxx" aria-label="Chiudi il fumetto di ${NOMI.dex}">✕</button></span></div>`;
+}
+/* v0.151.0 (chiesto dall'autore): ogni fumetto si chiude con ✕ e resta chiuso anche se la schermata si ridisegna (stessa stringa, stesso
+   data-dxk). Dialoghi: un momento con più battute (`passi` in dex-dialoghi.js) mostra una battuta per volta; «›» passa alla successiva con
+   una nuova espressione di DEX in dissolvenza (solo opacità con «riduci movimento»); all'ultima resta solo ✕. Stato in memoria (DLG). */
+let DXK=0;const DLG=new Map(),CHIUSE=new Set();
+function dlgShow(el,st,anim){
+ const p=st.passi[st.i];if(!p)return;
+ el.dataset.posa=p.posa;
+ const t=el.querySelector('.dxt');if(t){t.textContent=p.testo;if(anim){t.classList.remove('dxt-in');void t.offsetWidth;t.classList.add('dxt-in');}}
+ const n=el.querySelector('.dxn');if(n)n.textContent=`${st.i+1}/${st.passi.length}`;
+ const nx=el.querySelector('.dxnext');if(nx&&st.i>=st.passi.length-1){nx.remove();el.querySelector('.dxx')?.focus();}
+ // la posa: il DEX del fumetto, o con la coda quello della riga di sopra
+ const slot=st.coda?el.closest('.dxtalk')?.previousElementSibling?.querySelector('.dxslot'):el.querySelector('.dxslot');
+ const f=ASSET[p.posa];if(!slot||!f)return;
+ const img=slot.querySelector('img.dex');if(!img)return;
+ if(!anim){img.src='img/dex/'+f;return;}
+ slot.querySelectorAll('.dxov').forEach(o=>o.remove());slot.classList.remove('dx-on');
+ const ov=document.createElement('span');ov.className='dxov';ov.setAttribute('aria-hidden','true');ov.innerHTML=dexImg(p.posa,40);slot.appendChild(ov);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>slot.classList.add('dx-on')));
+ setTimeout(()=>{if(!ov.isConnected)return;img.src='img/dex/'+f;slot.classList.remove('dx-on');setTimeout(()=>ov.remove(),50);},950);
+}
+function dxSistema(el){
+ const k=el.dataset.dxk;
+ if(CHIUSE.has(k)){el.remove();return;}
+ const st=DLG.get(k);if(st&&st.i>0)dlgShow(el,st,false);
+}
+if(typeof document!=='undefined'){
+ document.addEventListener('click',e=>{
+  const x=e.target.closest('.dxsay .dxx'),nx=!x&&e.target.closest('.dxsay .dxnext');if(!x&&!nx)return;
+  e.stopPropagation();e.preventDefault();const el=e.target.closest('.dxsay'),k=el.dataset.dxk;
+  if(x){CHIUSE.add(k);DLG.delete(k);el.classList.add('dx-chiusa');setTimeout(()=>el.remove(),200);return;}
+  const st=DLG.get(k);if(st&&st.i<st.passi.length-1){st.i++;dlgShow(el,st,true);}
+ },true);
+ // la schermata si ridisegna spesso con le stesse stringhe: un fumetto chiuso non torna, un dialogo riprende dalla battuta a cui era
+ new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;
+  if(n.matches?.('.dxsay[data-dxk]'))dxSistema(n);n.querySelectorAll?.('.dxsay[data-dxk]').forEach(dxSistema);}}).observe(document.documentElement,{childList:true,subtree:true});
 }
 /* Seconda espressione (v0.145.0, esame): dopo 1,5 s DEX sfuma lentamente nella posa `poi` (dissolvenza incrociata come la metamorfosi, ma resta lì).
    Un tocco o un tasto la porta subito alla fine; con «riduci movimento» è solo opacità. root: il contenitore appena disegnato. */

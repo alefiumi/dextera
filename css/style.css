@@ -1354,3 +1354,15 @@ body>nav button i.dxslot{font-size:0}
 /* v0.145.0: seconda espressione di DEX sul risultato dell'esame (dexPoi): dissolvenza lenta, solo opacità e una leggera scala (niente scala con «riduci movimento») */
 .dxsay .dxslot>.dex,.dxsay .dxov{transition-duration:.9s}
 .dxsay .dxslot{flex:none}
+/* v0.151.0: ✕ per chiudere il fumetto (in alto a destra della nuvoletta) e dialoghi a più battute («›» in basso a destra, n/tot) */
+.dxsay:not(.dxsay-c)>.dxb,.dxsay-c{padding-right:34px}
+.dxsay .dxx{position:absolute;top:3px;right:3px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);font-size:13px;line-height:28px;cursor:pointer}
+.dxsay .dxx:hover,.dxsay .dxx:focus-visible{background:color-mix(in srgb,var(--mut) 15%,transparent);color:var(--ink)}
+.dxsay .dxt{display:inline}
+.dxsay .dxt-in{animation:dxSay .35s ease both}
+.dxsay .dxnav{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:6px}
+.dxsay .dxn{color:var(--mut);font-size:12px}
+.dxsay .dxnext{min-width:44px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:inherit;font-size:20px;line-height:1;cursor:pointer}
+.dxsay .dxnext:hover,.dxsay .dxnext:focus-visible{border-color:var(--acc)}
+.dxsay.dxdlg .dxb{display:block}
+.dxsay.dx-chiusa{opacity:0;transition:opacity .2s}

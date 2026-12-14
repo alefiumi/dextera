@@ -91,6 +91,12 @@ export const DIALOGHI=Object.freeze({
   'Finita. Una pausa ora aiuta a fissare quanto visto.']},
 
  /* ---------- Universo: primo accesso del giorno (una volta al giorno): mattina 6–12, pomeriggio 12–18, sera 18–24, notte 0–6 ---------- */
+ /* v0.151.0: dialogo (`passi`: una battuta per volta, «›» per andare avanti, ogni battuta con la sua posa). Presentazione di DEX, una volta
+    sola, nell'Universo al posto del primo saluto. Testo proposto dall'AI: da rivedere con l'autore. */
+ presentazione:{posa:'curioso',passi:[
+  {posa:'curioso',testo:'Ciao! Sono DEX, compagno di viaggio in questo universo anatomico.'},
+  {posa:'sornione',testo:'Ogni sistema è una materia; i pianeti sono le sue unità.'},
+  {posa:'determinato',testo:'Tocca Continua per il primo passo. Io resto qui accanto.'}]},
  saluto_mattina:{posa:'curioso',frasi:[
   'Buongiorno! Una rotta breve per cominciare?',
   'Mattina: buon momento per il ripasso del giorno.',

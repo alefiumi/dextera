@@ -180,8 +180,10 @@ export function renderPath(){
  // pulsante Indietro: sale di un livello (nell'app installata su iPhone non c'è il tasto del browser)
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
  const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro">‹</button>`:'';
- $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${ui.lvl==='sistema'||ui.lvl==='pianeta'?dexGuida(C)+dxHtml:ui.lvl==='universo'?dexGuida({nome:galNome()})+dxHtml:''}${mapBody}</section>
-  <div class="pside">${ui.lvl==='satellite'?dexGuida(C)+dxHtml:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
+ // v0.150.1 (chiesto dall'autore): su computer la mappa resta in cima a sinistra e DEX va tra i riquadri a destra; sul telefono sopra la mappa
+ const dxBlock=ui.lvl==='universo'?dexGuida({nome:galNome()})+dxHtml:dexGuida(C)+dxHtml,dxSide=ui.lvl==='satellite'||wide();
+ $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
+  <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
  $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
  // v0.137.0: in sistema e pianeta la riga sta sopra la mappa (sotto, sul telefono, restava fuori schermo); nel satellite in cima ai riquadri.
@@ -211,6 +213,7 @@ let dxSaluto=null,dxHtml='',dxNuovo={id:'',h:''};
 const galNome=()=>P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'Universo';
 // v0.145.1: un saluto di notte e uno di giorno (prima uno solo al giorno: dopo il saluto delle 2 quello del mattino non arrivava, e viceversa)
 function dexTalk(pl){
+ if(!dxSaluto&&V.parla()&&ui.lvl==='universo'&&V.primaVolta()){V.primoDelGiorno(P.today()+(V.notte()?'-notte':''));dxSaluto={lvl:ui.lvl,h:dexBolla('presentazione',{},'',true)};} // v0.151.0
  if(!dxSaluto&&V.parla()&&V.primoDelGiorno(P.today()+(V.notte()?'-notte':'')))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto(),{},'',true)};
  if(dxSaluto&&dxSaluto.lvl!==ui.lvl)dxSaluto={lvl:'',h:''};
  // v0.150.0 (chiesto dall'autore): aprendo un pianeta ancora da iniziare DEX curioso lo presenta (la stessa battuta finché si resta lì)

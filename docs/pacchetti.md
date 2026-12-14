@@ -110,7 +110,7 @@ La proposta iniziale aveva tre rilasci; i primi due sono fatti, con qualche aggi
    pacchetti, «Guarda in 3D» nel gestionale e modelli a sé.
    - Ambiti, Laboratorio 3D, grafici e formule (v0.159.0) e corsi con ambiti (v0.160.0): aggiunti su richiesta dell'autore.
    - Motori `ricomponi3d` e `ponte3d` (v0.161.0): completano il rilascio 2, vedi «Ricomponi e Collega 3D».
-3. **Giochi HTML** con codice proprio in un iframe isolato: deciso di farli (14/12/2026), vedi «Giochi HTML». Da fare.
+3. **Giochi HTML** con codice proprio in un iframe isolato (v0.163.0), vedi «Giochi HTML».
 4. **Pacchetti a pagamento** con prodotti e accessi di Studia (v0.162.0), vedi «Pacchetti a pagamento».
 
 I giochi di oggi restano come sono; potranno diventare «pacchetti di sistema» più avanti, senza fretta.
@@ -120,7 +120,7 @@ I giochi di oggi restano come sono; potranno diventare «pacchetti di sistema» 
 - Si è partiti dal rilascio 1 (giochi ed esercizi), poi i modelli 3D.
 - Caricano e pubblicano **solo gli amministratori**, dal gestionale con la verifica in due passaggi (deciso il 14/12/2026: niente docenti).
 - **Pacchetti a pagamento sì**, con i prodotti e gli accessi di Studia (deciso il 14/12/2026). Fatto: «Pacchetti a pagamento».
-- **Giochi HTML sì**, caricati solo dagli amministratori (deciso il 14/12/2026). Proposta in «Giochi HTML».
+- **Giochi HTML sì**, caricati solo dagli amministratori (deciso il 14/12/2026). Fatti in v0.163.0, vedi «Giochi HTML».
 
 ## Com'è fatto (rilascio 1, v0.154.0)
 Differenze dalla proposta qui sopra, decise scrivendo il codice:
@@ -301,16 +301,34 @@ Deciso dall'autore il 14/12/2026: i pacchetti possono essere a pagamento, con i 
   privato, chiusura con la copia cancellata; gestionale: scelta, spostamento dei file nei due sensi, pubblica dall'archivio privato) più le prove
   di prima. Non provato con il Supabase vero né su un telefono.
 
-## Giochi HTML (proposta, da fare)
-- **Motore `html`** `{file, titolo, altezza?}`: un gioco fatto di HTML, JavaScript, CSS e immagini dentro il pacchetto (tipo `giochi`), ≤ 2 MB.
-- **Isolamento**: il gioco gira in una pagina a parte dell'app (`gioco/index.html`) dentro un iframe `sandbox="allow-scripts"` senza
-  `allow-same-origin`: origine opaca, quindi niente accesso all'account, al salvataggio, ai cookie né alla pagina dell'app. La pagina ha una CSP
-  sua: script e stili del gioco sì, **nessuna rete** (`connect-src 'none'`, niente immagini o script da fuori, niente moduli né finestre): il
-  gioco non può mandare dati da nessuna parte. I file arrivano dall'app come `blob:`.
-- **Dialogo con l'app**: solo messaggi con un formato fisso, controllati dall'app: `pronto`, `risposta {id, giusta}` (sale la maestria
-  `pk.<pacchetto>.<id>`), `fine {punti, totale}` (XP e partita in coda come gli altri pacchetti), `altezza`. Tutto il resto si ignora; XP limitati
-  come nelle altre partite (10 a risposta giusta, 20 alla fine).
-- **Gestionale**: anteprima vera nell'iframe isolato; avviso che il codice del gioco non viene controllato: l'amministratore carica solo giochi di
-  cui si fida.
-- **Offline**: come le immagini dei pacchetti (Cache Storage per versione).
-- File SQL nuovo per il motore e il tipo di file (`.html`, `.js`, `.css`).
+## Giochi HTML (v0.163.0, file SQL `20261227090000_dextera_pacchetti_html.sql`)
+- **Motore `html`** `{id, titolo, descrizione?, icona?, file, dati?, fonte?, stato?}`: un gioco fatto di HTML, JavaScript, CSS e immagini dentro
+  il pacchetto. `file` è il file `.html` iniziale, elencato in `file`; `dati` (facoltativo, oggetto o elenco JSON ≤ 64 KB) arriva al gioco come
+  `DEXTERA.dati`. I file `.html`, `.js`, `.css` sono ammessi solo nei pacchetti con un gioco HTML; valgono i limiti di sempre (1 MB a file,
+  10 MB in tutto). Il manifesto senza `file`: il gestionale aggiunge tutti i file della cartella (il codice del gioco li usa).
+- **Isolamento, su due livelli** (diverso dalla proposta: Chrome non fa passare dal service worker le pagine caricate in un iframe con sandbox,
+  quindi offline il gioco non si sarebbe aperto):
+  - l'app apre `gioco/index.html` (file dell'app, nella cache offline) in un iframe normale, stessa origine, dentro una finestra a tutto schermo
+    (`js/giocohtml.js`, `dialog.ghdlg`);
+  - quella pagina ha una CSP sua senza rete (`connect-src 'none'`, immagini, stili e script solo `blob:`/`data:`/in linea, niente frame,
+    worker, moduli, form) e crea il gioco in un iframe interno `sandbox="allow-scripts"` con `srcdoc` (eredita la CSP): origine opaca, niente
+    account, salvataggio, cookie, pagina dell'app, `window.open`, `top.location`;
+  - l'app manda i file del pacchetto dalla sua copia offline (`pkDati()` in `js/pacchetti.js`); il gioco li trasforma in indirizzi `blob:`
+    (riscrive `src`, `href`, `poster` e `url()` nei file `.html` e `.css`) e scrive la pagina iniziale. `DEXTERA.file(percorso)` dà l'indirizzo
+    `blob:` di un file;
+  - se il gioco cambia pagina (più di due caricamenti dell'iframe interno) la pagina lo toglie e l'app lo chiude.
+- **Dialogo con l'app**: il gioco chiama `DEXTERA.risposta(id, giusta)` e `DEXTERA.fine(punti, totale)`. `gioco/gioco.js` passa all'app solo
+  messaggi controllati (`id` 1–40 caratteri minuscoli, cifre e trattini; `fine` con interi, `0 < totale ≤ 100`, `0 ≤ punti ≤ totale`); l'app
+  accetta solo quelli del suo iframe e della sua origine. Risposta giusta +10 XP e maestria `pk.<pacchetto>.<id>` +1 (sbagliata −1), al massimo
+  100 risposte a partita; fine una volta sola, +20 XP e partita in coda (`module: 'pacchetto'`, `mode` = id del pacchetto). «Rigioca» riapre il
+  gioco da capo. L'altezza la prende tutta la finestra (niente messaggio `altezza`).
+- **Palestra**: tessera 🕹️ come le altre attività del pacchetto, anche nei corsi senza figura. Offline il gioco si apre dalla copia salvata;
+  la prima volta serve la rete.
+- **Gestionale**: nell'anteprima del caricamento e su ogni versione salvata «▶ Prova il gioco»: lo stesso isolamento dell'app, con l'elenco dei
+  messaggi che il gioco manda (nessun XP). Avviso: il codice del gioco non viene controllato, caricare solo giochi di cui ci si fida.
+- **Server**: `private.pacchetto_valido` accetta il motore `html` e i file `.html|.js|.css` solo con un gioco HTML; gli archivi
+  `dextera-pacchetti` e `dextera-pacchetti-privati` accettano `text/html`, `text/javascript`, `text/css`. Un gioco HTML può essere a pagamento
+  come ogni pacchetto.
+- Provato in Chrome (isolamento: niente localStorage, cookie, rete, pagina dell'app, `eval`, finestre; partita, XP, maestria, coda, Rigioca,
+  gioco che cambia pagina chiuso, risposta con id non valido scartata, offline, telefono, prova nel gestionale) e con PGlite (file SQL).
+  Non provato su Safari e su un telefono vero.

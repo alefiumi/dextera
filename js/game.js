@@ -107,7 +107,7 @@ export function renderMenu(){
 }
 // pacchetti di contenuto pubblicati dal gestionale (js/pacchetti.js): una sezione per pacchetto, nel posto scelto (dove.palestra: «2D»
 // dopo i puzzle, «quiz» dopo i quiz), solo nei corsi di dove.corsi (vuoto = tutti) e solo le attività con qualcosa da giocare
-const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',grafico:'📈',ricomponi3d:'🧩',ponte3d:'🌉'};
+const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',grafico:'📈',ricomponi3d:'🧩',ponte3d:'🌉',html:'🕹️'};
 // senza figura (Palestra delle galassie senza giochi, gymEmpty in ui.js): solo i pacchetti scritti per il sistema aperto, solo quiz e casi
 export function pkSecs(dove,senzaFigura=false){
  const C=P.ready()?P.corso():null,c=C?.id||null,A=P.ambitiCorso(C);
@@ -116,7 +116,7 @@ export function pkSecs(dove,senzaFigura=false){
  // pacchetti a pagamento non sbloccati (v0.162.0): titolo, descrizione e il prodotto, senza giochi
  const chiusi=pkChiusi(c).filter(qui).map(m=>`<h3 class="gsec gc-pk"><span class="tag">🔒 A pagamento</span>${esc(m.titolo)}</h3>${m.descrizione?`<p class="mut pkd">${esc(m.descrizione)}</p>`:''}<p class="stlock pklock">🔒 Fa parte di «${esc(m.prodotto||'un prodotto')}»: per giocarlo serve un accesso. Chiedilo all'autore dell'app.</p>`).join('');
  return pkList(c).filter(qui).map(m=>{
-  let t=(m.attivita||[]).filter(a=>!(senzaFigura&&(a.motore==='trova'||MOTORI3D.includes(a.motore)))&&(a.motore==='caso'||MOTORI3D.includes(a.motore)||a.motore==='grafico'||packSlots(m,a).length)).map(a=>`<button class="mode tile" data-mode="pk" data-pk="${esc(m.id)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||PK_ICO[a.motore])}</span><b>${esc(a.titolo)}</b><small>${esc(a.descrizione||MOTORI[a.motore])}</small></button>`).join('');
+  let t=(m.attivita||[]).filter(a=>!(senzaFigura&&(a.motore==='trova'||MOTORI3D.includes(a.motore)))&&(a.motore==='caso'||MOTORI3D.includes(a.motore)||a.motore==='grafico'||a.motore==='html'||packSlots(m,a).length)).map(a=>`<button class="mode tile" data-mode="pk" data-pk="${esc(m.id)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||PK_ICO[a.motore])}</span><b>${esc(a.titolo)}</b><small>${esc(a.descrizione||MOTORI[a.motore])}</small></button>`).join('');
   // modello a sé (biologia, elettronica… o anatomia «scena»): una tessera in più per guardarlo nel Laboratorio
   const am=AMBITI[ambitoDi(m)],lab=m.tipo==='modello3d'&&ancoraDi(m)==='scena'?`<button class="mode tile" data-mode="pklab" data-pk="${esc(m.id)}"><span class="ti" aria-hidden="true">🔬</span><b>Esplora: ${esc(m.modello.strato)}</b><small>Ruotalo e tocca le parti${ambitoDi(m)==='anatomia'?'':' · Laboratorio di '+esc(am.n.toLowerCase())}</small></button>`:'';
   t=lab+t;

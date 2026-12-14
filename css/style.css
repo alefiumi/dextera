@@ -1402,3 +1402,16 @@ body>nav button i.dxslot{font-size:0}
 .gatl .gvoce{margin-top:10px}
 .katex .mord{margin-top:0;background:none} /* .mord è anche una classe dell'app (menu di ordinamento): non deve toccare le formule */
 .lavi .gfxbox,.lavi figure.gfx{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+
+/* giochi HTML dei pacchetti (js/giocohtml.js): finestra a tutto schermo con il gioco isolato */
+.ghdlg{border:0;padding:0;margin:auto;width:min(60rem,100vw);height:min(46rem,100dvh);max-width:100vw;max-height:100dvh;background:var(--card);color:var(--ink);border-radius:18px;display:none;flex-direction:column}
+.ghdlg[open]{display:flex}
+.ghdlg::backdrop{background:#000a}
+.ghtop{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ghtop h2{margin:0;font-size:1.05rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.ghbox .ghfr{border:0;width:100%;height:100%;background:#fff}
+.ghfine{padding:10px 12px;border-top:1px solid var(--line);text-align:center}
+.ghris{margin:4px 0 8px;font-size:1.1rem}
+.ghnota{margin:0;padding:6px 12px 10px}
+@media(max-width:600px){.ghdlg{width:100vw;height:100dvh;border-radius:0}}

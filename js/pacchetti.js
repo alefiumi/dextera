@@ -135,3 +135,14 @@ export async function pkScarica(id){
   for(const f of Object.keys(m.file||{}))if(!(await c.match(local(m,f))))await fetchFile(m,f);
   return true;}catch(e){return false;}
 }
+// file di un pacchetto come dati (giochi HTML, js/giocohtml.js): {percorso: {type, buf}}, scaricati se mancano; null se non ci sono tutti
+export async function pkDati(id){
+ const m=OK.find(x=>x.id===id);if(!m)return null;
+ if(!(await pkScarica(id)))return null;
+ const out={};
+ try{const c=await caches.open(cname(m));
+  for(const f of Object.keys(m.file||{})){if(f.endsWith('.glb'))continue;const r=await c.match(local(m,f));if(!r)return null;
+   out[f]={type:EST[f.split('.').pop()]||'application/octet-stream',buf:await r.arrayBuffer()};}
+ }catch(e){return null;}
+ return out;
+}

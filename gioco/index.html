@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<!-- Pagina dei giochi HTML dei pacchetti (docs/pacchetti.md, «Giochi HTML», spiegazione in gioco/gioco.js). Il gioco gira in un iframe
+     interno con sandbox (origine opaca) che eredita questa CSP: script e stili del gioco sì, rete no (nessuna richiesta verso fuori,
+     niente moduli, finestre né altre pagine). Qui gira solo gioco.js. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline' blob:; img-src blob: data:; media-src blob: data:; font-src blob: data:; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Gioco</title>
+<link rel="stylesheet" href="gioco.css">
+</head>
+<body>
+<script src="gioco.js"></script>
+</body>
+</html>

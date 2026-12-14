@@ -127,7 +127,9 @@ async function prepara(files){
   // manifesto senza «file»: la pagina li aggiunge, solo quelli usati da domande e casi
   let auto=false;
   if(m&&typeof m==='object'&&m.file==null){
-   const used=new Set();if(m.modello&&m.modello.file)used.add(m.modello.file);for(const a of m.attivita||[]){if(a&&a.img)used.add(a.img);for(const q of (a&&a.domande)||[])if(q&&q.img)used.add(q.img);}
+   const used=new Set();if(m.modello&&m.modello.file)used.add(m.modello.file);
+   if((m.attivita||[]).some(a=>a&&a.motore==='html'))for(const p of Object.keys(info))used.add(p); // un gioco HTML usa tutti i suoi file
+   for(const a of m.attivita||[]){if(a&&a.img)used.add(a.img);for(const q of (a&&a.domande)||[])if(q&&q.img)used.add(q.img);}
    const f={};for(const p of used)if(info[p])f[p]=info[p];if(Object.keys(f).length){m.file=f;auto=true;}
   }
   const v=valida(m,{file:info,glb,modulo:C.ok?C.modulo:null,corsi:C.ok?C.corsi:null,atlante:C.atlOk?C.atlante:null,app:V.aver||null});
@@ -175,6 +177,36 @@ async function pubblica(f){
  const {error}=await V.sb.rpc('dextera_admin_pacchetto_pubblica',{p_id:id,p_versione:ver,p_nota:f.nota.value.trim()||null});
  if(error){b.disabled=false;H.say('');H.status(errP(error),true);return;}
  V.pk.open=id;await loadPacchetti();H.status(`«${row.titolo}» ${ver} pubblicato: arriva nell'app alla prossima apertura con la rete.`);
+}
+
+/* ---------- prova di un gioco HTML ----------
+   Lo stesso isolamento dell'app (../gioco/index.html: CSP senza rete, il codice in un iframe interno con sandbox); qui i messaggi del
+   gioco non danno XP: si elencano, per vedere che risposte e fine arrivano come devono. */
+let GH=null;
+async function provaGioco(b){
+ const V=H.V,esc=H.esc;let m,files={};
+ if(b.dataset.src==='up'){const U=V.pk.up;m=U&&U.m;if(m)for(const p of Object.keys(m.file||{}))if(U.F[p]&&!p.endsWith('.glb'))files[p]={type:EST[p.split('.').pop()],buf:U.F[p].slice(0)};}
+ else{const r=(V.pk.list||[]).find(x=>x.id===b.dataset.id&&x.versione===b.dataset.v);m=r&&r.manifesto;
+  if(m){H.say('Scarico i file del gioco…');
+   for(const p of Object.keys(m.file||{})){if(p.endsWith('.glb'))continue;const buf=await leggiFile(m.id,percorso(m,p));if(!buf){H.say('');H.status('Non riesco a scaricare «'+p+'» dall\'archivio.',true);return;}files[p]={type:EST[p.split('.').pop()],buf};}
+   H.say('');}}
+ const a=m&&(m.attivita||[]).find(x=>x.id===b.dataset.act);
+ if(!a||!files[a.file]){H.status('Gioco non trovato.',true);return;}
+ let dlg=document.getElementById('pkgh');if(!dlg){dlg=document.createElement('dialog');dlg.id='pkgh';dlg.className='pk3d';dlg.setAttribute('aria-labelledby','pkgh-t');document.body.appendChild(dlg);
+  dlg.addEventListener('close',()=>{const f=dlg.querySelector('iframe');if(f)f.remove();GH=null;});}
+ dlg.innerHTML=`<form method="dialog"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="pkgh-t">🕹️ «${esc(a.titolo)}» · ${esc(m.id)} ${esc(m.versione)}</h2><button class="btn" value="ok">Chiudi</button></div></form>
+  <iframe src="../gioco/index.html" title="${esc(a.titolo)}" referrerpolicy="no-referrer" style="width:100%;height:min(60vh,520px);border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>
+  <h3>Messaggi del gioco</h3><ol class="small" id="pkgh-log" aria-live="polite"><li class="mut">Ancora nessuno.</li></ol>`;
+ const f=dlg.querySelector('iframe'),log=dlg.querySelector('#pkgh-log');let n=0;
+ const add=t=>{if(!n)log.innerHTML='';n++;const li=document.createElement('li');li.textContent=t;log.appendChild(li);};
+ if(GH)removeEventListener('message',GH);
+ GH=e=>{if(e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data;if(!d||d.dx1!==1)return;
+  if(d.dx==='pronto')f.contentWindow.postMessage({dx1:1,dx:'avvia',entry:a.file,files,dati:a.dati??null,titolo:a.titolo},location.origin);
+  else if(d.dx==='risposta')add(`Risposta «${d.id}»: ${d.giusta?'giusta (+10 XP, maestria pk.'+m.id+'.'+d.id+')':'sbagliata'}`);
+  else if(d.dx==='fine')add(`Fine: ${d.punti} su ${d.totale} (+20 XP nell'app)`);
+  else if(d.dx==='errore')add('Fermato: '+d.testo);};
+ addEventListener('message',GH);
+ dlg.showModal();
 }
 
 /* ---------- anteprima 3D ----------
@@ -226,6 +258,7 @@ function anteprima(m,urls,nome,glb){
  return mod+(m.attivita||[]).map(a=>{
   let body='';
   if(a.motore==='quiz')body=`<ol class="pkq">${(a.domande||[]).map(q=>`<li><p>${esc(q.d)}</p>${q.grafico?graficoSvg(q.grafico):''}${img(q.img,q.alt)}<ul>${(q.o||[]).map((o,i)=>`<li${i===0?' class="ok"':''}>${i===0?'✔ ':''}${esc(o)}</li>`).join('')}</ul>${q.s?`<p class="small mut">Risposte scritte: ${esc(q.s.join(' · '))}</p>`:''}${q.x?`<p class="small">${esc(q.x)}</p>`:''}<p class="small mut">${esc(q.fonte||'senza fonte')} · ${esc(q.stato||'da verificare')}</p></li>`).join('')}</ol>`;
+  else if(a.motore==='html')body=`<p class="small">File iniziale <code>${esc(a.file)}</code> · ${Object.keys(m.file||{}).length} file${a.dati!=null?' · con «dati»':''}</p><p class="msg">⚠️ Il codice del gioco non viene controllato: gira isolato (senza rete, senza account né salvataggi), ma carica solo giochi di cui ti fidi.</p><button class="btn" data-a="pkgioco" data-src="up" data-act="${esc(a.id)}">▶ Prova il gioco</button>`;
   else if(a.motore==='grafico')body=`${a.testo?String(a.testo).split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(''):''}${graficoSvg(a.grafico)}${Object.keys(a.grafico.param||{}).length?`<p class="small mut">Nell'app: un cursore per ${Object.entries(a.grafico.param).map(([k,p])=>esc(p.n||k)).join(', ')}.</p>`:''}<p class="small mut">${esc(a.fonte||'senza fonte')} · ${esc(a.stato||'da verificare')}</p>`;
   else if(a.motore==='trova')body=`<p>${(a.strutture||[]).map(s=>esc(nome(s))).join(', ')}</p>`;
   else if(a.motore==='ponte3d'&&a.serie==='modello'){const pn=s=>esc((MO&&MO.parti[s]||{}).n||s),et=a.etichette||{da:'partenza',a:'arrivo'};
@@ -256,10 +289,10 @@ export function pacchettiHtml(){
  const by={};for(const r of P.list||[])(by[r.id]||(by[r.id]=[])).push(r);
  const ids=Object.keys(by).sort();
  return `<div class="box" aria-labelledby="pk-t"><h2 id="pk-t">Pacchetti di giochi ed esercizi</h2>
-  <p>Un pacchetto è una cartella con <code>${MANIFESTO}</code> e i suoi file (immagini, un modello .glb): aggiunge giochi ed esercizi alla Palestra e modelli 3D a DexAtlante senza una nuova versione dell'app. Solo dati, mai programmi: i giochi li fanno i motori dell'app (${Object.values(MOTORI).join(', ')}).</p>
+  <p>Un pacchetto è una cartella con <code>${MANIFESTO}</code> e i suoi file (immagini, un modello .glb): aggiunge giochi ed esercizi alla Palestra e modelli 3D a DexAtlante senza una nuova versione dell'app. I giochi li fanno i motori dell'app (${Object.values(MOTORI).join(', ')}); un «Gioco HTML» porta il suo codice, che gira isolato (senza rete, senza account né salvataggi): carica solo giochi di cui ti fidi.</p>
   <p class="small mut">I file dei pacchetti gratuiti sono leggibili da chi conosce il loro indirizzo anche prima della pubblicazione; quelli dei pacchetti a pagamento stanno in un archivio privato e li scarica solo chi ha l'accesso al prodotto (il prodotto si sceglie sul pacchetto, sotto).</p>
   <p class="small mut"> Ogni dato ha la sua fonte e il suo stato (${STATI.join(', ')}): l'app scrive «da verificare» finché non è verificato. Il formato è spiegato in docs/pacchetti.md.</p>
-  <div class="row"><button class="btn" data-a="pkpick" data-v="pkfile">📦 Scegli .zip o file…</button><input type="file" id="pkfile" hidden multiple accept=".zip,.json,.webp,.png,.jpg,.jpeg,.glb">
+  <div class="row"><button class="btn" data-a="pkpick" data-v="pkfile">📦 Scegli .zip o file…</button><input type="file" id="pkfile" hidden multiple accept=".zip,.json,.webp,.png,.jpg,.jpeg,.glb,.html,.js,.css">
    <button class="btn" data-a="pkpick" data-v="pkdir">📁 Scegli una cartella…</button><input type="file" id="pkdir" hidden webkitdirectory></div>
   ${upHtml(P.up)}</div>
   <div class="box" aria-labelledby="pk-l"><h2 id="pk-l">Pacchetti caricati</h2>
@@ -272,6 +305,7 @@ export function pacchettiHtml(){
      <div class="row">${r.stato!=='pubblicato'?`<form class="pkpub row" data-id="${esc(r.id)}" data-v="${esc(r.versione)}"><label class="f">Nota<input name="nota" maxlength="300" placeholder="facoltativa"></label><button class="btn acc" type="submit">${r.stato==='bozza'?'Pubblica':'Pubblica questa versione'}</button></form>`
       :`<button class="btn bad" data-a="pkritira" data-id="${esc(r.id)}">Ritira dall'app…</button>`}
       ${r.stato!=='pubblicato'?`<button class="btn" data-a="pkdel" data-id="${esc(r.id)}" data-v="${esc(r.versione)}" data-s="${esc(r.stato)}">${r.stato==='bozza'?'Elimina la bozza…':'Elimina questa versione…'}</button>`:''}
+      ${(r.manifesto.attivita||[]).filter(a=>a&&a.motore==='html').map(a=>`<button class="btn" data-a="pkgioco" data-id="${esc(r.id)}" data-v="${esc(r.versione)}" data-act="${esc(a.id)}">▶ Prova «${esc(a.titolo)}»</button>`).join('')}
       ${r.manifesto.tipo==='modello3d'?`<button class="btn" data-a="pk3d" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">🧊 Guarda in 3D</button>`:''}
       <button class="btn" data-a="pkjson" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">Scarica il manifesto</button></div></li>`).join('')}</ul>
     <div class="row pkdanger"><button class="btn bad" data-a="pkcancella" data-id="${esc(id)}" data-n="${rs.length}" data-pub="${pub?1:0}" aria-label="Elimina il pacchetto ${esc(t)}">🗑 Elimina il pacchetto…</button>
@@ -324,6 +358,7 @@ export async function pacchettiClick(a,b){
  if(a==='pkpick'){H.$(b.dataset.v)?.click();return;}
  if(a==='pkannulla'){for(const u of Object.values(V.pk.up?.urls||{}))URL.revokeObjectURL(u);V.pk.up=null;H.render();document.querySelector('[data-a=pkpick]')?.focus();return;}
  if(a==='pk3d')return guarda3d(b);
+ if(a==='pkgioco')return provaGioco(b);
  const id=b.dataset.id,ver=b.dataset.v;
  if(a==='pkjson'){const r=V.pk.list.find(x=>x.id===id&&x.versione===ver);if(!r)return;
   const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(r.manifesto,null,1)],{type:'application/json'}));el.download=MANIFESTO;document.body.appendChild(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove();},1000);return;}

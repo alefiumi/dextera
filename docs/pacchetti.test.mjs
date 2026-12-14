@@ -18,14 +18,15 @@ test('formato e campi obbligatori',()=>{
  for(const [k,val] of [['formato',2],['id','Anca Quiz'],['versione','1.0'],['tipo','modello3d'],['titolo',''],['licenza',undefined]]){
   const m=base();m[k]=val;assert.ok(valida(m,ctx).err.length,k);}
 });
-test('motore sconosciuto (niente codice)',()=>{const m=base();m.attivita.push({id:'h',motore:'html',titolo:'X'});assert.ok(valida(m,ctx).err.some(e=>/motore/.test(e)));});
+test('motore sconosciuto',()=>{const m=base();m.attivita.push({id:'h',motore:'eseguibile',titolo:'X'});assert.ok(valida(m,ctx).err.some(e=>/motore/.test(e)));});
 test('attività con id ripetuto',()=>{const m=base();m.attivita[1].id='q';assert.ok(valida(m,ctx).err.some(e=>/ripetuto/.test(e)));});
 test('quiz: opzioni',()=>{const m=base();m.attivita[0].domande[0].o=['Sì'];assert.ok(valida(m,ctx).err.length);
  m.attivita[0].domande[0].o=['Sì','sì'];assert.ok(valida(m,ctx).err.some(e=>/uguali/.test(e)));});
 test('immagine senza alt',()=>{const m=base();delete m.attivita[0].domande[0].alt;assert.ok(valida(m,ctx).err.some(e=>/alt/.test(e)));});
 test('immagine non tra i file',()=>{const m=base();m.attivita[0].domande[0].img='img/altro.webp';assert.ok(valida(m,ctx).err.some(e=>/non è tra i file/.test(e)));});
 test('file: nomi, estensioni, dimensioni, impronte',()=>{
- for(const p of ['../x.webp','x.js','X.webp','a/b/c/d/e/f.png']){const m=base();m.file={[p]:{byte:1,sha256:SHA}};assert.ok(valida(m,{}).err.some(e=>/nome non valido/.test(e)),p);}
+ for(const p of ['../x.webp','x.exe','X.webp','a/b/c/d/e/f.png']){const m=base();m.file={[p]:{byte:1,sha256:SHA}};assert.ok(valida(m,{}).err.some(e=>/nome non valido/.test(e)),p);}
+ {const j=base();j.file={'x.js':{byte:1,sha256:SHA}};assert.ok(valida(j,{}).err.some(e=>/solo nei pacchetti con un gioco HTML/.test(e)));}
  const m=base();m.file['img/rx.webp'].byte=2e6;assert.ok(valida(m,{}).err.some(e=>/troppo grande/.test(e)));
  const n=base();assert.ok(valida(n,{...ctx,file:{'img/rx.webp':{byte:10,sha256:'c'.repeat(64)}}}).err.some(e=>/impronta/.test(e)));
  assert.ok(valida(base(),{...ctx,file:{}}).err.some(e=>/non caricato/.test(e)));
@@ -127,3 +128,18 @@ test('ricomponi3d e ponte3d: errori',()=>{
  const f=m3b();f.ambito='biologia';f.attivita=[f.attivita[2]];assert.ok(valida(f,c3b).err.some(x=>/solo nell'ambito «anatomia»/.test(x)));
  const g=m3b();delete g.attivita[1].coppie;assert.ok(valida(g,c3b).err.some(x=>/«coppie» da 1/.test(x)));
  const h=m3b();h.attivita[1].etichette={da:''};assert.ok(valida(h,c3b).err.some(x=>/«etichette»/.test(x)));});
+
+// ---------- giochi HTML (v0.163.0) ----------
+const SHA2='b'.repeat(64);
+const mh=()=>({formato:1,id:'gioco-ossa',versione:'1.0.0',tipo:'giochi',titolo:'Gioco delle ossa',licenza:'CC BY 4.0',
+ attivita:[{id:'g',motore:'html',titolo:'Memory delle ossa',file:'gioco/index.html',dati:{livelli:3},stato:'verificato',fonte:'docente'}],
+ file:{'gioco/index.html':{byte:100,sha256:SHA2},'gioco/js/g.js':{byte:50,sha256:SHA2},'gioco/css/s.css':{byte:20,sha256:SHA2},'gioco/img/a.png':{byte:30,sha256:SHA2}}});
+const ch={file:{'gioco/index.html':{byte:100,sha256:SHA2},'gioco/js/g.js':{byte:50,sha256:SHA2},'gioco/css/s.css':{byte:20,sha256:SHA2},'gioco/img/a.png':{byte:30,sha256:SHA2}}};
+test('gioco HTML giusto',()=>{const v=valida(mh(),ch);assert.deepEqual(v.err,[]);assert.ok(v.avv.some(a=>/non viene controllato/.test(a)));assert.ok(!v.avv.some(a=>/non usato/.test(a)));});
+test('gioco HTML: errori',()=>{
+ const a=mh();a.attivita[0].file='gioco/manca.html';assert.ok(valida(a,ch).err.some(e=>/file .html iniziale/.test(e)));
+ const b=mh();b.attivita[0].file='gioco/img/a.png';assert.ok(valida(b,ch).err.some(e=>/file .html iniziale/.test(e)));
+ const c=mh();c.attivita[0].dati='x';assert.ok(valida(c,ch).err.some(e=>/«dati»/.test(e)));
+ const d=mh();d.attivita[0].dati={t:'x'.repeat(70000)};assert.ok(valida(d,ch).err.some(e=>/64 KB/.test(e)));
+ const f=mh();f.attivita=[{id:'q',motore:'quiz',titolo:'Q',domande:[{d:'D?',o:['a','b']}]}];assert.ok(valida(f,ch).err.some(e=>/stanno solo nei pacchetti con un gioco HTML/.test(e)));
+ const g=mh();g.file['gioco/x.php']={byte:1,sha256:SHA2};assert.ok(valida(g,{file:{...ch.file,'gioco/x.php':{byte:1,sha256:SHA2}}}).err.some(e=>/nome non valido/.test(e)));});

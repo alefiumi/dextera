@@ -196,7 +196,10 @@ Dove questo file e la specifica differiscono, vale la specifica.
   `docs/pacchetti.md`, «Ricomponi e Collega 3D».
 - Pacchetti a pagamento (prodotto di Studia scelto sul pacchetto nel gestionale; pacchetti chiusi col lucchetto nella Palestra, file nell'archivio
   privato `dextera-pacchetti-privati`): v0.162.0, pubblicata (14/12/2026); SQL `20261226090000_dextera_pacchetti_pagamento.sql` applicato. Decisi il
-  14/12/2026 anche: solo amministratori caricano; giochi HTML sì (solo amministratori, da fare). Vedi `docs/pacchetti.md`.
+  14/12/2026 anche: solo amministratori caricano; giochi HTML sì (solo amministratori). Vedi `docs/pacchetti.md`.
+- Giochi HTML nei pacchetti (motore `html`: codice del pacchetto in `gioco/index.html`, pagina dell'app senza rete, e lì in un iframe interno con
+  sandbox; `js/giocohtml.js` apre la finestra e conta XP, maestria `pk.<pacchetto>.<id>` e partita; «Prova il gioco» nel gestionale): v0.163.0, da
+  pubblicare; poi **file SQL `20261227090000_dextera_pacchetti_html.sql` da applicare dall'autore**. Vedi `docs/pacchetti.md`, «Giochi HTML».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

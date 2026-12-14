@@ -9,7 +9,7 @@ export const MANIFESTO='dextera-pack.json';
 // motori dell'app: quiz a scelta o con risposta scritta, «tocca sulla figura» con strutture esistenti, caso clinico (rilascio 1);
 // «tocca sul modello 3D» con ossa, muscoli e reperi dell'atlante o con le parti del modello del pacchetto (rilascio 2)
 export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D',grafico:'Grafico da esplorare',
- ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D'};
+ ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML'};
 export const TIPI={giochi:'Giochi',esercizi:'Esercizi',modello3d:'Modello 3D'};
 // serie del motore trova3d: le prime tre sono i giochi 3D di sempre (id come nei passi: o.<osso>, <muscolo>, r.<repere>)
 export const SERIE3D={ossa:'Ossa',muscoli:'Muscoli',reperi:'Reperi',modello:'Parti del modello'};
@@ -22,11 +22,13 @@ export const MOTORI3D=['trova3d','ricomponi3d','ponte3d'];
 export const GLB_EXT=['EXT_meshopt_compression','KHR_mesh_quantization'];
 export const STATI=['da verificare','verificato','corretto'];
 export const SEZIONI={quiz:'Quiz','2D':'Sulla figura','3D':'Sul modello 3D'};
-export const EST={webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',glb:'model/gltf-binary'};
+export const EST={webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',glb:'model/gltf-binary',html:'text/html',js:'text/javascript',css:'text/css'};
+// file di codice: solo nei pacchetti con un gioco HTML (motore «html», v0.163.0), che girano isolati in gioco/index.html
+export const CODICE=/\.(html|js|css)$/;
 export const LIM={file_byte:1048576,glb_byte:3145728,tot_byte:10485760,file:50,attivita:100,domande:100,strutture:200,parti:500,triangoli:300000,manifesto:524288};
 
 const ID=/^[a-z0-9][a-z0-9-]{1,29}$/,AID=/^[a-z0-9][a-z0-9-]{0,29}$/,VER=/^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})$/;
-const PATH=/^[a-z0-9][a-z0-9_-]{0,60}(\/[a-z0-9][a-z0-9_-]{0,60}){0,3}\.(webp|png|jpe?g|glb)$/;
+const PATH=/^[a-z0-9][a-z0-9_-]{0,60}(\/[a-z0-9][a-z0-9_-]{0,60}){0,3}\.(webp|png|jpe?g|glb|html|js|css)$/;
 const SHA=/^[0-9a-f]{64}$/,COL=/^#[0-9a-f]{6}$/i;
 // nome della parte senza il lato (.r destro, .l sinistro), come baseOf nell'atlante
 export const baseParte=n=>String(n).replace(/\.[rl]$/,'');
@@ -46,7 +48,8 @@ const CAMPI_ATT={quiz:['id','motore','titolo','descrizione','icona','domande'],t
  trova3d:['id','motore','titolo','descrizione','icona','serie','strutture'],
  ricomponi3d:['id','motore','titolo','descrizione','icona','serie','strutture'],
  ponte3d:['id','motore','titolo','descrizione','icona','serie','strutture','coppie','etichette'],
- grafico:['id','motore','titolo','descrizione','icona','testo','grafico','fonte','stato']};
+ grafico:['id','motore','titolo','descrizione','icona','testo','grafico','fonte','stato'],
+ html:['id','motore','titolo','descrizione','icona','file','dati','fonte','stato']};
 // dove sta il modello in DexAtlante: corpo = strato sopra lo scheletro (predefinito); scena = da solo, senza corpo, portato a grandezza di lettura
 export const ANCORE=['corpo','scena'];
 // ambiti (materie) dei pacchetti: raggruppano i contenuti e scelgono dove si guardano i modelli. Solo l'anatomia ha il corpo; negli altri
@@ -94,16 +97,18 @@ export function valida(m,ctx={}){
  }
  // file
  const F=m.file==null?{}:m.file,usati=new Set();
+ const HTMLG=Array.isArray(m.attivita)&&m.attivita.some(a=>a&&a.motore==='html');
  if(!isObj(F))E('«file» deve essere un oggetto {percorso: {byte, sha256}}.');
  else{
   const ks=Object.keys(F);let tot=0;
   if(ks.length>LIM.file)E(`Troppi file (al massimo ${LIM.file}).`);
   for(const p of ks){const f=F[p];
-   if(!PATH.test(p)||p.includes('..'))E(`File «${p}»: nome non valido (minuscole, cifre, - e _, al massimo 4 cartelle; solo .webp, .png, .jpg, .glb).`);
+   if(!PATH.test(p)||p.includes('..'))E(`File «${p}»: nome non valido (minuscole, cifre, - e _, al massimo 4 cartelle; solo .webp, .png, .jpg, .glb e, per i giochi HTML, .html, .js, .css).`);
    if(!isObj(f)||!Number.isInteger(f.byte)||f.byte<1||!SHA.test(f.sha256||'')){E(`File «${p}»: servono «byte» e «sha256».`);continue;}
    const glb=p.endsWith('.glb');
    if(f.byte>(glb?LIM.glb_byte:LIM.file_byte))E(`File «${p}»: troppo grande (al massimo ${glb?'3 MB per un modello':'1 MB per un\'immagine'}).`);
    if(glb&&m.tipo!=='modello3d')E(`File «${p}»: i modelli .glb stanno solo nei pacchetti di tipo «modello3d».`);
+   if(CODICE.test(p)&&!HTMLG)E(`File «${p}»: i file .html, .js e .css stanno solo nei pacchetti con un gioco HTML (motore «html»).`);
    tot+=f.byte;
    if(ctx.file){const g=ctx.file[p];if(!g)E(`File «${p}»: elencato nel manifesto ma non caricato.`);
     else if(g.byte!==f.byte||g.sha256!==f.sha256)E(`File «${p}»: non è quello del manifesto (dimensione o impronta diversa).`);}
@@ -245,7 +250,16 @@ export function valida(m,ctx={}){
    if(ric&&S.length>8)A(dove+': a ogni partita si rimettono al posto 8 pezzi scelti a caso.');
    if(a.serie!=='modello')A(dove+': nel gioco restano solo le strutture che si vedono da fuori ruotando il modello (come nei giochi 3D di sempre).');
   }
+  else if(a.motore==='html'){
+   // v0.163.0: gioco HTML con il suo codice, isolato (gioco/index.html): file iniziale, dati facoltativi per il gioco
+   if(typeof a.file!=='string'||!/\.html$/.test(a.file)||!(isObj(F)&&a.file in F))E(dove+': «file» è il file .html iniziale del gioco, elencato in «file».');
+   if(a.dati!=null){let n=0;try{n=JSON.stringify(a.dati).length;}catch(e){n=Infinity;}if(!(isObj(a.dati)||Array.isArray(a.dati))||n>65536)E(dove+': «dati» è un oggetto o un elenco JSON di al massimo 64 KB.');}
+   if(a.fonte!=null&&!str(a.fonte,0,300))E(dove+': «fonte» al massimo 300 caratteri.');
+   if(a.stato!=null&&!STATI.includes(a.stato))E(`${dove}: «stato» è uno di ${STATI.join(', ')}.`);
+   A(dove+': il codice del gioco non viene controllato: gira isolato (senza rete, senza account né salvataggi), ma carica solo giochi di cui ti fidi. Il gioco manda le risposte con DEXTERA.risposta(id, giusta) e la fine con DEXTERA.fine(punti, totale).');
+  }
  });
+ if(HTMLG)for(const p of Object.keys(isObj(F)?F:{}))usati.add(p); // i file di un gioco HTML li usa il suo codice
  if(isObj(F))for(const p of Object.keys(F))if(!usati.has(p))A(`File «${p}» elencato ma non usato (né da una domanda né come modello).`);
  return {err,avv};
 }

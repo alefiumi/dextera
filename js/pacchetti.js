@@ -8,13 +8,26 @@
      con il messaggio pkneed → pkScarica) e attività «trova3d» (play3dPk in ui.js).
    - File (immagini): si scaricano dall'archivio di Supabase (bucket pubblico dextera-pacchetti), si controlla l'impronta sha256 e si
      tengono in Cache Storage (dextera-pk-<id>-<versione>, una versione per pacchetto); la pagina li mostra come blob. Niente codice nei
-     pacchetti: solo dati per i motori dell'app (startPack in lezione.js). */
+     pacchetti: solo dati per i motori dell'app (startPack in lezione.js).
+   - A pagamento (v0.162.0, file SQL 20261226090000_dextera_pacchetti_pagamento.sql): l'elenco si chiede con l'accesso della persona; i
+     pacchetti non sbloccati arrivano «chiusi» (solo titolo, descrizione, dove e prodotto: pkChiusi, tessera col lucchetto nella Palestra);
+     i file di quelli sbloccati si scaricano dall'archivio privato dextera-pacchetti-privati con l'accesso. Quando l'accesso finisce il
+     pacchetto torna chiuso e fillPacchetti cancella la sua copia. */
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 import {valida,qId,percorso,sha256,cmpVer,EST} from './pacchetto.js';
 import {appVersion} from './install.js';
 
 const KEY='dextera-pacchetti',CP='dextera-pk-';
-let mem=null,APPV='',OK=[];
+let mem=null,APPV='',OK=[],CHIUSI=[];
+// accesso della persona (main.js passa la sessione di account.js; prima che l'account parta si legge la sessione salvata se non è scaduta)
+let getTok=null;
+export const setPkToken=f=>{getTok=f;};
+async function tok(){
+ try{if(getTok){const t=await getTok();if(t)return t;}}catch(e){}
+ try{const s=JSON.parse(localStorage.getItem('dextera-auth')||'null');if(s&&s.access_token&&(s.expires_at||0)*1000>Date.now()+60000)return s.access_token;}catch(e){}
+ return null;
+}
+const firma=l=>JSON.stringify(l.map(p=>p.id+'@'+p.versione+(p.chiuso?'#':'')));
 export function pkCfg(){
  if(mem)return mem;
  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');mem=c&&Array.isArray(c.list)?c:{list:[]};}catch(e){mem={list:[]};}
@@ -25,22 +38,25 @@ export async function refreshPacchetti(ms=1500){
  if(!SUPABASE_URL||!SUPABASE_KEY)return false;
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
  try{
+  const t=await tok();
   const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/dextera_pacchetti',{method:'POST',signal:ac.signal,
-   headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:'{}'});
+   headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+(t||SUPABASE_KEY),'Content-Type':'application/json'},body:'{}'});
   if(!r.ok)return false;
   const l=await r.json();if(!Array.isArray(l))return false;
-  const prima=JSON.stringify(pkCfg().list.map(p=>p.id+'@'+p.versione));
-  mem={list:l.filter(p=>p&&p.manifesto&&p.id===p.manifesto.id&&p.versione===p.manifesto.versione)};
+  const prima=firma(pkCfg().list);
+  mem={list:l.filter(p=>p&&(p.chiuso===true?typeof p.id==='string'&&p.info&&typeof p.info.titolo==='string':p.manifesto&&p.id===p.manifesto.id&&p.versione===p.manifesto.versione))};
   try{localStorage.setItem(KEY,JSON.stringify({...mem,t:Date.now()}));}catch(e){}
-  return JSON.stringify(mem.list.map(p=>p.id+'@'+p.versione))!==prima;
+  return firma(mem.list)!==prima;
  }catch(e){return false;}
  finally{clearTimeout(tm);}
 }
 
 // pacchetti validi per questa app; le domande dei quiz entrano in Q (app.UCBM). corsi: Set degli id della mappa
 export function applyPacchetti(Q,corsi){
- OK=[];
+ OK=[];CHIUSI=[];PRIV.clear();
+ for(const k of Object.keys(Q))if(Q[k]&&Q[k].pk)delete Q[k]; // si riapplica quando cambia l'account: via le domande dei pacchetti di prima
  for(const p of pkCfg().list){
+  if(p.chiuso){const i=p.info;CHIUSI.push({id:p.id,titolo:i.titolo,descrizione:typeof i.descrizione==='string'?i.descrizione:'',tipo:i.tipo,ambito:i.ambito,dove:i.dove&&typeof i.dove==='object'?i.dove:{},chiuso:true,prodotto:String(p.prodotto&&p.prodotto.nome||'')});continue;}
   const m=p.manifesto,v=valida(m,{corsi});
   if(v.err.length){console.warn('Pacchetto «'+p.id+'» ignorato:',v.err);continue;}
   if(m.app_min&&APPV&&cmpVer(m.app_min,APPV)>0)continue;
@@ -48,24 +64,29 @@ export function applyPacchetti(Q,corsi){
    Q[qId(m.id,a.id,q,j)]={sat:null,p:1,d:q.d,o:q.o.slice(),...(q.x?{x:q.x}:{}),...(q.grafico?{gr:q.grafico}:{}),...(q.s?{s:q.s.slice()}:{}),
     pk:{id:m.id,v:m.versione,img:q.img||null,alt:q.alt||'',stato:q.stato||'da verificare',fonte:q.fonte||''}};
   });
-  OK.push(m);
+  OK.push(m);if(p.prodotto)PRIV.add(m.id);
  }
  return OK.length;
 }
 // pacchetti da mostrare nella Palestra con il corso aperto (dove.corsi vuoto = in tutti i corsi)
-export const pkList=corso=>OK.filter(m=>!(m.dove&&m.dove.corsi&&m.dove.corsi.length)||(corso&&m.dove.corsi.includes(corso)));
+const perCorso=corso=>m=>!(m.dove&&m.dove.corsi&&m.dove.corsi.length)||(corso&&m.dove.corsi.includes(corso));
+export const pkList=corso=>OK.filter(perCorso(corso));
+// pacchetti a pagamento non sbloccati: {id, titolo, descrizione, tipo, ambito, dove, prodotto (nome)}
+export const pkChiusi=corso=>CHIUSI.filter(perCorso(corso));
 export const pkGet=(id,act)=>{const m=OK.find(x=>x.id===id);return m?{m,a:(m.attivita||[]).find(a=>a.id===act)||null}:null;};
 // «Verificato» solo se il dato del pacchetto è segnato verificato o corretto (dal suo autore o da un docente)
 export const pkVerificato=x=>x&&(x.stato==='verificato'||x.stato==='corretto');
 
 /* ---------- file ---------- */
 const local=(m,f)=>new URL('pacchetti/'+percorso(m,f),location.href).href; // chiave nella cache (nessun file vero a quell'indirizzo)
-const remote=(m,f)=>SUPABASE_URL+'/storage/v1/object/public/dextera-pacchetti/'+percorso(m,f).split('/').map(encodeURIComponent).join('/');
+const PRIV=new Set(); // pacchetti a pagamento sbloccati: i file stanno nell'archivio privato
+const remote=(m,f)=>SUPABASE_URL+'/storage/v1/object/'+(PRIV.has(m.id)?'authenticated/dextera-pacchetti-privati/':'public/dextera-pacchetti/')+percorso(m,f).split('/').map(encodeURIComponent).join('/');
 const cname=m=>CP+m.id+'-'+m.versione;
 const blobs=new Map();
 async function fetchFile(m,f){
  const want=m.file&&m.file[f];if(!want)throw new Error('file non elencato: '+f);
- const r=await fetch(remote(m,f),{cache:'no-store'});
+ let h={};if(PRIV.has(m.id)){const t=await tok();if(!t)throw new Error(f+': serve l\'accesso');h={apikey:SUPABASE_KEY,Authorization:'Bearer '+t};}
+ const r=await fetch(remote(m,f),{cache:'no-store',headers:h});
  if(!r.ok)throw new Error(f+': HTTP '+r.status);
  const buf=await r.arrayBuffer();
  if(buf.byteLength!==want.byte||await sha256(buf)!==want.sha256)throw new Error(f+': il file non è quello del manifesto');

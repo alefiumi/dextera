@@ -5,7 +5,7 @@ import {clearMarks,mark,refreshMastery,resetZoom,showMuscle,muscleHtml,visible,v
 import {startPuzzle} from './puzzle.js';
 import * as P from './percorso.js';
 import {startZone,renderLesson,leaveZone,setPlayExit,lessonMod,packSlots} from './lezione.js';
-import {pkList} from './pacchetti.js';
+import {pkList,pkChiusi} from './pacchetti.js';
 import {MOTORI,TIPI as PK_TIPI,AMBITI,ambitoDi,ancoraDi,MOTORI3D} from './pacchetto.js';
 import {openSat} from './path.js';
 import {NOMI} from './nomi.js';
@@ -112,13 +112,16 @@ const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',grafico:'📈',
 export function pkSecs(dove,senzaFigura=false){
  const C=P.ready()?P.corso():null,c=C?.id||null,A=P.ambitiCorso(C);
  // solo gli ambiti del corso (v0.160.0): niente anatomia nella LUISS, niente economia nei corsi del corpo; dove.corsi esplicito vale sempre
- return pkList(c).filter(m=>(!A||A.includes(ambitoDi(m))||(m.dove?.corsi||[]).includes(c))&&(m.dove?.palestra||(m.tipo==='modello3d'?'3D':'quiz'))===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c))).map(m=>{
+ const qui=m=>(!A||A.includes(ambitoDi(m))||(m.dove?.corsi||[]).includes(c))&&(m.dove?.palestra||(m.tipo==='modello3d'?'3D':'quiz'))===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c));
+ // pacchetti a pagamento non sbloccati (v0.162.0): titolo, descrizione e il prodotto, senza giochi
+ const chiusi=pkChiusi(c).filter(qui).map(m=>`<h3 class="gsec gc-pk"><span class="tag">🔒 A pagamento</span>${esc(m.titolo)}</h3>${m.descrizione?`<p class="mut pkd">${esc(m.descrizione)}</p>`:''}<p class="stlock pklock">🔒 Fa parte di «${esc(m.prodotto||'un prodotto')}»: per giocarlo serve un accesso. Chiedilo all'autore dell'app.</p>`).join('');
+ return pkList(c).filter(qui).map(m=>{
   let t=(m.attivita||[]).filter(a=>!(senzaFigura&&(a.motore==='trova'||MOTORI3D.includes(a.motore)))&&(a.motore==='caso'||MOTORI3D.includes(a.motore)||a.motore==='grafico'||packSlots(m,a).length)).map(a=>`<button class="mode tile" data-mode="pk" data-pk="${esc(m.id)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||PK_ICO[a.motore])}</span><b>${esc(a.titolo)}</b><small>${esc(a.descrizione||MOTORI[a.motore])}</small></button>`).join('');
   // modello a sé (biologia, elettronica… o anatomia «scena»): una tessera in più per guardarlo nel Laboratorio
   const am=AMBITI[ambitoDi(m)],lab=m.tipo==='modello3d'&&ancoraDi(m)==='scena'?`<button class="mode tile" data-mode="pklab" data-pk="${esc(m.id)}"><span class="ti" aria-hidden="true">🔬</span><b>Esplora: ${esc(m.modello.strato)}</b><small>Ruotalo e tocca le parti${ambitoDi(m)==='anatomia'?'':' · Laboratorio di '+esc(am.n.toLowerCase())}</small></button>`:'';
   t=lab+t;
   return t?`<h3 class="gsec gc-pk"><span class="tag">${ambitoDi(m)==='anatomia'?'':esc(am.ic+' '+am.n)+' · '}${esc(PK_TIPI[m.tipo]||'Giochi')}</span>${esc(m.titolo)}</h3>${m.descrizione?`<p class="mut pkd">${esc(m.descrizione)}</p>`:''}<div class="tiles gc-pk">${t}</div>`:'';
- }).join('');
+ }).join('')+chiusi;
 }
 export const clearGhosts=()=>{document.querySelectorAll('.bone.ghost,.bone.gone,.bone.placed').forEach(g=>g.classList.remove('ghost','gone','placed'));
  document.querySelectorAll('#fig .view.bare').forEach(v=>{v.classList.remove('bare');v.removeAttribute('transform');});};

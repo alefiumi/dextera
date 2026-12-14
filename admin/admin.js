@@ -59,6 +59,7 @@ function errText(e){
  const m=(e&&e.message)||String(e||'');
  if(e&&HINT[e.hint])return HINT[e.hint];
  if(ERRA[m])return ERRA[m];
+ if(/dextera_pacchetti_prodotto/.test(m))return 'Questo prodotto è usato da un pacchetto a pagamento: prima rendi gratuito il pacchetto o scegli un altro prodotto (Contenuti → Pacchetti).';
  if(/captcha/i.test(m+' '+(e&&e.code||''))&&!/anti-robot/.test(m))return 'Controllo anti-robot non riuscito: riprova.';
  if(/PGRST202|Could not find the function|schema cache/i.test(m+' '+(e&&e.code||'')))return 'Sul server manca il file '+SQL+': l\'autore deve applicarlo dallo SQL Editor di Supabase.';
  if(/fetch|network|load failed/i.test(m))return 'Server non raggiungibile: controlla la connessione e riprova.';

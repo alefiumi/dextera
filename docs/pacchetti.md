@@ -110,22 +110,17 @@ La proposta iniziale aveva tre rilasci; i primi due sono fatti, con qualche aggi
    pacchetti, «Guarda in 3D» nel gestionale e modelli a sé.
    - Ambiti, Laboratorio 3D, grafici e formule (v0.159.0) e corsi con ambiti (v0.160.0): aggiunti su richiesta dell'autore.
    - Motori `ricomponi3d` e `ponte3d` (v0.161.0): completano il rilascio 2, vedi «Ricomponi e Collega 3D».
-3. **Giochi HTML** con codice proprio in un iframe isolato (origine opaca, solo messaggi `postMessage` con verbi xAPI): **rimandato**, chiede
-   una CSP più larga e una revisione di sicurezza.
+3. **Giochi HTML** con codice proprio in un iframe isolato: deciso di farli (14/12/2026), vedi «Giochi HTML». Da fare.
+4. **Pacchetti a pagamento** con prodotti e accessi di Studia (v0.162.0), vedi «Pacchetti a pagamento».
 
 I giochi di oggi restano come sono; potranno diventare «pacchetti di sistema» più avanti, senza fretta.
 
-## Decisioni dell'autore e domande ancora aperte
-Decise:
+## Decisioni dell'autore
 - Formato: «Pacchetto Dextera» (manifesto JSON nostro), non SCORM né cmi5.
 - Si è partiti dal rilascio 1 (giochi ed esercizi), poi i modelli 3D.
-- Per ora caricano solo gli amministratori, dal gestionale con la verifica in due passaggi.
-- Per ora i pacchetti sono tutti liberi: nessun prodotto né accesso a pagamento.
-
-Ancora aperte (nessun codice finché l'autore non decide):
-- Chi può caricare: anche i docenti revisori? Servirebbero permessi per autore, revisione prima di pubblicare e un limite di spazio.
-- Pacchetti a pagamento come i contenuti di Studia (prodotti e accessi)?
-- Giochi HTML (rilascio 3): se e quando.
+- Caricano e pubblicano **solo gli amministratori**, dal gestionale con la verifica in due passaggi (deciso il 14/12/2026: niente docenti).
+- **Pacchetti a pagamento sì**, con i prodotti e gli accessi di Studia (deciso il 14/12/2026). Fatto: «Pacchetti a pagamento».
+- **Giochi HTML sì**, caricati solo dagli amministratori (deciso il 14/12/2026). Proposta in «Giochi HTML».
 
 ## Com'è fatto (rilascio 1, v0.154.0)
 Differenze dalla proposta qui sopra, decise scrivendo il codice:
@@ -278,3 +273,44 @@ suo modello.
   `modello3d`; il resto lo controlla l'app. Prima pubblicare l'app, poi applicare il file (prima il server rifiuterebbe questi pacchetti).
 - Prove: `node --test docs/pacchetti.test.mjs` (32); SQL su PGlite (103); in Chrome `giochi3d.mjs` (18: tessere, Ricomponi e Collega sul
   modello, ossa e muscoli scelti) più le prove di prima (59, 59, 16, 22, 22). Non provato su un telefono vero.
+
+## Pacchetti a pagamento (v0.162.0, file SQL `20261226090000_dextera_pacchetti_pagamento.sql`)
+Deciso dall'autore il 14/12/2026: i pacchetti possono essere a pagamento, con i prodotti e gli accessi di Studia.
+- **Dove si decide**: nel gestionale, sul pacchetto («Accesso»: «Gratuito (per tutti)» o un prodotto di Studia), non nel manifesto: vale per
+  tutte le versioni e si cambia senza una versione nuova. Gli accessi si danno come per Studia: a mano nella scheda della persona o con le
+  iscrizioni (che creano l'accesso al prodotto dell'offerta).
+- **Chi lo apre** (`private.pk_sbloccato`, la stessa regola di Studia): gratuito, docente revisore o amministratore, oppure un accesso valido oggi
+  (ora italiana) al prodotto del pacchetto o a un prodotto con lo stesso corso.
+- **Server**: tabella `dextera_pacchetti_prodotto` (pacchetto → prodotto, nessun accesso diretto; un prodotto in uso non si cancella: il gestionale
+  lo dice). `dextera_pacchetti()` riconosce la persona dall'accesso: ai pacchetti non sbloccati dà solo titolo, descrizione, tipo, ambito, dove
+  e il nome del prodotto (`chiuso: true`), senza manifesto (niente domande, parti né file). `dextera_admin_pacchetto_prodotto(id, prodotto)`
+  (null = gratuito), nel registro.
+- **File**: quelli dei pacchetti a pagamento stanno nell'archivio privato `dextera-pacchetti-privati`; li legge solo chi ha il pacchetto
+  sbloccato e solo la versione pubblicata (`interno.pk_file_ok`), li scrive solo un amministratore. Cambiando l'accesso il gestionale copia i
+  file di tutte le versioni nell'altro archivio, poi cambia il prodotto sul server e solo alla fine li toglie dal primo: se qualcosa va storto i
+  file restano dove erano.
+- **App** (`js/pacchetti.js`): l'elenco si chiede con l'accesso della persona (`setPkToken` da `main.js`; prima che l'account parta, la sessione
+  salvata se non è scaduta) e si richiede quando cambia l'account (entrata, uscita). Pacchetto chiuso: nella Palestra titolo, descrizione e
+  «🔒 Fa parte di «<prodotto>»: per giocarlo serve un accesso» (`pkChiusi`), nessun gioco. Sbloccato: come gli altri; i file si scaricano
+  dall'archivio privato con l'accesso. Quando l'accesso finisce, al primo avvio con la rete il pacchetto torna chiuso: le sue domande escono
+  dalla memoria e la copia offline si cancella (`fillPacchetti`). Un modello già acceso in DexAtlante resta fino alla prossima apertura.
+- **Limite onesto**: chi ha l'accesso tiene sul telefono una copia dei contenuti e può copiarla; il server protegge solo lo scaricamento. Non c'è
+  un pagamento dentro i pacchetti: si paga con le iscrizioni (anche con Stripe) o l'accesso si dà a mano.
+- Prove: SQL su PGlite (134, 31 nuove: chiuso e aperto per anon, senza accesso, accesso scaduto, futuro, di oggi, prodotto dello stesso corso,
+  revisore, amministratore; archivio privato; ordine e permessi), in Chrome `pagamento.mjs` (27: lucchetto, apertura con l'accesso, archivio
+  privato, chiusura con la copia cancellata; gestionale: scelta, spostamento dei file nei due sensi, pubblica dall'archivio privato) più le prove
+  di prima. Non provato con il Supabase vero né su un telefono.
+
+## Giochi HTML (proposta, da fare)
+- **Motore `html`** `{file, titolo, altezza?}`: un gioco fatto di HTML, JavaScript, CSS e immagini dentro il pacchetto (tipo `giochi`), ≤ 2 MB.
+- **Isolamento**: il gioco gira in una pagina a parte dell'app (`gioco/index.html`) dentro un iframe `sandbox="allow-scripts"` senza
+  `allow-same-origin`: origine opaca, quindi niente accesso all'account, al salvataggio, ai cookie né alla pagina dell'app. La pagina ha una CSP
+  sua: script e stili del gioco sì, **nessuna rete** (`connect-src 'none'`, niente immagini o script da fuori, niente moduli né finestre): il
+  gioco non può mandare dati da nessuna parte. I file arrivano dall'app come `blob:`.
+- **Dialogo con l'app**: solo messaggi con un formato fisso, controllati dall'app: `pronto`, `risposta {id, giusta}` (sale la maestria
+  `pk.<pacchetto>.<id>`), `fine {punti, totale}` (XP e partita in coda come gli altri pacchetti), `altezza`. Tutto il resto si ignora; XP limitati
+  come nelle altre partite (10 a risposta giusta, 20 alla fine).
+- **Gestionale**: anteprima vera nell'iframe isolato; avviso che il codice del gioco non viene controllato: l'amministratore carica solo giochi di
+  cui si fida.
+- **Offline**: come le immagini dei pacchetti (Cache Storage per versione).
+- File SQL nuovo per il motore e il tipo di file (`.html`, `.js`, `.css`).

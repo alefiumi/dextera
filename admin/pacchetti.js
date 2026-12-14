@@ -10,7 +10,20 @@ import {startFormule} from '../js/formule.js';
 startFormule(); // formule $…$ nell'anteprima (dentro .tex)
 
 export const SQL_PK='supabase/migrations/20261221090000_dextera_pacchetti.sql';
-const BUCKET='dextera-pacchetti';
+const BUCKET='dextera-pacchetti',PRIV='dextera-pacchetti-privati';
+const SQL_PAG='supabase/migrations/20261226090000_dextera_pacchetti_pagamento.sql';
+/* Pacchetti a pagamento (v0.162.0): il prodotto di Studia si sceglie sul pacchetto (tutte le versioni); i suoi file stanno nell'archivio
+   privato (PRIV), quelli dei gratuiti nell'archivio pubblico. Cambiando prodotto i file si copiano nell'altro archivio, poi si cambia il
+   prodotto sul server e solo alla fine si tolgono dal primo: se qualcosa va storto i file restano dove erano. */
+const prodDi=id=>((H.V.pk&&H.V.pk.list)||[]).find(x=>x.id===id&&x.prodotto)?.prodotto||null;
+const bk=id=>prodDi(id)?PRIV:BUCKET;
+const via=p=>p.split('/').map(encodeURIComponent).join('/');
+// un file di un pacchetto caricato, dall'archivio giusto (il privato con l'accesso da amministratore)
+async function leggiFile(id,path){
+ if(bk(id)===PRIV){const {data,error}=await H.V.sb.storage.from(PRIV).download(path);if(error||!data)return null;return await data.arrayBuffer();}
+ const r=await fetch(SUPABASE_URL+'/storage/v1/object/public/'+BUCKET+'/'+via(path),{cache:'no-store'}).catch(()=>null);
+ return r&&r.ok?await r.arrayBuffer():null;
+}
 let H=null; // {V, $, esc, day, status, say, errText, render}
 export const initPacchetti=h=>{H=h;};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
@@ -18,7 +31,8 @@ export const PK_HINT={dextera_pk:'Il manifesto non è valido: controlla id, vers
  dextera_pk_attivita:'Attività non valide (id, motore).',dextera_pk_file:'File del manifesto non validi (nome, dimensione o impronta).',
  dextera_pk_pubblicato:'Questa versione è già stata pubblicata: non si cambia più. Aumenta la versione nel manifesto (es. 1.0.1).',
  dextera_pk_versione:'La versione deve essere più alta di tutte quelle già caricate di questo pacchetto.',dextera_pk_manca:'Versione non trovata (forse è già cambiata: ricarica).',
- dextera_pk_bozza:'La versione in uso non si elimina da sola: ritirala prima, oppure elimina il pacchetto intero.'};
+ dextera_pk_bozza:'La versione in uso non si elimina da sola: ritirala prima, oppure elimina il pacchetto intero.',
+ dextera_pk_prodotto:'Prodotto inesistente: ricarica la pagina.'};
 const SQL_EL='supabase/migrations/20261223090000_dextera_pacchetti_elimina.sql';
 const errP=(e,f=SQL_PK)=>missing(e)?'Sul server manca il file '+f+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
 const fmtB=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB';
@@ -97,8 +111,8 @@ function glbInfo(buf){
 /* ---------- caricamento e controllo ---------- */
 export async function loadPacchetti(){
  const V=H.V;
- const {data,error}=await V.sb.rpc('dextera_admin_pacchetti');
- V.pk={...(V.pk||{}),...(error?{err:errP(error)}:{err:null,list:data||[]})};
+ const [{data,error},pr]=await Promise.all([V.sb.rpc('dextera_admin_pacchetti'),V.sb.rpc('dextera_admin_prodotti')]);
+ V.pk={...(V.pk||{}),...(error?{err:errP(error)}:{err:null,list:data||[]}),prodotti:pr.error?null:pr.data||[],pagOk:!!(data||[]).every(r=>'prodotto' in r)};
  if(V.tab==='pk')H.render();
 }
 async function prepara(files){
@@ -138,7 +152,7 @@ async function salva(){
  if(error){U.busy=false;H.render();H.status(errP(error),true);return;}
  for(const p of Object.keys(U.m.file||{})){
   const ext=p.split('.').pop();
-  const {error:ue}=await V.sb.storage.from(BUCKET).upload(percorso(U.m,p),new Blob([U.F[p]],{type:EST[ext]}),{contentType:EST[ext],upsert:true});
+  const {error:ue}=await V.sb.storage.from(bk(U.m.id)).upload(percorso(U.m,p),new Blob([U.F[p]],{type:EST[ext]}),{contentType:EST[ext],upsert:true});
   if(ue){U.busy=false;await loadPacchetti();H.status('Bozza salvata, ma il file «'+p+'» non è arrivato nell\'archivio ('+(ue.message||ue)+'). Ricarica il pacchetto per riprovare.',true);return;}
  }
  const id=U.m.id,ver=U.m.versione;
@@ -148,9 +162,8 @@ async function salva(){
 // prima di pubblicare: ogni file del manifesto è nell'archivio ed è quello giusto
 async function fileOk(m){
  for(const [p,f] of Object.entries(m.file||{})){
-  const r=await fetch(SUPABASE_URL+'/storage/v1/object/public/'+BUCKET+'/'+percorso(m,p).split('/').map(encodeURIComponent).join('/'),{cache:'no-store'}).catch(()=>null);
-  if(!r||!r.ok)return `il file «${p}» non è nell'archivio`;
-  const b=await r.arrayBuffer();if(b.byteLength!==f.byte||await sha256(b)!==f.sha256)return `il file «${p}» nell'archivio è diverso da quello del manifesto`;
+  const b=await leggiFile(m.id,percorso(m,p));
+  if(!b)return `il file «${p}» non è nell'archivio`;if(b.byteLength!==f.byte||await sha256(b)!==f.sha256)return `il file «${p}» nell'archivio è diverso da quello del manifesto`;
  }
  return '';
 }
@@ -172,9 +185,8 @@ async function guarda3d(b){
  if(b.dataset.src==='up'){const U=V.pk.up;m=U&&U.m;buf=m&&U.F[m.modello.file];}
  else{const r=(V.pk.list||[]).find(x=>x.id===b.dataset.id&&x.versione===b.dataset.v);m=r&&r.manifesto;
   if(m){H.say('Scarico il modello…');
-   const res=await fetch(SUPABASE_URL+'/storage/v1/object/public/'+BUCKET+'/'+percorso(m,m.modello.file).split('/').map(encodeURIComponent).join('/'),{cache:'no-store'}).catch(()=>null);
-   H.say('');if(!res||!res.ok){H.status('Non riesco a scaricare il modello dall\'archivio.',true);return;}
-   buf=await res.arrayBuffer();}}
+   buf=await leggiFile(m.id,percorso(m,m.modello.file));
+   H.say('');if(!buf){H.status('Non riesco a scaricare il modello dall\'archivio.',true);return;}}}
  if(!m||!buf){H.status('Modello non trovato.',true);return;}
  let dlg=document.getElementById('pk3d');if(!dlg){dlg=document.createElement('dialog');dlg.id='pk3d';dlg.className='pk3d';dlg.setAttribute('aria-labelledby','pk3d-t');document.body.appendChild(dlg);}
  dlg.innerHTML=`<form method="dialog"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="pk3d-t">🧊 «${esc(m.modello.strato)}» · ${esc(m.id)} ${esc(m.versione)}</h2><button class="btn" value="ok">Chiudi</button></div>
@@ -245,13 +257,16 @@ export function pacchettiHtml(){
  const ids=Object.keys(by).sort();
  return `<div class="box" aria-labelledby="pk-t"><h2 id="pk-t">Pacchetti di giochi ed esercizi</h2>
   <p>Un pacchetto è una cartella con <code>${MANIFESTO}</code> e i suoi file (immagini, un modello .glb): aggiunge giochi ed esercizi alla Palestra e modelli 3D a DexAtlante senza una nuova versione dell'app. Solo dati, mai programmi: i giochi li fanno i motori dell'app (${Object.values(MOTORI).join(', ')}).</p>
-  <p class="small mut">Le immagini caricate sono leggibili da chi conosce il loro indirizzo anche prima della pubblicazione: non caricare materiale riservato. Ogni dato ha la sua fonte e il suo stato (${STATI.join(', ')}): l'app scrive «da verificare» finché non è verificato. Il formato è spiegato in docs/pacchetti.md.</p>
+  <p class="small mut">I file dei pacchetti gratuiti sono leggibili da chi conosce il loro indirizzo anche prima della pubblicazione; quelli dei pacchetti a pagamento stanno in un archivio privato e li scarica solo chi ha l'accesso al prodotto (il prodotto si sceglie sul pacchetto, sotto).</p>
+  <p class="small mut"> Ogni dato ha la sua fonte e il suo stato (${STATI.join(', ')}): l'app scrive «da verificare» finché non è verificato. Il formato è spiegato in docs/pacchetti.md.</p>
   <div class="row"><button class="btn" data-a="pkpick" data-v="pkfile">📦 Scegli .zip o file…</button><input type="file" id="pkfile" hidden multiple accept=".zip,.json,.webp,.png,.jpg,.jpeg,.glb">
    <button class="btn" data-a="pkpick" data-v="pkdir">📁 Scegli una cartella…</button><input type="file" id="pkdir" hidden webkitdirectory></div>
   ${upHtml(P.up)}</div>
   <div class="box" aria-labelledby="pk-l"><h2 id="pk-l">Pacchetti caricati</h2>
   ${ids.length?ids.map(id=>{const rs=by[id],pub=rs.find(r=>r.stato==='pubblicato'),t=(pub||rs[0]).titolo;
-   return `<details class="pkp"${P.open===id?' open':''}><summary><b>${esc(t)}</b> <code>${esc(id)}</code> ${pub?`<span class="pill">in uso: ${esc(pub.versione)}</span>`:'<span class="pill">non in uso</span>'}</summary>
+   const pr=prodDi(id),prn=pr&&((P.prodotti||[]).find(x=>x.id===pr)?.nome||pr);
+   return `<details class="pkp"${P.open===id?' open':''}><summary><b>${esc(t)}</b> <code>${esc(id)}</code> ${pub?`<span class="pill">in uso: ${esc(pub.versione)}</span>`:'<span class="pill">non in uso</span>'} ${pr?`<span class="pill">🔒 ${esc(prn)}</span>`:''}</summary>
+    ${prodHtml(id,pr)}
     <ul class="pkv">${rs.map(r=>`<li><p><b>${esc(r.versione)}</b> · ${STATO[r.stato]||esc(r.stato)} · caricato ${H.day(r.caricato_il)}${r.caricato?' da '+esc(r.caricato):''}${r.pubblicato_il?` · pubblicato ${H.day(r.pubblicato_il)}${r.pubblicato?' da '+esc(r.pubblicato):''}`:''}${r.nota?` · «${esc(r.nota)}»`:''}</p>
      <p class="small mut">${(r.manifesto.attivita||[]).map(a=>esc(a.titolo)+' ('+esc(MOTORI[a.motore]||a.motore)+')').join(' · ')}</p>
      <div class="row">${r.stato!=='pubblicato'?`<form class="pkpub row" data-id="${esc(r.id)}" data-v="${esc(r.versione)}"><label class="f">Nota<input name="nota" maxlength="300" placeholder="facoltativa"></label><button class="btn acc" type="submit">${r.stato==='bozza'?'Pubblica':'Pubblica questa versione'}</button></form>`
@@ -269,7 +284,40 @@ export function pacchettiChange(t){
  if(t.id!=='pkfile'&&t.id!=='pkdir')return false;
  const fs=[...(t.files||[])];t.value='';if(fs.length)prepara(fs);return true;
 }
-export function pacchettiSubmit(f){if(!f.classList.contains('pkpub'))return false;pubblica(f);return true;}
+export function pacchettiSubmit(f){if(f.classList.contains('pkprod')){prodotto(f);return true;}if(!f.classList.contains('pkpub'))return false;pubblica(f);return true;}
+// scelta del prodotto di un pacchetto (gratuito o un prodotto di Studia)
+function prodHtml(id,pr){
+ const P=H.V.pk,esc=H.esc;
+ if(!P.pagOk)return `<p class="small mut">Pacchetti a pagamento: sul server manca il file ${SQL_PAG}.</p>`;
+ if(!P.prodotti)return '<p class="small mut">Non riesco a leggere i prodotti di Studia.</p>';
+ return `<form class="pkprod row" data-id="${esc(id)}"><label class="f">Accesso<select name="prodotto"><option value="">Gratuito (per tutti)</option>${P.prodotti.map(x=>`<option value="${esc(x.id)}"${x.id===pr?' selected':''}>🔒 ${esc(x.nome)}${x.corso?' · corso '+esc(x.corso):''}</option>`).join('')}</select></label>
+  <button class="btn" type="submit">Salva l'accesso</button><span class="small mut">${P.prodotti.length?'Vale per tutte le versioni. Gli accessi si danno nella scheda della persona o con le iscrizioni.':'Nessun prodotto: crealo nella scheda Studia.'}</span></form>`;
+}
+async function prodotto(f){
+ const V=H.V,id=f.dataset.id,nuovo=f.prodotto.value||null,prima=prodDi(id);
+ if((nuovo||null)===(prima||null)){H.status('Nessun cambiamento.');return;}
+ const da=prima?PRIV:BUCKET,a=nuovo?PRIV:BUCKET,b=f.querySelector('button[type=submit]');
+ const nome=nuovo?((V.pk.prodotti||[]).find(x=>x.id===nuovo)?.nome||nuovo):'gratuito';
+ if(!confirm(nuovo?`Rendere «${id}» a pagamento (${nome})? Chi non ha l'accesso vede solo titolo e descrizione con il lucchetto; i file passano all'archivio privato.`:`Rendere «${id}» gratuito? I suoi giochi tornano per tutti e i file passano all'archivio pubblico.`))return;
+ b.disabled=true;
+ const paths=(V.pk.list||[]).filter(r=>r.id===id).flatMap(r=>Object.keys(r.manifesto.file||{}).map(p=>percorso(r.manifesto,p)));
+ if(da!==a){
+  for(const [i,p] of paths.entries()){
+   H.say(`Copio i file nell'archivio ${a===PRIV?'privato':'pubblico'} (${i+1} di ${paths.length})…`);
+   const buf=await leggiFile(id,p);
+   if(!buf){b.disabled=false;H.say('');H.status(`Non cambio: il file «${p}» non si legge dall'archivio di adesso.`,true);return;}
+   const ext=p.split('.').pop();
+   const {error}=await V.sb.storage.from(a).upload(p,new Blob([buf],{type:EST[ext]}),{contentType:EST[ext],upsert:true});
+   if(error){b.disabled=false;H.say('');H.status(`Non cambio: il file «${p}» non è arrivato nell'altro archivio (${error.message||error}).`+(a===PRIV?' Forse sul server manca il file '+SQL_PAG+'.':''),true);return;}
+  }
+ }
+ const {error}=await V.sb.rpc('dextera_admin_pacchetto_prodotto',{p_id:id,p_prodotto:nuovo});
+ if(error){b.disabled=false;H.say('');H.status(errP(error,SQL_PAG),true);return;}
+ let rimasti=0;
+ if(da!==a)for(let i=0;i<paths.length;i+=100){const {error:re}=await V.sb.storage.from(da).remove(paths.slice(i,i+100)).catch(e=>({error:e}));if(re)rimasti+=Math.min(100,paths.length-i);}
+ H.say('');V.pk.open=id;await loadPacchetti();
+ H.status(`«${id}»: ${nuovo?'a pagamento ('+nome+')':'gratuito'}. Arriva nell'app alla prossima apertura con la rete.`+(rimasti?` ${rimasti} file sono rimasti anche nell'archivio ${da}: toglili dal pannello di Supabase.`:''),!!rimasti);
+}
 export async function pacchettiClick(a,b){
  const V=H.V;
  if(a==='pksave')return salva();
@@ -288,7 +336,7 @@ export async function pacchettiClick(a,b){
   if(!confirm('Eliminare '+(b.dataset.s==='bozza'?'la bozza ':'la versione ')+ver+' di «'+id+'» e i suoi file? Non si può annullare.'))return;
   const {data,error}=await V.sb.rpc('dextera_admin_pacchetto_elimina',{p_id:id,p_versione:ver});
   if(error){H.status(errP(error),true);return;}
-  if(Array.isArray(data)&&data.length)await V.sb.storage.from(BUCKET).remove(data).catch(()=>{});
+  if(Array.isArray(data)&&data.length)await V.sb.storage.from(bk(id)).remove(data).catch(()=>{});
   V.pk.open=id;await loadPacchetti();H.status(b.dataset.s==='bozza'?'Bozza eliminata.':'Versione '+ver+' eliminata.');return;}
  if(a==='pkcancella'){
   const n=+b.dataset.n||1,pub=b.dataset.pub==='1';
@@ -297,8 +345,9 @@ export async function pacchettiClick(a,b){
   if(error){H.status(errP(error,SQL_EL),true);return;}
   // file nell'archivio: a gruppi (la richiesta di Storage ha un limite di percorsi)
   let rimasti=0;const ps=Array.isArray(data)?data:[];
-  for(let i=0;i<ps.length;i+=100){const {error:re}=await V.sb.storage.from(BUCKET).remove(ps.slice(i,i+100)).catch(e=>({error:e}));if(re)rimasti+=Math.min(100,ps.length-i);}
+  const b0=bk(id);
+  for(let i=0;i<ps.length;i+=100){const {error:re}=await V.sb.storage.from(b0).remove(ps.slice(i,i+100)).catch(e=>({error:e}));if(re)rimasti+=Math.min(100,ps.length-i);}
   V.pk.open=null;await loadPacchetti();
-  H.status('Pacchetto «'+id+'» eliminato.'+(rimasti?' '+rimasti+' file non sono stati tolti dall\'archivio: toglili dal pannello di Supabase (Storage → dextera-pacchetti → '+id+').':''),!!rimasti);
+  H.status('Pacchetto «'+id+'» eliminato.'+(rimasti?' '+rimasti+' file non sono stati tolti dall\'archivio: toglili dal pannello di Supabase (Storage → '+b0+' → '+id+').':''),!!rimasti);
   document.querySelector('[data-a=pkpick]')?.focus();return;}
 }

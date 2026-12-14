@@ -5,7 +5,7 @@ import {loadContent} from './content.js';
 import {useMod,setTab} from './ui.js';
 import {pagamentoRitorno} from './iscrizioni.js';
 import {isStandalone,offlineReady,offlineState,refreshOfflineBadge} from './install.js';
-import {addAccountListener,wireAccount} from './account.js';
+import {addAccountListener,wireAccount,account} from './account.js';
 import {refreshProg,wireProfile} from './progress.js';
 import {boot,wireGate,openLogin} from './gate.js';
 import {wireSet,refreshSet,setSetHooks} from './impostazioni.js';
@@ -22,7 +22,7 @@ import {autoTour} from './tour.js';
 import {startFormule} from './formule.js';
 startFormule(); // formule $…$ dei pacchetti (solo dentro .tex)
 import {NOMI} from './nomi.js';
-import {fillPacchetti} from './pacchetti.js';
+import {fillPacchetti,setPkToken,refreshPacchetti,applyPacchetti} from './pacchetti.js';
 
 /* ---------- sfondo chiaro o scuro: nelle Impostazioni (impostazioni.js); tema.js lo applica prima di disegnare ---------- */
 const root=document.documentElement;
@@ -91,6 +91,10 @@ try{
  // contenuti di studio (scheda «Studia», spenta finché l'autore non la accende): dal server, poi ogni volta che cambiano si ridisegna il percorso
  setStudiaChange(()=>{if(app.tab==='path'&&!app.L)renderPath();});refreshStudia(true);addEventListener('online',()=>refreshStudia(true));
  setTimeout(fillPacchetti,4000);addEventListener('online',()=>setTimeout(fillPacchetti,3000)); // immagini dei pacchetti per l'offline
+ // pacchetti a pagamento (v0.162.0): l'elenco dipende dall'account; quando cambia si richiede e si riapplica (si aprono o si chiudono)
+ setPkToken(async()=>{if(!account.sb||!account.user)return null;const {data}=await account.sb.auth.getSession();return data?.session?.access_token||null;});
+ {let uid=account.user?.id||null;addAccountListener(async()=>{const u=account.user?.id||null;if(u===uid)return;uid=u;
+  if(await refreshPacchetti(4000)&&app.MAPPA){applyPacchetti(app.UCBM,new Set(app.MAPPA.corsi.map(x=>x.id)));if(app.tab==='play'&&!app.G&&app.L?.tab!=='play')setTab('play');fillPacchetti();}});}
  tick();checkApp();syncNotifiche(true); // notifiche: controlli del giorno, app aggiornata, server
  if(pagamentoRitorno())setTab('set'); // ritorno dalla pagina di pagamento di Stripe (iscrizioni.js)
  autoTour(); // tour dell'app (tour.js): una volta, quando la schermata di avvio è chiusa e non c'è una lezione aperta

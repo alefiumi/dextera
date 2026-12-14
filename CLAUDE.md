@@ -203,8 +203,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Pacchetto a pagamento non sbloccato: nella Palestra una tessera come quelle dei giochi con un velo scuro, 🔒 e il testo dell'accesso
   (`.pkchiuso` in `js/game.js`): v0.164.0, pubblicata (14/12/2026), nessun file SQL.
 - Vetrina dei pacchetti chiusi: le tessere dei loro giochi (titolo, icona, descrizione dal server, senza contenuti) velate di nero, 🔒 e la
-  striscia con il testo dell'accesso: v0.165.0, da pubblicare; poi **file SQL `20261228090000_dextera_pacchetti_vetrina.sql` da applicare
-  dall'autore** (senza, resta la tessera unica della v0.164.0).
+  striscia con il testo dell'accesso: v0.165.0, pubblicata (14/12/2026); SQL `20261228090000_dextera_pacchetti_vetrina.sql`
+  applicato (verificato: «Ossa e regioni» chiuso con la sua tessera, senza manifesto).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

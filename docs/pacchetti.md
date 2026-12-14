@@ -334,4 +334,4 @@ Deciso dall'autore il 14/12/2026: i pacchetti possono essere a pagamento, con i 
   gestionale). Mostra come usare `DEXTERA.dati`, `DEXTERA.risposta` e `DEXTERA.fine`.
 - Provato in Chrome (isolamento: niente localStorage, cookie, rete, pagina dell'app, `eval`, finestre; partita, XP, maestria, coda, Rigioca,
   gioco che cambia pagina chiuso, risposta con id non valido scartata, offline, telefono, prova nel gestionale) e con PGlite (file SQL).
-  Non provato su Safari e su un telefono vero.
+  Provato dall'autore su iPhone (14/12/2026) con l'esempio «Ossa e regioni».

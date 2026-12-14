@@ -44,8 +44,8 @@ export function suRisposta(st,{ok,timeout=false,maestria3=false}){
  // v0.148.0 (chiesto dall'autore): al terzo errore di fila DEX determinato incoraggia, anche se ha parlato da poco
  if(!ok&&st.koRun===3){st.gap=0;return 'errore_fila';}
  if(!ok)m=timeout?'tempo':'errore';
+ else if(prevKo){st.gap=0;return maestria3?'maestria':'giusta_ripresa';} // v0.149.0 (chiesto dall'autore): la giusta dopo un errore parla sempre
  else if(maestria3)m='maestria';
- else if(prevKo)m='giusta_ripresa';
  else if(st.run===3||st.run===6||st.run===10)m='giusta_fila';
  if(!m||st.gap<GAP)return null;
  st.gap=0;return m;

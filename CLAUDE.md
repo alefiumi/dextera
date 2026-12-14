@@ -160,6 +160,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   (fumetti dopo le risposte, sul risultato, saluto del giorno, stati vuoti; modalità in Impostazioni; muto nelle prove valutate).
   v0.142.0: saluto della notte (0–5) con DEX assonnato (`dex-sleepy.webp`); sotto un DEX già visibile nuvoletta senza secondo DEX (`.dxsay-c`).
   v0.143.0: riga «DEX ti accompagna in <galassia>» anche nell'Universo; negli altri fumetti DEX sopra la nuvoletta, punta verso di lui; riga sopra la mappa su due righe.
+  v0.149.0: la giusta dopo un errore ha sempre la sua battuta (DEX sornione).
   v0.148.0: tre errori di fila con DEX determinato (`errore_fila`).
   v0.147.0: galassia completata con DEX sorpreso e battuta propria (`fine_galassia`).
   v0.146.0: sistema completato (ultimo esame superato) con DEX felice e battuta propria (`fine_sistema`).

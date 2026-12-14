@@ -50,12 +50,16 @@ test('mai la stessa battuta due volte di seguito; segnaposto sostituiti',()=>{
 test('nelle lezioni al massimo una battuta ogni 3 risposte',()=>{
  const st=V.nuovoStato();
  assert.equal(V.suRisposta(st,{ok:false}),'errore');          // la prima utile parla
- assert.equal(V.suRisposta(st,{ok:true}),null);               // ripresa, ma troppo presto
- assert.equal(V.suRisposta(st,{ok:false}),null);
- assert.equal(V.suRisposta(st,{ok:false,timeout:true}),'tempo');
+ assert.equal(V.suRisposta(st,{ok:true}),'giusta_ripresa');   // v0.149.0: la giusta dopo un errore parla sempre
+ assert.equal(V.suRisposta(st,{ok:false}),null);               // troppo presto
+ assert.equal(V.suRisposta(st,{ok:false,timeout:true}),null);
+ assert.equal(V.suRisposta(st,{ok:false}),'errore_fila');      // terzo di fila
+ assert.equal(V.suRisposta(st,{ok:true}),'giusta_ripresa');
+ assert.equal(V.suRisposta(st,{ok:true}),null);
+ assert.equal(V.suRisposta(st,{ok:true}),null);                // 3 di fila, ma troppo presto
  assert.equal(V.suRisposta(st,{ok:true}),null);
  assert.equal(V.suRisposta(st,{ok:true}),null);
- assert.equal(V.suRisposta(st,{ok:true}),'giusta_fila');       // 3 di fila
+ assert.equal(V.suRisposta(st,{ok:true}),'giusta_fila');       // 6 di fila
  const s2=V.nuovoStato();
  assert.equal(V.suRisposta(s2,{ok:true}),null);                // una giusta qualunque: niente
  assert.equal(V.suRisposta(s2,{ok:true,maestria3:true}),'maestria');

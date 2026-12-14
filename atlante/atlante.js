@@ -72,7 +72,9 @@ const LAYERS={
  visceri:{file:'visceri',n:'Visceri',c:null}};
 const V={};for(const k in LAYERS)V[k]=false;
 const FILES={};   // file -> {promise, loaded}
-const PKM={};     // 'pk:<id>' → manifesto di un pacchetto con un modello 3D (pkModels più sotto)
+const PKM={};
+const PKBLOB={};   // 'pk:<id>' → .glb mandato dal gestionale per l'anteprima (pkAnteprima più sotto)
+const ANTEPRIMA=new URLSearchParams(location.search).has('anteprima'); // aperto dal gestionale: niente pacchetti pubblicati     // 'pk:<id>' → manifesto di un pacchetto con un modello 3D (pkModels più sotto)
 const meshes=[];  // tutte le parti caricate
 const byName=new Map();
 // colore pastello stabile per gruppo (lobi dell'encefalo, organi…), con alcune scelte fisse
@@ -106,6 +108,7 @@ const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 // scarica (messaggio pkneed → pkready): l'atlante non chiama Supabase (la sua CSP permette solo la stessa origine)
 async function srcOf(file){
  const m=PKM[file];if(!m)return file+'.glb';
+ if(PKBLOB[file])return URL.createObjectURL(new Blob([PKBLOB[file]],{type:'model/gltf-binary'}));
  const key=new URL('../pacchetti/'+percorso(m,m.modello.file),location.href).href,cn='dextera-pk-'+m.id+'-'+m.versione;
  const get=async()=>{try{const r=await (await caches.open(cn)).match(key);return r?URL.createObjectURL(await r.blob()):null;}catch(e){return null;}};
  let u=await get();if(u)return u;
@@ -447,12 +450,33 @@ const descOf=b=>DATA.desc&&DATA.desc[b];
    Pacchetti «modello3d» pubblicati dal gestionale: l'app ne tiene l'elenco in localStorage (dextera-pacchetti, stessa origine). Ogni modello
    diventa uno strato in più (LAYERS['pk:<id>'], pannello Strati, «Dai pacchetti»), con i nomi delle sue parti dal manifesto. Solo dati: il
    .glb si legge con lo stesso caricatore degli altri strati. */
+function pkReg(m){
+ const k='pk:'+m.id;PKM[k]=m;
+ LAYERS[k]={file:k,n:m.modello.strato,c:m.modello.colore?parseInt(m.modello.colore.slice(1),16):0x9b8fd6};V[k]=false;TIPO[k]='📦 '+m.modello.strato;
+ for(const [b,x] of Object.entries(m.modello.parti)){DATA.names[k+':'+b]=[x.n,x.la||''];if(x.desc)DATA.desc[k+':'+b]=x.desc;}
+ return k;
+}
 function pkModels(){
+ if(ANTEPRIMA)return;
  let l=[];try{l=JSON.parse(localStorage.getItem('dextera-pacchetti')||'{}').list||[];}catch(e){}
- for(const p of l){const m=p&&p.manifesto;if(!m||m.tipo!=='modello3d'||PKM['pk:'+m.id]||valida(m).err.length)continue;
-  const k='pk:'+m.id;PKM[k]=m;
-  LAYERS[k]={file:k,n:m.modello.strato,c:m.modello.colore?parseInt(m.modello.colore.slice(1),16):0x9b8fd6};V[k]=false;TIPO[k]='📦 '+m.modello.strato;
-  for(const [b,x] of Object.entries(m.modello.parti)){DATA.names[k+':'+b]=[x.n,x.la||''];if(x.desc)DATA.desc[k+':'+b]=x.desc;}}
+ for(const p of l){const m=p&&p.manifesto;if(!m||m.tipo!=='modello3d'||PKM['pk:'+m.id]||valida(m).err.length)continue;pkReg(m);}
+}
+// anteprima dal gestionale (?anteprima, messaggio pkanteprima con manifesto e .glb non ancora pubblicati): lo strato si accende sopra lo
+// scheletro e si inquadra; si risponde con quante parti ci sono, quante senza nome e le dimensioni, per capire se unità e assi sono giusti
+async function pkAnteprima(d){
+ const m=d.man,r={type:'pkanteprima'};
+ try{
+  if(!ANTEPRIMA||!m||m.tipo!=='modello3d'||!(d.glb instanceof ArrayBuffer))throw new Error('anteprima non valida');
+  const k=pkReg(m);PKBLOB[k]=d.glb;
+  await loadFile(k);if(!V[k])await toggleLayer(k);
+  const ps=meshes.filter(x=>x.userData.layer===k),box=boxOf(ps),bones=boxOf(meshes.filter(x=>x.userData.layer==='ossa'));
+  const sz=box.getSize(new THREE.Vector3());
+  Object.assign(r,{ok:true,parti:ps.length,senza:ps.filter(x=>!DATA.names[x.userData.base]).length,dim:[sz.x,sz.y,sz.z].map(v=>+v.toFixed(3)),
+   dentro:!box.isEmpty()&&box.intersectsBox(bones)});
+  if(!box.isEmpty())frameBox(box);
+  S.mus=S.combo=S.lm=S.part=null;S.list='layers';refresh();
+ }catch(e){Object.assign(r,{ok:false,err:e.message||String(e)});}
+ toApp(r);
 }
 pkModels();
 // strati dei pacchetti per il corso aperto (dove.corsi vuoto = tutti)
@@ -1180,6 +1204,7 @@ window.addEventListener('message',e=>{
  if(e.data.type==='show'){setMini(e.data.mini);showRef(e.data);}
  else if(e.data.type==='mini')setMini(e.data.on);
  else if(e.data.type==='corso')useCorso(e.data);
+ else if(e.data.type==='pkanteprima')pkAnteprima(e.data);
  if(e.data.type==='game')startGame(e.data.set,e.data);
  else if(e.data.type==='theme')setTheme(e.data.theme,false);
 });

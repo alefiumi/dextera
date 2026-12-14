@@ -161,6 +161,42 @@ async function pubblica(f){
  V.pk.open=id;await loadPacchetti();H.status(`«${row.titolo}» ${ver} pubblicato: arriva nell'app alla prossima apertura con la rete.`);
 }
 
+/* ---------- anteprima 3D ----------
+   DexAtlante in una finestra (atlante/index.html?anteprima, stessa origine): riceve manifesto e .glb con un messaggio, accende lo strato
+   sopra lo scheletro e lo inquadra; risponde con parti, parti senza nome, misure e se tocca lo scheletro. Il modello non va sul server. */
+async function guarda3d(b){
+ const V=H.V,esc=H.esc;let m,buf;
+ if(b.dataset.src==='up'){const U=V.pk.up;m=U&&U.m;buf=m&&U.F[m.modello.file];}
+ else{const r=(V.pk.list||[]).find(x=>x.id===b.dataset.id&&x.versione===b.dataset.v);m=r&&r.manifesto;
+  if(m){H.say('Scarico il modello…');
+   const res=await fetch(SUPABASE_URL+'/storage/v1/object/public/'+BUCKET+'/'+percorso(m,m.modello.file).split('/').map(encodeURIComponent).join('/'),{cache:'no-store'}).catch(()=>null);
+   H.say('');if(!res||!res.ok){H.status('Non riesco a scaricare il modello dall\'archivio.',true);return;}
+   buf=await res.arrayBuffer();}}
+ if(!m||!buf){H.status('Modello non trovato.',true);return;}
+ let dlg=document.getElementById('pk3d');if(!dlg){dlg=document.createElement('dialog');dlg.id='pk3d';dlg.className='pk3d';dlg.setAttribute('aria-labelledby','pk3d-t');document.body.appendChild(dlg);}
+ dlg.innerHTML=`<form method="dialog"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="pk3d-t">🧊 «${esc(m.modello.strato)}» · ${esc(m.id)} ${esc(m.versione)}</h2><button class="btn" value="ok">Chiudi</button></div>
+  <p class="small" id="pk3d-st" role="status">Apro DexAtlante e carico il modello…</p>
+  <iframe title="Anteprima in DexAtlante" src="../atlante/index.html?anteprima=1"></iframe>
+  <p class="small mut">Tocca una parte per la sua scheda; Strati → «Dai pacchetti» lo spegne e lo riaccende. È solo un'anteprima: niente viene salvato.</p></form>`;
+ const fr=dlg.querySelector('iframe'),st=dlg.querySelector('#pk3d-st');
+ const on=e=>{
+  if(e.origin!==location.origin||e.source!==fr.contentWindow||!e.data||!e.data.bm)return;
+  if(e.data.type==='ready'){const c=buf.slice(0);fr.contentWindow.postMessage({bm:1,type:'pkanteprima',man:m,glb:c},location.origin,[c]);}
+  else if(e.data.type==='pkanteprima'){const d=e.data;
+   if(!d.ok){st.className='small msg err';st.textContent='Il modello non si carica: '+(d.err||'errore');return;}
+   const mx=Math.max(...d.dim),av=[];
+   if(mx>2.5)av.push('è più grande di un corpo intero: forse è in centimetri o millimetri (l\'atlante usa i metri)');
+   else if(mx<0.005)av.push('è minuscolo: controlla le unità (l\'atlante usa i metri)');
+   if(!d.dentro)av.push('non tocca lo scheletro: controlla posizione e assi (Y in alto, +Z davanti, −X lato destro)');
+   if(d.senza)av.push(d.senza+(d.senza===1?' pezzo senza nome':' pezzi senza nome')+' nel manifesto');
+   st.className='small'+(av.length?' msg':'');
+   st.textContent=`${d.parti} ${d.parti===1?'pezzo':'pezzi'} · ${d.dim.map(v=>v.toLocaleString('it-IT',{maximumFractionDigits:3})).join(' × ')} m`+(av.length?' · Da controllare: '+av.join('; ')+'.':' · Misure e posizione compatibili con lo scheletro.');}
+ };
+ addEventListener('message',on);
+ dlg.onclose=()=>{removeEventListener('message',on);dlg.onclose=null;dlg.innerHTML='';b.isConnected&&b.focus();};
+ dlg.returnValue='';dlg.showModal();dlg.querySelector('h2').tabIndex=-1;dlg.querySelector('h2').focus();
+}
+
 /* ---------- disegno ---------- */
 const STATO={bozza:'Bozza',pubblicato:'✅ Pubblicato',superato:'Superato',ritirato:'Ritirato'};
 function anteprima(m,urls,nome,glb){
@@ -169,7 +205,7 @@ function anteprima(m,urls,nome,glb){
  const mod=MO?`<details class="pka" open><summary>📦 <b>Strato «${esc(MO.strato)}»</b> <span class="tag">Modello 3D</span></summary>
   <p class="small">${esc(MO.file)}${g?` · ${g.tri.toLocaleString('it-IT')} triangoli (al massimo ${LIM.triangoli.toLocaleString('it-IT')}) · ${g.nodi.length} parti nel file`:''}${MO.colore?` · colore <span class="pkcol" style="background:${esc(MO.colore)}"></span> ${esc(MO.colore)}`:''}</p>
   <ul class="pkparti">${parti.map(([b,x])=>`<li><b>${esc(x.n)}</b>${x.la?` <i>${esc(x.la)}</i>`:''}${x.g?` · ${esc(x.g)}`:''} <span class="small mut">(${esc(b)})</span>${x.desc?`<br><span class="small">${esc(x.desc)}</span>`:''}</li>`).join('')}</ul>
-  <p class="small mut">Il modello si vede in DexAtlante (Strati → «Dai pacchetti») dopo la pubblicazione: qui non c'è il visualizzatore 3D.</p></details>`:'';
+  ${g?`<div class="row"><button class="btn" data-a="pk3d" data-src="up">🧊 Guarda in 3D</button><span class="small mut">Con lo scheletro dell'atlante, prima di salvare: controlla misure, posizione e nomi delle parti.</span></div>`:''}</details>`:'';
  return mod+(m.attivita||[]).map(a=>{
   let body='';
   if(a.motore==='quiz')body=`<ol class="pkq">${(a.domande||[]).map(q=>`<li><p>${esc(q.d)}</p>${img(q.img,q.alt)}<ul>${(q.o||[]).map((o,i)=>`<li${i===0?' class="ok"':''}>${i===0?'✔ ':''}${esc(o)}</li>`).join('')}</ul>${q.s?`<p class="small mut">Risposte scritte: ${esc(q.s.join(' · '))}</p>`:''}${q.x?`<p class="small">${esc(q.x)}</p>`:''}<p class="small mut">${esc(q.fonte||'senza fonte')} · ${esc(q.stato||'da verificare')}</p></li>`).join('')}</ol>`;
@@ -212,6 +248,7 @@ export function pacchettiHtml(){
      <div class="row">${r.stato!=='pubblicato'?`<form class="pkpub row" data-id="${esc(r.id)}" data-v="${esc(r.versione)}"><label class="f">Nota<input name="nota" maxlength="300" placeholder="facoltativa"></label><button class="btn acc" type="submit">${r.stato==='bozza'?'Pubblica':'Pubblica questa versione'}</button></form>`
       :`<button class="btn bad" data-a="pkritira" data-id="${esc(r.id)}">Ritira dall'app…</button>`}
       ${r.stato!=='pubblicato'?`<button class="btn" data-a="pkdel" data-id="${esc(r.id)}" data-v="${esc(r.versione)}" data-s="${esc(r.stato)}">${r.stato==='bozza'?'Elimina la bozza…':'Elimina questa versione…'}</button>`:''}
+      ${r.manifesto.tipo==='modello3d'?`<button class="btn" data-a="pk3d" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">🧊 Guarda in 3D</button>`:''}
       <button class="btn" data-a="pkjson" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">Scarica il manifesto</button></div></li>`).join('')}</ul>
     <div class="row pkdanger"><button class="btn bad" data-a="pkcancella" data-id="${esc(id)}" data-n="${rs.length}" data-pub="${pub?1:0}" aria-label="Elimina il pacchetto ${esc(t)}">🗑 Elimina il pacchetto…</button>
      <span class="small mut">Tutte le versioni (${rs.length}) e i loro file. Non si può annullare.</span></div></details>`;}).join('')
@@ -229,6 +266,7 @@ export async function pacchettiClick(a,b){
  if(a==='pksave')return salva();
  if(a==='pkpick'){H.$(b.dataset.v)?.click();return;}
  if(a==='pkannulla'){for(const u of Object.values(V.pk.up?.urls||{}))URL.revokeObjectURL(u);V.pk.up=null;H.render();document.querySelector('[data-a=pkpick]')?.focus();return;}
+ if(a==='pk3d')return guarda3d(b);
  const id=b.dataset.id,ver=b.dataset.v;
  if(a==='pkjson'){const r=V.pk.list.find(x=>x.id===id&&x.versione===ver);if(!r)return;
   const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(r.manifesto,null,1)],{type:'application/json'}));el.download=MANIFESTO;document.body.appendChild(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove();},1000);return;}

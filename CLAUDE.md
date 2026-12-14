@@ -179,6 +179,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   pubblicata (14/12/2026); **file SQL da applicare dall'autore**. Vedi «Pacchetti di contenuto» e `docs/pacchetti.md`.
 - Pacchetti: eliminare un pacchetto intero e le versioni non in uso (SQL: `20261223090000_dextera_pacchetti_elimina.sql`): v0.156.0,
   pubblicata (14/12/2026); **file SQL da applicare dall'autore**. Vedi `docs/pacchetti.md`, «Eliminare».
+- Pacchetti: «🧊 Guarda in 3D» nel gestionale (DexAtlante in una finestra con il modello non ancora pubblicato, `pkAnteprima()`): v0.157.0,
+  pubblicata (14/12/2026), nessun file SQL. Vedi `docs/pacchetti.md`, «Anteprima 3D».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

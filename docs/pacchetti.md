@@ -178,3 +178,12 @@ Pubblicato il 14/12/2026; file SQL da applicare.
   Funzione `dextera_admin_pacchetto_cancella(id)` (solo amministratori, registro «pacchetto eliminato»).
 - «Elimina questa versione…» anche per le versioni superate e ritirate, non solo per le bozze; la versione in uso no (prima si ritira).
 - Se l'archivio non toglie qualche file, il gestionale lo dice e indica la cartella da pulire dal pannello di Supabase.
+
+## Anteprima 3D nel gestionale (v0.157.0, nessun file SQL)
+- «🧊 Guarda in 3D» nell'anteprima del caricamento (prima di salvare: il modello non va sul server) e in ogni versione di un pacchetto `modello3d`
+  (il `.glb` si scarica dall'archivio). Apre DexAtlante in una finestra (`atlante/index.html?anteprima`, stessa origine; CSP del gestionale:
+  `frame-src 'self'`) e gli manda manifesto e `.glb` con un messaggio (`pkanteprima`, `pkAnteprima()` in `atlante.js`): lo strato si accende sopra
+  lo scheletro e si inquadra; si toccano le parti per vederne la scheda.
+- L'atlante risponde con il numero di pezzi, quelli senza nome nel manifesto, le misure in metri e se il modello tocca lo scheletro; il gestionale
+  avvisa se sembra in centimetri o millimetri (più di 2,5 m o meno di 5 mm) o fuori posto (assi sbagliati).
+- In anteprima l'atlante non legge i pacchetti pubblicati (`ANTEPRIMA`); chiudendo la finestra l'atlante si scarica.

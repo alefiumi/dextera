@@ -1,0 +1,95 @@
+-- Dextera: pacchetti di contenuto, rilascio 2 (modelli 3D nei pacchetti e motore «trova3d»; Dextera v0.155.0). Spiegazione in docs/pacchetti.md.
+-- Da applicare dall'autore dallo SQL Editor DOPO aver pubblicato l'app 0.155.0 e dopo 20261221090000_dextera_pacchetti.sql. Si può rieseguire.
+--
+-- Cambia solo il controllo del manifesto (private.pacchetto_valido: tipo «modello3d» con «modello», motore «trova3d», file .glb fino a
+-- 3 MB, 10 MB in tutto) e l'archivio dextera-pacchetti (file fino a 3 MB, anche model/gltf-binary). Tabella, funzioni e regole restano
+-- quelle del rilascio 1. Tenere uguali id, limiti e motori con js/pacchetto.js.
+
+create or replace function private.pacchetto_valido(m jsonb) returns void
+language plpgsql immutable set search_path = '' as $$
+declare a jsonb; f text; v jsonb; n int := 0; tot bigint := 0; na int;
+begin
+  if m is null or jsonb_typeof(m) <> 'object' or octet_length(m::text) > 524288 then
+    raise exception 'manifesto non valido' using errcode = 'P0001', hint = 'dextera_pk';
+  end if;
+  if m -> 'formato' is distinct from '1'::jsonb then
+    raise exception 'formato sconosciuto' using errcode = 'P0001', hint = 'dextera_pk_formato';
+  end if;
+  if coalesce(m ->> 'id', '') !~ '^[a-z0-9][a-z0-9-]{1,29}$'
+     or coalesce(m ->> 'versione', '') !~ '^(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$'
+     or coalesce(m ->> 'tipo', '') not in ('giochi', 'esercizi', 'modello3d')
+     or jsonb_typeof(m -> 'titolo') is distinct from 'string' or char_length(btrim(m ->> 'titolo')) not between 1 and 80
+     or jsonb_typeof(m -> 'licenza') is distinct from 'string' or char_length(btrim(m ->> 'licenza')) not between 1 and 120 then
+    raise exception 'campi del pacchetto non validi' using errcode = 'P0001', hint = 'dextera_pk';
+  end if;
+  -- modello 3D: solo nei pacchetti «modello3d», con il file .glb elencato in «file» e almeno una parte
+  if m ->> 'tipo' = 'modello3d' then
+    if jsonb_typeof(m -> 'modello') is distinct from 'object'
+       or coalesce(m -> 'modello' ->> 'file', '') !~ '\.glb$' or not coalesce(m -> 'file' ? (m -> 'modello' ->> 'file'), false)
+       or jsonb_typeof(m -> 'modello' -> 'strato') is distinct from 'string' or char_length(btrim(m -> 'modello' ->> 'strato')) not between 1 and 40
+       or jsonb_typeof(m -> 'modello' -> 'parti') is distinct from 'object'
+       or (select count(*) from jsonb_object_keys(m -> 'modello' -> 'parti')) not between 1 and 500 then
+      raise exception 'modello non valido' using errcode = 'P0001', hint = 'dextera_pk';
+    end if;
+  elsif m ? 'modello' then
+    raise exception 'modello in un pacchetto che non è «modello3d»' using errcode = 'P0001', hint = 'dextera_pk';
+  end if;
+  -- attività: da 1 a 100 (da 0 nei pacchetti «modello3d», che possono aggiungere solo lo strato)
+  if m ->> 'tipo' = 'modello3d' and not (m ? 'attivita') then na := 0;
+  elsif jsonb_typeof(m -> 'attivita') is distinct from 'array' then na := -1;
+  else na := jsonb_array_length(m -> 'attivita');
+  end if;
+  if na < 0 or na > 100 or (na = 0 and m ->> 'tipo' <> 'modello3d') then
+    raise exception 'attività non valide' using errcode = 'P0001', hint = 'dextera_pk_attivita';
+  end if;
+  if na > 0 then
+    for a in select * from jsonb_array_elements(m -> 'attivita') loop
+      if jsonb_typeof(a) <> 'object' or coalesce(a ->> 'id', '') !~ '^[a-z0-9][a-z0-9-]{0,29}$'
+         or coalesce(a ->> 'motore', '') not in ('quiz', 'trova', 'caso', 'trova3d')
+         or (a ->> 'motore' = 'trova3d' and coalesce(a ->> 'serie', '') not in ('ossa', 'muscoli', 'reperi', 'modello'))
+         or (a ->> 'serie' = 'modello' and m ->> 'tipo' <> 'modello3d') then
+        raise exception 'attività non valida' using errcode = 'P0001', hint = 'dextera_pk_attivita';
+      end if;
+    end loop;
+    if (select count(distinct x ->> 'id') from jsonb_array_elements(m -> 'attivita') x) <> na then
+      raise exception 'id di attività ripetuto' using errcode = 'P0001', hint = 'dextera_pk_attivita';
+    end if;
+  end if;
+  if m ? 'file' then
+    if jsonb_typeof(m -> 'file') <> 'object' then
+      raise exception 'file non validi' using errcode = 'P0001', hint = 'dextera_pk_file';
+    end if;
+    for f, v in select * from jsonb_each(m -> 'file') loop
+      n := n + 1;
+      if f !~ '^[a-z0-9][a-z0-9_-]{0,60}(/[a-z0-9][a-z0-9_-]{0,60}){0,3}\.(webp|png|jpe?g|glb)$'
+         or jsonb_typeof(v) <> 'object' or jsonb_typeof(v -> 'byte') is distinct from 'number'
+         or (v ->> 'byte')::numeric not between 1 and (case when f ~ '\.glb$' then 3145728 else 1048576 end)
+         or coalesce(v ->> 'sha256', '') !~ '^[0-9a-f]{64}$'
+         or (f ~ '\.glb$' and m ->> 'tipo' <> 'modello3d') then
+        raise exception 'file non valido: %', left(f, 80) using errcode = 'P0001', hint = 'dextera_pk_file';
+      end if;
+      tot := tot + (v ->> 'byte')::bigint;
+    end loop;
+    if n > 50 or tot > 10485760 then
+      raise exception 'troppi file' using errcode = 'P0001', hint = 'dextera_pk_file';
+    end if;
+  end if;
+end $$;
+revoke all on function private.pacchetto_valido(jsonb) from public, anon;
+
+-- ---------- Storage: anche i modelli .glb (fino a 3 MB l'uno) ----------
+do $$
+begin
+  if to_regclass('storage.buckets') is null then
+    raise notice 'Storage non trovato: nessun cambiamento all''archivio.';
+    return;
+  end if;
+  update storage.buckets set file_size_limit = 3145728,
+    allowed_mime_types = array['image/webp', 'image/png', 'image/jpeg', 'model/gltf-binary']
+    where id = 'dextera-pacchetti';
+  if not found then
+    raise notice 'Archivio dextera-pacchetti non trovato: applica prima 20261221090000_dextera_pacchetti.sql.';
+  end if;
+end $$;
+
+notify pgrst, 'reload schema';

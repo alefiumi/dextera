@@ -7,6 +7,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {OutlineEffect} from 'three/addons/effects/OutlineEffect.js';
 import {applyCorr} from '../js/correzioni.js';  // correzioni dei docenti accettate (copia dell'app, stessa origine)
 import {NOMI} from '../js/nomi.js';             // nomi a tema (DexAtlante), stesso file dell'app
+import {valida,parteId,percorso} from '../js/pacchetto.js'; // pacchetti di contenuto con un modello 3D (rilascio 2), stesso controllo dell'app
 // pagina aperta da sola (per esempio dalla revisione): titolo e intestazione dal nome unico; l'HTML ha lo stesso testo come riserva
 document.title='Dextera – '+NOMI.atlante+' 3D';{const hb=document.querySelector('body>header b');if(hb)hb.textContent=NOMI.atlante+' 3D';}
 
@@ -71,6 +72,7 @@ const LAYERS={
  visceri:{file:'visceri',n:'Visceri',c:null}};
 const V={};for(const k in LAYERS)V[k]=false;
 const FILES={};   // file -> {promise, loaded}
+const PKM={};     // 'pk:<id>' → manifesto di un pacchetto con un modello 3D (pkModels più sotto)
 const meshes=[];  // tutte le parti caricate
 const byName=new Map();
 // colore pastello stabile per gruppo (lobi dell'encefalo, organi…), con alcune scelte fisse
@@ -99,11 +101,33 @@ function groupColor(u){
 // parti da sostituire con la copia speculare dell'altro lato (correzioni alla fonte: testi/correzioni.json, tipo specchia)
 const MIRROR_FIX=DATA.specchia||{};
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+// indirizzo del file di uno strato: i .glb dell'atlante stanno accanto alla pagina; il modello di un pacchetto si legge dalla cache dei
+// pacchetti dell'app (dextera-pk-<id>-<versione>, controllato con l'impronta quando l'app l'ha scaricato) come blob; se non c'è, l'app lo
+// scarica (messaggio pkneed → pkready): l'atlante non chiama Supabase (la sua CSP permette solo la stessa origine)
+async function srcOf(file){
+ const m=PKM[file];if(!m)return file+'.glb';
+ const key=new URL('../pacchetti/'+percorso(m,m.modello.file),location.href).href,cn='dextera-pk-'+m.id+'-'+m.versione;
+ const get=async()=>{try{const r=await (await caches.open(cn)).match(key);return r?URL.createObjectURL(await r.blob()):null;}catch(e){return null;}};
+ let u=await get();if(u)return u;
+ if(window.parent===window)throw new Error('modello non salvato');
+ const ok=await new Promise(res=>{
+  const h=e=>{if(e.origin===location.origin&&e.data&&e.data.bm&&e.data.type==='pkready'&&e.data.id===m.id){clearTimeout(t);removeEventListener('message',h);res(!!e.data.ok);}};
+  const t=setTimeout(()=>{removeEventListener('message',h);res(false);},60000);
+  addEventListener('message',h);toApp({type:'pkneed',id:m.id});});
+ if(ok&&(u=await get()))return u;
+ throw new Error('modello non scaricato');
+}
 function loadFile(file){
- if(!FILES[file])FILES[file]={promise:new Promise((ok,ko)=>loader.load(file+'.glb',g=>{
+ if(!FILES[file])FILES[file]={promise:new Promise((ok,ko)=>{
+  // non scaricato (di solito: senza rete e strato non ancora salvato sul dispositivo). Si dimentica il tentativo,
+  // così con la rete si riprova; intanto si avvisa invece di restare su «Carico…».
+  const fail=e=>{delete FILES[file];S.loading=false;loadFail(file);ko(e);};
+  srcOf(file).then(url=>loader.load(url,g=>{
+  const pk=PKM[file];
   g.scene.traverse(o=>{
    if(!o.isMesh)return;o.geometry.computeVertexNormals();
-   const name=o.userData.name||o.name,inf=DATA.objs[name]||[file,'',''],base=baseOf(name); // il caricatore toglie punti e spazi da o.name: il nome vero resta in userData
+   // parti di un pacchetto: nome con davanti «pk:<id>:», così non si confondono con quelle dell'atlante
+   const name=(pk?file+':':'')+(o.userData.name||o.name),base=baseOf(name),inf=DATA.objs[name]||[file,'',pk?(pk.modello.parti[base.slice(file.length+1)]||{}).g||'':'']; // il caricatore toglie punti e spazi da o.name: il nome vero resta in userData
    const u={name,base,side:sideOf(name),layer:inf[0],mat:inf[1],g:inf[2],kind:kindOf(name),root:inf[0]==='muscoli'||inf[0]==='inserzioni'?rootOf(base):''};
    const L=LAYERS[u.layer]||LAYERS[file];
    u.own=u.layer==='inserzioni'?(u.kind==='e'?M_E:M_O):toon(u.mat==='Cartilage'&&u.layer!=='meningi'?FIX.Cartilage:L.c!==null?L.c:groupColor(u),u.layer==='nervi'||u.layer==='vasi');
@@ -122,12 +146,9 @@ function loadFile(file){
    geo.computeVertexNormals();bad.removeFromParent();bad.geometry=geo;bad.position.set(0,0,0);bad.rotation.set(0,0,0);bad.scale.set(1,1,1);bad.userData.fixed=true;scene.add(bad);}
   FILES[file].loaded=true;wakeHook();
   if(FILES.encefalo&&FILES.encefalo.loaded&&FILES.meningi&&FILES.meningi.loaded)makeShells();
+  if(pk&&url.startsWith('blob:'))URL.revokeObjectURL(url);
   ok();
- },undefined,e=>{
-  // non scaricato (di solito: senza rete e strato non ancora salvato sul dispositivo). Si dimentica il tentativo,
-  // così con la rete si riprova; intanto si avvisa invece di restare su «Carico…».
-  delete FILES[file];S.loading=false;loadFail(file);ko(e);
- }))};
+ },undefined,fail)).catch(fail);})};
  return FILES[file].promise;
 }
 function loadFail(file){
@@ -422,6 +443,22 @@ const TIPO={ossa:'Osso',muscoli:'Muscolo',fasce:'Fascia, tendine o borsa',legame
  nervi:'Nervo',meningi:'Meninge',sensi:'Organo di senso',vasi:'Vaso sanguigno',visceri:'Viscere'};
 const AI='<p class="note">Testo scritto dall\'AI: da verificare su un atlante.</p>';
 const descOf=b=>DATA.desc&&DATA.desc[b];
+/* ---------- modelli dei pacchetti (rilascio 2, docs/pacchetti.md) ----------
+   Pacchetti «modello3d» pubblicati dal gestionale: l'app ne tiene l'elenco in localStorage (dextera-pacchetti, stessa origine). Ogni modello
+   diventa uno strato in più (LAYERS['pk:<id>'], pannello Strati, «Dai pacchetti»), con i nomi delle sue parti dal manifesto. Solo dati: il
+   .glb si legge con lo stesso caricatore degli altri strati. */
+function pkModels(){
+ let l=[];try{l=JSON.parse(localStorage.getItem('dextera-pacchetti')||'{}').list||[];}catch(e){}
+ for(const p of l){const m=p&&p.manifesto;if(!m||m.tipo!=='modello3d'||PKM['pk:'+m.id]||valida(m).err.length)continue;
+  const k='pk:'+m.id;PKM[k]=m;
+  LAYERS[k]={file:k,n:m.modello.strato,c:m.modello.colore?parseInt(m.modello.colore.slice(1),16):0x9b8fd6};V[k]=false;TIPO[k]='📦 '+m.modello.strato;
+  for(const [b,x] of Object.entries(m.modello.parti)){DATA.names[k+':'+b]=[x.n,x.la||''];if(x.desc)DATA.desc[k+':'+b]=x.desc;}}
+}
+pkModels();
+// strati dei pacchetti per il corso aperto (dove.corsi vuoto = tutti)
+const pkKeys=()=>Object.keys(PKM).filter(k=>{const c=PKM[k].dove&&PKM[k].dove.corsi;return !c||!c.length||!S.corso||c.includes(S.corso);});
+const pkFonte=(m,b)=>{const x=m.modello.parti[b]||{},st=x.stato||'da verificare';
+ return `<p class="note">📦 Dal pacchetto «${esc(m.titolo)}» ${esc(m.versione)}${x.fonte?' · fonte: '+esc(x.fonte):''} · ${st==='verificato'||st==='corretto'?'✔ verificato':'da verificare'} · licenza: ${esc(m.licenza)}${m.crediti?' · '+esc(m.crediti):''}</p>`;};
 // viste del muscolo e reperi vicini ai punti di origine e inserzione
 function musTools(){
  const on=(k,t)=>`<button class="chip${S.mv===k?' on':''}" data-mv="${k}">${t}</button>`;
@@ -457,12 +494,12 @@ function panel(){
    (DATA.objs[l.parent]?'':'<p class="mut">La forma di questa parte non è nel modello (licenza non commerciale nella fonte): resta solo il punto.</p>')+
    `<div class="chips">${DATA.objs[l.parent]?`<button class="chip" data-part="${l.parent}">Vai all'osso</button>`:''}<button class="chip" data-go="home">Chiudi</button></div>`+(t?AI:'')+FONTE;
  }else if(S.part){
-  const u=S.part.userData,ls=u.layer==='ossa'?(lmByParent.get(u.name)||[]):[],t=descOf(u.base),brain=u.layer==='encefalo'||u.layer==='meningi';
-  h=`<div class="kick">${NOMI.atlante} 3D</div><div class="h">${itOf(u.base)} <i>${sideName(u.side)}</i></div><div class="mut"><i>${laOf(u.base)}</i> · ${u.base}</div>
+  const u=S.part.userData,ls=u.layer==='ossa'?(lmByParent.get(u.name)||[]):[],t=descOf(u.base),brain=u.layer==='encefalo'||u.layer==='meningi',pkm=PKM[u.layer];
+  h=`<div class="kick">${NOMI.atlante} 3D</div><div class="h">${pkm?esc(itOf(u.base)):itOf(u.base)} <i>${sideName(u.side)}</i></div><div class="mut"><i>${pkm?esc(laOf(u.base)):laOf(u.base)}</i>${pkm?'':' · '+u.base}</div>
    <div class="row">${u.org?(u.org==='vene'&&/sinus/i.test(u.base)?'Seno venoso':ORGN[u.org]):TIPO[u.layer]||''}${u.g&&u.g!=='Cranial meninges'&&!u.org?' · '+itOf(u.g):''}${u.layer==='inserzioni'?' · '+(u.kind==='o'?'origine':'inserzione'):''}${brain&&u.st>=0?' · strato: '+ST[u.st].n.toLowerCase():''}</div>`+
-   (t?`<p>${t}</p>`:'')+
+   (t?`<p>${pkm?esc(t):t}</p>`:'')+
    (ls.length?`<div class="sub">Reperi su questa parte (${ls.length})</div><div class="chips">${ls.map(l=>chip('',`data-lm="${l.id}"`,itOf(l.b))).join('')}</div>`:'')+
-   `<div class="chips">${musOf(S.part)?`<button class="chip on" data-mu="${musOf(S.part)}">Scheda del muscolo</button>`:''}${brain?'<button class="chip on" data-go="brain">🧠 Sezioni e strati</button>':''}${u.org?`<button class="chip on" data-sys="${sysOf(u.org)}">${SYS[sysOf(u.org)].ic} ${SYS[sysOf(u.org)].n}</button>`:''}<button class="chip" data-hide="1">Nascondi</button><button class="chip" data-go="layers">Strati</button><button class="chip" data-go="home">Chiudi</button></div>`+(t?AI:'')+FONTE;
+   `<div class="chips">${musOf(S.part)?`<button class="chip on" data-mu="${musOf(S.part)}">Scheda del muscolo</button>`:''}${brain?'<button class="chip on" data-go="brain">🧠 Sezioni e strati</button>':''}${u.org?`<button class="chip on" data-sys="${sysOf(u.org)}">${SYS[sysOf(u.org)].ic} ${SYS[sysOf(u.org)].n}</button>`:''}<button class="chip" data-hide="1">Nascondi</button><button class="chip" data-go="layers">Strati</button><button class="chip" data-go="home">Chiudi</button></div>`+(pkm?pkFonte(pkm,u.base.slice(u.layer.length+1)):(t?AI:'')+FONTE);
  }else if(S.list==='brain'){
   const on=(v,attr,txt)=>`<button class="chip${v?' on':''}" ${attr}>${txt}</button>`;
   h=`<div class="kick">${NOMI.atlante} 3D · sezioni e strati</div><div class="h">🧠 Encefalo</div>${S.loading?'<p class="mut">Carico encefalo e meningi…</p>':''}
@@ -492,6 +529,7 @@ function panel(){
    <div class="sub">Apparato locomotore</div><div class="chips">${lay('muscoli')}${lay('fasce')}${lay('legamenti')}${lay('inserzioni')}</div>
    <div class="sub">Sistema nervoso</div><div class="chips">${lay('encefalo')}${lay('midollo')}${lay('nervi')}${lay('meningi')}${lay('sensi')}<button class="chip" data-go="brain">🧠 Sezioni e strati</button></div>
    <div class="sub">Altri sistemi</div><div class="chips">${lay('vasi')}${lay('visceri')}${Object.entries(SYS).map(([k,x])=>`<button class="chip${S.on[k]?' on':''}" data-systog="${k}">${x.ic} ${x.n}</button>`).join('')}</div><p class="mut">Strati e sezioni di cuore e polmoni: pulsanti 🫀 e 🫁 nella barra in alto.</p>
+   ${pkKeys().length?`<div class="sub">📦 Dai pacchetti</div><div class="chips">${pkKeys().map(lay).join('')}</div>`:''}
    ${offlineHtml()}
    <div class="chips"><button class="chip" data-go="home">Chiudi</button></div>`;
  }else if(S.list==='muscles'){
@@ -711,6 +749,7 @@ const SETS={
  ossa:{n:'Ossa',ask:'Tocca l\'osso'},
  muscoli:{n:'Muscoli',ask:'Tocca il muscolo'},
  reperi:{n:'Reperi ossei',ask:'Tocca il repere'},
+ modello:{n:'Modello',ask:'Tocca'},
  oi:{n:'Origine e inserzione',ask:''},
  ricomponi:{n:'Ricomponi',ask:''},
  ponte:{n:'Tendine-ponte',ask:''},
@@ -877,18 +916,20 @@ const pickQ=()=>{const G=GAME,fams=[...new Set(G.pool.map(i=>i.fam))];let it,tri
  do{const f=fams[Math.floor(Math.random()*fams.length)],c=G.pool.filter(i=>i.fam===f);it=c[Math.floor(Math.random()*c.length)];}while((G.used.has(it.key)||it.key===G.last)&&++tries<50);
  G.used.add(it.key);G.last=it.key;return it;};
 // le parti che rispondono alla domanda (tutti e due i lati)
-const targets=it=>GAME.set==='neuro'?meshes.filter(m=>m.userData.base===it.ref&&m.userData.layer===it.lay):GAME.set==='nervi'?meshes.filter(m=>m.userData.layer==='nervi'&&crNum(m.userData)===it.key):GAME.set==='caso'?meshes.filter(m=>m.userData.layer==='muscoli'&&m.userData.root===it.root):GAME.set==='muscoli'?meshes.filter(m=>m.userData.layer==='muscoli'&&m.userData.root===it.key):GAME.set==='ossa'?meshes.filter(m=>m.userData.layer==='ossa'&&m.userData.base===it.key):[];
+const targets=it=>GAME.set==='neuro'?meshes.filter(m=>m.userData.base===it.ref&&m.userData.layer===it.lay):GAME.set==='nervi'?meshes.filter(m=>m.userData.layer==='nervi'&&crNum(m.userData)===it.key):GAME.set==='caso'?meshes.filter(m=>m.userData.layer==='muscoli'&&m.userData.root===it.root):GAME.set==='muscoli'?meshes.filter(m=>m.userData.layer==='muscoli'&&m.userData.root===it.key):GAME.set==='ossa'?meshes.filter(m=>m.userData.layer==='ossa'&&m.userData.base===it.key):GAME.set==='modello'?meshes.filter(m=>m.userData.base===it.key):[];
 const lmTargets=it=>LMS.filter(l=>l.b===it.key);
 async function startGame(set,extra){
  if(!SETS[set])return;
  if(extra){if(extra.cases)EXTRA.cases=extra.cases;if(extra.nc)EXTRA.nc=extra.nc;if(extra.neuro)EXTRA.neuro=extra.neuro;}
  const sel=SEL_ID[set]&&Array.isArray(extra?.sel)?new Map(extra.sel.filter(x=>x&&typeof x.id==='string'&&typeof x.key==='string').map(x=>[x.id,x.key])):null;
  GAME={set,q:0,total:8,hearts:3,score:0,gain:0,cur:null,locked:false,used:new Set(),last:null,pool:null,marks:[],zsel:sel,lab:sel?String(extra.lab||''):'',again:sel?{sel:extra.sel,lab:extra.lab}:null};
+ // gioco di un pacchetto (trova3d): a fine partita l'app mette il risultato sotto «pacchetto»; «Rigioca» riparte dallo stesso
+ GAME.pk=extra&&extra.pk&&typeof extra.pk.id==='string'?extra.pk.id:null;if(GAME.pk)GAME.again={sel:extra.sel,lab:extra.lab,pk:extra.pk};
  document.body.classList.add('game');
  S.mus=S.combo=S.lm=S.part=null;S.list=null;S.cut.ax=null;S.lev=0;S.mv='both';
  for(const k in V)V[k]=false;S.bones='on';S.allLm=false;S.on={cuore:false,polmoni:false};S.solo=null;meshes.forEach(m=>m.userData.hidden=false);
  S.loading=true;refresh();
- try{GAME.pool=await poolOf(set);
+ try{GAME.pool=set==='modello'?await pkPool(extra&&extra.pk):await poolOf(set);
  if(set==='oi'||set==='ponte')await Promise.all([loadFile('muscoli'),loadFile('inserzioni')]);
  if(set==='nervi')await Promise.all([loadFile('encefalo'),loadFile('nervi')]);}
  catch(e){GAME=null;document.body.classList.remove('game');S.loading=false;refresh();return;} // strato mancante offline: avviso in loadFail
@@ -907,9 +948,19 @@ async function startGame(set,extra){
   GAME.zbox=box.isEmpty()?null:box;}
  if(!GAME.pool.length){GAME.empty=true;refresh();return;}
  if(set==='caso')GAME.total=Math.min(5,GAME.pool.length);
+ if(set==='modello')GAME.total=Math.min(8,GAME.pool.length);
  if(set==='neuro'){GAME.total=Math.min(8,GAME.pool.length);S.bones='ghost';}
  if(set==='ricomponi')return startZone();
  nextGameQ();
+}
+// parti del modello di un pacchetto chieste dall'attività trova3d con serie «modello» (chiave di maestria pk.<pacchetto>.<parte>)
+async function pkPool(pk){
+ pkModels();const k='pk:'+(pk&&pk.id),m=PKM[k];if(!m)return [];
+ const a=(m.attivita||[]).find(x=>x.id===pk.act&&x.motore==='trova3d'&&x.serie==='modello');if(!a)return [];
+ await loadFile(k);V[k]=true;GAME.lab=a.titolo;
+ const ps=meshes.filter(x=>x.userData.layer===k),box=new THREE.Box3();ps.forEach(x=>box.expandByObject(x));GAME.zbox=box.isEmpty()?null:box;
+ return a.strutture.filter(b=>m.modello.parti[b]&&ps.some(x=>x.userData.base===k+':'+b))
+  .map(b=>({key:k+':'+b,n:m.modello.parti[b].n,la:m.modello.parti[b].la||'',fam:b,ck:parteId(m.id,b)}));
 }
 /* Ricomponi: le ossa di una zona diventano trasparenti; si sceglie un pezzo e si tocca il suo posto sul modello */
 function startZone(){
@@ -1052,7 +1103,7 @@ function gameTap(x,y){
 }
 function endGame(){
  const G=GAME,done=G.hearts>0&&G.q>=G.total;if(done)G.gain+=20;
- toApp({type:'end',done,set:G.set,score:G.score,total:G.q,gain:G.gain});G.over=true;G.cur=null;clearGameMarks();S.mus=null;refresh();
+ toApp({type:'end',done,set:G.set,score:G.score,total:G.q,gain:G.gain,...(G.pk?{pk:G.pk}:{})});G.over=true;G.cur=null;clearGameMarks();S.mus=null;refresh();
 }
 function quitGame(){if(GAME){clearGameMarks();if(SYS[GAME.set])S.on[GAME.set]=false;}GAME=null;S.mus=null;S.mv='both';S.bones='on';meshes.forEach(m=>m.userData.hidden=false);document.body.classList.remove('game');for(const k in V)V[k]=false;S.allLm=false;S.list=null;refresh();setView('front');}
 // risposta del gioco origine e inserzione: aree in blu (origine) e arancione (inserzione), testo della scheda
@@ -1114,6 +1165,7 @@ function setMini(on){document.body.classList.toggle('mini',!!on);wakeHook(2500);
 /* DexAtlante (v0.133.0): l'app manda il corso aperto quando cambia (sys: 'encefalo', 'cuore', 'polmoni' o null = vista iniziale,
    da MODULI in js/dex.js). Riparte da una scena pulita e apre il pannello dell'apparato; mai durante una partita o nella vista ridotta. */
 function useCorso(d){
+ S.corso=d&&d.corso||null;
  if(GAME||document.body.classList.contains('mini'))return;
  S.mus=S.combo=S.lm=S.part=null;S.q='';S.solo=null;S.cut.ax=null;S.lev=0;S.allLm=false;S.bones='on';
  for(const k in V)V[k]=false;S.on={cuore:false,polmoni:false};meshes.forEach(m=>m.userData.hidden=false);
@@ -1273,4 +1325,4 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){renderer.setAnimationLoop(null);freeGPU();}
  else{renderer.setAnimationLoop(loop);for(const m of meshes)if(m.visible)m.userData.gpu=true;freed=false;wake();}
 });
-window.__proto={DATA,S,V,LAYERS,meshes,byName,LMS,poolOf,camera,controls,renderer,refresh,toggleLayer,showMuscle,showCombo,showLandmark,selectPart,findPart,pickPart,pickLandmark,setView,openBrain,setCut,setLevel,pts,startGame,gameTap,poolOf,boneHit,distToArea,get GAME(){return GAME;}};
+window.__proto={DATA,S,V,LAYERS,PKM,meshes,byName,LMS,poolOf,camera,controls,renderer,refresh,toggleLayer,showMuscle,showCombo,showLandmark,selectPart,findPart,pickPart,pickLandmark,setView,openBrain,setCut,setLevel,pts,startGame,gameTap,poolOf,boneHit,distToArea,get GAME(){return GAME;}};

@@ -101,17 +101,18 @@ export function renderMenu(){
   mb('3d-nervi','🔢','Nervi cranici','Alla base dell\'encefalo')+
   (P.ready()&&P.neuro3d().length?mb('3d-neuro','🧠','Neurologia','Le strutture del sistema, sul modello'):'')+
   mb('3d-cuore','🫀','Cuore e grandi vasi','Camere, coronarie, grandi vasi')+
-  mb('3d-polmoni','🫁','Polmoni','Lobi e bronchi'),'d3')+'</div>';
+  mb('3d-polmoni','🫁','Polmoni','Lobi e bronchi'),'d3')+
+  pkSecs('3D')+'</div>';
  clearMarks();if(zsat)showZone(zsat);
 }
 // pacchetti di contenuto pubblicati dal gestionale (js/pacchetti.js): una sezione per pacchetto, nel posto scelto (dove.palestra: «2D»
 // dopo i puzzle, «quiz» dopo i quiz), solo nei corsi di dove.corsi (vuoto = tutti) e solo le attività con qualcosa da giocare
-const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺'};
+const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊'};
 // senza figura (Palestra delle galassie senza giochi, gymEmpty in ui.js): solo i pacchetti scritti per il sistema aperto, solo quiz e casi
 export function pkSecs(dove,senzaFigura=false){
  const c=P.ready()?P.corso()?.id:null;
- return pkList(c).filter(m=>(m.dove?.palestra||'quiz')===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c))).map(m=>{
-  const t=m.attivita.filter(a=>!(senzaFigura&&a.motore==='trova')&&(a.motore==='caso'||packSlots(m,a).length)).map(a=>`<button class="mode tile" data-mode="pk" data-pk="${esc(m.id)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||PK_ICO[a.motore])}</span><b>${esc(a.titolo)}</b><small>${esc(a.descrizione||MOTORI[a.motore])}</small></button>`).join('');
+ return pkList(c).filter(m=>(m.dove?.palestra||(m.tipo==='modello3d'?'3D':'quiz'))===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c))).map(m=>{
+  const t=(m.attivita||[]).filter(a=>!(senzaFigura&&(a.motore==='trova'||a.motore==='trova3d'))&&(a.motore==='caso'||a.motore==='trova3d'||packSlots(m,a).length)).map(a=>`<button class="mode tile" data-mode="pk" data-pk="${esc(m.id)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||PK_ICO[a.motore])}</span><b>${esc(a.titolo)}</b><small>${esc(a.descrizione||MOTORI[a.motore])}</small></button>`).join('');
   return t?`<h3 class="gsec gc-pk"><span class="tag">${esc(PK_TIPI[m.tipo]||'Giochi')}</span>${esc(m.titolo)}</h3>${m.descrizione?`<p class="mut pkd">${esc(m.descrizione)}</p>`:''}<div class="tiles gc-pk">${t}</div>`:'';
  }).join('');
 }

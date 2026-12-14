@@ -2,7 +2,8 @@
 
 **Stato: rilascio 1 fatto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`), pubblicato e file SQL applicato il 14/12/2026.** Proposta del 14/12/2026 approvata
 dall'autore («Sì, rilascio 1»); alle domande aperte valgono le risposte consigliate: carica solo l'amministratore, pacchetti tutti liberi.
-Il rilascio 2 (modelli 3D, tipo `modello3d`) è solo proposto. Cosa c'è davvero nel codice: sezione «Com'è fatto (rilascio 1)» in fondo.
+Rilascio 2 (modelli 3D e motore `trova3d`): v0.155.0, file SQL `20261222090000_dextera_pacchetti_3d.sql`, pubblicato il 14/12/2026; file SQL da applicare. Cosa c'è davvero nel
+codice: sezioni «Com'è fatto» in fondo.
 
 Obiettivo dell'autore: dal gestionale si inseriscono giochi, esercizi e modelli 3D nuovi per la Palestra e per DexAtlante, impacchettati
 secondo uno standard, e l'app li usa senza una nuova versione del codice.
@@ -143,3 +144,29 @@ Differenze dalla proposta qui sopra, decise scrivendo il codice:
 - **Versione dell'app**: `app_min` più nuova dell'app → il pacchetto è ignorato; un motore sconosciuto → il pacchetto è ignorato.
 - **Prove**: `node --test docs/pacchetti.test.mjs` (validatore); SQL provato su PGlite (48 prove: permessi, versioni, pubblica/ritira/elimina);
   gestionale e app in Chrome con un finto Supabase (59 prove, script nella cartella delle note della sessione).
+
+## Com'è fatto (rilascio 2, v0.155.0)
+Differenze dalla proposta, decise scrivendo il codice:
+- **Tipo `modello3d`**: un pacchetto con `modello` = `{file: "m/anca.glb", strato: "Anca", colore: "#7c3aed", parti: {<nome del nodo senza .r/.l>:
+  {n, la, g, desc, fonte, stato}}}`. Il `.glb` (glTF 2.0, al massimo 3 MB e 300.000 triangoli, estensioni solo `EXT_meshopt_compression` e
+  `KHR_mesh_quantization`, unità in metri e assi dell'atlante: Y in alto, +Z davanti, −X lato destro) diventa uno **strato** in DexAtlante:
+  pannello Strati, sezione «📦 Dai pacchetti» (solo nei corsi di `dove.corsi`, vuoto = tutti). Un nodo per parte, con un solo materiale; i nodi
+  con `.r`/`.l` in fondo al nome sono i due lati della stessa parte. Le parti senza voce in `parti` si vedono ma non hanno nome (avviso).
+  Le attività sono facoltative (un modello può aggiungere solo lo strato). Solo `ancora: corpo` (strato sopra lo scheletro): l'apparato a sé
+  («scena», come Cuore e vasi) è rimandato.
+- **Scheda della parte**: nome italiano e latino, gruppo, descrizione e, al posto di «Z-Anatomy», «📦 Dal pacchetto … · fonte · verificato o da
+  verificare · licenza · crediti». Le parti stanno sotto il nome interno `pk:<id>:<parte>` (mai mostrato), così non si confondono con l'atlante.
+- **Motore `trova3d`**: `serie` `ossa`, `muscoli` o `reperi` (strutture dell'atlante, id come nei passi: `o.femur`, `<muscolo>`, `r.<repere>`; la
+  partita è quella dei giochi 3D di sempre con solo quelle strutture, chiavi di maestria `3d:<serie>:…` in comune) oppure `modello` (le parti del
+  modello del pacchetto, chiave `pk.<pacchetto>.<parte>`). Tessere nella Palestra (sezione `3D`, predefinita per i pacchetti `modello3d`).
+  Fine partita in coda con `module: 'pacchetto'`.
+- **File del modello**: niente indirizzo virtuale nel service worker. L'atlante legge il `.glb` dalla cache del pacchetto (`dextera-pk-<id>-<versione>`,
+  già controllato con l'impronta dall'app) come blob; se non c'è, chiede all'app di scaricarlo (messaggio `pkneed` → `pkready`), perché la CSP
+  dell'atlante non permette Supabase. Nessun cambio di CSP. Atlante aperto da solo e senza la copia: avviso come per gli strati non salvati.
+- **Gestionale**: legge il `.glb` (intestazione, estensioni richieste, triangoli, nomi dei nodi), controlla che ogni parte del manifesto ci sia e che
+  le strutture delle serie dell'atlante esistano (`atlante/dati.json`); l'anteprima elenca strato, parti e strutture con i nomi italiani. Niente
+  visualizzatore 3D nel gestionale: il modello si guarda in DexAtlante dopo la pubblicazione (si può ritirare subito).
+- **Server** (`20261222090000_dextera_pacchetti_3d.sql`): nuovo `private.pacchetto_valido` (tipo, `modello`, `trova3d` e serie, `.glb` fino a 3 MB solo
+  nei modelli, 10 MB in tutto) e archivio con file fino a 3 MB anche `model/gltf-binary`. Tabelle e funzioni del rilascio 1 invariate.
+- **Prove**: `node --test docs/pacchetti.test.mjs` (22); SQL su PGlite (67); browser con finto Supabase: rilascio 1 (59) e rilascio 2 (46: gestionale,
+  Palestra, gioco sulle ossa e sulle parti con tocchi veri sul modello, strato e scheda in DexAtlante, 375 px).

@@ -44,3 +44,27 @@ test('versioni e id',async()=>{
  assert.equal(percorso({id:'p',versione:'1.0.0'},'img/a.png'),'p/1.0.0/img/a.png');
  assert.equal(await sha256(new TextEncoder().encode('abc')),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
+
+// ---------- rilascio 2: modelli 3D e trova3d ----------
+const m3=()=>({formato:1,id:'anca-3d',versione:'1.0.0',tipo:'modello3d',titolo:'Anca 3D',licenza:'CC BY-SA 4.0',
+ modello:{file:'m/anca.glb',strato:'Anca',colore:'#7c3aed',parti:{Acetabolo:{n:'Acetabolo',la:'Acetabulum'}}},file:{'m/anca.glb':{byte:2000000,sha256:SHA}},
+ attivita:[{id:'p',motore:'trova3d',titolo:'Parti',serie:'modello',strutture:['Acetabolo']},{id:'o',motore:'trova3d',titolo:'Ossa',serie:'ossa',strutture:['o.femur']}]});
+const c3={glb:{'m/anca.glb':{nodi:['Acetabolo.r','Acetabolo.l'],ext:['KHR_mesh_quantization'],tri:100}},atlante:(s,id)=>s==='ossa'&&id==='o.femur'};
+test('modello3d giusto',()=>assert.deepEqual(valida(m3(),c3).err,[]));
+test('modello3d senza attività',()=>{const m=m3();delete m.attivita;assert.deepEqual(valida(m,c3).err,[]);});
+test('modello: obbligatorio e solo in modello3d',()=>{const m=m3();delete m.modello;assert.ok(valida(m,c3).err.some(e=>/modello/.test(e)));
+ const g=base();g.modello={file:'x.glb'};assert.ok(valida(g,ctx).err.some(e=>/modello3d/.test(e)));});
+test('glb: 3 MB e solo nei modelli',()=>{const m=m3();m.file['m/anca.glb'].byte=3200000;assert.ok(valida(m,c3).err.some(e=>/3 MB/.test(e)));
+ const g=base();g.file['m/x.glb']={byte:10,sha256:SHA};assert.ok(valida(g,ctx).err.some(e=>/modello3d/.test(e)));});
+test('glb letto: parti, estensioni, triangoli',()=>{
+ const m=m3();m.modello.parti.Pube={n:'Pube'};assert.ok(valida(m,c3).err.some(e=>/«Pube»: nel \.glb/.test(e)));
+ assert.ok(valida(m3(),{...c3,glb:{'m/anca.glb':{nodi:['Acetabolo'],ext:['KHR_draco_mesh_compression'],tri:1}}}).err.some(e=>/draco/i.test(e)));
+ assert.ok(valida(m3(),{...c3,glb:{'m/anca.glb':{nodi:['Acetabolo'],ext:[],tri:400000}}}).err.some(e=>/triangoli/.test(e)));
+ assert.ok(valida(m3(),{...c3,glb:{'m/anca.glb':{nodi:['Acetabolo','Altro'],ext:[],tri:1}}}).avv.some(e=>/senza nome/.test(e)));});
+test('parti: nome senza lato',()=>{const m=m3();m.modello.parti['Acetabolo.r']={n:'X'};assert.ok(valida(m,c3).err.some(e=>/senza il lato/.test(e)));});
+test('trova3d: serie e strutture',()=>{
+ const m=m3();m.attivita[1].strutture=['o.nessuno'];assert.ok(valida(m,c3).err.some(e=>/non c'è tra ossa/.test(e)));
+ const n=m3();n.attivita[0].strutture=['Pube'];assert.ok(valida(n,c3).err.some(e=>/non è tra le «parti»/.test(e)));
+ const g=base();g.attivita.push({id:'x',motore:'trova3d',titolo:'X',serie:'modello',strutture:['a']});assert.ok(valida(g,ctx).err.some(e=>/solo in un pacchetto «modello3d»/.test(e)));
+ const h=m3();h.attivita[0].serie='html';assert.ok(valida(h,c3).err.some(e=>/serie/.test(e)));});
+test('chiave di una parte',async()=>{const {parteId}=await import('../js/pacchetto.js');assert.equal(parteId('anca-3d','Grande trocantere'),'pk.anca-3d.grande-trocantere');});

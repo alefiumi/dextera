@@ -175,6 +175,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Vedi «DEX e DexAtlante» e `docs/dex/`.
 - Pacchetti di contenuto, rilascio 1 (SQL: `20261221090000_dextera_pacchetti.sql`): v0.154.0, pubblicata (14/12/2026); file SQL applicato dall'autore (14/12/2026, `dextera_pacchetti()` risponde, bucket presente). Vedi «Pacchetti di
   contenuto» e `docs/pacchetti.md`. Ordine: pubblicare l'app, poi applicare il file SQL (senza il file l'app non mostra pacchetti e il gestionale lo dice).
+- Pacchetti di contenuto, rilascio 2: modelli 3D (strati in DexAtlante) e motore `trova3d` (SQL: `20261222090000_dextera_pacchetti_3d.sql`): v0.155.0,
+  pubblicata (14/12/2026); **file SQL da applicare dall'autore**. Vedi «Pacchetti di contenuto» e `docs/pacchetti.md`.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1849,7 +1851,11 @@ immagini. **Solo dati, mai codice**: le attività usano i motori dell'app (`quiz
   coda `module: 'pacchetto'`. Le immagini si leggono dall'archivio pubblico di Supabase; nessun cambio della CSP dell'app.
 - Gestionale: `admin/pacchetti.js`, sezione «📦 Pacchetti» (solo amministratori; `img-src` del gestionale con `blob:` per l'anteprima). Una versione
   pubblicata non cambia mai: per correggere si carica una versione più alta.
-- Solo amministratori caricano; pacchetti tutti liberi (nessun prodotto né accesso). Modelli 3D (`modello3d`) rimandati al rilascio 2.
+- Solo amministratori caricano; pacchetti tutti liberi (nessun prodotto né accesso).
+- Rilascio 2 (v0.155.0, file SQL `20261222090000_dextera_pacchetti_3d.sql`): tipo `modello3d` (un `.glb` ≤ 3 MB con il significato delle parti) che
+  diventa uno strato in DexAtlante («📦 Dai pacchetti», `pkModels()` in `atlante.js`, parti sotto il nome `pk:<id>:<parte>`); l'atlante legge il modello
+  dalla cache del pacchetto o lo fa scaricare all'app (`pkneed`/`pkready`, `pkScarica()`), senza toccare la sua CSP. Motore `trova3d` (serie `ossa`,
+  `muscoli`, `reperi` dell'atlante o `modello`; `play3dPk()` in `ui.js`, set `modello` e `pkPool()` nell'atlante). Apparati a sé dai pacchetti: rimandati.
 
 ## Tour e guida (v0.119.0, nessun SQL)
 Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere dell'interfaccia con lo sfondo scurito (non schede a tutto schermo).

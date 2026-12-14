@@ -1,21 +1,29 @@
-/* Pacchetto Dextera (formato 1): schema e controlli, senza DOM e senza import. Lo usano l'app (js/pacchetti.js), il gestionale
+/* Pacchetto Dextera (formato 1; rilascio 2: modelli 3D e motore trova3d): schema e controlli, senza DOM e senza import. Lo usano l'app (js/pacchetti.js), il gestionale
    (admin/pacchetti.js) e la prova da riga di comando (node --test docs/pacchetti.test.mjs). Spiegazione in docs/pacchetti.md.
    Un pacchetto contiene solo dati, mai codice: i giochi li fanno i motori dell'app (MOTORI). Il server ricontrolla la forma
    (private.pacchetto_valido nel file SQL dei pacchetti): tenere uguali id, limiti e motori. */
 
 export const FORMATO=1;
 export const MANIFESTO='dextera-pack.json';
-// motori dell'app (rilascio 1): quiz a scelta o con risposta scritta, «tocca sulla figura» con strutture esistenti, caso clinico
-export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico'};
-export const TIPI={giochi:'Giochi',esercizi:'Esercizi'};
+// motori dell'app: quiz a scelta o con risposta scritta, «tocca sulla figura» con strutture esistenti, caso clinico (rilascio 1);
+// «tocca sul modello 3D» con ossa, muscoli e reperi dell'atlante o con le parti del modello del pacchetto (rilascio 2)
+export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D'};
+export const TIPI={giochi:'Giochi',esercizi:'Esercizi',modello3d:'Modello 3D'};
+// serie del motore trova3d: le prime tre sono i giochi 3D di sempre (id come nei passi: o.<osso>, <muscolo>, r.<repere>)
+export const SERIE3D={ossa:'Ossa',muscoli:'Muscoli',reperi:'Reperi',modello:'Parti del modello'};
+// estensioni glTF che l'atlante sa leggere (GLTFLoader con il decodificatore meshopt); Draco no
+export const GLB_EXT=['EXT_meshopt_compression','KHR_mesh_quantization'];
 export const STATI=['da verificare','verificato','corretto'];
-export const SEZIONI={quiz:'Quiz','2D':'Sulla figura'};
-export const EST={webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'};
-export const LIM={file_byte:1048576,tot_byte:5242880,file:50,attivita:100,domande:100,strutture:200,manifesto:524288};
+export const SEZIONI={quiz:'Quiz','2D':'Sulla figura','3D':'Sul modello 3D'};
+export const EST={webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',glb:'model/gltf-binary'};
+export const LIM={file_byte:1048576,glb_byte:3145728,tot_byte:10485760,file:50,attivita:100,domande:100,strutture:200,parti:500,triangoli:300000,manifesto:524288};
 
 const ID=/^[a-z0-9][a-z0-9-]{1,29}$/,AID=/^[a-z0-9][a-z0-9-]{0,29}$/,VER=/^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})$/;
-const PATH=/^[a-z0-9][a-z0-9_-]{0,60}(\/[a-z0-9][a-z0-9_-]{0,60}){0,3}\.(webp|png|jpe?g)$/;
-const SHA=/^[0-9a-f]{64}$/;
+const PATH=/^[a-z0-9][a-z0-9_-]{0,60}(\/[a-z0-9][a-z0-9_-]{0,60}){0,3}\.(webp|png|jpe?g|glb)$/;
+const SHA=/^[0-9a-f]{64}$/,COL=/^#[0-9a-f]{6}$/i;
+// nome della parte senza il lato (.r destro, .l sinistro), come baseOf nell'atlante
+export const baseParte=n=>String(n).replace(/\.[rl]$/,'');
+export const slugParte=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const str=(v,min,max)=>typeof v==='string'&&v.trim().length>=min&&v.length<=max;
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 export const verOk=v=>typeof v==='string'&&VER.test(v);
@@ -25,9 +33,11 @@ export function cmpVer(a,b){
  const p=v=>String(v||'0').replace(/^v/,'').split('.').map(x=>parseInt(x,10)||0);
  const x=p(a),y=p(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;
 }
-const CAMPI_TOP=['formato','id','versione','tipo','titolo','descrizione','app_min','dove','licenza','crediti','offline','attivita','file'];
+const CAMPI_TOP=['formato','id','versione','tipo','titolo','descrizione','app_min','dove','licenza','crediti','offline','modello','attivita','file'];
 const CAMPI_ATT={quiz:['id','motore','titolo','descrizione','icona','domande'],trova:['id','motore','titolo','descrizione','icona','strutture'],
- caso:['id','motore','titolo','descrizione','icona','indizi','opzioni','risposta','spiegazione','fonte','stato','img','alt']};
+ caso:['id','motore','titolo','descrizione','icona','indizi','opzioni','risposta','spiegazione','fonte','stato','img','alt'],
+ trova3d:['id','motore','titolo','descrizione','icona','serie','strutture']};
+const CAMPI_MOD=['file','strato','colore','parti'],CAMPI_PARTE=['n','la','g','desc','fonte','stato'];
 const CAMPI_DOM=['id','d','o','x','s','img','alt','fonte','stato'];
 
 /* Controlla un manifesto. ctx (facoltativo):
@@ -35,6 +45,8 @@ const CAMPI_DOM=['id','d','o','x','s','img','alt','fonte','stato'];
      coincidere; se il manifesto non ha «file», si possono passare i file e il gestionale li scrive con compila();
    - modulo: funzione sid → modulo ('corpo', 'cervello', 'cuore', 'polmoni') o null se la struttura non esiste (app e gestionale);
    - corsi: Set degli id dei corsi della mappa;
+   - atlante: funzione (serie, id) → true se la struttura c'è nell'atlante 3D (gestionale, da atlante/dati.json);
+   - glb: {percorso: {nodi: [nomi], ext: [estensioni richieste], tri: triangoli}} dei modelli letti dal gestionale;
    - app: versione dell'app che lo usa (avviso se app_min è più nuova).
    Restituisce {err: [testi], avv: [testi]}: con un errore il pacchetto non si pubblica e l'app lo ignora. */
 export function valida(m,ctx={}){
@@ -45,7 +57,7 @@ export function valida(m,ctx={}){
  if(m.formato!==FORMATO)E(`«formato» deve essere ${FORMATO} (questo è il formato che l'app conosce).`);
  if(!idOk(m.id))E('«id»: da 2 a 30 caratteri, lettere minuscole, cifre e trattini, senza spazi (es. «anca-quiz»).');
  if(!verOk(m.versione))E('«versione»: tre numeri separati da punti, es. «1.0.0».');
- if(!(m.tipo in TIPI))E('«tipo»: «giochi» o «esercizi» (i modelli 3D arrivano con il rilascio 2).');
+ if(!(m.tipo in TIPI))E('«tipo»: «giochi», «esercizi» o «modello3d».');
  if(!str(m.titolo,1,80))E('«titolo»: da 1 a 80 caratteri.');
  if(m.descrizione!=null&&!str(m.descrizione,0,300))E('«descrizione»: al massimo 300 caratteri.');
  if(m.app_min!=null){if(!/^v?\d+\.\d+\.\d+$/.test(String(m.app_min)))E('«app_min»: versione dell\'app, es. «0.154.0».');
@@ -68,14 +80,16 @@ export function valida(m,ctx={}){
   const ks=Object.keys(F);let tot=0;
   if(ks.length>LIM.file)E(`Troppi file (al massimo ${LIM.file}).`);
   for(const p of ks){const f=F[p];
-   if(!PATH.test(p)||p.includes('..'))E(`File «${p}»: nome non valido (minuscole, cifre, - e _, al massimo 4 cartelle; solo .webp, .png, .jpg).`);
+   if(!PATH.test(p)||p.includes('..'))E(`File «${p}»: nome non valido (minuscole, cifre, - e _, al massimo 4 cartelle; solo .webp, .png, .jpg, .glb).`);
    if(!isObj(f)||!Number.isInteger(f.byte)||f.byte<1||!SHA.test(f.sha256||'')){E(`File «${p}»: servono «byte» e «sha256».`);continue;}
-   if(f.byte>LIM.file_byte)E(`File «${p}»: troppo grande (al massimo 1 MB).`);
+   const glb=p.endsWith('.glb');
+   if(f.byte>(glb?LIM.glb_byte:LIM.file_byte))E(`File «${p}»: troppo grande (al massimo ${glb?'3 MB per un modello':'1 MB per un\'immagine'}).`);
+   if(glb&&m.tipo!=='modello3d')E(`File «${p}»: i modelli .glb stanno solo nei pacchetti di tipo «modello3d».`);
    tot+=f.byte;
    if(ctx.file){const g=ctx.file[p];if(!g)E(`File «${p}»: elencato nel manifesto ma non caricato.`);
     else if(g.byte!==f.byte||g.sha256!==f.sha256)E(`File «${p}»: non è quello del manifesto (dimensione o impronta diversa).`);}
   }
-  if(tot>LIM.tot_byte)E('File troppo grandi in tutto (al massimo 5 MB).');
+  if(tot>LIM.tot_byte)E('File troppo grandi in tutto (al massimo 10 MB).');
   if(ctx.file)for(const p of Object.keys(ctx.file))if(!(p in F)&&p!==MANIFESTO)A(`File «${p}» caricato ma non elencato nel manifesto: non si usa.`);
  }
  const img=(x,dove)=>{if(x.img==null)return;
@@ -88,9 +102,43 @@ export function valida(m,ctx={}){
  const opzioni=(o,dove)=>{
   if(!Array.isArray(o)||o.length<2||o.length>6||o.some(x=>!str(x,1,200))){E(`${dove}: da 2 a 6 opzioni, testi da 1 a 200 caratteri.`);return;}
   const n=o.map(x=>x.trim().toLowerCase());if(new Set(n).size!==n.length)E(`${dove}: due opzioni uguali.`);};
- // attività
- const AT=m.attivita;
- if(!Array.isArray(AT)||!AT.length||AT.length>LIM.attivita){E(`«attivita»: da 1 a ${LIM.attivita} attività.`);return {err,avv};}
+ // modello 3D: un .glb del pacchetto e il significato delle sue parti (nome italiano e latino, gruppo, descrizione)
+ const MO=m.modello,PARTI=new Set();
+ if(m.tipo==='modello3d'){
+  if(!isObj(MO))E('«modello»: obbligatorio nei pacchetti «modello3d» ({file, strato, parti}).');
+  else{
+   for(const k of Object.keys(MO))if(!CAMPI_MOD.includes(k))A(`«modello.${k}» sconosciuto: si ignora.`);
+   if(typeof MO.file!=='string'||!MO.file.endsWith('.glb')||!(isObj(F)&&MO.file in F))E('«modello.file»: il .glb del pacchetto, elencato in «file».');else usati.add(MO.file);
+   if(!str(MO.strato,1,40))E('«modello.strato»: il nome dello strato in DexAtlante, da 1 a 40 caratteri.');
+   if(MO.colore!=null&&!(typeof MO.colore==='string'&&COL.test(MO.colore)))E('«modello.colore»: colore come «#c8553d».');
+   const P=MO.parti;
+   if(!isObj(P)||!Object.keys(P).length||Object.keys(P).length>LIM.parti)E(`«modello.parti»: da 1 a ${LIM.parti} parti, {nome del nodo: {n, la, g, desc}}.`);
+   else for(const [b,x] of Object.entries(P)){const dp=`Parte «${b}»`;
+    if(!str(b,1,120)||/\.[rl]$/.test(b)){E(`${dp}: il nome è quello del nodo nel .glb senza il lato (.r, .l), al massimo 120 caratteri.`);continue;}
+    PARTI.add(b);
+    if(!isObj(x)){E(dp+': non è un oggetto.');continue;}
+    for(const k of Object.keys(x))if(!CAMPI_PARTE.includes(k))A(`${dp}: campo «${k}» sconosciuto.`);
+    if(!str(x.n,1,80))E(dp+': «n» (nome italiano) da 1 a 80 caratteri.');
+    if(x.la!=null&&!str(x.la,0,120))E(dp+': «la» (nome latino) al massimo 120 caratteri.');
+    if(x.g!=null&&!str(x.g,0,80))E(dp+': «g» (gruppo) al massimo 80 caratteri.');
+    if(x.desc!=null&&!str(x.desc,0,600))E(dp+': «desc» al massimo 600 caratteri.');
+    if(x.fonte!=null&&!str(x.fonte,0,120))E(dp+': «fonte» al massimo 120 caratteri.');
+    if(x.stato!=null&&!STATI.includes(x.stato))E(dp+': «stato» è «da verificare», «verificato» o «corretto».');}
+   // il .glb letto dal gestionale: estensioni, triangoli, nomi dei nodi
+   const g=ctx.glb&&typeof MO.file==='string'&&ctx.glb[MO.file];
+   if(g){
+    for(const x of g.ext||[])if(!GLB_EXT.includes(x))E(`Il modello richiede l'estensione «${x}», che l'atlante non sa leggere (vanno bene: ${GLB_EXT.join(', ')}).`);
+    if(g.tri>LIM.triangoli)E(`Il modello ha ${g.tri} triangoli: al massimo ${LIM.triangoli} (semplificalo, per esempio con gltf-transform).`);
+    const nodi=new Set((g.nodi||[]).map(baseParte));
+    for(const b of PARTI)if(!nodi.has(b))E(`Parte «${b}»: nel .glb non c'è una parte con questo nome.`);
+    const senza=[...nodi].filter(b=>!PARTI.has(b));
+    if(senza.length)A(`${senza.length} parti del .glb senza nome in «parti» (si vedono ma non si possono toccare): ${senza.slice(0,8).join(', ')}${senza.length>8?'…':''}.`);
+   }
+  }
+ }else if(MO!=null)E('«modello»: solo nei pacchetti di tipo «modello3d».');
+ // attività (un pacchetto «modello3d» può non averne: aggiunge solo lo strato in DexAtlante)
+ const AT=m.attivita==null&&m.tipo==='modello3d'?[]:m.attivita;
+ if(!Array.isArray(AT)||(!AT.length&&m.tipo!=='modello3d')||AT.length>LIM.attivita){E(`«attivita»: da 1 a ${LIM.attivita} attività.`);return {err,avv};}
  const ids=new Set();
  AT.forEach((a,i)=>{
   const dove=`Attività ${i+1}${a&&a.id?` «${a.id}»`:''}`;
@@ -130,9 +178,19 @@ export function valida(m,ctx={}){
    if(!Array.isArray(a.opzioni)||!a.opzioni.includes(a.risposta))E(dove+': «risposta» deve essere una delle «opzioni».');
    if(!str(a.spiegazione,3,600))E(dove+': «spiegazione» da 3 a 600 caratteri.');
    img(a,dove);fonte(a,dove);
+  }else if(a.motore==='trova3d'){
+   if(!(a.serie in SERIE3D)){E(`${dove}: «serie» è ${Object.keys(SERIE3D).map(x=>'«'+x+'»').join(', ')}.`);return;}
+   const S=a.strutture;
+   if(!Array.isArray(S)||!S.length||S.length>LIM.strutture||S.some(x=>typeof x!=='string')){E(`${dove}: «strutture» da 1 a ${LIM.strutture}.`);return;}
+   if(new Set(S).size!==S.length)A(dove+': strutture ripetute.');
+   if(a.serie==='modello'){
+    if(m.tipo!=='modello3d')E(dove+': la serie «modello» si usa solo in un pacchetto «modello3d» (le parti del suo modello).');
+    else for(const s of S)if(!PARTI.has(s))E(`${dove}: «${s}» non è tra le «parti» del modello.`);
+   }else if(ctx.atlante)for(const s of S)if(!ctx.atlante(a.serie,s))E(`${dove}: «${s}» non c'è tra ${SERIE3D[a.serie].toLowerCase()} dell'atlante 3D.`);
+   if(a.serie!=='modello')A(dove+': nel gioco restano solo le strutture che si vedono da fuori ruotando il modello (come nei giochi 3D di sempre).');
   }
  });
- if(isObj(F))for(const p of Object.keys(F))if(!usati.has(p))A(`File «${p}» elencato ma non usato da nessuna domanda.`);
+ if(isObj(F))for(const p of Object.keys(F))if(!usati.has(p))A(`File «${p}» elencato ma non usato (né da una domanda né come modello).`);
  return {err,avv};
 }
 
@@ -145,3 +203,5 @@ export async function sha256(buf){
 export const qId=(p,a,q,j)=>`q.pk.${p}.${a}.${q.id||String(j+1)}`;
 // percorso del file nell'archivio (bucket dextera-pacchetti): «<id>/<versione>/<file>»; i file di una versione pubblicata non cambiano
 export const percorso=(m,f)=>`${m.id}/${m.versione}/${f}`;
+// chiave di maestria di una parte del modello di un pacchetto: «pk.<pacchetto>.<parte>» (uguale tra le versioni)
+export const parteId=(p,b)=>`pk.${p}.${slugParte(b)}`.slice(0,120);

@@ -11,6 +11,7 @@ import {renderSet} from './impostazioni.js';
 import {renderSocial,loadSocial,setSocialOpen,setSocialNav} from './social.js';
 import {renderPath,initPath,pathClick,pathChange,pathSubmit} from './path.js';
 import {lessonTap,lessonClick,lessonSubmit,leaveZone,startPack,packMod,setPlayExit} from './lezione.js';
+import {pkGet,pkScarica} from './pacchetti.js';
 import {showInstall,promptInstall,installNow} from './install.js';
 import * as P from './percorso.js';
 import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
@@ -48,7 +49,16 @@ const atlasWin=()=>$('atlas').querySelector('iframe')?.contentWindow;
 // casi clinici e nervi cranici stanno nei contenuti dell'app: viaggiano con il messaggio
 // neurologia: le voci da toccare (tutto il corso o i satelliti di una zona della Palestra) viaggiano con il messaggio
 // corso del corpo: con un satellite, ossa, reperi o muscoli dei suoi passi (sel) e il nome del satellite (lab)
-const gameMsg=(set,neuro,sel)=>({bm:1,type:'game',set,cases:(app.MODS.corpo&&app.MODS.corpo.CASES)||[],nc:app.NC,neuro:neuro||[],sel:sel?.items||null,lab:sel?.lab||''});
+const gameMsg=(set,neuro,sel,pk)=>({bm:1,type:'game',set,cases:(app.MODS.corpo&&app.MODS.corpo.CASES)||[],nc:app.NC,neuro:neuro||[],sel:sel?.items||null,lab:sel?.lab||'',pk:pk||null});
+/* gioco «trova3d» di un pacchetto (js/pacchetti.js): con le serie di sempre (ossa, muscoli, reperi) l'atlante gioca solo le strutture del
+   pacchetto (sel, chiavi di maestria dei giochi 3D di sempre); con «modello» le parti del modello del pacchetto, che l'atlante legge dalla
+   copia dei pacchetti sul telefono. A fine partita la coda dice «pacchetto» (pk). */
+function play3dPk(m,a){
+ const pk={id:m.id,act:a.id},sel=a.serie==='modello'?null:{items:a.strutture.map(id=>({id,key:''})),lab:a.titolo};
+ app.av='3d';atlForce=true;setTab('atlas');
+ const args=[a.serie,null,sel,pk];
+ if(atlasReady)atlasWin().postMessage(gameMsg(...args),location.origin);else pending3d=args;
+}
 function play3d(set,sat){
  const s=sat?P.satById(sat):null;
  const neuro=set==='neuro'?P.neuro3d(s?[s]:null):null;
@@ -76,7 +86,9 @@ window.addEventListener('message',e=>{
  const d=e.data;if(e.origin!==location.origin||!d||!d.bm||e.source!==atlasWin())return;
  if(d.type==='ready'){atlasReady=true;if(pending3d){atlasWin().postMessage(gameMsg(...pending3d),location.origin);pending3d=null;}if(pendingShow){atlasWin().postMessage({bm:1,...pendingShow},location.origin);pendingShow=null;}}
  else if(d.type==='res'){touchStreak();ding(d.ok);if(d.ok){S.xp+=10;S.ok++;bump(d.key,1);}else{S.ko++;bump(d.key,-1);}save();head();}
- else if(d.type==='end'){if(d.done)S.xp+=20;queue.add({module:'3d',mode:d.set,score:d.score|0,total:d.total|0,xp:d.gain|0});save();head();}
+ else if(d.type==='end'){if(d.done)S.xp+=20;queue.add({module:d.pk?'pacchetto':'3d',mode:d.pk?String(d.pk).slice(0,30):d.set,score:d.score|0,total:d.total|0,xp:d.gain|0});save();head();}
+ // l'atlante chiede il modello di un pacchetto che non ha ancora sul telefono: lo scarica l'app (l'atlante non chiama Supabase, CSP)
+ else if(d.type==='pkneed')pkScarica(String(d.id||'')).then(ok=>atlasWin()?.postMessage({bm:1,type:'pkready',id:d.id,ok},location.origin));
  else if(d.type==='menu')setTab('play');
 });
 /* DexAtlante (v0.133.0): i contenuti seguono il corso aperto (P.corso(), il sistema scelto nell'Universo; atlasCtx() in dex.js).
@@ -132,7 +144,7 @@ export function setTab(t){
  if(empty){showAtlas(false);app.G=null;clearGhosts();clearMarks();if(gymNo)gymEmpty();else atlasEmpty(ax);return;}
  if(atl&&ax&&ax.forma&&morphed!==ax.c.id){morphed=ax.c.id;dexMorph($('aswh').querySelector('.dxslot'),ax.forma,{px:30});}
  const a3=t==='atlas'&&app.av==='3d';showAtlas(a3);
- if(a3&&ax&&syn3!==ax.c.id){syn3=ax.c.id;toAtlas({type:'corso',sys:ax.d3});} // atlante 3D sull'apparato del corso
+ if(a3&&ax&&syn3!==ax.c.id){syn3=ax.c.id;toAtlas({type:'corso',sys:ax.d3,corso:ax.c.id});} // atlante 3D sull'apparato del corso
  if(a3)return;
  clearGhosts();clearMarks();baseView();resetZoom(false);refreshMastery();({path:renderPath,atlas:renderExplore,play:renderMenu,prog:renderProg,set:renderSet,soc:renderSocial})[t]();if(t==='soc')loadSocial();
 }
@@ -200,6 +212,7 @@ $('panel').addEventListener('click',e=>{
  else if(t.classList.contains('v3'))window.dispatchEvent(new CustomEvent('dextera-atlante3d',{detail:{id:t.dataset.id}}));
  else if(t.classList.contains('mc')&&t.dataset.rp){pressChip(t);const r=app.LEZ.reperi[t.dataset.rp];const ok=showRepere(t.dataset.rp,r.n,r.o);$('mdet').innerHTML=`<div class="md"><b>📍 ${escH(r.n)}</b>${r.l?` <i class="mut">${escH(r.l)}</i>`:''}<br>${escH(r.d)}</div><button class="btn alt v3 wide" data-id="${escH(t.dataset.rp)}">🧊 Vedi il repere sul 3D</button>`+(ok?'':'<p class="mut">Questo repere non si vede in nessuna vista del 2D.</p>');$('mdet').scrollIntoView({block:'nearest'});}
  else if(t.classList.contains('mc')){pressChip(t);const m=app.M.find(x=>x.id===t.dataset.m);const ok=showMuscle(m);$('mdet').innerHTML=muscleHtml(m)+(app.MOD.id==='corpo'?`<button class="btn alt v3 wide" data-id="${escH(m.id)}">🧊 Vedi il muscolo sul 3D</button>`:'')+(ok?'':'<p class="mut">Da questa vista i punti di attacco non si vedono: prova l\'altra vista.</p>');}
+ else if(t.classList.contains('mode')&&t.dataset.mode==='pk'&&pkGet(t.dataset.pk,t.dataset.act)?.a?.motore==='trova3d'){const g=pkGet(t.dataset.pk,t.dataset.act);play3dPk(g.m,g.a);}
  else if(t.classList.contains('mode')&&t.dataset.mode==='pk'){const md=packMod(t.dataset.pk,t.dataset.act);if(md&&app.MODS[md]&&app.MOD.id!==md)useMod(md);if(!startPack(t.dataset.pk,t.dataset.act))toast('Questo gioco non ha niente da giocare in questa versione dell\'app.');}
  else if(t.classList.contains('mode')){const m=t.dataset.mode;if(m.startsWith('3d-'))play3d(m.slice(3),t.dataset.sat);else startGame(m);}
  else if(t.classList.contains('opt')&&G&&G.cur.t==='musc')answerMusc(t.dataset.id);

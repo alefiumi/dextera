@@ -3,7 +3,7 @@
    file presenti e con l'impronta giusta, strutture e corsi esistenti) e mostra un'anteprima dei contenuti; poi «Salva come bozza» (prima la
    riga nel database, che rifiuta una versione già pubblicata, poi i file nell'archivio dextera-pacchetti), «Pubblica» (ricontrolla i file
    nell'archivio), versioni con «Pubblica questa versione» (anche per tornare indietro), «Ritira» ed «Elimina» per le bozze. */
-import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer} from '../js/pacchetto.js';
+import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,LIM} from '../js/pacchetto.js';
 import {SUPABASE_URL} from '../js/config.js';
 
 export const SQL_PK='supabase/migrations/20261221090000_dextera_pacchetti.sql';
@@ -22,9 +22,17 @@ const fmtB=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFi
 /* ---------- strutture e corsi (dai file di content/, per controllare le attività «trova») ---------- */
 const J=f=>fetch('../content/'+f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f);return r.json();});
 let CTX=null;
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); // come SEL_ID dell'atlante
+const baseOf=n=>n.replace(/\.(?:[oe]\d*[rl]|[rl]|[a-z])$/,'');
 async function ctx(){
  if(CTX)return CTX;
- const mod=new Map(),nome=new Map();let corsi=new Set();
+ const mod=new Map(),nome=new Map(),atl={ossa:new Set(),muscoli:new Set(),reperi:new Set()};let corsi=new Set();
+ // strutture dell'atlante 3D (serie dei giochi 3D di sempre: o.<osso>, <muscolo>, r.<repere>) con il nome italiano
+ try{const D=await fetch('../atlante/dati.json',{cache:'no-cache'}).then(r=>r.json()),it=b=>(D.names[b]||[b])[0];
+  for(const [n,v] of Object.entries(D.objs))if(v[0]==='ossa'){const b=baseOf(n),id='o.'+slug(b);atl.ossa.add(id);if(!nome.has(id))nome.set(id,it(b));}
+  for(const [r,x] of Object.entries(D.mus)){const id=slug(r);atl.muscoli.add(id);if(!nome.has(id))nome.set(id,x.n||r);}
+  for(const [b] of D.lm){const id='r.'+slug(b);atl.reperi.add(id);if(!nome.has(id))nome.set(id,it(b));}
+ }catch(e){}
  const add=(id,m,n)=>{mod.set(id,m);if(n)nome.set(id,n);};
  try{
   const [idx,mappa,lez]=await Promise.all([J('index.json'),J('mappa.json'),J('lezioni.json').catch(()=>null)]);
@@ -34,7 +42,7 @@ async function ctx(){
    if(id==='corpo')for(const x of m.muscles||[])add(x.id,'corpo',x.n);}
   if(lez){for(const [id,x] of Object.entries(lez.reperi||{}))add(id,'corpo',x.n);for(const [id,x] of Object.entries(lez.neuro||{}))add(id,'cervello',x.n);}
  }catch(e){}
- return CTX={modulo:s=>mod.get(s)||null,nome:s=>nome.get(s)||s,corsi,ok:mod.size>0};
+ return CTX={modulo:s=>mod.get(s)||null,nome:s=>nome.get(s)||s,corsi,ok:mod.size>0,atl,atlOk:atl.ossa.size>0,atlante:(serie,id)=>!!atl[serie]&&atl[serie].has(id)};
 }
 
 /* ---------- .zip (senza librerie: «stored» e «deflate» con DecompressionStream) ---------- */
@@ -69,6 +77,19 @@ async function leggi(files){
  return out;
 }
 
+/* ---------- modello .glb: intestazione glTF 2.0, estensioni richieste, triangoli, nomi delle parti ---------- */
+function glbInfo(buf){
+ const dv=new DataView(buf);
+ if(buf.byteLength<20||dv.getUint32(0,true)!==0x46546C67)throw new Error('non è un modello .glb (glTF binario)');
+ if(dv.getUint32(4,true)!==2)throw new Error('serve glTF 2.0');
+ const len=dv.getUint32(12,true);if(dv.getUint32(16,true)!==0x4E4F534A||20+len>buf.byteLength)throw new Error('intestazione JSON del .glb rovinata');
+ const j=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,len))),A=j.accessors||[];
+ let tri=0,multi=0;
+ for(const m of j.meshes||[]){const ps=m.primitives||[];if(ps.length>1)multi++;
+  for(const p of ps){if((p.mode??4)!==4)continue;const a=A[p.indices!=null?p.indices:(p.attributes||{}).POSITION];tri+=Math.floor(((a&&a.count)||0)/3);}}
+ return {nodi:(j.nodes||[]).filter(n=>n.mesh!=null&&n.name).map(n=>n.name),ext:j.extensionsRequired||[],tri,multi};
+}
+
 /* ---------- caricamento e controllo ---------- */
 export async function loadPacchetti(){
  const V=H.V;
@@ -82,23 +103,27 @@ async function prepara(files){
  try{
   const F=await leggi(files),C=await ctx();
   let m;try{m=JSON.parse(new TextDecoder().decode(F[MANIFESTO]));}catch(e){throw new Error(MANIFESTO+' non è un JSON valido: '+e.message);}
-  const info={};
-  for(const [k,v] of Object.entries(F))if(k!==MANIFESTO)info[k]={byte:v.byteLength,sha256:await sha256(v)};
+  const info={},glb={},gerr=[];
+  for(const [k,v] of Object.entries(F))if(k!==MANIFESTO){info[k]={byte:v.byteLength,sha256:await sha256(v)};
+   if(k.endsWith('.glb'))try{glb[k]=glbInfo(v);}catch(e){gerr.push(`Modello «${k}»: ${e.message}.`);}}
   // manifesto senza «file»: la pagina li aggiunge, solo quelli usati da domande e casi
   let auto=false;
   if(m&&typeof m==='object'&&m.file==null){
-   const used=new Set();for(const a of m.attivita||[]){if(a&&a.img)used.add(a.img);for(const q of (a&&a.domande)||[])if(q&&q.img)used.add(q.img);}
+   const used=new Set();if(m.modello&&m.modello.file)used.add(m.modello.file);for(const a of m.attivita||[]){if(a&&a.img)used.add(a.img);for(const q of (a&&a.domande)||[])if(q&&q.img)used.add(q.img);}
    const f={};for(const p of used)if(info[p])f[p]=info[p];if(Object.keys(f).length){m.file=f;auto=true;}
   }
-  const v=valida(m,{file:info,modulo:C.ok?C.modulo:null,corsi:C.ok?C.corsi:null,app:V.aver||null});
+  const v=valida(m,{file:info,glb,modulo:C.ok?C.modulo:null,corsi:C.ok?C.corsi:null,atlante:C.atlOk?C.atlante:null,app:V.aver||null});
+  v.err.unshift(...gerr);
+  for(const [k,g] of Object.entries(glb))if(g.multi)v.avv.push(`Modello «${k}»: ${g.multi} parti hanno più materiali (primitive): nell'atlante si toccano come pezzi senza nome. Meglio un materiale per parte.`);
   if(!C.ok)v.avv.push('Non sono riuscito a leggere i contenuti: le strutture delle attività «trova» non sono state controllate.');
+  if(!C.atlOk&&(m.attivita||[]).some(a=>a&&a.motore==='trova3d'&&a.serie!=='modello'))v.avv.push('Non sono riuscito a leggere l\'atlante: le strutture delle attività «trova3d» non sono state controllate.');
   if(auto)v.avv.unshift('Il manifesto non elencava i file: li ho aggiunti io (con dimensione e impronta).');
   const prev=(P.list||[]).filter(x=>x.id===m.id);
   const pub=prev.find(x=>x.stato==='pubblicato'),same=prev.find(x=>x.versione===m.versione);
   if(same&&same.stato!=='bozza')v.err.push(`La versione ${m.versione} di «${m.id}» è già stata pubblicata: aumenta la versione nel manifesto.`);
   else if(!same&&prev.length&&prev.some(x=>cmpVer(x.versione,m.versione)>=0))v.err.push(`La versione deve essere più alta di quelle già caricate (${prev.map(x=>x.versione).join(', ')}).`);
-  const urls={};for(const p of Object.keys(m.file||{}))if(F[p]){const ext=p.split('.').pop();urls[p]=URL.createObjectURL(new Blob([F[p]],{type:EST[ext]}));}
-  P.up={m,F,v,urls,nome:C.nome,pub:pub?.versione||null,sost:!!same};
+  const urls={};for(const p of Object.keys(m.file||{}))if(F[p]&&!p.endsWith('.glb')){const ext=p.split('.').pop();urls[p]=URL.createObjectURL(new Blob([F[p]],{type:EST[ext]}));}
+  P.up={m,F,v,urls,glb,nome:C.nome,pub:pub?.versione||null,sost:!!same};
  }catch(e){P.up={fail:e.message||String(e)};}
  H.render();document.querySelector('#pk-esito')?.focus();
 }
@@ -137,12 +162,18 @@ async function pubblica(f){
 
 /* ---------- disegno ---------- */
 const STATO={bozza:'Bozza',pubblicato:'✅ Pubblicato',superato:'Superato',ritirato:'Ritirato'};
-function anteprima(m,urls,nome){
+function anteprima(m,urls,nome,glb){
  const esc=H.esc,img=(p,alt)=>p&&urls[p]?`<img class="pkth" src="${urls[p]}" alt="${esc(alt||'')}">`:'';
- return (m.attivita||[]).map(a=>{
+ const MO=m.modello,g=MO&&glb&&glb[MO.file],parti=MO?Object.entries(MO.parti||{}):[];
+ const mod=MO?`<details class="pka" open><summary>📦 <b>Strato «${esc(MO.strato)}»</b> <span class="tag">Modello 3D</span></summary>
+  <p class="small">${esc(MO.file)}${g?` · ${g.tri.toLocaleString('it-IT')} triangoli (al massimo ${LIM.triangoli.toLocaleString('it-IT')}) · ${g.nodi.length} parti nel file`:''}${MO.colore?` · colore <span class="pkcol" style="background:${esc(MO.colore)}"></span> ${esc(MO.colore)}`:''}</p>
+  <ul class="pkparti">${parti.map(([b,x])=>`<li><b>${esc(x.n)}</b>${x.la?` <i>${esc(x.la)}</i>`:''}${x.g?` · ${esc(x.g)}`:''} <span class="small mut">(${esc(b)})</span>${x.desc?`<br><span class="small">${esc(x.desc)}</span>`:''}</li>`).join('')}</ul>
+  <p class="small mut">Il modello si vede in DexAtlante (Strati → «Dai pacchetti») dopo la pubblicazione: qui non c'è il visualizzatore 3D.</p></details>`:'';
+ return mod+(m.attivita||[]).map(a=>{
   let body='';
   if(a.motore==='quiz')body=`<ol class="pkq">${(a.domande||[]).map(q=>`<li><p>${esc(q.d)}</p>${img(q.img,q.alt)}<ul>${(q.o||[]).map((o,i)=>`<li${i===0?' class="ok"':''}>${i===0?'✔ ':''}${esc(o)}</li>`).join('')}</ul>${q.s?`<p class="small mut">Risposte scritte: ${esc(q.s.join(' · '))}</p>`:''}${q.x?`<p class="small">${esc(q.x)}</p>`:''}<p class="small mut">${esc(q.fonte||'senza fonte')} · ${esc(q.stato||'da verificare')}</p></li>`).join('')}</ol>`;
   else if(a.motore==='trova')body=`<p>${(a.strutture||[]).map(s=>esc(nome(s))).join(', ')}</p>`;
+  else if(a.motore==='trova3d')body=`<p class="small mut">${esc(SERIE3D[a.serie]||a.serie)}</p><p>${(a.strutture||[]).map(s=>esc(a.serie==='modello'?((MO&&MO.parti[s]||{}).n||s):nome(s))).join(', ')}</p>`;
   else if(a.motore==='caso')body=`<ol>${(a.indizi||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${img(a.img,a.alt)}<ul>${(a.opzioni||[]).map(o=>`<li${o===a.risposta?' class="ok"':''}>${o===a.risposta?'✔ ':''}${esc(o)}</li>`).join('')}</ul><p class="small">${esc(a.spiegazione||'')}</p>`;
   return `<details class="pka"><summary>${esc(a.icona||'')} <b>${esc(a.titolo||a.id)}</b> <span class="tag">${esc(MOTORI[a.motore]||a.motore)}</span></summary>${body}</details>`;
  }).join('');
@@ -157,7 +188,7 @@ function upHtml(U){
   ${U.pub?`<p class="small">In uso nell'app: versione ${esc(U.pub)}. Questa la sostituirà quando la pubblichi.</p>`:''}${U.sost?'<p class="small">Sostituisce la bozza con la stessa versione.</p>':''}
   ${v.err.length?`<div class="msg err" role="alert"><b>Da correggere (${v.err.length})</b><ul>${v.err.slice(0,40).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
   ${v.avv.length?`<div class="msg"><b>Da controllare (${v.avv.length})</b><ul>${v.avv.slice(0,40).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
-  ${v.err.length?'':`<h4>Anteprima dei contenuti</h4>${anteprima(m,U.urls||{},U.nome||(s=>s))}`}
+  ${v.err.length?'':`<h4>Anteprima dei contenuti</h4>${anteprima(m,U.urls||{},U.nome||(s=>s),U.glb)}`}
   <div class="row"><button class="btn acc" data-a="pksave"${v.err.length||U.busy?' disabled':''}>Salva come bozza</button><button class="btn" data-a="pkannulla">Annulla</button></div></div>`;
 }
 export function pacchettiHtml(){
@@ -167,9 +198,9 @@ export function pacchettiHtml(){
  const by={};for(const r of P.list||[])(by[r.id]||(by[r.id]=[])).push(r);
  const ids=Object.keys(by).sort();
  return `<div class="box" aria-labelledby="pk-t"><h2 id="pk-t">Pacchetti di giochi ed esercizi</h2>
-  <p>Un pacchetto è una cartella con <code>${MANIFESTO}</code> e le sue immagini: aggiunge giochi ed esercizi alla Palestra senza una nuova versione dell'app. Solo dati, mai programmi: i giochi li fanno i motori dell'app (${Object.values(MOTORI).join(', ')}).</p>
+  <p>Un pacchetto è una cartella con <code>${MANIFESTO}</code> e i suoi file (immagini, un modello .glb): aggiunge giochi ed esercizi alla Palestra e modelli 3D a DexAtlante senza una nuova versione dell'app. Solo dati, mai programmi: i giochi li fanno i motori dell'app (${Object.values(MOTORI).join(', ')}).</p>
   <p class="small mut">Le immagini caricate sono leggibili da chi conosce il loro indirizzo anche prima della pubblicazione: non caricare materiale riservato. Ogni dato ha la sua fonte e il suo stato (${STATI.join(', ')}): l'app scrive «da verificare» finché non è verificato. Il formato è spiegato in docs/pacchetti.md.</p>
-  <div class="row"><button class="btn" data-a="pkpick" data-v="pkfile">📦 Scegli .zip o file…</button><input type="file" id="pkfile" hidden multiple accept=".zip,.json,.webp,.png,.jpg,.jpeg">
+  <div class="row"><button class="btn" data-a="pkpick" data-v="pkfile">📦 Scegli .zip o file…</button><input type="file" id="pkfile" hidden multiple accept=".zip,.json,.webp,.png,.jpg,.jpeg,.glb">
    <button class="btn" data-a="pkpick" data-v="pkdir">📁 Scegli una cartella…</button><input type="file" id="pkdir" hidden webkitdirectory></div>
   ${upHtml(P.up)}</div>
   <div class="box" aria-labelledby="pk-l"><h2 id="pk-l">Pacchetti caricati</h2>

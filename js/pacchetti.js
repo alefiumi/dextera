@@ -4,11 +4,13 @@
      server dice «nessuno» la copia si svuota.
    - applyPacchetti(Q): controlla ogni pacchetto (formato, motori, app_min) e mette le domande dei quiz in app.UCBM con l'id
      q.pk.<pacchetto>.<attività>.<domanda> (maestria e ripasso su questa chiave, uguale tra le versioni).
+   - Rilascio 2 (v0.155.0): pacchetti «modello3d» (strato in DexAtlante: l'atlante legge il .glb dalla stessa cache, o lo chiede all'app
+     con il messaggio pkneed → pkScarica) e attività «trova3d» (play3dPk in ui.js).
    - File (immagini): si scaricano dall'archivio di Supabase (bucket pubblico dextera-pacchetti), si controlla l'impronta sha256 e si
      tengono in Cache Storage (dextera-pk-<id>-<versione>, una versione per pacchetto); la pagina li mostra come blob. Niente codice nei
      pacchetti: solo dati per i motori dell'app (startPack in lezione.js). */
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
-import {valida,qId,percorso,sha256,cmpVer} from './pacchetto.js';
+import {valida,qId,percorso,sha256,cmpVer,EST} from './pacchetto.js';
 import {appVersion} from './install.js';
 
 const KEY='dextera-pacchetti',CP='dextera-pk-';
@@ -42,7 +44,7 @@ export function applyPacchetti(Q,corsi){
   const m=p.manifesto,v=valida(m,{corsi});
   if(v.err.length){console.warn('Pacchetto «'+p.id+'» ignorato:',v.err);continue;}
   if(m.app_min&&APPV&&cmpVer(m.app_min,APPV)>0)continue;
-  for(const a of m.attivita)if(a.motore==='quiz')a.domande.forEach((q,j)=>{
+  for(const a of m.attivita||[])if(a.motore==='quiz')a.domande.forEach((q,j)=>{
    Q[qId(m.id,a.id,q,j)]={sat:null,p:1,d:q.d,o:q.o.slice(),...(q.x?{x:q.x}:{}),...(q.s?{s:q.s.slice()}:{}),
     pk:{id:m.id,v:m.versione,img:q.img||null,alt:q.alt||'',stato:q.stato||'da verificare',fonte:q.fonte||''}};
   });
@@ -52,7 +54,7 @@ export function applyPacchetti(Q,corsi){
 }
 // pacchetti da mostrare nella Palestra con il corso aperto (dove.corsi vuoto = in tutti i corsi)
 export const pkList=corso=>OK.filter(m=>!(m.dove&&m.dove.corsi&&m.dove.corsi.length)||(corso&&m.dove.corsi.includes(corso)));
-export const pkGet=(id,act)=>{const m=OK.find(x=>x.id===id);return m?{m,a:m.attivita.find(a=>a.id===act)||null}:null;};
+export const pkGet=(id,act)=>{const m=OK.find(x=>x.id===id);return m?{m,a:(m.attivita||[]).find(a=>a.id===act)||null}:null;};
 // «Verificato» solo se il dato del pacchetto è segnato verificato o corretto (dal suo autore o da un docente)
 export const pkVerificato=x=>x&&(x.stato==='verificato'||x.stato==='corretto');
 
@@ -67,7 +69,7 @@ async function fetchFile(m,f){
  if(!r.ok)throw new Error(f+': HTTP '+r.status);
  const buf=await r.arrayBuffer();
  if(buf.byteLength!==want.byte||await sha256(buf)!==want.sha256)throw new Error(f+': il file non è quello del manifesto');
- const ext=f.split('.').pop(),type=ext==='png'?'image/png':ext==='webp'?'image/webp':'image/jpeg';
+ const ext=f.split('.').pop(),type=EST[ext]||'application/octet-stream';
  const res=new Response(buf,{headers:{'Content-Type':type}});
  try{await (await caches.open(cname(m))).put(local(m,f),res.clone());}catch(e){}
  return res;
@@ -104,4 +106,11 @@ export function fillPacchetti(){
  })();
 }
 // file di un pacchetto «a richiesta»: si scaricano quando si apre un suo gioco
-export function pkPrepara(id){const m=OK.find(x=>x.id===id);if(!m)return;Promise.all(Object.keys(m.file||{}).map(f=>pkFile(m.id,m.versione,f))).catch(()=>{});}
+export function pkPrepara(id){pkScarica(id).catch(()=>{});}
+// tutti i file di un pacchetto nella sua cache (anche il modello .glb, che l'atlante legge da lì): true se ci sono tutti
+export async function pkScarica(id){
+ const m=OK.find(x=>x.id===id);if(!m)return false;
+ try{const c=await caches.open(cname(m));
+  for(const f of Object.keys(m.file||{}))if(!(await c.match(local(m,f))))await fetchFile(m,f);
+  return true;}catch(e){return false;}
+}

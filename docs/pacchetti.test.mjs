@@ -70,3 +70,31 @@ test('trova3d: serie e strutture',()=>{
 test('chiave di una parte',async()=>{const {parteId}=await import('../js/pacchetto.js');assert.equal(parteId('anca-3d','Grande trocantere'),'pk.anca-3d.grande-trocantere');});
 test('modello: ancora corpo o scena',()=>{const m=m3();m.modello.ancora='scena';assert.deepEqual(valida(m,c3).err,[]);
  m.modello.ancora='cielo';assert.ok(valida(m,c3).err.some(e=>/ancora/.test(e)));});
+
+// ---------- ambiti, grafici e formule ----------
+const gm=()=>({formato:1,id:'mat-1',versione:'1.0.0',tipo:'esercizi',ambito:'matematica',titolo:'Funzioni',licenza:'CC BY 4.0',
+ attivita:[{id:'par',motore:'grafico',titolo:'Parabola',testo:'La parabola $y = ax^2$.',grafico:{tipo:'funzione',x:[-5,5],curve:[{f:'a*x^2',n:'y'}],param:{a:{v:1,min:-2,max:2,passo:0.1}},punti:[{x:0,y:'a*x^2',n:'V'}]}},
+  {id:'q',motore:'quiz',titolo:'Quiz',domande:[{id:'d1',d:'Dove taglia l\'asse x la retta $y=2x-4$?',o:['x = 2','x = 4'],grafico:{tipo:'funzione',x:[-1,5],curve:[{f:'2x-4'}]}}]}]});
+test('grafico giusto',()=>assert.deepEqual(valida(gm(),ctx).err,[]));
+test('ambito: sconosciuto, serie del corpo, modello corpo',()=>{
+ const a=gm();a.ambito='astrologia';assert.ok(valida(a,ctx).err.some(e=>/«ambito»/.test(e)));
+ const b=m3();b.ambito='biologia';assert.ok(valida(b,c3).err.some(e=>/solo nell'ambito «anatomia»/.test(e)));
+ const c=m3();c.ambito='biologia';c.modello.ancora='corpo';c.attivita=[c.attivita[0]];assert.ok(valida(c,c3).err.some(e=>/«corpo» vale solo/.test(e)));
+ const d=m3();d.ambito='biologia';d.attivita=[d.attivita[0]];assert.deepEqual(valida(d,c3).err,[]);});
+test('ancora predefinita per ambito',async()=>{const {ancoraDi}=await import('../js/pacchetto.js');
+ assert.equal(ancoraDi(m3()),'corpo');const b=m3();b.ambito='biologia';assert.equal(ancoraDi(b),'scena');});
+test('grafico: espressioni e campi',()=>{
+ const a=gm();a.attivita[0].grafico.curve[0].f='a*x^^2';assert.ok(valida(a,ctx).err.some(e=>/inatteso/.test(e)));
+ const b=gm();b.attivita[0].grafico.curve[0].f='b*x';assert.ok(valida(b,ctx).err.some(e=>/«b» sconosciuto/.test(e)));
+ const c=gm();c.attivita[0].grafico.param.a.v=9;assert.ok(valida(c,ctx).err.some(e=>/min ≤ v ≤ max/.test(e)));
+ const d=gm();d.attivita[0].grafico.x=[5,1];assert.ok(valida(d,ctx).err.some(e=>/grafico\.x/.test(e)));
+ const e=gm();e.attivita[1].domande[0].grafico={tipo:'barre',cat:['A','B'],serie:[{n:'s',v:[1]}]};assert.ok(valida(e,ctx).err.some(x=>/serie 1/.test(x)));
+ const f=gm();delete f.attivita[0].grafico;assert.ok(valida(f,ctx).err.some(x=>/«grafico» obbligatorio/.test(x)));});
+test('lettore di espressioni',async()=>{const {espressione}=await import('../js/grafici.js');
+ assert.equal(espressione('5(2+3)^2')({}),125);assert.equal(espressione('-x^2')({x:3}),-9);assert.equal(espressione('2x+1')({x:2}),5);
+ assert.ok(Math.abs(espressione('sqrt(16)+ln(e)')({})-5)<1e-12);assert.throws(()=>espressione('alert(1)'));assert.throws(()=>espressione('x;1'));});
+test('tabelle LUISS: grafici dal titolo',async()=>{const {daTabella,tipoTab}=await import('../js/grafici.js');
+ assert.equal(tipoTab({titolo:'grafico a torta: spese'}),'torta');assert.equal(tipoTab({titolo:'istogramma: iscritti'}),'barre');
+ assert.equal(tipoTab({titolo:'grafico lineare: prezzo'}),'linee');assert.equal(tipoTab({titolo:'tre negozi'}),null);
+ const g=daTabella({titolo:'grafico lineare: prezzo (€)',colonne:['Anno','2021','2022'],righe:[['Prezzo','1,20','1.350']]});
+ assert.deepEqual(g.serie[0].v,[1.2,1350]);});

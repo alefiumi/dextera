@@ -10,6 +10,7 @@
 import {$} from './util.js';
 import {app,S,save,head,queue} from './state.js';
 import * as P from './percorso.js';
+import {daTabella,graficoSvg} from './grafici.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paras=t=>String(t||'').split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('');
@@ -24,14 +25,22 @@ const U=()=>S.luiss||(S.luiss={prove:{}});
 const corsoL=()=>app.MAPPA?.corsi.find(P.isLuiss)||null;
 
 // tabella o grafico di un quesito (tb {titolo, colonne, righe}): tabella vera, leggibile con il lettore di schermo
+// se il quesito parla di un grafico (titolo «grafico a torta: …», «istogramma …», «grafico lineare: …») si disegna il grafico vero, con la
+// tabella sotto, chiusa (graficoSvg in grafici.js); le tabelle vere restano tabelle
 export function tabHtml(tb){
  if(!tb||!Array.isArray(tb.colonne))return '';
+ const g=daTabella(tb);
+ if(g)return graficoSvg(g,{tabella:tabVera({...tb,titolo:''})});
+ return tabVera(tb);
+}
+function tabVera(tb){
  return `<div class="qtw"><table class="qt">${tb.titolo?`<caption>${esc(tb.titolo)}</caption>`:''}<thead><tr>${tb.colonne.map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
   <tbody>${(tb.righe||[]).map(r=>`<tr>${r.map((v,i)=>i===0?`<th scope="row">${esc(v)}</th>`:`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 // testo del quesito con la tabella dopo il primo paragrafo (dove la domanda dice «si consideri la tabella che segue»)
 export function qBody(Q){
  const ps=String(Q.d||'').split(/\n+/).filter(Boolean);
+ if(Q.gr)return paras(Q.d)+graficoSvg(Q.gr); // domanda di un pacchetto con un grafico (funzioni, barre, linee, torta)
  if(!Q.tb)return paras(Q.d);
  return paras(ps[0]||'')+tabHtml(Q.tb)+paras(ps.slice(1).join('\n'));
 }

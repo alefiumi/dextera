@@ -8,6 +8,8 @@
 <title>Dextera – DexAtlante 3D</title>
 <script src="../js/tema.js"></script>
 <style>
+/* Laboratorio (modelli a sé di biologia, elettronica…): niente pulsanti del corpo */
+body.lab #layers,body.lab #brain,body.lab [data-sys]{display:none}
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a30;--mut:#5d6970;--acc:#0f766e;--on-acc:#fff;--line:#e3ded2}
 /* tema: segue il sistema; il pulsante 🌙/☀️ lo forza (data-theme su <html>, salvato in localStorage 'dextera-theme') */
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12181b;--card:#1b2428;--ink:#e8eef0;--mut:#93a1a8;--acc:#2dd4bf;--on-acc:#05221f;--line:#2a363b;color-scheme:dark}}

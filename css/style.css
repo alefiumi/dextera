@@ -649,6 +649,7 @@ ol.srev summary{min-height:44px;padding:8px 0;cursor:pointer}
 /* Galassia «Test di ammissione LUISS» (v0.130.0): tabelle e grafici dei quesiti, trappola, Strategia del satellite, prove intere */
 .qtw{overflow-x:auto;margin:6px 0 10px;-webkit-overflow-scrolling:touch}
 table.qt{border-collapse:collapse;font-weight:400;font-size:15px;font-variant-numeric:tabular-nums;min-width:60%}
+figure.gfx{margin:8px 0 12px;max-width:640px}figure.gfx figcaption{font-size:13px;color:var(--mut);padding-bottom:4px}figure.gfx svg{display:block;width:100%;height:auto;color:var(--ink);font-family:inherit}.gfxd{margin-top:4px;font-size:14px}.gfxd summary{cursor:pointer;color:var(--mut)}.gfxd .qtw{margin-top:6px}
 table.qt caption{text-align:left;font-size:13px;color:var(--mut);padding-bottom:4px}
 table.qt th,table.qt td{border:1px solid var(--line);padding:5px 8px;text-align:right}
 table.qt thead th,table.qt th[scope=row]{background:var(--bg);text-align:left;font-weight:600}
@@ -1380,3 +1381,6 @@ body>nav button i.dxslot{font-size:0}
 /* v0.153.0: pulsante 💬 (modalità copilota) dentro la riga di DEX, a destra: la mappa resta libera */
 .dxguida .dxask{margin-left:auto;flex:none;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);font-size:18px;line-height:1;cursor:pointer}
 .dxguida .dxask:hover,.dxguida .dxask:focus-visible{border-color:var(--acc)}
+
+/* pacchetti: grafico da esplorare (motore «grafico») e formule KaTeX */
+.gtit{margin:6px 0 4px;font-size:1.15rem}.gpars{display:grid;gap:10px;margin:8px 0}.gpar{display:grid;gap:4px;font-size:15px}.gpar input{width:100%}.texd{display:block;overflow-x:auto;margin:6px 0}.texi .katex{font-size:1.05em}.katex-display{margin:.4em 0}

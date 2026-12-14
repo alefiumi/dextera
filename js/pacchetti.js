@@ -45,7 +45,7 @@ export function applyPacchetti(Q,corsi){
   if(v.err.length){console.warn('Pacchetto «'+p.id+'» ignorato:',v.err);continue;}
   if(m.app_min&&APPV&&cmpVer(m.app_min,APPV)>0)continue;
   for(const a of m.attivita||[])if(a.motore==='quiz')a.domande.forEach((q,j)=>{
-   Q[qId(m.id,a.id,q,j)]={sat:null,p:1,d:q.d,o:q.o.slice(),...(q.x?{x:q.x}:{}),...(q.s?{s:q.s.slice()}:{}),
+   Q[qId(m.id,a.id,q,j)]={sat:null,p:1,d:q.d,o:q.o.slice(),...(q.x?{x:q.x}:{}),...(q.grafico?{gr:q.grafico}:{}),...(q.s?{s:q.s.slice()}:{}),
     pk:{id:m.id,v:m.versione,img:q.img||null,alt:q.alt||'',stato:q.stato||'da verificare',fonte:q.fonte||''}};
   });
   OK.push(m);

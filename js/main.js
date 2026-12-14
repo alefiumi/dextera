@@ -19,6 +19,8 @@ import {renderPath} from './path.js';
 import {tick,checkApp,syncNotifiche} from './notifiche.js';
 import {contaUso} from './uso.js';
 import {autoTour} from './tour.js';
+import {startFormule} from './formule.js';
+startFormule(); // formule $…$ dei pacchetti (solo dentro .tex)
 import {NOMI} from './nomi.js';
 import {fillPacchetti} from './pacchetti.js';
 

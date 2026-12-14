@@ -3,8 +3,11 @@
    file presenti e con l'impronta giusta, strutture e corsi esistenti) e mostra un'anteprima dei contenuti; poi «Salva come bozza» (prima la
    riga nel database, che rifiuta una versione già pubblicata, poi i file nell'archivio dextera-pacchetti), «Pubblica» (ricontrolla i file
    nell'archivio), versioni con «Pubblica questa versione» (anche per tornare indietro), «Ritira» ed «Elimina» per le bozze. */
-import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,LIM} from '../js/pacchetto.js';
+import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,LIM,AMBITI,ambitoDi,ancoraDi} from '../js/pacchetto.js';
 import {SUPABASE_URL} from '../js/config.js';
+import {graficoSvg} from '../js/grafici.js';
+import {startFormule} from '../js/formule.js';
+startFormule(); // formule $…$ nell'anteprima (dentro .tex)
 
 export const SQL_PK='supabase/migrations/20261221090000_dextera_pacchetti.sql';
 const BUCKET='dextera-pacchetti';
@@ -177,7 +180,7 @@ async function guarda3d(b){
  dlg.innerHTML=`<form method="dialog"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="pk3d-t">🧊 «${esc(m.modello.strato)}» · ${esc(m.id)} ${esc(m.versione)}</h2><button class="btn" value="ok">Chiudi</button></div>
   <p class="small" id="pk3d-st" role="status">Apro DexAtlante e carico il modello…</p>
   <iframe title="Anteprima in DexAtlante" src="../atlante/index.html?anteprima=1"></iframe>
-  <p class="small mut">Tocca una parte per la sua scheda. ${m.modello.ancora==='scena'?'Il modello si vede da solo, senza corpo («Torna al corpo» per confrontarlo).':'Strati → «Dai pacchetti» lo spegne e lo riaccende.'} È solo un'anteprima: niente viene salvato.</p></form>`;
+  <p class="small mut">Tocca una parte per la sua scheda. ${ancoraDi(m)==='scena'?'Il modello si vede da solo, senza corpo («Torna al corpo» per confrontarlo).':'Strati → «Dai pacchetti» lo spegne e lo riaccende.'} È solo un'anteprima: niente viene salvato.</p></form>`;
  const fr=dlg.querySelector('iframe'),st=dlg.querySelector('#pk3d-st');
  const on=e=>{
   if(e.origin!==location.origin||e.source!==fr.contentWindow||!e.data||!e.data.bm)return;
@@ -204,17 +207,18 @@ const STATO={bozza:'Bozza',pubblicato:'✅ Pubblicato',superato:'Superato',ritir
 function anteprima(m,urls,nome,glb){
  const esc=H.esc,img=(p,alt)=>p&&urls[p]?`<img class="pkth" src="${urls[p]}" alt="${esc(alt||'')}">`:'';
  const MO=m.modello,g=MO&&glb&&glb[MO.file],parti=MO?Object.entries(MO.parti||{}):[];
- const mod=MO?`<details class="pka" open><summary>📦 <b>${MO.ancora==='scena'?'Modello a sé':'Strato'} «${esc(MO.strato)}»</b> <span class="tag">${MO.ancora==='scena'?'Modello 3D senza corpo':'Modello 3D sopra lo scheletro'}</span></summary>
+ const mod=MO?`<details class="pka" open><summary>📦 <b>${ancoraDi(m)==='scena'?'Modello a sé':'Strato'} «${esc(MO.strato)}»</b> <span class="tag">${ancoraDi(m)==='scena'?'Modello 3D senza corpo':'Modello 3D sopra lo scheletro'}</span></summary>
   <p class="small">${esc(MO.file)}${g?` · ${g.tri.toLocaleString('it-IT')} triangoli (al massimo ${LIM.triangoli.toLocaleString('it-IT')}) · ${g.nodi.length} parti nel file`:''}${MO.colore?` · colore <span class="pkcol" style="background:${esc(MO.colore)}"></span> ${esc(MO.colore)}`:''}</p>
   <ul class="pkparti">${parti.map(([b,x])=>`<li><b>${esc(x.n)}</b>${x.la?` <i>${esc(x.la)}</i>`:''}${x.g?` · ${esc(x.g)}`:''} <span class="small mut">(${esc(b)})</span>${x.desc?`<br><span class="small">${esc(x.desc)}</span>`:''}</li>`).join('')}</ul>
-  ${g?`<div class="row"><button class="btn" data-a="pk3d" data-src="up">🧊 Guarda in 3D</button><span class="small mut">${MO.ancora==='scena'?'Prima di salvare: controlla il modello e i nomi delle parti.':'Con lo scheletro dell\'atlante, prima di salvare: controlla misure, posizione e nomi delle parti.'}</span></div>`:''}</details>`:'';
+  ${g?`<div class="row"><button class="btn" data-a="pk3d" data-src="up">🧊 Guarda in 3D</button><span class="small mut">${ancoraDi(m)==='scena'?'Prima di salvare: controlla il modello e i nomi delle parti.':'Con lo scheletro dell\'atlante, prima di salvare: controlla misure, posizione e nomi delle parti.'}</span></div>`:''}</details>`:'';
  return mod+(m.attivita||[]).map(a=>{
   let body='';
-  if(a.motore==='quiz')body=`<ol class="pkq">${(a.domande||[]).map(q=>`<li><p>${esc(q.d)}</p>${img(q.img,q.alt)}<ul>${(q.o||[]).map((o,i)=>`<li${i===0?' class="ok"':''}>${i===0?'✔ ':''}${esc(o)}</li>`).join('')}</ul>${q.s?`<p class="small mut">Risposte scritte: ${esc(q.s.join(' · '))}</p>`:''}${q.x?`<p class="small">${esc(q.x)}</p>`:''}<p class="small mut">${esc(q.fonte||'senza fonte')} · ${esc(q.stato||'da verificare')}</p></li>`).join('')}</ol>`;
+  if(a.motore==='quiz')body=`<ol class="pkq">${(a.domande||[]).map(q=>`<li><p>${esc(q.d)}</p>${q.grafico?graficoSvg(q.grafico):''}${img(q.img,q.alt)}<ul>${(q.o||[]).map((o,i)=>`<li${i===0?' class="ok"':''}>${i===0?'✔ ':''}${esc(o)}</li>`).join('')}</ul>${q.s?`<p class="small mut">Risposte scritte: ${esc(q.s.join(' · '))}</p>`:''}${q.x?`<p class="small">${esc(q.x)}</p>`:''}<p class="small mut">${esc(q.fonte||'senza fonte')} · ${esc(q.stato||'da verificare')}</p></li>`).join('')}</ol>`;
+  else if(a.motore==='grafico')body=`${a.testo?String(a.testo).split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(''):''}${graficoSvg(a.grafico)}${Object.keys(a.grafico.param||{}).length?`<p class="small mut">Nell'app: un cursore per ${Object.entries(a.grafico.param).map(([k,p])=>esc(p.n||k)).join(', ')}.</p>`:''}<p class="small mut">${esc(a.fonte||'senza fonte')} · ${esc(a.stato||'da verificare')}</p>`;
   else if(a.motore==='trova')body=`<p>${(a.strutture||[]).map(s=>esc(nome(s))).join(', ')}</p>`;
   else if(a.motore==='trova3d')body=`<p class="small mut">${esc(SERIE3D[a.serie]||a.serie)}</p><p>${(a.strutture||[]).map(s=>esc(a.serie==='modello'?((MO&&MO.parti[s]||{}).n||s):nome(s))).join(', ')}</p>`;
   else if(a.motore==='caso')body=`<ol>${(a.indizi||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${img(a.img,a.alt)}<ul>${(a.opzioni||[]).map(o=>`<li${o===a.risposta?' class="ok"':''}>${o===a.risposta?'✔ ':''}${esc(o)}</li>`).join('')}</ul><p class="small">${esc(a.spiegazione||'')}</p>`;
-  return `<details class="pka"><summary>${esc(a.icona||'')} <b>${esc(a.titolo||a.id)}</b> <span class="tag">${esc(MOTORI[a.motore]||a.motore)}</span></summary>${body}</details>`;
+  return `<details class="pka tex"><summary>${esc(a.icona||'')} <b>${esc(a.titolo||a.id)}</b> <span class="tag">${esc(MOTORI[a.motore]||a.motore)}</span></summary>${body}</details>`;
  }).join('');
 }
 function upHtml(U){
@@ -223,7 +227,7 @@ function upHtml(U){
  if(U.fail)return `<div class="msg err" role="alert" id="pk-esito" tabindex="-1"><b>Pacchetto non letto</b><p>${esc(U.fail)}</p></div>`;
  const m=U.m,v=U.v,nq=(m.attivita||[]).reduce((n,a)=>n+((a&&a.domande)||[]).length,0),tot=Object.values(m.file||{}).reduce((n,f)=>n+(f.byte||0),0);
  return `<div class="box pkup" aria-labelledby="pk-esito"><h3 id="pk-esito" tabindex="-1">${v.err.length?'❌':'✅'} «${esc(m.titolo||m.id)}» ${esc(m.versione||'')}</h3>
-  <p>${esc(TIPI[m.tipo]||m.tipo)} · id <code>${esc(m.id)}</code> · ${(m.attivita||[]).length} attività${nq?` · ${nq} domande`:''} · ${Object.keys(m.file||{}).length} file (${fmtB(tot)}) · licenza: ${esc(m.licenza||'—')}</p>
+  <p>${esc(AMBITI[ambitoDi(m)].ic+' '+AMBITI[ambitoDi(m)].n)} · ${esc(TIPI[m.tipo]||m.tipo)} · id <code>${esc(m.id)}</code> · ${(m.attivita||[]).length} attività${nq?` · ${nq} domande`:''} · ${Object.keys(m.file||{}).length} file (${fmtB(tot)}) · licenza: ${esc(m.licenza||'—')}</p>
   ${U.pub?`<p class="small">In uso nell'app: versione ${esc(U.pub)}. Questa la sostituirà quando la pubblichi.</p>`:''}${U.sost?'<p class="small">Sostituisce la bozza con la stessa versione.</p>':''}
   ${v.err.length?`<div class="msg err" role="alert"><b>Da correggere (${v.err.length})</b><ul>${v.err.slice(0,40).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
   ${v.avv.length?`<div class="msg"><b>Da controllare (${v.avv.length})</b><ul>${v.avv.slice(0,40).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}

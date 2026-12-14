@@ -2,12 +2,13 @@
    (admin/pacchetti.js) e la prova da riga di comando (node --test docs/pacchetti.test.mjs). Spiegazione in docs/pacchetti.md.
    Un pacchetto contiene solo dati, mai codice: i giochi li fanno i motori dell'app (MOTORI). Il server ricontrolla la forma
    (private.pacchetto_valido nel file SQL dei pacchetti): tenere uguali id, limiti e motori. */
+import {validaGrafico} from './grafici.js';
 
 export const FORMATO=1;
 export const MANIFESTO='dextera-pack.json';
 // motori dell'app: quiz a scelta o con risposta scritta, «tocca sulla figura» con strutture esistenti, caso clinico (rilascio 1);
 // «tocca sul modello 3D» con ossa, muscoli e reperi dell'atlante o con le parti del modello del pacchetto (rilascio 2)
-export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D'};
+export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D',grafico:'Grafico da esplorare'};
 export const TIPI={giochi:'Giochi',esercizi:'Esercizi',modello3d:'Modello 3D'};
 // serie del motore trova3d: le prime tre sono i giochi 3D di sempre (id come nei passi: o.<osso>, <muscolo>, r.<repere>)
 export const SERIE3D={ossa:'Ossa',muscoli:'Muscoli',reperi:'Reperi',modello:'Parti del modello'};
@@ -33,14 +34,21 @@ export function cmpVer(a,b){
  const p=v=>String(v||'0').replace(/^v/,'').split('.').map(x=>parseInt(x,10)||0);
  const x=p(a),y=p(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)-(y[i]||0);}return 0;
 }
-const CAMPI_TOP=['formato','id','versione','tipo','titolo','descrizione','app_min','dove','licenza','crediti','offline','modello','attivita','file'];
+const CAMPI_TOP=['formato','id','versione','tipo','ambito','titolo','descrizione','app_min','dove','licenza','crediti','offline','modello','attivita','file'];
 const CAMPI_ATT={quiz:['id','motore','titolo','descrizione','icona','domande'],trova:['id','motore','titolo','descrizione','icona','strutture'],
  caso:['id','motore','titolo','descrizione','icona','indizi','opzioni','risposta','spiegazione','fonte','stato','img','alt'],
- trova3d:['id','motore','titolo','descrizione','icona','serie','strutture']};
+ trova3d:['id','motore','titolo','descrizione','icona','serie','strutture'],
+ grafico:['id','motore','titolo','descrizione','icona','testo','grafico','fonte','stato']};
 // dove sta il modello in DexAtlante: corpo = strato sopra lo scheletro (predefinito); scena = da solo, senza corpo, portato a grandezza di lettura
 export const ANCORE=['corpo','scena'];
+// ambiti (materie) dei pacchetti: raggruppano i contenuti e scelgono dove si guardano i modelli. Solo l'anatomia ha il corpo; negli altri
+// ambiti i modelli sono sempre «a sé» e si aprono nel Laboratorio (DexAtlante senza corpo). Per aggiungerne uno basta una riga qui.
+export const AMBITI={anatomia:{n:'Anatomia',ic:'🦴'},biologia:{n:'Biologia',ic:'🧬'},elettronica:{n:'Elettronica',ic:'🔌'},economia:{n:'Economia',ic:'📈'},matematica:{n:'Matematica',ic:'📐'}};
+export const ambitoDi=m=>m&&AMBITI[m.ambito]?m.ambito:'anatomia';
+// dove sta il modello: dato nel manifesto, altrimenti corpo per l'anatomia e scena per gli altri ambiti
+export const ancoraDi=m=>m&&m.modello&&ANCORE.includes(m.modello.ancora)?m.modello.ancora:ambitoDi(m)==='anatomia'?'corpo':'scena';
 const CAMPI_MOD=['file','strato','colore','ancora','parti'],CAMPI_PARTE=['n','la','g','desc','fonte','stato'];
-const CAMPI_DOM=['id','d','o','x','s','img','alt','fonte','stato'];
+const CAMPI_DOM=['id','d','o','x','s','img','alt','grafico','fonte','stato'];
 
 /* Controlla un manifesto. ctx (facoltativo):
    - file: {percorso: {byte, sha256}} dei file davvero presenti (gestionale, al caricamento): ogni file del manifesto deve esserci e
@@ -56,6 +64,7 @@ export function valida(m,ctx={}){
  if(!isObj(m)){E('Il manifesto non è un oggetto JSON.');return {err,avv};}
  try{if(JSON.stringify(m).length>LIM.manifesto)E('Il manifesto è troppo grande (al massimo 512 KB).');}catch(e){E('Il manifesto non si può leggere.');}
  for(const k of Object.keys(m))if(!CAMPI_TOP.includes(k))A(`Campo sconosciuto «${k}»: si ignora.`);
+ if(m.ambito!=null&&!(m.ambito in AMBITI))E(`«ambito»: ${Object.keys(AMBITI).map(x=>'«'+x+'»').join(', ')} (predefinito «anatomia»).`);
  if(m.formato!==FORMATO)E(`«formato» deve essere ${FORMATO} (questo è il formato che l'app conosce).`);
  if(!idOk(m.id))E('«id»: da 2 a 30 caratteri, lettere minuscole, cifre e trattini, senza spazi (es. «anca-quiz»).');
  if(!verOk(m.versione))E('«versione»: tre numeri separati da punti, es. «1.0.0».');
@@ -113,6 +122,7 @@ export function valida(m,ctx={}){
    if(typeof MO.file!=='string'||!MO.file.endsWith('.glb')||!(isObj(F)&&MO.file in F))E('«modello.file»: il .glb del pacchetto, elencato in «file».');else usati.add(MO.file);
    if(!str(MO.strato,1,40))E('«modello.strato»: il nome dello strato in DexAtlante, da 1 a 40 caratteri.');
    if(MO.colore!=null&&!(typeof MO.colore==='string'&&COL.test(MO.colore)))E('«modello.colore»: colore come «#c8553d».');
+   if(MO.ancora==='corpo'&&ambitoDi(m)!=='anatomia')E('«modello.ancora» «corpo» vale solo nell\'ambito «anatomia»: negli altri ambiti il modello è sempre a sé.');
    if(MO.ancora!=null&&!ANCORE.includes(MO.ancora))E('«modello.ancora»: «corpo» (strato sopra lo scheletro, in metri e con gli assi dell\'atlante) o «scena» (modello a sé: neurone, cellula, circuito; misure qualsiasi).');
    const P=MO.parti;
    if(!isObj(P)||!Object.keys(P).length||Object.keys(P).length>LIM.parti)E(`«modello.parti»: da 1 a ${LIM.parti} parti, {nome del nodo: {n, la, g, desc}}.`);
@@ -166,6 +176,7 @@ export function valida(m,ctx={}){
     opzioni(q.o,dq+' (la prima opzione è quella giusta)');
     if(q.x!=null&&!str(q.x,0,1000))E(dq+': «x» (la spiegazione) al massimo 1000 caratteri.');
     if(q.s!=null&&(!Array.isArray(q.s)||q.s.length>10||q.s.some(v=>!(typeof v==='number'&&Number.isFinite(v))&&!str(v,1,120))))E(dq+': «s» (risposte scritte accettate): elenco di testi o numeri.');
+    if(q.grafico!=null)validaGrafico(q.grafico,dq,E);
     img(q,dq);fonte(q,dq);
    });
   }else if(a.motore==='trova'){
@@ -181,6 +192,11 @@ export function valida(m,ctx={}){
    if(!Array.isArray(a.opzioni)||!a.opzioni.includes(a.risposta))E(dove+': «risposta» deve essere una delle «opzioni».');
    if(!str(a.spiegazione,3,600))E(dove+': «spiegazione» da 3 a 600 caratteri.');
    img(a,dove);fonte(a,dove);
+  }else if(a.motore==='grafico'){
+   // grafico da esplorare: testo (con formule $…$) e un grafico, con i cursori dei parametri; niente punteggio
+   if(a.testo!=null&&!str(a.testo,0,2000))E(dove+': «testo» al massimo 2000 caratteri.');
+   if(a.grafico==null)E(dove+': «grafico» obbligatorio.');else validaGrafico(a.grafico,dove,E);
+   fonte(a,dove);
   }else if(a.motore==='trova3d'){
    if(!(a.serie in SERIE3D)){E(`${dove}: «serie» è ${Object.keys(SERIE3D).map(x=>'«'+x+'»').join(', ')}.`);return;}
    const S=a.strutture;
@@ -189,7 +205,8 @@ export function valida(m,ctx={}){
    if(a.serie==='modello'){
     if(m.tipo!=='modello3d')E(dove+': la serie «modello» si usa solo in un pacchetto «modello3d» (le parti del suo modello).');
     else for(const s of S)if(!PARTI.has(s))E(`${dove}: «${s}» non è tra le «parti» del modello.`);
-   }else if(ctx.atlante)for(const s of S)if(!ctx.atlante(a.serie,s))E(`${dove}: «${s}» non c'è tra ${SERIE3D[a.serie].toLowerCase()} dell'atlante 3D.`);
+   }else if(ambitoDi(m)!=='anatomia')E(`${dove}: le serie «ossa», «muscoli» e «reperi» sono dell'atlante del corpo: valgono solo nell'ambito «anatomia».`);
+   else if(ctx.atlante)for(const s of S)if(!ctx.atlante(a.serie,s))E(`${dove}: «${s}» non c'è tra ${SERIE3D[a.serie].toLowerCase()} dell'atlante 3D.`);
    if(a.serie!=='modello')A(dove+': nel gioco restano solo le strutture che si vedono da fuori ruotando il modello (come nei giochi 3D di sempre).');
   }
  });

@@ -183,6 +183,10 @@ Dove questo file e la specifica differiscono, vale la specifica.
   pubblicata (14/12/2026), nessun file SQL. Vedi `docs/pacchetti.md`, «Anteprima 3D».
 - Pacchetti: modelli a sé (`modello.ancora: 'scena'`: neuroni, cellule, circuiti, senza corpo, a grandezza di lettura; `openScena()` in `atlante.js`):
   v0.158.0, pubblicata (14/12/2026), nessun file SQL. Vedi `docs/pacchetti.md`, «Modelli a sé».
+- Pacchetti: ambiti (anatomia, biologia, elettronica, economia, matematica), Laboratorio 3D per i modelli a sé degli altri ambiti,
+  grafici SVG (`js/grafici.js`, motore «grafico» con cursori, grafici nelle domande) e formule KaTeX (`js/formule.js`, `vendor/katex/`,
+  solo dentro `.tex`); 22 quesiti LUISS mostrano il grafico al posto della tabella: v0.159.0, da pubblicare; SQL
+  `20261224090000_dextera_pacchetti_ambiti.sql` da applicare dopo. Vedi `docs/pacchetti.md`, «Ambiti, laboratorio, grafici e formule».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

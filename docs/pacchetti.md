@@ -198,3 +198,24 @@ Non ogni modello sta sul corpo: neuroni, cellule, circuiti elettrici per altri c
   (`serie: modello`) si fa dentro la scena, senza scheletro.
 - Nel gestionale l'anteprima dice «Modello a sé» e non controlla misure e posizione rispetto allo scheletro.
 - Il server non controlla `ancora` (campo in più accettato dal rilascio 2): nessun file SQL.
+
+## Ambiti, laboratorio, grafici e formule (v0.159.0, file SQL `20261224090000_dextera_pacchetti_ambiti.sql`)
+- **Ambiti** (`ambito` nel manifesto, facoltativo, predefinito `anatomia`): 🦴 anatomia, 🧬 biologia, 🔌 elettronica, 📈 economia,
+  📐 matematica (`AMBITI` in `js/pacchetto.js`). Solo l'anatomia può mettere un modello sul corpo (`ancora: corpo`) e giocare
+  ossa, muscoli e reperi dell'atlante; negli altri ambiti `ancora` vale `scena` (`ancoraDi()`). La Palestra mostra l'ambito nel
+  titolo della sezione; il gestionale nella riga del pacchetto.
+- **Laboratorio 3D**: un modello a sé di un ambito diverso dall'anatomia si apre con la tessera 🔬 «Esplora: <strato>» nel
+  Laboratorio di quell'ambito (`enterLab()`/`exitLab()` in `atlante.js`, classe `body.lab`): niente corpo, niente Encefalo, Strati
+  e apparati; nel pannello gli altri modelli dello stesso ambito e «Esci dal laboratorio». ⟲ inquadra il modello.
+- **Grafici** (`js/grafici.js`, SVG senza librerie): `{tipo: torta|barre|linee|funzione, titolo, cat, serie:[{n,v}], x, y,
+  curve:[{f,n}], param:{a:{v,min,max,passo,n}}, punti:[{x,y,n,guide}]}`. Le funzioni passano da un lettore di espressioni
+  proprio (niente `eval`: numeri, `x`, parametri, + − * / ^, sin cos tan sqrt ln log exp abs, pi, e; moltiplicazione implicita
+  `2x`, `5(2+3)`). Usi: domanda di quiz con `grafico`, e il motore **`grafico`** («Grafico da esplorare»: testo, grafico e un
+  cursore per ogni parametro; non dà punti, niente cuori, senza la figura del corpo).
+- **Formule** (KaTeX 0.19.1 in `vendor/katex/`, licenza MIT, caricato solo alla prima formula): `$…$` in linea, `$$…$$` a sé,
+  `\$` per il simbolo del dollaro. Valgono solo nei testi dei pacchetti (elementi con la classe `.tex`), così i testi dell'app
+  con «M$» restano come sono.
+- **Quesiti LUISS**: le tabelle il cui titolo dice «grafico a torta», «istogramma…» o «grafico lineare» diventano il grafico
+  vero (`daTabella()`), con i valori in «Dati del grafico in tabella» sotto; 22 quesiti. Le tabelle vere restano tabelle.
+- SQL: il controllo del manifesto accetta `ambito` e il motore `grafico` e rifiuta ossa/muscoli/reperi e `ancora: corpo` fuori
+  dall'anatomia. Da applicare dopo aver pubblicato l'app 0.159.0.

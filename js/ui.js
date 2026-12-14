@@ -12,6 +12,7 @@ import {renderSocial,loadSocial,setSocialOpen,setSocialNav} from './social.js';
 import {renderPath,initPath,pathClick,pathChange,pathSubmit} from './path.js';
 import {lessonTap,lessonClick,lessonSubmit,leaveZone,startPack,packMod,setPlayExit} from './lezione.js';
 import {pkGet,pkScarica} from './pacchetti.js';
+import {ambitoDi} from './pacchetto.js';
 import {showInstall,promptInstall,installNow} from './install.js';
 import * as P from './percorso.js';
 import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
@@ -59,6 +60,8 @@ function play3dPk(m,a){
  const args=[a.serie,null,sel,pk];
  if(atlasReady)atlasWin().postMessage(gameMsg(...args),location.origin);else pending3d=args;
 }
+// Laboratorio: DexAtlante con il modello a sé di un pacchetto (biologia, elettronica…), senza i pulsanti del corpo
+function openLab(m){app.av='3d';atlForce=true;setTab('atlas');toAtlas({type:'lab',ambito:ambitoDi(m),k:'pk:'+m.id});}
 function play3d(set,sat){
  const s=sat?P.satById(sat):null;
  const neuro=set==='neuro'?P.neuro3d(s?[s]:null):null;
@@ -212,6 +215,7 @@ $('panel').addEventListener('click',e=>{
  else if(t.classList.contains('v3'))window.dispatchEvent(new CustomEvent('dextera-atlante3d',{detail:{id:t.dataset.id}}));
  else if(t.classList.contains('mc')&&t.dataset.rp){pressChip(t);const r=app.LEZ.reperi[t.dataset.rp];const ok=showRepere(t.dataset.rp,r.n,r.o);$('mdet').innerHTML=`<div class="md"><b>📍 ${escH(r.n)}</b>${r.l?` <i class="mut">${escH(r.l)}</i>`:''}<br>${escH(r.d)}</div><button class="btn alt v3 wide" data-id="${escH(t.dataset.rp)}">🧊 Vedi il repere sul 3D</button>`+(ok?'':'<p class="mut">Questo repere non si vede in nessuna vista del 2D.</p>');$('mdet').scrollIntoView({block:'nearest'});}
  else if(t.classList.contains('mc')){pressChip(t);const m=app.M.find(x=>x.id===t.dataset.m);const ok=showMuscle(m);$('mdet').innerHTML=muscleHtml(m)+(app.MOD.id==='corpo'?`<button class="btn alt v3 wide" data-id="${escH(m.id)}">🧊 Vedi il muscolo sul 3D</button>`:'')+(ok?'':'<p class="mut">Da questa vista i punti di attacco non si vedono: prova l\'altra vista.</p>');}
+ else if(t.classList.contains('mode')&&t.dataset.mode==='pklab'){const g=pkGet(t.dataset.pk,'');if(g)openLab(g.m);}
  else if(t.classList.contains('mode')&&t.dataset.mode==='pk'&&pkGet(t.dataset.pk,t.dataset.act)?.a?.motore==='trova3d'){const g=pkGet(t.dataset.pk,t.dataset.act);play3dPk(g.m,g.a);}
  else if(t.classList.contains('mode')&&t.dataset.mode==='pk'){const md=packMod(t.dataset.pk,t.dataset.act);if(md&&app.MODS[md]&&app.MOD.id!==md)useMod(md);if(!startPack(t.dataset.pk,t.dataset.act))toast('Questo gioco non ha niente da giocare in questa versione dell\'app.');}
  else if(t.classList.contains('mode')){const m=t.dataset.mode;if(m.startsWith('3d-'))play3d(m.slice(3),t.dataset.sat);else startGame(m);}

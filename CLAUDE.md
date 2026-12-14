@@ -73,7 +73,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Fase 1 – Percorso minimo (SQL: path_progress, dextera_settings, error_reports): online e SQL applicato il 18/11/2026.
 - Fase 2 – Ripasso ed esame (SQL: review_items), in tre rilasci scelti dall'autore il 19/11/2026: 1) ripasso, luce dei satelliti,
   data d'esame (v0.76.0, vedi «Ripasso»); 2) esame del pianeta (v0.77.0, vedi «Esame del pianeta»); 3) Palestra con la figura per zone (v0.78.0, vedi «Palestra per zone»). Fasi 3–7: vedi la specifica.
-- Fase 4 – Flotta (SQL: costellazioni, stagioni, equipaggi): v0.85.0, vedi «Flotta». File SQL da applicare dall'autore.
+- Fase 4 – Flotta (SQL: costellazioni, stagioni, equipaggi): v0.85.0, vedi «Flotta». File SQL applicato (verificato il 14/12/2026).
 - Fase 5 – Profilo e competenze (SQL: righe in badge_classes, dextera_profili): v0.86.0, vedi «Profilo e competenze». Online e SQL applicato il 19/11/2026. Casata ed equipaggi nel Profilo: v0.87.0; obiettivo del giorno e date d'esame: v0.88.0.
 - Fase 6 – Altri corsi e percorsi (SQL: dextera_studio): v0.89.0 (correzione v0.89.1), vedi «Altri corsi e percorsi». Online; SQL applicato di nuovo il 02/12/2026 (la tabella `dextera_studio` sul server mancava).
 - Test UCBM, Biologia giocabile (nessun SQL): v0.90.0, vedi «Test UCBM». Chimica giocabile (solo contenuti); Fisica giocabile e simulazione completa: v0.90.1. Percorso UCBM con il solo Test e l'anatomia dentro Biologia (satelliti ospiti): v0.91.0, vedi «Satelliti ospiti».
@@ -837,7 +837,7 @@ descrizioni; quelle con fonte Z-Anatomy dicono da quale vaso nasce o dove sbocca
   lancia (`crew_challenges`); gli altri rispondono una volta: `startChallenge()` in `lezione.js` (`kind:'sfida'`, scheda Palestra, tocco o
   nome, a scelta sotto maestria 2, niente cuori), `useMod` e `setTab` arrivano da `ui.js` (`setSocialNav`). I nomi delle strutture si vedono
   solo dopo aver risposto. Fine: «Torna alla Flotta», risultato in coda e poi in `crew_challenge_answers`; in coda partite `mode:'sfida'`.
-- SQL: `supabase/migrations/20261123090000_dextera_flotta.sql` (da applicare dall'autore; prima si pubblica l'app). Tabelle
+- SQL: `supabase/migrations/20261123090000_dextera_flotta.sql` (applicato, verificato il 14/12/2026; prima si pubblica l'app). Tabelle
   `constellations` (4 righe, `membri`), `constellation_members` (casata scelta dal server, la meno numerosa; cambio una volta per stagione,
   hint `dextera_cambio`), `fleet_days` (casata del giorno decisa dal server, ultimi 35 giorni, vince il valore più alto; leggono sé e gli
   amici), `season_scores` (ricontate da trigger), `seasons` (storico, `admin.chiudi_stagione()` con pg_cron il primo del mese alle 00:30 UTC;
@@ -1039,7 +1039,7 @@ tutti i percorsi (fino alla v0.92; dalla v0.93.0 casate su due livelli, sezione 
   sue quattro righe**. Badge di abitudine unici. Titoli: quelli degli esami del percorso aperto e dei badge, varianti comprese.
 - **Profilo**: riquadro «Percorsi» (`pathsHtml()` in `progress.js`, `.pfpc`, dopo i numeri): per ogni percorso aperto o con XP livello, XP e
   completamento (barra, satelliti accesi, esami); in alto il livello totale.
-- **SQL** `supabase/migrations/20261126090000_dextera_percorsi.sql` (da applicare dall'autore **dopo** aver pubblicato l'app e aspettato che si
+- **SQL** `supabase/migrations/20261126090000_dextera_percorsi.sql` (applicato, verificato il 14/12/2026; si applica **dopo** aver pubblicato l'app e aspettato che si
   aggiorni: un'app 0.91 o più vecchia, dopo il file, non riesce più a inviare `path_progress` e `fleet_days` perché cambia la chiave; i dati le
   restano in coda finché non si aggiorna). In una transazione, si può rieseguire. Colonna `percorso` (default `base`, i dati di oggi vanno lì) in
   `path_progress` (chiave `user_id, percorso, node_id`), `fleet_days` (`user_id, giorno, percorso`), `season_scores` (`stagione, constellation_id,

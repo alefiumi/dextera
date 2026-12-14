@@ -3,7 +3,7 @@
    file presenti e con l'impronta giusta, strutture e corsi esistenti) e mostra un'anteprima dei contenuti; poi «Salva come bozza» (prima la
    riga nel database, che rifiuta una versione già pubblicata, poi i file nell'archivio dextera-pacchetti), «Pubblica» (ricontrolla i file
    nell'archivio), versioni con «Pubblica questa versione» (anche per tornare indietro), «Ritira» ed «Elimina» per le bozze. */
-import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,LIM,AMBITI,ambitoDi,ancoraDi} from '../js/pacchetto.js';
+import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,SERIE_RIC,SERIE_PONTE,MOTORI3D,LIM,AMBITI,ambitoDi,ancoraDi} from '../js/pacchetto.js';
 import {SUPABASE_URL} from '../js/config.js';
 import {graficoSvg} from '../js/grafici.js';
 import {startFormule} from '../js/formule.js';
@@ -120,7 +120,7 @@ async function prepara(files){
   v.err.unshift(...gerr);
   for(const [k,g] of Object.entries(glb))if(g.multi)v.avv.push(`Modello «${k}»: ${g.multi} parti hanno più materiali (primitive): nell'atlante si toccano come pezzi senza nome. Meglio un materiale per parte.`);
   if(!C.ok)v.avv.push('Non sono riuscito a leggere i contenuti: le strutture delle attività «trova» non sono state controllate.');
-  if(!C.atlOk&&(m.attivita||[]).some(a=>a&&a.motore==='trova3d'&&a.serie!=='modello'))v.avv.push('Non sono riuscito a leggere l\'atlante: le strutture delle attività «trova3d» non sono state controllate.');
+  if(!C.atlOk&&(m.attivita||[]).some(a=>a&&MOTORI3D.includes(a.motore)&&a.serie!=='modello'))v.avv.push('Non sono riuscito a leggere l\'atlante: le strutture delle attività 3D (ossa, muscoli, reperi) non sono state controllate.');
   if(auto)v.avv.unshift('Il manifesto non elencava i file: li ho aggiunti io (con dimensione e impronta).');
   const prev=(P.list||[]).filter(x=>x.id===m.id);
   const pub=prev.find(x=>x.stato==='pubblicato'),same=prev.find(x=>x.versione===m.versione);
@@ -216,6 +216,9 @@ function anteprima(m,urls,nome,glb){
   if(a.motore==='quiz')body=`<ol class="pkq">${(a.domande||[]).map(q=>`<li><p>${esc(q.d)}</p>${q.grafico?graficoSvg(q.grafico):''}${img(q.img,q.alt)}<ul>${(q.o||[]).map((o,i)=>`<li${i===0?' class="ok"':''}>${i===0?'✔ ':''}${esc(o)}</li>`).join('')}</ul>${q.s?`<p class="small mut">Risposte scritte: ${esc(q.s.join(' · '))}</p>`:''}${q.x?`<p class="small">${esc(q.x)}</p>`:''}<p class="small mut">${esc(q.fonte||'senza fonte')} · ${esc(q.stato||'da verificare')}</p></li>`).join('')}</ol>`;
   else if(a.motore==='grafico')body=`${a.testo?String(a.testo).split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(''):''}${graficoSvg(a.grafico)}${Object.keys(a.grafico.param||{}).length?`<p class="small mut">Nell'app: un cursore per ${Object.entries(a.grafico.param).map(([k,p])=>esc(p.n||k)).join(', ')}.</p>`:''}<p class="small mut">${esc(a.fonte||'senza fonte')} · ${esc(a.stato||'da verificare')}</p>`;
   else if(a.motore==='trova')body=`<p>${(a.strutture||[]).map(s=>esc(nome(s))).join(', ')}</p>`;
+  else if(a.motore==='ponte3d'&&a.serie==='modello'){const pn=s=>esc((MO&&MO.parti[s]||{}).n||s),et=a.etichette||{da:'partenza',a:'arrivo'};
+   body=`<p class="small mut">${esc(SERIE_PONTE.modello)} · ${esc(et.da)} → ${esc(et.a)}</p><ol class="pkq">${(a.coppie||[]).map(c=>`<li><b>${esc(c.n)}</b>: ${pn(c.da)} → ${pn(c.a)}${c.spiegazione?`<br><span class="small mut">${esc(c.spiegazione)}</span>`:''}</li>`).join('')}</ol>`;}
+  else if(a.motore==='ricomponi3d'||a.motore==='ponte3d')body=`<p class="small mut">${esc((a.motore==='ricomponi3d'?SERIE_RIC:SERIE_PONTE)[a.serie]||a.serie)}</p><p>${(a.strutture||[]).map(s=>esc(a.serie==='modello'?((MO&&MO.parti[s]||{}).n||s):nome(s))).join(', ')}</p>`;
   else if(a.motore==='trova3d')body=`<p class="small mut">${esc(SERIE3D[a.serie]||a.serie)}</p><p>${(a.strutture||[]).map(s=>esc(a.serie==='modello'?((MO&&MO.parti[s]||{}).n||s):nome(s))).join(', ')}</p>`;
   else if(a.motore==='caso')body=`<ol>${(a.indizi||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${img(a.img,a.alt)}<ul>${(a.opzioni||[]).map(o=>`<li${o===a.risposta?' class="ok"':''}>${o===a.risposta?'✔ ':''}${esc(o)}</li>`).join('')}</ul><p class="small">${esc(a.spiegazione||'')}</p>`;
   return `<details class="pka tex"><summary>${esc(a.icona||'')} <b>${esc(a.titolo||a.id)}</b> <span class="tag">${esc(MOTORI[a.motore]||a.motore)}</span></summary>${body}</details>`;

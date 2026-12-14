@@ -12,7 +12,7 @@ import {renderSocial,loadSocial,setSocialOpen,setSocialNav} from './social.js';
 import {renderPath,initPath,pathClick,pathChange,pathSubmit} from './path.js';
 import {lessonTap,lessonClick,lessonSubmit,leaveZone,startPack,packMod,setPlayExit,startLeggi} from './lezione.js';
 import {pkGet,pkScarica} from './pacchetti.js';
-import {ambitoDi} from './pacchetto.js';
+import {ambitoDi,MOTORI3D} from './pacchetto.js';
 import {gymAmbito,atlasGrafici,lab3dVuoto,haAmbito,voci,quesitiGrafico,modelliAmbito} from './ambiti.js';
 import {lavagna} from './lavagna.js';
 import {showInstall,promptInstall,installNow} from './install.js';
@@ -56,10 +56,12 @@ const gameMsg=(set,neuro,sel,pk)=>({bm:1,type:'game',set,cases:(app.MODS.corpo&&
 /* gioco «trova3d» di un pacchetto (js/pacchetti.js): con le serie di sempre (ossa, muscoli, reperi) l'atlante gioca solo le strutture del
    pacchetto (sel, chiavi di maestria dei giochi 3D di sempre); con «modello» le parti del modello del pacchetto, che l'atlante legge dalla
    copia dei pacchetti sul telefono. A fine partita la coda dice «pacchetto» (pk). */
+// ricomponi3d e ponte3d (v0.161.0): i giochi Ricomponi e Tendine-ponte dell'atlante, sulle ossa e sui muscoli scelti o sulle parti del modello
 function play3dPk(m,a){
  const pk={id:m.id,act:a.id},sel=a.serie==='modello'?null:{items:a.strutture.map(id=>({id,key:''})),lab:a.titolo};
  app.av='3d';atlForce=true;setTab('atlas');
- const args=[a.serie,null,sel,pk];
+ const set=a.motore==='ricomponi3d'?'ricomponi':a.motore==='ponte3d'?'ponte':a.serie;
+ const args=[set,null,sel,pk];
  if(atlasReady)atlasWin().postMessage(gameMsg(...args),location.origin);else pending3d=args;
 }
 // Laboratorio: DexAtlante con il modello a sé di un pacchetto (biologia, elettronica…), senza i pulsanti del corpo
@@ -231,7 +233,7 @@ $('panel').addEventListener('click',e=>{
  else if(t.classList.contains('mc')&&t.dataset.rp){pressChip(t);const r=app.LEZ.reperi[t.dataset.rp];const ok=showRepere(t.dataset.rp,r.n,r.o);$('mdet').innerHTML=`<div class="md"><b>📍 ${escH(r.n)}</b>${r.l?` <i class="mut">${escH(r.l)}</i>`:''}<br>${escH(r.d)}</div><button class="btn alt v3 wide" data-id="${escH(t.dataset.rp)}">🧊 Vedi il repere sul 3D</button>`+(ok?'':'<p class="mut">Questo repere non si vede in nessuna vista del 2D.</p>');$('mdet').scrollIntoView({block:'nearest'});}
  else if(t.classList.contains('mc')){pressChip(t);const m=app.M.find(x=>x.id===t.dataset.m);const ok=showMuscle(m);$('mdet').innerHTML=muscleHtml(m)+(app.MOD.id==='corpo'?`<button class="btn alt v3 wide" data-id="${escH(m.id)}">🧊 Vedi il muscolo sul 3D</button>`:'')+(ok?'':'<p class="mut">Da questa vista i punti di attacco non si vedono: prova l\'altra vista.</p>');}
  else if(t.classList.contains('mode')&&t.dataset.mode==='pklab'){const g=pkGet(t.dataset.pk,'');if(g)openLab(g.m);}
- else if(t.classList.contains('mode')&&t.dataset.mode==='pk'&&pkGet(t.dataset.pk,t.dataset.act)?.a?.motore==='trova3d'){const g=pkGet(t.dataset.pk,t.dataset.act);play3dPk(g.m,g.a);}
+ else if(t.classList.contains('mode')&&t.dataset.mode==='pk'&&MOTORI3D.includes(pkGet(t.dataset.pk,t.dataset.act)?.a?.motore)){const g=pkGet(t.dataset.pk,t.dataset.act);play3dPk(g.m,g.a);}
  else if(t.classList.contains('mode')&&t.dataset.mode==='pk'){const md=packMod(t.dataset.pk,t.dataset.act);if(md&&app.MODS[md]&&app.MOD.id!==md)useMod(md);if(!startPack(t.dataset.pk,t.dataset.act))toast('Questo gioco non ha niente da giocare in questa versione dell\'app.');}
  else if(t.classList.contains('mode')){const m=t.dataset.mode;if(m.startsWith('3d-'))play3d(m.slice(3),t.dataset.sat);else startGame(m);}
  else if(t.classList.contains('opt')&&G&&G.cur.t==='musc')answerMusc(t.dataset.id);

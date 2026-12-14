@@ -829,7 +829,8 @@ const EXTRA={cases:[],nc:[],neuro:[]};
 /* Corso del corpo: con un satellite l'app manda le strutture dei suoi passi (sel: [{id, key}], id del corso o.<slug>, r.<slug>,
    <slug> del muscolo) e il nome del satellite (lab). Si chiedono solo quelle (tra le visibili da fuori), la vista si avvicina alla zona
    e la risposta torna sulla chiave del corso (o., r., m.): sale la stessa maestria della lezione e vale come ripasso. */
-const SEL_ID={ossa:k=>'o.'+slug(k),reperi:k=>'r.'+slug(k),muscoli:k=>slug(k)};
+const SEL_ID={ossa:k=>'o.'+slug(k),reperi:k=>'r.'+slug(k),muscoli:k=>slug(k),
+ ricomponi:k=>'o.'+slug(k),ponte:k=>slug(k)}; // ricomponi3d (ossa) e ponte3d (muscoli) dei pacchetti: stessi id di trova3d
 /* Neurologia: l'app manda le voci del corso con la loro parte del modello (ref). A ogni domanda resta acceso solo lo strato della
    struttura (encefalo, midollo, nervi o meningi): le strutture del corso di quello strato si vedono intere, il resto è trasparente,
    così anche i nuclei profondi (talamo, amigdala…) e i fasci del midollo si toccano. Gli involucri grandi (sostanza bianca del
@@ -982,7 +983,7 @@ const pickQ=()=>{const G=GAME,fams=[...new Set(G.pool.map(i=>i.fam))];let it,tri
  do{const f=fams[Math.floor(Math.random()*fams.length)],c=G.pool.filter(i=>i.fam===f);it=c[Math.floor(Math.random()*c.length)];}while((G.used.has(it.key)||it.key===G.last)&&++tries<50);
  G.used.add(it.key);G.last=it.key;return it;};
 // le parti che rispondono alla domanda (tutti e due i lati)
-const targets=it=>GAME.set==='neuro'?meshes.filter(m=>m.userData.base===it.ref&&m.userData.layer===it.lay):GAME.set==='nervi'?meshes.filter(m=>m.userData.layer==='nervi'&&crNum(m.userData)===it.key):GAME.set==='caso'?meshes.filter(m=>m.userData.layer==='muscoli'&&m.userData.root===it.root):GAME.set==='muscoli'?meshes.filter(m=>m.userData.layer==='muscoli'&&m.userData.root===it.key):GAME.set==='ossa'?meshes.filter(m=>m.userData.layer==='ossa'&&m.userData.base===it.key):GAME.set==='modello'?meshes.filter(m=>m.userData.base===it.key):[];
+const targets=it=>GAME.set==='neuro'?meshes.filter(m=>m.userData.base===it.ref&&m.userData.layer===it.lay):GAME.set==='nervi'?meshes.filter(m=>m.userData.layer==='nervi'&&crNum(m.userData)===it.key):GAME.set==='caso'?meshes.filter(m=>m.userData.layer==='muscoli'&&m.userData.root===it.root):GAME.set==='muscoli'?meshes.filter(m=>m.userData.layer==='muscoli'&&m.userData.root===it.key):GAME.set==='ossa'?meshes.filter(m=>m.userData.layer==='ossa'&&m.userData.base===it.key):GAME.set==='modello'?meshes.filter(m=>m.userData.base===it.key):GAME.set==='ponte'&&GAME.lay?meshes.filter(m=>it.ob.includes(m.userData.base)||it.eb.includes(m.userData.base)):[];
 const lmTargets=it=>LMS.filter(l=>l.b===it.key);
 async function startGame(set,extra){
  if(!SETS[set])return;
@@ -995,26 +996,28 @@ async function startGame(set,extra){
  S.mus=S.combo=S.lm=S.part=null;S.list=null;S.cut.ax=null;S.lev=0;S.mv='both';
  for(const k in V)V[k]=false;S.bones='on';S.allLm=false;S.on={cuore:false,polmoni:false};S.solo=null;S.scena=null;exitLab(false);meshes.forEach(m=>m.userData.hidden=false);
  S.loading=true;refresh();
- try{GAME.pool=set==='modello'?await pkPool(extra&&extra.pk):await poolOf(set);
- if(set==='oi'||set==='ponte')await Promise.all([loadFile('muscoli'),loadFile('inserzioni')]);
+ try{GAME.pool=set==='modello'?await pkPool(extra&&extra.pk):GAME.pk&&!sel&&(set==='ricomponi'||set==='ponte')?await pkGioco(set,extra.pk):await poolOf(set);
+ // ricomponi3d con le ossa dell'atlante: una zona sola, le ossa scelte dal pacchetto che si vedono da fuori
+ if(set==='ricomponi'&&sel){const b=(await poolOf('ossa')).map(i=>i.key).filter(k=>sel.has(SEL_ID.ossa(k)));GAME.pool=b.length>=2?[{z:{n:GAME.lab||'Ricomponi'},bases:b}]:[];}
+ if((set==='oi'||set==='ponte')&&!GAME.lay)await Promise.all([loadFile('muscoli'),loadFile('inserzioni')]);
  if(set==='nervi')await Promise.all([loadFile('encefalo'),loadFile('nervi')]);}
  catch(e){GAME=null;document.body.classList.remove('game');S.loading=false;refresh();return;} // strato mancante offline: avviso in loadFail
  if(set==='muscoli')V.muscoli=true;
  if(set==='reperi')S.allLm=true;
  if(set==='caso')V.muscoli=true;
  if(set==='cuore'||set==='polmoni'){S.on[set]=true;const X=SYS[set];for(const k in X.L)S.lay[set][k]=X.P[set==='cuore'?'base':'tutto'].includes(k);S.bones='ghost';S.cut.ax=null;}
- if(set==='oi'||set==='ponte')await Promise.all([loadFile('muscoli'),loadFile('inserzioni')]);
+ if((set==='oi'||set==='ponte')&&!GAME.lay)await Promise.all([loadFile('muscoli'),loadFile('inserzioni')]);
  if(set==='nervi'){await loadFile('encefalo');V.nervi=true;V.encefalo=true;S.bones='ghost';
   meshes.forEach(m=>{if(m.userData.layer==='nervi'&&!crNum(m.userData))m.userData.hidden=true;}); // solo i 12 nervi cranici
   if(!brainBox)brainBox=boxOf(meshes.filter(m=>m.userData.layer==='encefalo'&&m.userData.st===2));}
  S.loading=false;
- if(sel){GAME.pool=GAME.pool.filter(i=>sel.has(SEL_ID[set](i.key))).map(i=>({...i,ck:sel.get(SEL_ID[set](i.key))}));GAME.total=Math.min(8,GAME.pool.length);
+ if(sel&&set!=='ricomponi'){GAME.pool=GAME.pool.filter(i=>sel.has(SEL_ID[set](i.key))).map(i=>({...i,ck:sel.get(SEL_ID[set](i.key))}));GAME.total=Math.min(8,GAME.pool.length);
   // riquadro della zona: le strutture del satellite (lato destro), per avvicinare la vista
   const box=new THREE.Box3();for(const it of GAME.pool){if(set==='reperi')lmTargets(it).filter(l=>l.p.x<=0.001).forEach(l=>box.expandByPoint(l.p));else{const t=targets(it),r=t.filter(m=>m.userData.side!=='l');(r.length?r:t).forEach(m=>box.expandByObject(m));}}
   GAME.zbox=box.isEmpty()?null:box;}
  if(!GAME.pool.length){GAME.empty=true;refresh();return;}
  if(set==='caso')GAME.total=Math.min(5,GAME.pool.length);
- if(set==='modello')GAME.total=Math.min(8,GAME.pool.length);
+ if(set==='modello'||(set==='ponte'&&GAME.lay))GAME.total=Math.min(8,GAME.pool.length);
  if(set==='neuro'){GAME.total=Math.min(8,GAME.pool.length);S.bones='ghost';}
  if(set==='ricomponi')return startZone();
  nextGameQ();
@@ -1028,11 +1031,26 @@ async function pkPool(pk){
  return a.strutture.filter(b=>m.modello.parti[b]&&ps.some(x=>x.userData.base===k+':'+b))
   .map(b=>({key:k+':'+b,n:m.modello.parti[b].n,la:m.modello.parti[b].la||'',fam:b,ck:parteId(m.id,b)}));
 }
-/* Ricomponi: le ossa di una zona diventano trasparenti; si sceglie un pezzo e si tocca il suo posto sul modello */
+/* Ricomponi 3D e Collega 3D dei pacchetti (v0.161.0) sulle parti del modello: ricomponi3d → una zona con i pezzi scelti (chiave di
+   maestria pk.<pacchetto>.<parte>, come trova3d); ponte3d → una domanda per coppia: tocca la parte di partenza, poi quella di arrivo
+   (chiave pk.<pacchetto>.<coppia>). GAME.lay: lo strato del modello, dove si cercano i tocchi al posto delle ossa. */
+async function pkGioco(set,pk){
+ pkModels();const k='pk:'+(pk&&pk.id),m=PKM[k];if(!m)return [];
+ const a=(m.attivita||[]).find(x=>x.id===pk.act&&x.serie==='modello'&&x.motore===(set==='ricomponi'?'ricomponi3d':'ponte3d'));if(!a)return [];
+ await loadFile(k);V[k]=true;GAME.lab=a.titolo;GAME.lay=k;if(ancOf(k)==='scena')S.scena=k;
+ const ps=meshes.filter(x=>x.userData.layer===k),has=b=>!!m.modello.parti[b]&&ps.some(x=>x.userData.base===k+':'+b),box=new THREE.Box3();
+ ps.forEach(x=>box.expandByObject(x));GAME.zbox=box.isEmpty()?null:box;
+ if(set==='ricomponi'){const b=a.strutture.filter(has);GAME.ck=Object.fromEntries(b.map(x=>[k+':'+x,parteId(m.id,x)]));
+  return b.length>=2?[{z:{n:a.titolo},bases:b.map(x=>k+':'+x),lay:k}]:[];}
+ GAME.et=a.etichette||{da:'partenza',a:'arrivo'};
+ return a.coppie.filter(c=>has(c.da)&&has(c.a)).map((c,j)=>{const id=c.id||String(j+1);
+  return {key:k+':'+id,n:c.n,la:'',fam:id,ob:[k+':'+c.da],eb:[k+':'+c.a],sp:c.spiegazione||'',ck:('pk.'+m.id+'.'+id).slice(0,120)};});
+}
+/* Ricomponi: le ossa di una zona (o le parti del modello di un pacchetto) diventano trasparenti; si sceglie un pezzo e si tocca il suo posto */
 function startZone(){
- const G=GAME,Z=G.pool[Math.floor(Math.random()*G.pool.length)];
+ const G=GAME,Z=G.pool[Math.floor(Math.random()*G.pool.length)],lay=Z.lay||'ossa';
  G.zone=Z.z.n;G.left=[...Z.bases].sort(()=>Math.random()-.5).slice(0,8);G.total=G.left.length;G.sel=null;G.msg='';G.cur={zone:true};
- G.ghosts=meshes.filter(m=>m.userData.layer==='ossa'&&G.left.includes(m.userData.base));
+ G.ghosts=meshes.filter(m=>m.userData.layer===lay&&G.left.includes(m.userData.base));
  refresh(true);gameMark(G.ghosts,M_GHOST);
  const right=G.ghosts.filter(m=>m.userData.side!=='l');frameBox(boxOf(right.length?right:G.ghosts),0.3);
  panel();
@@ -1044,12 +1062,12 @@ function zoneTap(x,y){
  if(!G.sel){G.msg='Prima scegli un pezzo qui sotto.';panel();return;}
  if(!h){G.msg='Tocca una delle parti trasparenti.';panel();return;}
  const base=h.object.userData.base,ok=base===G.sel,parts=G.ghosts.filter(m=>m.userData.base===(ok?G.sel:base));
- toApp({type:'res',ok,key:'3d:ricomponi:'+G.sel});
- if(ok){G.score++;G.q++;G.gain+=10;G.left=G.left.filter(b=>b!==G.sel);G.msg='✅ <b>'+clean(itOf(G.sel))+'</b> al suo posto.';G.sel=null;
+ toApp({type:'res',ok,key:(G.ck&&G.ck[G.sel])||'3d:ricomponi:'+G.sel});
+ if(ok){G.score++;G.q++;G.gain+=10;G.left=G.left.filter(b=>b!==G.sel);G.msg='✅ <b>'+esc(clean(itOf(G.sel)))+'</b> al suo posto.';G.sel=null;
   parts.forEach(m=>{m.material=M_OK;setTimeout(()=>{m.material=m.userData.own;},700);});
   G.marks=G.marks.filter(([m])=>!parts.includes(m));
   if(!G.left.length)return setTimeout(endGame,700);
- }else{G.hearts--;G.msg='❌ Non è qui: questo è il posto di <b>'+clean(itOf(base))+'</b>.';
+ }else{G.hearts--;G.msg='❌ Non è qui: questo è il posto di <b>'+esc(clean(itOf(base)))+'</b>.';
   parts.forEach(m=>{m.material=M_BAD;setTimeout(()=>{if(G.left.includes(m.userData.base))m.material=M_GHOST;},700);});
   if(G.hearts<=0)return setTimeout(endGame,700);
  }
@@ -1057,14 +1075,15 @@ function zoneTap(x,y){
 }
 /* Tendine-ponte: tocca l'osso di origine e poi quello di inserzione del muscolo */
 function ponteTap(x,y){
- const G=GAME,h=boneHit(x,y);if(!h)return;
+ const G=GAME,h=G.lay?partHit(x,y,G.lay):boneHit(x,y);if(!h)return;
  const base=h.object.userData.base,want=G.step==='o'?G.cur.ob:G.cur.eb,ok=want.includes(base);
- const bonesNamed=list=>meshes.filter(m=>m.userData.layer==='ossa'&&list.includes(m.userData.base));
+ const bonesNamed=list=>meshes.filter(m=>m.userData.layer===(G.lay||'ossa')&&list.includes(m.userData.base));
  if(ok&&G.step==='o'){G.step='e';G.first=base;gameMark(bonesNamed([base]),M_OK);G.hint='';panel();return;}
  G.locked=true;G.q++;G.hint='';
  if(ok){G.score++;G.gain+=10;}else G.hearts--;
- toApp({type:'res',ok,key:'3d:ponte:'+G.cur.key});
+ toApp({type:'res',ok,key:G.cur.ck||'3d:ponte:'+G.cur.key});
  clearGameMarks();gameMark(bonesNamed([...G.cur.ob,...G.cur.eb]),M_OK);if(!ok)gameMark([h.object],M_BAD);
+ if(G.lay){G.res={ok,hit:ok?null:clean(itOf(base)),wrongStep:ok?null:G.step};frameBox(boxOf(bonesNamed([...G.cur.ob,...G.cur.eb])),0.4);panel();return;} // parti del modello: niente aree dei muscoli
  // le aree della fonte sul lato toccato, come in Origine e inserzione
  const side=h.object.userData.side||S.side;S.mus=G.cur.key;S.side=side;S.mv='areas';refresh(true);
  const d=DATA.mus[G.cur.key],all=[...d.o,...d.e].map(n=>byName.get(n)).filter(m=>m&&(!m.userData.side||m.userData.side===side));
@@ -1073,6 +1092,9 @@ function ponteTap(x,y){
 }
 const gameDots=new THREE.Group();scene.add(gameDots);
 function gameDot(p,mat){const m=new THREE.Mesh(ball,mat);m.position.copy(p);m.scale.setScalar(0.006);m.renderOrder=12;gameDots.add(m);}
+// parte di uno strato (modello di un pacchetto) sotto il dito
+function partHit(x,y,lay){const r=renderer.domElement.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+ return kept(ray.intersectObjects(meshes.filter(m=>m.visible&&m.userData.layer===lay),false))[0]||null;}
 // punto dell'osso sotto il dito
 function boneHit(x,y){const r=renderer.domElement.getBoundingClientRect();ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
  return kept(ray.intersectObjects(meshes.filter(m=>m.visible&&m.userData.layer==='ossa'),false))[0]||null;}
@@ -1181,23 +1203,26 @@ function oiAnswer(G){
   (d.fix?'<p class="note">Nella fonte origine e inserzione di questo muscolo erano scambiate: qui sono corrette.</p>':'');
 }
 function ponteAnswer(G){
+ if(G.lay){const et=G.et,nm=l=>l.map(b=>esc(clean(itOf(b)))).join(', ');
+  return (G.res.ok?'':`<p>Hai toccato: <b>${esc(G.res.hit)}</b> (${esc(G.res.wrongStep==='o'?et.da:et.a)} sbagliata).</p>`)+
+   `<p><b>${esc(G.cur.n)}</b><br>${esc(et.da)}: ${nm(G.cur.ob)}<br>${esc(et.a)}: ${nm(G.cur.eb)}</p>`+(G.cur.sp?`<p class="mut">${esc(G.cur.sp)}</p>`:'');}
  const c=DATA.mus[G.cur.key].card||{},nm=l=>l.map(b=>clean(itOf(b))).join(', ');
  return (G.res.ok?'':`<p>Hai toccato: <b>${G.res.hit}</b> (${G.res.wrongStep==='o'?'origine':'inserzione'} sbagliata).</p>`)+
   `<p><b>${G.cur.n}</b><br><span class="tg o">O</span> ${nm(G.cur.ob)}<br><span class="tg i">I</span> ${nm(G.cur.eb)}</p>`+
   (c.ot?`<p class="mut">Origine: ${c.ot}. Inserzione: ${c.it}.</p><p class="note">Ossa dalle aree della fonte Z-Anatomy; testo della scheda scritto dall'AI, da verificare.</p>`:'');
 }
 function gamePanel(){
- const G=GAME,hearts=`<div class="gh"><span>${'❤️'.repeat(Math.max(0,G.hearts))}${'🖤'.repeat(3-Math.max(0,G.hearts))}</span><span>${SETS[G.set].n}${G.lab?' · '+esc(G.lab):''} · ${Math.min(G.q+(G.res?0:1),G.total)}/${G.total}</span></div>`;
+ const G=GAME,hearts=`<div class="gh"><span>${'❤️'.repeat(Math.max(0,G.hearts))}${'🖤'.repeat(3-Math.max(0,G.hearts))}</span><span>${G.lay&&G.set==='ponte'?'Collega':SETS[G.set].n}${G.lab?' · '+esc(G.lab):''} · ${Math.min(G.q+(G.res?0:1),G.total)}/${G.total}</span></div>`;
  if(G.over){const st=G.score/G.q>=.9?3:G.score/G.q>=.6?2:1;
   return `<div class="res"><div class="big">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><div class="h">${G.score}/${G.q} corrette</div><p>+${G.gain} XP${G.hearts>0&&G.q>=G.total?' (bonus round +20)':''}</p>
    ${G.hearts<=0?'<p class="mut">Cuori finiti: ripassa esplorando il modello e riprova.</p>':''}
    <div class="chips" style="justify-content:center"><button class="chip on" data-g="again">Rigioca</button><button class="chip" data-g="menu">Cambia sfida</button><button class="chip" data-g="quit">Esplora il modello</button></div></div>`;}
  if(G.empty)return `<p>${G.set==='nervi'||G.set==='caso'||G.set==='neuro'?'Questa sfida si apre dalla Palestra dell\'app.':G.zsel?'In questa zona non ci sono strutture che si vedono da fuori sul modello.':'Nessuna domanda disponibile.'}</p><div class="chips"><button class="chip" data-g="quit">Esci</button></div>`;
- if(G.set==='ricomponi'&&G.cur)return hearts.replace(/\d+\/\d+/,(G.total-G.left.length)+'/'+G.total)+`<div class="q">Zona: <b>${G.zone}</b></div><p class="mut">${G.msg||'Scegli un pezzo, poi tocca il suo posto sul modello (le ossa trasparenti). Ruota e ingrandisci come vuoi: vale tutti e due i lati.'}</p>`+
-  `<div class="chips">${G.left.map(b=>`<button class="chip${G.sel===b?' on':''}" data-pc="${b}">${clean(itOf(b))}</button>`).join('')}</div><div class="chips"><button class="chip" data-g="quit">Esci</button></div>`;
+ if(G.set==='ricomponi'&&G.cur)return hearts.replace(/\d+\/\d+/,(G.total-G.left.length)+'/'+G.total)+`<div class="q">Zona: <b>${esc(G.zone)}</b></div><p class="mut">${G.msg||(G.ck?'Scegli un pezzo, poi tocca il suo posto sul modello (le parti trasparenti). Ruota e ingrandisci come vuoi.':'Scegli un pezzo, poi tocca il suo posto sul modello (le ossa trasparenti). Ruota e ingrandisci come vuoi: vale tutti e due i lati.')}</p>`+
+  `<div class="chips">${G.left.map(b=>`<button class="chip${G.sel===b?' on':''}" data-pc="${esc(b)}">${esc(clean(itOf(b)))}</button>`).join('')}</div><div class="chips"><button class="chip" data-g="quit">Esci</button></div>`;
  if(!G.cur)return `<p class="mut">${S.loading?(G.set==='muscoli'&&!FILES.muscoli?.loaded?'Carico i muscoli…':'Preparo le domande…'):''}</p>`;
- const ask=G.set==='oi'?`Tocca sull'osso ${G.cur.k==='o'?"l'<b>origine</b>":"l'<b>inserzione</b>"} di`:G.set==='ponte'?(G.step==='o'?"Tocca l'osso di <b>origine</b> di":"✅ Origine giusta. Ora tocca l'osso di <b>inserzione</b> di"):SETS[G.set].ask;
- let q=`<div class="q">${ask}:<br><b>${G.cur.n}</b> ${G.cur.la?`<i>${G.cur.la}</i>`:''}</div>`;
+ const ask=G.set==='oi'?`Tocca sull'osso ${G.cur.k==='o'?"l'<b>origine</b>":"l'<b>inserzione</b>"} di`:G.set==='ponte'&&G.lay?(G.step==='o'?`Tocca sul modello la parte di <b>${esc(G.et.da)}</b>`:`✅ Giusto. Ora tocca la parte di <b>${esc(G.et.a)}</b>`):G.set==='ponte'?(G.step==='o'?"Tocca l'osso di <b>origine</b> di":"✅ Origine giusta. Ora tocca l'osso di <b>inserzione</b> di"):SETS[G.set].ask;
+ let q=`<div class="q">${ask}:<br><b>${esc(G.cur.n)}</b> ${G.cur.la?`<i>${esc(G.cur.la)}</i>`:''}</div>`;
  if(G.set==='neuro')q=`<div class="q">Tocca sul modello:<br><b>${esc(G.cur.n)}</b></div>`;
  if(G.set==='nervi'&&G.cur.byF)q=`<div class="q">Tocca il nervo cranico che serve per:<br><b>${G.cur.f}</b></div>`;
  if(G.set==='caso'){const c=G.cur.c;q=`<div class="q"><small>Caso clinico</small></div>`+c.clues.slice(0,G.res?c.clues.length:G.clues).map(t=>`<div class="row">• ${t}</div>`).join('')+

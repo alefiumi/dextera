@@ -8,10 +8,16 @@ export const FORMATO=1;
 export const MANIFESTO='dextera-pack.json';
 // motori dell'app: quiz a scelta o con risposta scritta, «tocca sulla figura» con strutture esistenti, caso clinico (rilascio 1);
 // «tocca sul modello 3D» con ossa, muscoli e reperi dell'atlante o con le parti del modello del pacchetto (rilascio 2)
-export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D',grafico:'Grafico da esplorare'};
+export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D',grafico:'Grafico da esplorare',
+ ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D'};
 export const TIPI={giochi:'Giochi',esercizi:'Esercizi',modello3d:'Modello 3D'};
 // serie del motore trova3d: le prime tre sono i giochi 3D di sempre (id come nei passi: o.<osso>, <muscolo>, r.<repere>)
 export const SERIE3D={ossa:'Ossa',muscoli:'Muscoli',reperi:'Reperi',modello:'Parti del modello'};
+// serie di ricomponi3d (pezzi da rimettere al posto) e di ponte3d (Tendine-ponte dei muscoli, o coppie di parti del modello da collegare)
+export const SERIE_RIC={ossa:'Ossa',modello:'Parti del modello'};
+export const SERIE_PONTE={muscoli:'Muscoli (osso di origine e di inserzione)',modello:'Coppie di parti del modello'};
+// motori che si giocano in DexAtlante 3D
+export const MOTORI3D=['trova3d','ricomponi3d','ponte3d'];
 // estensioni glTF che l'atlante sa leggere (GLTFLoader con il decodificatore meshopt); Draco no
 export const GLB_EXT=['EXT_meshopt_compression','KHR_mesh_quantization'];
 export const STATI=['da verificare','verificato','corretto'];
@@ -38,6 +44,8 @@ const CAMPI_TOP=['formato','id','versione','tipo','ambito','titolo','descrizione
 const CAMPI_ATT={quiz:['id','motore','titolo','descrizione','icona','domande'],trova:['id','motore','titolo','descrizione','icona','strutture'],
  caso:['id','motore','titolo','descrizione','icona','indizi','opzioni','risposta','spiegazione','fonte','stato','img','alt'],
  trova3d:['id','motore','titolo','descrizione','icona','serie','strutture'],
+ ricomponi3d:['id','motore','titolo','descrizione','icona','serie','strutture'],
+ ponte3d:['id','motore','titolo','descrizione','icona','serie','strutture','coppie','etichette'],
  grafico:['id','motore','titolo','descrizione','icona','testo','grafico','fonte','stato']};
 // dove sta il modello in DexAtlante: corpo = strato sopra lo scheletro (predefinito); scena = da solo, senza corpo, portato a grandezza di lettura
 export const ANCORE=['corpo','scena'];
@@ -207,6 +215,34 @@ export function valida(m,ctx={}){
     else for(const s of S)if(!PARTI.has(s))E(`${dove}: «${s}» non è tra le «parti» del modello.`);
    }else if(ambitoDi(m)!=='anatomia')E(`${dove}: le serie «ossa», «muscoli» e «reperi» sono dell'atlante del corpo: valgono solo nell'ambito «anatomia».`);
    else if(ctx.atlante)for(const s of S)if(!ctx.atlante(a.serie,s))E(`${dove}: «${s}» non c'è tra ${SERIE3D[a.serie].toLowerCase()} dell'atlante 3D.`);
+   if(a.serie!=='modello')A(dove+': nel gioco restano solo le strutture che si vedono da fuori ruotando il modello (come nei giochi 3D di sempre).');
+  }else if(a.motore==='ricomponi3d'||a.motore==='ponte3d'){
+   // v0.161.0: Ricomponi (i pezzi diventano trasparenti: si sceglie un pezzo e si tocca il suo posto) e Collega (tocca la prima parte,
+   // poi la seconda: Tendine-ponte con i muscoli dell'atlante, o coppie di parti del modello del pacchetto)
+   const ric=a.motore==='ricomponi3d',SER=ric?SERIE_RIC:SERIE_PONTE;
+   if(!(a.serie in SER)){E(`${dove}: «serie» è ${Object.keys(SER).map(x=>'«'+x+'»').join(', ')}.`);return;}
+   if(a.serie==='modello'&&m.tipo!=='modello3d'){E(dove+': la serie «modello» si usa solo in un pacchetto «modello3d» (le parti del suo modello).');return;}
+   if(a.serie!=='modello'&&ambitoDi(m)!=='anatomia'){E(`${dove}: la serie «${a.serie}» è dell'atlante del corpo: vale solo nell'ambito «anatomia».`);return;}
+   if(!ric&&a.serie==='modello'){
+    const C=a.coppie;
+    if(!Array.isArray(C)||!C.length||C.length>LIM.domande){E(`${dove}: «coppie» da 1 a ${LIM.domande} ({n, da, a}).`);return;}
+    const ids=new Set();
+    C.forEach((c,j)=>{const dc=`${dove}, coppia ${j+1}`;
+     if(!isObj(c)){E(dc+': vuota.');return;}
+     if(c.id!=null){if(!str(c.id,1,40)||!/^[a-z0-9][a-z0-9-]*$/.test(c.id))E(dc+': «id» in minuscolo, numeri e trattini.');else if(ids.has(c.id))E(dc+': «id» ripetuto.');else ids.add(c.id);}
+     if(!str(c.n,1,200))E(dc+': «n» (cosa si collega) da 1 a 200 caratteri.');
+     for(const k of ['da','a'])if(!PARTI.has(c[k]))E(`${dc}: «${k}» dev'essere una delle «parti» del modello.`);
+     if(c.da!=null&&c.da===c.a)E(dc+': «da» e «a» sono la stessa parte.');
+     if(c.spiegazione!=null&&!str(c.spiegazione,0,1000))E(dc+': «spiegazione» al massimo 1000 caratteri.');});
+    if(a.etichette!=null&&!(isObj(a.etichette)&&str(a.etichette.da,1,30)&&str(a.etichette.a,1,30)))E(dove+': «etichette» come {"da":"partenza","a":"arrivo"} (1–30 caratteri).');
+    if(a.strutture!=null)A(dove+': «strutture» non serve con le coppie: si ignora.');
+    return;}
+   const S=a.strutture,min=ric?2:1;
+   if(!Array.isArray(S)||S.length<min||S.length>LIM.strutture||S.some(x=>typeof x!=='string')){E(`${dove}: «strutture» da ${min} a ${LIM.strutture}.`);return;}
+   if(new Set(S).size!==S.length)A(dove+': strutture ripetute.');
+   if(a.serie==='modello'){for(const s of S)if(!PARTI.has(s))E(`${dove}: «${s}» non è tra le «parti» del modello.`);}
+   else if(ctx.atlante)for(const s of S)if(!ctx.atlante(a.serie,s))E(`${dove}: «${s}» non c'è tra ${SERIE3D[a.serie].toLowerCase()} dell'atlante 3D.`);
+   if(ric&&S.length>8)A(dove+': a ogni partita si rimettono al posto 8 pezzi scelti a caso.');
    if(a.serie!=='modello')A(dove+': nel gioco restano solo le strutture che si vedono da fuori ruotando il modello (come nei giochi 3D di sempre).');
   }
  });

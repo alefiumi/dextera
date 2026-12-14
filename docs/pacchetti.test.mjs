@@ -109,3 +109,21 @@ test('atlante dei grafici: voci, grafici e formule validi', async()=>{
   const tex=[...v.formule,...[...v.testo.matchAll(/\$([^$]+?)\$/g)].map(m=>m[1])];for(const f of tex)katex.renderToString(f,{throwOnError:true});}
  const m=JSON.parse(fs.readFileSync(R+'content/mappa.json','utf8'));assert.deepEqual(m.corsi.find(c=>c.id==='luiss').ambiti,['economia','matematica']);
  assert.ok(JSON.parse(fs.readFileSync(R+'content/index.json','utf8')).files.includes('grafici.json'));});
+
+// ---------- ricomponi3d e ponte3d (v0.161.0) ----------
+const m3b=()=>{const m=m3();m.modello.parti.Trocantere={n:'Grande trocantere'};m.attivita=[
+ {id:'r',motore:'ricomponi3d',titolo:'Rimetti i pezzi',serie:'modello',strutture:['Acetabolo','Trocantere']},
+ {id:'c',motore:'ponte3d',titolo:'Collega',serie:'modello',etichette:{da:'partenza',a:'arrivo'},coppie:[{id:'ab',n:'Dal cotile al trocantere',da:'Acetabolo',a:'Trocantere',spiegazione:'Prova.'}]},
+ {id:'ro',motore:'ricomponi3d',titolo:'Ossa',serie:'ossa',strutture:['o.femur','o.femur2']},
+ {id:'pm',motore:'ponte3d',titolo:'Ponte',serie:'muscoli',strutture:['iliacus']}];return m;};
+const c3b={...c3,glb:{'m/anca.glb':{...c3.glb['m/anca.glb'],nodi:['Acetabolo.r','Acetabolo.l','Trocantere.r']}},atlante:(s,id)=>(s==='ossa'&&/^o\.femur2?$/.test(id))||(s==='muscoli'&&id==='iliacus')};
+test('ricomponi3d e ponte3d giusti',()=>assert.deepEqual(valida(m3b(),c3b).err,[]));
+test('ricomponi3d e ponte3d: errori',()=>{
+ const a=m3b();a.attivita[0].strutture=['Acetabolo'];assert.ok(valida(a,c3b).err.some(e=>/«strutture» da 2/.test(e)));
+ const b=m3b();b.attivita[1].coppie[0].a='Femore';assert.ok(valida(b,c3b).err.some(e=>/«a» dev'essere una delle «parti»/.test(e)));
+ const c=m3b();c.attivita[1].coppie[0].a='Acetabolo';assert.ok(valida(c,c3b).err.some(e=>/stessa parte/.test(e)));
+ const d=m3b();d.attivita[3].serie='reperi';assert.ok(valida(d,c3b).err.some(e=>/«serie» è «muscoli», «modello»/.test(e)));
+ const e=m3b();e.attivita[3].strutture=['nessuno'];assert.ok(valida(e,c3b).err.some(x=>/non c'è tra muscoli/.test(x)));
+ const f=m3b();f.ambito='biologia';f.attivita=[f.attivita[2]];assert.ok(valida(f,c3b).err.some(x=>/solo nell'ambito «anatomia»/.test(x)));
+ const g=m3b();delete g.attivita[1].coppie;assert.ok(valida(g,c3b).err.some(x=>/«coppie» da 1/.test(x)));
+ const h=m3b();h.attivita[1].etichette={da:''};assert.ok(valida(h,c3b).err.some(x=>/«etichette»/.test(x)));});

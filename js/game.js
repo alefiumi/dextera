@@ -6,7 +6,7 @@ import {startPuzzle} from './puzzle.js';
 import * as P from './percorso.js';
 import {startZone,renderLesson,leaveZone,setPlayExit,lessonMod,packSlots} from './lezione.js';
 import {pkList} from './pacchetti.js';
-import {MOTORI,TIPI as PK_TIPI,AMBITI,ambitoDi,ancoraDi} from './pacchetto.js';
+import {MOTORI,TIPI as PK_TIPI,AMBITI,ambitoDi,ancoraDi,MOTORI3D} from './pacchetto.js';
 import {openSat} from './path.js';
 import {NOMI} from './nomi.js';
 
@@ -107,13 +107,13 @@ export function renderMenu(){
 }
 // pacchetti di contenuto pubblicati dal gestionale (js/pacchetti.js): una sezione per pacchetto, nel posto scelto (dove.palestra: «2D»
 // dopo i puzzle, «quiz» dopo i quiz), solo nei corsi di dove.corsi (vuoto = tutti) e solo le attività con qualcosa da giocare
-const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',grafico:'📈'};
+const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',grafico:'📈',ricomponi3d:'🧩',ponte3d:'🌉'};
 // senza figura (Palestra delle galassie senza giochi, gymEmpty in ui.js): solo i pacchetti scritti per il sistema aperto, solo quiz e casi
 export function pkSecs(dove,senzaFigura=false){
  const C=P.ready()?P.corso():null,c=C?.id||null,A=P.ambitiCorso(C);
  // solo gli ambiti del corso (v0.160.0): niente anatomia nella LUISS, niente economia nei corsi del corpo; dove.corsi esplicito vale sempre
  return pkList(c).filter(m=>(!A||A.includes(ambitoDi(m))||(m.dove?.corsi||[]).includes(c))&&(m.dove?.palestra||(m.tipo==='modello3d'?'3D':'quiz'))===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c))).map(m=>{
-  let t=(m.attivita||[]).filter(a=>!(senzaFigura&&(a.motore==='trova'||a.motore==='trova3d'))&&(a.motore==='caso'||a.motore==='trova3d'||a.motore==='grafico'||packSlots(m,a).length)).map(a=>`<button class="mode tile" data-mode="pk" data-pk="${esc(m.id)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||PK_ICO[a.motore])}</span><b>${esc(a.titolo)}</b><small>${esc(a.descrizione||MOTORI[a.motore])}</small></button>`).join('');
+  let t=(m.attivita||[]).filter(a=>!(senzaFigura&&(a.motore==='trova'||MOTORI3D.includes(a.motore)))&&(a.motore==='caso'||MOTORI3D.includes(a.motore)||a.motore==='grafico'||packSlots(m,a).length)).map(a=>`<button class="mode tile" data-mode="pk" data-pk="${esc(m.id)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||PK_ICO[a.motore])}</span><b>${esc(a.titolo)}</b><small>${esc(a.descrizione||MOTORI[a.motore])}</small></button>`).join('');
   // modello a sé (biologia, elettronica… o anatomia «scena»): una tessera in più per guardarlo nel Laboratorio
   const am=AMBITI[ambitoDi(m)],lab=m.tipo==='modello3d'&&ancoraDi(m)==='scena'?`<button class="mode tile" data-mode="pklab" data-pk="${esc(m.id)}"><span class="ti" aria-hidden="true">🔬</span><b>Esplora: ${esc(m.modello.strato)}</b><small>Ruotalo e tocca le parti${ambitoDi(m)==='anatomia'?'':' · Laboratorio di '+esc(am.n.toLowerCase())}</small></button>`:'';
   t=lab+t;

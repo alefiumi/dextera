@@ -102,20 +102,30 @@ Manifesto (bozza dello schema):
    (CSP), carica i GLB senza cambiare la sua CSP. La spunta verde conta solo i pacchetti `subito`; quelli «a richiesta» hanno «Scarica per offline».
 5. **Risultati**: stessa coda di oggi (`module: 'pacchetto'`, `mode: <id>`), maestria e ripasso sulle chiavi `pk.…`.
 
-## Rilasci proposti
-1. **Formato e giochi su motori 2D/quiz**: schema, validatore (anche da riga di comando in `verifica/`), sezione «Pacchetti» del gestionale,
-   file SQL, `js/pacchetti.js`, cache offline; motori `quiz`, `trova2d`, `caso`.
-2. **Modelli 3D**: GLB nei pacchetti, strati e apparati in DexAtlante, motori 3D (`trova3d`, `ricomponi3d`, `ponte3d`) anche sui modelli nuovi.
-3. Facoltativo, più avanti: giochi HTML con codice proprio in un iframe isolato (origine opaca, solo messaggi `postMessage` con verbi xAPI).
-   Rimandato: chiede una CSP più larga e una revisione di sicurezza.
+## Rilasci: cosa è fatto
+La proposta iniziale aveva tre rilasci; i primi due sono fatti, con qualche aggiunta chiesta strada facendo (dettagli nelle sezioni sotto):
+1. **Giochi ed esercizi** (v0.154.0): formato, validatore, sezione «Pacchetti» del gestionale, file SQL, cache offline; motori `quiz`, `trova`
+   (sulla figura 2D, era `trova2d` nella proposta) e `caso`.
+2. **Modelli 3D** (v0.155.0–v0.158.0): `.glb` nei pacchetti, strati in DexAtlante o modelli a sé, motore `trova3d`; poi eliminazione dei
+   pacchetti, «Guarda in 3D» nel gestionale e modelli a sé.
+   - Ambiti, Laboratorio 3D, grafici e formule (v0.159.0) e corsi con ambiti (v0.160.0): aggiunti su richiesta dell'autore.
+   - Motori `ricomponi3d` e `ponte3d` (v0.161.0): completano il rilascio 2, vedi «Ricomponi e Collega 3D».
+3. **Giochi HTML** con codice proprio in un iframe isolato (origine opaca, solo messaggi `postMessage` con verbi xAPI): **rimandato**, chiede
+   una CSP più larga e una revisione di sicurezza.
 
 I giochi di oggi restano come sono; potranno diventare «pacchetti di sistema» più avanti, senza fretta.
 
-## Domande aperte per l'autore
-- Formato: va bene il «Pacchetto Dextera» (consigliato) invece di SCORM o cmi5?
-- Chi può caricare: solo gli amministratori (consigliato) o anche i docenti revisori?
-- Pacchetti a pagamento come i contenuti di Studia (prodotti e accessi), o per ora tutti liberi?
-- Si parte dal rilascio 1 (giochi ed esercizi) o dai modelli 3D?
+## Decisioni dell'autore e domande ancora aperte
+Decise:
+- Formato: «Pacchetto Dextera» (manifesto JSON nostro), non SCORM né cmi5.
+- Si è partiti dal rilascio 1 (giochi ed esercizi), poi i modelli 3D.
+- Per ora caricano solo gli amministratori, dal gestionale con la verifica in due passaggi.
+- Per ora i pacchetti sono tutti liberi: nessun prodotto né accesso a pagamento.
+
+Ancora aperte (nessun codice finché l'autore non decide):
+- Chi può caricare: anche i docenti revisori? Servirebbero permessi per autore, revisione prima di pubblicare e un limite di spazio.
+- Pacchetti a pagamento come i contenuti di Studia (prodotti e accessi)?
+- Giochi HTML (rilascio 3): se e quando.
 
 ## Com'è fatto (rilascio 1, v0.154.0)
 Differenze dalla proposta qui sopra, decise scrivendo il codice:
@@ -239,3 +249,32 @@ Chiesto dall'autore il 14/12/2026: con il corso della LUISS (economia) Palestra 
   grafico, fonte, stato}`; il grafico come nei pacchetti. Controllati da `docs/pacchetti.test.mjs` (grafici validi, formule KaTeX).
 - Due classi dell'app avevano lo stesso nome di altre: `.mord` (anche di KaTeX: sfondo bianco dietro le formule) e `.gbox` (schermata
   di avvio): i grafici usano `.gfxbox` e `.katex .mord` è ripulita.
+
+## Ricomponi e Collega 3D (v0.161.0, file SQL `20261225090000_dextera_pacchetti_giochi3d.sql`)
+Gli ultimi due motori del rilascio 2: i giochi Ricomponi e Tendine-ponte di DexAtlante, con le strutture scelte dal pacchetto o sulle parti del
+suo modello.
+- **`ricomponi3d`** `{serie, strutture}`: i pezzi diventano trasparenti; si sceglie un pezzo e si tocca il suo posto (3 cuori, al massimo 8 pezzi
+  a partita, scelti a caso).
+  - `serie: "ossa"`: ossa dell'atlante (`o.<slug>`, da 2 a 200), solo nell'ambito anatomia; una zona sola col titolo dell'attività, solo le ossa
+    che si vedono da fuori; maestria `3d:ricomponi:<osso>` come il gioco di sempre.
+  - `serie: "modello"`: parti del modello del pacchetto (solo `modello3d`); maestria `pk.<pacchetto>.<parte>`, la stessa di `trova3d`.
+- **`ponte3d`** (nella Palestra «Collega»):
+  - `serie: "muscoli"`, `strutture`: Tendine-ponte dell'atlante (tocca l'osso di origine, poi quello di inserzione) solo con i muscoli scelti,
+    solo nell'ambito anatomia; maestria `3d:ponte:<muscolo>`.
+  - `serie: "modello"`, `coppie: [{id, n, da, a, spiegazione}]` (da 1 a 100), `etichette: {da, a}` (predefinite «partenza» e «arrivo»): una
+    domanda per coppia, si tocca la parte `da`, poi la parte `a`; dopo la risposta il nome delle due parti e la spiegazione. Va bene per tutto
+    ciò che collega due punti (origine e inserzione su un modello nuovo, un circuito, una via metabolica in 3D). Maestria
+    `pk.<pacchetto>.<id della coppia>` (senza `id`, la posizione da 1: meglio dare sempre `id`).
+- Esempio:
+  ```json
+  {"id":"collega","motore":"ponte3d","titolo":"Dal bacino al femore","serie":"modello",
+   "etichette":{"da":"origine","a":"inserzione"},
+   "coppie":[{"id":"ileopsoas","n":"Ileopsoas","da":"Fossa iliaca","a":"Piccolo trocantere","spiegazione":"…"}]}
+  ```
+- Codice: `js/pacchetto.js` (`SERIE_RIC`, `SERIE_PONTE`, `MOTORI3D`), `play3dPk()` in `js/ui.js` (set `ricomponi` o `ponte` con `pk`),
+  `pkGioco()` nell'atlante (strato del modello in `GAME.lay`; `startZone()`, `ponteTap()` e `partHit()` cercano i tocchi in quello strato),
+  tessere 🧩 e 🌉 nella Palestra, anteprima nel gestionale (le coppie con le due parti).
+- Server: `private.pacchetto_valido` accetta i due motori, le serie dell'atlante solo in anatomia e la serie modello solo nei pacchetti
+  `modello3d`; il resto lo controlla l'app. Prima pubblicare l'app, poi applicare il file (prima il server rifiuterebbe questi pacchetti).
+- Prove: `node --test docs/pacchetti.test.mjs` (32); SQL su PGlite (103); in Chrome `giochi3d.mjs` (18: tessere, Ricomponi e Collega sul
+  modello, ossa e muscoli scelti) più le prove di prima (59, 59, 16, 22, 22). Non provato su un telefono vero.

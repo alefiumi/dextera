@@ -191,6 +191,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
   grafici (`js/lavagna.js`, `js/ambiti.js`): «Leggi il grafico» (22 quesiti), atlante dei grafici e delle formule (`content/grafici.json`, 20 voci
   dell'AI da verificare), Laboratorio 3D dell'ambito; pacchetti filtrati per ambito: v0.160.0, contenuti 53, pubblicata (14/12/2026), nessun file SQL.
   Vedi `docs/pacchetti.md`, «Corsi con ambiti».
+- Pacchetti, motori `ricomponi3d` (ossa dell'atlante o parti del modello) e `ponte3d` («Collega»: muscoli dell'atlante o coppie di parti del
+  modello, `coppie` e `etichette`): v0.161.0, da pubblicare; SQL `20261225090000_dextera_pacchetti_giochi3d.sql` da applicare dopo. Vedi
+  `docs/pacchetti.md`, «Ricomponi e Collega 3D».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

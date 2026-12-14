@@ -173,7 +173,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.145.0: risultato dell'esame con due espressioni (felice o pensieroso, poi in dissolvenza determinato; `poi`, `dexPoi()`).
   v0.144.0: di notte (da mezzanotte alle 6 dalla v0.144.1) DEX assonnato anche nelle lezioni (fumetti, risultato, intestazione).
   Vedi «DEX e DexAtlante» e `docs/dex/`.
-- Pacchetti di contenuto, rilascio 1 (SQL: `20261221090000_dextera_pacchetti.sql`): v0.154.0, pubblicata (14/12/2026); **file SQL da applicare dall'autore**. Vedi «Pacchetti di
+- Pacchetti di contenuto, rilascio 1 (SQL: `20261221090000_dextera_pacchetti.sql`): v0.154.0, pubblicata (14/12/2026); file SQL applicato dall'autore (14/12/2026, `dextera_pacchetti()` risponde, bucket presente). Vedi «Pacchetti di
   contenuto» e `docs/pacchetti.md`. Ordine: pubblicare l'app, poi applicare il file SQL (senza il file l'app non mostra pacchetti e il gestionale lo dice).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 

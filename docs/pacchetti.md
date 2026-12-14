@@ -1,6 +1,6 @@
 # Pacchetti di contenuto (Palestra e DexAtlante dal gestionale)
 
-**Stato: rilascio 1 fatto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`), pubblicato il 14/12/2026; file SQL da applicare.** Proposta del 14/12/2026 approvata
+**Stato: rilascio 1 fatto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`), pubblicato e file SQL applicato il 14/12/2026.** Proposta del 14/12/2026 approvata
 dall'autore («Sì, rilascio 1»); alle domande aperte valgono le risposte consigliate: carica solo l'amministratore, pacchetti tutti liberi.
 Il rilascio 2 (modelli 3D, tipo `modello3d`) è solo proposto. Cosa c'è davvero nel codice: sezione «Com'è fatto (rilascio 1)» in fondo.
 

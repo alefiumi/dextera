@@ -167,7 +167,8 @@ const escD=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 export const FORMA_PIANETA=Object.freeze({'neuro-basi':'neurone','neuro-midollo':'neurone'});
 export const formaDi=(c,pl)=>pl&&FORMA_PIANETA[pl.id]||(c&&c.modulo&&MODULI[c.modulo]?MODULI[c.modulo].forma:null);
 // v0.145.1: di notte (0–6) il DEX della riga è sempre assonnato, anche senza il saluto (l'autore non lo vedeva: il saluto è uno al giorno)
-export const dexGuida=c=>`<div class="dxguida"><span class="dxslot">${dexImg(V.notte()?'assonnato':'naturale',40)}</span><span class="dxg-t"><small>${NOMI.dex} ti accompagna in</small><b>${escD(c.nome)}</b></span></div>`;
+// v0.153.0 (chiesto dall'autore): ask=true (modalità copilota) aggiunge nella riga, a destra, il pulsante 💬 per chiedere un consiglio
+export const dexGuida=(c,ask=false)=>`<div class="dxguida"><span class="dxslot">${dexImg(V.notte()?'assonnato':'naturale',40)}</span><span class="dxg-t"><small>${NOMI.dex} ti accompagna in</small><b>${escD(c.nome)}</b></span>${ask?`<button type="button" class="dxask" data-p="dexc" aria-label="Chiedi un consiglio a ${NOMI.dex}" title="Chiedi un consiglio a ${NOMI.dex}"><span aria-hidden="true">💬</span></button>`:''}</div>`;
 export function morphGuida(root,c,pl){
  const s=root&&root.querySelector('.dxguida'),f=formaDi(c,pl);
  return !!s&&!!f&&dexMorph(s.querySelector('.dxslot'),f,{px:40});

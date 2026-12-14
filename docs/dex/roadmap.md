@@ -71,6 +71,8 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
   nuvoletta sotto (prima il saluto stava nel riquadro «Cosa studi?», sul telefono sotto la mappa). Nelle lezioni, sul risultato e negli stati vuoti
   DEX sta sopra la nuvoletta e la punta guarda verso di lui (dopo la prova dell'autore: prima era a sinistra). Sul telefono la riga sopra la mappa ha le scritte su due righe accanto a DEX, come nel satellite.
 
+- v0.153.0 (chiesto dall'autore): in modalità copilota il pulsante per chiedere un consiglio è un 💬 tondo a destra nella riga di DEX
+  (prima «💬 Un consiglio di DEX» copriva l'angolo della mappa); il consiglio compare come nuvoletta sopra la mappa.
 - v0.152.0 (chiesto dall'autore): la riga di DEX torna sopra la mappa su ogni schermo (annullata la v0.150.1); le nuvolette sopra la mappa
   sono in sovrimpressione (`.pmain>.dxtalk` alto 0, figli in posizione assoluta), così la mappa resta intera e al suo posto.
 - v0.151.0 (chiesto dall'autore): ogni fumetto di DEX si chiude con ✕ (in alto a destra) e resta chiuso anche se la schermata si

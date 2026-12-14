@@ -182,7 +182,7 @@ export function renderPath(){
  const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro">‹</button>`:'';
  // v0.152.0 (chiesto dall'autore): la riga di DEX torna sopra la mappa su ogni schermo; le nuvolette stanno sopra la mappa, in sovrimpressione
  // (CSS .pmain>.dxtalk): la mappa non si accorcia né scende. Nel satellite tutto resta nei riquadri a destra come prima.
- const dxBlock=ui.lvl==='universo'?dexGuida({nome:galNome()})+dxHtml:dexGuida(C)+dxHtml,dxSide=ui.lvl==='satellite';
+ const dxAsk=V.parla()&&V.modo()==='copilota',dxBlock=(ui.lvl==='universo'?dexGuida({nome:galNome()},dxAsk):dexGuida(C,dxAsk))+dxHtml,dxSide=ui.lvl==='satellite';
  $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
   <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
  $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);
@@ -219,9 +219,9 @@ function dexTalk(pl){
  if(dxSaluto&&dxSaluto.lvl!==ui.lvl)dxSaluto={lvl:'',h:''};
  // v0.150.0 (chiesto dall'autore): aprendo un pianeta ancora da iniziare DEX curioso lo presenta (la stessa battuta finché si resta lì)
  if(pl&&P.planetGlow(pl).st==='nuovo'){if(dxNuovo.id!==pl.id)dxNuovo={id:pl.id,h:dexBolla('pianeta_nuovo',{nome:pl.nome},'',true,V.notte()?'assonnato':null)};}else dxNuovo={id:'',h:''};
- const ask=V.modo()==='copilota'?`<button class="lnk dxask" data-p="dexc">💬 Un consiglio di ${NOMI.dex}</button>`:'';
+ const ask=V.modo()==='copilota'; // v0.153.0: il pulsante 💬 sta nella riga di DEX (dexGuida); qui resta il posto per la nuvoletta
  const h=(dxSaluto&&dxSaluto.h)||dxNuovo.h||'';
- return h||ask?`<div class="dxtalk">${h}${ask}</div>`:'';
+ return h||ask?`<div class="dxtalk">${h}</div>`:'';
 }
 function topHtml(g){
  const day=S.day&&S.day.d===P.today()?S.day:{xp:0},goal=P.goal(),pct=Math.min(1,(day.xp||0)/goal);
@@ -567,7 +567,7 @@ export function pathClick(e){
  const b=e.target.closest('[data-p]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
  e.preventDefault();
  const a=b.dataset.p;
- if(a==='dexc'){const t=b.closest('.dxtalk');if(t){t.querySelector('.dxsay')?.remove();t.insertAdjacentHTML('afterbegin',dexBolla('consiglio',{},'',true));dexPosa(t);}return;}
+ if(a==='dexc'){const t=b.closest('.dxguida')?.nextElementSibling;if(!t?.classList.contains('dxtalk'))return;if(t){t.querySelector('.dxsay')?.remove();t.insertAdjacentHTML('afterbegin',dexBolla('consiglio',{},'',true));dexPosa(t);}return;}
  if(a==='mode'){ui.mode=b.dataset.v;}
  else if(a==='lvl'){ui.lvl=b.dataset.lvl;if(ui.lvl==='pianeta')ui.p=b.dataset.id;if(ui.lvl==='satellite'&&b.dataset.id)ui.s=b.dataset.id;}
  else if(a==='planet'){ui.lvl='pianeta';ui.p=b.dataset.id;}

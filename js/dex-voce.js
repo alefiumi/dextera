@@ -65,6 +65,8 @@ export function momentoFine(f){
 }
 
 /* ---------- Universo: saluto, una volta al giorno sul dispositivo ---------- */
+// v0.144.0 (chiesto dall'autore): di notte (0–5) DEX è assonnato anche nelle lezioni (fumetti, risultato, intestazione)
+export const notte=(ora=new Date().getHours())=>ora<5;
 // v0.142.0: dalle 0 alle 5 è notte (prima era «sera» e alle 2 DEX proponeva un ripasso)
-export const momentoSaluto=(ora=new Date().getHours())=>ora<5?'saluto_notte':ora<12?'saluto_mattina':ora<18?'saluto_pomeriggio':'saluto_sera';
+export const momentoSaluto=(ora=new Date().getHours())=>notte(ora)?'saluto_notte':ora<12?'saluto_mattina':ora<18?'saluto_pomeriggio':'saluto_sera';
 export function primoDelGiorno(oggi){if(ls.get(KEY_G)===oggi)return false;ls.set(KEY_G,oggi);return true;}

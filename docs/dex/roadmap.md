@@ -71,6 +71,9 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
   nuvoletta sotto (prima il saluto stava nel riquadro «Cosa studi?», sul telefono sotto la mappa). Nelle lezioni, sul risultato e negli stati vuoti
   DEX sta sopra la nuvoletta e la punta guarda verso di lui (dopo la prova dell'autore: prima era a sinistra). Sul telefono la riga sopra la mappa ha le scritte su due righe accanto a DEX, come nel satellite.
 
+- v0.144.0 (chiesto dall'autore): di notte (0–5, `notte()` in `dex-voce.js`) DEX è assonnato anche nelle lezioni: nei fumetti dopo le
+  risposte, sul risultato e nell'intestazione.
+
 ## DEX fase 2: cosa è stato fatto (v0.135.0)
 L'autore ha chiesto la fase 2 anche senza i disegni, insieme allo stato vuoto della Palestra. Quindi il punto 5 qui sotto è superato: le
 animazioni lavorano sul segnaposto e useranno i disegni da soli quando saranno in `ASSET`.

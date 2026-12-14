@@ -73,9 +73,10 @@ export function dexMorph(el,forma,{px=30}={}){
    risultato) è già annunciato dall'app.
    v0.142.0: coda=true dove DEX è già visibile subito sopra (riga «DEX ti accompagna», riquadro «Cosa studi?»): nuvoletta senza il secondo DEX,
    con la punta verso quello di sopra (prima i due DEX uguali uno sopra l'altro sembravano un doppione); la posa del momento cambia quel DEX. */
-export function dexBolla(momento,vars={},cls='',coda=false){
+export function dexBolla(momento,vars={},cls='',coda=false,posa=null){
  if(!V.parla())return '';
  const b=V.battuta(momento,vars);if(!b)return '';
+ if(posa&&ASSET[posa])b.posa=posa; // es. assonnato di notte nelle lezioni (v0.144.0)
  return `<p class="dxsay${coda?' dxsay-c':''} ${cls}" data-momento="${escD(momento)}" data-posa="${escD(b.posa)}">${coda?'':dexImg(b.posa,40)}<span><span class="sr">${NOMI.dex}: </span>${escD(b.testo)}</span></p>`;
 }
 

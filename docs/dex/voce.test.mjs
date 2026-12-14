@@ -82,3 +82,8 @@ test('saluto una volta al giorno, secondo l\'ora',()=>{
  assert.equal(V.momentoSaluto(0),'saluto_notte');assert.equal(V.momentoSaluto(5),'saluto_mattina');assert.equal(V.momentoSaluto(4),'saluto_notte');
  for(const m of ['saluto_notte','saluto_mattina','saluto_pomeriggio','saluto_sera','consiglio','vuoto_atlante','vuoto_palestra'])assert.ok(DIALOGHI[m],m);
 });
+
+test('notte: dalle 0 alle 5',()=>{
+ for(const h of [0,2,4])assert.equal(V.notte(h),true,String(h));
+ for(const h of [5,12,23])assert.equal(V.notte(h),false,String(h));
+});

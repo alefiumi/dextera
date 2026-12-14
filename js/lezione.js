@@ -401,7 +401,7 @@ function headHtml(L){
  // pulsante Indietro (v0.108.0, al posto della ✕): dice dove si torna
  const dove=L.kind==='sfida'?'alla Flotta':L.tab==='play'?'alla Palestra':L.kind==='esame'?'al pianeta':L.kind==='ripasso'&&!L.sat?'all\'universo':'al satellite';
  return `<div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: torna ${dove}" title="Torna ${dove}"><span aria-hidden="true">‹</span> Indietro</button>
-  <span class="dxslot lhdex">${dexImg('naturale',28)}</span><div class="lbar" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${done}"><i style="width:${done/tot*100}%"></i></div>${h}</div>`;
+  <span class="dxslot lhdex">${dexImg(V.notte()?'assonnato':'naturale',28)}</span><div class="lbar" role="progressbar" aria-label="Avanzamento" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${done}"><i style="width:${done/tot*100}%"></i></div>${h}</div>`;
 }
 const title=L=>L.kind==='sfida'?'Sfida · '+esc(L.zone.label):L.kind==='palestra'?'Palestra · '+esc(L.zone.label):L.kind==='esame'?'Esame · '+esc(L.pl.nome):L.kind==='ripasso'?(L.label?'Richiamo · '+esc(L.label):L.daily?'Ripasso del giorno':'Ripasso · '+esc(L.sat?.nome||'')):({lezione:'Lezione',prova:'Lo so già: mettimi alla prova',quiz:'Quiz finale',caso:'Caso clinico'}[L.kind])+' · '+esc(L.ps.nome);
 /* DEX nella lezione (DEX fase 2, v0.136.0): piccolo nell'intestazione; al primo schermo di ogni lezione fa la metamorfosi nella forma del
@@ -504,7 +504,7 @@ function answer(L,q,ok){
  if(L.kind==='esame')L.res.push({sat:q.slot.sat,ok});
  L.n++;L.qn++;L.si++;q.done=true;q.ok=ok;
  // DEX fase 3: una battuta dopo la risposta, solo nei tipi ammessi (mai in prove valutate) e al massimo una ogni 3 risposte (dex-voce.js)
- if(V.puoParlare(L.kind)){const dm=V.suRisposta(L.dx||(L.dx=V.nuovoStato()),{ok,timeout:!!q.timeout,maestria3:m3});if(dm)q.dxh=dexBolla(dm,{n:L.dx.run,nome:m3?info(sid).n:''});}
+ if(V.puoParlare(L.kind)){const dm=V.suRisposta(L.dx||(L.dx=V.nuovoStato()),{ok,timeout:!!q.timeout,maestria3:m3});if(dm)q.dxh=dexBolla(dm,{n:L.dx.run,nome:m3?info(sid).n:''},'',false,V.notte()?'assonnato':null);}
  save();head();refreshMastery();
  live(ok?'Esatto.':(q.timeout?'Tempo scaduto. ':'Non è giusto. ')+'La risposta è '+rightName(q)+'.');
  feedback(L,q);
@@ -605,7 +605,7 @@ function endScreen(L){
   (!L.passed?`<p>${L.ok<L.need?`Servivano almeno ${L.need} risposte giuste. `:''}${L.weak?.length?`I satelliti più deboli: <b>${L.weak.map(s=>esc(s.nome)).join('</b> e <b>')}</b>. Ripassali e poi riprova: le domande saranno diverse.`:''}</p>`:''):'';
  // DEX fase 3: una battuta sul risultato (anche dell'esame, a prova finita); la stessa se la schermata si ridisegna
  if(L.dxEnd===undefined)L.dxEnd=V.puoParlare(L.kind,'fine')?dexBolla(V.momentoFine({kind:L.kind,passed:!!L.passed,satellite:(L.rewards||[]).some(r=>r.t==='satellite'),
-  cuori0:!!L.hearts0&&L.hearts<=0,stelle:L.stars,passo:done,giornoNuovo:'dxd' in L&&!!S.last&&S.last!==L.dxd,serie:S.streak|0}),{n:S.streak|0}):'';
+  cuori0:!!L.hearts0&&L.hearts<=0,stelle:L.stars,passo:done,giornoNuovo:'dxd' in L&&!!S.last&&S.last!==L.dxd,serie:S.streak|0}),{n:S.streak|0},'',false,V.notte()?'assonnato':null):'';
  $('panel').innerHTML=`<div class="res"><div class="kick">Risultato</div><div class="h" id="lq" tabindex="-1">${title(L)}</div>${exh}${stars}<div class="rtiles"><div><b>${L.ok}/${L.n}</b><small>giuste</small></div><div><b>+${L.gain}</b><small>XP</small></div>${L.hearts0?`<div><b>${L.hearts>0?'❤️ '+L.hearts:'🖤 0'}</b><small>${L.hearts>0?'cuori':'cuori finiti'}</small></div>`:''}</div>
   ${L.dxEnd}${L.msg?`<p>${esc(L.msg)}</p>`:''}${rw}${done&&!rw&&L.kind==='lezione'?'<p class="party">✅ Passo fatto</p>':''}
   ${ups?`<div class="sub">Strutture salite di livello</div><ul class="ups">${ups}</ul>`:''}

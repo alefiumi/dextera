@@ -195,7 +195,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   modello, `coppie` e `etichette`): v0.161.0, da pubblicare; SQL `20261225090000_dextera_pacchetti_giochi3d.sql` applicato. Vedi
   `docs/pacchetti.md`, «Ricomponi e Collega 3D».
 - Pacchetti a pagamento (prodotto di Studia scelto sul pacchetto nel gestionale; pacchetti chiusi col lucchetto nella Palestra, file nell'archivio
-  privato `dextera-pacchetti-privati`): v0.162.0, da pubblicare; SQL `20261226090000_dextera_pacchetti_pagamento.sql` da applicare dopo. Decisi il
+  privato `dextera-pacchetti-privati`): v0.162.0, pubblicata (14/12/2026); SQL `20261226090000_dextera_pacchetti_pagamento.sql` applicato. Decisi il
   14/12/2026 anche: solo amministratori caricano; giochi HTML sì (solo amministratori, da fare). Vedi `docs/pacchetti.md`.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 

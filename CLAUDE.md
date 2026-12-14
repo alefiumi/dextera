@@ -176,9 +176,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Pacchetti di contenuto, rilascio 1 (SQL: `20261221090000_dextera_pacchetti.sql`): v0.154.0, pubblicata (14/12/2026); file SQL applicato dall'autore (14/12/2026, `dextera_pacchetti()` risponde, bucket presente). Vedi «Pacchetti di
   contenuto» e `docs/pacchetti.md`. Ordine: pubblicare l'app, poi applicare il file SQL (senza il file l'app non mostra pacchetti e il gestionale lo dice).
 - Pacchetti di contenuto, rilascio 2: modelli 3D (strati in DexAtlante) e motore `trova3d` (SQL: `20261222090000_dextera_pacchetti_3d.sql`): v0.155.0,
-  pubblicata (14/12/2026); **file SQL da applicare dall'autore**. Vedi «Pacchetti di contenuto» e `docs/pacchetti.md`.
+  pubblicata (14/12/2026); file SQL applicato (le sue regole sono anche nei file successivi, applicati). Vedi «Pacchetti di contenuto» e `docs/pacchetti.md`.
 - Pacchetti: eliminare un pacchetto intero e le versioni non in uso (SQL: `20261223090000_dextera_pacchetti_elimina.sql`): v0.156.0,
-  pubblicata (14/12/2026); **file SQL da applicare dall'autore**. Vedi `docs/pacchetti.md`, «Eliminare».
+  pubblicata (14/12/2026); file SQL applicato (verificato: funzioni di cancellazione presenti). Vedi `docs/pacchetti.md`, «Eliminare».
 - Pacchetti: «🧊 Guarda in 3D» nel gestionale (DexAtlante in una finestra con il modello non ancora pubblicato, `pkAnteprima()`): v0.157.0,
   pubblicata (14/12/2026), nessun file SQL. Vedi `docs/pacchetti.md`, «Anteprima 3D».
 - Pacchetti: modelli a sé (`modello.ancora: 'scena'`: neuroni, cellule, circuiti, senza corpo, a grandezza di lettura; `openScena()` in `atlante.js`):
@@ -186,13 +186,13 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Pacchetti: ambiti (anatomia, biologia, elettronica, economia, matematica), Laboratorio 3D per i modelli a sé degli altri ambiti,
   grafici SVG (`js/grafici.js`, motore «grafico» con cursori, grafici nelle domande) e formule KaTeX (`js/formule.js`, `vendor/katex/`,
   solo dentro `.tex`); 22 quesiti LUISS mostrano il grafico al posto della tabella: v0.159.0, pubblicata (14/12/2026); SQL
-  `20261224090000_dextera_pacchetti_ambiti.sql` da applicare dopo. Vedi `docs/pacchetti.md`, «Ambiti, laboratorio, grafici e formule».
+  `20261224090000_dextera_pacchetti_ambiti.sql` applicato (le sue regole sono anche nei file successivi, applicati). Vedi `docs/pacchetti.md`, «Ambiti, laboratorio, grafici e formule».
 - Corsi con ambiti (`ambiti` in `mappa.json`; LUISS: economia e matematica): Palestra e DexAtlante senza corpo, con la lavagna dei
   grafici (`js/lavagna.js`, `js/ambiti.js`): «Leggi il grafico» (22 quesiti), atlante dei grafici e delle formule (`content/grafici.json`, 20 voci
   dell'AI da verificare), Laboratorio 3D dell'ambito; pacchetti filtrati per ambito: v0.160.0, contenuti 53, pubblicata (14/12/2026), nessun file SQL.
   Vedi `docs/pacchetti.md`, «Corsi con ambiti».
 - Pacchetti, motori `ricomponi3d` (ossa dell'atlante o parti del modello) e `ponte3d` («Collega»: muscoli dell'atlante o coppie di parti del
-  modello, `coppie` e `etichette`): v0.161.0, da pubblicare; SQL `20261225090000_dextera_pacchetti_giochi3d.sql` applicato. Vedi
+  modello, `coppie` e `etichette`): v0.161.0, pubblicata (14/12/2026); SQL `20261225090000_dextera_pacchetti_giochi3d.sql` applicato. Vedi
   `docs/pacchetti.md`, «Ricomponi e Collega 3D».
 - Pacchetti a pagamento (prodotto di Studia scelto sul pacchetto nel gestionale; pacchetti chiusi col lucchetto nella Palestra, file nell'archivio
   privato `dextera-pacchetti-privati`): v0.162.0, pubblicata (14/12/2026); SQL `20261226090000_dextera_pacchetti_pagamento.sql` applicato. Decisi il

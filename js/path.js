@@ -2,7 +2,7 @@
    con le briciole di pane e l'interruttore Mappa / Elenco, i 6 passi del satellite, obiettivo del giorno e serie.
    La mappa è un SVG leggero: orbite ferme, movimento solo come animazione d'ingresso, ogni corpo celeste si tocca su almeno 44 pt.
    Le regole stanno in percorso.js, la lezione in lezione.js. Scelte dell'interfaccia in 'dextera-percorso-ui'. */
-import {dexImg,NOMI,dexGuida,morphGuida,stopMorph} from './dex.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
+import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA} from './dex.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
 import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
@@ -182,7 +182,9 @@ export function renderPath(){
   <div class="pside">${ui.lvl==='satellite'?dexGuida(C):''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
  // v0.137.0: in sistema e pianeta la riga sta sopra la mappa (sotto, sul telefono, restava fuori schermo); nel satellite in cima ai riquadri.
- if(ui.lvl==='universo'){stopMorph();dexSys='';}else if(dexSys!==C.id){dexSys=C.id;morphGuida($('panel'),C);}
+ // v0.140.0: nei pianeti con una forma propria (FORMA_PIANETA, es. neurone) DEX la prende entrando nel pianeta; uscendone torna quella del sistema
+ const dxPl=(ui.lvl==='pianeta'||ui.lvl==='satellite')&&curP&&FORMA_PIANETA[curP.id]?curP:null,dxK=ui.lvl==='universo'?'':C.id+(dxPl?'/'+dxPl.id:'');
+ if(ui.lvl==='universo'){stopMorph();dexSys='';}else if(dexSys!==dxK){dexSys=dxK;morphGuida($('panel'),C,dxPl);}
  // briciole lunghe sul telefono: si vede la fine (dove sei)
  
  // mappa navigabile: spostamento, zoom, pizzico (mapnav.js); ogni mappa ricorda la sua vista

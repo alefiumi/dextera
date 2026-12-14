@@ -45,6 +45,10 @@ animazioni lavorano sul segnaposto e useranno i disegni da soli quando saranno i
   chiesta dall'autore il 14/12/2026 (ha l'opzione attiva sull'iPhone); la comparsa `.dx-in` resta spenta. Nessuna fluttuazione continua.
 - v0.137.0: nel sistema e nel pianeta la riga di DEX sta sopra la mappa, compatta (sul telefono sotto la mappa restava fuori schermo e la
   metamorfosi non si vedeva); nel satellite resta in cima ai riquadri.
+- v0.140.0 (chiesto dall'autore il 14/12/2026): fluttuazione lenta di DEX (3 px, circa 20 s poi ferma, `translate`) nei riquadri calmi
+  (Universo, «Cosa studi?», stati vuoti, riga «DEX ti accompagna»), mai in lezioni e domande, spenta con «riduci movimento»; niente battito
+  di ciglia (i disegni sono immagini ferme). Forma del neurone nei pianeti di Neurologia «Basi del sistema nervoso» e «Midollo e sistema
+  periferico» (`FORMA_PIANETA` in `js/dex.js`), anche nelle loro lezioni; uscendo dal pianeta DEX torna all'encefalo.
 - Metamorfosi anche nello studio (v0.136.0): riga «DEX ti accompagna in <sistema>» nell'Universo dentro un sistema e DEX nell'intestazione
   delle lezioni (vedi [dexatlante.md](dexatlante.md)).
 - Palestra (v0.136.0, deciso dall'autore il 13/12/2026): la regola è **per galassia**, non per sistema. Le galassie dei test d'ammissione

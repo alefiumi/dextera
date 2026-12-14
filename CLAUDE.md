@@ -154,6 +154,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.139.0: disegni veri di DEX (generati dall'autore con un'AI dalla tavola, `docs/dex/prompt-disegni.md`) in `img/dex/`, WebP 256 px:
   naturale, curioso (anche icona e DEX sotto i 48 px), 5 espressioni per la Fase 3, 5 forme (cuore, encefalo, osso, neurone, polmoni:
   ora anche l'Apparato respiratorio ha la sua forma). Vedi `docs/dex/identita.md`. Pubblicata (14/12/2026).
+  v0.140.0: fluttuazione lenta di DEX nei riquadri calmi (circa 20 s, poi ferma; mai in lezioni), forma del neurone per pianeta
+  (`FORMA_PIANETA`: Basi del sistema nervoso, Midollo e sistema periferico). Pubblicata (14/12/2026).
   Vedi «DEX e DexAtlante» e `docs/dex/`.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 

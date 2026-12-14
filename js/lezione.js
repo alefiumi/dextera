@@ -404,10 +404,10 @@ function headHtml(L){
 }
 const title=L=>L.kind==='sfida'?'Sfida · '+esc(L.zone.label):L.kind==='palestra'?'Palestra · '+esc(L.zone.label):L.kind==='esame'?'Esame · '+esc(L.pl.nome):L.kind==='ripasso'?(L.label?'Richiamo · '+esc(L.label):L.daily?'Ripasso del giorno':'Ripasso · '+esc(L.sat?.nome||'')):({lezione:'Lezione',prova:'Lo so già: mettimi alla prova',quiz:'Quiz finale',caso:'Caso clinico'}[L.kind])+' · '+esc(L.ps.nome);
 /* DEX nella lezione (DEX fase 2, v0.136.0): piccolo nell'intestazione; al primo schermo di ogni lezione fa la metamorfosi nella forma del
-   sistema (P.corso(), che segue il satellite aperto). Si ferma al primo tocco; niente con «riduci movimento» (dexMorph in dex.js). */
+   sistema (P.corso(), che segue il satellite aperto) o del pianeta se ne ha una (FORMA_PIANETA, v0.140.0). Si ferma al primo tocco; niente con «riduci movimento» (dexMorph in dex.js). */
 function dexLesson(L){
  if(!L||L.dxm)return;
- const el=$('panel').querySelector('.lhdex'),f=formaDi(P.corso());
+ const el=$('panel').querySelector('.lhdex'),f=formaDi(P.corso(),L.pl||(L.sat&&P.planetOf(L.sat)));
  if(!el)return; // schermo senza intestazione (figura che cambia modulo): si riprova al prossimo
  L.dxm=1;if(!f)return;
  // dopo il ridisegno: chi apre la lezione può cambiare scheda subito dopo (setTab ferma le metamorfosi)

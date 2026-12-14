@@ -1299,6 +1299,14 @@ body>nav button i.dxslot{font-size:0}
 .dx-on>.dxov{opacity:1;transform:none}
 /* «riduci movimento» (v0.138.0): niente comparsa; la metamorfosi resta come dissolvenza semplice (solo opacità, nessun ingrandimento) */
 @media (prefers-reduced-motion:reduce){.dex.dx-in{animation:none}.dxslot>.dex,.dxov{transition:opacity .35s ease}.dxslot.dx-on>.dex,.dxov{transform:none}}
+/* Fluttuazione di DEX (v0.140.0, chiesta dall'autore): DEX sale e scende di 3 px, lento, solo nei riquadri dove non si studia (Universo,
+   «Cosa studi?», stati vuoti di Palestra e DexAtlante, riga «DEX ti accompagna»); mai nelle lezioni e nelle domande. Sei mezze oscillazioni
+   (circa 20 s) e poi si ferma: niente lavoro continuo. Usa `translate`, così non tocca la comparsa (.dx-in) né la metamorfosi (transform).
+   Con «riduci movimento» spenta. I disegni sono immagini ferme: niente battito di ciglia. */
+.dxhd>.dex,.dxvuoto .ahd>.dex,.dxguida .dxslot>.dex{animation:dxIn .42s cubic-bezier(.2,.8,.3,1) both,dxFloat 3.4s ease-in-out .6s 6 alternate}
+.dxguida .dxslot>.dex{animation:dxFloat 3.4s ease-in-out .6s 6 alternate}
+@keyframes dxFloat{from{translate:0 0}to{translate:0 -3px}}
+@media (prefers-reduced-motion:reduce){.dxhd>.dex,.dxvuoto .ahd>.dex,.dxguida .dxslot>.dex{animation:none}}
 /* DEX guida lo studio (v0.136.0): riga nell'Universo dentro un sistema e DEX piccolo nell'intestazione delle lezioni */
 .dxguida{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:6px 10px 6px 6px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .dxguida .dxg-t{min-width:0;display:flex;flex-direction:column}

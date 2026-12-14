@@ -1415,3 +1415,11 @@ body>nav button i.dxslot{font-size:0}
 .ghris{margin:4px 0 8px;font-size:1.1rem}
 .ghnota{margin:0;padding:6px 12px 10px}
 @media(max-width:600px){.ghdlg{width:100vw;height:100dvh;border-radius:0}}
+
+/* pacchetto a pagamento non sbloccato (v0.164.0): tessera come le altre, coperta da un velo scuro con il lucchetto */
+.mode.tile.pkchiuso{display:grid;grid-template-areas:'x';min-height:108px;border-radius:16px;border:1px solid var(--line);background:var(--card);padding:0;overflow:hidden;cursor:default;position:relative}
+.mode.tile.pkchiuso>*{grid-area:x}
+.pkdietro{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;filter:blur(1.5px);opacity:.75}
+.pkdietro small{display:block;color:var(--mut)}
+.pkvelo{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 12px;background:rgba(10,14,20,.86);color:#fff;font-size:.8rem;line-height:1.3;border-radius:inherit}
+.pkluc{font-size:1.4rem}

@@ -291,7 +291,8 @@ Deciso dall'autore il 14/12/2026: i pacchetti possono essere a pagamento, con i 
   file restano dove erano.
 - **App** (`js/pacchetti.js`): l'elenco si chiede con l'accesso della persona (`setPkToken` da `main.js`; prima che l'account parta, la sessione
   salvata se non è scaduta) e si richiede quando cambia l'account (entrata, uscita). Pacchetto chiuso: nella Palestra titolo, descrizione e
-  «🔒 Fa parte di «<prodotto>»: per giocarlo serve un accesso» (`pkChiusi`), nessun gioco. Sbloccato: come gli altri; i file si scaricano
+  e una tessera grande come quelle dei giochi, coperta da un velo scuro con 🔒 e «Fa parte di «<prodotto>»: per giocarlo serve un accesso.
+  Chiedilo all'autore dell'app.» (`pkChiusi`; dalla v0.164.0, prima era un riquadro di testo), nessun gioco. Sbloccato: come gli altri; i file si scaricano
   dall'archivio privato con l'accesso. Quando l'accesso finisce, al primo avvio con la rete il pacchetto torna chiuso: le sue domande escono
   dalla memoria e la copia offline si cancella (`fillPacchetti`). Un modello già acceso in DexAtlante resta fino alla prossima apertura.
 - **Limite onesto**: chi ha l'accesso tiene sul telefono una copia dei contenuti e può copiarla; il server protegge solo lo scaricamento. Non c'è
@@ -299,7 +300,7 @@ Deciso dall'autore il 14/12/2026: i pacchetti possono essere a pagamento, con i 
 - Prove: SQL su PGlite (134, 31 nuove: chiuso e aperto per anon, senza accesso, accesso scaduto, futuro, di oggi, prodotto dello stesso corso,
   revisore, amministratore; archivio privato; ordine e permessi), in Chrome `pagamento.mjs` (27: lucchetto, apertura con l'accesso, archivio
   privato, chiusura con la copia cancellata; gestionale: scelta, spostamento dei file nei due sensi, pubblica dall'archivio privato) più le prove
-  di prima. Non provato con il Supabase vero né su un telefono.
+  di prima. Provato dall'autore con il Supabase vero (14/12/2026: prodotto «Giochi extra di anatomia» sul gioco HTML di prova).
 
 ## Giochi HTML (v0.163.0, file SQL `20261227090000_dextera_pacchetti_html.sql`)
 - **Motore `html`** `{id, titolo, descrizione?, icona?, file, dati?, fonte?, stato?}`: un gioco fatto di HTML, JavaScript, CSS e immagini dentro

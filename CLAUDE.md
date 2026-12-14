@@ -200,6 +200,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Giochi HTML nei pacchetti (motore `html`: codice del pacchetto in `gioco/index.html`, pagina dell'app senza rete, e lì in un iframe interno con
   sandbox; `js/giocohtml.js` apre la finestra e conta XP, maestria `pk.<pacchetto>.<id>` e partita; «Prova il gioco» nel gestionale): v0.163.0,
   pubblicata (14/12/2026); SQL `20261227090000_dextera_pacchetti_html.sql` applicato (verificato: motore e archivi). Vedi `docs/pacchetti.md`, «Giochi HTML».
+- Pacchetto a pagamento non sbloccato: nella Palestra una tessera come quelle dei giochi con un velo scuro, 🔒 e il testo dell'accesso
+  (`.pkchiuso` in `js/game.js`): v0.164.0, pubblicata (14/12/2026), nessun file SQL.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

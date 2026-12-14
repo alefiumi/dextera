@@ -71,6 +71,8 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
   nuvoletta sotto (prima il saluto stava nel riquadro «Cosa studi?», sul telefono sotto la mappa). Nelle lezioni, sul risultato e negli stati vuoti
   DEX sta sopra la nuvoletta e la punta guarda verso di lui (dopo la prova dell'autore: prima era a sinistra). Sul telefono la riga sopra la mappa ha le scritte su due righe accanto a DEX, come nel satellite.
 
+- v0.147.0 (chiesto dall'autore): l'esame che completa una galassia (tutti i sistemi giocabili del percorso aperto completati) ha una
+  battuta sua (`fine_galassia`) con DEX sorpreso; vale prima di quella del sistema.
 - v0.146.0 (chiesto dall'autore): l'esame che completa un sistema (tutti i pianeti con l'esame superato) ha una battuta sua
   (`fine_sistema`) con DEX felice, senza passaggio a determinato.
 - v0.145.2 (chiesto dall'autore): satellite acceso di nuovo con DEX sorpreso, come la maestria 3.

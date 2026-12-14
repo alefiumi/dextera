@@ -604,7 +604,7 @@ function endScreen(L){
  const exh=ex?`<p class="party ${L.passed?'okh':'koh'}">${L.passed?'✅ Esame superato':'❌ Esame non superato'}</p>${L.caso?`<p>Caso clinico: ${L.solved?'risolto':'non risolto'}</p>`:''}`+
   (!L.passed?`<p>${L.ok<L.need?`Servivano almeno ${L.need} risposte giuste. `:''}${L.weak?.length?`I satelliti più deboli: <b>${L.weak.map(s=>esc(s.nome)).join('</b> e <b>')}</b>. Ripassali e poi riprova: le domande saranno diverse.`:''}</p>`:''):'';
  // DEX fase 3: una battuta sul risultato (anche dell'esame, a prova finita); la stessa se la schermata si ridisegna
- if(L.dxEnd===undefined)L.dxEnd=V.puoParlare(L.kind,'fine')?dexBolla(V.momentoFine({kind:L.kind,passed:!!L.passed,sistema:!!L.sysNew,satellite:(L.rewards||[]).some(r=>r.t==='satellite'),
+ if(L.dxEnd===undefined)L.dxEnd=V.puoParlare(L.kind,'fine')?dexBolla(V.momentoFine({kind:L.kind,passed:!!L.passed,sistema:!!L.sysNew,galassia:!!L.galNew,satellite:(L.rewards||[]).some(r=>r.t==='satellite'),
   cuori0:!!L.hearts0&&L.hearts<=0,stelle:L.stars,passo:done,giornoNuovo:'dxd' in L&&!!S.last&&S.last!==L.dxd,serie:S.streak|0}),{n:S.streak|0},'',false,V.notte()?'assonnato':null):'';
  $('panel').innerHTML=`<div class="res"><div class="kick">Risultato</div><div class="h" id="lq" tabindex="-1">${title(L)}</div>${exh}${stars}<div class="rtiles"><div><b>${L.ok}/${L.n}</b><small>giuste</small></div><div><b>+${L.gain}</b><small>XP</small></div>${L.hearts0?`<div><b>${L.hearts>0?'❤️ '+L.hearts:'🖤 0'}</b><small>${L.hearts>0?'cuori':'cuori finiti'}</small></div>`:''}</div>
   ${L.dxEnd}${L.msg?`<p>${esc(L.msg)}</p>`:''}${rw}${done&&!rw&&L.kind==='lezione'?'<p class="party">✅ Passo fatto</p>':''}
@@ -713,9 +713,11 @@ function examNext(L){
  L.stars=L.passed?(acc>=Rg.stelle.tre?3:acc>=Rg.stelle.due?2:1):0;L.msg='';L.next=null;L.weak=null;
  // DEX: il sistema si completa ora (tutti i pianeti superati, prima no), non a ogni ripetizione dell'esame
  const sysAll=()=>P.pianeti(P.corsoNav(L.pl)).every(P.examPassed),sys0=L.passed&&sysAll();
+ // v0.147.0: la galassia (il percorso aperto) si completa quando tutti i suoi sistemi giocabili sono completati
+ const galAll=()=>{const cs=P.corsi();return cs.length>0&&cs.every(c=>{const pl=P.pianeti(c);return pl.length>0&&pl.every(P.examPassed);});},gal0=L.passed&&galAll();
  if(L.passed)L.msg=P.examPass(L.pl,L.stars)?`🏅 Ora sei «${P.expertTitle(L.pl)}»! +${E.xp} XP`:`Hai superato di nuovo l'esame: il titolo «${P.expertTitle(L.pl)}» resta tuo.`;
  else L.weak=P.weakSats(L.pl,L.res);
- L.sysNew=L.passed&&!sys0&&sysAll();
+ L.sysNew=L.passed&&!sys0&&sysAll();L.galNew=L.passed&&!gal0&&galAll();
  P.examDone(L.pl,ok);
  L.rewards=P.checkProgress();
  queue.add({module:'percorso',mode:'esame',score:ok+(L.solved?1:0),total:n+(L.caso?1:0),xp:Math.max(0,S.xp-L.xp0)});

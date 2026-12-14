@@ -65,6 +65,7 @@ test('risultato: una sola battuta, la più importante',()=>{
  assert.equal(V.momentoFine({kind:'esame',passed:true,satellite:true}),'esame_ok');
  assert.equal(V.momentoFine({kind:'esame',passed:false}),'esame_ko');
  assert.equal(V.momentoFine({kind:'esame',passed:true,sistema:true}),'fine_sistema');
+ assert.equal(V.momentoFine({kind:'esame',passed:true,sistema:true,galassia:true}),'fine_galassia');
  assert.equal(V.momentoFine({kind:'esame',passed:false,sistema:true}),'esame_ko');
  assert.equal(V.momentoFine({kind:'lezione',satellite:true,cuori0:true}),'fine_satellite');
  assert.equal(V.momentoFine({kind:'lezione',cuori0:true,giornoNuovo:true}),'fine_cuori0');

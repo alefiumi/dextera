@@ -46,6 +46,11 @@ export const DIALOGHI=Object.freeze({
   'Sistema completato: ogni pianeta, esame dopo esame. Che viaggio!',
   'Tutti i pianeti del sistema superati. Un traguardo da ricordare.',
   'Sistema completato! Una mappa intera, esplorata fino in fondo.']},
+ /* v0.147.0 (chiesto dall'autore): l'esame che completa una galassia (tutti i sistemi completati): DEX sorpreso, senza passaggio */
+ fine_galassia:{posa:'sorpreso',frasi:[
+  'Una galassia intera, completata. Da qui si vede tutta la mappa.',
+  'Galassia completata: ogni sistema, ogni pianeta. Straordinario.',
+  'Tutti i sistemi della galassia superati. Che viaggio è stato!']},
  esame_ko:{posa:'pensieroso',poi:'determinato',frasi:[
   'Non stavolta. Ripassa i satelliti indicati: la prossima andrà meglio.',
   'Esame non superato, ma ora si sa dove lavorare. Si riprova.',

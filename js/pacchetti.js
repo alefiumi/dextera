@@ -1,0 +1,107 @@
+/* Pacchetti di contenuto pubblicati dal gestionale (rilascio 1, v0.154.0; formato e controlli in js/pacchetto.js, spiegazione in docs/pacchetti.md).
+   - refreshPacchetti(): l'elenco dei pubblicati da dextera_pacchetti() (anche senza account, al massimo 1,5 s, insieme a regole e struttura
+     in loadContent()), copia in localStorage (dextera-pacchetti): vale anche offline. Senza il file SQL (404) resta la copia di prima; se il
+     server dice «nessuno» la copia si svuota.
+   - applyPacchetti(Q): controlla ogni pacchetto (formato, motori, app_min) e mette le domande dei quiz in app.UCBM con l'id
+     q.pk.<pacchetto>.<attività>.<domanda> (maestria e ripasso su questa chiave, uguale tra le versioni).
+   - File (immagini): si scaricano dall'archivio di Supabase (bucket pubblico dextera-pacchetti), si controlla l'impronta sha256 e si
+     tengono in Cache Storage (dextera-pk-<id>-<versione>, una versione per pacchetto); la pagina li mostra come blob. Niente codice nei
+     pacchetti: solo dati per i motori dell'app (startPack in lezione.js). */
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
+import {valida,qId,percorso,sha256,cmpVer} from './pacchetto.js';
+import {appVersion} from './install.js';
+
+const KEY='dextera-pacchetti',CP='dextera-pk-';
+let mem=null,APPV='',OK=[];
+export function pkCfg(){
+ if(mem)return mem;
+ try{const c=JSON.parse(localStorage.getItem(KEY)||'null');mem=c&&Array.isArray(c.list)?c:{list:[]};}catch(e){mem={list:[]};}
+ return mem;
+}
+export async function refreshPacchetti(ms=1500){
+ try{APPV=await appVersion()||'';}catch(e){}
+ if(!SUPABASE_URL||!SUPABASE_KEY)return false;
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);
+ try{
+  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/dextera_pacchetti',{method:'POST',signal:ac.signal,
+   headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:'{}'});
+  if(!r.ok)return false;
+  const l=await r.json();if(!Array.isArray(l))return false;
+  const prima=JSON.stringify(pkCfg().list.map(p=>p.id+'@'+p.versione));
+  mem={list:l.filter(p=>p&&p.manifesto&&p.id===p.manifesto.id&&p.versione===p.manifesto.versione)};
+  try{localStorage.setItem(KEY,JSON.stringify({...mem,t:Date.now()}));}catch(e){}
+  return JSON.stringify(mem.list.map(p=>p.id+'@'+p.versione))!==prima;
+ }catch(e){return false;}
+ finally{clearTimeout(tm);}
+}
+
+// pacchetti validi per questa app; le domande dei quiz entrano in Q (app.UCBM). corsi: Set degli id della mappa
+export function applyPacchetti(Q,corsi){
+ OK=[];
+ for(const p of pkCfg().list){
+  const m=p.manifesto,v=valida(m,{corsi});
+  if(v.err.length){console.warn('Pacchetto «'+p.id+'» ignorato:',v.err);continue;}
+  if(m.app_min&&APPV&&cmpVer(m.app_min,APPV)>0)continue;
+  for(const a of m.attivita)if(a.motore==='quiz')a.domande.forEach((q,j)=>{
+   Q[qId(m.id,a.id,q,j)]={sat:null,p:1,d:q.d,o:q.o.slice(),...(q.x?{x:q.x}:{}),...(q.s?{s:q.s.slice()}:{}),
+    pk:{id:m.id,v:m.versione,img:q.img||null,alt:q.alt||'',stato:q.stato||'da verificare',fonte:q.fonte||''}};
+  });
+  OK.push(m);
+ }
+ return OK.length;
+}
+// pacchetti da mostrare nella Palestra con il corso aperto (dove.corsi vuoto = in tutti i corsi)
+export const pkList=corso=>OK.filter(m=>!(m.dove&&m.dove.corsi&&m.dove.corsi.length)||(corso&&m.dove.corsi.includes(corso)));
+export const pkGet=(id,act)=>{const m=OK.find(x=>x.id===id);return m?{m,a:m.attivita.find(a=>a.id===act)||null}:null;};
+// «Verificato» solo se il dato del pacchetto è segnato verificato o corretto (dal suo autore o da un docente)
+export const pkVerificato=x=>x&&(x.stato==='verificato'||x.stato==='corretto');
+
+/* ---------- file ---------- */
+const local=(m,f)=>new URL('pacchetti/'+percorso(m,f),location.href).href; // chiave nella cache (nessun file vero a quell'indirizzo)
+const remote=(m,f)=>SUPABASE_URL+'/storage/v1/object/public/dextera-pacchetti/'+percorso(m,f).split('/').map(encodeURIComponent).join('/');
+const cname=m=>CP+m.id+'-'+m.versione;
+const blobs=new Map();
+async function fetchFile(m,f){
+ const want=m.file&&m.file[f];if(!want)throw new Error('file non elencato: '+f);
+ const r=await fetch(remote(m,f),{cache:'no-store'});
+ if(!r.ok)throw new Error(f+': HTTP '+r.status);
+ const buf=await r.arrayBuffer();
+ if(buf.byteLength!==want.byte||await sha256(buf)!==want.sha256)throw new Error(f+': il file non è quello del manifesto');
+ const ext=f.split('.').pop(),type=ext==='png'?'image/png':ext==='webp'?'image/webp':'image/jpeg';
+ const res=new Response(buf,{headers:{'Content-Type':type}});
+ try{await (await caches.open(cname(m))).put(local(m,f),res.clone());}catch(e){}
+ return res;
+}
+// URL blob di un file (dalla cache, altrimenti dalla rete); null se non c'è
+export async function pkFile(id,v,f){
+ const k=id+'/'+v+'/'+f;if(blobs.has(k))return blobs.get(k);
+ const m=OK.find(x=>x.id===id&&x.versione===v);if(!m)return null;
+ let r=null;
+ try{r=await (await caches.open(cname(m))).match(local(m,f));}catch(e){}
+ if(!r)try{r=await fetchFile(m,f);}catch(e){return null;}
+ const u=URL.createObjectURL(await r.blob());blobs.set(k,u);return u;
+}
+// riempie le immagini <img data-pkimg="id|versione|file"> di un pezzo di pagina; senza il file resta la descrizione
+export function fillPkImgs(root){
+ if(!root)return;
+ for(const im of root.querySelectorAll('img[data-pkimg]')){
+  const [id,v,f]=im.dataset.pkimg.split('|');im.removeAttribute('data-pkimg');
+  pkFile(id,v,f).then(u=>{if(u){im.src=u;im.hidden=false;}else{const p=document.createElement('p');p.className='pkalt mut';p.textContent='Immagine non disponibile senza connessione: '+im.alt;im.replaceWith(p);}});
+ }
+}
+// scarica in sottofondo i file dei pacchetti «subito» che mancano (uno alla volta) e cancella le versioni che non servono più
+let filling=null;
+export function fillPacchetti(){
+ return filling||=(async()=>{
+  try{
+   const keep=new Set(OK.map(cname));
+   for(const k of await caches.keys())if(k.startsWith(CP)&&!keep.has(k))await caches.delete(k);
+   for(const m of OK){if(m.offline==='a richiesta')continue;
+    const c=await caches.open(cname(m));
+    for(const f of Object.keys(m.file||{}))if(!(await c.match(local(m,f))))await fetchFile(m,f);}
+  }catch(e){/* senza rete: si riprova al prossimo avvio */}
+  finally{filling=null;}
+ })();
+}
+// file di un pacchetto «a richiesta»: si scaricano quando si apre un suo gioco
+export function pkPrepara(id){const m=OK.find(x=>x.id===id);if(!m)return;Promise.all(Object.keys(m.file||{}).map(f=>pkFile(m.id,m.versione,f))).catch(()=>{});}

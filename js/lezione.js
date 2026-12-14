@@ -16,6 +16,8 @@ import {ammRender,ammClick,qBody} from './ammissione.js';
 import {rivediFor,openItem} from './studia.js';
 import {dexImg,dexMorph,formaDi,dexBolla,dexPoi} from './dex.js';
 import * as V from './dex-voce.js';
+import {pkGet,pkVerificato,fillPkImgs,pkPrepara} from './pacchetti.js';
+import {qId} from './pacchetto.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let onExit=()=>{};export const setLessonExit=f=>{onExit=f;};
@@ -62,7 +64,7 @@ const torTap=sid=>app.MOD.id===P.torMod(sid)&&app.MOD.views.some(v=>visibleIn(si
 const conn=slot=>slot.ps.tipo==='connessioni'&&!P.isNeuro(slot.sid);
 // figura che serve alla domanda in corso (il corso di neurologia usa il cervello)
 const modOf=sid=>sid&&P.isQ(sid)?null:sid&&P.isNeuro(sid)?'cervello':sid&&P.isTor(sid)?P.torMod(sid):'corpo';
-const casoMod=c=>c?.src==='neuro'?'cervello':c?.src==='cuore'||c?.src==='polmoni'?c.src:'corpo';
+const casoMod=c=>c?.src==='pk'?null:c?.src==='neuro'?'cervello':c?.src==='cuore'||c?.src==='polmoni'?c.src:'corpo';
 export const lessonMod=L=>needMod(L)||modOf(L.slots[0]?.sid);
 function needMod(L){
  if(L.screen==='end')return null;
@@ -257,6 +259,37 @@ export function startChallenge(slots,{label='',done=()=>{},back=null}={}){
   ok:0,n:0,nonChoice:0,pres:new Set(),presAt:{},up:[],wrong:[],xp0:S.xp,screen:'q',cur:null};
  return true;
 }
+/* Pacchetti di contenuto (v0.154.0, js/pacchetti.js): un'attività si gioca nella Palestra come un allenamento (kind 'palestra', L.pk),
+   con il motore della lezione: «quiz» (domande q.pk.…: scelta, poi risposta scritta se c'è), «trova» (strutture che esistono già, con le
+   loro chiavi di maestria: presentazione, scelta, tocco, nome come nel percorso), «caso» (indizi progressivi, poi la risposta). */
+const PK_TIPO=sid=>P.isNeuro(sid)||P.isTor(sid)?'strutture':sid.startsWith('o.')?'ossa':sid.startsWith('r.')?'reperi':'muscoli';
+const pkPs=(m,a,tipo)=>({id:'pk.'+m.id+'.'+a.id,n:1,tipo,aspetto:'nome',nome:a.titolo});
+// slot di un'attività quiz o trova (le più deboli prima, come la Palestra per zone); [] se non c'è niente da giocare
+export function packSlots(m,a){
+ let all;
+ if(a.motore==='quiz'){const ps=pkPs(m,a,'pacchetto');all=a.domande.map((q,j)=>({sid:qId(m.id,a.id,q,j),ps})).filter(x=>P.qz(x.sid));}
+ else if(a.motore==='trova')all=a.strutture.map(sid=>({sid,ps:pkPs(m,a,PK_TIPO(sid))})).filter(x=>P.usable({...x.ps,strutture:[x.sid]}).length);
+ else return [];
+ const n=P.R().palestra.domande,k=x=>P.key(x.sid,x.ps.aspetto);
+ const w=shuffle(all).sort((x,y)=>P.mastery(k(x))-P.mastery(k(y))||((S.seen||{})[k(x)]||0)-((S.seen||{})[k(y)]||0)).slice(0,n);
+ for(let i=0,b=w.length;b&&w.length<n;i++)w.push(w[i%b]);
+ return w;
+}
+// figura che serve all'attività (null: nessuna, quiz e caso)
+export const packMod=(id,act)=>{const x=pkGet(id,act);if(!x||!x.a||x.a.motore!=='trova')return null;const s=packSlots(x.m,x.a)[0];return s?modOf(s.sid):null;};
+export function startPack(id,act){
+ const x=pkGet(id,act);if(!x||!x.a)return false;
+ const {m,a}=x,L={kind:'palestra',tab:'play',zone:{sats:[],label:a.titolo},pk:{id:m.id,act:a.id},sat:null,ps:null,slots:[],si:0,qn:0,
+  hearts:P.R().palestra.cuori,ok:0,n:0,nonChoice:0,pres:new Set(),presAt:{},up:[],wrong:[],xp0:S.xp,screen:'q',cur:null};
+ if(a.motore==='caso'){L.caso={id:a.id,src:'pk',clues:a.indizi,opts:a.opzioni,a:a.risposta,r:a.spiegazione,pk:{id:m.id,v:m.versione,img:a.img||null,alt:a.alt||'',stato:a.stato||'da verificare'}};
+  L.screen='caso';L.stage='ans';L.clues=1;L.hyp=[];}
+ else{L.slots=packSlots(m,a);if(!L.slots.length)return false;}
+ pkPrepara(m.id);
+ if(app.L&&app.L.tab!=='play')app.Lp=app.L;
+ app.L=L;renderLesson();return true;
+}
+const pkImg=pk=>pk&&pk.img?`<figure class="pkfig"><img data-pkimg="${esc(pk.id+'|'+pk.v+'|'+pk.img)}" alt="${esc(pk.alt)}" hidden></figure>`:'';
+const pkFoot=pk=>{const ok=pkVerificato(pk);return `<div class="lfoot"><span class="vtag${ok?' ok':''}">${ok?'✔ Verificato':'da verificare'}</span></div>`;};
 export const structName=sid=>info(sid).n;
 // esce da un allenamento della Palestra: torna la lezione del percorso messa da parte (se c'era)
 export const leaveZone=()=>{if(app.L?.tab==='play'){stopTick();app.L=app.Lp||null;app.Lp=null;}};
@@ -330,7 +363,7 @@ const roleName=r=>r==='o'?'origine':'inserzione';
 // testo della domanda (e la figura da preparare)
 function prompt(q){
  const {sid,ps}=q.slot,I=info(sid),t=q.t;
- if(P.isQ(sid)){const Q=P.qz(sid);return `${t==='nome'?'Scrivi la risposta'+(Q.u?` (in ${esc(Q.u)})`:'')+'.':'Scegli la risposta giusta.'}<div class="qq">${qBody(Q)}</div>`;}
+ if(P.isQ(sid)){const Q=P.qz(sid);return `${t==='nome'?'Scrivi la risposta'+(Q.u?` (in ${esc(Q.u)})`:'')+'.':'Scegli la risposta giusta.'}<div class="qq">${qBody(Q)}</div>${pkImg(Q.pk)}`;}
  if(P.isTor(sid)){
   if(ps.tipo==='descrizione'){showTor(sid,false);return `${t==='scelta'?'Di quale struttura si parla?':'Scrivi il nome della struttura descritta.'}<div class="clue">${esc(nmask(I.d,I.n))}</div>`;}
   if(t==='tocco'){showTor(sid,false);return `Tocca sulla figura:<br><b>${esc(I.n)}</b>`;}
@@ -391,6 +424,7 @@ function dataItems(slot){
  return v?(P.CAMPI[ps.tipo]||[]).map(c=>({id:v+'.'+c,label:lab[c],value:val[c]||''})):[];
 }
 function foot(slot){
+ const pk=P.isQ(slot.sid)&&P.qz(slot.sid)?.pk;if(pk)return pkFoot(pk);
  const vf=P.verifica(P.dataIds(slot.sid,slot.ps.tipo));
  return `<div class="lfoot"><span class="vtag${vf.ok?' ok':''}">${vf.ok?'✔ ':''}${esc(vf.txt)}</span><button class="lnk" data-l="report">⚑ Segnala un errore</button></div>`;
 }
@@ -415,7 +449,7 @@ function dexLesson(L){
  setTimeout(()=>{if(app.L!==L)return;const e=$('panel').querySelector('.lhdex');if(e)dexMorph(e,f,{px:28});},60);
 }
 // DEX fase 3: giorno della serie all'inizio della lezione, per dire a fine lezione se il giorno ha appena iniziato a contare
-export function renderLesson(){if(app.L&&!('dxd' in app.L))app.L.dxd=S.last||'';W3=null;renderLesson0();dexLesson(app.L);window.dispatchEvent(new CustomEvent('dextera-3d',{detail:W3?{on:true,...W3}:{on:false}}));}
+export function renderLesson(){if(app.L&&!('dxd' in app.L))app.L.dxd=S.last||'';W3=null;renderLesson0();fillPkImgs($('panel'));dexLesson(app.L);window.dispatchEvent(new CustomEvent('dextera-3d',{detail:W3?{on:true,...W3}:{on:false}}));}
 function renderLesson0(){
  const L=app.L;if(!L)return;
  figMode(L);
@@ -582,7 +616,7 @@ function finish(){
   else L.msg=`Serve almeno l'${Math.round(Rg.progetto.quiz_soglia*100)}% con i cuori rimasti: riprova quando vuoi.`;
  }
  L.rewards=P.checkProgress();
- queue.add({module:L.tab==='play'?modOf(L.slots[0]?.sid):'percorso',mode:L.kind==='palestra'?'zona':L.kind,score:L.ok,total:L.n,xp:Math.max(0,S.xp-L.xp0)});
+ queue.add({module:L.pk?'pacchetto':L.tab==='play'?modOf(L.slots[0]?.sid):'percorso',mode:L.pk?L.pk.id:L.kind==='palestra'?'zona':L.kind,score:L.ok,total:L.n,xp:Math.max(0,S.xp-L.xp0)});
  save();head();refreshMastery();
  L.gain=Math.max(0,S.xp-L.xp0);L.screen='end';endScreen(L);
 }
@@ -644,8 +678,9 @@ function casoScreen(L){
  focusQ();
 }
 const shuffleOnce=L=>L.copts||(L.copts=shuffle(L.caso.opts));
-const cluesHtml=L=>L.caso.clues.slice(0,L.clues).map((x,i)=>`<div class="clue"><b>Indizio ${i+1}.</b> ${esc(x)}</div>`).join('');
+const cluesHtml=L=>L.caso.clues.slice(0,L.clues).map((x,i)=>`<div class="clue"><b>Indizio ${i+1}.</b> ${esc(x)}</div>`).join('')+(L.caso.src==='pk'?pkImg(L.caso.pk):'');
 function casoFoot(L){
+ if(L.caso.src==='pk')return pkFoot(L.caso.pk);
  const id='caso.'+(L.caso.src||'corpo')+'.'+L.caso.id,vf=P.verifica(['indizio_1','indizio_2','indizio_3','risposta','spiegazione'].map(c=>id+'.'+c));
  return `<div class="lfoot"><span class="vtag${vf.ok?' ok':''}">${esc(vf.txt)}</span><button class="lnk" data-l="report">⚑ Segnala un errore</button></div>`;
 }
@@ -670,9 +705,10 @@ function casoEnd(){
  if(app.L.kind==='esame'){app.L.cdone=true;return examNext(app.L);}
  const L=app.L,wrongH=L.hyp.filter(x=>!x).length,stars=wrongH===0?3:wrongH===1?2:1,now=new Date().toISOString();
  L.n=1;L.ok=L.solved?1:0;L.stars=L.solved?stars:0;L.msg=L.solved?'':'Riprova il caso quando vuoi.';
- if(L.solved)P.setNode(L.ps.id,{stato:'fatto',stelle:stars,fatto_il:now});
+ if(L.solved&&L.ps)P.setNode(L.ps.id,{stato:'fatto',stelle:stars,fatto_il:now});
+ if(L.solved&&L.pk)P.gain(P.R().xp.lezione_con_cuori,false);
  L.rewards=P.checkProgress();
- queue.add({module:'percorso',mode:'caso',score:L.ok,total:1,xp:Math.max(0,S.xp-L.xp0)});
+ queue.add({module:L.pk?'pacchetto':'percorso',mode:L.pk?L.pk.id:'caso',score:L.ok,total:1,xp:Math.max(0,S.xp-L.xp0)});
  save();head();L.gain=Math.max(0,S.xp-L.xp0);L.screen='end';
  if(!L.solved)L.next={kind:'caso',label:'Riprova il caso'};
  endScreen(L);
@@ -695,6 +731,7 @@ export function lessonClick(e){
  else if(a==='rivedi'&&L.cur&&L.cur.done)rivedi(L,b.dataset.id);
  else if(a==='opt'&&L.cur&&!L.cur.done){const q=L.cur,id=b.dataset.id;q.picked=id;answer(L,q,id===q.right);}
  else if(a==='more'){const add=P.moreDaily();save();if(!startReview(P.slotsOf(add),{daily:true}))quitLesson();}
+ else if(a==='again'&&L.pk){if(!startPack(L.pk.id,L.pk.act))quitLesson();}
  else if(a==='again'&&L.kind==='palestra'){if(!startZone(L.zone.sats,L.zone))quitLesson();}
  else if(a==='gosat'){const sat=L.sat;leaveZone();app.L=null;app.Lp=null;clearMarks();baseView();onExit(null,{sat});}
  else if(a==='again'){const k=b.dataset.k;startLesson(L.sat,L.ps,k,k==='lezione'&&L.next?.pool?L.next.pool:undefined);}

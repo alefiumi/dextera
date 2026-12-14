@@ -4,7 +4,9 @@ import {app,S,bone,save,touchStreak,head,bump,queue,items,members,itemOf,itemSet
 import {clearMarks,mark,refreshMastery,resetZoom,showMuscle,muscleHtml,visible,visibleIn,focusItem,focusPts,itemBox,setView,baseView,hasView} from './figure.js';
 import {startPuzzle} from './puzzle.js';
 import * as P from './percorso.js';
-import {startZone,renderLesson,leaveZone,setPlayExit,lessonMod} from './lezione.js';
+import {startZone,renderLesson,leaveZone,setPlayExit,lessonMod,packSlots} from './lezione.js';
+import {pkList} from './pacchetti.js';
+import {MOTORI,TIPI as PK_TIPI} from './pacchetto.js';
 import {openSat} from './path.js';
 import {NOMI} from './nomi.js';
 
@@ -25,7 +27,7 @@ const avgTxt=a=>a.toFixed(1).replace('.',',');
 const dot=a=>`<span class="mdot m${Math.min(3,Math.floor(a+1e-9))}" aria-hidden="true">${Math.min(3,Math.floor(a+1e-9))}</span>`;
 // strutture usabili di un tipo di passo nella zona (chiavi diverse)
 const zoneCount=(sat,tipo)=>new Set(P.passi(sat).filter(ps=>ps.tipo!=='progetto'&&(!tipo||ps.tipo===tipo)).flatMap(ps=>P.usable(ps).map(sid=>P.key(sid,ps.aspetto)))).size;
-setPlayExit(()=>renderMenu());
+// (la fine di un allenamento torna al menu: setPlayExit in ui.js)
 // tocco su un osso della figura, fuori dai giochi: apre il foglio della sua zona
 export function zoneTap(sid){
  if(!zoneOn())return false;const L=P.satsOf(sid,ZC()).filter(s=>P.satKeys(s).length);if(!L.length)return false;
@@ -69,7 +71,7 @@ function showZone(sat){
 
 export function renderMenu(){
  // allenamento per zone in corso: continua se la figura è quella che serve, altrimenti (cambiato modulo) si chiude
- if(app.L?.tab==='play'){if(app.MOD.id===lessonMod(app.L)){app.G=null;renderLesson();return;}leaveZone();}
+ if(app.L?.tab==='play'){const lm=lessonMod(app.L);if(!lm||app.MOD.id===lm){app.G=null;renderLesson();return;}leaveZone();} // quiz e casi dei pacchetti: nessuna figura
  app.G=null;clearGhosts();baseView();const body=app.MOD.id==='corpo';
  const zon=zoneOn(),zsat=zon&&app.Z&&P.satelliti(null,ZC()).find(s=>s.id===app.Z.id);if(app.Z&&!zsat)app.Z=null; // la zona deve essere del corso della figura aperta
  // riquadri a due colonne come nel prototipo: icona, nome, una riga di spiegazione; le sezioni dicono se si gioca in 2D o sul modello 3D
@@ -83,9 +85,11 @@ export function renderMenu(){
   mb('build','🧱','Componi','Collega i pezzi su schermo vuoto')+
   (body?mb('bridge','🌉','Tendine-ponte',"Dall'osso di origine a quello di inserzione"):'')+
   (M.CASES&&M.CASES.length?mb('case','🩺','Caso clinico','Indizi progressivi: meno ne usi, più XP'):''),'puzzle')+
+  pkSecs('2D')+
   sec('2D','Quiz',mb('find','🎯','Trova la struttura','Tocca quella giusta sulla figura')+
   (body?mb('musc','💪','Origine e inserzione','Collega ogni muscolo al suo osso'):mb('func',brain?'🧠':'❤️','Funzione → struttura','Quale struttura svolge questa funzione?')+(brain?mb('nc','🔢','Nervi cranici','Nome, numero e funzione dei 12 nervi'):''))+
   mb('mix','🔀','Misto',"Un po' di tutto"),'quiz')+
+  pkSecs('quiz')+
   // giochi sul modello 3D: si giocano nella scheda Atlante, vista 3D (vedi play3d in ui.js)
   sec('3D','Sul modello 3D',mb('3d-ossa','🦴','Trova l\'osso','Tocca l\'osso giusto sul modello')+
   mb('3d-muscoli','💪','Trova il muscolo','Tra quelli visibili da fuori')+
@@ -99,6 +103,17 @@ export function renderMenu(){
   mb('3d-cuore','🫀','Cuore e grandi vasi','Camere, coronarie, grandi vasi')+
   mb('3d-polmoni','🫁','Polmoni','Lobi e bronchi'),'d3')+'</div>';
  clearMarks();if(zsat)showZone(zsat);
+}
+// pacchetti di contenuto pubblicati dal gestionale (js/pacchetti.js): una sezione per pacchetto, nel posto scelto (dove.palestra: «2D»
+// dopo i puzzle, «quiz» dopo i quiz), solo nei corsi di dove.corsi (vuoto = tutti) e solo le attività con qualcosa da giocare
+const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺'};
+// senza figura (Palestra delle galassie senza giochi, gymEmpty in ui.js): solo i pacchetti scritti per il sistema aperto, solo quiz e casi
+export function pkSecs(dove,senzaFigura=false){
+ const c=P.ready()?P.corso()?.id:null;
+ return pkList(c).filter(m=>(m.dove?.palestra||'quiz')===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c))).map(m=>{
+  const t=m.attivita.filter(a=>!(senzaFigura&&a.motore==='trova')&&(a.motore==='caso'||packSlots(m,a).length)).map(a=>`<button class="mode tile" data-mode="pk" data-pk="${esc(m.id)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||PK_ICO[a.motore])}</span><b>${esc(a.titolo)}</b><small>${esc(a.descrizione||MOTORI[a.motore])}</small></button>`).join('');
+  return t?`<h3 class="gsec gc-pk"><span class="tag">${esc(PK_TIPI[m.tipo]||'Giochi')}</span>${esc(m.titolo)}</h3>${m.descrizione?`<p class="mut pkd">${esc(m.descrizione)}</p>`:''}<div class="tiles gc-pk">${t}</div>`:'';
+ }).join('');
 }
 export const clearGhosts=()=>{document.querySelectorAll('.bone.ghost,.bone.gone,.bone.placed').forEach(g=>g.classList.remove('ghost','gone','placed'));
  document.querySelectorAll('#fig .view.bare').forEach(v=>{v.classList.remove('bare');v.removeAttribute('transform');});};

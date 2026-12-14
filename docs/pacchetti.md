@@ -1,0 +1,145 @@
+# Pacchetti di contenuto (Palestra e DexAtlante dal gestionale)
+
+**Stato: rilascio 1 fatto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`), pubblicato il 14/12/2026; file SQL da applicare.** Proposta del 14/12/2026 approvata
+dall'autore («Sì, rilascio 1»); alle domande aperte valgono le risposte consigliate: carica solo l'amministratore, pacchetti tutti liberi.
+Il rilascio 2 (modelli 3D, tipo `modello3d`) è solo proposto. Cosa c'è davvero nel codice: sezione «Com'è fatto (rilascio 1)» in fondo.
+
+Obiettivo dell'autore: dal gestionale si inseriscono giochi, esercizi e modelli 3D nuovi per la Palestra e per DexAtlante, impacchettati
+secondo uno standard, e l'app li usa senza una nuova versione del codice.
+
+## Com'è oggi
+- **Palestra**: i giochi sono scritti nel codice (`js/game.js`: elenco dei pulsanti 2D e 3D; `atlante/atlante.js`: `startGame(set)` per gli
+  11 giochi 3D). I passi della mappa scelgono i giochi per nome (`giochi: ["find","3d-ossa",…]` in `content/mappa.json`).
+- **DexAtlante**: 11 file `.glb` fissi in `atlante/` (Z-Anatomy, circa 8 MB), descritti da `atlante/dati.json`; strati in `LAYERS`, apparati in
+  `SYS`, contesto in `MODULI`/`atlasCtx()` di `js/dex.js`. Cache a parte nel service worker (`MODEL_CACHE`, `fillModels()`).
+- **Gestionale**: modifica già senza rilasci struttura dei corsi, domande, casi, regole e badge (bozza → «Pubblica» → versioni, letti
+  dall'app all'avvio con 1,5 s di attesa e copia locale) e i contenuti di Studia (tabella). Usa già Supabase Storage (bucket
+  `dextera-documenti`). Mancano: file binari pubblici (modelli, immagini) e giochi come oggetti a sé.
+
+## Gli standard esistenti
+| Standard | Cos'è | Pro | Contro per Dextera |
+|---|---|---|---|
+| **SCORM 1.2/2004** | zip con `imsmanifest.xml` e pagine HTML/JS che parlano con l'LMS tramite un'API JavaScript | diffusissimo, molti strumenti d'autore lo esportano | il pacchetto è **codice** che gira nella pagina: con la stessa origine di BodyMania leggerebbe la sessione di Supabase e i dati delle due app; XML; pensato per il computer e per la rete, non per l'offline né per il tocco; nessun legame con maestria, ripasso, figure e modello 3D |
+| **cmi5 / xAPI** | unità lanciate da un URL che mandano «dichiarazioni» (attore, verbo, oggetto, risultato) a un archivio (LRS) | moderno, risultati ricchi e standard, adatto ai telefoni | anche qui il contenuto è una pagina con il suo codice; serve un LRS e un'autenticazione a gettoni; offline va costruito; non sa niente di strutture anatomiche e modelli |
+| **QTI 3.0** (IMS) | formato XML delle domande | standard per le domande | solo domande; XML pesante; i nostri tipi (tocca sulla figura, sul 3D) andrebbero estesi comunque |
+| **glTF 2.0 / GLB** (Khronos) | formato standard dei modelli 3D | è già quello dell'atlante; aperto, compatto, letto da three.js | descrive la forma, non il significato anatomico: nomi, strati e reperi vanno aggiunti a parte |
+
+## Raccomandazione: «Pacchetto Dextera», formato nostro con manifesto JSON versionato
+Un formato piccolo e nostro, che prende in prestito le idee buone degli standard:
+- da SCORM/cmi5: **un manifesto per pacchetto**, id stabile, versione, requisiti minimi, risultati verso il gestionale;
+- da xAPI: **vocabolario dei risultati** (tentato, risposto, giusto/sbagliato, completato, punteggio), che finisce nelle code che ci sono già
+  (`game_results`, maestria, ripasso);
+- da glTF: i **modelli 3D sono GLB glTF 2.0**, con un file di significato accanto (come oggi `dati.json` accanto ai `.glb`).
+
+**La regola chiave: un pacchetto contiene solo dati, mai codice.** Niente JavaScript, HTML o SVG con script. I giochi li fanno i **motori**
+che sono già nell'app (quiz, tocca sulla figura, tocca sul 3D, caso clinico, ricomponi, tendine-ponte…); il pacchetto dice quale motore usare e
+con quali strutture, domande e modello. Così un pacchetto nuovo non richiede un rilascio, non può leggere sessioni o dati (stessa origine di
+BodyMania) e la CSP resta com'è. Un tipo di gioco davvero nuovo (una meccanica che nessun motore fa) è l'unico caso che richiede codice: si
+aggiunge un motore una volta, poi tutti i pacchetti lo usano.
+
+Pro: sicuro, offline facile (solo file statici), legato a maestria/ripasso/figure/3D, verificabile (fonte e stato per ogni dato, come `testi/`),
+validabile per intero prima di pubblicare, niente dipendenze nuove. Contro: non importa pacchetti SCORM fatti con altri strumenti; le meccaniche
+sono limitate ai motori dell'app.
+
+## Il pacchetto
+Cartella (o `.zip`) con un `dextera-pack.json` e i file che usa:
+```
+anca-giochi/                     id del pacchetto (minuscole, cifre, trattini)
+  dextera-pack.json              manifesto
+  modelli/anca.glb               facoltativo, GLB glTF 2.0
+  immagini/rx-anca.webp          facoltativo (webp, png, jpeg)
+```
+Manifesto (bozza dello schema):
+```json
+{
+  "formato": 1,
+  "id": "anca-giochi",
+  "versione": "1.0.0",
+  "tipo": "giochi",                       // giochi | esercizi | modello3d
+  "titolo": "Anca: sfide sul bacino",
+  "descrizione": "…",
+  "app_min": "0.154.0",                   // l'app più vecchia lo ignora
+  "motori": ["quiz", "trova3d"],          // l'app lo ignora se non ha un motore
+  "dove": { "palestra": "3D", "corsi": ["msk"], "passi": ["anca.1"] },
+  "licenza": "CC BY-SA 4.0", "crediti": "Z-Anatomy; Dextera",
+  "offline": "subito",                    // subito | a richiesta (modelli grandi)
+  "attivita": [
+    { "id": "sias", "motore": "trova3d", "titolo": "Trova la SIAS",
+      "strutture": ["r.anterior-superior-iliac-spine"], "cuori": 3 },
+    { "id": "q1", "motore": "quiz", "d": "Quale muscolo…", "o": ["Sartorio", "…"], "x": "spiegazione",
+      "fonte": "docente", "stato": "da verificare" }
+  ],
+  "file": { "modelli/anca.glb": { "byte": 812345, "sha256": "…" } }
+}
+```
+- **Id stabili** (nel rilascio 1: `q.pk.<pacchetto>.<attività>.<id della domanda>`, vedi in fondo): le chiavi di maestria e ripasso sono `pk.<pacchetto>.<attività>` e non cambiano tra le versioni; strutture già esistenti
+  (`o.femur`, `r.…`) usano le loro chiavi di sempre.
+- **Versione** semver: patch = correzioni di testo, minor = attività aggiunte, major = attività tolte o cambiate di senso. I file di una
+  versione pubblicata non cambiano mai (percorso `<id>/<versione>/…`).
+- **Verificabilità**: ogni dato anatomico ha `fonte` e `stato` (come `testi/`); l'app mostra «Da verificare» come per Studia.
+
+### Modello 3D (`tipo: "modello3d"`)
+- GLB glTF 2.0, unità in metri, Y in alto, +Z davanti (gli assi dell'atlante), al massimo 3 MB; estensioni ammesse: solo quelle che
+  l'atlante sa già leggere (`EXT_meshopt_compression`, `KHR_mesh_quantization`); Draco no (servirebbe un decodificatore nuovo).
+- Nel manifesto: `parti` (nome del nodo → id della struttura, nome italiano e latino, strato, gruppo), `reperi` facoltativi (punto e
+  direzione, come `lm`), `strati` e `viste` pronte (come `SYS`), `ancora`: `corpo` (si accende sopra lo scheletro, come uno strato) o
+  `scena` (apparato a sé, come Cuore e vasi). DexAtlante lo mostra nel pannello Strati e nei corsi di `dove.corsi`, senza toccare `MODULI`.
+
+## Dal gestionale all'app
+1. **Gestionale**, sezione nuova «Pacchetti» (gruppo Contenuti): «Carica pacchetto» (cartella o `.zip`), **validazione** in pagina (schema del
+   manifesto, file elencati presenti e con l'impronta giusta, dimensioni, id delle strutture esistenti, motori conosciuti, GLB: intestazione,
+   estensioni, nomi delle parti, triangoli), **anteprima** (gioco provato nel motore vero; modello nel visualizzatore), poi bozza → «Pubblica»
+   → versioni con «Torna a questa versione» e «Ritira», come Struttura e Regole.
+2. **Server**: file in un bucket Storage `dextera-pacchetti` (lettura pubblica solo dei pubblicati, scrittura solo amministratori); tabella
+   delle versioni con il manifesto; `dextera_pacchetti()` (anche anon) dà l'elenco dei pubblicati. Il server ricontrolla lo schema
+   (`private.pacchetto_valido`), come fa per i nodi.
+3. **App**: `js/pacchetti.js` legge l'elenco insieme a regole e struttura in `loadContent()` (1,5 s, copia in `dextera-pacchetti`); i pulsanti
+   compaiono in Palestra (sezione da `dove.palestra`) e nei passi che li citano (`giochi: ["pk.anca-giochi.sias"]`).
+4. **Offline**: il service worker scarica in sottofondo i pacchetti `offline: subito` (come `fillModels()`) in cache `dextera-pk-<id>-<versione>`,
+   controlla lo sha256 e tiene al massimo due versioni. I file si chiedono a un indirizzo della stessa origine
+   (`pacchetti/<id>/<versione>/<file>`) che il service worker serve dalla cache o da Storage: così l'atlante, che non può chiamare Supabase
+   (CSP), carica i GLB senza cambiare la sua CSP. La spunta verde conta solo i pacchetti `subito`; quelli «a richiesta» hanno «Scarica per offline».
+5. **Risultati**: stessa coda di oggi (`module: 'pacchetto'`, `mode: <id>`), maestria e ripasso sulle chiavi `pk.…`.
+
+## Rilasci proposti
+1. **Formato e giochi su motori 2D/quiz**: schema, validatore (anche da riga di comando in `verifica/`), sezione «Pacchetti» del gestionale,
+   file SQL, `js/pacchetti.js`, cache offline; motori `quiz`, `trova2d`, `caso`.
+2. **Modelli 3D**: GLB nei pacchetti, strati e apparati in DexAtlante, motori 3D (`trova3d`, `ricomponi3d`, `ponte3d`) anche sui modelli nuovi.
+3. Facoltativo, più avanti: giochi HTML con codice proprio in un iframe isolato (origine opaca, solo messaggi `postMessage` con verbi xAPI).
+   Rimandato: chiede una CSP più larga e una revisione di sicurezza.
+
+I giochi di oggi restano come sono; potranno diventare «pacchetti di sistema» più avanti, senza fretta.
+
+## Domande aperte per l'autore
+- Formato: va bene il «Pacchetto Dextera» (consigliato) invece di SCORM o cmi5?
+- Chi può caricare: solo gli amministratori (consigliato) o anche i docenti revisori?
+- Pacchetti a pagamento come i contenuti di Studia (prodotti e accessi), o per ora tutti liberi?
+- Si parte dal rilascio 1 (giochi ed esercizi) o dai modelli 3D?
+
+## Com'è fatto (rilascio 1, v0.154.0)
+Differenze dalla proposta qui sopra, decise scrivendo il codice:
+- **Motori**: `quiz` (domande come quelle di UCBM e LUISS: scelta, risposte scritte `s`, immagine con `alt`), `trova` (tocca sulla figura 2D: le
+  strutture devono esistere e stare tutte in una figura) e `caso` (indizi, opzioni, risposta, spiegazione). Il pacchetto si gioca come un
+  allenamento della Palestra (`startPack()` in `js/lezione.js`, `kind:'palestra'`, 8 domande, prima le più deboli). Tipi: `giochi`, `esercizi`.
+- **Chiavi**: domanda del quiz `q.pk.<pacchetto>.<attività>.<id>` (senza `id`, la posizione da 1: meglio dare sempre `id`); `trova` usa le
+  chiavi delle strutture di sempre (`o.femur`). Partite in coda con `module: 'pacchetto'`, `mode: <id del pacchetto>`.
+- **Dove compaiono**: solo nella Palestra (`dove.palestra`: `quiz` sotto il Quiz, `2D` sopra; `dove.corsi` limita ai corsi elencati). I passi
+  della mappa non usano il campo `giochi`, quindi `dove.passi` non c'è. Nelle galassie senza giochi (UCBM, LUISS) quiz e casi dei pacchetti per
+  quel corso compaiono nello stato vuoto della Palestra.
+- **File**: solo immagini (webp, png, jpeg; ≤ 1 MB l'una, ≤ 5 MB e 50 file per pacchetto). L'app li scarica dall'archivio pubblico di Supabase
+  (`connect-src` lo permetteva già), controlla byte e sha256 e li tiene in Cache Storage `dextera-pk-<id>-<versione>`; li mostra come `blob:`.
+  Niente indirizzo virtuale nel service worker (servirà ai GLB del rilascio 2). Cache dei pacchetti non più pubblicati cancellate da `fillPacchetti()`.
+  Senza rete e senza immagine salvata: testo alternativo e «Immagine non disponibile senza connessione».
+- **Verificabilità**: piede della domanda «✔ Verificato» o «da verificare» (dallo `stato` del pacchetto), senza «Segnala»: i dati non stanno in
+  `testi/` e si correggono con una versione nuova del pacchetto.
+- **Gestionale** (`admin/pacchetti.js`, sezione «📦 Pacchetti» in Contenuti, solo amministratori): sceglie uno `.zip` (letto senza librerie, con
+  `DecompressionStream`), una cartella o i file; se il manifesto non ha `file` li aggiunge con dimensione e impronta; controlla tutto con lo stesso
+  validatore dell'app (`js/pacchetto.js`) più strutture e corsi veri; anteprima dei testi e delle immagini (non dentro il motore vero). «Salva come
+  bozza» scrive prima la riga (il server rifiuta una versione già pubblicata) e poi i file in `dextera-pacchetti/<id>/<versione>/`; «Pubblica»
+  ricontrolla i file nell'archivio; «Pubblica questa versione» per tornare indietro, «Ritira», «Elimina la bozza» (anche le immagini).
+- **Server**: tabella `dextera_pacchetti` (nessun accesso diretto), funzioni in `interno` con il ponte in `public`, ricontrollo del manifesto
+  (`private.pacchetto_valido`), registro (azione `pacchetti`), bucket pubblico `dextera-pacchetti` (scrittura solo amministratori con la verifica
+  in due passaggi). Le immagini di una bozza si leggono da chi conosce l'indirizzo: detto nel gestionale.
+- **Versione dell'app**: `app_min` più nuova dell'app → il pacchetto è ignorato; un motore sconosciuto → il pacchetto è ignorato.
+- **Prove**: `node --test docs/pacchetti.test.mjs` (validatore); SQL provato su PGlite (48 prove: permessi, versioni, pubblica/ritira/elimina);
+  gestionale e app in Chrome con un finto Supabase (59 prove, script nella cartella delle note della sessione).

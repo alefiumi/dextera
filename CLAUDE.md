@@ -173,6 +173,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.145.0: risultato dell'esame con due espressioni (felice o pensieroso, poi in dissolvenza determinato; `poi`, `dexPoi()`).
   v0.144.0: di notte (da mezzanotte alle 6 dalla v0.144.1) DEX assonnato anche nelle lezioni (fumetti, risultato, intestazione).
   Vedi «DEX e DexAtlante» e `docs/dex/`.
+- Pacchetti di contenuto, rilascio 1 (SQL: `20261221090000_dextera_pacchetti.sql`): v0.154.0, pubblicata (14/12/2026); **file SQL da applicare dall'autore**. Vedi «Pacchetti di
+  contenuto» e `docs/pacchetti.md`. Ordine: pubblicare l'app, poi applicare il file SQL (senza il file l'app non mostra pacchetti e il gestionale lo dice).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026
@@ -1836,6 +1838,18 @@ Valutazioni (S3) pubblicato subito con il criterio rigoroso.
 - Provato in locale (python3 -m http.server, pannello del browser): scelta della galassia, sistema, Test di partenza con tempo aggiuntivo,
   invio, resoconto, satellite con tabella, strategia e trappola, revisione. Nel pannello il service worker non si registra (anche uno vuoto):
   la copia offline non è stata provata qui.
+
+## Pacchetti di contenuto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`)
+Dal gestionale si aggiungono giochi ed esercizi alla Palestra senza un rilascio dell'app (decisione dell'autore del 14/12/2026, «Sì, rilascio 1»;
+formato e motivi in `docs/pacchetti.md`). Un pacchetto è un `dextera-pack.json` (formato 1, id, versione semver, tipo, titolo, licenza, attività) più
+immagini. **Solo dati, mai codice**: le attività usano i motori dell'app (`quiz`, `trova`, `caso`); un motore sconosciuto fa ignorare il pacchetto.
+- Validatore unico `js/pacchetto.js` (app, gestionale e prove `docs/pacchetti.test.mjs`); il server ricontrolla con `private.pacchetto_valido`.
+- App: `js/pacchetti.js` (elenco con `dextera_pacchetti()` in `loadContent()`, 1,5 s, copia in `dextera-pacchetti`; immagini in Cache Storage
+  `dextera-pk-<id>-<versione>` con sha256), tessere in Palestra (`pkSecs()` in `game.js`, `startPack()` in `lezione.js`), chiavi `q.pk.…`,
+  coda `module: 'pacchetto'`. Le immagini si leggono dall'archivio pubblico di Supabase; nessun cambio della CSP dell'app.
+- Gestionale: `admin/pacchetti.js`, sezione «📦 Pacchetti» (solo amministratori; `img-src` del gestionale con `blob:` per l'anteprima). Una versione
+  pubblicata non cambia mai: per correggere si carica una versione più alta.
+- Solo amministratori caricano; pacchetti tutti liberi (nessun prodotto né accesso). Modelli 3D (`modello3d`) rimandati al rilascio 2.
 
 ## Tour e guida (v0.119.0, nessun SQL)
 Chiesto dall'autore (02/12/2026), forma scelta da lui: fumetti sulle parti vere dell'interfaccia con lo sfondo scurito (non schede a tutto schermo).

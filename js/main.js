@@ -20,6 +20,7 @@ import {tick,checkApp,syncNotifiche} from './notifiche.js';
 import {contaUso} from './uso.js';
 import {autoTour} from './tour.js';
 import {NOMI} from './nomi.js';
+import {fillPacchetti} from './pacchetti.js';
 
 /* ---------- sfondo chiaro o scuro: nelle Impostazioni (impostazioni.js); tema.js lo applica prima di disegnare ---------- */
 const root=document.documentElement;
@@ -87,6 +88,7 @@ try{
  useMod('corpo');head();
  // contenuti di studio (scheda «Studia», spenta finché l'autore non la accende): dal server, poi ogni volta che cambiano si ridisegna il percorso
  setStudiaChange(()=>{if(app.tab==='path'&&!app.L)renderPath();});refreshStudia(true);addEventListener('online',()=>refreshStudia(true));
+ setTimeout(fillPacchetti,4000);addEventListener('online',()=>setTimeout(fillPacchetti,3000)); // immagini dei pacchetti per l'offline
  tick();checkApp();syncNotifiche(true); // notifiche: controlli del giorno, app aggiornata, server
  if(pagamentoRitorno())setTab('set'); // ritorno dalla pagina di pagamento di Stripe (iscrizioni.js)
  autoTour(); // tour dell'app (tour.js): una volta, quando la schermata di avvio è chiusa e non c'è una lezione aperta

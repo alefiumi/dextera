@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- Content-Security-Policy: solo script di Dextera (niente script in linea né esterni, tranne il controllo anti-robot di Cloudflare), dati solo verso Supabase -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://zxtamxgmvtgvpgngecyz.supabase.co; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://zxtamxgmvtgvpgngecyz.supabase.co; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="robots" content="noindex">
 <title>Dextera – Gestionale</title>
 <meta name="theme-color" content="#312e81">
@@ -184,6 +184,11 @@ dialog:has(.gloss){max-width:min(44rem,calc(100vw - 32px))}.gloss h3{margin:4px 
 .logl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .logl li{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .tag{background:var(--chip);color:var(--ink)}
+/* pacchetti (admin/pacchetti.js) */
+.pkup{margin-top:1rem}.pka{border:1px solid var(--line,#ccc);border-radius:10px;padding:.4rem .7rem;margin:.4rem 0}.pka summary{cursor:pointer}
+.pka li.ok,.pkq li.ok{font-weight:700}.pkth{display:block;max-width:min(100%,320px);max-height:200px;margin:.4rem 0;border-radius:8px}
+.pkp{border-top:1px solid var(--line,#ccc);padding:.5rem 0}.pkp summary{cursor:pointer}.pkv{list-style:none;padding:0}.pkv>li{padding:.5rem 0;border-bottom:1px dashed var(--line,#ccc)}
+.pkpub{gap:.4rem;align-items:flex-end;margin:0}
 </style>
 </head>
 <body>

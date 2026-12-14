@@ -1,0 +1,212 @@
+/* Gestionale: pacchetti di contenuto (sezione «Pacchetti», file 20261221090000_dextera_pacchetti.sql; formato in js/pacchetto.js e docs/pacchetti.md).
+   Si carica un pacchetto (.zip, cartella o file scelti insieme: dextera-pack.json più le immagini), la pagina lo controlla tutto (manifesto,
+   file presenti e con l'impronta giusta, strutture e corsi esistenti) e mostra un'anteprima dei contenuti; poi «Salva come bozza» (prima la
+   riga nel database, che rifiuta una versione già pubblicata, poi i file nell'archivio dextera-pacchetti), «Pubblica» (ricontrolla i file
+   nell'archivio), versioni con «Pubblica questa versione» (anche per tornare indietro), «Ritira» ed «Elimina» per le bozze. */
+import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer} from '../js/pacchetto.js';
+import {SUPABASE_URL} from '../js/config.js';
+
+export const SQL_PK='supabase/migrations/20261221090000_dextera_pacchetti.sql';
+const BUCKET='dextera-pacchetti';
+let H=null; // {V, $, esc, day, status, say, errText, render}
+export const initPacchetti=h=>{H=h;};
+const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
+export const PK_HINT={dextera_pk:'Il manifesto non è valido: controlla id, versione, tipo, titolo e licenza.',dextera_pk_formato:'Formato del pacchetto sconosciuto: deve essere 1.',
+ dextera_pk_attivita:'Attività non valide (id, motore).',dextera_pk_file:'File del manifesto non validi (nome, dimensione o impronta).',
+ dextera_pk_pubblicato:'Questa versione è già stata pubblicata: non si cambia più. Aumenta la versione nel manifesto (es. 1.0.1).',
+ dextera_pk_versione:'La versione deve essere più alta di tutte quelle già caricate di questo pacchetto.',dextera_pk_manca:'Versione non trovata (forse è già cambiata: ricarica).',
+ dextera_pk_bozza:'Si eliminano solo le bozze.'};
+const errP=e=>missing(e)?'Sul server manca il file '+SQL_PK+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
+const fmtB=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB';
+
+/* ---------- strutture e corsi (dai file di content/, per controllare le attività «trova») ---------- */
+const J=f=>fetch('../content/'+f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f);return r.json();});
+let CTX=null;
+async function ctx(){
+ if(CTX)return CTX;
+ const mod=new Map(),nome=new Map();let corsi=new Set();
+ const add=(id,m,n)=>{mod.set(id,m);if(n)nome.set(id,n);};
+ try{
+  const [idx,mappa,lez]=await Promise.all([J('index.json'),J('mappa.json'),J('lezioni.json').catch(()=>null)]);
+  corsi=new Set(mappa.corsi.map(c=>c.id));
+  for(const id of idx.modules){const m=await J(id+'.json').catch(()=>null);if(!m)continue;
+   for(const x of m.structures||[])add(x.id,id,x.n);
+   if(id==='corpo')for(const x of m.muscles||[])add(x.id,'corpo',x.n);}
+  if(lez){for(const [id,x] of Object.entries(lez.reperi||{}))add(id,'corpo',x.n);for(const [id,x] of Object.entries(lez.neuro||{}))add(id,'cervello',x.n);}
+ }catch(e){}
+ return CTX={modulo:s=>mod.get(s)||null,nome:s=>nome.get(s)||s,corsi,ok:mod.size>0};
+}
+
+/* ---------- .zip (senza librerie: «stored» e «deflate» con DecompressionStream) ---------- */
+async function unzip(buf){
+ const dv=new DataView(buf),u8=new Uint8Array(buf),out={};
+ let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
+ if(e<0)throw new Error('Il file non è uno .zip valido.');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+ for(let k=0;k<n;k++){
+  if(dv.getUint32(p,true)!==0x02014b50)throw new Error('Indice dello .zip rovinato.');
+  const met=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+  const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(name.endsWith('/')||name.startsWith('__MACOSX/')||/(^|\/)\.[^/]*$/.test(name))continue;
+  const ln=dv.getUint16(off+26,true),lx=dv.getUint16(off+28,true),data=u8.subarray(off+30+ln+lx,off+30+ln+lx+cs);
+  if(met===0)out[name]=data.slice().buffer;
+  else if(met===8)out[name]=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+  else throw new Error('«'+name+'»: compressione non supportata (usa la compressione normale dello .zip).');
+ }
+ return out;
+}
+// file scelti → {percorso relativo: ArrayBuffer}; la cartella che contiene dextera-pack.json diventa la radice
+async function leggi(files){
+ let raw={};
+ for(const f of files){
+  if(/\.zip$/i.test(f.name))Object.assign(raw,await unzip(await f.arrayBuffer()));
+  else raw[f.webkitRelativePath||f.name]=await f.arrayBuffer();
+ }
+ const man=Object.keys(raw).filter(k=>k===MANIFESTO||k.endsWith('/'+MANIFESTO)).sort((a,b)=>a.length-b.length)[0];
+ if(!man)throw new Error('Non trovo '+MANIFESTO+' tra i file scelti.');
+ const base=man.slice(0,-MANIFESTO.length),out={};
+ for(const [k,v] of Object.entries(raw))if(k.startsWith(base))out[k.slice(base.length)]=v;
+ return out;
+}
+
+/* ---------- caricamento e controllo ---------- */
+export async function loadPacchetti(){
+ const V=H.V;
+ const {data,error}=await V.sb.rpc('dextera_admin_pacchetti');
+ V.pk={...(V.pk||{}),...(error?{err:errP(error)}:{err:null,list:data||[]})};
+ if(V.tab==='pk')H.render();
+}
+async function prepara(files){
+ const V=H.V,P=V.pk||(V.pk={});
+ P.up={busy:true};H.render();
+ try{
+  const F=await leggi(files),C=await ctx();
+  let m;try{m=JSON.parse(new TextDecoder().decode(F[MANIFESTO]));}catch(e){throw new Error(MANIFESTO+' non è un JSON valido: '+e.message);}
+  const info={};
+  for(const [k,v] of Object.entries(F))if(k!==MANIFESTO)info[k]={byte:v.byteLength,sha256:await sha256(v)};
+  // manifesto senza «file»: la pagina li aggiunge, solo quelli usati da domande e casi
+  let auto=false;
+  if(m&&typeof m==='object'&&m.file==null){
+   const used=new Set();for(const a of m.attivita||[]){if(a&&a.img)used.add(a.img);for(const q of (a&&a.domande)||[])if(q&&q.img)used.add(q.img);}
+   const f={};for(const p of used)if(info[p])f[p]=info[p];if(Object.keys(f).length){m.file=f;auto=true;}
+  }
+  const v=valida(m,{file:info,modulo:C.ok?C.modulo:null,corsi:C.ok?C.corsi:null,app:V.aver||null});
+  if(!C.ok)v.avv.push('Non sono riuscito a leggere i contenuti: le strutture delle attività «trova» non sono state controllate.');
+  if(auto)v.avv.unshift('Il manifesto non elencava i file: li ho aggiunti io (con dimensione e impronta).');
+  const prev=(P.list||[]).filter(x=>x.id===m.id);
+  const pub=prev.find(x=>x.stato==='pubblicato'),same=prev.find(x=>x.versione===m.versione);
+  if(same&&same.stato!=='bozza')v.err.push(`La versione ${m.versione} di «${m.id}» è già stata pubblicata: aumenta la versione nel manifesto.`);
+  else if(!same&&prev.length&&prev.some(x=>cmpVer(x.versione,m.versione)>=0))v.err.push(`La versione deve essere più alta di quelle già caricate (${prev.map(x=>x.versione).join(', ')}).`);
+  const urls={};for(const p of Object.keys(m.file||{}))if(F[p]){const ext=p.split('.').pop();urls[p]=URL.createObjectURL(new Blob([F[p]],{type:EST[ext]}));}
+  P.up={m,F,v,urls,nome:C.nome,pub:pub?.versione||null,sost:!!same};
+ }catch(e){P.up={fail:e.message||String(e)};}
+ H.render();document.querySelector('#pk-esito')?.focus();
+}
+async function salva(){
+ const V=H.V,U=V.pk.up;if(!U||!U.m||U.v.err.length)return;
+ U.busy=true;H.render();H.say('Salvo la bozza…');
+ const {error}=await V.sb.rpc('dextera_admin_pacchetto_salva',{p_manifesto:U.m});
+ if(error){U.busy=false;H.render();H.status(errP(error),true);return;}
+ for(const p of Object.keys(U.m.file||{})){
+  const ext=p.split('.').pop();
+  const {error:ue}=await V.sb.storage.from(BUCKET).upload(percorso(U.m,p),new Blob([U.F[p]],{type:EST[ext]}),{contentType:EST[ext],upsert:true});
+  if(ue){U.busy=false;await loadPacchetti();H.status('Bozza salvata, ma il file «'+p+'» non è arrivato nell\'archivio ('+(ue.message||ue)+'). Ricarica il pacchetto per riprovare.',true);return;}
+ }
+ const id=U.m.id,ver=U.m.versione;
+ for(const u of Object.values(U.urls||{}))URL.revokeObjectURL(u);
+ V.pk.up=null;V.pk.open=id;await loadPacchetti();H.status(`Bozza «${id}» ${ver} salvata. Controlla e poi «Pubblica».`);
+}
+// prima di pubblicare: ogni file del manifesto è nell'archivio ed è quello giusto
+async function fileOk(m){
+ for(const [p,f] of Object.entries(m.file||{})){
+  const r=await fetch(SUPABASE_URL+'/storage/v1/object/public/'+BUCKET+'/'+percorso(m,p).split('/').map(encodeURIComponent).join('/'),{cache:'no-store'}).catch(()=>null);
+  if(!r||!r.ok)return `il file «${p}» non è nell'archivio`;
+  const b=await r.arrayBuffer();if(b.byteLength!==f.byte||await sha256(b)!==f.sha256)return `il file «${p}» nell'archivio è diverso da quello del manifesto`;
+ }
+ return '';
+}
+async function pubblica(f){
+ const V=H.V,id=f.dataset.id,ver=f.dataset.v,row=(V.pk.list||[]).find(x=>x.id===id&&x.versione===ver);if(!row)return;
+ const b=f.querySelector('button[type=submit]');b.disabled=true;H.say('Controllo i file nell\'archivio…');
+ const bad=await fileOk(row.manifesto);
+ if(bad){b.disabled=false;H.say('');H.status('Non pubblico: '+bad+'. Ricarica il pacchetto come bozza.',true);return;}
+ const {error}=await V.sb.rpc('dextera_admin_pacchetto_pubblica',{p_id:id,p_versione:ver,p_nota:f.nota.value.trim()||null});
+ if(error){b.disabled=false;H.say('');H.status(errP(error),true);return;}
+ V.pk.open=id;await loadPacchetti();H.status(`«${row.titolo}» ${ver} pubblicato: arriva nell'app alla prossima apertura con la rete.`);
+}
+
+/* ---------- disegno ---------- */
+const STATO={bozza:'Bozza',pubblicato:'✅ Pubblicato',superato:'Superato',ritirato:'Ritirato'};
+function anteprima(m,urls,nome){
+ const esc=H.esc,img=(p,alt)=>p&&urls[p]?`<img class="pkth" src="${urls[p]}" alt="${esc(alt||'')}">`:'';
+ return (m.attivita||[]).map(a=>{
+  let body='';
+  if(a.motore==='quiz')body=`<ol class="pkq">${(a.domande||[]).map(q=>`<li><p>${esc(q.d)}</p>${img(q.img,q.alt)}<ul>${(q.o||[]).map((o,i)=>`<li${i===0?' class="ok"':''}>${i===0?'✔ ':''}${esc(o)}</li>`).join('')}</ul>${q.s?`<p class="small mut">Risposte scritte: ${esc(q.s.join(' · '))}</p>`:''}${q.x?`<p class="small">${esc(q.x)}</p>`:''}<p class="small mut">${esc(q.fonte||'senza fonte')} · ${esc(q.stato||'da verificare')}</p></li>`).join('')}</ol>`;
+  else if(a.motore==='trova')body=`<p>${(a.strutture||[]).map(s=>esc(nome(s))).join(', ')}</p>`;
+  else if(a.motore==='caso')body=`<ol>${(a.indizi||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${img(a.img,a.alt)}<ul>${(a.opzioni||[]).map(o=>`<li${o===a.risposta?' class="ok"':''}>${o===a.risposta?'✔ ':''}${esc(o)}</li>`).join('')}</ul><p class="small">${esc(a.spiegazione||'')}</p>`;
+  return `<details class="pka"><summary>${esc(a.icona||'')} <b>${esc(a.titolo||a.id)}</b> <span class="tag">${esc(MOTORI[a.motore]||a.motore)}</span></summary>${body}</details>`;
+ }).join('');
+}
+function upHtml(U){
+ const esc=H.esc;if(!U)return '';
+ if(U.busy&&!U.m)return '<p class="mut" role="status">Leggo e controllo il pacchetto…</p>';
+ if(U.fail)return `<div class="msg err" role="alert" id="pk-esito" tabindex="-1"><b>Pacchetto non letto</b><p>${esc(U.fail)}</p></div>`;
+ const m=U.m,v=U.v,nq=(m.attivita||[]).reduce((n,a)=>n+((a&&a.domande)||[]).length,0),tot=Object.values(m.file||{}).reduce((n,f)=>n+(f.byte||0),0);
+ return `<div class="box pkup" aria-labelledby="pk-esito"><h3 id="pk-esito" tabindex="-1">${v.err.length?'❌':'✅'} «${esc(m.titolo||m.id)}» ${esc(m.versione||'')}</h3>
+  <p>${esc(TIPI[m.tipo]||m.tipo)} · id <code>${esc(m.id)}</code> · ${(m.attivita||[]).length} attività${nq?` · ${nq} domande`:''} · ${Object.keys(m.file||{}).length} file (${fmtB(tot)}) · licenza: ${esc(m.licenza||'—')}</p>
+  ${U.pub?`<p class="small">In uso nell'app: versione ${esc(U.pub)}. Questa la sostituirà quando la pubblichi.</p>`:''}${U.sost?'<p class="small">Sostituisce la bozza con la stessa versione.</p>':''}
+  ${v.err.length?`<div class="msg err" role="alert"><b>Da correggere (${v.err.length})</b><ul>${v.err.slice(0,40).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+  ${v.avv.length?`<div class="msg"><b>Da controllare (${v.avv.length})</b><ul>${v.avv.slice(0,40).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+  ${v.err.length?'':`<h4>Anteprima dei contenuti</h4>${anteprima(m,U.urls||{},U.nome||(s=>s))}`}
+  <div class="row"><button class="btn acc" data-a="pksave"${v.err.length||U.busy?' disabled':''}>Salva come bozza</button><button class="btn" data-a="pkannulla">Annulla</button></div></div>`;
+}
+export function pacchettiHtml(){
+ const V=H.V,P=V.pk,esc=H.esc;
+ if(P==null)return '<div class="box"><h2>Pacchetti</h2><p class="mut">Carico…</p></div>';
+ if(P.err)return `<div class="box"><h2>Pacchetti</h2><p class="msg err">${esc(P.err)}</p></div>`;
+ const by={};for(const r of P.list||[])(by[r.id]||(by[r.id]=[])).push(r);
+ const ids=Object.keys(by).sort();
+ return `<div class="box" aria-labelledby="pk-t"><h2 id="pk-t">Pacchetti di giochi ed esercizi</h2>
+  <p>Un pacchetto è una cartella con <code>${MANIFESTO}</code> e le sue immagini: aggiunge giochi ed esercizi alla Palestra senza una nuova versione dell'app. Solo dati, mai programmi: i giochi li fanno i motori dell'app (${Object.values(MOTORI).join(', ')}).</p>
+  <p class="small mut">Le immagini caricate sono leggibili da chi conosce il loro indirizzo anche prima della pubblicazione: non caricare materiale riservato. Ogni dato ha la sua fonte e il suo stato (${STATI.join(', ')}): l'app scrive «da verificare» finché non è verificato. Il formato è spiegato in docs/pacchetti.md.</p>
+  <div class="row"><button class="btn" data-a="pkpick" data-v="pkfile">📦 Scegli .zip o file…</button><input type="file" id="pkfile" hidden multiple accept=".zip,.json,.webp,.png,.jpg,.jpeg">
+   <button class="btn" data-a="pkpick" data-v="pkdir">📁 Scegli una cartella…</button><input type="file" id="pkdir" hidden webkitdirectory></div>
+  ${upHtml(P.up)}</div>
+  <div class="box" aria-labelledby="pk-l"><h2 id="pk-l">Pacchetti caricati</h2>
+  ${ids.length?ids.map(id=>{const rs=by[id],pub=rs.find(r=>r.stato==='pubblicato'),t=(pub||rs[0]).titolo;
+   return `<details class="pkp"${P.open===id?' open':''}><summary><b>${esc(t)}</b> <code>${esc(id)}</code> ${pub?`<span class="pill">in uso: ${esc(pub.versione)}</span>`:'<span class="pill">non in uso</span>'}</summary>
+    <ul class="pkv">${rs.map(r=>`<li><p><b>${esc(r.versione)}</b> · ${STATO[r.stato]||esc(r.stato)} · caricato ${H.day(r.caricato_il)}${r.caricato?' da '+esc(r.caricato):''}${r.pubblicato_il?` · pubblicato ${H.day(r.pubblicato_il)}${r.pubblicato?' da '+esc(r.pubblicato):''}`:''}${r.nota?` · «${esc(r.nota)}»`:''}</p>
+     <p class="small mut">${(r.manifesto.attivita||[]).map(a=>esc(a.titolo)+' ('+esc(MOTORI[a.motore]||a.motore)+')').join(' · ')}</p>
+     <div class="row">${r.stato!=='pubblicato'?`<form class="pkpub row" data-id="${esc(r.id)}" data-v="${esc(r.versione)}"><label class="f">Nota<input name="nota" maxlength="300" placeholder="facoltativa"></label><button class="btn acc" type="submit">${r.stato==='bozza'?'Pubblica':'Pubblica questa versione'}</button></form>`
+      :`<button class="btn bad" data-a="pkritira" data-id="${esc(r.id)}">Ritira dall'app…</button>`}
+      ${r.stato==='bozza'?`<button class="btn" data-a="pkdel" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">Elimina la bozza…</button>`:''}
+      <button class="btn" data-a="pkjson" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">Scarica il manifesto</button></div></li>`).join('')}</ul></details>`;}).join('')
+   :'<p class="mut">Nessun pacchetto caricato.</p>'}</div>`;
+}
+
+/* ---------- eventi (delegati da admin.js) ---------- */
+export function pacchettiChange(t){
+ if(t.id!=='pkfile'&&t.id!=='pkdir')return false;
+ const fs=[...(t.files||[])];t.value='';if(fs.length)prepara(fs);return true;
+}
+export function pacchettiSubmit(f){if(!f.classList.contains('pkpub'))return false;pubblica(f);return true;}
+export async function pacchettiClick(a,b){
+ const V=H.V;
+ if(a==='pksave')return salva();
+ if(a==='pkpick'){H.$(b.dataset.v)?.click();return;}
+ if(a==='pkannulla'){for(const u of Object.values(V.pk.up?.urls||{}))URL.revokeObjectURL(u);V.pk.up=null;H.render();document.querySelector('[data-a=pkpick]')?.focus();return;}
+ const id=b.dataset.id,ver=b.dataset.v;
+ if(a==='pkjson'){const r=V.pk.list.find(x=>x.id===id&&x.versione===ver);if(!r)return;
+  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([JSON.stringify(r.manifesto,null,1)],{type:'application/json'}));el.download=MANIFESTO;document.body.appendChild(el);el.click();setTimeout(()=>{URL.revokeObjectURL(el.href);el.remove();},1000);return;}
+ if(a==='pkritira'){
+  if(!confirm('Ritirare «'+id+'» dall\'app? Alla prossima apertura con la rete i suoi giochi spariscono dalla Palestra (la maestria resta). Puoi ripubblicarlo quando vuoi.'))return;
+  const {error}=await V.sb.rpc('dextera_admin_pacchetto_ritira',{p_id:id});
+  if(error){H.status(errP(error),true);return;}
+  V.pk.open=id;await loadPacchetti();H.status('«'+id+'» ritirato dall\'app.');return;}
+ if(a==='pkdel'){
+  if(!confirm('Eliminare la bozza '+ver+' di «'+id+'» e le sue immagini? Non si può annullare.'))return;
+  const {data,error}=await V.sb.rpc('dextera_admin_pacchetto_elimina',{p_id:id,p_versione:ver});
+  if(error){H.status(errP(error),true);return;}
+  if(Array.isArray(data)&&data.length)await V.sb.storage.from(BUCKET).remove(data).catch(()=>{});
+  V.pk.open=id;await loadPacchetti();H.status('Bozza eliminata.');return;}
+}

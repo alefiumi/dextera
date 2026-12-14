@@ -1,16 +1,16 @@
 /* Cambio di modulo e di tab, gestione dei clic su figura, pannello e barra in basso. */
-import {$,ding} from './util.js';
+import {$,ding,toast} from './util.js';
 import {app,S,save,saveGrp,head,touchStreak,bump,queue,itemOf} from './state.js';
 import {buildFig,boneAt,slotAt,clearMarks,refreshMastery,resetZoom,zoomAt,showMuscle,muscleHtml,takePan,setView,focusItem,baseView,viewMenu,closeViewMenu,doubleTapZoom,showRepere} from './figure.js';
 import {esc as escH} from './studia-testo.js';
 import {renderExplore,showNc,selectBone} from './explore.js';
-import {renderMenu,zoneTap,zoneClick,clearGhosts,startGame,nextQ,answerFind,answerMusc,answerBridge,answerFunc,answerNc,answerCase,bridgePrompt,casePanel} from './game.js';
+import {renderMenu,pkSecs,zoneTap,zoneClick,clearGhosts,startGame,nextQ,answerFind,answerMusc,answerBridge,answerFunc,answerNc,answerCase,bridgePrompt,casePanel} from './game.js';
 import {placeAttempt,freeDrop} from './puzzle.js';
 import {renderProg} from './progress.js';
 import {renderSet} from './impostazioni.js';
 import {renderSocial,loadSocial,setSocialOpen,setSocialNav} from './social.js';
 import {renderPath,initPath,pathClick,pathChange,pathSubmit} from './path.js';
-import {lessonTap,lessonClick,lessonSubmit,leaveZone} from './lezione.js';
+import {lessonTap,lessonClick,lessonSubmit,leaveZone,startPack,packMod,setPlayExit} from './lezione.js';
 import {showInstall,promptInstall,installNow} from './install.js';
 import * as P from './percorso.js';
 import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
@@ -89,13 +89,18 @@ window.addEventListener('message',e=>{
    Metamorfosi (DEX fase 2): entrando in DexAtlante con un corso nuovo DEX prende per un attimo la forma del sistema (dexMorph in dex.js). */
 let atlForce=false,syn3='',morphed='';
 function gymEmpty(){
+ const pk=pkSecs('2D',true)+pkSecs('quiz',true);
  const cat=P.percorsiCat(),gal=cat.find(g=>g.id===P.percorsoId())?.nome||'',ok=cat.filter(g=>g.ok&&!SENZA_GIOCHI.has(g.id)).map(g=>'«'+escH(g.nome)+'»');
  const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1];
  $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">Palestra</div><h2>Niente giochi in questa galassia</h2></div></div>${dexBolla('vuoto_palestra')}
   <p>Al momento la Palestra non ha giochi per la galassia <b>«${escH(gal)}»</b>: si studia con le domande dell'Universo.</p>`+
   (ok.length?`<p class="mut">I giochi della Palestra sono di anatomia: li trovi ${ok.length<2?'nella galassia':'nelle galassie'} ${el(ok)}.</p>`:'')+
-  `<button class="btn wide" data-go="path">🪐 Vai all'Universo</button></div>`;
+  `<button class="btn wide" data-go="path">🪐 Vai all'Universo</button>`+
+  // pacchetti del gestionale scritti per un sistema di questa galassia (dove.corsi): quiz e casi, senza figura (v0.154.0)
+  (pk?`<div class="gym pkgym">${pk}</div>`:'')+'</div>';
 }
+// fine di un allenamento della Palestra: il menu dei giochi, o la Palestra senza giochi nelle galassie dei test d'ammissione
+setPlayExit(()=>{if(giochiOk())renderMenu();else setTab('play');});
 function atlasEmpty(x){
  const C=corsiConAtlante(),gal=P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'';
  const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1],n=escH(x.c.nome);
@@ -195,6 +200,7 @@ $('panel').addEventListener('click',e=>{
  else if(t.classList.contains('v3'))window.dispatchEvent(new CustomEvent('dextera-atlante3d',{detail:{id:t.dataset.id}}));
  else if(t.classList.contains('mc')&&t.dataset.rp){pressChip(t);const r=app.LEZ.reperi[t.dataset.rp];const ok=showRepere(t.dataset.rp,r.n,r.o);$('mdet').innerHTML=`<div class="md"><b>📍 ${escH(r.n)}</b>${r.l?` <i class="mut">${escH(r.l)}</i>`:''}<br>${escH(r.d)}</div><button class="btn alt v3 wide" data-id="${escH(t.dataset.rp)}">🧊 Vedi il repere sul 3D</button>`+(ok?'':'<p class="mut">Questo repere non si vede in nessuna vista del 2D.</p>');$('mdet').scrollIntoView({block:'nearest'});}
  else if(t.classList.contains('mc')){pressChip(t);const m=app.M.find(x=>x.id===t.dataset.m);const ok=showMuscle(m);$('mdet').innerHTML=muscleHtml(m)+(app.MOD.id==='corpo'?`<button class="btn alt v3 wide" data-id="${escH(m.id)}">🧊 Vedi il muscolo sul 3D</button>`:'')+(ok?'':'<p class="mut">Da questa vista i punti di attacco non si vedono: prova l\'altra vista.</p>');}
+ else if(t.classList.contains('mode')&&t.dataset.mode==='pk'){const md=packMod(t.dataset.pk,t.dataset.act);if(md&&app.MODS[md]&&app.MOD.id!==md)useMod(md);if(!startPack(t.dataset.pk,t.dataset.act))toast('Questo gioco non ha niente da giocare in questa versione dell\'app.');}
  else if(t.classList.contains('mode')){const m=t.dataset.mode;if(m.startsWith('3d-'))play3d(m.slice(3),t.dataset.sat);else startGame(m);}
  else if(t.classList.contains('opt')&&G&&G.cur.t==='musc')answerMusc(t.dataset.id);
  else if(t.classList.contains('opt')&&G&&G.cur.t==='func')answerFunc(t.dataset.id);

@@ -177,7 +177,7 @@ async function guarda3d(b){
  dlg.innerHTML=`<form method="dialog"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="pk3d-t">🧊 «${esc(m.modello.strato)}» · ${esc(m.id)} ${esc(m.versione)}</h2><button class="btn" value="ok">Chiudi</button></div>
   <p class="small" id="pk3d-st" role="status">Apro DexAtlante e carico il modello…</p>
   <iframe title="Anteprima in DexAtlante" src="../atlante/index.html?anteprima=1"></iframe>
-  <p class="small mut">Tocca una parte per la sua scheda; Strati → «Dai pacchetti» lo spegne e lo riaccende. È solo un'anteprima: niente viene salvato.</p></form>`;
+  <p class="small mut">Tocca una parte per la sua scheda. ${m.modello.ancora==='scena'?'Il modello si vede da solo, senza corpo («Torna al corpo» per confrontarlo).':'Strati → «Dai pacchetti» lo spegne e lo riaccende.'} È solo un'anteprima: niente viene salvato.</p></form>`;
  const fr=dlg.querySelector('iframe'),st=dlg.querySelector('#pk3d-st');
  const on=e=>{
   if(e.origin!==location.origin||e.source!==fr.contentWindow||!e.data||!e.data.bm)return;
@@ -185,6 +185,8 @@ async function guarda3d(b){
   else if(e.data.type==='pkanteprima'){const d=e.data;
    if(!d.ok){st.className='small msg err';st.textContent='Il modello non si carica: '+(d.err||'errore');return;}
    const mx=Math.max(...d.dim),av=[];
+   if(d.scena){if(d.senza)av.push(d.senza+(d.senza===1?' pezzo senza nome':' pezzi senza nome')+' nel manifesto');
+    st.className='small'+(av.length?' msg':'');st.textContent=`Modello a sé · ${d.parti} ${d.parti===1?'pezzo':'pezzi'} · nel file ${d.dim.map(v=>v.toLocaleString('it-IT',{maximumSignificantDigits:3})).join(' × ')} (unità qualsiasi: l'atlante lo porta a grandezza di lettura)`+(av.length?' · Da controllare: '+av.join('; ')+'.':'.');return;}
    if(mx>2.5)av.push('è più grande di un corpo intero: forse è in centimetri o millimetri (l\'atlante usa i metri)');
    else if(mx<0.005)av.push('è minuscolo: controlla le unità (l\'atlante usa i metri)');
    if(!d.dentro)av.push('non tocca lo scheletro: controlla posizione e assi (Y in alto, +Z davanti, −X lato destro)');
@@ -202,10 +204,10 @@ const STATO={bozza:'Bozza',pubblicato:'✅ Pubblicato',superato:'Superato',ritir
 function anteprima(m,urls,nome,glb){
  const esc=H.esc,img=(p,alt)=>p&&urls[p]?`<img class="pkth" src="${urls[p]}" alt="${esc(alt||'')}">`:'';
  const MO=m.modello,g=MO&&glb&&glb[MO.file],parti=MO?Object.entries(MO.parti||{}):[];
- const mod=MO?`<details class="pka" open><summary>📦 <b>Strato «${esc(MO.strato)}»</b> <span class="tag">Modello 3D</span></summary>
+ const mod=MO?`<details class="pka" open><summary>📦 <b>${MO.ancora==='scena'?'Modello a sé':'Strato'} «${esc(MO.strato)}»</b> <span class="tag">${MO.ancora==='scena'?'Modello 3D senza corpo':'Modello 3D sopra lo scheletro'}</span></summary>
   <p class="small">${esc(MO.file)}${g?` · ${g.tri.toLocaleString('it-IT')} triangoli (al massimo ${LIM.triangoli.toLocaleString('it-IT')}) · ${g.nodi.length} parti nel file`:''}${MO.colore?` · colore <span class="pkcol" style="background:${esc(MO.colore)}"></span> ${esc(MO.colore)}`:''}</p>
   <ul class="pkparti">${parti.map(([b,x])=>`<li><b>${esc(x.n)}</b>${x.la?` <i>${esc(x.la)}</i>`:''}${x.g?` · ${esc(x.g)}`:''} <span class="small mut">(${esc(b)})</span>${x.desc?`<br><span class="small">${esc(x.desc)}</span>`:''}</li>`).join('')}</ul>
-  ${g?`<div class="row"><button class="btn" data-a="pk3d" data-src="up">🧊 Guarda in 3D</button><span class="small mut">Con lo scheletro dell'atlante, prima di salvare: controlla misure, posizione e nomi delle parti.</span></div>`:''}</details>`:'';
+  ${g?`<div class="row"><button class="btn" data-a="pk3d" data-src="up">🧊 Guarda in 3D</button><span class="small mut">${MO.ancora==='scena'?'Prima di salvare: controlla il modello e i nomi delle parti.':'Con lo scheletro dell\'atlante, prima di salvare: controlla misure, posizione e nomi delle parti.'}</span></div>`:''}</details>`:'';
  return mod+(m.attivita||[]).map(a=>{
   let body='';
   if(a.motore==='quiz')body=`<ol class="pkq">${(a.domande||[]).map(q=>`<li><p>${esc(q.d)}</p>${img(q.img,q.alt)}<ul>${(q.o||[]).map((o,i)=>`<li${i===0?' class="ok"':''}>${i===0?'✔ ':''}${esc(o)}</li>`).join('')}</ul>${q.s?`<p class="small mut">Risposte scritte: ${esc(q.s.join(' · '))}</p>`:''}${q.x?`<p class="small">${esc(q.x)}</p>`:''}<p class="small mut">${esc(q.fonte||'senza fonte')} · ${esc(q.stato||'da verificare')}</p></li>`).join('')}</ol>`;

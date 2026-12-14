@@ -187,3 +187,14 @@ Pubblicato il 14/12/2026; file SQL da applicare.
 - L'atlante risponde con il numero di pezzi, quelli senza nome nel manifesto, le misure in metri e se il modello tocca lo scheletro; il gestionale
   avvisa se sembra in centimetri o millimetri (più di 2,5 m o meno di 5 mm) o fuori posto (assi sbagliati).
 - In anteprima l'atlante non legge i pacchetti pubblicati (`ANTEPRIMA`); chiudendo la finestra l'atlante si scarica.
+
+## Modelli a sé (v0.158.0, nessun file SQL)
+Non ogni modello sta sul corpo: neuroni, cellule, circuiti elettrici per altri corsi. `modello.ancora`:
+- `corpo` (predefinito): strato sopra lo scheletro, in metri e con gli assi dell'atlante (Strati → «Dai pacchetti»).
+- `scena`: **modello a sé**. In DexAtlante si apre da Strati → «Modelli a sé dai pacchetti» e si vede da solo (scheletro e strati nascosti,
+  `S.scena` e `openScena()`/`closeScena()` in `atlante.js`); il pannello elenca le parti con nome (toccandole si apre la scheda) e ha
+  «🧍 Torna al corpo». Misure e unità qualsiasi: al caricamento il modello si porta al centro del corpo e a 4/5 della sua altezza (`PKDIM` tiene le
+  misure del file), così viste, ⟲ e zoom funzionano come sempre. Encefalo, apparati e giochi chiudono la scena; il gioco `trova3d` sulle parti
+  (`serie: modello`) si fa dentro la scena, senza scheletro.
+- Nel gestionale l'anteprima dice «Modello a sé» e non controlla misure e posizione rispetto allo scheletro.
+- Il server non controlla `ancora` (campo in più accettato dal rilascio 2): nessun file SQL.

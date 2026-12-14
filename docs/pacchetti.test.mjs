@@ -68,3 +68,5 @@ test('trova3d: serie e strutture',()=>{
  const g=base();g.attivita.push({id:'x',motore:'trova3d',titolo:'X',serie:'modello',strutture:['a']});assert.ok(valida(g,ctx).err.some(e=>/solo in un pacchetto «modello3d»/.test(e)));
  const h=m3();h.attivita[0].serie='html';assert.ok(valida(h,c3).err.some(e=>/serie/.test(e)));});
 test('chiave di una parte',async()=>{const {parteId}=await import('../js/pacchetto.js');assert.equal(parteId('anca-3d','Grande trocantere'),'pk.anca-3d.grande-trocantere');});
+test('modello: ancora corpo o scena',()=>{const m=m3();m.modello.ancora='scena';assert.deepEqual(valida(m,c3).err,[]);
+ m.modello.ancora='cielo';assert.ok(valida(m,c3).err.some(e=>/ancora/.test(e)));});

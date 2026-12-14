@@ -37,7 +37,9 @@ const CAMPI_TOP=['formato','id','versione','tipo','titolo','descrizione','app_mi
 const CAMPI_ATT={quiz:['id','motore','titolo','descrizione','icona','domande'],trova:['id','motore','titolo','descrizione','icona','strutture'],
  caso:['id','motore','titolo','descrizione','icona','indizi','opzioni','risposta','spiegazione','fonte','stato','img','alt'],
  trova3d:['id','motore','titolo','descrizione','icona','serie','strutture']};
-const CAMPI_MOD=['file','strato','colore','parti'],CAMPI_PARTE=['n','la','g','desc','fonte','stato'];
+// dove sta il modello in DexAtlante: corpo = strato sopra lo scheletro (predefinito); scena = da solo, senza corpo, portato a grandezza di lettura
+export const ANCORE=['corpo','scena'];
+const CAMPI_MOD=['file','strato','colore','ancora','parti'],CAMPI_PARTE=['n','la','g','desc','fonte','stato'];
 const CAMPI_DOM=['id','d','o','x','s','img','alt','fonte','stato'];
 
 /* Controlla un manifesto. ctx (facoltativo):
@@ -111,6 +113,7 @@ export function valida(m,ctx={}){
    if(typeof MO.file!=='string'||!MO.file.endsWith('.glb')||!(isObj(F)&&MO.file in F))E('«modello.file»: il .glb del pacchetto, elencato in «file».');else usati.add(MO.file);
    if(!str(MO.strato,1,40))E('«modello.strato»: il nome dello strato in DexAtlante, da 1 a 40 caratteri.');
    if(MO.colore!=null&&!(typeof MO.colore==='string'&&COL.test(MO.colore)))E('«modello.colore»: colore come «#c8553d».');
+   if(MO.ancora!=null&&!ANCORE.includes(MO.ancora))E('«modello.ancora»: «corpo» (strato sopra lo scheletro, in metri e con gli assi dell\'atlante) o «scena» (modello a sé: neurone, cellula, circuito; misure qualsiasi).');
    const P=MO.parti;
    if(!isObj(P)||!Object.keys(P).length||Object.keys(P).length>LIM.parti)E(`«modello.parti»: da 1 a ${LIM.parti} parti, {nome del nodo: {n, la, g, desc}}.`);
    else for(const [b,x] of Object.entries(P)){const dp=`Parte «${b}»`;

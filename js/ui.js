@@ -10,9 +10,11 @@ import {renderProg} from './progress.js';
 import {renderSet} from './impostazioni.js';
 import {renderSocial,loadSocial,setSocialOpen,setSocialNav} from './social.js';
 import {renderPath,initPath,pathClick,pathChange,pathSubmit} from './path.js';
-import {lessonTap,lessonClick,lessonSubmit,leaveZone,startPack,packMod,setPlayExit} from './lezione.js';
+import {lessonTap,lessonClick,lessonSubmit,leaveZone,startPack,packMod,setPlayExit,startLeggi} from './lezione.js';
 import {pkGet,pkScarica} from './pacchetti.js';
 import {ambitoDi} from './pacchetto.js';
+import {gymAmbito,atlasGrafici,lab3dVuoto,haAmbito,voci,quesitiGrafico,modelliAmbito} from './ambiti.js';
+import {lavagna} from './lavagna.js';
 import {showInstall,promptInstall,installNow} from './install.js';
 import * as P from './percorso.js';
 import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
@@ -104,6 +106,8 @@ window.addEventListener('message',e=>{
    Metamorfosi (DEX fase 2): entrando in DexAtlante con un corso nuovo DEX prende per un attimo la forma del sistema (dexMorph in dex.js). */
 let atlForce=false,syn3='',morphed='';
 function gymEmpty(){
+ // corsi senza anatomia con grafici, formule o pacchetti dei loro ambiti (LUISS, v0.160.0): la Palestra di quegli ambiti (ambiti.js)
+ {const c=P.ready()?P.corso():null;if(c&&haAmbito(c)){gymAmbito(c);return;}}
  const pk=pkSecs('2D',true)+pkSecs('quiz',true);
  const cat=P.percorsiCat(),gal=cat.find(g=>g.id===P.percorsoId())?.nome||'',ok=cat.filter(g=>g.ok&&!SENZA_GIOCHI.has(g.id)).map(g=>'«'+escH(g.nome)+'»');
  const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1];
@@ -130,14 +134,16 @@ window.addEventListener('dextera-corso',()=>{if(app.tab==='atlas')setTab('atlas'
 /* Schede: Percorso (path), Palestra (play, l'ex Gioca), Atlante (atlas: 2D o 3D, DexAtlante), Flotta (soc, l'ex Amici).
    Il Profilo (prog) non ha una scheda: si apre toccando la foto in alto (#me). */
 export function setTab(t){
- stopMorph();lesson3d({on:false});
+ stopMorph();lesson3d({on:false});lavagna(null);
  if(t!=='play'&&app.L?.tab==='play')leaveZone(); // allenamento della Palestra lasciato a metà: si chiude (torna la lezione messa da parte)
  if(t!=='atlas')atlForce=false;
  const atl=t==='atlas',ax=atl&&!atlForce?atlasCtx():null;
  const gymNo=t==='play'&&app.L?.tab!=='play'&&!giochiOk(); // la Palestra con un allenamento aperto non cambia
- const empty=gymNo||!!ax&&!ax.mods.length;
+ // corso senza anatomia con l'atlante dei grafici (LUISS, v0.160.0): DexAtlante mostra grafici e formule (2D) o il Laboratorio (3D)
+ const gatl=atl&&!!ax&&!ax.mods.length&&P.senzaCorpo(ax.c)&&voci(ax.c).length>0;
+ const empty=gymNo||!!ax&&!ax.mods.length&&!gatl;
  // DexAtlante 2D: figura sul modulo del corso (useMod ridisegna e torna qui)
- if(atl&&ax&&!empty&&app.av==='2d'&&!ax.mods.includes(app.MOD?.id)){app.tab=t;useMod(ax.mods[0]);return;}
+ if(atl&&ax&&!empty&&!gatl&&app.av==='2d'&&!ax.mods.includes(app.MOD?.id)){app.tab=t;useMod(ax.mods[0]);return;}
  $('fig').querySelectorAll('[data-mm]').forEach(b=>{b.hidden=atl&&!!ax&&!empty&&!ax.mods.includes(b.dataset.mm)&&b.dataset.mm!==app.MOD.id;});
  app.tab=t;document.body.classList.toggle('pg',t==='prog'||t==='set'||t==='soc'||(t==='path'&&!app.L)||empty); // percorso (fuori dalla lezione), profilo, flotta, DexAtlante e Palestra senza contenuti: tutto lo schermo, senza figura
  document.querySelectorAll('body>nav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t);});
@@ -145,6 +151,10 @@ export function setTab(t){
  $('me').classList.toggle('on',t==='prog');$('set').classList.toggle('on',t==='set');$('set').setAttribute('aria-expanded',String(t==='set'));closeNotif(false);closeMus(false);setMusicTab(t);
  $('asw').hidden=t!=='atlas'||empty;$('asw').querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===app.av));
  if(empty){showAtlas(false);app.G=null;clearGhosts();clearMarks();if(gymNo)gymEmpty();else atlasEmpty(ax);return;}
+ {const sm=$('aswh').querySelector('small');if(sm)sm.textContent=gatl?'grafici e formule':NOMI.atlanteSotto;} // sottotitolo dell'interruttore 2D/3D
+ if(gatl){showAtlas(false);app.G=null;clearGhosts();clearMarks();
+  if(app.av==='3d'){const M=modelliAmbito(ax.c);if(M.length){showAtlas(true);toAtlas({type:'lab',ambito:ambitoDi(M[0]),k:'pk:'+M[0].id,fisso:true});}else lab3dVuoto(ax.c);}
+  else atlasGrafici(ax.c);return;}
  if(atl&&ax&&ax.forma&&morphed!==ax.c.id){morphed=ax.c.id;dexMorph($('aswh').querySelector('.dxslot'),ax.forma,{px:30});}
  const a3=t==='atlas'&&app.av==='3d';showAtlas(a3);
  if(a3&&ax&&syn3!==ax.c.id){syn3=ax.c.id;toAtlas({type:'corso',sys:ax.d3,corso:ax.c.id});} // atlante 3D sull'apparato del corso
@@ -211,6 +221,11 @@ $('panel').addEventListener('click',e=>{
  const zb=e.target.closest('[data-z]');if(zb&&app.tab==='play'){zoneClick(zb);return;}
  const t=e.target.closest('button,.row');if(!t)return;
  const G=app.G;
+ // corsi senza anatomia (ambiti.js): voce dell'atlante dei grafici, «Leggi il grafico», dal 3D vuoto ai grafici
+ if(t.dataset.gvoce){atlasGrafici(P.corso(),t.dataset.gvoce);return;}
+ if(t.dataset.mode==='leggi'){if(!startLeggi(quesitiGrafico(P.corso())))toast('Nessun quesito con un grafico in questo corso.');return;}
+ if(t.dataset.av3){setAv(t.dataset.av3);return;}
+ if(t.dataset.go&&t.classList.contains('mode')){app.av='2d';setTab(t.dataset.go);return;}
  if(t.classList.contains('mc')&&t.dataset.sb){selectBone(t.dataset.sb);focusItem(t.dataset.sb,20);}
  else if(t.classList.contains('v3'))window.dispatchEvent(new CustomEvent('dextera-atlante3d',{detail:{id:t.dataset.id}}));
  else if(t.classList.contains('mc')&&t.dataset.rp){pressChip(t);const r=app.LEZ.reperi[t.dataset.rp];const ok=showRepere(t.dataset.rp,r.n,r.o);$('mdet').innerHTML=`<div class="md"><b>📍 ${escH(r.n)}</b>${r.l?` <i class="mut">${escH(r.l)}</i>`:''}<br>${escH(r.d)}</div><button class="btn alt v3 wide" data-id="${escH(t.dataset.rp)}">🧊 Vedi il repere sul 3D</button>`+(ok?'':'<p class="mut">Questo repere non si vede in nessuna vista del 2D.</p>');$('mdet').scrollIntoView({block:'nearest'});}

@@ -1,0 +1,1045 @@
+{
+ "version": 1,
+ "nota": "Atlante dei grafici e delle formule dei corsi che non sono di anatomia (DexAtlante e Palestra, js/ambiti.js). Testi scritti dall'AI: da verificare.",
+ "voci": [
+  {
+   "id": "domanda-offerta",
+   "ambito": "economia",
+   "tema": "Mercato",
+   "n": "Domanda, offerta ed equilibrio",
+   "testo": "La curva di domanda dice quanto i consumatori comprano a ogni prezzo: scende, perché a un prezzo più alto si compra meno. La curva di offerta dice quanto le imprese vogliono vendere: sale, perché a un prezzo più alto conviene produrre di più.\nLe due curve si incontrano nel punto di equilibrio E: lì la quantità domandata è uguale a quella offerta. Con le rette $p = a - bQ$ (domanda) e $p = c + dQ$ (offerta) si trova ponendo uguali i due prezzi.\nProva ad alzare a: la domanda si sposta in alto a destra e l'equilibrio ha prezzo e quantità più alti.",
+   "formule": [
+    "Q^* = \\dfrac{a - c}{b + d}",
+    "p^* = a - b\\,Q^*"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     0,
+     10
+    ],
+    "y": [
+     0,
+     14
+    ],
+    "assi": {
+     "x": "quantità Q",
+     "y": "prezzo p"
+    },
+    "curve": [
+     {
+      "f": "a-b*x",
+      "n": "domanda"
+     },
+     {
+      "f": "c+d*x",
+      "n": "offerta"
+     }
+    ],
+    "param": {
+     "a": {
+      "v": 10,
+      "min": 6,
+      "max": 14,
+      "passo": 0.5,
+      "n": "a (domanda)"
+     },
+     "b": {
+      "v": 1,
+      "min": 0.5,
+      "max": 2,
+      "passo": 0.1,
+      "n": "b (pendenza della domanda)"
+     },
+     "c": {
+      "v": 2,
+      "min": 0,
+      "max": 5,
+      "passo": 0.5,
+      "n": "c (offerta)"
+     },
+     "d": {
+      "v": 1,
+      "min": 0.5,
+      "max": 2,
+      "passo": 0.1,
+      "n": "d (pendenza dell'offerta)"
+     }
+    },
+    "punti": [
+     {
+      "x": "(a-c)/(b+d)",
+      "y": "a-b*x",
+      "n": "E",
+      "guide": true
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "elasticita",
+   "ambito": "economia",
+   "tema": "Mercato",
+   "n": "Elasticità della domanda al prezzo",
+   "testo": "L'elasticità misura quanto la quantità domandata reagisce a una variazione del prezzo: è la variazione percentuale della quantità divisa per la variazione percentuale del prezzo, in valore assoluto.\nSe vale più di 1 la domanda è elastica: un piccolo aumento del prezzo fa calare molto le vendite (beni con tanti sostituti). Se vale meno di 1 è rigida: le vendite cambiano poco (beni di prima necessità, carburante).\nSu una retta di domanda l'elasticità non è costante: nel punto A vale $\\varepsilon = p / Q$ per la retta $p = 10 - Q$. È alta dove il prezzo è alto, vale 1 a metà della retta (Q = 5) ed è bassa dove il prezzo è basso. Sposta A con il cursore.",
+   "formule": [
+    "\\varepsilon = \\left|\\dfrac{\\Delta Q / Q}{\\Delta p / p}\\right|"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     0,
+     10
+    ],
+    "y": [
+     0,
+     10
+    ],
+    "assi": {
+     "x": "quantità Q",
+     "y": "prezzo p"
+    },
+    "curve": [
+     {
+      "f": "10-x",
+      "n": "domanda p = 10 − Q"
+     }
+    ],
+    "param": {
+     "q": {
+      "v": 5,
+      "min": 0.5,
+      "max": 9.5,
+      "passo": 0.5,
+      "n": "quantità nel punto A"
+     }
+    },
+    "punti": [
+     {
+      "x": "q",
+      "y": "10-x",
+      "n": "A",
+      "guide": true
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "costi",
+   "ambito": "economia",
+   "tema": "Impresa",
+   "n": "Costo totale, fisso e variabile",
+   "testo": "Il costo fisso non dipende da quanto si produce (affitto, macchinari): è una retta orizzontale. Il costo variabile cresce con la quantità (materie prime): qui è proporzionale, v euro per ogni pezzo.\nIl costo totale è la somma dei due: una retta che parte dal costo fisso e sale con pendenza v.",
+   "formule": [
+    "CT = CF + CV = CF + v \\cdot q"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     0,
+     20
+    ],
+    "y": [
+     0,
+     500
+    ],
+    "assi": {
+     "x": "quantità q",
+     "y": "euro"
+    },
+    "curve": [
+     {
+      "f": "k+v*x",
+      "n": "costo totale"
+     },
+     {
+      "f": "k",
+      "n": "costo fisso",
+      "tratteggio": true
+     },
+     {
+      "f": "v*x",
+      "n": "costo variabile",
+      "tratteggio": true
+     }
+    ],
+    "param": {
+     "k": {
+      "v": 100,
+      "min": 0,
+      "max": 200,
+      "passo": 10,
+      "n": "costo fisso CF (€)"
+     },
+     "v": {
+      "v": 10,
+      "min": 2,
+      "max": 15,
+      "passo": 1,
+      "n": "costo variabile unitario v (€)"
+     }
+    }
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "costo-medio",
+   "ambito": "economia",
+   "tema": "Impresa",
+   "n": "Costo medio",
+   "testo": "Il costo medio è il costo totale diviso per la quantità: quanto costa in media ogni pezzo. Il costo fisso si divide su più pezzi, quindi più si produce e più il costo medio scende, avvicinandosi al costo variabile unitario v (la linea tratteggiata) senza mai raggiungerlo.\nÈ il motivo delle economie di scala.",
+   "formule": [
+    "CMe = \\dfrac{CT}{q} = \\dfrac{CF}{q} + v"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     0,
+     20
+    ],
+    "y": [
+     0,
+     120
+    ],
+    "assi": {
+     "x": "quantità q",
+     "y": "€ per pezzo"
+    },
+    "curve": [
+     {
+      "f": "k/x+v",
+      "n": "costo medio",
+      "da": 0.5
+     },
+     {
+      "f": "v",
+      "n": "costo variabile unitario",
+      "tratteggio": true
+     }
+    ],
+    "param": {
+     "k": {
+      "v": 100,
+      "min": 20,
+      "max": 200,
+      "passo": 10,
+      "n": "costo fisso CF (€)"
+     },
+     "v": {
+      "v": 10,
+      "min": 2,
+      "max": 30,
+      "passo": 1,
+      "n": "costo variabile unitario v (€)"
+     }
+    }
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "pareggio",
+   "ambito": "economia",
+   "tema": "Impresa",
+   "n": "Punto di pareggio",
+   "testo": "Il ricavo è il prezzo per la quantità venduta: una retta che parte da zero. Il costo totale parte dal costo fisso. Finché il ricavo sta sotto il costo l'impresa perde; dopo il punto di pareggio (BEP, break-even point) guadagna.\nOgni pezzo venduto copre il suo costo variabile e lascia p − v (il margine di contribuzione) per pagare il costo fisso: servono quindi CF / (p − v) pezzi.",
+   "formule": [
+    "R = p \\cdot q",
+    "q_{BEP} = \\dfrac{CF}{p - v}",
+    "\\pi = R - CT"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     0,
+     40
+    ],
+    "y": [
+     0,
+     1200
+    ],
+    "assi": {
+     "x": "quantità q",
+     "y": "euro"
+    },
+    "curve": [
+     {
+      "f": "p*x",
+      "n": "ricavo"
+     },
+     {
+      "f": "k+v*x",
+      "n": "costo totale"
+     }
+    ],
+    "param": {
+     "p": {
+      "v": 30,
+      "min": 12,
+      "max": 40,
+      "passo": 1,
+      "n": "prezzo p (€)"
+     },
+     "k": {
+      "v": 200,
+      "min": 50,
+      "max": 400,
+      "passo": 10,
+      "n": "costo fisso CF (€)"
+     },
+     "v": {
+      "v": 10,
+      "min": 0,
+      "max": 10,
+      "passo": 1,
+      "n": "costo variabile unitario v (€)"
+     }
+    },
+    "punti": [
+     {
+      "x": "k/(p-v)",
+      "y": "p*x",
+      "n": "BEP",
+      "guide": true
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "ricavo-massimo",
+   "ambito": "economia",
+   "tema": "Impresa",
+   "n": "Ricavo con una domanda lineare",
+   "testo": "Se per vendere di più bisogna abbassare il prezzo (domanda $p = a - bQ$), il ricavo $R = p \\cdot Q$ diventa una parabola rivolta verso il basso: all'inizio cresce, poi il calo del prezzo pesa più delle vendite in più.\nIl ricavo è massimo al vertice, a metà tra zero e la quantità a cui il prezzo si annulla: lì l'elasticità della domanda vale 1.",
+   "formule": [
+    "R(Q) = (a - bQ)\\,Q",
+    "Q_{max} = \\dfrac{a}{2b}"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     0,
+     16
+    ],
+    "y": [
+     0,
+     50
+    ],
+    "assi": {
+     "x": "quantità Q",
+     "y": "ricavo R"
+    },
+    "curve": [
+     {
+      "f": "(a-b*x)*x",
+      "n": "ricavo"
+     }
+    ],
+    "param": {
+     "a": {
+      "v": 10,
+      "min": 4,
+      "max": 12,
+      "passo": 0.5,
+      "n": "a"
+     },
+     "b": {
+      "v": 1,
+      "min": 0.75,
+      "max": 2,
+      "passo": 0.05,
+      "n": "b"
+     }
+    },
+    "punti": [
+     {
+      "x": "a/(2*b)",
+      "y": "(a-b*x)*x",
+      "n": "max",
+      "guide": true
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "consumo",
+   "ambito": "economia",
+   "tema": "Macroeconomia",
+   "n": "Funzione del consumo",
+   "testo": "Nel modello keynesiano il consumo delle famiglie ha una parte che c'è anche senza reddito (il consumo autonomo a) e una parte che cresce con il reddito Y: di ogni euro in più se ne consuma una quota c, la propensione marginale al consumo (tra 0 e 1). Il resto, 1 − c, si risparmia.\nLa linea tratteggiata a 45° è dove consumo e reddito sono uguali: a sinistra del punto di incontro si consuma più di quanto si guadagna (risparmio negativo), a destra si risparmia.",
+   "formule": [
+    "C = a + c\\,Y",
+    "S = Y - C = -a + (1 - c)\\,Y"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     0,
+     1000
+    ],
+    "y": [
+     0,
+     1000
+    ],
+    "assi": {
+     "x": "reddito Y",
+     "y": "consumo C"
+    },
+    "curve": [
+     {
+      "f": "a+c*x",
+      "n": "consumo"
+     },
+     {
+      "f": "x",
+      "n": "C = Y",
+      "tratteggio": true
+     }
+    ],
+    "param": {
+     "a": {
+      "v": 100,
+      "min": 0,
+      "max": 200,
+      "passo": 10,
+      "n": "consumo autonomo a"
+     },
+     "c": {
+      "v": 0.8,
+      "min": 0.5,
+      "max": 0.9,
+      "passo": 0.05,
+      "n": "propensione marginale al consumo c"
+     }
+    },
+    "punti": [
+     {
+      "x": "a/(1-c)",
+      "y": "x",
+      "guide": true
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "interesse",
+   "ambito": "economia",
+   "tema": "Matematica finanziaria",
+   "n": "Interesse semplice e composto",
+   "testo": "Con l'interesse semplice ogni anno si guadagna sempre la stessa somma, calcolata sul capitale iniziale: il montante cresce lungo una retta. Con l'interesse composto gli interessi si aggiungono al capitale e l'anno dopo producono interessi anche loro: il montante cresce in modo esponenziale.\nNelle formule il tasso i è un numero decimale (5% = 0,05) e t sono gli anni. All'inizio le due curve sono vicine, poi il composto si stacca.",
+   "formule": [
+    "M = C\\,(1 + i\\,t)",
+    "M = C\\,(1 + i)^t"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     0,
+     30
+    ],
+    "assi": {
+     "x": "anni t",
+     "y": "montante M (€)"
+    },
+    "curve": [
+     {
+      "f": "C*(1+i/100*x)",
+      "n": "semplice"
+     },
+     {
+      "f": "C*(1+i/100)^x",
+      "n": "composto"
+     }
+    ],
+    "param": {
+     "C": {
+      "v": 1000,
+      "min": 100,
+      "max": 5000,
+      "passo": 100,
+      "n": "capitale C (€)"
+     },
+     "i": {
+      "v": 5,
+      "min": 1,
+      "max": 10,
+      "passo": 0.5,
+      "n": "tasso i (%)"
+     }
+    }
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "percentuali",
+   "ambito": "economia",
+   "tema": "Percentuali",
+   "n": "Aumenti e sconti in successione",
+   "testo": "Aumentare del p% vuol dire moltiplicare per $(1 + p/100)$; scontare del p% moltiplicare per $(1 - p/100)$. Due variazioni di seguito si moltiplicano, non si sommano.\nEsempio del grafico: 100 € aumentati del 20% diventano 120 €; scontati poi del 20% diventano 96 €, non 100: lo sconto si calcola su 120. In tutto: $1{,}2 \\times 0{,}8 = 0{,}96$, cioè −4%.",
+   "formule": [
+    "V_1 = V_0\\left(1 + \\dfrac{p}{100}\\right)",
+    "\\text{variazione totale} = (1 + a)(1 + b) - 1"
+   ],
+   "grafico": {
+    "tipo": "barre",
+    "titolo": "Prezzo dopo un aumento e uno sconto del 20%",
+    "cat": [
+     "Prezzo iniziale",
+     "Dopo +20%",
+     "Poi −20%"
+    ],
+    "serie": [
+     {
+      "n": "prezzo (€)",
+      "v": [
+       100,
+       120,
+       96
+      ]
+     }
+    ],
+    "unita": "€"
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "quote",
+   "ambito": "economia",
+   "tema": "Percentuali",
+   "n": "Quote e grafico a torta",
+   "testo": "In un grafico a torta ogni fetta è la quota di una voce sul totale. La quota in percentuale è la parte divisa per il totale, per 100; l'angolo della fetta è la quota per 3,6 gradi (il 100% è il giro di 360°).\nEsempio: su un bilancio di 2.000 € al mese, l'affitto del 40% vale 800 € e occupa una fetta di 144°.",
+   "formule": [
+    "\\text{quota \\%} = \\dfrac{\\text{parte}}{\\text{totale}} \\times 100",
+    "\\text{angolo} = \\text{quota \\%} \\times 3{,}6^\\circ"
+   ],
+   "grafico": {
+    "tipo": "torta",
+    "titolo": "Spese mensili, 2.000 € in tutto",
+    "fette": [
+     {
+      "n": "Affitto",
+      "v": 40
+     },
+     {
+      "n": "Cibo",
+      "v": 25
+     },
+     {
+      "n": "Trasporti",
+      "v": 15
+     },
+     {
+      "n": "Altro",
+      "v": 20
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "numeri-indice",
+   "ambito": "economia",
+   "tema": "Statistica",
+   "n": "Numeri indice",
+   "testo": "Un numero indice confronta un valore con quello di un anno base, posto uguale a 100. Qui i prezzi del 2020 valgono 100: un indice di 110 nel 2022 vuol dire prezzi più alti del 10% rispetto al 2020.\nAttenzione: da 110 a 116 non è un aumento del 6%, ma di $6/110 \\approx 5{,}5\\%$. Le variazioni tra due anni si calcolano sempre sul valore di partenza.",
+   "formule": [
+    "I_t = \\dfrac{V_t}{V_0} \\times 100"
+   ],
+   "grafico": {
+    "tipo": "linee",
+    "titolo": "Indice dei prezzi (2020 = 100)",
+    "cat": [
+     "2020",
+     "2021",
+     "2022",
+     "2023",
+     "2024"
+    ],
+    "serie": [
+     {
+      "n": "indice",
+      "v": [
+       100,
+       102,
+       110,
+       116,
+       118
+      ]
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "media-mediana-moda",
+   "ambito": "economia",
+   "tema": "Statistica",
+   "n": "Media, mediana e moda",
+   "testo": "I voti di 20 studenti: 2 hanno preso 18, 5 hanno preso 21, 8 hanno preso 24, 4 hanno preso 27 e 1 ha preso 30.\nLa media è la somma di tutti i voti divisa per 20: (36 + 105 + 192 + 108 + 30) / 20 = 23,55. La mediana è il valore centrale con i voti in ordine: il 10° e l'11° sono tutti e due 24, quindi 24. La moda è il valore più frequente: 24 (8 studenti).\nCon le frequenze la media si calcola come media ponderata.",
+   "formule": [
+    "\\bar{x} = \\dfrac{\\sum x_i \\, f_i}{\\sum f_i}"
+   ],
+   "grafico": {
+    "tipo": "barre",
+    "titolo": "Voti di 20 studenti",
+    "cat": [
+     "18",
+     "21",
+     "24",
+     "27",
+     "30"
+    ],
+    "serie": [
+     {
+      "n": "studenti",
+      "v": [
+       2,
+       5,
+       8,
+       4,
+       1
+      ]
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "retta",
+   "ambito": "matematica",
+   "tema": "Funzioni",
+   "n": "La retta",
+   "testo": "Ogni retta non verticale si scrive $y = mx + q$. Il coefficiente angolare m è la pendenza: di quanto sale y quando x aumenta di 1 (se m è negativo la retta scende). L'ordinata all'origine q è il punto in cui la retta taglia l'asse y.\nLa retta taglia l'asse x dove y = 0, cioè in $x = -q/m$.",
+   "formule": [
+    "y = m\\,x + q",
+    "m = \\dfrac{\\Delta y}{\\Delta x} = \\dfrac{y_2 - y_1}{x_2 - x_1}"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "curve": [
+     {
+      "f": "m*x+q",
+      "n": "y = mx + q"
+     }
+    ],
+    "param": {
+     "m": {
+      "v": 1,
+      "min": -3,
+      "max": 3,
+      "passo": 0.25,
+      "n": "m (pendenza)"
+     },
+     "q": {
+      "v": 2,
+      "min": -5,
+      "max": 5,
+      "passo": 0.5,
+      "n": "q (ordinata all'origine)"
+     }
+    },
+    "punti": [
+     {
+      "x": 0,
+      "y": "m*x+q",
+      "n": "q"
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "rette-incidenti",
+   "ambito": "matematica",
+   "tema": "Funzioni",
+   "n": "Sistema di due rette",
+   "testo": "Risolvere un sistema di due equazioni lineari vuol dire trovare il punto P comune alle due rette. Se le rette hanno la stessa pendenza sono parallele: nessuna soluzione (o infinite, se coincidono).\nPonendo uguali le due y: $ax + b = cx + d$, quindi $x = (d - b)/(a - c)$.",
+   "formule": [
+    "\\begin{cases} y = a\\,x + b \\\\ y = c\\,x + d \\end{cases}",
+    "x_P = \\dfrac{d - b}{a - c}"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -8,
+     8
+    ],
+    "curve": [
+     {
+      "f": "a*x+b",
+      "n": "y = ax + b"
+     },
+     {
+      "f": "c*x+d",
+      "n": "y = cx + d"
+     }
+    ],
+    "param": {
+     "a": {
+      "v": 1,
+      "min": -3,
+      "max": 3,
+      "passo": 0.25,
+      "n": "a"
+     },
+     "b": {
+      "v": 1,
+      "min": -5,
+      "max": 5,
+      "passo": 0.5,
+      "n": "b"
+     },
+     "c": {
+      "v": -0.5,
+      "min": -3,
+      "max": 3,
+      "passo": 0.25,
+      "n": "c"
+     },
+     "d": {
+      "v": 4,
+      "min": -5,
+      "max": 5,
+      "passo": 0.5,
+      "n": "d"
+     }
+    },
+    "punti": [
+     {
+      "x": "(d-b)/(a-c)",
+      "y": "a*x+b",
+      "n": "P",
+      "guide": true
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "parabola",
+   "ambito": "matematica",
+   "tema": "Funzioni",
+   "n": "La parabola",
+   "testo": "La parabola $y = ax^2 + bx + c$ è rivolta verso l'alto se a > 0 e verso il basso se a < 0; più a è grande in valore assoluto, più è stretta. Il vertice V ha ascissa $-b/(2a)$.\nTaglia l'asse x dove $ax^2 + bx + c = 0$: due punti se il discriminante Δ è positivo, uno (tangente) se è zero, nessuno se è negativo.",
+   "formule": [
+    "y = a\\,x^2 + b\\,x + c",
+    "x_V = -\\dfrac{b}{2a}",
+    "\\Delta = b^2 - 4ac,\\quad x_{1,2} = \\dfrac{-b \\pm \\sqrt{\\Delta}}{2a}"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -8,
+     10
+    ],
+    "curve": [
+     {
+      "f": "a*x^2+b*x+c",
+      "n": "parabola"
+     }
+    ],
+    "param": {
+     "a": {
+      "v": 1,
+      "min": -2,
+      "max": 2,
+      "passo": 0.1,
+      "n": "a"
+     },
+     "b": {
+      "v": 0,
+      "min": -4,
+      "max": 4,
+      "passo": 0.5,
+      "n": "b"
+     },
+     "c": {
+      "v": -3,
+      "min": -5,
+      "max": 5,
+      "passo": 0.5,
+      "n": "c"
+     }
+    },
+    "punti": [
+     {
+      "x": "-b/(2*a)",
+      "y": "a*x^2+b*x+c",
+      "n": "V",
+      "guide": true
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "proporzionalita",
+   "ambito": "matematica",
+   "tema": "Funzioni",
+   "n": "Proporzionalità diretta e inversa",
+   "testo": "Due grandezze sono direttamente proporzionali se il loro rapporto è costante: $y = kx$, una retta per l'origine (se x raddoppia, y raddoppia). Sono inversamente proporzionali se è costante il prodotto: $y = k/x$, un'iperbole (se x raddoppia, y si dimezza).\nEsempio: a velocità costante lo spazio è proporzionale al tempo; per uno stesso percorso il tempo è inversamente proporzionale alla velocità.",
+   "formule": [
+    "y = k\\,x \\quad\\Leftrightarrow\\quad \\dfrac{y}{x} = k",
+    "y = \\dfrac{k}{x} \\quad\\Leftrightarrow\\quad x\\,y = k"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     0,
+     10
+    ],
+    "y": [
+     0,
+     10
+    ],
+    "curve": [
+     {
+      "f": "k*x",
+      "n": "y = kx"
+     },
+     {
+      "f": "k/x",
+      "n": "y = k/x",
+      "da": 0.05
+     }
+    ],
+    "param": {
+     "k": {
+      "v": 2,
+      "min": 0.5,
+      "max": 5,
+      "passo": 0.5,
+      "n": "k"
+     }
+    }
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "esponenziale",
+   "ambito": "matematica",
+   "tema": "Funzioni",
+   "n": "La funzione esponenziale",
+   "testo": "Nella funzione $y = a^x$ (con a > 0 e diverso da 1) la x sta all'esponente. Passa sempre per (0, 1) ed è sempre positiva. Se a > 1 cresce, sempre più in fretta (crescita esponenziale: interesse composto, popolazioni); se 0 < a < 1 decresce verso lo zero (decadimento).",
+   "formule": [
+    "y = a^x",
+    "a^{m} \\cdot a^{n} = a^{m+n},\\quad (a^m)^n = a^{m n},\\quad a^{-n} = \\dfrac{1}{a^n}"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     -4,
+     4
+    ],
+    "y": [
+     -1,
+     10
+    ],
+    "curve": [
+     {
+      "f": "a^x",
+      "n": "y = a^x"
+     }
+    ],
+    "param": {
+     "a": {
+      "v": 2,
+      "min": 0.2,
+      "max": 4,
+      "passo": 0.1,
+      "n": "base a"
+     }
+    },
+    "punti": [
+     {
+      "x": 0,
+      "y": 1,
+      "n": "(0, 1)"
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "logaritmo",
+   "ambito": "matematica",
+   "tema": "Funzioni",
+   "n": "Il logaritmo",
+   "testo": "Il logaritmo è l'inverso dell'esponenziale: $\\log_a x$ è l'esponente da dare ad a per ottenere x. Esiste solo per x > 0, passa sempre per (1, 0) e, con a > 1, cresce sempre più lentamente.\nLe proprietà trasformano i prodotti in somme: per questo i logaritmi servono a risolvere le equazioni con l'incognita all'esponente.",
+   "formule": [
+    "\\log_a x = y \\iff a^y = x",
+    "\\log_a (x\\,y) = \\log_a x + \\log_a y,\\quad \\log_a x^n = n \\log_a x",
+    "\\log_a x = \\dfrac{\\ln x}{\\ln a}"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     0,
+     10
+    ],
+    "y": [
+     -4,
+     4
+    ],
+    "curve": [
+     {
+      "f": "ln(x)/ln(a)",
+      "n": "y = logₐ x",
+      "da": 0.02
+     }
+    ],
+    "param": {
+     "a": {
+      "v": 2,
+      "min": 1.2,
+      "max": 10,
+      "passo": 0.1,
+      "n": "base a"
+     }
+    },
+    "punti": [
+     {
+      "x": 1,
+      "y": 0,
+      "n": "(1, 0)"
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "valore-assoluto",
+   "ambito": "matematica",
+   "tema": "Funzioni",
+   "n": "Valore assoluto",
+   "testo": "Il valore assoluto |x| è la distanza di x dallo zero: è x se x ≥ 0 e −x se x < 0, quindi non è mai negativo. Il grafico di $y = |x - h| + k$ è una V con il vertice in (h, k).\nPer risolvere |x − h| = r si cercano i punti a distanza r da h: x = h + r oppure x = h − r.",
+   "formule": [
+    "|x| = \\begin{cases} x & x \\ge 0 \\\\ -x & x < 0 \\end{cases}"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     -6,
+     6
+    ],
+    "y": [
+     -4,
+     8
+    ],
+    "curve": [
+     {
+      "f": "abs(x-h)+k",
+      "n": "y = |x − h| + k"
+     }
+    ],
+    "param": {
+     "h": {
+      "v": 0,
+      "min": -4,
+      "max": 4,
+      "passo": 0.5,
+      "n": "h"
+     },
+     "k": {
+      "v": 0,
+      "min": -3,
+      "max": 3,
+      "passo": 0.5,
+      "n": "k"
+     }
+    },
+    "punti": [
+     {
+      "x": "h",
+      "y": "abs(x-h)+k",
+      "n": "V"
+     }
+    ]
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  },
+  {
+   "id": "seno-coseno",
+   "ambito": "matematica",
+   "tema": "Funzioni",
+   "n": "Seno e coseno",
+   "testo": "Seno e coseno di un angolo x (in radianti) sono le coordinate del punto sulla circonferenza di raggio 1. Si ripetono ogni 2π (sono periodiche) e stanno tra −1 e 1; moltiplicate per A oscillano tra −A e A (A è l'ampiezza).\nIl coseno è il seno spostato di π/2 a sinistra.",
+   "formule": [
+    "\\sin^2 x + \\cos^2 x = 1",
+    "\\cos x = \\sin\\left(x + \\dfrac{\\pi}{2}\\right)"
+   ],
+   "grafico": {
+    "tipo": "funzione",
+    "x": [
+     -7,
+     7
+    ],
+    "y": [
+     -3,
+     3
+    ],
+    "curve": [
+     {
+      "f": "A*sin(x)",
+      "n": "y = A sin x"
+     },
+     {
+      "f": "A*cos(x)",
+      "n": "y = A cos x",
+      "tratteggio": true
+     }
+    ],
+    "param": {
+     "A": {
+      "v": 1,
+      "min": 0.5,
+      "max": 2.5,
+      "passo": 0.5,
+      "n": "ampiezza A"
+     }
+    }
+   },
+   "fonte": "Scritto dall'AI",
+   "stato": "da verificare"
+  }
+ ]
+}

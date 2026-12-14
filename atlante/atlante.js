@@ -503,9 +503,10 @@ async function openScena(k){
 function closeScena(){if(!S.scena)return;V[S.scena]=false;S.scena=null;S.part=null;S.list=null;exitLab(false);refresh();homeView();}
 // Laboratorio: i modelli a sé di un ambito (biologia, elettronica…), senza i pulsanti del corpo (body.lab); dall'app (messaggio lab) o da Strati
 const labKeys=a=>pkKeys('scena').filter(k=>ambitoDi(PKM[k])===a);
-async function enterLab(a,k){
+// fisso (v0.160.0): l'app apre il Laboratorio come DexAtlante 3D di un corso senza anatomia (LUISS): non si esce verso il corpo
+async function enterLab(a,k,fisso=false){
  if(!AMBITI[a])return;
- S.lab=a;document.body.classList.add('lab');
+ S.lab=a;S.labFisso=fisso;document.body.classList.add('lab');
  const ks=labKeys(a),t=k&&ks.includes(k)?k:ks[0];
  if(t)await openScena(t);else{S.scena=null;S.list=null;refresh();}
 }
@@ -516,7 +517,7 @@ function scenaHtml(){
   <p>Ruota e ingrandisci il modello; tocca una parte (o un nome qui sotto) per la sua scheda.</p>
   ${ps.length?`<div class="sub">Parti</div><div class="chips">${ps.sort((a,b)=>DATA.names[a.userData.base][0].localeCompare(DATA.names[b.userData.base][0])).map(x=>`<button class="chip" data-pkparte="${esc(x.userData.name)}">${esc(DATA.names[x.userData.base][0])}</button>`).join('')}</div>`:''}
   ${S.lab&&labKeys(S.lab).length>1?`<div class="sub">Altri modelli di ${esc(AMBITI[S.lab].n.toLowerCase())}</div><div class="chips">${labKeys(S.lab).filter(x=>x!==k).map(x=>`<button class="chip" data-pkscena="${x}">${esc(LAYERS[x].n)}</button>`).join('')}</div>`:''}
-  <div class="chips">${S.lab?`<button class="chip" data-pklabesci="1">🧍 Esci dal laboratorio</button>`:`<button class="chip" data-pkesci="1">🧍 Torna al corpo</button><button class="chip" data-go="layers">Strati</button>`}</div>`;
+  <div class="chips">${S.lab?(S.labFisso?'':`<button class="chip" data-pklabesci="1">🧍 Esci dal laboratorio</button>`):`<button class="chip" data-pkesci="1">🧍 Torna al corpo</button><button class="chip" data-go="layers">Strati</button>`}</div>`;
 }
 const pkFonte=(m,b)=>{const x=m.modello.parti[b]||{},st=x.stato||'da verificare';
  return `<p class="note">📦 Dal pacchetto «${esc(m.titolo)}» ${esc(m.versione)}${x.fonte?' · fonte: '+esc(x.fonte):''} · ${st==='verificato'||st==='corretto'?'✔ verificato':'da verificare'} · licenza: ${esc(m.licenza)}${m.crediti?' · '+esc(m.crediti):''}</p>`;};
@@ -1246,7 +1247,7 @@ window.addEventListener('message',e=>{
  else if(e.data.type==='mini')setMini(e.data.on);
  else if(e.data.type==='corso')useCorso(e.data);
  else if(e.data.type==='pkanteprima')pkAnteprima(e.data);
- else if(e.data.type==='lab')enterLab(String(e.data.ambito||''),e.data.k?String(e.data.k):null);
+ else if(e.data.type==='lab')enterLab(String(e.data.ambito||''),e.data.k?String(e.data.k):null,!!e.data.fisso);
  if(e.data.type==='game')startGame(e.data.set,e.data);
  else if(e.data.type==='theme')setTheme(e.data.theme,false);
 });

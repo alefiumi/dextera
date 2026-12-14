@@ -1,5 +1,5 @@
 {
- "version": 13,
+ "version": 14,
  "nota": "Mappa delle competenze di Dextera (sezione 2 della specifica). Id delle strutture: ossa e muscoli come in content/corpo.json, reperi 'r.' + nome inglese di atlante/dati.json (lm) in minuscolo con i trattini. I reperi sono quelli visibili da fuori nel 3D (atlante/build/visibili.json); sulle ossa condivise tra più satelliti la divisione per posizione è in divisione_reperi, confermata dall'autore. Corso «neurologia» (dal corso del Dott. Benevento): strutture con id n.<voce di testi/neuro.json>; passi strutture, dove, funzione, lesione, connessioni e progetto (casi di testi/casi.json, modulo neuro).",
  "divisione_reperi": {
   "stato": "confermato",
@@ -415,6 +415,7 @@
  "corsi": [
   {
    "id": "muscolo-scheletrico",
+   "ambiti": ["anatomia"],
    "nome": "Apparato muscolo-scheletrico",
    "modulo": "corpo",
    "pianeti": [
@@ -684,6 +685,7 @@
   },
   {
    "id": "neurologia",
+   "ambiti": ["anatomia"],
    "nome": "Neurologia",
    "modulo": "cervello",
    "pianeti": [
@@ -975,6 +977,7 @@
   },
   {
    "id": "cuore-vasi",
+   "ambiti": ["anatomia"],
    "nome": "Cuore e vasi",
    "modulo": "cuore",
    "pianeti": [
@@ -1090,6 +1093,7 @@
   },
   {
    "id": "respiratorio",
+   "ambiti": ["anatomia"],
    "nome": "Apparato respiratorio",
    "modulo": "polmoni",
    "pianeti": [
@@ -1232,6 +1236,7 @@
   },
   {
    "id": "mcb-patologia",
+   "ambiti": ["anatomia"],
    "nome": "Patologia e clinica",
    "modulo": null,
    "in_arrivo": true,
@@ -1304,6 +1309,7 @@
   },
   {
    "id": "mcb-terapie",
+   "ambiti": ["anatomia"],
    "nome": "Terapie fisiche e rieducazione",
    "modulo": null,
    "in_arrivo": true,
@@ -1347,6 +1353,7 @@
   },
   {
    "id": "mcb-scienze",
+   "ambiti": ["anatomia"],
    "nome": "Scienze di base e fisiologia",
    "modulo": null,
    "in_arrivo": true,
@@ -1390,6 +1397,7 @@
   },
   {
    "id": "mcb-igiene",
+   "ambiti": ["anatomia"],
    "nome": "Igiene, sicurezza e professione",
    "modulo": null,
    "in_arrivo": true,
@@ -1428,6 +1436,7 @@
   },
   {
    "id": "mcb-apparati",
+   "ambiti": ["anatomia"],
    "nome": "Altri apparati",
    "modulo": null,
    "in_arrivo": true,
@@ -1455,6 +1464,7 @@
   },
   {
    "id": "luiss",
+   "ambiti": ["economia", "matematica"],
    "nome": "Test di ammissione LUISS",
    "modulo": null,
    "in_arrivo": true,

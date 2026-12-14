@@ -219,3 +219,23 @@ Non ogni modello sta sul corpo: neuroni, cellule, circuiti elettrici per altri c
   vero (`daTabella()`), con i valori in «Dati del grafico in tabella» sotto; 22 quesiti. Le tabelle vere restano tabelle.
 - SQL: il controllo del manifesto accetta `ambito` e il motore `grafico` e rifiuta ossa/muscoli/reperi e `ancora: corpo` fuori
   dall'anatomia. Da applicare dopo aver pubblicato l'app 0.159.0.
+
+## Corsi con ambiti: niente corpo dove non serve (v0.160.0, nessun file SQL)
+Chiesto dall'autore il 14/12/2026: con il corso della LUISS (economia) Palestra e DexAtlante non mostrano lo scheletro ma contenuti del corso.
+- **Ambiti dei corsi** (`ambiti` in `content/mappa.json`): `["anatomia"]` nei corsi del corpo e MCB, `["economia","matematica"]` nella
+  LUISS; UCBM senza (nessun filtro). `P.ambitiCorso()`, `P.senzaCorpo()` in `percorso.js`. La Palestra mostra solo i pacchetti degli
+  ambiti del corso (un pacchetto con `dove.corsi` che nomina il corso compare sempre).
+- **Lavagna** (`js/lavagna.js`, `#lav` in `index.html`, classe `lv` sul body): il riquadro dei grafici e delle formule nello stesso posto
+  della figura (a sinistra sul computer, in alto sul telefono). Nella Palestra ci va il grafico della domanda o quello da esplorare
+  (`lavSync()` in `lezione.js` sposta il grafico dalla scheda alla lavagna); vale per tutti i giochi della Palestra con un grafico.
+- **Palestra della LUISS** (`gymAmbito()` in `js/ambiti.js`): «📊 Leggi il grafico» (i 22 quesiti del corso con un grafico, le più
+  deboli prima, senza «concetto nuovo»; `startLeggi()` in `lezione.js`), «📐 Atlante dei grafici», i pacchetti di economia e
+  matematica; sulla lavagna la formula del giorno.
+- **DexAtlante della LUISS** (`atlasGrafici()`): 2D = atlante dei grafici e delle formule, `content/grafici.json` (20 voci: mercato,
+  impresa, macroeconomia, matematica finanziaria, percentuali, statistica, funzioni), grafico sulla lavagna, spiegazione, formule KaTeX e
+  cursori nella scheda; voce scelta in `dextera-grafici-voce`. 3D = il Laboratorio con i modelli a sé dei pacchetti di quegli ambiti
+  (senza «Esci dal laboratorio»: messaggio `lab` con `fisso`), oppure «Nessun modello 3D, per ora».
+- Testi, formule e grafici dell'atlante scritti dall'AI: da verificare. Formato di una voce: `{id, ambito, tema, n, testo, formule[],
+  grafico, fonte, stato}`; il grafico come nei pacchetti. Controllati da `docs/pacchetti.test.mjs` (grafici validi, formule KaTeX).
+- Due classi dell'app avevano lo stesso nome di altre: `.mord` (anche di KaTeX: sfondo bianco dietro le formule) e `.gbox` (schermata
+  di avvio): i grafici usano `.gfxbox` e `.katex .mord` è ripulita.

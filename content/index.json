@@ -1,5 +1,5 @@
 {
- "version": 52,
+ "version": 53,
  "app_min": "0.130.0",
  "modules": [
   "corpo",
@@ -23,7 +23,8 @@
   "mcb-scienze.json",
   "mcb-igiene.json",
   "mcb-apparati.json",
-  "luiss.json"
+  "luiss.json",
+  "grafici.json"
  ],
  "percorsi": [
   {

@@ -118,6 +118,11 @@ export const isUcbm=c=>c?.id==='ucbm';
 // galassia «Test di ammissione LUISS» (9/12/2026): quesiti q.luiss.<argomento>.<n> con 3 o 4 opzioni, f (ordine fisso delle opzioni),
 // tb (tabella o grafico in tabella), t (trappola), ty (tipo); prove intere in c.prove (Test di partenza), giocate da ammissione.js
 export const isLuiss=c=>c?.id==='luiss';
+/* Ambiti del corso (v0.160.0, mappa → corso → ambiti, come quelli dei pacchetti): ['anatomia'] nei corsi del corpo, ['economia',
+   'matematica'] nella LUISS; senza = nessun filtro (UCBM). Un corso senza l'anatomia non mostra mai il corpo: Palestra e DexAtlante
+   hanno grafici e formule sulla lavagna (lavagna.js, ambiti.js). */
+export const ambitiCorso=c=>Array.isArray(c?.ambiti)&&c.ambiti.length?c.ambiti:null;
+export const senzaCorpo=c=>{const a=ambitiCorso(c);return !!a&&!a.includes('anatomia');};
 export const isLuissQ=sid=>String(sid).startsWith('q.luiss.');
 // corso a quiz (Test UCBM, corsi del percorso MCB): satelliti con i soli quesiti, senza figura (mappa → corso → quiz)
 export const isQuizC=c=>!!c&&(!!c.quiz||isUcbm(c));

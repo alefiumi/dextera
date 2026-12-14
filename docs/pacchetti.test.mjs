@@ -98,3 +98,14 @@ test('tabelle LUISS: grafici dal titolo',async()=>{const {daTabella,tipoTab}=awa
  assert.equal(tipoTab({titolo:'grafico lineare: prezzo'}),'linee');assert.equal(tipoTab({titolo:'tre negozi'}),null);
  const g=daTabella({titolo:'grafico lineare: prezzo (€)',colonne:['Anno','2021','2022'],righe:[['Prezzo','1,20','1.350']]});
  assert.deepEqual(g.serie[0].v,[1.2,1350]);});
+
+// ---------- atlante dei grafici (content/grafici.json, v0.160.0) ----------
+test('atlante dei grafici: voci, grafici e formule validi', async()=>{
+ const fs=await import('node:fs'),{createRequire}=await import('node:module'),{validaGrafico}=await import('../js/grafici.js'),{AMBITI}=await import('../js/pacchetto.js');
+ const R=new URL('..',import.meta.url).pathname,d=JSON.parse(fs.readFileSync(R+'content/grafici.json','utf8')),katex=createRequire(import.meta.url)('../vendor/katex/katex.min.js');
+ const ids=new Set();
+ for(const v of d.voci){assert.ok(!ids.has(v.id),v.id);ids.add(v.id);assert.ok(AMBITI[v.ambito],v.id);assert.ok(v.tema&&v.n&&v.testo,v.id);
+  const E=[];validaGrafico(v.grafico,v.id,m=>E.push(m));assert.deepEqual(E,[]);
+  const tex=[...v.formule,...[...v.testo.matchAll(/\$([^$]+?)\$/g)].map(m=>m[1])];for(const f of tex)katex.renderToString(f,{throwOnError:true});}
+ const m=JSON.parse(fs.readFileSync(R+'content/mappa.json','utf8'));assert.deepEqual(m.corsi.find(c=>c.id==='luiss').ambiti,['economia','matematica']);
+ assert.ok(JSON.parse(fs.readFileSync(R+'content/index.json','utf8')).files.includes('grafici.json'));});

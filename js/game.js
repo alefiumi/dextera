@@ -110,8 +110,9 @@ export function renderMenu(){
 const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',grafico:'📈'};
 // senza figura (Palestra delle galassie senza giochi, gymEmpty in ui.js): solo i pacchetti scritti per il sistema aperto, solo quiz e casi
 export function pkSecs(dove,senzaFigura=false){
- const c=P.ready()?P.corso()?.id:null;
- return pkList(c).filter(m=>(m.dove?.palestra||(m.tipo==='modello3d'?'3D':'quiz'))===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c))).map(m=>{
+ const C=P.ready()?P.corso():null,c=C?.id||null,A=P.ambitiCorso(C);
+ // solo gli ambiti del corso (v0.160.0): niente anatomia nella LUISS, niente economia nei corsi del corpo; dove.corsi esplicito vale sempre
+ return pkList(c).filter(m=>(!A||A.includes(ambitoDi(m))||(m.dove?.corsi||[]).includes(c))&&(m.dove?.palestra||(m.tipo==='modello3d'?'3D':'quiz'))===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c))).map(m=>{
   let t=(m.attivita||[]).filter(a=>!(senzaFigura&&(a.motore==='trova'||a.motore==='trova3d'))&&(a.motore==='caso'||a.motore==='trova3d'||a.motore==='grafico'||packSlots(m,a).length)).map(a=>`<button class="mode tile" data-mode="pk" data-pk="${esc(m.id)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||PK_ICO[a.motore])}</span><b>${esc(a.titolo)}</b><small>${esc(a.descrizione||MOTORI[a.motore])}</small></button>`).join('');
   // modello a sé (biologia, elettronica… o anatomia «scena»): una tessera in più per guardarlo nel Laboratorio
   const am=AMBITI[ambitoDi(m)],lab=m.tipo==='modello3d'&&ancoraDi(m)==='scena'?`<button class="mode tile" data-mode="pklab" data-pk="${esc(m.id)}"><span class="ti" aria-hidden="true">🔬</span><b>Esplora: ${esc(m.modello.strato)}</b><small>Ruotalo e tocca le parti${ambitoDi(m)==='anatomia'?'':' · Laboratorio di '+esc(am.n.toLowerCase())}</small></button>`:'';

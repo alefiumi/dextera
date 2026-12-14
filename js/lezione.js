@@ -19,6 +19,7 @@ import * as V from './dex-voce.js';
 import {pkGet,pkVerificato,fillPkImgs,pkPrepara} from './pacchetti.js';
 import {qId} from './pacchetto.js';
 import {graficoSvg,paramVal} from './grafici.js';
+import {lavagna,lavagnaNodo} from './lavagna.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let onExit=()=>{};export const setLessonExit=f=>{onExit=f;};
@@ -169,7 +170,7 @@ function noFig(L){
  return L.slots.length>0&&L.slots.every(x=>P.isQ(x.sid));
 }
 // percorso, e nella Palestra i pacchetti: senza figura quando non serve (quiz, grafici, ambiti diversi dall'anatomia)
-const figMode=L=>{const t=L.tab||'path';if((t==='path'&&app.tab==='path')||(t==='play'&&app.tab==='play'&&L.pk))document.body.classList.toggle('pg',noFig(L));};
+const figMode=L=>{const t=L.tab||'path';if((t==='path'&&app.tab==='path')||(t==='play'&&app.tab==='play'&&(L.pk||L.leggi)))document.body.classList.toggle('pg',noFig(L));};
 /* ---------- risposte scritte: accenti, maiuscole, articoli e punteggiatura non contano ---------- */
 const ART=/^(il|lo|la|i|gli|le|l|un|uno|una|muscolo|muscoli|m|osso|ossa|os|musculus)\s+/;
 export function norm(s){
@@ -294,9 +295,28 @@ export function startPack(id,act){
 const pkImg=pk=>pk&&pk.img?`<figure class="pkfig"><img data-pkimg="${esc(pk.id+'|'+pk.v+'|'+pk.img)}" alt="${esc(pk.alt)}" hidden></figure>`:'';
 const pkFoot=pk=>{const ok=pkVerificato(pk);return `<div class="lfoot"><span class="vtag${ok?' ok':''}">${ok?'✔ Verificato':'da verificare'}</span></div>`;};
 export const structName=sid=>info(sid).n;
+/* «Leggi il grafico» (v0.160.0): Palestra dei corsi senza anatomia, i quesiti del corso che hanno un grafico (o una tabella che è un
+   grafico, come nella LUISS), le più deboli prima. Il grafico va sulla lavagna (lavSync), la domanda e le risposte nella scheda. */
+export function startLeggi(ids,nome='Leggi il grafico'){
+ const ps={id:'gym.grafici',n:1,tipo:'pacchetto',aspetto:'nome',nome},all=ids.filter(sid=>P.qz(sid)).map(sid=>({sid,ps}));if(!all.length)return false;
+ const n=P.R().palestra.domande,k=x=>P.key(x.sid,'nome');
+ const slots=shuffle(all).sort((x,y)=>P.mastery(k(x))-P.mastery(k(y))||((S.seen||{})[k(x)]||0)-((S.seen||{})[k(y)]||0)).slice(0,n);
+ if(app.L&&app.L.tab!=='play')app.Lp=app.L;
+ app.L={kind:'palestra',tab:'play',zone:{sats:[],label:nome},leggi:ids,sat:null,ps:null,slots,si:0,qn:0,hearts:P.R().palestra.cuori,
+  ok:0,n:0,nonChoice:0,pres:new Set(slots.map(k)),presAt:{},up:[],wrong:[],xp0:S.xp,screen:'q',cur:null}; // niente «concetto nuovo»: si legge il grafico
+ renderLesson();return true;
+}
+/* Lavagna nella Palestra: il grafico della domanda (o quello da esplorare) va al posto della figura; la scheda resta con il testo,
+   i cursori e le risposte. Il nodo si sposta e resta vivo (i cursori di graficoScreen lo ridisegnano). */
+function lavSync(){
+ const L=app.L;if(!L||L.tab!=='play'||app.tab!=='play')return;
+ const g=$('panel').querySelector('.gfxbox')||$('panel').querySelector('.qq figure.gfx');
+ if(!g)return;
+ lavagnaNodo(g);
+}
 // esce da un allenamento della Palestra: torna la lezione del percorso messa da parte (se c'era)
 export const leaveZone=()=>{if(app.L?.tab==='play'){stopTick();app.L=app.Lp||null;app.Lp=null;}};
-export const quitLesson=()=>{const pl=app.L?.tab==='play',sf=app.L?.sfida?.back;if(pl){if(app.L?.pk)document.body.classList.remove('pg');leaveZone();clearMarks();baseView();sf?sf():onPlayExit();return;}app.L=null;stopTick();clearMarks();baseView();onExit();};
+export const quitLesson=()=>{const pl=app.L?.tab==='play',sf=app.L?.sfida?.back;if(pl){lavagna(null);if(app.L?.pk||app.L?.leggi)document.body.classList.remove('pg');leaveZone();clearMarks();baseView();sf?sf():onPlayExit();return;}app.L=null;stopTick();clearMarks();baseView();onExit();};
 
 /* ---------- cronometro dell'esame: scadenza per domanda (q.end); allo scadere la risposta conta come sbagliata ---------- */
 let TK=null;
@@ -452,7 +472,7 @@ function dexLesson(L){
  setTimeout(()=>{if(app.L!==L)return;const e=$('panel').querySelector('.lhdex');if(e)dexMorph(e,f,{px:28});},60);
 }
 // DEX fase 3: giorno della serie all'inizio della lezione, per dire a fine lezione se il giorno ha appena iniziato a contare
-export function renderLesson(){if(app.L&&!('dxd' in app.L))app.L.dxd=S.last||'';W3=null;renderLesson0();
+export function renderLesson(){if(app.L&&!('dxd' in app.L))app.L.dxd=S.last||'';W3=null;lavagna(null);renderLesson0();lavSync();
  // testi dei pacchetti: le formule $…$ diventano formule vere (formule.js), solo qui; la classe sparisce con il prossimo disegno del pannello
  if(app.L?.pk)for(const c of $('panel').children)c.classList.add('tex');
 fillPkImgs($('panel'));dexLesson(app.L);window.dispatchEvent(new CustomEvent('dextera-3d',{detail:W3?{on:true,...W3}:{on:false}}));}
@@ -623,7 +643,7 @@ function finish(){
   else L.msg=`Serve almeno l'${Math.round(Rg.progetto.quiz_soglia*100)}% con i cuori rimasti: riprova quando vuoi.`;
  }
  L.rewards=P.checkProgress();
- queue.add({module:L.pk?'pacchetto':L.tab==='play'?modOf(L.slots[0]?.sid):'percorso',mode:L.pk?L.pk.id:L.kind==='palestra'?'zona':L.kind,score:L.ok,total:L.n,xp:Math.max(0,S.xp-L.xp0)});
+ queue.add({module:L.pk?'pacchetto':L.leggi?'grafici':L.tab==='play'?modOf(L.slots[0]?.sid):'percorso',mode:L.pk?L.pk.id:L.leggi?'leggi':L.kind==='palestra'?'zona':L.kind,score:L.ok,total:L.n,xp:Math.max(0,S.xp-L.xp0)});
  save();head();refreshMastery();
  L.gain=Math.max(0,S.xp-L.xp0);L.screen='end';endScreen(L);
 }
@@ -662,9 +682,9 @@ function graficoScreen(L){
  const sl=Object.entries(P0).map(([k,p])=>`<label class="gpar"><span>${esc(p.n||k)} = <b data-gv="${esc(k)}">${(+vals[k].toFixed(4)).toLocaleString('it-IT')}</b></span>
    <input type="range" data-gp="${esc(k)}" min="${p.min}" max="${p.max}" step="${p.passo||(p.max-p.min)/100}" value="${vals[k]}" aria-label="${esc(p.n||k)}"></label>`).join('');
  $('panel').innerHTML=headHtml(L)+`<div class="q" id="lq" tabindex="-1"><small>Palestra · ${esc(m.titolo)}</small><h2 class="gtit">${esc(a.icona||'📈')} ${esc(a.titolo)}</h2>
-  ${a.testo?`<div class="qq">${paras(a.testo)}</div>`:''}<div class="gbox">${graficoSvg(a.grafico,{vals})}</div>${sl?`<div class="gpars">${sl}</div><p class="mut small">Muovi i cursori: il grafico cambia subito.</p>`:''}</div>`+
+  ${a.testo?`<div class="qq">${paras(a.testo)}</div>`:''}<div class="gfxbox">${graficoSvg(a.grafico,{vals})}</div>${sl?`<div class="gpars">${sl}</div><p class="mut small">Muovi i cursori: il grafico cambia subito.</p>`:''}</div>`+
   pkFoot({stato:a.stato||'da verificare'})+`<button class="btn" data-l="quit">Fine</button>`;
- const box=$('panel').querySelector('.gbox');
+ const box=$('panel').querySelector('.gfxbox');
  $('panel').querySelector('.gpars')?.addEventListener('input',e=>{const k=e.target.dataset.gp;if(!k)return;
   L.gr.vals[k]=+e.target.value;const v=paramVal(P0,L.gr.vals);box.innerHTML=graficoSvg(a.grafico,{vals:v});
   const o=$('panel').querySelector(`[data-gv="${CSS.escape(k)}"]`);if(o)o.textContent=(+v[k].toFixed(4)).toLocaleString('it-IT');});
@@ -752,6 +772,7 @@ export function lessonClick(e){
  else if(a==='opt'&&L.cur&&!L.cur.done){const q=L.cur,id=b.dataset.id;q.picked=id;answer(L,q,id===q.right);}
  else if(a==='more'){const add=P.moreDaily();save();if(!startReview(P.slotsOf(add),{daily:true}))quitLesson();}
  else if(a==='again'&&L.pk){if(!startPack(L.pk.id,L.pk.act))quitLesson();}
+ else if(a==='again'&&L.leggi){if(!startLeggi(L.leggi,L.zone.label))quitLesson();}
  else if(a==='again'&&L.kind==='palestra'){if(!startZone(L.zone.sats,L.zone))quitLesson();}
  else if(a==='gosat'){const sat=L.sat;leaveZone();app.L=null;app.Lp=null;clearMarks();baseView();onExit(null,{sat});}
  else if(a==='again'){const k=b.dataset.k;startLesson(L.sat,L.ps,k,k==='lezione'&&L.next?.pool?L.next.pool:undefined);}

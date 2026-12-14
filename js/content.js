@@ -24,6 +24,8 @@ export async function loadContent(){
  const has=f=>(idx.files||[]).includes(f),opt=f=>has(f)?get(f).catch(e=>{console.warn(e);return null;}):null;
  const [mods,nc,mappa,lez,regole,perc]=await Promise.all([Promise.all(idx.modules.map(id=>get(id+'.json'))),get(idx.nc),
   opt('mappa.json'),opt('lezioni.json'),opt('regole.json'),opt('percorsi/base.json')]);
+ // atlante dei grafici e delle formule dei corsi che non sono di anatomia (ambiti.js)
+ const graf=await opt('grafici.json');
  // corsi a quiz (Test UCBM, corsi MCB): il file dei quesiti è in mappa → corso → quiz (senza: ucbm.json per il corso ucbm)
  const QZ={};
  if(mappa)await Promise.all(mappa.corsi.map(async c=>{const f=c.quiz||(c.id==='ucbm'?'ucbm.json':null);const d=f&&await opt(f);if(d){mergeQuiz(c,d);Object.assign(QZ,d.quesiti||{});}}));
@@ -51,7 +53,7 @@ export async function loadContent(){
   const byId=Object.fromEntries([...B,...GR].map(x=>[x.id,x]));
   MODS[m.id]={id:m.id,label:m.label,B,GR,byId,M:m.muscles||[],CASES:m.cases,W:m.W,H:m.H,views:m.views||['a'],vnames:m.vnames||{},zviews:m.zviews||{},grpn:m.grpn,expl:m.expl,thin:m.thin||[],LM:m.lm||{}};
  }
- return {version:idx.version,STR,PK,UCBM:QZ,MODS,NC:nc.items,MAPPA:mappa,LEZ:lez,REGOLE:regole,PERCORSO:perc,PERCORSI,PCAT:CAT};
+ return {version:idx.version,GRAF:graf,STR,PK,UCBM:QZ,MODS,NC:nc.items,MAPPA:mappa,LEZ:lez,REGOLE:regole,PERCORSO:perc,PERCORSI,PCAT:CAT};
 }
 // Corsi a quiz (Test UCBM, fase 6; corsi MCB): content/<quiz> (generato da testi.py da testi/ucbm-*.json, testi/mcb-*.json) ha i quesiti
 // e i passi dei satelliti. La mappa resta scritta a mano senza passi: qui i satelliti ricevono i loro passi; un pianeta senza passi resta

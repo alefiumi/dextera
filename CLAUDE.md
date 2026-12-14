@@ -187,6 +187,10 @@ Dove questo file e la specifica differiscono, vale la specifica.
   grafici SVG (`js/grafici.js`, motore «grafico» con cursori, grafici nelle domande) e formule KaTeX (`js/formule.js`, `vendor/katex/`,
   solo dentro `.tex`); 22 quesiti LUISS mostrano il grafico al posto della tabella: v0.159.0, pubblicata (14/12/2026); SQL
   `20261224090000_dextera_pacchetti_ambiti.sql` da applicare dopo. Vedi `docs/pacchetti.md`, «Ambiti, laboratorio, grafici e formule».
+- Corsi con ambiti (`ambiti` in `mappa.json`; LUISS: economia e matematica): Palestra e DexAtlante senza corpo, con la lavagna dei
+  grafici (`js/lavagna.js`, `js/ambiti.js`): «Leggi il grafico» (22 quesiti), atlante dei grafici e delle formule (`content/grafici.json`, 20 voci
+  dell'AI da verificare), Laboratorio 3D dell'ambito; pacchetti filtrati per ambito: v0.160.0, contenuti 53, da pubblicare, nessun file SQL.
+  Vedi `docs/pacchetti.md`, «Corsi con ambiti».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

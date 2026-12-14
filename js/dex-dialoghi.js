@@ -109,6 +109,11 @@ export const DIALOGHI=Object.freeze({
   'A bordo anche di notte. Una cosa breve, poi si riposa.']},
 
  /* ---------- stati vuoti ---------- */
+ /* v0.150.0 (chiesto dall'autore): si apre un pianeta ancora da iniziare (nella mappa, sotto la riga di DEX) */
+ pianeta_nuovo:{posa:'curioso',frasi:[
+  'Un pianeta nuovo: {nome}. Chissà cosa nasconde.',
+  'Prima volta su {nome}? Si comincia dal primo satellite.',
+  '{nome}, terra inesplorata. Curiosità accesa?']},
  vuoto_atlante:{posa:'curioso',frasi:[
   'Questo sistema si studia a quiz: l\'atlante vive negli altri.',
   'Qui niente figure da esplorare. Le domande dell\'Universo aspettano.']},

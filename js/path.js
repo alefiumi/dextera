@@ -165,7 +165,7 @@ export function renderPath(){
  const g=P.guide(),C=P.corso();
  const sat=ui.s&&P.satById(ui.s),pl=ui.p&&P.pianeti().find(p=>p.id===ui.p);
  if(ui.lvl==='satellite'&&!sat)ui.lvl='sistema';if(ui.lvl==='pianeta'&&!pl)ui.lvl='sistema';
- dxHtml=dexTalk();
+ dxHtml=dexTalk(ui.lvl==='pianeta'?pl:null);
  const crumbs=ui.lvl==='universo'?[['universo','Universo']]:[['universo','Universo'],['sistema',C.nome]];
  const curP=ui.lvl==='satellite'?P.planetOf(sat):pl;
  if(ui.lvl==='pianeta'||ui.lvl==='satellite')crumbs.push(['pianeta',curP.nome,curP.id]);
@@ -206,15 +206,17 @@ function ripHtml(){
 let dexSys=''; // ultimo sistema in cui DEX ha fatto la metamorfosi nell'Universo
 /* DEX fase 3 (v0.141.0): sotto DEX nell'Universo (riquadro «Cosa studi?» o riga «DEX ti accompagna») il saluto del primo accesso del giorno,
    che resta finché non si cambia livello, e in modalità copilota il pulsante «Un consiglio di DEX» (battute generali, nessun dato dello studente). */
-let dxSaluto=null,dxHtml='';
+let dxSaluto=null,dxHtml='',dxNuovo={id:'',h:''};
 // v0.143.0 (chiesto dall'autore): anche nell'Universo la riga «DEX ti accompagna in <galassia>» sopra la mappa, con la nuvoletta sotto
 const galNome=()=>P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'Universo';
 // v0.145.1: un saluto di notte e uno di giorno (prima uno solo al giorno: dopo il saluto delle 2 quello del mattino non arrivava, e viceversa)
-function dexTalk(){
+function dexTalk(pl){
  if(!dxSaluto&&V.parla()&&V.primoDelGiorno(P.today()+(V.notte()?'-notte':'')))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto(),{},'',true)};
  if(dxSaluto&&dxSaluto.lvl!==ui.lvl)dxSaluto={lvl:'',h:''};
+ // v0.150.0 (chiesto dall'autore): aprendo un pianeta ancora da iniziare DEX curioso lo presenta (la stessa battuta finché si resta lì)
+ if(pl&&P.planetGlow(pl).st==='nuovo'){if(dxNuovo.id!==pl.id)dxNuovo={id:pl.id,h:dexBolla('pianeta_nuovo',{nome:pl.nome},'',true,V.notte()?'assonnato':null)};}else dxNuovo={id:'',h:''};
  const ask=V.modo()==='copilota'?`<button class="lnk dxask" data-p="dexc">💬 Un consiglio di ${NOMI.dex}</button>`:'';
- const h=(dxSaluto&&dxSaluto.h)||'';
+ const h=(dxSaluto&&dxSaluto.h)||dxNuovo.h||'';
  return h||ask?`<div class="dxtalk">${h}${ask}</div>`:'';
 }
 function topHtml(g){

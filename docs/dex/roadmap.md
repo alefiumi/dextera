@@ -71,6 +71,8 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
   nuvoletta sotto (prima il saluto stava nel riquadro «Cosa studi?», sul telefono sotto la mappa). Nelle lezioni, sul risultato e negli stati vuoti
   DEX sta sopra la nuvoletta e la punta guarda verso di lui (dopo la prova dell'autore: prima era a sinistra). Sul telefono la riga sopra la mappa ha le scritte su due righe accanto a DEX, come nel satellite.
 
+- v0.150.0 (chiesto dall'autore): aprendo un pianeta ancora da iniziare, nella mappa una nuvoletta con DEX curioso (`pianeta_nuovo`); il
+  saluto del giorno, se c'è, vale prima.
 - v0.149.0 (chiesto dall'autore): la risposta giusta dopo un errore (`giusta_ripresa`, DEX sornione) parla sempre, anche subito dopo la
   battuta sull'errore.
 - v0.148.0 (chiesto dall'autore): al terzo errore di fila nella stessa lezione DEX determinato incoraggia (`errore_fila`), anche se ha

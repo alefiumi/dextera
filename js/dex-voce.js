@@ -54,7 +54,7 @@ export function suRisposta(st,{ok,timeout=false,maestria3=false}){
    a contare per la serie), serie}. Una sola battuta, la più importante. */
 export const TRAGUARDI=Object.freeze([7,14,30,50,100,150,200,365]);
 export function momentoFine(f){
- if(f.kind==='esame')return f.passed?'esame_ok':'esame_ko';
+ if(f.kind==='esame')return f.passed?(f.sistema?'fine_sistema':'esame_ok'):'esame_ko'; // v0.146.0: l'ultimo esame completa il sistema
  if(f.satellite)return 'fine_satellite';
  if(f.cuori0)return 'fine_cuori0';
  if(f.giornoNuovo&&TRAGUARDI.includes(f.serie))return 'traguardo';

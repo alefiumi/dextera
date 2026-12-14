@@ -41,6 +41,11 @@ export const DIALOGHI=Object.freeze({
   'Esame superato: il titolo è meritato. Ora, verso il prossimo pianeta.',
   'Esame superato! Un pianeta attraversato, e la prossima rotta già aspetta.',
   'Promozione sul campo: esame superato. Si riparte verso nuove scoperte.']},
+ /* v0.146.0 (chiesto dall'autore): l'esame che completa un sistema (tutti i pianeti con l'esame superato): DEX felice, senza passaggio */
+ fine_sistema:{posa:'felice',frasi:[
+  'Sistema completato: ogni pianeta, esame dopo esame. Che viaggio!',
+  'Tutti i pianeti del sistema superati. Un traguardo da ricordare.',
+  'Sistema completato! Una mappa intera, esplorata fino in fondo.']},
  esame_ko:{posa:'pensieroso',poi:'determinato',frasi:[
   'Non stavolta. Ripassa i satelliti indicati: la prossima andrà meglio.',
   'Esame non superato, ma ora si sa dove lavorare. Si riprova.',

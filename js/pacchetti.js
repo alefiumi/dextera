@@ -27,7 +27,7 @@ async function tok(){
  try{const s=JSON.parse(localStorage.getItem('dextera-auth')||'null');if(s&&s.access_token&&(s.expires_at||0)*1000>Date.now()+60000)return s.access_token;}catch(e){}
  return null;
 }
-const firma=l=>JSON.stringify(l.map(p=>p.id+'@'+p.versione+(p.chiuso?'#':'')));
+const firma=l=>JSON.stringify(l.map(p=>p.id+'@'+p.versione+(p.chiuso?'#'+(Array.isArray(p.info?.attivita)?p.info.attivita.length:''):'')));
 export function pkCfg(){
  if(mem)return mem;
  try{const c=JSON.parse(localStorage.getItem(KEY)||'null');mem=c&&Array.isArray(c.list)?c:{list:[]};}catch(e){mem={list:[]};}
@@ -56,7 +56,9 @@ export function applyPacchetti(Q,corsi){
  OK=[];CHIUSI=[];PRIV.clear();
  for(const k of Object.keys(Q))if(Q[k]&&Q[k].pk)delete Q[k]; // si riapplica quando cambia l'account: via le domande dei pacchetti di prima
  for(const p of pkCfg().list){
-  if(p.chiuso){const i=p.info;CHIUSI.push({id:p.id,titolo:i.titolo,descrizione:typeof i.descrizione==='string'?i.descrizione:'',tipo:i.tipo,ambito:i.ambito,dove:i.dove&&typeof i.dove==='object'?i.dove:{},chiuso:true,prodotto:String(p.prodotto&&p.prodotto.nome||'')});continue;}
+  if(p.chiuso){const i=p.info;CHIUSI.push({id:p.id,titolo:i.titolo,descrizione:typeof i.descrizione==='string'?i.descrizione:'',tipo:i.tipo,ambito:i.ambito,dove:i.dove&&typeof i.dove==='object'?i.dove:{},chiuso:true,
+   // vetrina dei giochi (v0.165.0, file 20261228090000_dextera_pacchetti_vetrina.sql): solo titolo, descrizione, icona e motore
+   attivita:(Array.isArray(i.attivita)?i.attivita:[]).filter(a=>a&&typeof a.id==='string'&&typeof a.titolo==='string'&&typeof a.motore==='string').slice(0,100).map(a=>({id:a.id,motore:a.motore,titolo:a.titolo,descrizione:typeof a.descrizione==='string'?a.descrizione:'',icona:typeof a.icona==='string'?a.icona:''})),prodotto:String(p.prodotto&&p.prodotto.nome||'')});continue;}
   const m=p.manifesto,v=valida(m,{corsi});
   if(v.err.length){console.warn('Pacchetto «'+p.id+'» ignorato:',v.err);continue;}
   if(m.app_min&&APPV&&cmpVer(m.app_min,APPV)>0)continue;

@@ -291,12 +291,16 @@ Deciso dall'autore il 14/12/2026: i pacchetti possono essere a pagamento, con i 
   file restano dove erano.
 - **App** (`js/pacchetti.js`): l'elenco si chiede con l'accesso della persona (`setPkToken` da `main.js`; prima che l'account parta, la sessione
   salvata se non è scaduta) e si richiede quando cambia l'account (entrata, uscita). Pacchetto chiuso: nella Palestra titolo, descrizione e
-  e una tessera grande come quelle dei giochi, coperta da un velo scuro con 🔒 e «Fa parte di «<prodotto>»: per giocarlo serve un accesso.
-  Chiedilo all'autore dell'app.» (`pkChiusi`; dalla v0.164.0, prima era un riquadro di testo), nessun gioco. Sbloccato: come gli altri; i file si scaricano
+  e le tessere dei suoi giochi come le altre (icona, titolo, descrizione), velate di nero, con 🔒 in alto a destra e in fondo una striscia
+  scura «Fa parte di «<prodotto>»: per giocarlo serve un accesso. Chiedilo all'autore dell'app.»; toccandole lo stesso avviso (`pkChiusi`,
+  v0.165.0). Titoli, descrizioni, icone e motori arrivano dal server (`info.attivita`, file `20261228090000_dextera_pacchetti_vetrina.sql`),
+  senza contenuti; senza quel file una sola tessera con il nome del pacchetto (v0.164.0). Sbloccato: come gli altri; i file si scaricano
   dall'archivio privato con l'accesso. Quando l'accesso finisce, al primo avvio con la rete il pacchetto torna chiuso: le sue domande escono
   dalla memoria e la copia offline si cancella (`fillPacchetti`). Un modello già acceso in DexAtlante resta fino alla prossima apertura.
 - **Limite onesto**: chi ha l'accesso tiene sul telefono una copia dei contenuti e può copiarla; il server protegge solo lo scaricamento. Non c'è
   un pagamento dentro i pacchetti: si paga con le iscrizioni (anche con Stripe) o l'accesso si dà a mano.
+- Vetrina (v0.165.0): PGlite 151 (i pacchetti chiusi danno solo id, motore, titolo, descrizione e icona dei giochi, niente domande), Chrome
+  `pagamento.mjs` 30 (una tessera per gioco con il velo, avviso al tocco).
 - Prove: SQL su PGlite (134, 31 nuove: chiuso e aperto per anon, senza accesso, accesso scaduto, futuro, di oggi, prodotto dello stesso corso,
   revisore, amministratore; archivio privato; ordine e permessi), in Chrome `pagamento.mjs` (27: lucchetto, apertura con l'accesso, archivio
   privato, chiusura con la copia cancellata; gestionale: scelta, spostamento dei file nei due sensi, pubblica dall'archivio privato) più le prove

@@ -237,6 +237,7 @@ $('panel').addEventListener('click',e=>{
  else if(t.classList.contains('mode')&&t.dataset.mode==='pk'&&pkGet(t.dataset.pk,t.dataset.act)?.a?.motore==='html'){const g=pkGet(t.dataset.pk,t.dataset.act);openHtmlGame(g.m,g.a);}
  else if(t.classList.contains('mode')&&t.dataset.mode==='pk'&&MOTORI3D.includes(pkGet(t.dataset.pk,t.dataset.act)?.a?.motore)){const g=pkGet(t.dataset.pk,t.dataset.act);play3dPk(g.m,g.a);}
  else if(t.classList.contains('mode')&&t.dataset.mode==='pk'){const md=packMod(t.dataset.pk,t.dataset.act);if(md&&app.MODS[md]&&app.MOD.id!==md)useMod(md);if(!startPack(t.dataset.pk,t.dataset.act))toast('Questo gioco non ha niente da giocare in questa versione dell\'app.');}
+ else if(t.classList.contains('mode')&&t.dataset.mode==='pkchiuso')toast(`🔒 Fa parte di «${t.dataset.pr||'un prodotto'}»: per giocarlo serve un accesso. Chiedilo all'autore dell'app.`);
  else if(t.classList.contains('mode')){const m=t.dataset.mode;if(m.startsWith('3d-'))play3d(m.slice(3),t.dataset.sat);else startGame(m);}
  else if(t.classList.contains('opt')&&G&&G.cur.t==='musc')answerMusc(t.dataset.id);
  else if(t.classList.contains('opt')&&G&&G.cur.t==='func')answerFunc(t.dataset.id);

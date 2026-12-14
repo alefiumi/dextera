@@ -114,9 +114,15 @@ export function pkSecs(dove,senzaFigura=false){
  // solo gli ambiti del corso (v0.160.0): niente anatomia nella LUISS, niente economia nei corsi del corpo; dove.corsi esplicito vale sempre
  const qui=m=>(!A||A.includes(ambitoDi(m))||(m.dove?.corsi||[]).includes(c))&&(m.dove?.palestra||(m.tipo==='modello3d'?'3D':'quiz'))===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c));
  // pacchetti a pagamento non sbloccati (v0.162.0): titolo, descrizione e il prodotto, senza giochi
- // v0.164.0: una tessera come quelle dei giochi, coperta da un velo scuro con il lucchetto (il server non manda l'elenco dei giochi)
+ // le tessere dei suoi giochi come le altre, coperte da un velo scuro con il lucchetto (v0.165.0: titoli, descrizioni e icone dal server,
+ // file 20261228090000_dextera_pacchetti_vetrina.sql; senza quel file una sola tessera con il nome del pacchetto)
  const PK_TI={giochi:'🎮',esercizi:'✏️',modello3d:'🧊'};
- const chiusi=pkChiusi(c).filter(qui).map(m=>`<h3 class="gsec gc-pk"><span class="tag">🔒 A pagamento</span>${esc(m.titolo)}</h3>${m.descrizione?`<p class="mut pkd">${esc(m.descrizione)}</p>`:''}<div class="tiles gc-pk"><div class="mode tile pkchiuso" role="group" aria-label="${esc(m.titolo)}: bloccato"><div class="pkdietro" aria-hidden="true"><span class="ti">${PK_TI[m.tipo]||'🎮'}</span><b>${esc(m.titolo)}</b><small>${esc(PK_TIPI[m.tipo]||'Giochi')}</small></div><div class="pkvelo"><span class="pkluc" aria-hidden="true">🔒</span><span>Fa parte di «${esc(m.prodotto||'un prodotto')}»: per giocarlo serve un accesso. Chiedilo all'autore dell'app.</span></div></div></div>`).join('');
+ const velo=m=>`<span class="pkvelo" aria-hidden="true"><span class="pkluc">🔒</span></span><span class="pkmsg">Fa parte di «${esc(m.prodotto||'un prodotto')}»: per giocarlo serve un accesso. Chiedilo all'autore dell'app.</span>`;
+ const chiusa=(m,ic,t,d)=>`<button class="mode tile pkchiuso" data-mode="pkchiuso" data-pr="${esc(m.prodotto||'')}" aria-disabled="true"><span class="ti" aria-hidden="true">${esc(ic)}</span><b>${esc(t)}</b><small>${esc(d)}</small>${velo(m)}</button>`;
+ const chiusi=pkChiusi(c).filter(qui).map(m=>{
+  const at=m.attivita.filter(a=>!(senzaFigura&&(a.motore==='trova'||MOTORI3D.includes(a.motore))));
+  const t=at.length?at.map(a=>chiusa(m,a.icona||PK_ICO[a.motore]||'🎮',a.titolo,a.descrizione||MOTORI[a.motore]||'')).join(''):chiusa(m,PK_TI[m.tipo]||'🎮',m.titolo,PK_TIPI[m.tipo]||'Giochi');
+  return `<h3 class="gsec gc-pk"><span class="tag">🔒 A pagamento</span>${esc(m.titolo)}</h3>${m.descrizione?`<p class="mut pkd">${esc(m.descrizione)}</p>`:''}<div class="tiles gc-pk">${t}</div>`;}).join('');
  return pkList(c).filter(qui).map(m=>{
   let t=(m.attivita||[]).filter(a=>!(senzaFigura&&(a.motore==='trova'||MOTORI3D.includes(a.motore)))&&(a.motore==='caso'||MOTORI3D.includes(a.motore)||a.motore==='grafico'||a.motore==='html'||packSlots(m,a).length)).map(a=>`<button class="mode tile" data-mode="pk" data-pk="${esc(m.id)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||PK_ICO[a.motore])}</span><b>${esc(a.titolo)}</b><small>${esc(a.descrizione||MOTORI[a.motore])}</small></button>`).join('');
   // modello a sé (biologia, elettronica… o anatomia «scena»): una tessera in più per guardarlo nel Laboratorio

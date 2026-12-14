@@ -1335,3 +1335,19 @@ body>nav button i.dxslot{font-size:0}
 .dxsay-c::before{content:"";position:absolute;left:22px;top:-7px;width:12px;height:12px;background:inherit;border:1px solid var(--line);border-right:0;border-bottom:0;transform:rotate(45deg)}
 .dxtalk .dxsay-c{margin-top:10px}
 .dxguida+.dxtalk{margin-top:-8px}
+/* v0.143.0 (chiesto dall'autore): stessa disposizione ovunque: DEX fuori dalla nuvoletta e nuvoletta con la punta verso di lui.
+   Nelle lezioni, sul risultato e negli stati vuoti DEX sta a sinistra e la punta guarda a sinistra (in colonna toglierebbe spazio alla domanda). */
+.dxsay:not(.dxsay-c){background:none;border:0;padding:0;gap:12px;animation:dxSay .35s ease both}
+.dxsay:not(.dxsay-c)>span{position:relative;flex:1;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,#55C8C5 9%,var(--card))}
+.dxsay:not(.dxsay-c)>span::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;width:12px;height:12px;background:inherit;
+ border:1px solid var(--line);border-right:0;border-top:0;transform:rotate(45deg)}
+/* v0.143.0, dopo la prova dell'autore: sul telefono nella riga sopra la mappa le scritte vanno su due righe accanto a DEX (come nel satellite),
+   non una di seguito all'altra; nei fumetti DEX sta sopra la nuvoletta, con la punta verso l'alto, anche nelle lezioni. */
+.pmain>.dxguida .dxg-t{flex-direction:column;align-items:flex-start;gap:0;white-space:normal}
+.pmain>.dxguida small{white-space:nowrap}
+.pmain>.dxguida b{font-size:15px;white-space:nowrap;max-width:100%}
+.pmain>.dxguida~.mapw .map{height:min(calc(var(--app-h,100svh) - 312px),140vw)}
+@media (min-width:900px) and (min-aspect-ratio:5/4){.pmain>.dxguida~.mapw .map{height:calc(var(--app-h,100svh) - 312px)}}
+.dxsay:not(.dxsay-c){flex-direction:column;align-items:flex-start;gap:6px}
+.dxsay:not(.dxsay-c)>span{align-self:stretch}
+.dxsay:not(.dxsay-c)>span::before{left:14px;top:-7px;margin-top:0;border-right:0;border-bottom:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}

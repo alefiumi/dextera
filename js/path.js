@@ -180,7 +180,7 @@ export function renderPath(){
  // pulsante Indietro: sale di un livello (nell'app installata su iPhone non c'è il tasto del browser)
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
  const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro">‹</button>`:'';
- $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${ui.lvl==='sistema'||ui.lvl==='pianeta'?dexGuida(C)+dxHtml:''}${mapBody}</section>
+ $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${ui.lvl==='sistema'||ui.lvl==='pianeta'?dexGuida(C)+dxHtml:ui.lvl==='universo'?dexGuida({nome:galNome()})+dxHtml:''}${mapBody}</section>
   <div class="pside">${ui.lvl==='satellite'?dexGuida(C)+dxHtml:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
  $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
@@ -207,6 +207,8 @@ let dexSys=''; // ultimo sistema in cui DEX ha fatto la metamorfosi nell'Univers
 /* DEX fase 3 (v0.141.0): sotto DEX nell'Universo (riquadro «Cosa studi?» o riga «DEX ti accompagna») il saluto del primo accesso del giorno,
    che resta finché non si cambia livello, e in modalità copilota il pulsante «Un consiglio di DEX» (battute generali, nessun dato dello studente). */
 let dxSaluto=null,dxHtml='';
+// v0.143.0 (chiesto dall'autore): anche nell'Universo la riga «DEX ti accompagna in <galassia>» sopra la mappa, con la nuvoletta sotto
+const galNome=()=>P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'Universo';
 function dexTalk(){
  if(!dxSaluto&&V.parla()&&V.primoDelGiorno(P.today()))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto(),{},'',true)};
  if(dxSaluto&&dxSaluto.lvl!==ui.lvl)dxSaluto={lvl:'',h:''};
@@ -234,7 +236,7 @@ function infoHtml(g,pl){
    ${pbar(pl_lit,L.length)}<p class="pn">${pl_lit} accesi su ${L.length}</p>${glowHtml(pl)}
    <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${arrSats(pl)}${legend()}</div>${ST.studiaCard([[pl.id,'']])}${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
  }
- if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">Universo</div><h2>Cosa studi?</h2></div></div>${dxHtml}
+ if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">Universo</div><h2>Cosa studi?</h2></div></div>
   <p class="mut">Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM…): è lo stesso universo visto con lenti diverse e i progressi valgono in tutte. Ogni sistema solare è una materia: i pianeti sono le sue unità, i satelliti gli argomenti da studiare. I sistemi che segni vengono prima e da loro partono Continua e il Ripasso del giorno.</p>
   ${studioForm(P.percorsoId(),S.studio?.corsi||[],false)}
   ${pbar(lit,all.length)}<p class="pn">${esc(C.nome)}: ${lit} satelliti accesi su ${all.length}</p></div>`;

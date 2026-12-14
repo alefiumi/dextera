@@ -159,6 +159,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.141.0 (DEX fase 3, piano approvato dall'autore il 14/12/2026, pubblicata il 14/12/2026): DEX parla con battute già scritte, senza AI e offline
   (fumetti dopo le risposte, sul risultato, saluto del giorno, stati vuoti; modalità in Impostazioni; muto nelle prove valutate).
   v0.142.0: saluto della notte (0–5) con DEX assonnato (`dex-sleepy.webp`); sotto un DEX già visibile nuvoletta senza secondo DEX (`.dxsay-c`).
+  v0.143.0: riga «DEX ti accompagna in <galassia>» anche nell'Universo; negli altri fumetti DEX sopra la nuvoletta, punta verso di lui; riga sopra la mappa su due righe.
   Vedi «DEX e DexAtlante» e `docs/dex/`.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 

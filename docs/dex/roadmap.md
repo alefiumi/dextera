@@ -71,6 +71,10 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
   nuvoletta sotto (prima il saluto stava nel riquadro «Cosa studi?», sul telefono sotto la mappa). Nelle lezioni, sul risultato e negli stati vuoti
   DEX sta sopra la nuvoletta e la punta guarda verso di lui (dopo la prova dell'autore: prima era a sinistra). Sul telefono la riga sopra la mappa ha le scritte su due righe accanto a DEX, come nel satellite.
 
+- v0.145.0 (deciso con l'autore): sul risultato dell'esame due espressioni. Superato: felice, poi determinato verso la prossima sfida; non superato:
+  pensieroso (non triste, per non dare colpa), poi determinato a riprovare. Dopo 1,5 s dissolvenza lenta (0,9 s) verso DEX determinato (`poi` in
+  `dex-dialoghi.js`, `dexPoi()` in `dex.js`); un tocco o un tasto la porta subito alla fine; la battuta non cambia e contiene già i due tempi.
+  Di notte resta DEX assonnato, senza seconda espressione.
 - v0.144.3 (chiesto dall'autore): esame superato con DEX determinato (prima felice).
 - v0.144.2 (chiesto dall'autore): quando si accende un satellite DEX è felice (prima sorpreso).
 - v0.144.0 (chiesto dall'autore): di notte (0–5, dalla v0.144.1 da mezzanotte alle 6; `notte()` in `dex-voce.js`) DEX è assonnato anche nelle lezioni: nei fumetti dopo le

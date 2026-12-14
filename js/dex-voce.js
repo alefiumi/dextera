@@ -29,7 +29,7 @@ export function battuta(momento,vars={},rnd=Math.random){
  const ult=ULT.get(momento),scelte=D.frasi.length>1?D.frasi.map((_,i)=>i).filter(i=>i!==ult):[0];
  const i=scelte[Math.min(scelte.length-1,Math.floor(rnd()*scelte.length))];ULT.set(momento,i);
  const testo=D.frasi[i].replace(/\{(\w+)\}/g,(_,k)=>vars[k]!=null?String(vars[k]):'');
- return {posa:D.posa,testo};
+ return {posa:D.posa,poi:D.poi||null,testo};
 }
 
 /* ---------- lezioni: una risposta ----------

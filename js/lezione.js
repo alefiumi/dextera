@@ -14,7 +14,7 @@ import {account} from './account.js';
 import {simRender,simClick} from './simulazione.js';
 import {ammRender,ammClick,qBody} from './ammissione.js';
 import {rivediFor,openItem} from './studia.js';
-import {dexImg,dexMorph,formaDi,dexBolla} from './dex.js';
+import {dexImg,dexMorph,formaDi,dexBolla,dexPoi} from './dex.js';
 import * as V from './dex-voce.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -610,6 +610,7 @@ function endScreen(L){
   ${L.dxEnd}${L.msg?`<p>${esc(L.msg)}</p>`:''}${rw}${done&&!rw&&L.kind==='lezione'?'<p class="party">✅ Passo fatto</p>':''}
   ${ups?`<div class="sub">Strutture salite di livello</div><ul class="ups">${ups}</ul>`:''}
   <div class="dayrow">${ring}<span>🔥 ${(S.streak||0)===1?'1 giorno di fila':(S.streak||0)+' giorni di fila'}${S.shields?` · 🛡 ${S.shields} scud${S.shields>1?'i':'o'}`:''}</span></div>${btns}</div>`;
+ dexPoi($('panel')); // DEX fase 3: esame, dall'esito a DEX determinato
  focusQ();
 }
 

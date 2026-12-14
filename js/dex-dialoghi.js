@@ -35,14 +35,16 @@ export const DIALOGHI=Object.freeze({
   'Il cronometro ha vinto questo giro. Al prossimo si recupera.']},
 
  /* ---------- schermata del risultato ---------- */
- esame_ok:{posa:'determinato',frasi:[ // v0.144.3: determinato (prima felice), scelta dell'autore
-  'Esame superato: il titolo è meritato.',
-  'Esame superato. Un pianeta intero, attraversato fino in fondo.',
-  'Promozione sul campo: esame superato.']},
- esame_ko:{posa:'determinato',frasi:[
-  'Non stavolta. Ripassa i satelliti indicati: le domande cambieranno.',
-  'Esame non superato, ma ora si sa dove lavorare.',
-  'Ogni tentativo mostra la rotta. I satelliti indicati sono il prossimo passo.']},
+ /* Esame (v0.145.0, deciso dall'autore): due espressioni, la prima per l'esito e poi (`poi`), in dissolvenza, DEX determinato verso la prossima
+    sfida. Superato: felice → determinato; non superato: pensieroso (non triste: niente colpa) → determinato. Ogni battuta contiene già i due tempi. */
+ esame_ok:{posa:'felice',poi:'determinato',frasi:[
+  'Esame superato: il titolo è meritato. Ora, verso il prossimo pianeta.',
+  'Esame superato! Un pianeta attraversato, e la prossima rotta già aspetta.',
+  'Promozione sul campo: esame superato. Si riparte verso nuove scoperte.']},
+ esame_ko:{posa:'pensieroso',poi:'determinato',frasi:[
+  'Non stavolta. Ripassa i satelliti indicati: la prossima andrà meglio.',
+  'Esame non superato, ma ora si sa dove lavorare. Si riprova.',
+  'Ogni tentativo mostra la rotta. Un ripasso e si torna all\'esame.']},
  fine_satellite:{posa:'felice',frasi:[ // v0.144.2: felice (prima sorpreso), scelta dell'autore
   'Un satellite acceso! Da qui si vede più lontano.',
   'Satellite acceso: un nuovo punto luminoso sulla mappa.',

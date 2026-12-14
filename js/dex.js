@@ -76,8 +76,18 @@ export function dexMorph(el,forma,{px=30}={}){
 export function dexBolla(momento,vars={},cls='',coda=false,posa=null){
  if(!V.parla())return '';
  const b=V.battuta(momento,vars);if(!b)return '';
- if(posa&&ASSET[posa])b.posa=posa; // es. assonnato di notte nelle lezioni (v0.144.0)
- return `<p class="dxsay${coda?' dxsay-c':''} ${cls}" data-momento="${escD(momento)}" data-posa="${escD(b.posa)}">${coda?'':dexImg(b.posa,40)}<span><span class="sr">${NOMI.dex}: </span>${escD(b.testo)}</span></p>`;
+ if(posa&&ASSET[posa]){b.posa=posa;b.poi=null;} // es. assonnato di notte nelle lezioni (v0.144.0): resta assonnato, niente seconda espressione
+ const img=coda?'':`<span class="dxslot"${b.poi&&ASSET[b.poi]?` data-poi="${escD(b.poi)}"`:''}>${dexImg(b.posa,40)}</span>`;
+ return `<p class="dxsay${coda?' dxsay-c':''} ${cls}" data-momento="${escD(momento)}" data-posa="${escD(b.posa)}">${img}<span class="dxb"><span class="sr">${NOMI.dex}: </span>${escD(b.testo)}</span></p>`;
+}
+/* Seconda espressione (v0.145.0, esame): dopo 1,5 s DEX sfuma lentamente nella posa `poi` (dissolvenza incrociata come la metamorfosi, ma resta lì).
+   Un tocco o un tasto la porta subito alla fine; con «riduci movimento» è solo opacità. root: il contenitore appena disegnato. */
+export function dexPoi(root){
+ const s=root&&root.querySelector('.dxsay .dxslot[data-poi]');if(!s)return;
+ const posa=s.dataset.poi;s.removeAttribute('data-poi');
+ const ov=document.createElement('span');ov.className='dxov';ov.setAttribute('aria-hidden','true');ov.innerHTML=dexImg(posa,40);s.appendChild(ov);
+ let t=0;const go=()=>{clearTimeout(t);removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(s.isConnected)s.classList.add('dx-on');};
+ t=setTimeout(go,1500);addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
 }
 
 // v0.142.0: con la nuvoletta a coda il DEX di sopra prende la posa del momento (es. assonnato di notte). talk: il contenitore .dxtalk.

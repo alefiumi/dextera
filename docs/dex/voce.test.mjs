@@ -83,6 +83,12 @@ test('saluto una volta al giorno, secondo l\'ora',()=>{
  for(const m of ['saluto_notte','saluto_mattina','saluto_pomeriggio','saluto_sera','consiglio','vuoto_atlante','vuoto_palestra'])assert.ok(DIALOGHI[m],m);
 });
 
+test('esame: due espressioni, la seconda determinato',()=>{
+ for(const m of ['esame_ok','esame_ko']){const b=V.battuta(m);assert.equal(b.poi,'determinato');assert.ok(POSE.includes(DIALOGHI[m].poi));}
+ assert.equal(V.battuta('esame_ok').posa,'felice');assert.equal(V.battuta('esame_ko').posa,'pensieroso');
+ assert.equal(V.battuta('errore').poi,null);
+});
+
 test('notte: da mezzanotte alle 6',()=>{
  for(const h of [0,2,5])assert.equal(V.notte(h),true,String(h));
  for(const h of [6,12,23])assert.equal(V.notte(h),false,String(h));

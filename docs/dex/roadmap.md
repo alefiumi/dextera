@@ -21,7 +21,7 @@ Non si passa da soli alla fase successiva: ogni fase parte solo con il via dell'
 | **DEX fase 0** | analisi, documentazione (questi file), stato iniziale, criteri di accettazione della fase 1 | fatta (13/12/2026) |
 | **DEX fase 1** | 1A mascotte statica; 1B pulsante e contenuti di DexAtlante dal corso; 1C tutorial; 1D legende e terminologia; 1E verifica | 1A e 1B fatte (v0.133.0); 1C e 1D fatte dopo il via dell'autore (v0.134.0); 1E fatta; pubblicata (13/12/2026) |
 | DEX fase 2 | animazioni e metamorfosi leggere, interrompibili; con «riduci movimento» sola dissolvenza | fatta (v0.135.0–0.138.0, pubblicata); disegni veri dalla v0.139.0 |
-| DEX fase 3 | assistente contestuale con dialoghi già scritti, senza modelli linguistici, offline | fatta (v0.141.0), pubblicata (14/12/2026) |
+| DEX fase 3 | assistente contestuale con dialoghi già scritti, senza modelli linguistici, offline | fatta (v0.141.0–0.142.0), pubblicata (14/12/2026) |
 | DEX fase 4 | tutor con regole fisse sui dati veri dello studente (maestria, ripasso, errori) | solo documentata |
 | DEX fase 5 | assistente con AI, solo con l'approvazione esplicita dell'autore: backend, nessuna chiave nel frontend, facoltativo, offline preservato | solo documentata |
 
@@ -59,6 +59,14 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
 - Provato nel browser (Chromium): saluto, battute dopo le risposte e ritmo, risultato (cuori finiti, giorno della serie, esame non superato),
   esame di 20 domande senza battute, copilota, stati vuoti di Palestra e DexAtlante (galassia LUISS), modalità silenziosa; console pulita.
   «Riduci movimento» non simulabile nel browser integrato: la sola animazione nuova è di opacità. Non provato su iPhone.
+
+### Correzioni dopo la prova dell'autore (v0.142.0, 14/12/2026)
+- Alle 2 di notte DEX diceva «Sera tranquilla: un ripasso breve prima di chiudere?»: dalle 0 alle 5 c'è il saluto della notte, con la frase
+  scelta dall'autore («A bordo anche di notte. Una cosa breve, poi si riposa.») e **DEX assonnato** (`assonnato`, `img/dex/dex-sleepy.webp`,
+  disegno dell'autore). Fasce: mattina 5–12, pomeriggio 12–18, sera 18–24, notte 0–5.
+- Nell'Universo due DEX uguali uno sopra l'altro (riga «DEX ti accompagna» e fumetto) sembravano un doppione: dove DEX è già visibile subito
+  sopra, il fumetto è una nuvoletta senza immagine con la punta verso di lui (`.dxsay-c`, `dexBolla(…, coda=true)`), e quel DEX prende la posa
+  del momento (`dexPosa()` in `dex.js`). Nelle lezioni, sul risultato e negli stati vuoti il fumetto resta con il suo DEX.
 
 ## DEX fase 2: cosa è stato fatto (v0.135.0)
 L'autore ha chiesto la fase 2 anche senza i disegni, insieme allo stato vuoto della Palestra. Quindi il punto 5 qui sotto è superato: le

@@ -7,12 +7,13 @@ globalThis.localStorage={getItem:k=>mem.has(k)?mem.get(k):null,setItem:(k,v)=>me
 const V=await import('../../js/dex-voce.js');
 const {DIALOGHI}=await import('../../js/dex-dialoghi.js');
 
-const POSE=['naturale','curioso','felice','pensieroso','sorpreso','determinato','sornione'];
+const POSE=['naturale','curioso','felice','pensieroso','sorpreso','determinato','sornione','assonnato'];
+const UNA=new Set(['saluto_notte']); // frase unica scelta dall'autore
 
 test('le battute rispettano il tono (docs/dex/identita.md)',()=>{
  for(const [m,D] of Object.entries(DIALOGHI)){
   assert.ok(POSE.includes(D.posa),`${m}: posa ${D.posa}`);
-  assert.ok(D.frasi.length>=2,`${m}: almeno 2 frasi`);
+  assert.ok(D.frasi.length>=(UNA.has(m)?1:2),`${m}: almeno 2 frasi`);
   for(const f of D.frasi){
    const parole=f.replace(/\{\w+\}/g,'X').split(/\s+/).filter(Boolean).length;
    assert.ok(parole>=4&&parole<=16,`${m}: «${f}» ha ${parole} parole`);
@@ -77,6 +78,7 @@ test('saluto una volta al giorno, secondo l\'ora',()=>{
  assert.equal(V.primoDelGiorno('2026-12-14'),false);
  assert.equal(V.primoDelGiorno('2026-12-15'),true);
  assert.equal(V.momentoSaluto(8),'saluto_mattina');assert.equal(V.momentoSaluto(15),'saluto_pomeriggio');
- assert.equal(V.momentoSaluto(21),'saluto_sera');assert.equal(V.momentoSaluto(2),'saluto_sera');
- for(const m of ['saluto_mattina','saluto_pomeriggio','saluto_sera','consiglio','vuoto_atlante','vuoto_palestra'])assert.ok(DIALOGHI[m],m);
+ assert.equal(V.momentoSaluto(21),'saluto_sera');assert.equal(V.momentoSaluto(2),'saluto_notte');
+ assert.equal(V.momentoSaluto(0),'saluto_notte');assert.equal(V.momentoSaluto(5),'saluto_mattina');assert.equal(V.momentoSaluto(4),'saluto_notte');
+ for(const m of ['saluto_notte','saluto_mattina','saluto_pomeriggio','saluto_sera','consiglio','vuoto_atlante','vuoto_palestra'])assert.ok(DIALOGHI[m],m);
 });

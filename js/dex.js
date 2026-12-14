@@ -21,7 +21,7 @@ export const ASSET=Object.freeze({
  naturale:'dex-neutral.webp',
  curioso:'dex-curious.webp',
  icona:'dex-curious.webp',
- felice:'dex-happy.webp',pensieroso:'dex-thoughtful.webp',sorpreso:'dex-surprised.webp',determinato:'dex-determined.webp',sornione:'dex-sly.webp',
+ felice:'dex-happy.webp',assonnato:'dex-sleepy.webp',pensieroso:'dex-thoughtful.webp',sorpreso:'dex-surprised.webp',determinato:'dex-determined.webp',sornione:'dex-sly.webp',
  // forme di metamorfosi (solo illustrazioni stilizzate, mai al posto dei modelli anatomici)
  'forma-cuore':'dex-morph-heart.webp','forma-encefalo':'dex-morph-brain.webp','forma-osso':'dex-morph-femur.webp',
  'forma-neurone':'dex-morph-neuron.webp','forma-polmoni':'dex-morph-lungs.webp'
@@ -70,11 +70,19 @@ export function dexMorph(el,forma,{px=30}={}){
 /* Fumetto di DEX (DEX fase 3, v0.141.0): DEX con la posa del momento e una battuta già scritta (dex-dialoghi.js, regole in dex-voce.js).
    Restituisce '' se DEX è silenzioso o il momento non esiste. Mai sopra figura, modello o domanda: chi lo chiama lo mette nel flusso del
    pannello. Compare in dissolvenza (solo opacità, anche con «riduci movimento»); non è una regione live: il testo importante (giusto, sbagliato,
-   risultato) è già annunciato dall'app. */
-export function dexBolla(momento,vars={},cls=''){
+   risultato) è già annunciato dall'app.
+   v0.142.0: coda=true dove DEX è già visibile subito sopra (riga «DEX ti accompagna», riquadro «Cosa studi?»): nuvoletta senza il secondo DEX,
+   con la punta verso quello di sopra (prima i due DEX uguali uno sopra l'altro sembravano un doppione); la posa del momento cambia quel DEX. */
+export function dexBolla(momento,vars={},cls='',coda=false){
  if(!V.parla())return '';
  const b=V.battuta(momento,vars);if(!b)return '';
- return `<p class="dxsay ${cls}" data-momento="${escD(momento)}">${dexImg(b.posa,40)}<span><span class="sr">${NOMI.dex}: </span>${escD(b.testo)}</span></p>`;
+ return `<p class="dxsay${coda?' dxsay-c':''} ${cls}" data-momento="${escD(momento)}" data-posa="${escD(b.posa)}">${coda?'':dexImg(b.posa,40)}<span><span class="sr">${NOMI.dex}: </span>${escD(b.testo)}</span></p>`;
+}
+
+// v0.142.0: con la nuvoletta a coda il DEX di sopra prende la posa del momento (es. assonnato di notte). talk: il contenitore .dxtalk.
+export function dexPosa(talk){
+ const s=talk&&talk.querySelector('.dxsay-c'),img=talk&&talk.previousElementSibling?.querySelector('img.dex'),f=s&&ASSET[s.dataset.posa];
+ if(img&&f)img.src='img/dex/'+f;
 }
 
 /* Configurazione di DexAtlante per modulo 2D (content/index.json → modules). Estendibile: un modulo nuovo aggiunge una riga.

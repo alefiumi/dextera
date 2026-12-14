@@ -1330,3 +1330,8 @@ body>nav button i.dxslot{font-size:0}
 .dxask{font-size:14px}
 .res .dxsay{text-align:left}
 .set-dex .sic{overflow:hidden}.set-dex .mopt span{display:flex;flex-direction:column}.set-dex .mopt small{font-weight:400;color:var(--mut,inherit);opacity:.85}
+/* v0.142.0: nuvoletta a coda (.dxsay-c) sotto un DEX già visibile: niente secondo DEX, punta verso quello di sopra (a sinistra) */
+.dxsay-c{position:relative;padding:8px 12px;margin-top:10px}
+.dxsay-c::before{content:"";position:absolute;left:22px;top:-7px;width:12px;height:12px;background:inherit;border:1px solid var(--line);border-right:0;border-bottom:0;transform:rotate(45deg)}
+.dxtalk .dxsay-c{margin-top:10px}
+.dxguida+.dxtalk{margin-top:-8px}

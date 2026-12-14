@@ -2,7 +2,7 @@
    con le briciole di pane e l'interruttore Mappa / Elenco, i 6 passi del satellite, obiettivo del giorno e serie.
    La mappa è un SVG leggero: orbite ferme, movimento solo come animazione d'ingresso, ogni corpo celeste si tocca su almeno 44 pt.
    Le regole stanno in percorso.js, la lezione in lezione.js. Scelte dell'interfaccia in 'dextera-percorso-ui'. */
-import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla} from './dex.js';
+import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla,dexPosa} from './dex.js';
 import * as V from './dex-voce.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
 import {app,S,save,head} from './state.js';
@@ -182,6 +182,7 @@ export function renderPath(){
  const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro">‹</button>`:'';
  $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${ui.lvl==='sistema'||ui.lvl==='pianeta'?dexGuida(C)+dxHtml:''}${mapBody}</section>
   <div class="pside">${ui.lvl==='satellite'?dexGuida(C)+dxHtml:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
+ $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
  // v0.137.0: in sistema e pianeta la riga sta sopra la mappa (sotto, sul telefono, restava fuori schermo); nel satellite in cima ai riquadri.
  // v0.140.0: nei pianeti con una forma propria (FORMA_PIANETA, es. neurone) DEX la prende entrando nel pianeta; uscendone torna quella del sistema
@@ -207,7 +208,7 @@ let dexSys=''; // ultimo sistema in cui DEX ha fatto la metamorfosi nell'Univers
    che resta finché non si cambia livello, e in modalità copilota il pulsante «Un consiglio di DEX» (battute generali, nessun dato dello studente). */
 let dxSaluto=null,dxHtml='';
 function dexTalk(){
- if(!dxSaluto&&V.parla()&&V.primoDelGiorno(P.today()))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto())};
+ if(!dxSaluto&&V.parla()&&V.primoDelGiorno(P.today()))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto(),{},'',true)};
  if(dxSaluto&&dxSaluto.lvl!==ui.lvl)dxSaluto={lvl:'',h:''};
  const ask=V.modo()==='copilota'?`<button class="lnk dxask" data-p="dexc">💬 Un consiglio di ${NOMI.dex}</button>`:'';
  const h=(dxSaluto&&dxSaluto.h)||'';
@@ -557,7 +558,7 @@ export function pathClick(e){
  const b=e.target.closest('[data-p]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
  e.preventDefault();
  const a=b.dataset.p;
- if(a==='dexc'){const t=b.closest('.dxtalk');if(t){t.querySelector('.dxsay')?.remove();t.insertAdjacentHTML('afterbegin',dexBolla('consiglio'));}return;}
+ if(a==='dexc'){const t=b.closest('.dxtalk');if(t){t.querySelector('.dxsay')?.remove();t.insertAdjacentHTML('afterbegin',dexBolla('consiglio',{},'',true));dexPosa(t);}return;}
  if(a==='mode'){ui.mode=b.dataset.v;}
  else if(a==='lvl'){ui.lvl=b.dataset.lvl;if(ui.lvl==='pianeta')ui.p=b.dataset.id;if(ui.lvl==='satellite'&&b.dataset.id)ui.s=b.dataset.id;}
  else if(a==='planet'){ui.lvl='pianeta';ui.p=b.dataset.id;}

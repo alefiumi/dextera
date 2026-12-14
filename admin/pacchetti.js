@@ -15,8 +15,9 @@ export const PK_HINT={dextera_pk:'Il manifesto non è valido: controlla id, vers
  dextera_pk_attivita:'Attività non valide (id, motore).',dextera_pk_file:'File del manifesto non validi (nome, dimensione o impronta).',
  dextera_pk_pubblicato:'Questa versione è già stata pubblicata: non si cambia più. Aumenta la versione nel manifesto (es. 1.0.1).',
  dextera_pk_versione:'La versione deve essere più alta di tutte quelle già caricate di questo pacchetto.',dextera_pk_manca:'Versione non trovata (forse è già cambiata: ricarica).',
- dextera_pk_bozza:'Si eliminano solo le bozze.'};
-const errP=e=>missing(e)?'Sul server manca il file '+SQL_PK+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
+ dextera_pk_bozza:'La versione in uso non si elimina da sola: ritirala prima, oppure elimina il pacchetto intero.'};
+const SQL_EL='supabase/migrations/20261223090000_dextera_pacchetti_elimina.sql';
+const errP=(e,f=SQL_PK)=>missing(e)?'Sul server manca il file '+f+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
 const fmtB=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB';
 
 /* ---------- strutture e corsi (dai file di content/, per controllare le attività «trova») ---------- */
@@ -210,8 +211,10 @@ export function pacchettiHtml(){
      <p class="small mut">${(r.manifesto.attivita||[]).map(a=>esc(a.titolo)+' ('+esc(MOTORI[a.motore]||a.motore)+')').join(' · ')}</p>
      <div class="row">${r.stato!=='pubblicato'?`<form class="pkpub row" data-id="${esc(r.id)}" data-v="${esc(r.versione)}"><label class="f">Nota<input name="nota" maxlength="300" placeholder="facoltativa"></label><button class="btn acc" type="submit">${r.stato==='bozza'?'Pubblica':'Pubblica questa versione'}</button></form>`
       :`<button class="btn bad" data-a="pkritira" data-id="${esc(r.id)}">Ritira dall'app…</button>`}
-      ${r.stato==='bozza'?`<button class="btn" data-a="pkdel" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">Elimina la bozza…</button>`:''}
-      <button class="btn" data-a="pkjson" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">Scarica il manifesto</button></div></li>`).join('')}</ul></details>`;}).join('')
+      ${r.stato!=='pubblicato'?`<button class="btn" data-a="pkdel" data-id="${esc(r.id)}" data-v="${esc(r.versione)}" data-s="${esc(r.stato)}">${r.stato==='bozza'?'Elimina la bozza…':'Elimina questa versione…'}</button>`:''}
+      <button class="btn" data-a="pkjson" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">Scarica il manifesto</button></div></li>`).join('')}</ul>
+    <div class="row pkdanger"><button class="btn bad" data-a="pkcancella" data-id="${esc(id)}" data-n="${rs.length}" data-pub="${pub?1:0}" aria-label="Elimina il pacchetto ${esc(t)}">🗑 Elimina il pacchetto…</button>
+     <span class="small mut">Tutte le versioni (${rs.length}) e i loro file. Non si può annullare.</span></div></details>`;}).join('')
    :'<p class="mut">Nessun pacchetto caricato.</p>'}</div>`;
 }
 
@@ -235,9 +238,20 @@ export async function pacchettiClick(a,b){
   if(error){H.status(errP(error),true);return;}
   V.pk.open=id;await loadPacchetti();H.status('«'+id+'» ritirato dall\'app.');return;}
  if(a==='pkdel'){
-  if(!confirm('Eliminare la bozza '+ver+' di «'+id+'» e le sue immagini? Non si può annullare.'))return;
+  if(!confirm('Eliminare '+(b.dataset.s==='bozza'?'la bozza ':'la versione ')+ver+' di «'+id+'» e i suoi file? Non si può annullare.'))return;
   const {data,error}=await V.sb.rpc('dextera_admin_pacchetto_elimina',{p_id:id,p_versione:ver});
   if(error){H.status(errP(error),true);return;}
   if(Array.isArray(data)&&data.length)await V.sb.storage.from(BUCKET).remove(data).catch(()=>{});
-  V.pk.open=id;await loadPacchetti();H.status('Bozza eliminata.');return;}
+  V.pk.open=id;await loadPacchetti();H.status(b.dataset.s==='bozza'?'Bozza eliminata.':'Versione '+ver+' eliminata.');return;}
+ if(a==='pkcancella'){
+  const n=+b.dataset.n||1,pub=b.dataset.pub==='1';
+  if(!confirm('Eliminare il pacchetto «'+id+'» con tutte le sue versioni ('+n+') e i suoi file?'+(pub?' È in uso: i suoi giochi spariscono dall\'app alla prossima apertura con la rete (la maestria degli studenti resta).':'')+' Non si può annullare.'))return;
+  const {data,error}=await V.sb.rpc('dextera_admin_pacchetto_cancella',{p_id:id});
+  if(error){H.status(errP(error,SQL_EL),true);return;}
+  // file nell'archivio: a gruppi (la richiesta di Storage ha un limite di percorsi)
+  let rimasti=0;const ps=Array.isArray(data)?data:[];
+  for(let i=0;i<ps.length;i+=100){const {error:re}=await V.sb.storage.from(BUCKET).remove(ps.slice(i,i+100)).catch(e=>({error:e}));if(re)rimasti+=Math.min(100,ps.length-i);}
+  V.pk.open=null;await loadPacchetti();
+  H.status('Pacchetto «'+id+'» eliminato.'+(rimasti?' '+rimasti+' file non sono stati tolti dall\'archivio: toglili dal pannello di Supabase (Storage → dextera-pacchetti → '+id+').':''),!!rimasti);
+  document.querySelector('[data-a=pkpick]')?.focus();return;}
 }

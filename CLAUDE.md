@@ -177,6 +177,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   contenuto» e `docs/pacchetti.md`. Ordine: pubblicare l'app, poi applicare il file SQL (senza il file l'app non mostra pacchetti e il gestionale lo dice).
 - Pacchetti di contenuto, rilascio 2: modelli 3D (strati in DexAtlante) e motore `trova3d` (SQL: `20261222090000_dextera_pacchetti_3d.sql`): v0.155.0,
   pubblicata (14/12/2026); **file SQL da applicare dall'autore**. Vedi «Pacchetti di contenuto» e `docs/pacchetti.md`.
+- Pacchetti: eliminare un pacchetto intero e le versioni non in uso (SQL: `20261223090000_dextera_pacchetti_elimina.sql`): v0.156.0,
+  pubblicata (14/12/2026); **file SQL da applicare dall'autore**. Vedi `docs/pacchetti.md`, «Eliminare».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

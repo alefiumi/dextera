@@ -170,3 +170,11 @@ Differenze dalla proposta, decise scrivendo il codice:
   nei modelli, 10 MB in tutto) e archivio con file fino a 3 MB anche `model/gltf-binary`. Tabelle e funzioni del rilascio 1 invariate.
 - **Prove**: `node --test docs/pacchetti.test.mjs` (22); SQL su PGlite (67); browser con finto Supabase: rilascio 1 (59) e rilascio 2 (46: gestionale,
   Palestra, gioco sulle ossa e sulle parti con tocchi veri sul modello, strato e scheda in DexAtlante, 375 px).
+
+## Eliminare (v0.156.0, file SQL `20261223090000_dextera_pacchetti_elimina.sql`)
+Pubblicato il 14/12/2026; file SQL da applicare.
+- «🗑 Elimina il pacchetto…» in fondo a ogni pacchetto del gestionale: tutte le versioni (anche quella in uso, che sparisce dall'app alla prossima
+  apertura con la rete; la maestria degli studenti resta) e i loro file nell'archivio. Chiede conferma con il numero di versioni; l'id torna libero.
+  Funzione `dextera_admin_pacchetto_cancella(id)` (solo amministratori, registro «pacchetto eliminato»).
+- «Elimina questa versione…» anche per le versioni superate e ritirate, non solo per le bozze; la versione in uso no (prima si ritira).
+- Se l'archivio non toglie qualche file, il gestionale lo dice e indica la cartella da pulire dal pannello di Supabase.

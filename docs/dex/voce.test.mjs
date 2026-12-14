@@ -1,0 +1,82 @@
+// DEX fase 3: prove delle regole e delle battute. Si lancia dalla cartella del repository con:  node --test docs/dex/voce.test.mjs
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+
+const mem=new Map();
+globalThis.localStorage={getItem:k=>mem.has(k)?mem.get(k):null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)};
+const V=await import('../../js/dex-voce.js');
+const {DIALOGHI}=await import('../../js/dex-dialoghi.js');
+
+const POSE=['naturale','curioso','felice','pensieroso','sorpreso','determinato','sornione'];
+
+test('le battute rispettano il tono (docs/dex/identita.md)',()=>{
+ for(const [m,D] of Object.entries(DIALOGHI)){
+  assert.ok(POSE.includes(D.posa),`${m}: posa ${D.posa}`);
+  assert.ok(D.frasi.length>=2,`${m}: almeno 2 frasi`);
+  for(const f of D.frasi){
+   const parole=f.replace(/\{\w+\}/g,'X').split(/\s+/).filter(Boolean).length;
+   assert.ok(parole>=4&&parole<=16,`${m}: «${f}» ha ${parole} parole`);
+   assert.ok((f.match(/[.!?](\s|$)/g)||[]).length<=2,`${m}: «${f}» più di 2 frasi`);
+   assert.doesNotMatch(f,/bentornat|\bbrav[oa]\b|\bpront[oa]\b|\bstanc[oa]\b|\bsolo\/a|\bo\/a\b/i,`${m}: «${f}» non neutro`);
+   assert.doesNotMatch(f,/42|guida galattica|robot/i,`${m}: «${f}»`);
+  }
+ }
+});
+
+test('mai nelle prove valutate, e il controllo fallisce chiuso',()=>{
+ for(const k of ['esame','sim','amm','prova','sfida',undefined,null,'',{},'nuovo-tipo'])assert.equal(V.puoParlare(k),false,String(k));
+ for(const k of ['lezione','quiz','palestra','ripasso','caso'])assert.equal(V.puoParlare(k),true,k);
+ assert.equal(V.puoParlare('esame','fine'),true);
+ for(const k of ['sim','amm','prova','sfida'])assert.equal(V.puoParlare(k,'fine'),false,k);
+});
+
+test('modalità: silenzioso spegne tutto, valori sconosciuti tornano a contestuale',()=>{
+ assert.equal(V.modo(),'contestuale');
+ V.setModo('silenzioso');assert.equal(V.puoParlare('lezione'),false);assert.equal(V.puoParlare('esame','fine'),false);
+ V.setModo('boh');assert.equal(V.modo(),'silenzioso');
+ mem.set('dextera-dex-mode','boh');assert.equal(V.modo(),'contestuale');
+ V.setModo('copilota');assert.equal(V.modo(),'copilota');assert.equal(V.puoParlare('lezione'),true);
+ mem.delete('dextera-dex-mode');
+});
+
+test('mai la stessa battuta due volte di seguito; segnaposto sostituiti',()=>{
+ let prima=null;
+ for(let i=0;i<50;i++){const b=V.battuta('errore',{},()=>0);assert.notEqual(b.testo,prima);prima=b.testo;}
+ const b=V.battuta('traguardo',{n:7});assert.match(b.testo,/7/);assert.doesNotMatch(b.testo,/\{/);
+ assert.equal(V.battuta('non-esiste'),null);
+});
+
+test('nelle lezioni al massimo una battuta ogni 3 risposte',()=>{
+ const st=V.nuovoStato();
+ assert.equal(V.suRisposta(st,{ok:false}),'errore');          // la prima utile parla
+ assert.equal(V.suRisposta(st,{ok:true}),null);               // ripresa, ma troppo presto
+ assert.equal(V.suRisposta(st,{ok:false}),null);
+ assert.equal(V.suRisposta(st,{ok:false,timeout:true}),'tempo');
+ assert.equal(V.suRisposta(st,{ok:true}),null);
+ assert.equal(V.suRisposta(st,{ok:true}),null);
+ assert.equal(V.suRisposta(st,{ok:true}),'giusta_fila');       // 3 di fila
+ const s2=V.nuovoStato();
+ assert.equal(V.suRisposta(s2,{ok:true}),null);                // una giusta qualunque: niente
+ assert.equal(V.suRisposta(s2,{ok:true,maestria3:true}),'maestria');
+});
+
+test('risultato: una sola battuta, la più importante',()=>{
+ assert.equal(V.momentoFine({kind:'esame',passed:true,satellite:true}),'esame_ok');
+ assert.equal(V.momentoFine({kind:'esame',passed:false}),'esame_ko');
+ assert.equal(V.momentoFine({kind:'lezione',satellite:true,cuori0:true}),'fine_satellite');
+ assert.equal(V.momentoFine({kind:'lezione',cuori0:true,giornoNuovo:true}),'fine_cuori0');
+ assert.equal(V.momentoFine({kind:'lezione',giornoNuovo:true,serie:7,stelle:3}),'traguardo');
+ assert.equal(V.momentoFine({kind:'lezione',giornoNuovo:true,serie:8,stelle:3}),'giorno');
+ assert.equal(V.momentoFine({kind:'quiz',stelle:3,passo:true}),'fine_stelle3');
+ assert.equal(V.momentoFine({kind:'lezione',stelle:2,passo:true}),'fine_passo');
+ assert.equal(V.momentoFine({kind:'ripasso'}),'fine');
+});
+
+test('saluto una volta al giorno, secondo l\'ora',()=>{
+ assert.equal(V.primoDelGiorno('2026-12-14'),true);
+ assert.equal(V.primoDelGiorno('2026-12-14'),false);
+ assert.equal(V.primoDelGiorno('2026-12-15'),true);
+ assert.equal(V.momentoSaluto(8),'saluto_mattina');assert.equal(V.momentoSaluto(15),'saluto_pomeriggio');
+ assert.equal(V.momentoSaluto(21),'saluto_sera');assert.equal(V.momentoSaluto(2),'saluto_sera');
+ for(const m of ['saluto_mattina','saluto_pomeriggio','saluto_sera','consiglio','vuoto_atlante','vuoto_palestra'])assert.ok(DIALOGHI[m],m);
+});

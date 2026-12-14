@@ -17,6 +17,8 @@ import {anagHtml,anagVisible,saveAnag,delAnag,loadAnag,setAnagRedraw,anagInput} 
 import {docHtml,docVisible,loadDoc as loadDocs,setDocRedraw,docPdf} from './documenti.js';
 import {iscrHtml,iscrVisible,loadIscr,setIscrRedraw,iscrRicevuta,iscrOpen,iscrRichiedi,iscrAnnulla,iscrPaga} from './iscrizioni.js';
 import {NOMI} from './nomi.js';
+import {MODI,modo as dexModo,setModo as setDexModo} from './dex-voce.js';
+import {dexImg} from './dex.js';
 
 let HOOK={openLogin:()=>{}};
 export const setSetHooks=o=>{HOOK={...HOOK,...o};};
@@ -60,6 +62,14 @@ function accountSec(){
 function lookSec(){
  const t=themeNow(),o=[['auto','Come il sistema'],['light','☀️ Chiaro'],['dark','🌙 Scuro']];
  return sec('look','🎨','Aspetto',`<fieldset class="setopt"><legend>Sfondo</legend>${o.map(([k,n])=>`<label class="mopt${t===k?' on':''}"><input type="radio" name="set-theme" value="${k}" data-set="theme"${t===k?' checked':''}><span>${n}</span></label>`).join('')}</fieldset>`);
+}
+/* DEX fase 3 (v0.141.0): quanto parla DEX, preferenza del dispositivo in localStorage `dextera-dex-mode` (dex-voce.js) */
+const DEXM={silenzioso:['🤫 Silenzioso','DEX resta nell\'app ma non parla.'],contestuale:['💬 Contestuale','Due parole dopo alcune risposte, sul risultato e nel primo accesso del giorno.'],
+ copilota:['🧭 Copilota','Come contestuale, e nell\'Universo un pulsante per chiedere un consiglio a DEX.']};
+function dexSec(){
+ const m=dexModo();
+ return sec('dex',dexImg('icona',28),NOMI.dex,`<fieldset class="setopt"><legend>Quanto parla</legend>${MODI.map(k=>`<label class="mopt${m===k?' on':''}"><input type="radio" name="set-dex" value="${k}" data-set="dexmode"${m===k?' checked':''}><span>${DEXM[k][0]}<small>${DEXM[k][1]}</small></span></label>`).join('')}</fieldset>
+  <p class="note">Le battute di ${NOMI.dex} sono scritte in anticipo e stanno sul telefono: niente intelligenza artificiale, funziona anche offline. Durante esami, simulazioni, prove e «Lo so già» ${NOMI.dex} tace sempre.</p>`,DEXM[m][0].slice(3));
 }
 function musicSec(){
  const m=musState(),C=m.C;
@@ -130,7 +140,7 @@ let VER='';appVersion().then(v=>{VER=v;}).catch(()=>{});
 export function renderSet(){
  const sc=$('pw')?.scrollTop||0,ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.set?`[data-set="${ae.dataset.set}"]`+(ae.value&&ae.type==='radio'?`[value="${ae.value}"]`:''):'';
  $('panel').innerHTML=`<div class="setp"><div class="ghead seth0"><div class="kick">Impostazioni</div><h2>Impostazioni e aiuto</h2></div>
-  <div class="setg"><div class="setcol">${accountSec()}${iscrSec()}${docSec()}${anagSec()}${classiSec()}${lookSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
+  <div class="setg"><div class="setcol">${accountSec()}${iscrSec()}${docSec()}${anagSec()}${classiSec()}${lookSec()}${dexSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
  fillVersion($('panel'));
  offlineState().then(o=>{const e=$('set-off');if(!e)return;e.textContent=o.app&&o.models?`✅ Pronta anche senza connessione, compresi i modelli 3D di ${NOMI.atlante}.`:o.app?`⏳ App pronta offline; i modelli 3D di ${NOMI.atlante} si stanno salvando (tieni l'app aperta con la connessione).`:'⏳ Non ancora pronta offline: tieni l\'app aperta con la connessione per qualche secondo.';}).catch(()=>{});
  if($('pw'))$('pw').scrollTop=sc;
@@ -188,6 +198,7 @@ export function wireSet(panel){
  panel.addEventListener('change',e=>{
   if(!isSet())return;const t=e.target;
   if(t.dataset.set==='theme'){setTheme(t.value);renderSet();}
+  else if(t.dataset.set==='dexmode'){setDexModo(t.value);renderSet();}
   else if(t.dataset.set==='uso'){setUso(t.checked);toast(t.checked?'Grazie: questo dispositivo conta nelle statistiche anonime.':'Questo dispositivo non conta più nelle statistiche.');}
  });
  panel.addEventListener('submit',e=>{

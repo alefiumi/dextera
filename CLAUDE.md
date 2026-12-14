@@ -156,6 +156,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   ora anche l'Apparato respiratorio ha la sua forma). Vedi `docs/dex/identita.md`. Pubblicata (14/12/2026).
   v0.140.0: fluttuazione lenta di DEX nei riquadri calmi (circa 20 s, poi ferma; mai in lezioni), forma del neurone per pianeta
   (`FORMA_PIANETA`: Basi del sistema nervoso, Midollo e sistema periferico). Pubblicata (14/12/2026).
+  v0.141.0 (DEX fase 3, piano approvato dall'autore il 14/12/2026, **non pubblicata**): DEX parla con battute già scritte, senza AI e offline
+  (fumetti dopo le risposte, sul risultato, saluto del giorno, stati vuoti; modalità in Impostazioni; muto nelle prove valutate).
   Vedi «DEX e DexAtlante» e `docs/dex/`.
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
@@ -371,7 +373,12 @@ Le fasi di DEX si chiamano «DEX fase N» per non confonderle con le fasi della 
   `atlante.js` (Encefalo, Cuore e vasi, Polmoni o vista iniziale; mai in partita o nella vista ridotta); stato vuoto `atlasEmpty()`; evento
   `dextera-corso` da `setCorso()`/`applyStudio()` in `percorso.js` (cambio di corso con la sezione aperta); `atlForce` per partite 3D della
   Palestra e voci della maestria del Profilo.
-- DEX statico (segnaposto): pulsante in basso, barra di DexAtlante, «Cosa studi?», riquadro dell'Universo, stato vuoto. Niente animazioni, dialoghi, AI.
+- DEX fase 3 (v0.141.0): battute in `js/dex-dialoghi.js` (solo dati), regole in `js/dex-voce.js` (senza DOM; prove `node --test docs/dex/voce.test.mjs`),
+  fumetto `dexBolla()` in `dex.js` (`.dxsay`). Modalità `dextera-dex-mode` (silenzioso, contestuale di base, copilota con «Un consiglio di DEX»
+  nell'Universo, `dexTalk()` in `path.js`), sezione DEX in Impostazioni (`dexSec()`). Lezioni: `L.dx` (ritmo, una battuta ogni 3 risposte), `q.dxh`,
+  `L.dxd` (giorno della serie all'inizio, in `renderLesson`), `L.dxEnd` sul risultato. Parla solo nei tipi di `PARLA_RISPOSTA` (lezione, quiz,
+  palestra, ripasso, caso) e alla fine anche dell'esame: esame, `sim`, `amm`, `prova`, `sfida` e tipi nuovi tacciono. Dettagli in `docs/dex/roadmap.md`.
+- DEX statico (segnaposto): pulsante in basso, barra di DexAtlante, «Cosa studi?», riquadro dell'Universo, stato vuoto. Niente AI.
 - Prova: browser integrato con `python3 -m http.server`, 18 criteri su 20 (gli altri due sono 1C e 1D), offline con il server spento; non provato su telefoni veri.
 
 ## Atlante 3D (scheda "🦴 Atlante" dell'app, vista 3D; dal 13/12/2026 si chiama DexAtlante)

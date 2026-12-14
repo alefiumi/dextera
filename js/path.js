@@ -2,7 +2,8 @@
    con le briciole di pane e l'interruttore Mappa / Elenco, i 6 passi del satellite, obiettivo del giorno e serie.
    La mappa è un SVG leggero: orbite ferme, movimento solo come animazione d'ingresso, ogni corpo celeste si tocca su almeno 44 pt.
    Le regole stanno in percorso.js, la lezione in lezione.js. Scelte dell'interfaccia in 'dextera-percorso-ui'. */
-import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA} from './dex.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
+import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla} from './dex.js';
+import * as V from './dex-voce.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
 import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
@@ -164,6 +165,7 @@ export function renderPath(){
  const g=P.guide(),C=P.corso();
  const sat=ui.s&&P.satById(ui.s),pl=ui.p&&P.pianeti().find(p=>p.id===ui.p);
  if(ui.lvl==='satellite'&&!sat)ui.lvl='sistema';if(ui.lvl==='pianeta'&&!pl)ui.lvl='sistema';
+ dxHtml=dexTalk();
  const crumbs=ui.lvl==='universo'?[['universo','Universo']]:[['universo','Universo'],['sistema',C.nome]];
  const curP=ui.lvl==='satellite'?P.planetOf(sat):pl;
  if(ui.lvl==='pianeta'||ui.lvl==='satellite')crumbs.push(['pianeta',curP.nome,curP.id]);
@@ -178,8 +180,8 @@ export function renderPath(){
  // pulsante Indietro: sale di un livello (nell'app installata su iPhone non c'è il tasto del browser)
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
  const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro">‹</button>`:'';
- $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${ui.lvl==='sistema'||ui.lvl==='pianeta'?dexGuida(C):''}${mapBody}</section>
-  <div class="pside">${ui.lvl==='satellite'?dexGuida(C):''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
+ $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${ui.lvl==='sistema'||ui.lvl==='pianeta'?dexGuida(C)+dxHtml:''}${mapBody}</section>
+  <div class="pside">${ui.lvl==='satellite'?dexGuida(C)+dxHtml:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
  // v0.137.0: in sistema e pianeta la riga sta sopra la mappa (sotto, sul telefono, restava fuori schermo); nel satellite in cima ai riquadri.
  // v0.140.0: nei pianeti con una forma propria (FORMA_PIANETA, es. neurone) DEX la prende entrando nel pianeta; uscendone torna quella del sistema
@@ -201,6 +203,16 @@ function ripHtml(){
  return `<button class="cont rip${n?'':' quiet'}" data-p="rip"${n||more?'':' disabled'}><span class="ci" aria-hidden="true">${n?'★':'↻'}</span><span class="ct"><span class="cs">Ripasso del giorno</span><b>${n?'Ripassa ora':more?`Altre ${Math.min(P.R().ripasso.altre,more)}`:'Tutto in ordine'}</b><small>${sub}</small></span><span class="cg" aria-hidden="true">›</span></button>`;
 }
 let dexSys=''; // ultimo sistema in cui DEX ha fatto la metamorfosi nell'Universo
+/* DEX fase 3 (v0.141.0): sotto DEX nell'Universo (riquadro «Cosa studi?» o riga «DEX ti accompagna») il saluto del primo accesso del giorno,
+   che resta finché non si cambia livello, e in modalità copilota il pulsante «Un consiglio di DEX» (battute generali, nessun dato dello studente). */
+let dxSaluto=null,dxHtml='';
+function dexTalk(){
+ if(!dxSaluto&&V.parla()&&V.primoDelGiorno(P.today()))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto())};
+ if(dxSaluto&&dxSaluto.lvl!==ui.lvl)dxSaluto={lvl:'',h:''};
+ const ask=V.modo()==='copilota'?`<button class="lnk dxask" data-p="dexc">💬 Un consiglio di ${NOMI.dex}</button>`:'';
+ const h=(dxSaluto&&dxSaluto.h)||'';
+ return h||ask?`<div class="dxtalk">${h}${ask}</div>`:'';
+}
 function topHtml(g){
  const day=S.day&&S.day.d===P.today()?S.day:{xp:0},goal=P.goal(),pct=Math.min(1,(day.xp||0)/goal);
  const ring=`<div class="ring" role="img" aria-label="Obiettivo del giorno: ${day.xp||0} XP su ${goal}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/><circle cx="18" cy="18" r="15" class="rf" stroke-dasharray="${(pct*94.2).toFixed(1)} 94.2"/></svg><span>${day.xp||0}/${goal}</span></div>`;
@@ -221,7 +233,7 @@ function infoHtml(g,pl){
    ${pbar(pl_lit,L.length)}<p class="pn">${pl_lit} accesi su ${L.length}</p>${glowHtml(pl)}
    <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${arrSats(pl)}${legend()}</div>${ST.studiaCard([[pl.id,'']])}${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
  }
- if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">Universo</div><h2>Cosa studi?</h2></div></div>
+ if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">Universo</div><h2>Cosa studi?</h2></div></div>${dxHtml}
   <p class="mut">Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM…): è lo stesso universo visto con lenti diverse e i progressi valgono in tutte. Ogni sistema solare è una materia: i pianeti sono le sue unità, i satelliti gli argomenti da studiare. I sistemi che segni vengono prima e da loro partono Continua e il Ripasso del giorno.</p>
   ${studioForm(P.percorsoId(),S.studio?.corsi||[],false)}
   ${pbar(lit,all.length)}<p class="pn">${esc(C.nome)}: ${lit} satelliti accesi su ${all.length}</p></div>`;
@@ -545,6 +557,7 @@ export function pathClick(e){
  const b=e.target.closest('[data-p]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
  e.preventDefault();
  const a=b.dataset.p;
+ if(a==='dexc'){const t=b.closest('.dxtalk');if(t){t.querySelector('.dxsay')?.remove();t.insertAdjacentHTML('afterbegin',dexBolla('consiglio'));}return;}
  if(a==='mode'){ui.mode=b.dataset.v;}
  else if(a==='lvl'){ui.lvl=b.dataset.lvl;if(ui.lvl==='pianeta')ui.p=b.dataset.id;if(ui.lvl==='satellite'&&b.dataset.id)ui.s=b.dataset.id;}
  else if(a==='planet'){ui.lvl='pianeta';ui.p=b.dataset.id;}

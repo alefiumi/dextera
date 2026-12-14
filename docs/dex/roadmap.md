@@ -21,7 +21,7 @@ Non si passa da soli alla fase successiva: ogni fase parte solo con il via dell'
 | **DEX fase 0** | analisi, documentazione (questi file), stato iniziale, criteri di accettazione della fase 1 | fatta (13/12/2026) |
 | **DEX fase 1** | 1A mascotte statica; 1B pulsante e contenuti di DexAtlante dal corso; 1C tutorial; 1D legende e terminologia; 1E verifica | 1A e 1B fatte (v0.133.0); 1C e 1D fatte dopo il via dell'autore (v0.134.0); 1E fatta; pubblicata (13/12/2026) |
 | DEX fase 2 | animazioni e metamorfosi leggere, interrompibili; con «riduci movimento» sola dissolvenza | fatta (v0.135.0–0.138.0, pubblicata); disegni veri dalla v0.139.0 |
-| DEX fase 3 | assistente contestuale con dialoghi già scritti, senza modelli linguistici, offline | solo documentata |
+| DEX fase 3 | assistente contestuale con dialoghi già scritti, senza modelli linguistici, offline | fatta (v0.141.0, 14/12/2026), non pubblicata |
 | DEX fase 4 | tutor con regole fisse sui dati veri dello studente (maestria, ripasso, errori) | solo documentata |
 | DEX fase 5 | assistente con AI, solo con l'approvazione esplicita dell'autore: backend, nessuna chiave nel frontend, facoltativo, offline preservato | solo documentata |
 
@@ -35,6 +35,30 @@ In DEX fase 1 non si usa nessun servizio di intelligenza artificiale.
 - **5:** Edge Function Supabase con il segreto lato server, verifica del token, limiti di uso, contesto minimo (niente email, foto, dati sanitari,
   dati di altri), risposta validata con lo schema, sempre come testo; offline e senza account si torna ai dialoghi della fase 3. Prompt del
   personaggio nel pacchetto (`docs/prompt-runtime.md`), separato dal lavoro di sviluppo. Costi e servizio da approvare.
+
+## DEX fase 3: cosa è stato fatto (v0.141.0)
+Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistico, nessuna rete: battute già scritte sul dispositivo.
+- **File.** `js/dex-dialoghi.js`: solo le battute, per momento, con la posa (per cambiare una frase basta questo file e `APP_VERSION` +1).
+  `js/dex-voce.js`: le regole (modalità, quando parla, scelta della battuta), senza DOM. `dexBolla(momento, vars)` in `js/dex.js` disegna il fumetto.
+  Prove: `node --test docs/dex/voce.test.mjs` (tono e lunghezza di ogni battuta, prove valutate, modalità, ritmo, priorità del risultato, saluto).
+- **Modalità** (Impostazioni → DEX, `dextera-dex-mode`): silenzioso (DEX non parla), contestuale (scelta iniziale), copilota (in più, nell'Universo,
+  «💬 Un consiglio di DEX» con consigli generali sull'uso dell'app; i consigli sui dati dello studente sono la fase 4).
+- **Quando parla.** Nelle lezioni solo dopo la risposta (mai nella domanda), al massimo una volta ogni 3 risposte (`GAP`), solo nei tipi
+  `lezione`, `quiz`, `palestra`, `ripasso`, `caso`: errore, tempo scaduto, giusta dopo un errore, 3/6/10 giuste di fila, struttura a maestria 3
+  (non per i quesiti a scelta del test). Sulla schermata del risultato una battuta sola, in quest'ordine: esame superato o no (solo a prova
+  finita), satellite acceso, cuori finiti, traguardo della serie (7, 14, 30, 50, 100, 150, 200, 365 giorni) o giorno che ha appena iniziato a
+  contare per la serie, tre stelle, passo fatto, altrimenti una battuta generica. Nell'Universo il saluto del primo accesso del giorno
+  (mattina, pomeriggio, sera; `dextera-dex-giorno`), sotto DEX, finché non si cambia livello. Negli stati vuoti di Palestra e DexAtlante.
+- **Quando tace.** Esame del pianeta (domande e caso), simulazione UCBM, prove LUISS, «Lo so già», sfide della Flotta: il controllo è un elenco
+  di tipi ammessi, quindi un tipo nuovo o sconosciuto fa tacere DEX («fallisce chiuso»). Mai avvisi di serie a rischio o persa.
+- **Dove.** Fumetto `.dxsay` nel flusso del pannello: sotto «✅ Esatto!»/«❌ Non è giusto», sotto le caselle del risultato, sotto DEX nell'Universo
+  e negli stati vuoti. Mai sopra figura, modello o domanda. Compare in dissolvenza di sola opacità (uguale con «riduci movimento»); DEX nel
+  fumetto è a 40 px, quindi senza comparsa né fluttuazione. Non è una regione live (l'esito è già annunciato dall'app); «DEX:» per i lettori di schermo.
+- Ogni battuta: 4–16 parole, al massimo 2 frasi, neutra rispetto al genere, mai la stessa due volte di seguito nello stesso momento.
+  Le battute sono dell'AI di sviluppo, su indicazione dell'autore: da rileggere.
+- Provato nel browser (Chromium): saluto, battute dopo le risposte e ritmo, risultato (cuori finiti, giorno della serie, esame non superato),
+  esame di 20 domande senza battute, copilota, stati vuoti di Palestra e DexAtlante (galassia LUISS), modalità silenziosa; console pulita.
+  «Riduci movimento» non simulabile nel browser integrato: la sola animazione nuova è di opacità. Non provato su iPhone.
 
 ## DEX fase 2: cosa è stato fatto (v0.135.0)
 L'autore ha chiesto la fase 2 anche senza i disegni, insieme allo stato vuoto della Palestra. Quindi il punto 5 qui sotto è superato: le
@@ -87,6 +111,8 @@ animazioni lavorano sul segnaposto e useranno i disegni da soli quando saranno i
 | 13/12/2026 | Una partita 3D della Palestra e una voce della maestria del Profilo aprono DexAtlante anche con un corso senza atlante (richiesta esplicita) | sviluppo, da confermare |
 | 13/12/2026 | Al cambio di corso il 3D riparte da una scena pulita (gli strati accesi a mano si spengono) | sviluppo, da confermare |
 | 13/12/2026 | Documentazione in `docs/dex/` (non c'era una cartella di documentazione; richiesta dall'autore) | sviluppo |
+| 14/12/2026 | DEX fase 3: momenti, posizione del fumetto, tre modalità (contestuale di base), silenzio nelle prove valutate, battute di esempio | autore (piano approvato) |
+| 14/12/2026 | Regole in `js/dex-voce.js`, battute in `js/dex-dialoghi.js`; prove con `node --test` in `docs/dex/voce.test.mjs`; «Lo so già» e sfide della Flotta contano come prove | sviluppo |
 
 ## Criteri di accettazione della DEX fase 1 e risultati
 Provato in locale con `python3 -m http.server` (configurazione «dextera» del pannello del browser, porta 8790) nel browser integrato

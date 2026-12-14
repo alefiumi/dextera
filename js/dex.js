@@ -5,9 +5,11 @@
      dichiarato (classe .dex-ph). Per cambiare un disegno: il file in img/dex/, il nome qui in ASSET, il file in APP_FILES di sw.js e APP_VERSION +1.
    - Contesto di DexAtlante: viene solo dal corso aperto nell'app (P.corso(), il sistema scelto nell'Universo). Nessuna seconda scelta.
    DEX fase 2 (v0.135.0): animazioni brevi solo CSS (comparsa, metamorfosi), interrompibili; con «riduci movimento» niente comparsa e metamorfosi in sola dissolvenza;
-   niente dialoghi, niente AI (fasi 3–5, solo documentate). */
+   niente AI (fasi 4–5, solo documentate).
+   DEX fase 3 (v0.141.0): battute già scritte (dex-dialoghi.js), regole su quando parla (dex-voce.js), fumetto dexBolla() qui sotto. */
 import {app} from './state.js';
 import * as P from './percorso.js';
+import * as V from './dex-voce.js';
 
 import {NOMI} from './nomi.js';
 export {NOMI};                 // nomi a tema: il file piccolo che usa anche l'atlante 3D
@@ -63,6 +65,16 @@ export function dexMorph(el,forma,{px=30}={}){
  M.f=requestAnimationFrame(()=>{if(M&&M.ov===ov)M.f=requestAnimationFrame(()=>{if(M&&M.ov===ov)el.classList.add('dx-on');});});
  M.t=setTimeout(()=>{if(M&&M.ov===ov)stopMorph();},1700);
  return true;
+}
+
+/* Fumetto di DEX (DEX fase 3, v0.141.0): DEX con la posa del momento e una battuta già scritta (dex-dialoghi.js, regole in dex-voce.js).
+   Restituisce '' se DEX è silenzioso o il momento non esiste. Mai sopra figura, modello o domanda: chi lo chiama lo mette nel flusso del
+   pannello. Compare in dissolvenza (solo opacità, anche con «riduci movimento»); non è una regione live: il testo importante (giusto, sbagliato,
+   risultato) è già annunciato dall'app. */
+export function dexBolla(momento,vars={},cls=''){
+ if(!V.parla())return '';
+ const b=V.battuta(momento,vars);if(!b)return '';
+ return `<p class="dxsay ${cls}" data-momento="${escD(momento)}">${dexImg(b.posa,40)}<span><span class="sr">${NOMI.dex}: </span>${escD(b.testo)}</span></p>`;
 }
 
 /* Configurazione di DexAtlante per modulo 2D (content/index.json → modules). Estendibile: un modulo nuovo aggiunge una riga.

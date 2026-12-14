@@ -1319,3 +1319,14 @@ body>nav button i.dxslot{font-size:0}
 .pmain>.dxguida~.mapw .map{height:min(calc(var(--app-h,100svh) - 296px),140vw)}
 @media (min-width:900px) and (min-aspect-ratio:5/4){.pmain>.dxguida~.mapw .map{height:calc(var(--app-h,100svh) - 296px)}}
 .lh .lhdex{flex:none;display:inline-flex}
+
+/* DEX fase 3 (v0.141.0): fumetto con una battuta già scritta (dexBolla in js/dex.js). Nel flusso del pannello, mai sopra figura, modello o domanda.
+   Compare in dissolvenza (solo opacità: va bene anche con «riduci movimento», come le altre dissolvenze di DEX). */
+.dxsay{display:flex;align-items:center;gap:10px;margin:8px 0 10px;padding:6px 12px 6px 6px;border:1px solid var(--line);border-radius:14px;
+ background:color-mix(in srgb,#55C8C5 9%,var(--card));font-size:14.5px;line-height:1.35;animation:dxSay .35s ease both}
+.dxsay>.dex{flex:none}
+@keyframes dxSay{from{opacity:0}to{opacity:1}}
+.dxtalk{margin:0 0 10px}.dxtalk .dxsay{margin-top:0}
+.dxask{font-size:14px}
+.res .dxsay{text-align:left}
+.set-dex .sic{overflow:hidden}.set-dex .mopt span{display:flex;flex-direction:column}.set-dex .mopt small{font-weight:400;color:var(--mut,inherit);opacity:.85}

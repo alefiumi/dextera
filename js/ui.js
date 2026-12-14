@@ -17,7 +17,7 @@ import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
 import {openSat} from './path.js';
 import {openFleet} from './social.js';
 import {setMusicTab,closeMus,wireMusic} from './musica.js';
-import {NOMI,dexImg,atlasCtx,corsiConAtlante,dexMorph,stopMorph,giochiOk,SENZA_GIOCHI} from './dex.js';
+import {NOMI,dexImg,atlasCtx,corsiConAtlante,dexMorph,stopMorph,giochiOk,SENZA_GIOCHI,dexBolla} from './dex.js';
 // DexAtlante e DEX (v0.133.0): nomi dal punto unico (dex.js) e immagini di DEX (segnaposto finché mancano i disegni)
 document.querySelectorAll('[data-nome]').forEach(e=>{e.textContent=NOMI[e.dataset.nome];});
 document.querySelectorAll('[data-nome-label]').forEach(e=>{const t=NOMI[e.dataset.nomeLabel];e.setAttribute('aria-label',t);e.title=t;});
@@ -91,7 +91,7 @@ let atlForce=false,syn3='',morphed='';
 function gymEmpty(){
  const cat=P.percorsiCat(),gal=cat.find(g=>g.id===P.percorsoId())?.nome||'',ok=cat.filter(g=>g.ok&&!SENZA_GIOCHI.has(g.id)).map(g=>'«'+escH(g.nome)+'»');
  const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1];
- $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">Palestra</div><h2>Niente giochi in questa galassia</h2></div></div>
+ $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">Palestra</div><h2>Niente giochi in questa galassia</h2></div></div>${dexBolla('vuoto_palestra')}
   <p>Al momento la Palestra non ha giochi per la galassia <b>«${escH(gal)}»</b>: si studia con le domande dell'Universo.</p>`+
   (ok.length?`<p class="mut">I giochi della Palestra sono di anatomia: li trovi ${ok.length<2?'nella galassia':'nelle galassie'} ${el(ok)}.</p>`:'')+
   `<button class="btn wide" data-go="path">🪐 Vai all'Universo</button></div>`;
@@ -99,7 +99,7 @@ function gymEmpty(){
 function atlasEmpty(x){
  const C=corsiConAtlante(),gal=P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'';
  const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1],n=escH(x.c.nome);
- $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">${escH(NOMI.atlante)} · ${escH(NOMI.atlanteSotto)}</div><h2>Niente da esplorare per ${n}</h2></div></div>
+ $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">${escH(NOMI.atlante)} · ${escH(NOMI.atlanteSotto)}</div><h2>Niente da esplorare per ${n}</h2></div></div>${dexBolla('vuoto_atlante')}
   <p>Il sistema che stai studiando, <b>${n}</b>, non ha figure né modelli nell'atlante: si studia con le domande dell'Universo.</p>`+
   (C.length?`<p class="mut">In questa galassia l'atlante c'è per ${escH(el(C.map(c=>c.nome)))}. Apri uno di questi sistemi nell'Universo e ${escH(NOMI.atlante)} mostrerà le sue strutture.</p>`
    :`<p class="mut">La galassia «${escH(gal)}» non ha sistemi di anatomia.</p>`)+

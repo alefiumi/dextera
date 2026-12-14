@@ -14,7 +14,8 @@ import {account} from './account.js';
 import {simRender,simClick} from './simulazione.js';
 import {ammRender,ammClick,qBody} from './ammissione.js';
 import {rivediFor,openItem} from './studia.js';
-import {dexImg,dexMorph,formaDi} from './dex.js';
+import {dexImg,dexMorph,formaDi,dexBolla} from './dex.js';
+import * as V from './dex-voce.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let onExit=()=>{};export const setLessonExit=f=>{onExit=f;};
@@ -413,7 +414,8 @@ function dexLesson(L){
  // dopo il ridisegno: chi apre la lezione può cambiare scheda subito dopo (setTab ferma le metamorfosi)
  setTimeout(()=>{if(app.L!==L)return;const e=$('panel').querySelector('.lhdex');if(e)dexMorph(e,f,{px:28});},60);
 }
-export function renderLesson(){W3=null;renderLesson0();dexLesson(app.L);window.dispatchEvent(new CustomEvent('dextera-3d',{detail:W3?{on:true,...W3}:{on:false}}));}
+// DEX fase 3: giorno della serie all'inizio della lezione, per dire a fine lezione se il giorno ha appena iniziato a contare
+export function renderLesson(){if(app.L&&!('dxd' in app.L))app.L.dxd=S.last||'';W3=null;renderLesson0();dexLesson(app.L);window.dispatchEvent(new CustomEvent('dextera-3d',{detail:W3?{on:true,...W3}:{on:false}}));}
 function renderLesson0(){
  const L=app.L;if(!L)return;
  figMode(L);
@@ -495,11 +497,14 @@ function answer(L,q,ok){
  if(P.reviewAnswer(k,ok,q.t!=='scelta'||qRecall(sid))&&L.kind==='ripasso'){L.rv++;P.gain(P.R().ripasso.xp_puntuale,true,P.plsOf(k));} // di progresso (sezione 6)
  const mmax=S.mmax||(S.mmax={}),reached=mmax[k]??m;
  ding(ok);if(ok){S.ok++;L.ok++;P.gain(m>=M.max?X.giusta_gia_3:X.giusta,false);}else{S.ko++;if(L.hearts0)L.hearts--;L.wrong.push(sid);}
+ const m3=nm>reached&&nm>=M.max&&!P.isQ(sid);
  if(nm>reached){mmax[k]=nm;P.gain(X.livello_nuovo,true,P.plsOf(k));}
  if(nm>m)L.up.push({k,sid,nm});
  if(q.t!=='scelta'||qRecall(sid))L.nonChoice++;
  if(L.kind==='esame')L.res.push({sat:q.slot.sat,ok});
  L.n++;L.qn++;L.si++;q.done=true;q.ok=ok;
+ // DEX fase 3: una battuta dopo la risposta, solo nei tipi ammessi (mai in prove valutate) e al massimo una ogni 3 risposte (dex-voce.js)
+ if(V.puoParlare(L.kind)){const dm=V.suRisposta(L.dx||(L.dx=V.nuovoStato()),{ok,timeout:!!q.timeout,maestria3:m3});if(dm)q.dxh=dexBolla(dm,{n:L.dx.run,nome:m3?info(sid).n:''});}
  save();head();refreshMastery();
  live(ok?'Esatto.':(q.timeout?'Tempo scaduto. ':'Non è giusto. ')+'La risposta è '+rightName(q)+'.');
  feedback(L,q);
@@ -530,7 +535,7 @@ function feedback(L,q){
   why=`<p>${said??`Hai indicato ${picked}. `}È <b>${esc(m.n)}</b>.</p>${alt}`+muscleHtml(m);}
  else{const m=mu(sid),good=goodBones(m,q.slot.role),r=roleName(q.slot.role);drawMuscle(m);if(!ok&&q.t==='tocco'&&P.bone(q.picked))mark(q.picked,'bad');
   why=`<p><b>${esc(m.n)}</b>: ${r} su <b>${esc(bonesName(good))}</b> (${esc(q.slot.role==='o'?m.ot:m.it)})${ok?'':q.timeout?' · tempo scaduto':`, non su ${picked}`}.</p>`+muscleHtml(m);}
- $('panel').innerHTML=headHtml(L)+`<div class="h fbh ${ok?'okh':'koh'}" id="lq" tabindex="-1">${ok?'✅ Esatto!':q.timeout?'⏱ Tempo scaduto':'❌ Non è giusto'}</div>${timed(L,q)?'':sw3(L,q.slot)}${why}${rivBtn(L,q)}<button class="btn" data-l="next">${last?(L.kind==='esame'&&L.caso?'Al caso clinico':'Vedi risultato'):'Avanti'}</button>`+foot(q.slot);
+ $('panel').innerHTML=headHtml(L)+`<div class="h fbh ${ok?'okh':'koh'}" id="lq" tabindex="-1">${ok?'✅ Esatto!':q.timeout?'⏱ Tempo scaduto':'❌ Non è giusto'}</div>${q.dxh||''}${timed(L,q)?'':sw3(L,q.slot)}${why}${rivBtn(L,q)}<button class="btn" data-l="next">${last?(L.kind==='esame'&&L.caso?'Al caso clinico':'Vedi risultato'):'Avanti'}</button>`+foot(q.slot);
  focusQ();
 }
 
@@ -598,8 +603,11 @@ function endScreen(L){
   `<button class="btn alt" data-l="quit">${ex?'Torna al pianeta':L.kind==='ripasso'&&!L.sat?'Torna all\'universo':'Torna al satellite'}</button>`;
  const exh=ex?`<p class="party ${L.passed?'okh':'koh'}">${L.passed?'✅ Esame superato':'❌ Esame non superato'}</p>${L.caso?`<p>Caso clinico: ${L.solved?'risolto':'non risolto'}</p>`:''}`+
   (!L.passed?`<p>${L.ok<L.need?`Servivano almeno ${L.need} risposte giuste. `:''}${L.weak?.length?`I satelliti più deboli: <b>${L.weak.map(s=>esc(s.nome)).join('</b> e <b>')}</b>. Ripassali e poi riprova: le domande saranno diverse.`:''}</p>`:''):'';
+ // DEX fase 3: una battuta sul risultato (anche dell'esame, a prova finita); la stessa se la schermata si ridisegna
+ if(L.dxEnd===undefined)L.dxEnd=V.puoParlare(L.kind,'fine')?dexBolla(V.momentoFine({kind:L.kind,passed:!!L.passed,satellite:(L.rewards||[]).some(r=>r.t==='satellite'),
+  cuori0:!!L.hearts0&&L.hearts<=0,stelle:L.stars,passo:done,giornoNuovo:'dxd' in L&&!!S.last&&S.last!==L.dxd,serie:S.streak|0}),{n:S.streak|0}):'';
  $('panel').innerHTML=`<div class="res"><div class="kick">Risultato</div><div class="h" id="lq" tabindex="-1">${title(L)}</div>${exh}${stars}<div class="rtiles"><div><b>${L.ok}/${L.n}</b><small>giuste</small></div><div><b>+${L.gain}</b><small>XP</small></div>${L.hearts0?`<div><b>${L.hearts>0?'❤️ '+L.hearts:'🖤 0'}</b><small>${L.hearts>0?'cuori':'cuori finiti'}</small></div>`:''}</div>
-  ${L.msg?`<p>${esc(L.msg)}</p>`:''}${rw}${done&&!rw&&L.kind==='lezione'?'<p class="party">✅ Passo fatto</p>':''}
+  ${L.dxEnd}${L.msg?`<p>${esc(L.msg)}</p>`:''}${rw}${done&&!rw&&L.kind==='lezione'?'<p class="party">✅ Passo fatto</p>':''}
   ${ups?`<div class="sub">Strutture salite di livello</div><ul class="ups">${ups}</ul>`:''}
   <div class="dayrow">${ring}<span>🔥 ${(S.streak||0)===1?'1 giorno di fila':(S.streak||0)+' giorni di fila'}${S.shields?` · 🛡 ${S.shields} scud${S.shields>1?'i':'o'}`:''}</span></div>${btns}</div>`;
  focusQ();

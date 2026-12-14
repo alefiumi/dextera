@@ -1,0 +1,105 @@
+/* DEX fase 3 (v0.141.0, piano approvato dall'autore il 14/12/2026): le battute già scritte di DEX. Solo dati, nessuna logica, niente AI.
+   Le regole su quando parla sono in dex-voce.js; il tono è in docs/dex/identita.md:
+   - curioso, caldo, un po' sornione; l'ironia è sulla situazione, mai sulla persona;
+   - italiano neutro rispetto al genere di chi legge (niente «Bentornato», «bravo/a», «pronto/a»);
+   - 4–16 parole per battuta, al massimo 2 frasi; niente fatti medici, niente pressione sulle serie, niente colpa per gli errori;
+   - nessuna battuta svela una risposta: DEX parla solo dopo la risposta o fuori dalle domande.
+   Segnaposto: {nome} (struttura), {n} (numero), sostituiti e messi in sicurezza da dex-voce.js.
+   Ogni momento: posa (file di ASSET in dex.js) e frasi. Per cambiare o aggiungere una battuta basta questo file (e APP_VERSION +1 in sw.js). */
+export const DIALOGHI=Object.freeze({
+ /* ---------- nelle lezioni, dopo la risposta (mai nella domanda) ---------- */
+ giusta_ripresa:{posa:'sornione',frasi:[
+  'Visto? L\'errore di prima ha fatto il suo lavoro.',
+  'Eccola. Un errore ben guardato vale più di una risposta fortunata.',
+  'Rotta corretta. Sbagliare prima ha aiutato a ricordare.',
+  'Ora sì: questa volta la memoria ha tenuto.']},
+ giusta_fila:{posa:'determinato',frasi:[
+  '{n} di fila: la mappa si disegna quasi da sola.',
+  '{n} giuste di seguito. Il ritmo c\'è.',
+  '{n} di fila. Queste strutture cominciano a sembrare familiari.',
+  'Ancora giusta: {n} di seguito, senza scossoni.']},
+ maestria:{posa:'felice',frasi:[
+  '{nome}: maestria piena raggiunta. Un punto fermo sulla mappa.',
+  'Maestria 3 per {nome}: territorio conosciuto.',
+  '{nome} arriva a maestria 3. Una rotta ormai sicura.',
+  'Maestria piena su {nome}. Il ripasso ne terrà viva la memoria.']},
+ errore:{posa:'pensieroso',frasi:[
+  'Non era questa. Guarda dove si trova davvero, poi si riparte.',
+  'Un errore adesso è una scoperta, non un voto.',
+  'Succede a chiunque studi sul serio. La spiegazione qui sotto aiuta.',
+  'Nessun problema: è proprio così che una struttura si fissa.',
+  'Strada sbagliata, ma ora la mappa è più chiara.']},
+ tempo:{posa:'pensieroso',frasi:[
+  'Il tempo è volato. Con calma: la risposta è qui sotto.',
+  'Tempo scaduto. Leggi la spiegazione, poi si riparte.',
+  'Il cronometro ha vinto questo giro. Al prossimo si recupera.']},
+
+ /* ---------- schermata del risultato ---------- */
+ esame_ok:{posa:'felice',frasi:[
+  'Esame superato: il titolo è meritato.',
+  'Esame superato. Un pianeta intero, attraversato fino in fondo.',
+  'Promozione sul campo: esame superato.']},
+ esame_ko:{posa:'determinato',frasi:[
+  'Non stavolta. Ripassa i satelliti indicati: le domande cambieranno.',
+  'Esame non superato, ma ora si sa dove lavorare.',
+  'Ogni tentativo mostra la rotta. I satelliti indicati sono il prossimo passo.']},
+ fine_satellite:{posa:'sorpreso',frasi:[
+  'Un satellite acceso! Da qui si vede più lontano.',
+  'Satellite acceso: un nuovo punto luminoso sulla mappa.',
+  'Si è acceso un satellite. Bella scoperta, davvero.']},
+ fine_cuori0:{posa:'pensieroso',frasi:[
+  'Cuori finiti, ma ora sai dove guardare. Riproviamo quando vuoi.',
+  'I cuori sono finiti, non la strada. Le sbagliate tornano presto.',
+  'Questa volta è andata così. Le strutture difficili ora hanno un nome.']},
+ traguardo:{posa:'felice',frasi:[
+  '{n} giorni di fila. Costanza, non fretta: funziona.',
+  '{n} giorni di seguito a bordo. Bella rotta.',
+  'Traguardo: {n} giorni di fila. Il viaggio continua.']},
+ giorno:{posa:'felice',frasi:[
+  'Anche oggi a bordo: il giorno conta per la serie.',
+  'Il giorno di studio conta già per la serie.',
+  'Oggi si è studiato abbastanza perché conti per la serie.']},
+ fine_stelle3:{posa:'felice',frasi:[
+  'Tre stelle: questa zona ormai è territorio conosciuto.',
+  'Tre stelle piene. Una rotta percorsa senza esitazioni.',
+  'Tutte e tre le stelle. Questa lezione ha lasciato il segno.']},
+ fine_passo:{posa:'determinato',frasi:[
+  'Passo fatto. Il prossimo è già sulla mappa.',
+  'Un passo in più completato: la rotta prosegue.',
+  'Passo fatto. Si può proseguire o fermarsi qui, a scelta.']},
+ fine:{posa:'curioso',frasi:[
+  'Lezione finita. Ogni giro aggiunge qualcosa alla mappa.',
+  'Fatto. Le strutture viste oggi torneranno nel ripasso.',
+  'Un altro pezzo di mappa esplorato.',
+  'Finita. Una pausa ora aiuta a fissare quanto visto.']},
+
+ /* ---------- Universo: primo accesso del giorno (una volta al giorno) ---------- */
+ saluto_mattina:{posa:'curioso',frasi:[
+  'Buongiorno! Una rotta breve per cominciare?',
+  'Mattina: buon momento per il ripasso del giorno.',
+  'Eccoci di nuovo a bordo. Da dove riprendiamo?']},
+ saluto_pomeriggio:{posa:'curioso',frasi:[
+  'Buon pomeriggio. Da dove riprendiamo?',
+  'Eccoci di nuovo a bordo. Quale sistema oggi?',
+  'Pomeriggio di esplorazione? La mappa aspetta.']},
+ saluto_sera:{posa:'curioso',frasi:[
+  'Buonasera. Anche dieci minuti bastano per un passo.',
+  'Sera tranquilla: un ripasso breve prima di chiudere?',
+  'Eccoci di nuovo a bordo. Una rotta corta, stasera?']},
+
+ /* ---------- stati vuoti ---------- */
+ vuoto_atlante:{posa:'curioso',frasi:[
+  'Questo sistema si studia a quiz: l\'atlante vive negli altri.',
+  'Qui niente figure da esplorare. Le domande dell\'Universo aspettano.']},
+ vuoto_palestra:{posa:'curioso',frasi:[
+  'Qui niente giochi: questa galassia si allena sui quesiti.',
+  'Palestra vuota in questa galassia. I quesiti dell\'Universo fanno da allenamento.']},
+
+ /* ---------- modalità copilota: toccando DEX nell'Universo (consigli generali, nessun dato dello studente: quelli sono la fase 4) ---------- */
+ consiglio:{posa:'sornione',frasi:[
+  'Continua riparte dal passo lasciato a metà.',
+  'Il Ripasso del giorno è il modo più breve per non dimenticare.',
+  'Una struttura sbagliata torna presto: è fatto apposta.',
+  'Nell\'atlante le strutture del sistema aperto si vedono in 2D e 3D.',
+  '«Lo so già» mette alla prova senza spiegazioni, se la materia è familiare.']}
+});

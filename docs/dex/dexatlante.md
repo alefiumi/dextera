@@ -81,9 +81,9 @@ Oggi tutte le forme mostrano il segnaposto: nessun disegno esiste (vedi [identit
 |---|---|---|
 | «corso selezionato» | due livelli: galassia (percorso: Completo, MCB, UCBM, LUISS) e sistema (corso: 11 in `mappa.json`, 4 con l'atlante) | il contesto è il sistema aperto, `P.corso()` |
 | una Home | non c'è: la scheda iniziale è l'Universo | DEX nel riquadro dell'Universo e in «Cosa studi?» |
-| eventi `app_open`, `quiz_correct`, `atlas_structure_selected`… | non esistono; ci sono `dextera-risposta`, `dextera-3d`, `dextera-atlante3d` e ora `dextera-corso` | da adattare nella Fase 3 (adattatore degli eventi) |
-| `assessmentActive` nel contesto | le prove sono `app.L.kind` (`esame`, simulazione UCBM `sim`, prove LUISS `amm`) | da mappare nella Fase 3, chiuso di default |
-| motore `starter/` (dialoghi, modalità, schema di risposta) e test Node | nessun dialogo in Fase 1 | non copiato: è Fase 3 |
+| eventi `app_open`, `quiz_correct`, `atlas_structure_selected`… | non esistono; ci sono `dextera-risposta`, `dextera-3d`, `dextera-atlante3d` e ora `dextera-corso` | DEX fase 3 (v0.141.0): niente adattatore, i momenti sono agganciati dove succedono (`answer`, `endScreen` in `lezione.js`, `renderPath`) |
+| `assessmentActive` nel contesto | le prove sono `app.L.kind` (`esame`, simulazione UCBM `sim`, prove LUISS `amm`) | DEX fase 3: elenco dei tipi in cui DEX parla (`PARLA_RISPOSTA` in `js/dex-voce.js`), gli altri tacciono |
+| motore `starter/` (dialoghi, modalità, schema di risposta) e test Node | nessun dialogo in Fase 1 | DEX fase 3: motore piccolo scritto da capo (`js/dex-voce.js`), prove in `docs/dex/voce.test.mjs` |
 | cartella `js/dex/` con più file e `css/dex.css` | moduli piatti in `js/`, un solo `css/style.css` | un modulo `js/dex.js`, stili in fondo a `style.css` |
 | fasi A–D | fasi 0–5 dell'autore | valgono quelle dell'autore ([roadmap.md](roadmap.md)) |
 | nome «DexAtlante — Atlante anatomico» | lettori di schermo e spazio sul telefono | «DexAtlante, atlante anatomico 2D e 3D» nell'etichetta, «atlante anatomico» come sottotitolo |

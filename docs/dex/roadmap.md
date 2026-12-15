@@ -24,6 +24,7 @@ Non si passa da soli alla fase successiva: ogni fase parte solo con il via dell'
 | DEX fase 3 | assistente contestuale con dialoghi già scritti, senza modelli linguistici, offline | fatta (v0.141.0–0.143.0), pubblicata (14/12/2026) |
 | DEX fase 4 | tutor con regole fisse sui dati veri dello studente (maestria, ripasso, errori) | fatta (v0.170.0, 15/12/2026): elenco dei consigli approvato dall'autore |
 | DEX fase 5 | assistente con AI, solo con l'approvazione esplicita dell'autore: backend, nessuna chiave nel frontend, facoltativo, offline preservato | **in attesa** (deciso dall'autore il 15/12/2026: non si fa finché non la chiede lui; troppo presto e non necessaria) |
+| DEX nel gestionale | battute modificabili e verificabili dal gestionale, poi diramazioni con trigger, immagini e animazioni ([gestionale.md](gestionale.md)) | rilascio 1 fatto (v0.172.0, 15/12/2026); rilasci 2 e 3 da fare |
 
 In DEX fase 1 non si usa nessun servizio di intelligenza artificiale.
 
@@ -169,6 +170,8 @@ animazioni lavorano sul segnaposto e useranno i disegni da soli quando saranno i
 | 13/12/2026 | Documentazione in `docs/dex/` (non c'era una cartella di documentazione; richiesta dall'autore) | sviluppo |
 | 14/12/2026 | DEX fase 3: momenti, posizione del fumetto, tre modalità (contestuale di base), silenzio nelle prove valutate, battute di esempio | autore (piano approvato) |
 | 14/12/2026 | Regole in `js/dex-voce.js`, battute in `js/dex-dialoghi.js`; prove con `node --test` in `docs/dex/voce.test.mjs`; «Lo so già» e sfide della Flotta contano come prove | sviluppo |
+| 15/12/2026 | DEX fase 5 (AI) in attesa finché l'autore non la chiede: troppo presto e non necessaria | autore |
+| 15/12/2026 | Battute di DEX nel gestionale (bozza, «Pubblica», versioni, «verificata»); poi diramazioni con trigger da un elenco fisso, immagini e animazioni; tre rilasci | autore (proposta approvata) |
 
 ## Criteri di accettazione della DEX fase 1 e risultati
 Provato in locale con `python3 -m http.server` (configurazione «dextera» del pannello del browser, porta 8790) nel browser integrato

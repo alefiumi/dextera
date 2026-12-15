@@ -2,7 +2,7 @@
    - Nomi dell'interfaccia in un punto solo (NOMI, in nomi.js): il nome della sezione Atlante si cambia lì.
      Identificatori, schede (`atlas`), chiavi salvate (`dextera-atlante`…) e cartelle (`atlante/`) restano quelli di prima.
    - Immagini di DEX: ASSET elenca i file in img/dex/ (disegni dell'autore dalla v0.139.0). Senza file si disegna un segnaposto
-     dichiarato (classe .dex-ph). Per cambiare un disegno: il file in img/dex/, il nome qui in ASSET, il file in APP_FILES di sw.js e APP_VERSION +1.
+     dichiarato (classe .dex-ph). Per cambiare un disegno: il file in img/dex/, il nome in ASSET (js/dex-dialoghi.js), il file in APP_FILES di sw.js e APP_VERSION +1.
    - Contesto di DexAtlante: viene solo dal corso aperto nell'app (P.corso(), il sistema scelto nell'Universo). Nessuna seconda scelta.
    DEX fase 2 (v0.135.0): animazioni brevi solo CSS (comparsa, metamorfosi), interrompibili; con «riduci movimento» niente comparsa e metamorfosi in sola dissolvenza;
    niente AI (fasi 4–5, solo documentate).
@@ -10,6 +10,7 @@
 import {app} from './state.js';
 import * as P from './percorso.js';
 import * as V from './dex-voce.js';
+import {ASSET} from './dex-dialoghi.js';
 
 import {NOMI} from './nomi.js';
 export {NOMI};                 // nomi a tema: il file piccolo che usa anche l'atlante 3D
@@ -17,15 +18,7 @@ export {NOMI};                 // nomi a tema: il file piccolo che usa anche l'a
 /* Pose (brief in docs/dex/identita.md, prompt in docs/dex/prompt-disegni.md). Valore = nome del file in img/dex/; null = segnaposto.
    v0.139.0: disegni dell'autore (generati con un'AI dalla tavola concept, 14/12/2026), WebP 256 px con trasparenza. L'icona piccola dedicata
    non c'è ancora: per ora l'icona usa DEX curioso, che resta leggibile anche a 24 px. */
-export const ASSET=Object.freeze({
- naturale:'dex-neutral.webp',
- curioso:'dex-curious.webp',
- icona:'dex-curious.webp',
- felice:'dex-happy.webp',assonnato:'dex-sleepy.webp',pensieroso:'dex-thoughtful.webp',sorpreso:'dex-surprised.webp',determinato:'dex-determined.webp',sornione:'dex-sly.webp',
- // forme di metamorfosi (solo illustrazioni stilizzate, mai al posto dei modelli anatomici)
- 'forma-cuore':'dex-morph-heart.webp','forma-encefalo':'dex-morph-brain.webp','forma-osso':'dex-morph-femur.webp',
- 'forma-neurone':'dex-morph-neuron.webp','forma-polmoni':'dex-morph-lungs.webp'
-});
+export {ASSET}; // v0.172.0: l'elenco sta in dex-dialoghi.js (solo dati), così lo leggono anche il gestionale e dex-battute.js
 
 /* Forme di metamorfosi: emoji usata come segnaposto se manca il file, e nome della forma. */
 const FORMA={cuore:['🫀','cuore'],encefalo:['🧠','encefalo'],osso:['🦴','osso'],neurone:['✳️','neurone'],polmoni:['🫁','polmoni']};

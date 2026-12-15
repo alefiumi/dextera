@@ -6,6 +6,7 @@ import {applyCorr,refreshCorr} from './correzioni.js';
 import {applyRegole,refreshRegole} from './regole.js';
 import {applyStruttura,refreshStruttura} from './struttura.js';
 import {applyPacchetti,refreshPacchetti} from './pacchetti.js';
+import {refreshDexBattute} from './dex-battute.js';
 
 // ogni file passa dalle correzioni dei docenti accettate (js/correzioni.js) prima di essere usato
 const getRaw=f=>fetch('content/'+f).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.json();})
@@ -14,10 +15,10 @@ const getRaw=f=>fetch('content/'+f).then(r=>{if(!r.ok)throw new Error(f+': HTTP 
 export async function loadContent(){
  // correzioni accettate dopo l'ultima apertura: si chiedono al server insieme all'indice (al massimo 1,5 s; senza rete la copia di prima)
  // e regole e badge (js/regole.js) e struttura dei corsi e dei percorsi (js/struttura.js) pubblicati dal gestionale, nello stesso tempo
- // e i pacchetti di contenuto (js/pacchetti.js: giochi ed esercizi della Palestra)
- const corr=refreshCorr(1500),reg=refreshRegole(1500),str=refreshStruttura(1500),pk=refreshPacchetti(1500);
+ // e i pacchetti di contenuto (js/pacchetti.js: giochi ed esercizi della Palestra) e le battute di DEX (js/dex-battute.js, v0.172.0)
+ const corr=refreshCorr(1500),reg=refreshRegole(1500),str=refreshStruttura(1500),pk=refreshPacchetti(1500),dx=refreshDexBattute(1500);
  const idx=await getRaw('index.json');
- await Promise.all([corr,reg,str,pk]);
+ await Promise.all([corr,reg,str,pk,dx]);
  // ?v= dice al service worker di servire tutti i file della stessa versione dell'indice.
  const get=f=>getRaw(f+'?v='+encodeURIComponent(idx.version));
  // file del percorso (fase 1): mappa delle competenze, dati delle lezioni, regole e percorso pubblicato (content/percorsi/)

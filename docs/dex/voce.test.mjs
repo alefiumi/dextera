@@ -150,3 +150,26 @@ test('v0.170.0 (fase 4): consigli nell\'ordine dell\'elenco, singolare e plurale
  assert.equal(V.momentoFine({kind:'lezione',passo:true,difficile:true}),'fine_passo');
  localStorage.removeItem('dextera-dex-consiglio');assert.equal(V.daConsigliare('2026-12-15'),true);V.segnaConsiglio('2026-12-15');assert.equal(V.daConsigliare('2026-12-15'),false);
 });
+
+// v0.172.0: battute pubblicate dal gestionale (js/dex-battute.js)
+test('battute del gestionale: controlli e sostituzione con ripiego sul codice',async()=>{
+ const B=await import('../../js/dex-battute.js');
+ const {TOUR,CONSIGLI}=await import('../../js/dex-dialoghi.js');
+ const C=B.codice();
+ for(const [k,o] of Object.entries(C))for(const r of o.righe)assert.equal(B.erroreRiga(k,r,true),'',k+': '+r.t); // il codice rispetta le regole
+ assert.match(B.erroreRiga('errore',{t:'Con {nome} non vale qui.'}),/Segnaposto sconosciuto/);
+ assert.equal(B.erroreRiga('maestria',{t:'{nome} è tua ormai, davvero.'}),'');
+ assert.match(B.erroreRiga('errore',{t:'<b>niente</b> HTML qui'}),/< e >/);
+ assert.match(B.erroreRiga('errore',{t:'Troppo corta'},true),/2 parole/);
+ assert.match(B.erroreRiga('tour.fine',{t:'Senza posa non va bene.'}),/posa/);
+ assert.equal(B.POSE.includes('forma-osso'),false);
+ const n=B.applicaBattute({errore:{posa:'felice',righe:[{t:'Una battuta nuova per la prova.'},{t:'<i>scartata</i>'}]},giorno:{righe:[{t:'Con {xyz} non vale.'}]},
+  'tour.fine':{righe:[{t:'Ultima battuta del giro guidato.',p:'sorpreso'}]},consiglio_esame:{righe:[{t:"{manca} {g} all'esame di {nome}: si ripassa."}]}});
+ assert.equal(n,3);
+ assert.deepEqual([DIALOGHI.errore.posa,DIALOGHI.errore.frasi],['felice',['Una battuta nuova per la prova.']]);
+ assert.equal(DIALOGHI.giorno.frasi.length,C.giorno.righe.length);                  // nessuna valida: restano quelle del codice
+ assert.deepEqual(TOUR.fine,[{posa:'sorpreso',testo:'Ultima battuta del giro guidato.'}]);
+ assert.equal(CONSIGLI.consiglio_esame.frasi[0],"{manca} {g} all'esame di {nome}: si ripassa.");
+ B.applicaBattute(null);                                                            // versione ritirata: tutto come nel codice
+ assert.equal(DIALOGHI.errore.posa,C.errore.posa);assert.equal(DIALOGHI.errore.frasi.length,C.errore.righe.length);assert.equal(TOUR.fine.length,C['tour.fine'].righe.length);
+});

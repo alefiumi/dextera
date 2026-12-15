@@ -5,7 +5,18 @@
    - 4–16 parole per battuta, al massimo 2 frasi; niente fatti medici, niente pressione sulle serie, niente colpa per gli errori;
    - nessuna battuta svela una risposta: DEX parla solo dopo la risposta o fuori dalle domande.
    Segnaposto: {nome} (struttura), {n} (numero), sostituiti e messi in sicurezza da dex-voce.js.
-   Ogni momento: posa (file di ASSET in dex.js) e frasi. Per cambiare o aggiungere una battuta basta questo file (e APP_VERSION +1 in sw.js). */
+   Ogni momento: posa (file di ASSET qui sotto) e frasi. Per cambiare o aggiungere una battuta basta questo file (e APP_VERSION +1 in sw.js). */
+/* Pose e forme di DEX: file in img/dex/ (prima in dex.js, che lo riesporta; v0.172.0). */
+export const ASSET=Object.freeze({
+ naturale:'dex-neutral.webp',
+ curioso:'dex-curious.webp',
+ icona:'dex-curious.webp',
+ felice:'dex-happy.webp',assonnato:'dex-sleepy.webp',pensieroso:'dex-thoughtful.webp',sorpreso:'dex-surprised.webp',determinato:'dex-determined.webp',sornione:'dex-sly.webp',
+ // forme di metamorfosi (solo illustrazioni stilizzate, mai al posto dei modelli anatomici)
+ 'forma-cuore':'dex-morph-heart.webp','forma-encefalo':'dex-morph-brain.webp','forma-osso':'dex-morph-femur.webp',
+ 'forma-neurone':'dex-morph-neuron.webp','forma-polmoni':'dex-morph-lungs.webp'
+});
+
 export const DIALOGHI=Object.freeze({
  /* ---------- nelle lezioni, dopo la risposta (mai nella domanda) ---------- */
  giusta_ripresa:{posa:'sornione',frasi:[

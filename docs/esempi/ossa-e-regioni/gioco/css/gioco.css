@@ -16,5 +16,9 @@ header h1{margin:0;font-size:1.25rem}
 .scelte button.ko{background:#fee2e2;border-color:#dc2626}
 .scelte button:disabled{cursor:default}
 .esito{min-height:1.5em;font-weight:600;margin:14px 0 0}
+.perche{margin:6px 0 0;line-height:1.45;color:#33443f}
+.perche:empty{display:none}
+.avanti{display:block;width:100%;margin-top:16px;font:inherit;font-size:1rem;font-weight:700;padding:14px;border:0;border-radius:14px;background:#0f766e;color:#fff;cursor:pointer}
+.avanti[hidden]{display:none}
 #fine{text-align:center;padding-top:30px}
 .grande{font-size:2.2rem;font-weight:800;margin:0 0 8px}

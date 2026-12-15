@@ -13,7 +13,7 @@
     var o=ossa[k];
     $('n').textContent='Osso '+(k+1)+' di '+n;
     $('osso').textContent=o.nome;
-    $('esito').textContent='';
+    $('esito').textContent='';$('perche').textContent='';$('avanti').hidden=true;
     $('avanz').style.width=(k/n*100)+'%';
     var box=$('scelte');box.innerHTML='';
     regioni.forEach(function(r){
@@ -28,9 +28,12 @@
     for(var i=0;i<bs.length;i++){bs[i].disabled=true;if(regioni[i].id===o.r)bs[i].classList.add('ok');}
     if(giusta){punti++;$('punti').textContent=punti;$('esito').textContent='Giusto!';}
     else{b.classList.add('ko');$('esito').textContent='No: '+o.nome+' → '+nomeDi(o.r)+'.';}
+    $('perche').textContent=o.perche||'';
     if(window.DEXTERA)DEXTERA.risposta(o.id,giusta);
-    setTimeout(function(){k++;if(k<n)mostra();else fine();},giusta?700:1600);
+    // spiegazione da leggere con calma: si va avanti con «Avanti»
+    var av=$('avanti');av.hidden=false;av.textContent=k+1<n?'Avanti':'Vedi il risultato';av.focus();
   }
+  $('avanti').addEventListener('click',function(){k++;if(k<n)mostra();else fine();});
   function fine(){
     $('avanz').style.width='100%';
     $('gioco').hidden=true;$('fine').hidden=false;

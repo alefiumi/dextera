@@ -1,7 +1,7 @@
 {
   "formato": 1,
   "id": "ossa-e-regioni",
-  "versione": "1.0.1",
+  "versione": "1.1.0",
   "tipo": "giochi",
   "ambito": "anatomia",
   "titolo": "Ossa e regioni (gioco HTML di prova)",
@@ -28,18 +28,18 @@
           {"id": "arto-inf", "nome": "Arto inferiore"}
         ],
         "ossa": [
-          {"id": "occipitale", "nome": "Osso occipitale", "r": "cranio"},
-          {"id": "sfenoide", "nome": "Sfenoide", "r": "cranio"},
-          {"id": "temporale", "nome": "Osso temporale", "r": "cranio"},
-          {"id": "sterno", "nome": "Sterno", "r": "tronco"},
-          {"id": "sacro", "nome": "Osso sacro", "r": "tronco"},
-          {"id": "atlante", "nome": "Atlante (C1)", "r": "tronco"},
-          {"id": "omero", "nome": "Omero", "r": "arto-sup"},
-          {"id": "radio", "nome": "Radio", "r": "arto-sup"},
-          {"id": "scafoide", "nome": "Scafoide (carpo)", "r": "arto-sup"},
-          {"id": "femore", "nome": "Femore", "r": "arto-inf"},
-          {"id": "patella", "nome": "Patella (rotula)", "r": "arto-inf"},
-          {"id": "calcagno", "nome": "Calcagno", "r": "arto-inf"}
+          {"id": "occipitale", "nome": "Osso occipitale", "r": "cranio", "perche": "Forma la parte posteriore e la base del cranio; dal suo foro magno l'encefalo continua nel midollo spinale."},
+          {"id": "sfenoide", "nome": "Sfenoide", "r": "cranio", "perche": "Osso a forma di farfalla al centro della base del cranio; nella sella turcica accoglie l'ipofisi."},
+          {"id": "temporale", "nome": "Osso temporale", "r": "cranio", "perche": "Sta sui lati del cranio: contiene l'orecchio medio e interno e si articola con la mandibola."},
+          {"id": "sterno", "nome": "Sterno", "r": "tronco", "perche": "Sta al centro della parete anteriore del torace; vi si articolano le clavicole e le cartilagini delle prime sette coste."},
+          {"id": "sacro", "nome": "Osso sacro", "r": "tronco", "perche": "Cinque vertebre sacrali fuse: è il tratto della colonna sopra il coccige e chiude il bacino dietro, tra le due ossa dell'anca."},
+          {"id": "atlante", "nome": "Atlante (C1)", "r": "tronco", "perche": "Prima vertebra cervicale: non ha corpo vertebrale, sostiene il cranio e si articola con i condili dell'osso occipitale."},
+          {"id": "omero", "nome": "Omero", "r": "arto-sup", "perche": "Osso del braccio: va dalla spalla, dove si articola con la scapola, al gomito, dove si articola con radio e ulna."},
+          {"id": "radio", "nome": "Radio", "r": "arto-sup", "perche": "Osso dell'avambraccio dal lato del pollice: nella pronazione e nella supinazione ruota attorno all'ulna."},
+          {"id": "scafoide", "nome": "Scafoide (carpo)", "r": "arto-sup", "perche": "Osso della fila prossimale del carpo, al polso dal lato del pollice; è l'osso del carpo che si frattura più spesso."},
+          {"id": "femore", "nome": "Femore", "r": "arto-inf", "perche": "Osso della coscia, il più lungo del corpo: va dall'anca al ginocchio."},
+          {"id": "patella", "nome": "Patella (rotula)", "r": "arto-inf", "perche": "Osso sesamoide dentro il tendine del quadricipite, davanti al ginocchio."},
+          {"id": "calcagno", "nome": "Calcagno", "r": "arto-inf", "perche": "Osso del tarso che forma il tallone; vi si inserisce il tendine calcaneale (d'Achille)."}
         ]
       }
     }

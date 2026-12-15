@@ -15,6 +15,7 @@ import {scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
 export const SQL_ENTI='supabase/migrations/20270104090000_dextera_enti.sql';
 export const SQL_APP='supabase/migrations/20270114090000_dextera_enti_app.sql';
+export const SQL_ACCESSO='supabase/migrations/20270115090000_dextera_enti_accesso.sql';
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, N, loadUser}
 export const initEnti=h=>{H=h;};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
@@ -176,44 +177,77 @@ function marchioHtml(d){
     const sc_=t==='scuro'&&ls,lo=t==='scuro'?(ls||lg):(lg||ls),neg=t==='scuro'?!!ls:!lg,k=(t==='scuro'?ls:lg)?(t==='scuro'?'scalas':'scala'):(t==='scuro'?'scala':'scalas'),c=t==='scuro'&&!nocol?(auto?col:cols):(nocol?'#0f766e':col);
     return `<div class="emprev ${t}" style="--c:${e_(c)}" aria-hidden="true">${lo?`<span class="emimg"><img src="${e_(lo)}" alt="" data-k="${k}" style="transform:scale(${(k==='scalas'?scs:sc)/100})"${neg?' class="neg"':''}></span>`:''}<b>${e_(v('app_nome','')||m.nome||appNome(d))}</b><small>${e_(d.nome)}${en.app&&!en.app.err&&(en.ad?.senza??en.app.senza_dextera)?'':' · con Dextera'}</small><span class="embtn" style="color:${suAcc(c)}">Pulsante</span></div>`;}).join('')}</div>`:''}</div>`;
 }
-/* ---------- app installata (v0.184.0, file 20270114090000_dextera_enti_app.sql, Edge Function dextera-manifest) ----------
-   Nome breve, icona (il gestionale la prepara: 512×512 su un fondo, versione con margine per Android, favicon 64×64), «Nascondi con Dextera».
-   Valgono per l'app aperta e installata dal dominio dell'ente. en.ad: bozza {src (ImageBitmap dell'immagine scelta), fsrc (favicon), icona,
-   icona_m, favicon, sfondo, dim, ffondo, ftrasp, breve, senza} finché non si salva. */
+/* ---------- app installata e accesso (v0.184.0 e v0.185.0, file 20270114090000_dextera_enti_app.sql e 20270115090000_dextera_enti_accesso.sql,
+   Edge Function dextera-manifest) ----------
+   Nome breve, icona (il gestionale la prepara: 512×512 su un fondo, versione con margine per Android, favicon 64×64), «Nascondi con Dextera»,
+   immagine della schermata d'accesso in positivo e in negativo e quale mostrare. Ogni parte ha accanto l'anteprima di quella salvata (o di
+   quella in uso ora, se non c'è) e della bozza. en.ad: bozza {src (canvas dell'immagine scelta), fsrc (favicon), icona, icona_m, favicon, sfondo,
+   dim, ffondo, ftrasp, breve, senza, acc, accS, usa} finché non si salva. */
 const ICON_DIM=80;
+// domini con i file fissi di enti/<dominio>/ (DOMINI in js/marchio.js): finché l'ente non salva un'icona, l'app installata usa quelli
+const FISSI={'edu.aba2020.it':1};
 function appHtml(d){
- const en=E(),a=en.app;
- if(!a)return '<div class="box"><h3>📱 App installata</h3><p class="mut">Carico…</p></div>';
- if(a.err)return `<div class="box"><h3>📱 App installata</h3><p class="mut">${e_(a.err)}</p></div>`;
- const b=en.ad||{},v=(k,x)=>b[k]!==undefined?b[k]:x;
+ const en=E(),a=en.app,T='📱 App installata e schermata d\'accesso';
+ if(!a)return `<div class="box"><h3>${T}</h3><p class="mut">Carico…</p></div>`;
+ if(a.err)return `<div class="box"><h3>${T}</h3><p class="mut">${e_(a.err)}</p></div>`;
+ const b=en.ad||{},v=(k,x)=>b[k]!==undefined?b[k]:x,m=d.marchio||{};
  const ic=v('icona',a.icona),im=v('icona_m',a.icona_m),fv=v('favicon',a.favicon),sf=v('sfondo',a.sfondo||'#ffffff'),senza=v('senza',!!a.senza_dextera),
-  br=v('breve',a.breve||''),nome=a.nome||d.nome,dim=v('dim',ICON_DIM),ff=v('ffondo',a.colore||'#0f766e'),ft=v('ftrasp',false);
- const dom=d.dominio;
- return `<div class="box" aria-labelledby="ea-t"><h3 id="ea-t">📱 App installata</h3>
-  <p class="small mut">Nome e icona dell'app quando la si installa dal dominio dell'ente${dom?` (<code>${e_(dom)}</code>)`:' (prima scrivi il dominio in «Marchio e dominio»)'}: schermata Home, Dock, barra delle applicazioni, finestra «Installa app», icona della scheda del browser. Valgono subito, senza aggiornare l'app; chi l'ha già installata vede l'icona nuova quando il browser ricontrolla (su iPhone va reinstallata).</p>
+  br=v('breve',a.breve||''),nome=a.nome||d.nome,dim=v('dim',ICON_DIM),ff=v('ffondo',a.colore||'#0f766e'),ft=v('ftrasp',false),
+  acc=v('acc',a.accesso||null),accS=v('accS',a.accesso_scuro||null),usa=v('usa',a.accesso_usa||'');
+ const dom=d.dominio,fisso=dom&&FISSI[dom],sotto=e_(br||nome.slice(0,15));
+ // icona e favicon in uso ora se l'ente non ne ha salvata una
+ const icOra=ic||(fisso?`../enti/${dom}/icon-512.png`:'../icons/icon-512.png'),imOra=im||ic||(fisso?`../enti/${dom}/icon-maskable-512.png`:'../icons/icon-512.png'),
+  fvOra=fv||ic||(fisso?`../enti/${dom}/favicon.png`:'../icons/icon-192.png');
+ const stato=(x,bz,y)=>`<small class="eapst">${bz?'Bozza, non ancora salvata':x?'Salvata':y}</small>`;
+ const altIc=fisso?'In uso ora (file fisso del dominio)':'In uso ora: icona di Dextera';
+ // schermata d'accesso: quale immagine si vede (stessa regola di js/marchio.js)
+ const scelta=usa==='positivo'?(acc||accS):usa==='negativo'?(accS||acc):(accS||acc),neg=!!scelta&&scelta===accS;
+ const lo=scelta||m.logo_scuro||m.logo,loNeg=scelta?neg:!!m.logo_scuro,tag=senza?(m.ente&&m.ente!==nome?m.ente:''):((d.nome&&d.nome!==nome?d.nome+' · ':'')+'con Dextera');
+ const bz=k=>en.ad&&en.ad[k]!==undefined;
+ return `<div class="box" aria-labelledby="ea-t"><h3 id="ea-t">${T}</h3>
+  <p class="small mut">Nome e icona dell'app quando la si installa dal dominio dell'ente${dom?` (<code>${e_(dom)}</code>)`:' (prima scrivi il dominio in «Marchio e dominio»)'}: schermata Home, Dock, barra delle applicazioni, finestra «Installa app», icona della scheda del browser. Valgono subito, senza aggiornare l'app; chi l'ha già installata vede l'icona nuova quando il browser ricontrolla (su iPhone va reinstallata). L'immagine della schermata d'accesso vale per tutti i membri dell'ente e per chi apre il suo link o il suo dominio.</p>
   <form id="eappf" class="emf">
    <div class="row"><label class="f">Nome breve, sotto l'icona (max 15 caratteri)<input name="breve" maxlength="15" value="${e_(br)}" placeholder="${e_(nome.slice(0,15))}"></label></div>
    <label class="ck"><input type="checkbox" name="senza"${senza?' checked':''}> Nascondi «con Dextera» (titolo della pagina, schermata d'avvio, nome dell'app installata)</label>
    <fieldset><legend>Icona dell'app</legend>
-    <div class="row"><button type="button" class="btn" data-a="eicona">🖼 Scegli l'immagine…</button>${ic?'<button type="button" class="btn" data-a="eiconavia">Togli l\'icona</button>':''}</div>
-    <input type="file" id="eiconaf" accept="image/png,image/jpeg,image/webp" hidden>
-    <span class="small mut">Meglio un'immagine quadrata di almeno 512×512 (PNG, JPEG o WebP). Il gestionale la mette al centro di un quadrato con il fondo scelto e prepara anche la versione con il margine per Android (che ritaglia l'icona a cerchio o a goccia).</span>
-    ${b.src?`<div class="row"><label class="f emc">Fondo<input type="color" name="sfondo" value="${e_(sf)}"></label>
-     <label class="f emsc"><span>Dimensione dell'immagine nell'icona <output>${dim}%</output></span><input type="range" name="dim" min="50" max="100" step="5" value="${dim}"></label></div>`:
-     ic?`<input type="hidden" name="sfondo" value="${e_(sf)}">`:''}
+    <div class="eapsez"><div class="eapprev" aria-hidden="true">
+      <figure><img src="${e_(icOra)}" alt="" class="eapic"><figcaption>${sotto}</figcaption><small>iPhone, computer</small></figure>
+      <figure><img src="${e_(imOra)}" alt="" class="eapic tondo"><figcaption>${sotto}</figcaption><small>Android</small></figure></div>
+     <div>${stato(ic,bz('icona'),altIc)}
+      <div class="row"><button type="button" class="btn" data-a="eicona">🖼 ${ic?'Cambia':'Scegli'} l'immagine…</button>${ic?'<button type="button" class="btn" data-a="eiconavia">Togli l\'icona</button>':''}</div>
+      <input type="file" id="eiconaf" accept="image/png,image/jpeg,image/webp" hidden>
+      <span class="small mut">Meglio un'immagine quadrata di almeno 512×512 (PNG, JPEG o WebP). Il gestionale la mette al centro di un quadrato con il fondo scelto e prepara anche la versione con il margine per Android (che ritaglia l'icona a cerchio o a goccia).</span>
+      ${b.src?`<div class="row"><label class="f emc">Fondo<input type="color" name="sfondo" value="${e_(sf)}"></label>
+       <label class="f emsc"><span>Dimensione dell'immagine nell'icona <output>${dim}%</output></span><input type="range" name="dim" min="50" max="100" step="5" value="${dim}"></label></div>`:''}
+     </div></div>
    </fieldset>
    <fieldset><legend>Favicon (icona della scheda del browser)</legend>
-    <div class="row"><button type="button" class="btn" data-a="efav">🔖 Scegli la favicon…</button>${b.fsrc||(a.favicon&&b.favicon!==null)?'<button type="button" class="btn" data-a="efavvia">Usa l\'icona dell\'app</button>':''}</div>
-    <input type="file" id="efavf" accept="image/png,image/jpeg,image/webp" hidden>
-    <span class="small mut">Facoltativa: senza, la scheda mostra l'icona dell'app rimpicciolita. Un logo bianco su fondo trasparente non si vede sulle schede chiare: mettilo su un fondo colorato.</span>
-    ${b.fsrc?`<div class="row"><label class="f emc">Fondo<input type="color" name="ffondo" value="${e_(ff)}"></label><label class="ck"><input type="checkbox" name="ftrasp"${ft?' checked':''}> Fondo trasparente</label></div>`:''}
+    <div class="eapsez"><div class="eapprev chiaro" aria-hidden="true"><span class="eaptab"><img src="${e_(fvOra)}" alt="" width="16" height="16"><span>${e_(senza?nome:nome+' – con Dextera')}</span></span><img src="${e_(fvOra)}" alt="" class="eapfav"></div>
+     <div>${stato(fv,bz('favicon'),ic?'Uguale all\'icona dell\'app':fisso?'In uso ora (file fisso del dominio)':'In uso ora: favicon di Dextera')}
+      <div class="row"><button type="button" class="btn" data-a="efav">🔖 ${fv?'Cambia':'Scegli'} la favicon…</button>${fv?'<button type="button" class="btn" data-a="efavvia">Usa l\'icona dell\'app</button>':''}</div>
+      <input type="file" id="efavf" accept="image/png,image/jpeg,image/webp" hidden>
+      <span class="small mut">Facoltativa: senza, la scheda mostra l'icona dell'app rimpicciolita. Un logo bianco su fondo trasparente non si vede sulle schede chiare: mettilo su un fondo colorato.</span>
+      ${b.fsrc?`<div class="row"><label class="f emc">Fondo<input type="color" name="ffondo" value="${e_(ff)}"></label><label class="ck"><input type="checkbox" name="ftrasp"${ft?' checked':''}> Fondo trasparente</label></div>`:''}
+     </div></div>
    </fieldset>
-   <div class="row"><button class="btn acc">Salva l'app installata</button>${en.ad?'<button type="button" class="btn" data-a="eappann">Annulla le modifiche</button>':''}</div>
+   <fieldset><legend>Immagine della schermata d'accesso</legend>
+    <div class="eapsez"><div class="eapgate" aria-hidden="true">${lo?`<span class="eapgl${loNeg?' neg':''}"><img src="${e_(lo)}" alt=""></span>`:'<span class="eapdx">🪐</span>'}<b>${e_(nome)}</b>${tag?`<small>${e_(tag)}</small>`:''}<span class="eapgb">Accedi</span></div>
+     <div>${stato(scelta,bz('acc')||bz('accS')||bz('usa'),lo?'In uso ora: il logo del marchio':'In uso ora: il logo di Dextera')}
+      <div class="emacc">
+       <div class="emlc"><b class="small">Positivo</b><span class="emlogo">${acc?`<img src="${e_(acc)}" alt="Immagine in positivo">`:'<span class="small mut">Nessuna</span>'}</span>
+        <div class="row"><button type="button" class="btn" data-a="eacc">🖼 ${acc?'Cambia':'Scegli'}…</button>${acc?'<button type="button" class="btn" data-a="eaccvia">Togli</button>':''}</div>
+        <span class="small mut">Colori pieni: si mostra su un riquadro bianco.</span></div>
+       <div class="emlc scuro"><b class="small">Negativo</b><span class="emlogo scuro">${accS?`<img src="${e_(accS)}" alt="Immagine in negativo">`:'<span class="small">Nessuna</span>'}</span>
+        <div class="row"><button type="button" class="btn" data-a="eaccs">🌙 ${accS?'Cambia':'Scegli'}…</button>${accS?'<button type="button" class="btn" data-a="eaccsvia">Togli</button>':''}</div>
+        <span class="small">Chiara su fondo trasparente: si mostra direttamente sul cielo scuro.</span></div>
+      </div>
+      <input type="file" id="eaccf" accept="image/png,image/jpeg,image/webp" hidden><input type="file" id="eaccsf" accept="image/png,image/jpeg,image/webp" hidden>
+      ${acc&&accS?`<fieldset class="emusa"><legend class="small">Quale mostrare</legend><label class="ck"><input type="radio" name="usa" value="negativo"${usa!=='positivo'?' checked':''}> Negativo (sul cielo)</label><label class="ck"><input type="radio" name="usa" value="positivo"${usa==='positivo'?' checked':''}> Positivo (su riquadro bianco)</label></fieldset>`:''}
+      <span class="small mut">Anche un logo largo (orizzontale): si vede fino a 260×120 px. Senza immagini dell'accesso resta il logo del marchio.</span>
+     </div></div>
+   </fieldset>
+   <div class="row"><button class="btn acc">Salva app e accesso</button>${en.ad?'<button type="button" class="btn" data-a="eappann">Annulla le modifiche</button>':''}</div>
   </form>
-  ${ic||fv?`<p class="small mut" style="margin:10px 0 0">Anteprima${en.ad?' (non ancora salvata)':''}:</p><div class="row eappprev" aria-hidden="true">
-   ${ic?`<figure><img src="${e_(ic)}" alt="" class="eapic"><figcaption>${e_(br||nome.slice(0,15))}</figcaption><small>iPhone, computer</small></figure>`:''}
-   ${im||ic?`<figure><img src="${e_(im||ic)}" alt="" class="eapic tondo"><figcaption>${e_(br||nome.slice(0,15))}</figcaption><small>Android</small></figure>`:''}
-   <figure><span class="eaptab"><img src="${e_(fv||ic)}" alt="" width="16" height="16"><span>${e_(senza?nome:nome+' – con Dextera')}</span></span><small>Scheda del browser</small></figure></div>`:''}
  </div>`;
 }
 // immagine scelta → icone. Toglie i bordi trasparenti, la mette al centro di un quadrato col fondo
@@ -242,17 +276,19 @@ function iconeDa(b){
  return b;
 }
 const bozzaApp=()=>{const f=H.$('eappf');if(!f)return;const F=f.elements,b=E().ad||(E().ad={});
- b.breve=F.breve.value;b.senza=F.senza.checked;if(F.sfondo&&b.src)b.sfondo=F.sfondo.value;if(F.dim)b.dim=+F.dim.value;
+ b.breve=F.breve.value;b.senza=F.senza.checked;if(F.usa&&F.usa.value)b.usa=F.usa.value;if(F.sfondo&&b.src)b.sfondo=F.sfondo.value;if(F.dim)b.dim=+F.dim.value;
  if(F.ffondo)b.ffondo=F.ffondo.value;if(F.ftrasp)b.ftrasp=F.ftrasp.checked;};
 async function salvaApp(f){
  const en=E(),F=f.elements,b=en.ad||{},p={breve:F.breve.value.trim(),senza_dextera:F.senza.checked};
  if(b.icona!==undefined){p.icona=b.icona||'';p.icona_m=b.icona_m||'';p.sfondo=b.icona?(b.sfondo||'#ffffff'):'';}
  if(b.favicon!==undefined)p.favicon=b.favicon||'';
- H.say('Salvo…');
+ if(b.acc!==undefined)p.accesso=b.acc||'';
+ if(b.accS!==undefined)p.accesso_scuro=b.accS||'';
+ if(F.usa)p.accesso_usa=F.usa.value||'';else if(b.acc!==undefined||b.accS!==undefined)p.accesso_usa='';
  const {data,error}=await H.V.sb.rpc('dextera_admin_ente_app_salva',{p_ente:en.open,p});
- if(error){H.status(error.hint==='dextera_ente_app'?'Dati dell\'app non validi: nome breve fino a 15 caratteri, immagini PNG o JPEG non troppo pesanti.':errT(error),true);return;}
+ if(error){H.status(error.hint==='dextera_ente_app'?'Dati non validi: nome breve fino a 15 caratteri, immagini non troppo pesanti (sul server serve anche il file '+SQL_ACCESSO+' per le immagini dell\'accesso).':errT(error),true);return;}
  en.app=data||{};en.ad=null;H.render();
- H.say('App installata salvata: chi apre il dominio dell\'ente vede nome e icona nuovi (chi l\'ha già installata quando il browser ricontrolla).');
+ H.say('App e accesso salvati: chi apre il dominio dell\'ente vede nome e icona nuovi (chi l\'ha già installata quando il browser ricontrolla).');
 }
 function intestHtml(d){
  const i=d.intestazione||{};
@@ -290,6 +326,13 @@ async function leggiImg(file){
  const img=await createImageBitmap(file),k=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');
  c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c;
 }
+// immagine della schermata d'accesso: entro 520×240 (si vede fino a 260×120, il doppio per gli schermi nitidi)
+async function leggiAccesso(file){
+ const img=await createImageBitmap(file),k=Math.min(1,520/img.width,240/img.height),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ let u=c.toDataURL('image/png');if(u.length>150000)u=c.toDataURL('image/webp',0.85);if(u.length>150000)u=c.toDataURL('image/jpeg',0.8);
+ if(u.length>190000)throw new Error('immagine troppo pesante anche ridotta');return u;
+}
 async function leggiLogo(file){
  const img=await createImageBitmap(file),k=Math.min(1,256/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
@@ -306,9 +349,13 @@ export function entiChange(t){
  if(t.form?.id==='eappf'&&['sfondo','dim','ffondo','ftrasp'].includes(t.name)){
   if(t.name==='dim'){const o=t.closest('label')?.querySelector('output');if(o)o.textContent=t.value+'%';}
   bozzaApp();try{iconeDa(E().ad);}catch(e){H.status(e.message,true);}H.render();return true;}
+ if(t.form?.id==='eappf'&&t.name==='usa'){bozzaApp();H.render();return true;}
+ if(t.id==='eaccf'||t.id==='eaccsf'){const f=t.files&&t.files[0],neg=t.id==='eaccsf';t.value='';if(!f)return true;
+  leggiAccesso(f).then(u=>{bozzaApp();E().ad[neg?'accS':'acc']=u;H.render();H.say('Immagine '+(neg?'in negativo':'in positivo')+' pronta: «Salva app e accesso» per tenerla.');})
+   .catch(e=>H.status('Immagine non letta: '+(e.message||e)+'.',true));return true;}
  if(t.id==='eiconaf'||t.id==='efavf'){const f=t.files&&t.files[0],fav=t.id==='efavf';t.value='';if(!f)return true;
   leggiImg(f).then(c=>{bozzaApp();const b=E().ad;if(fav)b.fsrc=c;else{b.src=c;if(!b.sfondo)b.sfondo=E().app?.sfondo||'#ffffff';}
-   iconeDa(b);H.render();H.say((fav?'Favicon pronta':'Icona pronta')+': guarda l\'anteprima e «Salva l\'app installata» per tenerla.');})
+   iconeDa(b);H.render();H.say((fav?'Favicon pronta':'Icona pronta')+': guarda l\'anteprima e «Salva app e accesso» per tenerla.');})
    .catch(e=>H.status('Immagine non letta: '+(e.message||e)+'.',true));return true;}
  if(t.id!=='elogof'&&t.id!=='elogosf')return false;
  const f=t.files&&t.files[0],neg=t.id==='elogosf';t.value='';if(!f)return true;
@@ -408,8 +455,12 @@ export async function entiClick(a,b){
   case 'elogovia':bozzaMarchio();en.logo=null;H.render();H.say('Logo tolto: «Salva marchio e dominio» per confermare.');break;
   case 'eicona':H.$('eiconaf')?.click();break;
   case 'efav':H.$('efavf')?.click();break;
-  case 'eiconavia':bozzaApp();Object.assign(en.ad,{src:null,icona:null,icona_m:null});H.render();H.say('Icona tolta: «Salva l\'app installata» per confermare (si torna all\'icona di Dextera).');break;
-  case 'efavvia':bozzaApp();Object.assign(en.ad,{fsrc:null,favicon:null});H.render();H.say('La scheda del browser userà l\'icona dell\'app: «Salva l\'app installata» per confermare.');break;
+  case 'eiconavia':bozzaApp();Object.assign(en.ad,{src:null,icona:null,icona_m:null});H.render();H.say('Icona tolta: «Salva app e accesso» per confermare (si torna all\'icona di Dextera).');break;
+  case 'efavvia':bozzaApp();Object.assign(en.ad,{fsrc:null,favicon:null});H.render();H.say('La scheda del browser userà l\'icona dell\'app: «Salva app e accesso» per confermare.');break;
+  case 'eacc':H.$('eaccf')?.click();break;
+  case 'eaccs':H.$('eaccsf')?.click();break;
+  case 'eaccvia':bozzaApp();en.ad.acc=null;H.render();H.say('Immagine in positivo tolta: «Salva app e accesso» per confermare.');break;
+  case 'eaccsvia':bozzaApp();en.ad.accS=null;H.render();H.say('Immagine in negativo tolta: «Salva app e accesso» per confermare.');break;
   case 'eappann':en.ad=null;H.render();H.say('Modifiche annullate.');break;
   case 'epaga':en.paga=b.dataset.id||null;H.render();if(en.paga)document.querySelector('#epagaf [name=metodo]')?.focus();break;
   case 'ericev':{const x=(en.det?.rate||[]).find(r=>r.id===b.dataset.id);if(x?.ricevuta){scaricaRicevuta(x.ricevuta);H.say('Ricevuta '+x.ricevuta.numero+' scaricata.');}}break;

@@ -1995,6 +1995,13 @@ percorso; l'ente non è un livello nuovo.
   altrimenti i file fissi di `DOMINI` (solo edu.aba2020.it, da togliere quando l'icona di aba2020 è salvata nel gestionale); con
   `senza_dextera` titolo e schermata d'avvio senza «con Dextera». Ordine: app, file SQL, funzione pubblicata, e solo dopo si salva
   un'icona nel gestionale (con `app_icona` l'app chiede la funzione).
+- **Anteprime e immagine della schermata d'accesso** (v0.185.0, 15/12/2026, richiesta dell'autore): il riquadro diventa «📱 App installata e
+  schermata d'accesso»; ogni parte (icona, favicon, accesso) ha accanto l'anteprima di quella salvata, della bozza o di quella in uso ora (file
+  fissi del dominio, `FISSI` in `admin/enti.js` come `DOMINI` in `js/marchio.js`, oppure Dextera). Immagine dell'accesso in positivo (su
+  riquadro bianco) e in negativo (sul cielo), «Quale mostrare» se ci sono tutte e due (`accesso_usa`; senza scelta il negativo), anche larga
+  (fino a 260×120, classe `gacc` in `css/style.css`); senza, restano i loghi del marchio. File SQL `20270115090000_dextera_enti_accesso.sql`:
+  colonne `accesso_logo`, `accesso_logo_scuro`, `accesso_usa`; `private.ente_marchio` dà `accesso`, `accesso_scuro`, `accesso_usa`; le funzioni
+  del gestionale le leggono e salvano (`private.ente_app_gestionale`; la funzione pubblica per il manifest non le dà).
 
 ## Pacchetti di contenuto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`)
 Dal gestionale si aggiungono giochi ed esercizi alla Palestra senza un rilascio dell'app (decisione dell'autore del 14/12/2026, «Sì, rilascio 1»;

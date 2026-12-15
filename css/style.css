@@ -1466,3 +1466,6 @@ img.glogo.gente.neg{background:transparent;padding:0;box-shadow:none}
 :root[data-theme=dark] .mbrand img.ml{display:none}:root[data-theme=dark] .mbrand img.ms{display:block}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mbrand img.ml{display:none}:root:not([data-theme=light]) .mbrand img.ms{display:block}}
 #gate:not(.busy) img.glogo.gente{width:112px;height:112px}
+/* v0.185.0: immagine della schermata d'accesso scelta dall'ente, anche larga (logo orizzontale): fino a 260×120 */
+img.glogo.gente.gacc,#gate:not(.busy) img.glogo.gente.gacc{width:auto;height:auto;max-width:min(260px,80vw);max-height:120px}
+img.glogo.gente.gacc:not(.neg){padding:10px 14px}

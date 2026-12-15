@@ -8,7 +8,8 @@
    (40–100, «Dimensione nel riquadro» del gestionale, v0.180.0: il logo si ridisegna più piccolo dentro la stessa tela, con un margine
    trasparente; il risultato resta in «dextera-marchio-rid» così la schermata d'avvio lo ha subito)}.
    Logo: nell'intestazione il normale nel tema chiaro e il negativo nel tema scuro (classi ml/ms, regole in css/style.css); nella schermata
-   d'avvio (sempre scura) il negativo senza riquadro, altrimenti il normale su un riquadro bianco. */
+   d'avvio (sempre scura) il negativo senza riquadro, altrimenti il normale su un riquadro bianco. v0.185.0: se l'ente ha scelto nel gestionale
+   le immagini della schermata d'accesso (accesso in positivo, accesso_scuro in negativo, accesso_usa), lì si usano quelle, anche larghe. */
 /* App installata dal dominio di un ente (v0.183.0, 15/12/2026, scelta dell'autore): nome, icona e favicon dell'ente. Il browser li prende dal
    manifest e dai link in testa alla pagina. v0.184.0: si scelgono nel gestionale (scheda dell'ente, «📱 App installata», file SQL
    20270114090000_dextera_enti_app.sql) e li dà la Edge Function dextera-manifest (FN: manifest con start_url e scope https://<dominio>/,
@@ -66,7 +67,7 @@
  }
  function valido(m){return m&&typeof m==='object'&&typeof m.nome==='string'&&m.nome.length>0&&m.nome.length<=60
   &&(!m.logo||IMG.test(m.logo))&&(!m.logo_scuro||IMG.test(m.logo_scuro))&&(!m.colore||HEX.test(m.colore))&&(!m.colore_scuro||HEX.test(m.colore_scuro))&&(m.logo_scala==null||typeof m.logo_scala==='number')&&(m.logo_scuro_scala==null||typeof m.logo_scuro_scala==='number')
-  &&(m.breve==null||(typeof m.breve==='string'&&m.breve.length<=15));}
+  &&(m.breve==null||(typeof m.breve==='string'&&m.breve.length<=15))&&(!m.accesso||IMG.test(m.accesso))&&(!m.accesso_scuro||IMG.test(m.accesso_scuro));}
  function style(m){
   var s=document.getElementById('dex-marchio');
   if(!m||!m.colore){if(s)s.remove();return;}
@@ -82,8 +83,10 @@
   var en_=m&&m.ente&&m.ente!==m.nome?m.ente:'';
   if(tag)tag.textContent=m?(m.senza_dextera?en_:(en_?en_+' · ':'')+'con Dextera'):orig.tag;
   var im=g&&g.querySelector('img.glogo');
-  var lo=m&&rid(m.logo,m.logo_scala),ls=m&&rid(m.logo_scuro,m.logo_scuro_scala),gl=m&&(ls||lo);
-  if(gl){if(!im&&svg){im=document.createElement('img');im.alt='';im.width=88;im.height=88;svg.after(im);}if(im){im.className='glogo gente'+(m.logo_scuro?' neg':'');if(im.src!==gl)im.src=gl;}if(svg)svg.style.display='none';}
+  var lo=m&&rid(m.logo,m.logo_scala),ls=m&&rid(m.logo_scuro,m.logo_scuro_scala),gl=m&&(ls||lo),gneg=!!(m&&m.logo_scuro),gacc=false;
+  // immagine della schermata d'accesso scelta nel gestionale (v0.185.0): positivo su riquadro bianco, negativo sul cielo; accesso_usa dice quale
+  if(m&&(m.accesso||m.accesso_scuro)){gl=m.accesso_usa==='positivo'?(m.accesso||m.accesso_scuro):(m.accesso_scuro||m.accesso);gneg=gl===m.accesso_scuro;gacc=true;}
+  if(gl){if(!im&&svg){im=document.createElement('img');im.alt='';im.width=88;im.height=88;svg.after(im);}if(im){im.className='glogo gente'+(gneg?' neg':'')+(gacc?' gacc':'');if(im.src!==gl)im.src=gl;}if(svg)svg.style.display='none';}
   else{if(im)im.remove();if(svg)svg.style.display='';}
   if(g)g.classList.toggle('marchio',!!m);
   if(b){
@@ -102,7 +105,8 @@
  }
  window.dexMarchio=function(m){
   m=valido(m)?{nome:m.nome,ente:m.ente||'',logo:m.logo||null,logo_scuro:m.logo_scuro||null,colore:m.colore||null,colore_scuro:m.colore_scuro||null,
-   logo_scala:sc(m.logo_scala),logo_scuro_scala:sc(m.logo_scuro_scala),breve:m.breve||null,senza_dextera:m.senza_dextera===true,app_icona:m.app_icona===true}:null;
+   logo_scala:sc(m.logo_scala),logo_scuro_scala:sc(m.logo_scuro_scala),breve:m.breve||null,senza_dextera:m.senza_dextera===true,app_icona:m.app_icona===true,
+   accesso:m.accesso||null,accesso_scuro:m.accesso_scuro||null,accesso_usa:m.accesso_usa==='positivo'||m.accesso_usa==='negativo'?m.accesso_usa:null}:null;
   if(JSON.stringify(m)===JSON.stringify(cur))return;
   try{if(m)localStorage.setItem(K,JSON.stringify(m));else localStorage.removeItem(K);}catch(e){}
   applica(m);

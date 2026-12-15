@@ -173,3 +173,34 @@ test('battute del gestionale: controlli e sostituzione con ripiego sul codice',a
  B.applicaBattute(null);                                                            // versione ritirata: tutto come nel codice
  assert.equal(DIALOGHI.errore.posa,C.errore.posa);assert.equal(DIALOGHI.errore.frasi.length,C.errore.righe.length);assert.equal(TOUR.fine.length,C['tour.fine'].righe.length);
 });
+
+// v0.173.0: diramazioni (js/dex-rami.js)
+test('diramazioni: controlli, condizioni, frequenza, ordine',async()=>{
+ const R=await import('../../js/dex-rami.js');
+ const r={id:'natale',nome:'Auguri',evento:'universo',freq:'giorno',cond:{date:{da:'12-24',a:'12-26'}},righe:[{t:'Buone feste da tutto l\'equipaggio di bordo.',p:'felice'}],azione:{p:'cont',label:'Si riparte'}};
+ assert.equal(R.erroreRamo(r,true),'');
+ assert.match(R.erroreRamo({...r,evento:'giusta'}),/pulsante/i);
+ assert.match(R.erroreRamo({...r,righe:[{t:'Ciao {nome} da DEX qui.',p:'felice'}]}),/segnaposto/);
+ assert.equal(R.erroreRamo({...r,evento:'pianeta',righe:[{t:'Benvenuti su {nome}, si parte.',p:'felice'}]}),'');
+ assert.match(R.erroreRamo({...r,cond:{struttura:'o.femur'}}),/non vale per questo evento/);
+ assert.match(R.erroreRamo({...r,righe:[{t:'Troppo corta',p:'felice'}]},true),/4–16/);
+ assert.match(R.erroreRamo({...r,righe:[{t:'Senza posa qui non va.',p:'forma-osso'}]}),/posa/);
+ const d=(m,g,h=10)=>new Date(2026,m-1,g,h);
+ assert.equal(R.vale(r,{},d(12,25)),true);assert.equal(R.vale(r,{},d(12,27)),false);
+ const cap={...r,cond:{date:{da:'12-30',a:'01-02'},ore:{da:22,a:6}}};
+ assert.equal(R.vale(cap,{},d(1,1,23)),true);assert.equal(R.vale(cap,{},d(1,1,12)),false);assert.equal(R.vale(cap,{},d(6,1,23)),false);
+ const s={...r,id:'s',evento:'sbagliata',cond:{satellite:'piede'},azione:null,righe:[{t:'Il piede è difficile, coraggio: si riprova.',p:'determinato'}]};
+ assert.equal(R.trovaRamo([s],'sbagliata',{satellite:'gamba'},d(3,3),{}),null);
+ assert.equal(R.trovaRamo([s],'sbagliata',{satellite:'piede'},d(3,3),{})?.id,'s');
+ assert.equal(R.trovaRamo([{...s,attivo:false}],'sbagliata',{satellite:'piede'},d(3,3),{}),null);
+ // frequenza
+ assert.equal(R.puoDire({...s,freq:'una'},d(3,3),{s:'2026-03-01'}),false);
+ assert.equal(R.puoDire({...s,freq:'giorno'},d(3,3),{s:'2026-03-03'}),false);
+ assert.equal(R.puoDire({...s,freq:'giorno'},d(3,4),{s:'2026-03-03'}),true);
+ assert.equal(R.puoDire({...s,freq:'sempre'},d(3,3),{s:'2026-03-03'}),true);
+ // la prima valida dell'elenco vince
+ const a={...s,id:'a',cond:{}},b={...s,id:'b'};
+ assert.equal(R.trovaRamo([b,a],'sbagliata',{satellite:'piede'},d(3,3),{}).id,'b');
+ assert.equal(R.trovaRamo([b,a],'sbagliata',{satellite:'gamba'},d(3,3),{}).id,'a');
+ assert.deepEqual(R.passiDi({righe:[{t:'Su {nome} si vola.',p:'felice'}]},{nome:'Femore'}),[{posa:'felice',testo:'Su Femore si vola.'}]);
+});

@@ -54,9 +54,11 @@ export function applicaBattute(B){
  return n;
 }
 
-let ver=0;
-try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.battute){applicaBattute(c.battute);ver=c.versione||0;}}catch(e){}
+let ver=0,RAMI=[];
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.battute){applicaBattute(c.battute);ver=c.versione||0;RAMI=Array.isArray(c.rami)?c.rami:[];}}catch(e){}
 export const versioneBattute=()=>ver;
+// v0.173.0: diramazioni pubblicate insieme alle battute (js/dex-rami.js le controlla e le sceglie)
+export const ramiPubblicati=()=>RAMI;
 
 // rilegge l'ultima versione dal server; true se è cambiata
 export async function refreshDexBattute(ms=1500){
@@ -67,11 +69,12 @@ export async function refreshDexBattute(ms=1500){
    headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:'{}'});
   if(!r.ok)return false;   // senza il file SQL (404) resta la copia di prima
   const c=await r.json();
-  if(c===null){if(ver){try{localStorage.removeItem(KEY);}catch(e){}applicaBattute(null);ver=0;return true;}return false;}
+  if(c===null){if(ver){try{localStorage.removeItem(KEY);}catch(e){}applicaBattute(null);ver=0;RAMI=[];return true;}return false;}
   if(!c||typeof c!=='object'||!c.battute)return false;
   if((c.versione||0)===ver)return false;
-  try{localStorage.setItem(KEY,JSON.stringify({versione:c.versione||0,battute:c.battute,t:Date.now()}));}catch(e){}
-  applicaBattute(c.battute);ver=c.versione||0;return true;
+  const rami=Array.isArray(c.rami)?c.rami:[];
+  try{localStorage.setItem(KEY,JSON.stringify({versione:c.versione||0,battute:c.battute,rami,t:Date.now()}));}catch(e){}
+  applicaBattute(c.battute);ver=c.versione||0;RAMI=rami;return true;
  }catch(e){return false;}
  finally{clearTimeout(tm);}
 }

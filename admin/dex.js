@@ -5,13 +5,14 @@
    la forma (private.dex_valide nel file SQL). Le regole su quando DEX parla non si cambiano qui: restano nel codice (js/dex-voce.js). */
 import {codice,erroreRiga,parole,POSE} from '../js/dex-battute.js';
 import {ASSET} from '../js/dex-dialoghi.js';
+import {EVENTI,CONDIZIONI,FREQ,AZIONI,NOME_DI,erroreRamo,erroreRigaRamo} from '../js/dex-rami.js';
 
-export const SQL_DEX='supabase/migrations/20261230090000_dextera_dex_battute.sql';
+export const SQL_DEX='supabase/migrations/20261230090000_dextera_dex_battute.sql',SQL_RAMI='supabase/migrations/20270101090000_dextera_dex_rami.sql';
 let H=null;
 export const initDex=h=>{H=h;};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 export const DEX_HINT={dextera_dex:'Battute non valide: ricarica la pagina e riprova.',dextera_dex_riga:'Una battuta non è valida (vuota, troppo lunga o con < >).',
- dextera_versione_dex:'Questa versione non esiste più: ricarica la pagina.'};
+ dextera_versione_dex:'Questa versione non esiste più: ricarica la pagina.',dextera_dex_ramo:'Una diramazione non è valida: controlla quelle segnate con ⚠️.'};
 const errD=e=>missing(e)?'Sul server manca il file '+SQL_DEX+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
 
 /* ---------- quando compare ogni momento (testi per chi usa il gestionale) ---------- */
@@ -51,15 +52,16 @@ function completa(C,B){
  return out;
 }
 export const dexDirty=()=>!!(H&&H.V.dx&&H.V.dx.dirty);
-const errori=D=>{let n=0;for(const [k,m] of Object.entries(D.B))for(const r of m.righe)if(erroreRiga(k,r,true))n++;return n;};
+const errori=D=>{let n=0;for(const [k,m] of Object.entries(D.B))for(const r of m.righe)if(erroreRiga(k,r,true))n++;for(const r of D.R||[])if(erroreRamo(r,true))n++;return n;};
 const daVer=D=>{let n=0;for(const m of Object.values(D.B))for(const r of m.righe)if(!r.ok)n++;return n;};
 
 export async function loadDex(){
  const V=H.V;
  const {data,error}=await V.sb.rpc('dextera_admin_dex');
  if(error){V.dx={err:errD(error)};if(V.tab==='dex')H.render();return;}
- const C=codice(),src=data?.bozza?.battute||data?.pubblicata?.battute||null;
- V.dx={err:null,C,B:completa(C,src),bozza:data?.bozza||null,pub:data?.pubblicata||null,versioni:data?.versioni||[],dirty:false,
+ const C=codice(),src=data?.bozza?.battute||data?.pubblicata?.battute||null,rs=data?.bozza?data.bozza.rami:data?.pubblicata?.rami;
+ await mappa();
+ V.dx={err:null,C,B:completa(C,src),bozza:data?.bozza||null,pub:data?.pubblicata||null,versioni:data?.versioni||[],dirty:false,R:JSON.parse(JSON.stringify(Array.isArray(rs)?rs:[])),ramiOk:!!data?.rami,openR:V.dx?.openR??null,
   filt:V.dx?.filt||'tutte',open:V.dx?.open||null,nuova:!data?.bozza};
  if(V.tab==='dex')H.render();
 }
@@ -112,6 +114,7 @@ export function dexHtml(){
   <div class="seg tabs" role="group" aria-label="Mostra">${F.map(([v,t])=>`<button type="button" data-a="dxfilt" data-v="${v}" aria-pressed="${D.filt===v}">${t}</button>`).join('')}</div></div>
   ${GRUPPI.map(([g,ks])=>{const h=Object.entries(ks).filter(([k])=>D.B[k]).map(([k,q])=>momentoHtml(D,k,q)).join('');return h?`<div class="box"><h3>${esc(g)}</h3>${h}</div>`:'';}).join('')}
   ${(()=>{const altri=Object.keys(D.B).filter(k=>!GRUPPI.some(([,ks])=>k in ks)).map(k=>momentoHtml(D,k,k)).join('');return altri?`<div class="box"><h3>Altri momenti</h3>${altri}</div>`:'';})()}
+  ${ramiHtml(D)}
   <div class="box" aria-labelledby="dx-v"><h2 id="dx-v">Versioni pubblicate</h2>
   ${D.versioni.length?`<ul class="logl">${D.versioni.map(v=>`<li><span><b>Versione ${v.versione}</b> · ${H.day(v.il)}${v.da?' · '+esc(v.da):''}${v.da_versione?' · copia della '+v.da_versione:''}${v.nota?' · «'+esc(v.nota)+'»':''}</span>
    ${v.versione!==pubV?`<span><button type="button" class="btn mini" data-a="dxrip" data-v="${v.versione}">Torna a questa versione</button></span>`:'<span class="small mut">in uso</span>'}</li>`).join('')}</ul>`:'<p class="mut">Nessuna versione pubblicata.</p>'}</div>`;
@@ -121,7 +124,7 @@ export function dexHtml(){
 const riga=t=>{const li=t.closest&&t.closest('.dxr');return li?{k:li.dataset.k,i:+li.dataset.i,li}:null;};
 const segna=()=>{const D=H.V.dx;if(!D.dirty){D.dirty=true;H.render();}};
 export function dexInput(t){
- const D=H.V.dx;if(!D||t.dataset.dx!=='t')return false;
+ const D=H.V.dx;if(D&&t.dataset.rx)return ramoInput(t);if(!D||t.dataset.dx!=='t')return false;
  const x=riga(t);if(!x)return false;
  const r=D.B[x.k].righe[x.i];r.t=t.value;
  const e=erroreRiga(x.k,r,true),p=x.li.querySelector('[id$="-e"]');
@@ -131,21 +134,22 @@ export function dexInput(t){
  return true;
 }
 export function dexChange(t){
- const D=H.V.dx;if(!D||!t.dataset||!t.dataset.dx||t.dataset.dx==='t')return false;
+ const D=H.V.dx;if(D&&t.dataset&&t.dataset.rx)return ramoChange(t);if(!D||!t.dataset||!t.dataset.dx||t.dataset.dx==='t')return false;
  const m=t.closest('.dxm');if(!m)return false;const k=m.dataset.k;D.open=k;
  if(t.dataset.dx==='posa'){D.B[k].posa=t.value;D.dirty=true;H.render();return true;}
  const x=riga(t);if(!x)return false;const r=D.B[k].righe[x.i];
  if(t.dataset.dx==='p')r.p=t.value;else if(t.dataset.dx==='f')r.f=t.checked;else if(t.dataset.dx==='ok')r.ok=t.checked;
  D.dirty=true;H.render();return true;
 }
-export function dexToggle(d){const D=H.V.dx;if(D&&d.matches('details.dxm')){if(d.open)D.open=d.dataset.k;else if(D.open===d.dataset.k)D.open=null;}}
+export function dexToggle(d){const D=H.V.dx;if(D&&d.matches('details.dxramo')){const i=+d.dataset.r;if(d.open)D.openR=i;else if(D.openR===i)D.openR=null;return;}if(D&&d.matches('details.dxm')){if(d.open)D.open=d.dataset.k;else if(D.open===d.dataset.k)D.open=null;}}
 export function dexSubmit(f){if(f.id!=='dxpub')return false;pubblica(f);return true;}
 
 async function salva(){
  const V=H.V,D=V.dx,B={};
  for(const [k,m] of Object.entries(D.B))B[k]={...(m.posa?{posa:m.posa}:{}),righe:m.righe.map(pulisci)};
  H.say('Salvo la bozza…');
- const {error}=await V.sb.rpc('dextera_admin_dex_salva',{p_battute:B});
+ const R=(D.R||[]).map(r=>{const x={id:r.id,nome:r.nome.trim(),attivo:r.attivo!==false,evento:r.evento,freq:r.freq,cond:r.cond||{},righe:r.righe.map(pulisci)};if(r.azione)x.azione=r.azione;return x;});
+ const {error}=await V.sb.rpc('dextera_admin_dex_salva',D.ramiOk?{p_battute:B,p_rami:R}:{p_battute:B});
  if(error){H.status(errD(error),true);return;}
  await loadDex();H.status('Bozza salvata. Nell\'app non cambia niente finché non pubblichi.');
 }
@@ -164,6 +168,7 @@ export async function dexClick(a,b){
  const V=H.V,D=V.dx;if(!D)return;
  if(a==='dxsave')return salva();
  if(a==='dxfilt'){D.filt=b.dataset.v;H.render();document.querySelector(`[data-a=dxfilt][data-v=${D.filt}]`)?.focus();return;}
+ if(a.startsWith('dxr')&&a!=='dxrip')return ramoClick(a,b);
  if(a==='dxrip'){
   if(D.dirty&&!confirm('Le modifiche non salvate vanno perse. Continuare?'))return;
   if(!confirm('Tornare alla versione '+b.dataset.v+'? Diventa la versione in uso nell\'app e anche la bozza.'))return;
@@ -181,4 +186,101 @@ export async function dexClick(a,b){
   document.getElementById(`dx-${k}-${Math.min(x.i,M.righe.length-1)}-t`)?.focus();H.say('Battuta tolta: ricordati di salvare.');return;}
  if(a==='dxsu'||a==='dxgiu'){const j=a==='dxsu'?x.i-1:x.i+1;if(j<0||j>=M.righe.length)return;[M.righe[x.i],M.righe[j]]=[M.righe[j],M.righe[x.i]];D.dirty=true;H.render();
   document.getElementById(`dx-${k}-${j}-t`)?.focus();return;}
+}
+
+/* ---------- rilascio 2 (v0.173.0): diramazioni ----------
+   Elenco in ordine di precedenza: per un evento vale la prima diramazione attiva le cui condizioni valgono. */
+let MAPPA=null;
+async function mappa(){
+ if(MAPPA)return MAPPA;
+ const J=f=>fetch('../content/'+f,{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);
+ const [idx,m]=await Promise.all([J('index.json'),J('mappa.json')]);
+ const sis=(m?.corsi||[]).map(c=>({id:c.id,nome:c.nome})),pia=[],sat=[];
+ for(const c of m?.corsi||[])for(const p of c.pianeti||[]){pia.push({id:p.id,nome:c.nome+' › '+p.nome});for(const s of p.satelliti||[])sat.push({id:s.id,nome:c.nome+' › '+p.nome+' › '+s.nome});}
+ return MAPPA={gal:(idx?.percorsi||[]).map(x=>({id:x.id,nome:x.nome})),sis,pia,sat};
+}
+const LISTE={galassia:'gal',sistema:'sis',pianeta:'pia',satellite:'sat'};
+const dm=v=>v?v.slice(3,5)+'/'+v.slice(0,2):'';                 // «12-24» → «24/12»
+const md=t=>{const m=/^\s*(\d{1,2})\s*\/\s*(\d{1,2})\s*$/.exec(t||'');return m?String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0'):null;};
+function ramoHtml(D,r,i){
+ const esc=H.esc,E=EVENTI[r.evento],e=erroreRamo(r,true),id=`dxr-${i}`,c=r.cond||{},M=MAPPA||{gal:[],sis:[],pia:[],sat:[]};
+ const sel=(k,lista)=>`<label class="f">${esc(CONDIZIONI[k])}<select id="${id}-c-${k}" data-rx="c:${k}"><option value="">qualunque</option>${lista.map(x=>`<option value="${esc(x.id)}"${c[k]===x.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>`;
+ const conds=(E?.cond||[]).map(k=>LISTE[k]?sel(k,M[LISTE[k]]):k==='nuovo'?`<label class="ck"><input type="checkbox" id="${id}-c-nuovo" data-rx="c:nuovo"${c.nuovo?' checked':''}> ${esc(CONDIZIONI.nuovo)}</label>`
+  :k==='giorni'?`<label class="f">${esc(CONDIZIONI.giorni)}<input type="number" min="1" max="3650" id="${id}-c-giorni" data-rx="c:giorni" value="${c.giorni??''}" placeholder="qualunque"></label>`
+  :`<label class="f">${esc(CONDIZIONI[k])}<input type="text" id="${id}-c-${k}" data-rx="c:${k}" value="${esc(c[k]||'')}" placeholder="qualunque"></label>`).join('');
+ const vars=E?E.vars.map(v=>'<code>{'+v+'}</code>'+(v==='nome'&&NOME_DI[r.evento]?' = '+NOME_DI[r.evento]:v==='n'?' = giorni di serie':'')).join(', '):'';
+ return `<details class="dxramo" data-r="${i}"${D.openR===i?' open':''}><summary><b>${esc(r.nome||'Senza nome')}</b> <span class="tag">${esc(E?E.nome:'evento da scegliere')}</span>
+   <span class="tag">${esc(FREQ[r.freq]||'')}</span>${r.attivo===false?'<span class="tag">spenta</span>':'<span class="tag risolta">attiva</span>'}${e?'<span class="tag dxerr">⚠️</span>':''}</summary>
+  <p class="small${e?' dxerr':' mut'}" id="${id}-e" role="status">${e?'⚠️ '+esc(e):'✔ Pronta.'}</p>
+  <div class="fgrid"><label class="f">Nome (solo per te)<input type="text" id="${id}-nome" data-rx="nome" maxlength="80" value="${esc(r.nome||'')}"></label>
+   <label class="f">Quando scatta<select id="${id}-ev" data-rx="evento">${Object.entries(EVENTI).map(([k,x])=>`<option value="${k}"${k===r.evento?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
+   <label class="f">Quante volte<select id="${id}-fq" data-rx="freq">${Object.entries(FREQ).map(([k,t])=>`<option value="${k}"${k===r.freq?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+   <label class="ck"><input type="checkbox" id="${id}-on" data-rx="attivo"${r.attivo!==false?' checked':''}> Attiva</label></div>
+  <fieldset><legend>Solo se (vuoto = sempre)</legend><div class="fgrid">${conds}
+   <label class="f">Dalle ore<input type="number" min="0" max="23" id="${id}-oda" data-rx="ore:da" value="${c.ore?c.ore.da:''}" placeholder="0–23"></label>
+   <label class="f">Alle ore<input type="number" min="1" max="24" id="${id}-oa" data-rx="ore:a" value="${c.ore?c.ore.a:''}" placeholder="1–24"></label>
+   <label class="f">Dal giorno (gg/mm)<input type="text" id="${id}-dda" data-rx="date:da" value="${c.date?dm(c.date.da):''}" placeholder="24/12" inputmode="numeric"></label>
+   <label class="f">Al giorno (gg/mm)<input type="text" id="${id}-da" data-rx="date:a" value="${c.date?dm(c.date.a):''}" placeholder="26/12" inputmode="numeric"></label></div></fieldset>
+  <p class="small mut">${r.righe.length>1?'Dialogo: una battuta dopo l\'altra.':'Una battuta.'} Segnaposto: ${vars||'nessuno'}. DEX tace comunque durante esami e prove.</p>
+  <ol class="dxl">${r.righe.map((x,j)=>{const ej=erroreRigaRamo(r.evento,x,true);const rid=`${id}-${j}`;
+   return `<li class="dxr${x.ok?' ok':''}" data-j="${j}"><div class="dxb">${img(x.p)}<label class="f"><span class="sr">Battuta ${j+1}</span><textarea id="${rid}-t" data-rx="t" rows="2" maxlength="200">${esc(x.t)}</textarea></label></div>
+    <p class="small dxerr" id="${rid}-e">${ej?'⚠️ '+esc(ej):''}</p>
+    <div class="row"><label class="f dxp">Posa<select id="${rid}-p" data-rx="p">${POSE.map(p=>`<option value="${p}"${p===x.p?' selected':''}>${NPOSA[p]||p}</option>`).join('')}</select></label>
+    <label class="ck"><input type="checkbox" id="${rid}-ok" data-rx="ok"${x.ok?' checked':''}> ✔ Verificata</label>
+    <button type="button" class="btn mini" data-a="dxrsu" aria-label="Sposta su la battuta ${j+1}"${j?'':' disabled'}>↑</button><button type="button" class="btn mini" data-a="dxrgiu" aria-label="Sposta giù la battuta ${j+1}"${j<r.righe.length-1?'':' disabled'}>↓</button>
+    <button type="button" class="btn mini" data-a="dxrtogli" aria-label="Togli la battuta ${j+1}"${r.righe.length>1?'':' disabled'}>Togli</button></div></li>`;}).join('')}</ol>
+  <div class="row"><button type="button" class="btn" data-a="dxrriga"${r.righe.length>=10?' disabled':''}>＋ Aggiungi battuta</button></div>
+  ${E&&E.azione?`<fieldset><legend>Pulsante (facoltativo, all'ultima battuta)</legend><div class="fgrid">
+   <label class="f">Cosa fa<select id="${id}-ap" data-rx="az:p"><option value="">nessun pulsante</option>${Object.entries(AZIONI).map(([k,t])=>`<option value="${k}"${r.azione?.p===k?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+   ${r.azione?`<label class="f">Testo del pulsante<input type="text" id="${id}-al" data-rx="az:label" maxlength="40" value="${esc(r.azione.label||'')}"></label>`:''}
+   ${r.azione?.p==='dxpl'?`<label class="f">Pianeta<select id="${id}-ai" data-rx="az:id"><option value="">scegli</option>${M.pia.map(x=>`<option value="${esc(x.id)}"${r.azione.id===x.id?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>`:''}</div></fieldset>`:''}
+  <div class="row"><button type="button" class="btn mini" data-a="dxrsopra" aria-label="Più precedenza"${i?'':' disabled'}>↑ Prima</button><button type="button" class="btn mini" data-a="dxrsotto" aria-label="Meno precedenza"${i<D.R.length-1?'':' disabled'}>↓ Dopo</button>
+   <button type="button" class="btn bad" data-a="dxrdel">Elimina la diramazione…</button></div></details>`;
+}
+function ramiHtml(D){
+ const esc=H.esc;
+ return `<div class="box" aria-labelledby="dx-r"><h2 id="dx-r">Diramazioni</h2>
+  <p>Una diramazione fa dire a DEX qualcosa di tuo in un momento preciso: per esempio auguri a Natale aprendo l'Universo, un incoraggiamento sbagliando in un satellite, un traguardo a 30 giorni di serie. Prende il posto della battuta di sempre di quel momento.</p>
+  <p class="small mut">Per ogni momento vale la prima diramazione attiva dell'elenco le cui condizioni valgono («↑ Prima» per darle precedenza). Si salvano e si pubblicano insieme alle battute.</p>
+  ${D.ramiOk?'':`<p class="msg err">Sul server manca il file ${esc(SQL_RAMI)}: le diramazioni non si salvano finché l'autore non lo applica dallo SQL Editor di Supabase.</p>`}
+  ${(D.R||[]).length?D.R.map((r,i)=>ramoHtml(D,r,i)).join(''):'<p class="mut">Nessuna diramazione.</p>'}
+  <div class="row"><button type="button" class="btn" data-a="dxrnuova"${D.ramiOk?'':' disabled'}>＋ Nuova diramazione</button></div></div>`;
+}
+const ramoDi=t=>{const d=t.closest&&t.closest('details.dxramo');return d?{i:+d.dataset.r,d}:null;};
+function aggiornaErr(D,i){const r=D.R[i],e=erroreRamo(r,true),p=document.getElementById(`dxr-${i}-e`);if(p){p.className='small'+(e?' dxerr':' mut');p.textContent=e?'⚠️ '+e:'✔ Pronta.';}}
+function sporca(D){if(!D.dirty){D.dirty=true;const b=document.querySelector('[data-a=dxsave]');if(b)b.disabled=false;const pb=document.querySelector('#dxpub button');if(pb)pb.disabled=true;}}
+function campo(r,f,t){
+ const c=r.cond||(r.cond={}),num=v=>v===''?null:Number(v);
+ if(f==='nome'){r.nome=t.value;return;}
+ if(f==='t'||f==='p'||f==='ok'){const j=+t.closest('li').dataset.j;const x=r.righe[j];if(f==='t')x.t=t.value;else if(f==='p')x.p=t.value;else x.ok=t.checked;return;}
+ if(f==='evento'){r.evento=t.value;const E=EVENTI[r.evento];for(const k of Object.keys(c))if(!['ore','date'].includes(k)&&!E.cond.includes(k))delete c[k];if(!E.azione)delete r.azione;return;}
+ if(f==='freq'){r.freq=t.value;return;}
+ if(f==='attivo'){r.attivo=t.checked;return;}
+ if(f.startsWith('c:')){const k=f.slice(2);const v=k==='nuovo'?t.checked||null:k==='giorni'?num(t.value):t.value.trim()||null;if(v==null||v===false)delete c[k];else c[k]=v;return;}
+ if(f.startsWith('ore:')){const o=c.ore||{},k=f.slice(4);o[k]=num(t.value);if(o.da==null&&o.a==null)delete c.ore;else c.ore={da:o.da??0,a:o.a??24,[k]:o[k]??(k==='da'?0:24)};return;}
+ if(f.startsWith('date:')){const o=c.date||{},k=f.slice(5),v=md(t.value);if(!t.value.trim()){delete o[k];}else o[k]=v||'??-??';if(!o.da&&!o.a)delete c.date;else c.date={da:o.da||'01-01',a:o.a||'12-31'};return;}
+ if(f==='az:p'){r.azione=t.value?{p:t.value,label:r.azione?.label||(t.value==='rip'?'Ripasso':t.value==='cont'?'Continua':'Vai al pianeta')}:null;if(!r.azione)delete r.azione;return;}
+ if(f==='az:label'){if(r.azione)r.azione.label=t.value;return;}
+ if(f==='az:id'){if(r.azione)r.azione.id=t.value;return;}
+}
+function ramoInput(t){
+ const D=H.V.dx,x=ramoDi(t);if(!x)return false;const f=t.dataset.rx;
+ if(!['nome','t','az:label','c:giorni','c:struttura','ore:da','ore:a','date:da','date:a'].includes(f))return false;
+ campo(D.R[x.i],f,t);sporca(D);aggiornaErr(D,x.i);
+ if(f==='t'){const li=t.closest('li[data-j]'),r=D.R[x.i],e=erroreRigaRamo(r.evento,r.righe[+li.dataset.j],true),p=li.querySelector('[id$="-e"]');if(p)p.textContent=e?'⚠️ '+e:'';}
+ return true;
+}
+function ramoChange(t){
+ const D=H.V.dx,x=ramoDi(t);if(!x)return false;D.openR=x.i;campo(D.R[x.i],t.dataset.rx,t);D.dirty=true;H.render();return true;
+}
+function ramoClick(a,b){
+ const D=H.V.dx;
+ if(a==='dxrnuova'){D.R.push({id:'r'+Date.now().toString(36),nome:'',attivo:true,evento:'universo',freq:'una',cond:{},righe:[{t:'',p:'curioso',ok:false}]});D.openR=D.R.length-1;D.dirty=true;H.render();document.getElementById(`dxr-${D.openR}-nome`)?.focus();return;}
+ const x=ramoDi(b);if(!x)return;const r=D.R[x.i];D.openR=x.i;
+ if(a==='dxrdel'){if(!confirm('Eliminare la diramazione «'+(r.nome||'senza nome')+'»? Si toglie dall\'app alla prossima pubblicazione.'))return;D.R.splice(x.i,1);D.openR=null;D.dirty=true;H.render();H.say('Diramazione eliminata: ricordati di salvare.');return;}
+ if(a==='dxrsopra'||a==='dxrsotto'){const j=a==='dxrsopra'?x.i-1:x.i+1;if(j<0||j>=D.R.length)return;[D.R[x.i],D.R[j]]=[D.R[j],D.R[x.i]];D.openR=j;D.dirty=true;H.render();document.querySelector(`details.dxramo[data-r="${j}"] [data-a=${a}]`)?.focus();return;}
+ if(a==='dxrriga'){if(r.righe.length>=10)return;r.righe.push({t:'',p:r.righe[r.righe.length-1]?.p||'curioso',ok:false});D.dirty=true;H.render();document.getElementById(`dxr-${x.i}-${r.righe.length-1}-t`)?.focus();return;}
+ const li=b.closest('li[data-j]');if(!li)return;const j=+li.dataset.j;
+ if(a==='dxrtogli'){if(r.righe.length<2)return;r.righe.splice(j,1);D.dirty=true;H.render();return;}
+ if(a==='dxrsu'||a==='dxrgiu'){const k=a==='dxrsu'?j-1:j+1;if(k<0||k>=r.righe.length)return;[r.righe[j],r.righe[k]]=[r.righe[k],r.righe[j]];D.dirty=true;H.render();document.getElementById(`dxr-${x.i}-${k}-t`)?.focus();return;}
 }

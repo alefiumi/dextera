@@ -14,7 +14,9 @@ import {account} from './account.js';
 import {simRender,simClick} from './simulazione.js';
 import {ammRender,ammClick,qBody} from './ammissione.js';
 import {rivediFor,openItem} from './studia.js';
-import {dexImg,dexMorph,formaDi,dexBolla,dexPoi} from './dex.js';
+import {dexImg,dexMorph,formaDi,dexBolla,dexPoi,dexRamo} from './dex.js';
+import {trovaRamo,segnaRamo} from './dex-rami.js';
+import {ramiPubblicati} from './dex-battute.js';
 import * as V from './dex-voce.js';
 import {pkGet,pkVerificato,fillPkImgs,pkPrepara} from './pacchetti.js';
 import {qId} from './pacchetto.js';
@@ -184,6 +186,11 @@ const alts=n=>{const a=[n,String(n||'').replace(/\([^)]*\)/g,'')];return a.map(n
 
 /* ---------- avvio ---------- */
 // kind: 'lezione' | 'prova' | 'quiz' | 'caso'; pool: strutture da usare (lezione sulle sbagliate della prova)
+// v0.173.0: dove si trova la lezione, per le condizioni delle diramazioni di DEX (js/dex-rami.js)
+function dxCtx(L,sat){
+ const so=typeof sat==='string'?P.satById(sat):sat,pl=L.pl||(so&&P.planetOf(so)),c=so?P.corsoOf(so):pl?P.corsoOf(pl):null;
+ return {galassia:P.percorsoId(),sistema:c?.id,pianeta:pl?.id,satellite:so?.id};
+}
 export function startLesson(sat,ps,kind='lezione',pool){
  const Rl=P.R().lezione;
  const L={kind,sat,ps,slots:[],si:0,qn:0,hearts:kind==='prova'?0:(kind==='quiz'||kind==='caso'?P.R().progetto.cuori:Rl.cuori),
@@ -566,7 +573,11 @@ function answer(L,q,ok){
  if(L.kind==='esame')L.res.push({sat:q.slot.sat,ok});
  L.n++;L.qn++;L.si++;q.done=true;q.ok=ok;
  // DEX fase 3: una battuta dopo la risposta, solo nei tipi ammessi (mai in prove valutate) e al massimo una ogni 3 risposte (dex-voce.js)
- if(V.puoParlare(L.kind)){const dm=V.suRisposta(L.dx||(L.dx=V.nuovoStato()),{ok,timeout:!!q.timeout,maestria3:m3});if(dm)q.dxh=dexBolla(dm,{n:L.dx.run,nome:m3?info(sid).n:''},'',false,V.notte()?'assonnato':null);}
+ if(V.puoParlare(L.kind)){const dm=V.suRisposta(L.dx||(L.dx=V.nuovoStato()),{ok,timeout:!!q.timeout,maestria3:m3});
+  // v0.173.0: una diramazione del gestionale (maestria 3, giusta, sbagliata) prende il posto della battuta, anche fuori dal ritmo di 1 su 3
+  const cx={...dxCtx(L,q.slot&&q.slot.sat),struttura:k},rm=m3&&trovaRamo(ramiPubblicati(),'maestria3',cx)||trovaRamo(ramiPubblicati(),ok?'giusta':'sbagliata',cx);
+  const hr=rm?dexRamo(rm,{nome:P.isQ(sid)?'':info(sid).n||''}):'';
+  if(hr){q.dxh=hr;segnaRamo(rm);L.dx.gap=0;}else if(dm)q.dxh=dexBolla(dm,{n:L.dx.run,nome:m3?info(sid).n:''},'',false,V.notte()?'assonnato':null);}
  save();head();refreshMastery();
  live(ok?'Esatto.':(q.timeout?'Tempo scaduto. ':'Non è giusto. ')+'La risposta è '+rightName(q)+'.');
  feedback(L,q);
@@ -668,6 +679,15 @@ function endScreen(L){
  // DEX fase 3: una battuta sul risultato (anche dell'esame, a prova finita); la stessa se la schermata si ridisegna
  // v0.170.0 (DEX fase 4, n. 9): una struttura sbagliata almeno 2 volte, già nel calendario del ripasso (torna davvero domani), non un quesito
  const dif=L.dxEnd===undefined?Object.entries(L.kos||{}).map(([k,e])=>({k,...e})).filter(e=>e.n>=2&&P.rev(e.k)&&!P.isQ(e.sid)&&nomeStruttura(e.sid)).sort((a,b)=>b.n-a.n)[0]:null;
+ // v0.173.0: diramazioni del gestionale a fine lezione, in quest'ordine: esame, satellite acceso, serie, fine lezione
+ if(L.dxEnd===undefined&&V.puoParlare(L.kind,'fine')){
+  const cx=dxCtx(L,L.sat),R=ramiPubblicati(),satN=cx.satellite&&P.satById(cx.satellite)?.nome||'',plN=L.pl?.nome||'';
+  const prove=L.kind==='esame'?[[L.passed?'esame_ok':'esame_ko',{nome:plN}]]:[];
+  if((L.rewards||[]).some(r=>r.t==='satellite'))prove.push(['satellite_acceso',{nome:satN}]);
+  if('dxd' in L&&!!S.last&&S.last!==L.dxd)prove.push(['serie',{n:S.streak|0},{giorni:S.streak|0}]);
+  if(L.kind!=='esame')prove.push(['fine_lezione',{nome:satN}]);
+  for(const [ev,vars,extra] of prove){const rm=trovaRamo(R,ev,{...cx,...(extra||{})});const hr=rm?dexRamo(rm,vars):'';if(hr){segnaRamo(rm);L.dxEnd=hr;break;}}
+ }
  if(L.dxEnd===undefined)L.dxEnd=V.puoParlare(L.kind,'fine')?dexBolla(V.momentoFine({kind:L.kind,passed:!!L.passed,sistema:!!L.sysNew,galassia:!!L.galNew,satellite:(L.rewards||[]).some(r=>r.t==='satellite'),
   cuori0:!!L.hearts0&&L.hearts<=0,stelle:L.stars,passo:done,giornoNuovo:'dxd' in L&&!!S.last&&S.last!==L.dxd,serie:S.streak|0,difficile:!!dif}),{n:S.streak|0,nome:dif?nomeStruttura(dif.sid):''},'',false,V.notte()?'assonnato':null):'';
  $('panel').innerHTML=`<div class="res"><div class="kick">Risultato</div><div class="h" id="lq" tabindex="-1">${title(L)}</div>${exh}${stars}<div class="rtiles"><div><b>${L.ok}/${L.n}</b><small>giuste</small></div><div><b>+${L.gain}</b><small>XP</small></div>${L.hearts0?`<div><b>${L.hearts>0?'❤️ '+L.hearts:'🖤 0'}</b><small>${L.hearts>0?'cuori':'cuori finiti'}</small></div>`:''}</div>

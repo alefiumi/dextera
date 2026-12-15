@@ -11,6 +11,7 @@ import {app} from './state.js';
 import * as P from './percorso.js';
 import * as V from './dex-voce.js';
 import {ASSET} from './dex-dialoghi.js';
+import {passiDi} from './dex-rami.js';
 
 import {NOMI} from './nomi.js';
 export {NOMI};                 // nomi a tema: il file piccolo che usa anche l'atlante 3D
@@ -80,6 +81,14 @@ export function dexDialogo(parti,{cls='',coda=false,posa=null,azione=null}={}){
  const passi=bs.flatMap(b=>b.passi||[{posa:b.posa,testo:b.testo}]);
  const b=passi.length>1?{posa:passi[0].posa,poi:null,testo:passi[0].testo,passi}:bs[0];
  return bolla(b,parti.map(x=>x[0]).join('+'),cls,coda,posa,azione);
+}
+/* v0.173.0: fumetto di una diramazione pubblicata dal gestionale (js/dex-rami.js): le sue battute con le sue pose (anche di notte). */
+export function dexRamo(r,vars={},{cls='',coda=false}={}){
+ if(!V.parla()||!r)return '';
+ const passi=passiDi(r,vars).filter(p=>p.testo&&ASSET[p.posa]);if(!passi.length)return '';
+ const az=r.azione?{p:r.azione.p,id:r.azione.id||'',label:r.azione.label}:null;
+ const b=passi.length>1?{posa:passi[0].posa,poi:null,testo:passi[0].testo,passi}:{posa:passi[0].posa,poi:null,testo:passi[0].testo};
+ return bolla(b,'ramo.'+r.id,cls,coda,null,az);
 }
 function bolla(b,momento,cls,coda,posa,azione){
  if(posa&&ASSET[posa]){b.posa=posa;b.poi=null;if(b.passi)b.passi=b.passi.map(p=>({...p,posa}));} // es. assonnato di notte (v0.144.0): resta assonnato

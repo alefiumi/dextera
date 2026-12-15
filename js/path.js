@@ -2,7 +2,9 @@
    con le briciole di pane e l'interruttore Mappa / Elenco, i 6 passi del satellite, obiettivo del giorno e serie.
    La mappa è un SVG leggero: orbite ferme, movimento solo come animazione d'ingresso, ogni corpo celeste si tocca su almeno 44 pt.
    Le regole stanno in percorso.js, la lezione in lezione.js. Scelte dell'interfaccia in 'dextera-percorso-ui'. */
-import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla,dexPosa,dexDialogo} from './dex.js';
+import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla,dexPosa,dexDialogo,dexRamo} from './dex.js';
+import {trovaRamo,segnaRamo} from './dex-rami.js';
+import {ramiPubblicati} from './dex-battute.js';
 import {tourOpen} from './guida.js';
 import * as V from './dex-voce.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
@@ -249,6 +251,11 @@ function dexTalk(pl){
  // v0.168.0: la presentazione di DEX (v0.151.0) ora è il primo passo del tour (tour.js), non più un fumetto qui
  // v0.170.0 (DEX fase 4): nell'Universo, dopo il saluto, al massimo un consiglio al giorno sui dati veri (esame vicino, ripasso, ritorno);
  // saluto e consiglio insieme sono un dialogo (‹ ›), il pulsante del consiglio all'ultima battuta. Si segnano quando sono stati visti.
+ // v0.173.0: una diramazione «universo» del gestionale prende il posto di saluto e consiglio (vale come saluto del giorno)
+ if(!dxSaluto&&V.parla()&&ui.lvl==='universo'){
+  const rm=trovaRamo(ramiPubblicati(),'universo',{galassia:P.percorsoId(),sistema:P.corso()?.id});
+  if(rm){const h=dexRamo(rm,{},{coda:true});if(h)dxSaluto={lvl:ui.lvl,h,segna:()=>{segnaRamo(rm);V.segnaSaluto(slot);}};}
+ }
  if(!dxSaluto&&V.parla()){
   const oggi=P.today(),sal=V.daSalutare(slot),cons=ui.lvl==='universo'&&V.daConsigliare(oggi)?V.consiglioDa(datiConsiglio(),V.CONTESTUALE):null;
   if(sal||cons){const parti=[];if(sal)parti.push([V.momentoSaluto(),{}]);if(cons)parti.push([cons.momento,cons.vars]);
@@ -256,7 +263,15 @@ function dexTalk(pl){
  }
  if(dxSaluto&&dxSaluto.lvl!==ui.lvl){if(dxSaluto.segna&&dxSaluto.vis)dxSaluto.segna();dxSaluto={lvl:'',h:''};}
  // v0.150.0 (chiesto dall'autore): aprendo un pianeta ancora da iniziare DEX curioso lo presenta (la stessa battuta finché si resta lì)
- if(pl&&P.planetGlow(pl).st==='nuovo'){if(dxNuovo.id!==pl.id)dxNuovo={id:pl.id,h:dexBolla('pianeta_nuovo',{nome:pl.nome},'',true,V.notte()?'assonnato':null)};}else dxNuovo={id:'',h:''};
+ // v0.173.0: una diramazione «pianeta» del gestionale vale per qualunque pianeta che si apre (con «nuovo»: solo se da iniziare)
+ const nuovo=!!pl&&P.planetGlow(pl).st==='nuovo';
+ if(!pl||dxNuovo.id===pl.id&&dxNuovo.h&&!dxNuovo.ramo&&!nuovo)dxNuovo={id:'',h:''};
+ if(pl&&dxNuovo.id!==pl.id){
+  const rm=V.parla()&&trovaRamo(ramiPubblicati(),'pianeta',{galassia:P.percorsoId(),sistema:P.corsoOf(pl)?.id,pianeta:pl.id,nuovo});
+  const hr=rm?dexRamo(rm,{nome:pl.nome},{coda:true}):'';
+  if(hr){segnaRamo(rm);dxNuovo={id:pl.id,h:hr,ramo:true};}
+  else dxNuovo={id:pl.id,h:nuovo?dexBolla('pianeta_nuovo',{nome:pl.nome},'',true,V.notte()?'assonnato':null):''};
+ }
  const ask=V.modo()==='copilota'; // v0.153.0: il pulsante 💬 sta nella riga di DEX (dexGuida); qui resta il posto per la nuvoletta
  const h=(dxSaluto&&dxSaluto.h)||dxNuovo.h||'';
  return h||ask?`<div class="dxtalk">${h}</div>`:'';

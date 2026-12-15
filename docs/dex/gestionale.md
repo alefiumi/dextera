@@ -6,8 +6,8 @@ Chiesto dall'autore il 15/12/2026: una sezione del gestionale per verificare e m
 | Rilascio | Contenuto | Stato |
 |---|---|---|
 | 1 | Battute dei momenti che esistono già: modifica, aggiunta, rimozione, «verificata», bozza, «Pubblica», versioni | fatto (v0.172.0) |
-| 2 | Diramazioni nuove: trigger scelto da un elenco fisso (+ condizioni), battuta o dialogo, immagine di DEX (posa o caricata), pulsante | da fare |
-| 3 | Animazioni: serie di immagini con velocità e ripetizioni; con «riduci movimento» solo l'ultima immagine | da fare |
+| 2 | Diramazioni nuove: evento scelto da un elenco fisso (+ condizioni), battuta o dialogo con le pose di DEX, pulsante, frequenza | fatto (v0.173.0) |
+| 3 | Immagini caricate dal gestionale e animazioni (serie di immagini con velocità e ripetizioni; con «riduci movimento» solo l'ultima) | da fare |
 
 ## Solo il super amministratore (v0.172.1, file SQL `20261231090000_dextera_dex_super.sql`, scelta dell'autore il 15/12/2026)
 La sezione «🪐 DEX» e la sua voce nella guida compaiono solo al super amministratore (`SUPER_TABS` in `admin/admin.js`); sul server le
@@ -38,3 +38,27 @@ normale: niente voce, la scheda salvata torna al Cruscotto; super amministratore
   di anon e non amministratori, forma rifiutata, pubblica, uguale, versioni, ripristino, registro); gestionale nel browser con un finto
   Supabase (modifica, errori, aggiunta, ordine e posa nel tour, salva, pubblica, torna a una versione); app con una copia pubblicata finta
   (sostituzione, HTML scartato, ripiego sul codice). Niente su un telefono vero.
+
+## Rilascio 2: diramazioni (v0.173.0, file SQL `20270101090000_dextera_dex_rami.sql`)
+Le immagini caricate dal gestionale passano al rilascio 3, insieme alle animazioni: hanno bisogno della stessa cosa (archivio dei file, copia
+sul telefono per l'uso offline, CSP che non permette immagini da Supabase). Qui DEX usa le sue pose.
+- **Cos'è**: evento + condizioni → battute (una o un dialogo, ognuna con la sua posa) → pulsante facoltativo → quante volte. Prende il posto
+  della battuta di sempre di quel momento. Per un evento vale la prima diramazione attiva dell'elenco le cui condizioni valgono (precedenza
+  con «↑ Prima»). Si salvano e pubblicano insieme alle battute (colonna `rami`), solo il super amministratore.
+- **Eventi** (`EVENTI` in `js/dex-rami.js`, uguali nel file SQL): apertura dell'Universo (al posto del saluto del giorno: vale come saluto),
+  apertura di un pianeta, risposta giusta, risposta sbagliata, maestria 3, fine lezione, satellite acceso, esame superato, esame non superato,
+  serie di giorni. Segnaposto: `{nome}` (pianeta, struttura o satellite secondo l'evento), `{n}` (giorni di serie).
+- **Condizioni**: galassia, sistema, pianeta, satellite, struttura (secondo l'evento), «solo se il pianeta è da iniziare», giorni di serie
+  esatti; per tutti fascia oraria (anche a cavallo della mezzanotte) e periodo dell'anno (giorno/mese, anche a cavallo di Capodanno).
+- **Quante volte**: una sola, al massimo una al giorno, ogni volta; ricordato sul telefono (`dextera-dex-rami-visti`).
+- **Pulsante** (solo Universo e pianeta, all'ultima battuta): Continua, Ripasso del giorno, Apri un pianeta.
+- **Silenzio**: le regole di `dex-voce.js` restano (DEX in silenzio, esami e prove in corso). Nelle risposte una diramazione parla anche
+  fuori dal ritmo di una battuta ogni 3 risposte, poi il ritmo riparte. A fine lezione l'ordine è: esame, satellite acceso, serie, fine lezione.
+- **Gestionale**: riquadro «Diramazioni» nella sezione DEX: nome, evento, frequenza, attiva, condizioni con gli elenchi di galassie, sistemi,
+  pianeti e satelliti (da `content/`), battute con posa e «verificata», pulsante, ordine, elimina. Stessi controlli dell'app
+  (`erroreRamo()`); senza il file SQL il riquadro lo dice e le diramazioni non si salvano (le battute sì).
+- **Prove**: `node --test docs/dex/voce.test.mjs` (controlli, condizioni con date e ore a cavallo, frequenza, precedenza); SQL su PGlite
+  (40 prove, anche le diramazioni rifiutate e il salvataggio senza `p_rami` che le lascia com'erano); gestionale nel browser con un finto
+  Supabase (creazione, condizioni, errori, pulsante, ordine, salvataggio); app con diramazioni finte: Universo (dialogo con pulsante),
+  pianeta («una volta sola»: la seconda volta torna la battuta di sempre), risposta sbagliata in una lezione. Fine lezione ed esame non
+  provati nel browser. Niente su un telefono vero.

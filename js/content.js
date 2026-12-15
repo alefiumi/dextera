@@ -39,7 +39,7 @@ export async function loadContent(){
  // struttura cambiata dal gestionale (versione pubblicata): nomi, ordine, strutture dei passi, nodi nuovi, nodi dei percorsi
  // e domande e casi clinici (seconda parte del rilascio 5): quesiti in QZ, casi negli elenchi dei moduli e di lezioni.json
  const cm=id=>mods.find(m=>m.id===id)?.cases;
- const STR=mappa?applyStruttura(mappa,PERCORSI,{Q:QZ,casi:{corpo:cm('corpo'),neuro:lez?.casi_neuro,cuore:cm('cuore'),polmoni:cm('polmoni')}}):0;
+ const STR=mappa?applyStruttura(mappa,PERCORSI,{Q:QZ,cat:CAT,casi:{corpo:cm('corpo'),neuro:lez?.casi_neuro,cuore:cm('cuore'),polmoni:cm('polmoni')}}):0; // anche il catalogo (v0.175.0)
  const PK=mappa?applyPacchetti(QZ,new Set(mappa.corsi.map(c=>c.id))):0; // pacchetti pubblicati: domande dei quiz in QZ
  if(regole)applyRegole(regole); // numeri cambiati dal gestionale (versione pubblicata)
  const MODS={};

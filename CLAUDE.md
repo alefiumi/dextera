@@ -170,6 +170,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.172.1: la sezione DEX del gestionale solo per il super amministratore (anche sul server: SQL `20261231090000_dextera_dex_super.sql`, da applicare).
   v0.173.0: diramazioni di DEX (evento + condizioni → battute con le pose, pulsante, frequenza) nel gestionale e nell'app (`js/dex-rami.js`, agganci in `path.js` e `lezione.js`). SQL `20270101090000_dextera_dex_rami.sql` da applicare dopo la pubblicazione. Immagini caricate e animazioni nel rilascio 3.
   v0.174.0: immagini e animazioni caricate dal gestionale per le battute delle diramazioni (`js/dex-immagini.js`, archivio pubblico `dextera-dex`, nome = sha256, copia offline `dextera-dex-img`). SQL `20270102090000_dextera_dex_immagini.sql` da applicare dopo la pubblicazione.
+  v0.175.0: Universo nel gestionale (Struttura → 🌌 Universo): catalogo dei percorsi modificabile (nascondi/mostra, nuovo, modifica, elimina) e albero dei contenuti di ogni percorso fino alle attività, con domande, giochi, casi, testi e video. SQL `20270103090000_dextera_catalogo.sql` da applicare dopo la pubblicazione. Vedi «Universo: catalogo dei percorsi».
   v0.152.0: riga di DEX di nuovo sopra la mappa ovunque; nuvolette in sovrimpressione sulla mappa.
   v0.151.0: ✕ per chiudere i fumetti di DEX; dialoghi a più battute (`passi`, «›»); presentazione di DEX una volta sola nell'Universo.
   v0.150.1: su computer la riga di DEX sta tra i riquadri a destra, la mappa resta in alto a sinistra.
@@ -1890,6 +1891,34 @@ Valutazioni (S3) pubblicato subito con il criterio rigoroso.
 - Provato in locale (python3 -m http.server, pannello del browser): scelta della galassia, sistema, Test di partenza con tempo aggiuntivo,
   invio, resoconto, satellite con tabella, strategia e trappola, revisione. Nel pannello il service worker non si registra (anche uno vuoto):
   la copia offline non è stata provata qui.
+
+## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
+Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo
+stava solo in `content/index.json` → `percorsi` e il gestionale lo leggeva senza poterlo cambiare (Fisioterapia e Medicina, senza file, non
+comparivano nemmeno in Struttura). Spiegazione completa e proposta per la commercializzazione in `docs/universo.md`.
+- Commercializzazione per ente (scelte dell'autore del 15/12/2026, piano del rilascio 1 in `docs/universo.md`, non ancora scritto): percorso
+  «riservato» visibile con classe, iscrizione o prodotto e con il codice dell'ente; referente e collaboratori dell'ente nel gestionale; licenze a
+  posti e iscrizioni singole; marchio dell'ente nell'app nel rilascio 2; sottodominio per ente da decidere (intanto link d'ingresso `?ente=`).
+- **Modello**: righe della stessa bozza della struttura, `{ambito:'catalogo', tipo:'percorso', id, dati:{nome, descrizione, nascosto, bozza,
+  ordine}, nuovo, tolto}`, pubblicate con lei. Regola unica `applicaCatalogo()` in `js/struttura.js` (chiamata da `applica()` con `cat`), uguale
+  in `applica_catalogo()` di `atlante/build/importa_struttura.py`: tenerle uguali. Nascosto = non si offre in «Cosa studi?» (chi l'ha già scelto lo
+  tiene, `percorsiCat()` in `percorso.js`); tolto = sparisce (chi l'aveva torna al completo: `applyStudio()` vuole un percorso con nodi); nuovo =
+  percorso vuoto `{id, nome, nodi:[]}` riempito con righe `ambito = id`, come quelli dei file; ogni voce senza file riceve un percorso vuoto; vuoto =
+  «in arrivo». Il percorso completo (`base`) non si toglie né si nasconde (anche sul server). Id riservati: app, mappa, catalogo, domande, casi, tutto.
+- **Gestionale** (`admin/struttura.js`, sezione «Universo»; Struttura si apre lì): una scheda per percorso con stato, numeri e «Nascondi/Mostra»,
+  «Modifica», «Contenuti →» (la scheda del percorso, dove si scelgono le materie), «Come nei file», «Elimina…» (un percorso dei file diventa
+  `tolto`, uno nuovo si cancella con tutte le sue righe); «+ Nuovo percorso». Sotto, «Che cosa contiene»: albero a schede annidate come la slide
+  della presentazione, Percorso › Materia › Unità › Argomento › Attività (nomi semplici, con il nome a tema), con strutture o domande, tipi di
+  domanda, giochi, casi e i contenuti di Studia (`dextera_admin_studia`) di ogni nodo. I figli si disegnano solo quando si apre un livello
+  (`data-lazy`, `strutturaToggle`); i corsi a quiz prendono le attività dai file dei quesiti (`quizFiles()`). Stile `.ugal`, `.utree`, `.ul0–4` in
+  `admin/index.html`. `nomiPercorsi()` in `admin/admin.js`: i nomi dei percorsi (classi, offerte, utenti) includono il catalogo pubblicato.
+- **SQL**: controlli di `nodes` con il tipo `percorso`, `private.nodo_campi` e `private.nodo_valido` con il ramo del catalogo (copia di quella di
+  `20261206090000_dextera_domande.sql`: se si riapplica quel file, rieseguire questo); trigger `nodes_catalogo_badge` che per un percorso nuovo
+  aggiunge le quattro righe di `badge_classes` (`sat1-<id>`…). Si applica **dopo** aver pubblicato l'app: le app di prima ignorano le righe del
+  catalogo; senza il file il gestionale dice quale file manca.
+- Prove (note delle sessioni): `catalogo_rls.mjs` (PGlite, 27), `universo.mjs` (Chrome headless con un finto Supabase, 40: catalogo, nascondi,
+  mostra, elimina, nuovo con id, posizione e controlli, riempimento, albero con video e testi di Studia, corso a quiz, pubblica, eliminazione del
+  nuovo, 375 px, tema scuro, file mancante, app con «Cosa studi?» dal catalogo pubblicato), `cat.test.mjs` (regola, 7).
 
 ## Pacchetti di contenuto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`)
 Dal gestionale si aggiungono giochi ed esercizi alla Palestra senza un rilascio dell'app (decisione dell'autore del 14/12/2026, «Sì, rilascio 1»;

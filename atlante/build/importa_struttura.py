@@ -54,6 +54,31 @@ def is_quiz(mappa, sid):
                 if any(s['id'] == sid for s in p.get('satelliti', [])): return True
     return False
 
+RISERVATI = {'app', 'mappa', 'catalogo', 'domande', 'casi', 'tutto'}
+
+def applica_catalogo(cat, righe):
+    """Catalogo dei percorsi (Universo, v0.175.0): come applicaCatalogo() in js/struttura.js. Righe {ambito: 'catalogo', tipo: 'percorso'}:
+    tolto = esce da index.json → percorsi (il file del percorso resta); nuovo = voce nuova con il file percorsi/<id>.json; altrimenti i campi
+    cambiati (nome, descrizione, nascosto, bozza, ordine). Ordine: «ordine» se c'è, altrimenti la posizione di prima (i nuovi in fondo).
+    Restituisce (errori, id dei percorsi nuovi)."""
+    err, nuovi = [], []
+    pos = {x['id']: i + 1 for i, x in enumerate(cat)}
+    for r in righe:
+        if r.get('ambito') != 'catalogo' or r.get('tipo') != 'percorso': continue
+        i = next((k for k, x in enumerate(cat) if x['id'] == r['id']), None)
+        if r.get('tolto'):
+            if r['id'] == 'base': err.append('base: il percorso completo non si toglie'); continue
+            if i is not None: cat.pop(i)
+            continue
+        d = r.get('dati') or {}
+        if i is None:
+            if r['id'] in RISERVATI: err.append(f"{r['id']}: id riservato"); continue
+            x = {'id': r['id']}; put(x, d); x.setdefault('nome', r['id']); cat.append(x); pos[r['id']] = len(cat); nuovi.append(r['id']); continue
+        put(cat[i], d)
+        if cat[i]['id'] == 'base': cat[i].pop('nascosto', None)
+    cat.sort(key=lambda x: x['ordine'] - 0.5 if x.get('ordine') is not None else pos[x['id']])
+    return err, nuovi
+
 def applica(mappa, perc, righe):
     err = []
     M = sorted([r for r in righe if r.get('ambito') == 'mappa' and r.get('tipo') in LV], key=lambda r: LV[r['tipo']])
@@ -229,12 +254,22 @@ def main():
     if not isinstance(righe, list): raise SystemExit('Il file non è una versione esportata dal gestionale (manca «struttura»).')
     idx = json.load(open(os.path.join(C, 'index.json')))
     mappa = json.load(open(os.path.join(C, 'mappa.json')))
+    idx0 = copy.deepcopy(idx)
     files = {x['id']: x['file'] for x in idx.get('percorsi', []) if x.get('file')}
     perc = {pid: json.load(open(os.path.join(C, f))) for pid, f in files.items()}
     m0, p0 = copy.deepcopy(mappa), copy.deepcopy(perc)
-    altri = sorted({r.get('ambito') for r in righe} - {'mappa'} - set(files))
+    # catalogo (v0.175.0): voci cambiate, nuove e tolte; un percorso senza file che riceve nodi (nuovo, o Fisioterapia) ha il suo file
+    errc, _ = applica_catalogo(idx.setdefault('percorsi', []), righe)
+    con_nodi = {r.get('ambito') for r in righe if r.get('tipo') in LV and not r.get('tolto')}
+    for x in idx['percorsi']:
+        if x['id'] not in files and x['id'] in con_nodi:
+            x['file'] = 'percorsi/' + x['id'] + '.json'; files[x['id']] = x['file']
+            perc[x['id']] = {'formato': 1, 'id': x['id'], 'nome': x['nome'], 'nodi': []}; p0[x['id']] = copy.deepcopy(perc[x['id']]); p0[x['id']]['version'] = 0
+            if x['file'] not in idx.setdefault('files', []): idx['files'].append(x['file'])
+    for k in [k for k in files if k not in {x['id'] for x in idx['percorsi']}]: del files[k]; perc.pop(k, None); p0.pop(k, None)
+    altri = sorted({r.get('ambito') for r in righe} - {'mappa', 'catalogo'} - set(files))
     altri = [a for a in altri if a not in ('domande', 'casi')]
-    err = applica(mappa, perc, righe)
+    err = errc + applica(mappa, perc, righe)
     oggi = (V.get('il') or datetime.date.today().isoformat())[:10]
     TX, txt = testi_domande(righe, mappa, V.get('numero', '?'), oggi, err)
     print(f"Versione {V.get('numero', '?')} del gestionale ({V.get('il', '')[:10]}): {len(righe)} righe.")
@@ -243,7 +278,16 @@ def main():
     cambiati = []
     if mappa != m0: cambiati.append('mappa.json')
     cambiati += [files[pid] for pid in perc if perc[pid] != p0[pid]]
-    if not cambiati and not TX:
+    cat_cambiato = [x for x in idx['percorsi']] != idx0.get('percorsi', [])
+    if cat_cambiato:
+        a = {x['id']: x for x in idx0.get('percorsi', [])}
+        for x in idx['percorsi']:
+            if x['id'] not in a: print(f"  + percorso {x['id']} «{x.get('nome', '')}»")
+            elif x != a[x['id']]: print(f"  ~ percorso {x['id']}: " + ', '.join(sorted(k for k in set(x) | set(a[x['id']]) if x.get(k) != a[x['id']].get(k))))
+        for k in a:
+            if k not in {x['id'] for x in idx['percorsi']}: print(f'  - percorso {k} (tolto dal catalogo; il file resta)')
+        if [x['id'] for x in idx['percorsi']] != [x['id'] for x in idx0.get('percorsi', [])]: print('  ordine del catalogo: ' + ', '.join(x['id'] for x in idx['percorsi']))
+    if not cambiati and not TX and not cat_cambiato:
         print('Niente da cambiare: i file sono già come la versione.'); return
     I0, I1 = indice(m0), indice(mappa)
     for k in sorted(set(I0) | set(I1)):
@@ -259,7 +303,7 @@ def main():
         d = [f'+{k}' for k in b if k not in a] + [f'-{k}' for k in a if k not in b] + [f'~{k}' for k in b if k in a and a[k] != b[k]]
         if d: print(f'  percorso {pid}: ' + ' '.join(d))
     for x in txt: print(x)
-    tutti = cambiati + ['testi/' + t + '.json' for t in sorted(TX)]
+    tutti = cambiati + ['testi/' + t + '.json' for t in sorted(TX)] + (['index.json (catalogo)'] if cat_cambiato else [])
     if '--applica' not in sys.argv:
         print('\nFile che cambierebbero: ' + ', '.join(tutti) + '. Per scriverli aggiungi --applica.'); return
     for t, o in TX.items():
@@ -269,6 +313,7 @@ def main():
         open(os.path.join(C, 'mappa.json'), 'w', encoding='utf-8').write(dump_mappa(mappa) + '\n')
     for pid, P in perc.items():
         if files[pid] not in cambiati and 'mappa.json' not in cambiati: continue
+        if not P.get('nodi') and p0[pid].get('version') == 0: continue  # percorso nuovo ancora vuoto: niente file
         P['version'] = p0[pid].get('version', 0) + 1
         if isinstance(P.get('mappa'), dict): P['mappa']['version'] = mappa.get('version')
         P['rilascio'] = {'numero': V.get('numero'), 'pubblicato_il': (V.get('il') or '')[:10], 'da': 'gestionale'}

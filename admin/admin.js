@@ -20,6 +20,7 @@ import {initDoc,loadDoc,loadAtt,docHtml,attHtml,docClick,docSubmit,docInput,load
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
 import {initPacchetti,PK_HINT,loadPacchetti,pacchettiHtml,pacchettiChange,pacchettiSubmit,pacchettiClick} from './pacchetti.js';
 import {initDex,DEX_HINT,loadDex,dexHtml,dexInput,dexChange,dexToggle,dexSubmit,dexClick,dexDirty} from './dex.js';
+import {applicaCatalogo} from '../js/struttura.js';
 import {initStruttura,STRUTTURA_HINT,loadStruttura,strutturaHtml,strutturaChange,strutturaInput,strutturaSubmit,strutturaClick,strutturaToggle,strutturaDirty} from './struttura.js';
 
 const SQL='supabase/migrations/20261130090000_dextera_gestionale.sql',SQL2='supabase/migrations/20261201090000_dextera_revisioni.sql',SQL3='supabase/migrations/20261202090000_dextera_accesso.sql',SQL4='supabase/migrations/20261203090000_dextera_regole.sql';
@@ -169,12 +170,12 @@ async function checkStaff(){
   // un docente di una classe (anche senza ruolo nel gestionale) vede solo «Le mie classi»
   const dc=await V.sb.rpc('dextera_classi_docente');
   if(!dc.error&&Array.isArray(dc.data)&&dc.data.length){V.teacher=true;V.tab='classi';V.cls={list:dc.data,open:null,det:null,edit:null,find:null,err:''};say('');
-   fetch('../content/index.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{for(const p of d.percorsi||[])V.percorsi[p.id]=p.nome;render();}).catch(()=>{});
+   nomiPercorsi().then(()=>render()).catch(()=>{});
    render();autoGuida();return;}
   showNo(data&&data.ruolo==='revisore'?'Sei un docente revisore: lavori dalla pagina di revisione, dove le tue segnature arrivano all\'autore. Il gestionale è solo per gli amministratori e la segreteria.'
    :'Questa pagina è solo per gli amministratori di Dextera. Con il tuo account non puoi vedere nulla qui.');return;}
  say('');
- fetch('../content/index.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{for(const p of d.percorsi||[])V.percorsi[p.id]=p.nome;V.cver=d.version;render();}).catch(()=>{});
+ nomiPercorsi().then(d=>{V.cver=d.version;render();}).catch(()=>{});
  render();autoGuida();
  // file nuovo del gestionale (cruscotto, utenti con filtri, casate, stagioni, classi, registro): senza, si torna alla scheda Utenti
  probeG2().then(ok=>{if(!ok&&!V.chosen&&V.tab==='dash')V.tab='utenti';if(V.tab==='utenti'&&ok)openUtenti();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi')loadClassi();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();if(V.tab==='nacc')loadAccount();render();});
@@ -197,6 +198,14 @@ function showNo(t){
 }
 
 /* ---------- disegno ---------- */
+// nomi dei percorsi (classi, offerte, utenti): quelli dei file più il catalogo pubblicato dal gestionale (v0.175.0: percorsi nuovi e rinominati;
+// quelli eliminati restano con il loro nome per i dati di prima)
+async function nomiPercorsi(){
+ const d=await (await fetch('../content/index.json',{cache:'no-cache'})).json(),cat=(d.percorsi||[]).filter(x=>x&&x.id);
+ for(const p of cat)V.percorsi[p.id]=p.nome;
+ try{const r=await V.sb.rpc('dextera_struttura');if(!r.error&&Array.isArray(r.data?.struttura)){applicaCatalogo(cat,null,r.data.struttura);for(const p of cat)V.percorsi[p.id]=p.nome;}}catch(e){}
+ return d;
+}
 const pName=id=>id==='tutto'?'Tutto':V.percorsi[id]||id;
 function render(){
  // i riquadri che arrivano dopo (accesso, accessi ai contenuti…) ridisegnano la pagina: il fuoco torna dove era
@@ -244,7 +253,7 @@ const GUIDA=[
  {ic:'📅',t:'Stagioni',k:'stag',x:'Decidi inizio, fine e giorni del voto di capo e vice. Nei giorni senza una stagione decisa vale il mese.'},
  {ic:'🚩',t:'Segnalazioni',k:'segn',x:'Errori nei contenuti segnalati dagli studenti e annunci o copertine segnalati nella Flotta: risolvi, scarta, rimuovi o approva. Il numero dice quante sono aperte.'},
  {ic:'✍️',t:'Revisioni',k:'rev',x:'Le proposte dei docenti revisori. Se accetti, la correzione vale subito nell\'app; poi esporti il CSV per fissarla nei file.'},
- {ic:'🧭',t:'Struttura, domande e casi',k:'str',x:'Corsi, pianeti, satelliti, passi e percorsi; dentro c\'è anche <b>Domande e casi</b>. Lavori su una bozza, poi «Pubblica»: arriva nell\'app alla prossima apertura con la rete.'},
+ {ic:'🧭',t:'Struttura, domande e casi',k:'str',x:'Si apre sull\'<b>Universo</b>: i percorsi (nascondi, crea, elimina) e che cosa contiene ognuno. Poi corsi, pianeti, satelliti, passi; dentro c\'è anche <b>Domande e casi</b>. Lavori su una bozza, poi «Pubblica»: arriva nell\'app alla prossima apertura con la rete.'},
  {ic:'📚',t:'Studia',k:'studia',x:'Testi e video collegati ai passi, prodotti e accessi. La scheda resta spenta per gli studenti finché non la accendi; docenti e amministratori vedono l\'anteprima.'},
  {ic:'📦',t:'Pacchetti',k:'pk',x:'Giochi ed esercizi nuovi per la Palestra, caricati come pacchetti (un manifesto e le immagini): la pagina li controlla, poi bozza e «Pubblica». Niente nuova versione dell\'app.'},
  {ic:'🪐',t:'DEX',k:'dex',x:'Le battute di DEX: le leggi, le correggi, ne aggiungi e le segni «verificata». Bozza, poi «Pubblica»: arrivano nell\'app senza una nuova versione.'},

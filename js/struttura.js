@@ -31,13 +31,40 @@ export function indice(mappa){
 }
 const put=(n,d)=>{for(const [k,v] of Object.entries(d||{})){if(k==='genitore')continue;if(v===null)delete n[k];else n[k]=JSON.parse(JSON.stringify(v));}};
 
+/* Catalogo dei percorsi (Universo, v0.175.0, file 20270103090000_dextera_catalogo.sql): righe {ambito: 'catalogo', tipo: 'percorso', id: <percorso>,
+   dati: {nome?, descrizione?, nascosto?, bozza?, ordine?}, nuovo, tolto}. Cambiano content/index.json → percorsi: nome e descrizione, nascosto (non
+   si offre in «Cosa studi?»: chi l'ha già scelto lo tiene), bozza (etichetta), ordine (posizione nel catalogo, 1 = primo), tolto (sparisce: chi lo
+   aveva torna al percorso completo; il percorso completo non si toglie né si nasconde). Un percorso nuovo nasce vuoto ({id, nome, nodi: []}) e i
+   suoi nodi sono righe con ambito = id del percorso, come per quelli dei file. Ogni voce del catalogo senza file riceve un percorso vuoto, così
+   anche Fisioterapia e Medicina si riempiono dal gestionale. Si applica prima dei nodi dei percorsi. */
+export const CAT_CAMPI=['nome','descrizione','nascosto','bozza','ordine'];
+export const RISERVATI=new Set(['app','mappa','catalogo','domande','casi','tutto']);
+export function applicaCatalogo(cat,PERC,righe){
+ const err=[];if(!Array.isArray(cat))return err;
+ const pos=new Map(cat.map((x,i)=>[x.id,i+1]));
+ for(const r of righe||[]){
+  if(!r||r.ambito!=='catalogo'||r.tipo!=='percorso')continue;
+  const i=cat.findIndex(x=>x.id===r.id);
+  if(r.tolto){if(r.id==='base'){err.push('base: il percorso completo non si toglie');continue;}if(i>=0)cat.splice(i,1);if(PERC)delete PERC[r.id];continue;}
+  const d=r.dati||{};
+  if(i<0){if(RISERVATI.has(r.id)){err.push(`${r.id}: id riservato`);continue;}const x={id:r.id,gest:true};put(x,d);if(!x.nome)x.nome=r.id;cat.push(x);pos.set(r.id,cat.length);continue;}
+  const x=cat[i];put(x,d);if(x.id==='base')delete x.nascosto;
+ }
+ // posizione: «ordine» se c'è, altrimenti quella nel file (i nuovi in fondo); a parità vince chi l'ha scelta
+ const k=x=>x.ordine!=null?x.ordine-0.5:pos.get(x.id);
+ cat.sort((a,b)=>k(a)-k(b));
+ if(PERC)for(const x of cat)if(!PERC[x.id])PERC[x.id]={id:x.id,nome:x.nome,formato:1,nodi:[],vuoto:true};
+ return err;
+}
+
 // applica le righe alla mappa e ai percorsi ({id: file del percorso}); restituisce l'elenco dei problemi (righe che non si sono potute
 // applicare: genitore che non c'è, tipo diverso…), vuoto se è andato tutto bene. quiz: ricalcola «in arrivo» dei corsi a quiz (solo
 // nell'app, dove i satelliti hanno già i passi dei file dei quesiti; nei file della mappa non li hanno)
 // Q: quesiti {id: quesito} (app.UCBM); casi: {corpo, neuro, cuore, polmoni: elenco dei casi del modulo}; senza, le righe di domande e casi
 // si saltano
-export function applica(mappa,PERC,righe,{quiz=false,Q=null,casi=null}={}){
+export function applica(mappa,PERC,righe,{quiz=false,Q=null,casi=null,cat=null}={}){
  const err=[];
+ if(cat)err.push(...applicaCatalogo(cat,PERC,righe||[]));
  if(!mappa||!Array.isArray(righe)||!righe.length)return err;
  const M=righe.filter(r=>r&&r.ambito==='mappa'&&LV[r.tipo]!==undefined).sort((a,b)=>LV[a.tipo]-LV[b.tipo]);
  const quizIn=new Set(),touched=new Set();

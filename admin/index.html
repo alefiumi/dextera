@@ -97,6 +97,26 @@ details.sxc>.sxt{margin-top:8px}
 .sxch{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .sxch li{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:0 0 0 10px;background:var(--bg)}
 .sxch .btn{min-height:44px;min-width:44px;padding:4px 8px;border:0;background:none}
+/* Universo (v0.175.0): catalogo dei percorsi e albero dei contenuti a schede annidate, come la scala della presentazione */
+.uuni,.ugal{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ugals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.ugal{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:14px;padding:12px 14px;background:var(--card);box-shadow:var(--sh)}
+.ugal.unasc{border-left-color:var(--edge);background:var(--bg)}
+.uhead{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;min-width:0}
+.ulv{display:inline-flex;gap:10px;align-items:center;min-width:0;flex:1 1 14rem}
+.uic{font-size:1.5rem;line-height:1;flex:none;width:1.8rem;text-align:center}
+.unm{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.unm b{color:var(--acc)}
+.utree{list-style:none;margin:6px 0 0;padding:0 0 0 14px;display:flex;flex-direction:column;gap:6px}
+.utree>li{min-width:0}
+details.sxc.ul0{background:var(--bg)}
+details.sxc.ul1,details.sxc.ul2,details.sxc.ul3,.sxc.ul4{background:var(--card);border-left:4px solid var(--acc)}
+details.sxc.ul2{border-left-color:var(--ind)}details.sxc.ul3{border-left-color:var(--warn)}
+.sxc.ul4{border:1px solid var(--line);border-left:4px solid var(--edge);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.uchip{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:9px;background:var(--chip);margin:2px 4px 0 0}
+.sxc.ul4>.ulv{flex:0 0 auto}
+@media(max-width:600px){.utree{padding-left:0}details.sxc.ul1,details.sxc.ul2,details.sxc.ul3,.sxc.ul4{padding:6px 8px}.ugal{padding:10px}.uic{font-size:1.2rem;width:1.4rem}.ulv{gap:6px}}
+.ustd{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
 fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0;min-width:0}
 legend{font-size:.875rem;color:var(--mut);padding:0 4px}
 input[type=number]{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);width:100%;color:var(--ink)}

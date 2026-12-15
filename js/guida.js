@@ -3,7 +3,10 @@
    La usano l'app (js/tour.js) e il gestionale (admin/admin.js): nessuna dipendenza, lo stile si aggiunge da qui.
    Accessibilità: finestra modale (aria-modal, il resto della pagina è «inert»), fuoco sul titolo a ogni passo e di nuovo
    dove era alla fine, Tab resta nel fumetto, Esc chiude, frecce ← → per Indietro e Avanti; con «riduci movimento» niente
-   animazioni. Passo: {ic, t (titolo), x (testo, HTML già sicuro), el (selettore o funzione → elemento), before(), round}. */
+   animazioni. Passo: {ic, t (titolo), x (testo, HTML già sicuro), el (selettore o funzione → elemento), before(), round}.
+   v0.168.0: un passo può avere `passi: [{ic, x}]`, battute mostrate una per volta (tour guidato da DEX): Avanti e Indietro
+   scorrono prima le battute, poi i passi; `ic` della battuta sostituisce quella del passo (l'espressione di DEX); `on(icona)` si chiama quando la battuta compare
+   (es. DEX che cambia forma): riceve l'elemento dell'icona, che sparisce alla battuta successiva. */
 
 const CSS=`
 .dxt{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
@@ -23,6 +26,9 @@ const CSS=`
 .dxt-tip h2{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:1.12rem;line-height:1.3;color:var(--ink,#1f2a30);outline:none}
 .dxt-tip h2:focus-visible{outline:3px solid var(--acc,#0f766e);outline-offset:3px;border-radius:6px}
 .dxt-ic{font-size:1.5rem;line-height:1}
+.dxt-ic img{display:block;width:44px;height:44px}
+.dxt-tip p.dxt-in{animation:dxtIn .3s ease both}
+@keyframes dxtIn{from{opacity:0}to{opacity:1}}
 .dxt-tip p{margin:0 0 12px;color:var(--ink,#1f2a30)}
 .dxt-tip p b{font-weight:700}
 .dxt-dots{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}
@@ -35,10 +41,10 @@ const CSS=`
 .dxt-b .dxt-next{background:var(--acc,#0f766e);border-color:var(--acc,#0f766e);color:var(--on-acc,#fff)}
 .dxt-b button:focus-visible{outline:3px solid var(--acc,#0f766e);outline-offset:2px}
 .dxt-b button[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){.dxt-hole{transition:none}}
+@media (prefers-reduced-motion:reduce){.dxt-hole{transition:none}.dxt-tip p.dxt-in{animation:none}}
 `;
 
-let T=null; // tour aperto: {steps,i,ov,prev,inert,onEnd}
+let T=null; // tour aperto: {steps,i,j (battuta),ov,prev,inert,onEnd}
 export const tourOpen=()=>!!T;
 
 function inject(){
@@ -59,14 +65,14 @@ export function startTour({steps,onEnd,label='Guida',fallback}){
  const ov=document.createElement('div');ov.className='dxt';
  ov.innerHTML=`<div class="dxt-dim"></div><div class="dxt-hole"></div>
   <div class="dxt-tip" role="dialog" aria-modal="true" aria-roledescription="guida" aria-label="${label}" aria-describedby="dxt-p">
-   <p class="dxt-n" id="dxt-n"></p><h2 id="dxt-h" tabindex="-1"></h2><p id="dxt-p"></p><div class="dxt-dots" aria-hidden="true"></div>
+   <p class="dxt-n" id="dxt-n"></p><h2 id="dxt-h" tabindex="-1"></h2><p id="dxt-p" aria-live="polite"></p><div class="dxt-dots" aria-hidden="true"></div>
    <div class="dxt-b"><button type="button" class="dxt-skip" data-x="skip">Salta</button><span class="dxt-sp"></span>
     <button type="button" data-x="prev">‹ Indietro</button><button type="button" class="dxt-next" data-x="next">Avanti ›</button></div></div>`;
  // il resto della pagina non si raggiunge con Tab né con il lettore di schermo finché la guida è aperta
  const inert=[...document.body.children].filter(c=>c!==ov&&!c.inert&&c.tagName!=='SCRIPT');
  inert.forEach(c=>{c.inert=true;});
  document.body.appendChild(ov);
- T={steps,i:0,ov,prev:document.activeElement,inert,onEnd,fallback};
+ T={steps,i:0,j:0,ov,prev:document.activeElement,inert,onEnd,fallback};
  ov.addEventListener('click',onClick);
  document.addEventListener('keydown',onKey,true);
  addEventListener('resize',place);addEventListener('scroll',place,true);
@@ -88,18 +94,22 @@ export function endTour(why='skip'){
  if(vis(p))p.focus({preventScroll:true});
 }
 
-function show(i){
+const nb=st=>st.passi&&st.passi.length?st.passi.length:1; // battute del passo
+function show(i,j=0){
  if(!T)return;
- const st=T.steps[i],n=T.steps.length;T.i=i;
- try{st.before?.();}catch(e){console.warn(e);}
+ const st=T.steps[i],n=T.steps.length,stesso=T.i===i&&T.ov.dataset.on==='1',m=nb(st);T.i=i;T.j=j=Math.min(Math.max(j,0),m-1);T.ov.dataset.on='1';
+ const ln=st.passi&&st.passi[j]||st;
  const q=s=>T.ov.querySelector(s);
- q('#dxt-n').textContent=`Passo ${i+1} di ${n}`;
- q('#dxt-h').innerHTML=(st.ic?`<span class="dxt-ic" aria-hidden="true">${st.ic}</span>`:'')+`<span>${st.t}</span>`;
- q('#dxt-p').innerHTML=st.x;
+ if(stesso){ // altra battuta dello stesso passo: cambiano icona (espressione) e testo, il fumetto resta dov'è
+  q('#dxt-h .dxt-ic')?.remove();if(ln.ic||st.ic)q('#dxt-h').insertAdjacentHTML('afterbegin',`<span class="dxt-ic" aria-hidden="true">${ln.ic||st.ic}</span>`);
+  const p=q('#dxt-p');p.innerHTML=ln.x;p.classList.remove('dxt-in');void p.offsetWidth;p.classList.add('dxt-in');
+  bottoni(i,j,n,m);place();attiva(ln);return;
+ }
+ try{st.before?.();}catch(e){console.warn(e);}
+ q('#dxt-h').innerHTML=(ln.ic||st.ic?`<span class="dxt-ic" aria-hidden="true">${ln.ic||st.ic}</span>`:'')+`<span>${st.t}</span>`;
+ q('#dxt-p').innerHTML=ln.x;q('#dxt-p').classList.remove('dxt-in');
  q('.dxt-dots').innerHTML=T.steps.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
- q('[data-x=prev]').hidden=i===0;
- q('[data-x=next]').textContent=i===n-1?'Fine ✓':'Avanti ›';
- q('[data-x=skip]').hidden=i===n-1;
+ bottoni(i,j,n,m);attiva(ln);
  // l'elemento può arrivare dopo un ridisegno (menu del gestionale aperto in before): si misura al fotogramma dopo
  requestAnimationFrame(()=>{
   if(!T||T.i!==i)return;
@@ -113,6 +123,15 @@ function show(i){
  });
 }
 
+function attiva(ln){const ic=T&&T.ov.querySelector('#dxt-h .dxt-ic');if(ln.on&&ic)try{ln.on(ic);}catch(e){console.warn(e);}}
+function bottoni(i,j,n,m){
+ const q=s=>T.ov.querySelector(s),ultimo=i===n-1&&j===m-1;
+ q('#dxt-n').textContent=`Passo ${i+1} di ${n}`+(m>1?` · ${j+1}/${m}`:'');
+ q('[data-x=prev]').hidden=i===0&&j===0;
+ q('[data-x=next]').textContent=ultimo?'Fine ✓':'Avanti ›';
+ q('[data-x=skip]').hidden=ultimo;
+ const ae=document.activeElement;if(ae&&ae.hidden&&T.ov.contains(ae))q('[data-x=next]').focus({preventScroll:true}); // il pulsante premuto è sparito
+}
 function place(){
  if(!T)return;
  const st=T.steps[T.i],e=target(st),ov=T.ov,hole=ov.querySelector('.dxt-hole'),tip=ov.querySelector('.dxt-tip');
@@ -140,10 +159,12 @@ function place(){
 
 function go(d){
  if(!T)return;
- const j=T.i+d;
- if(j<0)return;
- if(j>=T.steps.length){endTour('done');return;}
- show(j);
+ const st=T.steps[T.i],m=nb(st),j=T.j+d;
+ if(j>=0&&j<m){show(T.i,j);return;}         // battuta successiva o precedente dello stesso passo
+ const i=T.i+d;
+ if(i<0)return;
+ if(i>=T.steps.length){endTour('done');return;}
+ T.ov.dataset.on='';show(i,d<0?nb(T.steps[i])-1:0); // tornando indietro si riparte dall'ultima battuta del passo
 }
 function onClick(ev){
  const b=ev.target.closest('[data-x]');if(!b)return;

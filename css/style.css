@@ -1365,7 +1365,7 @@ body>nav button i.dxslot{font-size:0}
 .dxsay:not(.dxsay-c)>.dxb,.dxsay-c{padding-right:34px}
 .dxsay .dxx{position:absolute;top:3px;right:3px;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);font-size:13px;line-height:28px;cursor:pointer}
 .dxsay .dxx:hover,.dxsay .dxx:focus-visible{background:color-mix(in srgb,var(--mut) 15%,transparent);color:var(--ink)}
-.dxsay .dxt{display:inline}
+.dxsay .dxtxt{display:inline} /* v0.168.0: prima .dxt, la stessa classe del tour (guida.js) che la rendeva fissa a tutto schermo */
 .dxsay .dxt-in{animation:dxSay .35s ease both}
 .dxsay .dxnav{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:6px}
 .dxsay .dxn{color:var(--mut);font-size:12px}

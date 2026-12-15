@@ -162,6 +162,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.143.0: riga «DEX ti accompagna in <galassia>» anche nell'Universo; negli altri fumetti DEX sopra la nuvoletta, punta verso di lui; riga sopra la mappa su due righe.
   v0.153.0: in copilota il 💬 per il consiglio sta nella riga di DEX, a destra.
   v0.167.0: saluto e presentazione si segnano come visti solo quando lo sono davvero (`dxVisto()` in `path.js`, `daSalutare`/`segnaSaluto` in `dex-voce.js`); «‹» nei dialoghi.
+  v0.168.0: il tour lo guida DEX (battute in `TOUR` di `dex-dialoghi.js`, approvate dall'autore; primo passo = `presentazione`, non più un fumetto nell'Universo, con DEX mutaforma che passa per tutte le forme: `giroForme()` in `tour.js`); `guida.js` accetta `passi:[{ic,x}]` per passo; testo dei fumetti `.dxtxt` (prima `.dxt`, la stessa classe del tour che lo rendeva fisso a tutto schermo).
   v0.152.0: riga di DEX di nuovo sopra la mappa ovunque; nuvolette in sovrimpressione sulla mappa.
   v0.151.0: ✕ per chiudere i fumetti di DEX; dialoghi a più battute (`passi`, «›»); presentazione di DEX una volta sola nell'Universo.
   v0.150.1: su computer la riga di DEX sta tra i riquadri a destra, la mappa resta in alto a sinistra.
@@ -423,6 +424,8 @@ Le fasi di DEX si chiamano «DEX fase N» per non confonderle con le fasi della 
 - `js/nomi.js` (v0.134.0, senza import): `NOMI`, il nome della sezione in un solo punto, usato dall'app, da `atlante/atlante.js` e dal gestionale.
   Tour (`js/tour.js`): `VER = 2`, passi con `nuovo: 2` (benvenuto con DEX, passo 10 DexAtlante); chi aveva visto la versione 1 vede solo quei
   due fumetti («Novità», `nt`/`nx`), chi è nuovo il tour intero.
+  v0.168.0: `VER = 3`. Con DEX che parla ogni passo (chiave `k`) prende le battute di `TOUR` con le sue espressioni (‹ › tra le battute); chi aveva
+  visto la 2 vede solo la presentazione di DEX; con DEX in silenzio restano i testi neutri e chi aveva visto la 2 non vede niente.
 - `js/dex.js`: `NOMI` (riesportato da `nomi.js`; `index.html` ha `data-nome`/`data-nome-label` riempiti da `ui.js`), `ASSET`
   (disegni di DEX: oggi nessuno, solo la tavola concept del pacchetto dell'autore, che non si usa come avatar), `dexImg()` (file o segnaposto
   dichiarato `.dex-ph`), `MODULI` e `atlasCtx()`: contesto di DexAtlante dal sistema aperto `P.corso()` (modulo del corso; UCBM: moduli dei

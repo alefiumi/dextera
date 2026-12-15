@@ -231,7 +231,7 @@ const galNome=()=>P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'Univers
 function dexTalk(pl){
  // v0.167.0: presentazione e saluto si segnano come visti solo quando lo sono davvero (dxVisto), non quando si disegnano
  const slot=P.today()+(V.notte()?'-notte':'');
- if(!dxSaluto&&V.parla()&&ui.lvl==='universo'&&V.daPresentare())dxSaluto={lvl:ui.lvl,h:dexBolla('presentazione',{},'',true),segna:()=>{V.segnaPresentato();V.segnaSaluto(slot);}}; // v0.151.0
+ // v0.168.0: la presentazione di DEX (v0.151.0) ora è il primo passo del tour (tour.js), non più un fumetto qui
  if(!dxSaluto&&V.parla()&&V.daSalutare(slot))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto(),{},'',true),segna:()=>V.segnaSaluto(slot)};
  if(dxSaluto&&dxSaluto.lvl!==ui.lvl){if(dxSaluto.segna&&dxSaluto.vis)dxSaluto.segna();dxSaluto={lvl:'',h:''};}
  // v0.150.0 (chiesto dall'autore): aprendo un pianeta ancora da iniziare DEX curioso lo presenta (la stessa battuta finché si resta lì)

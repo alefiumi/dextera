@@ -91,12 +91,15 @@ export const DIALOGHI=Object.freeze({
   'Finita. Una pausa ora aiuta a fissare quanto visto.']},
 
  /* ---------- Universo: primo accesso del giorno (una volta al giorno): mattina 6–12, pomeriggio 12–18, sera 18–24, notte 0–6 ---------- */
- /* v0.151.0: dialogo (`passi`: una battuta per volta, «›» per andare avanti, ogni battuta con la sua posa). Presentazione di DEX, una volta
-    sola, nell'Universo al posto del primo saluto. Testo proposto dall'AI: da rivedere con l'autore. */
+ /* v0.151.0: dialogo (`passi`: una battuta per volta, «›» per andare avanti, ogni battuta con la sua posa). Presentazione di DEX.
+    v0.168.0: è il primo passo del tour (tour.js), non più un fumetto nell'Universo. Testi del tour approvati dall'autore il 15/12/2026. */
  presentazione:{posa:'curioso',passi:[
-  {posa:'curioso',testo:'Ciao! Sono DEX, compagno di viaggio in questo universo anatomico.'},
-  {posa:'sornione',testo:'Ogni sistema è una materia; i pianeti sono le sue unità.'},
-  {posa:'determinato',testo:'Tocca Continua per il primo passo. Io resto qui accanto.'}]},
+  {posa:'curioso',testo:'Ciao! Sono DEX, compagno di viaggio in questo universo.'},
+  // v0.168.0 (chiesto dall'autore, battute approvate il 15/12/2026): DEX spiega che è un mutaforma; `forme`: mentre dice la battuta passa per tutte le sue forme (tour.js)
+  {posa:'sornione',testo:'Sono un mutaforma: posso diventare qualsiasi cosa immaginiamo.',forme:true},
+  {posa:'determinato',testo:'Prendo la forma di ciò che studi, per aiutarti e guidarti.'},
+  {posa:'sornione',testo:'Facciamo un giro veloce: in un minuto sai dove sta tutto.'},
+  {posa:'naturale',testo:'Puoi saltare quando vuoi. Il giro si rivede da ⚙️ → Aiuto.'}]},
  saluto_mattina:{posa:'curioso',frasi:[
   'Buongiorno! Una rotta breve per cominciare?',
   'Mattina: buon momento per il ripasso del giorno.',
@@ -134,4 +137,35 @@ export const DIALOGHI=Object.freeze({
   'Una struttura sbagliata torna presto: è fatto apposta.',
   'Nell\'atlante le strutture del sistema aperto si vedono in 2D e 3D.',
   '«Lo so già» mette alla prova senza spiegazioni, se la materia è familiare.']}
+});
+
+/* ---------- Tour dell'app guidato da DEX (v0.168.0, chiesto dall'autore; battute approvate il 15/12/2026) ----------
+   Un passo del tour (chiave `k` in tour.js) → le sue battute, una per volta con ‹ ›, ognuna con la sua posa.
+   Il primo passo usa DIALOGHI.presentazione. Con DEX in silenzio il tour usa i testi neutri di tour.js. */
+const b=(posa,testo)=>({posa,testo});
+export const TOUR=Object.freeze({
+ profilo:[b('sornione','Questa foto apre il tuo Profilo: badge, competenze e date degli esami.'),
+  b('sornione',"L'anello dorato si riempie con l'esperienza. Quando è pieno, sali di livello.")],
+ serie:[b('determinato','🔥 conta i giorni di fila in cui studi.'),
+  b('determinato',"⭐ è l'esperienza guadagnata. Per la serie basta l'obiettivo del giorno.")],
+ notifiche:[b('curioso','Qui arrivano traguardi, ripasso pronto e messaggi di amici e docenti.'),
+  b('curioso','Il numero rosso dice quante sono nuove.')],
+ musica:[b('felice','Musica da studio o da gioco, più i suoni delle risposte.'),
+  b('felice','Si spegne quando vuoi.')],
+ impostazioni:[b('naturale','Account, tema chiaro o scuro, uso offline, privacy e domande frequenti.'),
+  b('sornione','Da qui scegli anche quanto parlo io, o se resto in silenzio.')],
+ universo:[b('curioso','Ogni galassia è un percorso di studio, ogni sistema una materia.'),
+  b('curioso','Dentro un sistema ci sono i pianeti, le unità, e i satelliti, gli argomenti.'),
+  b('sorpreso','Ogni satellite ha sei passi. Finiti tutti, il satellite si accende ✨.')],
+ ripasso:[b('pensieroso','Ciò che impari torna dopo 1, 3, 7 giorni: così resta.'),
+  b('determinato','Al massimo dieci domande al giorno. Finirle vale un giorno di serie.')],
+ palestra:[b('determinato','Qui ci si allena liberamente, anche con modelli 2D e 3D.'),
+  b('determinato','Tocca una zona del corpo per allenarti proprio lì.')],
+ atlante:[b('sorpreso','Questo porta il mio nome: è il tuo atlante anatomico.'),
+  b('curioso','Figura 2D o modello 3D da ruotare, a strati.'),
+  b('curioso',"Mostra le strutture del sistema che stai studiando nell'Universo.")],
+ flotta:[b('felice','Amici, classifiche e la tua casata: una gara a squadre per stagione.'),
+  b('felice','Poi gli equipaggi: piccoli gruppi con un obiettivo ogni settimana.')],
+ fine:[b('determinato','Ora tocca a te: Continua porta al prossimo passo.'),
+  b('naturale','Io resto qui accanto. Buono studio!')]
 });

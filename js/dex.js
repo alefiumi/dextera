@@ -83,7 +83,7 @@ export function dexBolla(momento,vars={},cls='',coda=false,posa=null){
  const img=coda?'':`<span class="dxslot"${!dlg&&b.poi&&ASSET[b.poi]?` data-poi="${escD(b.poi)}"`:''}>${dexImg(p0.posa,40)}</span>`;
  // v0.151.0: ✕ per chiudere il fumetto; nei dialoghi «›» per la battuta successiva (dexDlg)
  const nav=dlg?`<span class="dxnav"><button type="button" class="dxprev" hidden aria-label="Indietro: battuta precedente di ${NOMI.dex}">‹</button><small class="dxn" aria-hidden="true">1/${b.passi.length}</small><button type="button" class="dxnext" aria-label="Avanti: battuta successiva di ${NOMI.dex}">›</button></span>`:'';
- return `<div class="dxsay${coda?' dxsay-c':''}${dlg?' dxdlg':''} ${cls}" data-dxk="${k}" data-momento="${escD(momento)}" data-posa="${escD(p0.posa)}">${img}<span class="dxb"><span class="sr">${NOMI.dex}: </span><span class="dxt" aria-live="polite">${escD(p0.testo)}</span>${nav}<button type="button" class="dxx" aria-label="Chiudi il fumetto di ${NOMI.dex}">✕</button></span></div>`;
+ return `<div class="dxsay${coda?' dxsay-c':''}${dlg?' dxdlg':''} ${cls}" data-dxk="${k}" data-momento="${escD(momento)}" data-posa="${escD(p0.posa)}">${img}<span class="dxb"><span class="sr">${NOMI.dex}: </span><span class="dxtxt" aria-live="polite">${escD(p0.testo)}</span>${nav}<button type="button" class="dxx" aria-label="Chiudi il fumetto di ${NOMI.dex}">✕</button></span></div>`;
 }
 /* v0.151.0 (chiesto dall'autore): ogni fumetto si chiude con ✕ e resta chiuso anche se la schermata si ridisegna (stessa stringa, stesso
    data-dxk). Dialoghi: un momento con più battute (`passi` in dex-dialoghi.js) mostra una battuta per volta; «›» passa alla successiva con
@@ -92,7 +92,7 @@ let DXK=0;const DLG=new Map(),CHIUSE=new Set();
 function dlgShow(el,st,anim){
  const p=st.passi[st.i];if(!p)return;
  el.dataset.posa=p.posa;
- const t=el.querySelector('.dxt');if(t){t.textContent=p.testo;if(anim){t.classList.remove('dxt-in');void t.offsetWidth;t.classList.add('dxt-in');}}
+ const t=el.querySelector('.dxtxt');if(t){t.textContent=p.testo;if(anim){t.classList.remove('dxt-in');void t.offsetWidth;t.classList.add('dxt-in');}}
  const n=el.querySelector('.dxn');if(n)n.textContent=`${st.i+1}/${st.passi.length}`;
  // v0.167.0 (chiesto dall'autore): «‹» torna alla battuta precedente; i pulsanti si nascondono (non si tolgono) a inizio e fine
  const nx=el.querySelector('.dxnext'),pv=el.querySelector('.dxprev'),fine=st.i>=st.passi.length-1,ae=document.activeElement;

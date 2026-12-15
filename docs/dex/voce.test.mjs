@@ -119,3 +119,14 @@ test('v0.167.0: saluto e presentazione si controllano senza segnarli', async () 
  V.segnaSaluto('2026-12-15');assert.equal(V.daSalutare('2026-12-15'), false);
  assert.equal(V.daSalutare('2026-12-15-notte'), true);
 });
+
+test('v0.168.0: battute del tour guidato da DEX (4–16 parole, pose esistenti, tutti i passi)', async () => {
+ const {TOUR,DIALOGHI:D}=await import('../../js/dex-dialoghi.js');
+ const PASSI=['profilo','serie','notifiche','musica','impostazioni','universo','ripasso','palestra','atlante','flotta','fine'];
+ assert.deepEqual(Object.keys(TOUR).sort(),[...PASSI].sort());
+ for(const [k,L] of [...Object.entries(TOUR),['presentazione',D.presentazione.passi]]){
+  assert.ok(L.length>=1,k);
+  for(const b of L){const n=b.testo.split(/\s+/).filter(w=>/[\p{L}\d]/u.test(w)).length;
+   assert.ok(n>=4&&n<=16,`${k}: ${n} parole in «${b.testo}»`);assert.ok(POSE.includes(b.posa),`${k}: posa ${b.posa}`);}
+ }
+});

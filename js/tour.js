@@ -36,7 +36,7 @@ export const STEPS=[
    una per volta con la sua espressione; il primo passo è la presentazione di DEX (prima un fumetto a parte nell'Universo).
    Chi aveva già visto il tour (versione 2) vede una volta sola la presentazione, come novità. Con DEX in silenzio restano i testi neutri. */
 const escT=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TITOLI_DEX={benvenuto:`Ciao, sono ${NOMI.dex}`,fine:'Si parte!'}; // titoli neutri rispetto al genere («Benvenuto», «Pronto»)
+const TITOLI_DEX={benvenuto:NOMI.dex,fine:'Si parte!'}; // titoli neutri rispetto al genere («Benvenuto», «Pronto»); v0.168.1: solo il nome, «Ciao, sono DEX» ripeteva la prima battuta
 function conDex(s){
  const L=s.k==='benvenuto'?DIALOGHI.presentazione?.passi:TOUR[s.k];
  if(!L||!L.length)return s;

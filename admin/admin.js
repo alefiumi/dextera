@@ -17,7 +17,7 @@ import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,mess
 import {initLms,LMS_HINT,probeG2,dashHtml,loadDash,utentiListHtml,utentiSubmit,loadUtenti,casateHtml,loadCasate,stagioniHtml,loadStagioni,classiHtml,loadClassi,registroHtml,loadRegistro,lmsSubmit,lmsChange,lmsClick} from './lms.js';
 import {initSegr,SEGR_HINT,loadAnag,anagHtml,anagSubmit,impHtml,segrChange,segrClick} from './segreteria.js';
 import {initDoc,loadDoc,loadAtt,docHtml,attHtml,docClick,docSubmit,docInput,loadUserDoc,userDocHtml} from './documenti.js';
-import {initEnti,loadEnti,entiHtml,entiClick,entiSubmit,entiStaffMiei} from './enti.js';
+import {initEnti,loadEnti,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange} from './enti.js';
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
 import {initPacchetti,PK_HINT,loadPacchetti,pacchettiHtml,pacchettiChange,pacchettiSubmit,pacchettiClick} from './pacchetti.js';
 import {initDex,DEX_HINT,loadDex,dexHtml,dexInput,dexChange,dexToggle,dexSubmit,dexClick,dexDirty} from './dex.js';
@@ -954,7 +954,7 @@ document.addEventListener('change',e=>{
  const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
 });
 
-document.addEventListener('change',e=>{if(accountChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
+document.addEventListener('change',e=>{if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='dex'&&e.target.matches){dexToggle(e.target);return;}if(V.tab==='str'&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
 document.addEventListener('input',e=>{if(accountInput(e.target))return;if(iscrInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia')studiaInput(e.target);if(V.tab==='str')strutturaInput(e.target);});
 

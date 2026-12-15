@@ -22,7 +22,7 @@ export const addAccountListener=f=>{listeners.push(f);};
 // Chiave propria (AUTH_KEY): BodyMania sta sulla stessa origine e usa la chiave predefinita sb-<progetto>-auth-token;
 // con una chiave diversa le due app non si leggono né si cancellano la sessione a vicenda (uscire da una non esce dall'altra).
 const AUTH_KEY='dextera-auth';
-const hasSession=()=>{try{return !!localStorage.getItem(AUTH_KEY);}catch(e){return false;}};
+export const hasSession=()=>{try{return !!localStorage.getItem(AUTH_KEY);}catch(e){return false;}};
 export const backFromOAuth=()=>/[?&#](code|access_token|error_description)=/.test(location.search+location.hash);
 
 /* Ultimo account usato su questo dispositivo: {uid, email, dirty}. dirty = progressi salvati qui e non ancora inviati

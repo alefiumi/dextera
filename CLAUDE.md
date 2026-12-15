@@ -170,6 +170,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.172.1: la sezione DEX del gestionale solo per il super amministratore (anche sul server: SQL `20261231090000_dextera_dex_super.sql`, da applicare).
   v0.173.0: diramazioni di DEX (evento + condizioni → battute con le pose, pulsante, frequenza) nel gestionale e nell'app (`js/dex-rami.js`, agganci in `path.js` e `lezione.js`). SQL `20270101090000_dextera_dex_rami.sql` da applicare dopo la pubblicazione. Immagini caricate e animazioni nel rilascio 3.
   v0.174.0: immagini e animazioni caricate dal gestionale per le battute delle diramazioni (`js/dex-immagini.js`, archivio pubblico `dextera-dex`, nome = sha256, copia offline `dextera-dex-img`). SQL `20270102090000_dextera_dex_immagini.sql` da applicare dopo la pubblicazione.
+  v0.177.0: Enti, rilascio 2: marchio completo dell'ente nell'app (`js/marchio.js`), dominio proprio dell'ente, intestazione di ricevute e attestati, «incassa l'ente» (numerazione SIGLA-anno-numero, pagamenti registrati dal referente, niente Stripe per le sue offerte), quesiti privati delle galassie riservate (pacchetti legati a una galassia, editor «✏️ Scrivi un quiz»). SQL `20270106090000_dextera_enti_marchio.sql` e `20270107090000_dextera_quesiti_privati.sql` da applicare dopo la pubblicazione.
   v0.176.1: scheda dell'ente: persone senza nome utente con nome e cognome o email (non più «?»), email di staff e membri solo ad amministratori e segreteria, «👤 Scheda» apre la persona in Utenti, posti dell'elenco aggiornati. SQL `20270105090000_dextera_enti_nomi.sql` da applicare dopo la pubblicazione.
   v0.176.0: Enti (commercializzazione, rilascio 1): codice e link d'ingresso `?ente=`, posti, galassie «riservate», sezione 🏢 Enti nel gestionale e «Il mio ente» per referenti e collaboratori. SQL `20270104090000_dextera_enti.sql` da applicare dopo la pubblicazione. Vedi «Enti».
   v0.175.0: Universo nel gestionale (Struttura → 🌌 Universo): catalogo dei percorsi modificabile (nascondi/mostra, nuovo, modifica, elimina) e albero dei contenuti di ogni percorso fino alle attività, con domande, giochi, casi, testi e video. SQL `20270103090000_dextera_catalogo.sql` da applicare dopo la pubblicazione. Vedi «Universo: catalogo dei percorsi».
@@ -1940,6 +1941,14 @@ percorso; l'ente non è un livello nuovo.
 - Prove (note delle sessioni): `enti_rls.mjs` (PGlite con tutti i file di Dextera, 51), `enti.mjs` (Chrome headless con finto Supabase, 43:
   gestionale admin, referente, collaboratore, Universo riservata, file mancante; app con link da ospite, ingresso con l'account, galassia aperta,
   uscita e ritorno al completo).
+- **Rilascio 2** (v0.177.0, `docs/universo.md` sezione 4): `20270106090000_dextera_enti_marchio.sql` (colonne del marchio, `dominio`, intestazione,
+  `sigla`, `incassa` in `dextera_enti`; `dextera_ente_ricevute_contatore`; `dextera_ente_dominio`, `dextera_admin_ente_dati`, `dextera_ente_rata_paga`;
+  copie con il ramo dell'ente di `private.rata_registra`, `dextera_rata_online`, `dextera_acquista`, `dextera_admin_attestato_emetti`,
+  `dextera_mie_iscrizioni`) e `20270107090000_dextera_quesiti_privati.sql` (`dextera_pacchetti_galassia`, `private.vede_percorso`, `pk_sbloccato` e
+  `dextera_pacchetti` ridefinite). App: `js/marchio.js` (dopo `css/style.css` in `index.html`, altrimenti il foglio di stile copre il colore),
+  `marchio()`/`aggiornaMarchio()` e dominio in `js/enti.js` (all'avvio gli enti salvati non si svuotano finché c'è un account o una sessione:
+  l'accesso arriva dopo), `ente_incassa` in `js/iscrizioni.js`. Gestionale: marchio, intestazione e «💶 Pagamenti» in `admin/enti.js`; galassia ed
+  editor dei quiz in `admin/pacchetti.js`. Prove: `enti2_rls.mjs` (32), `quesiti_rls.mjs` (21), `enti2.mjs` (Chrome, 44).
 
 ## Pacchetti di contenuto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`)
 Dal gestionale si aggiungono giochi ed esercizi alla Palestra senza un rilascio dell'app (decisione dell'autore del 14/12/2026, «Sì, rilascio 1»;

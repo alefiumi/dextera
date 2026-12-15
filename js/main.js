@@ -11,7 +11,7 @@ import {refreshProg,wireProfile} from './progress.js';
 import {boot,wireGate,openLogin} from './gate.js';
 import {wireSet,refreshSet,setSetHooks} from './impostazioni.js';
 import {checkBadges} from './badges.js';
-import {applyStudio,setStudio,repairTor,legacyFlush,legacyText} from './percorso.js';
+import {applyStudio,setStudio,repairTor,legacyFlush,legacyText,percorsoId} from './percorso.js';
 import {startEnti} from './enti.js';
 import {wireSocial,socialAccountChanged,renderSocial} from './social.js';
 import {wireGruppi,setGruppiHooks} from './gruppi.js';
@@ -106,7 +106,7 @@ try{
   if(await refreshPacchetti(6000)&&app.MAPPA){applyPacchetti(app.UCBM,new Set(app.MAPPA.corsi.map(x=>x.id)));fillPacchetti();}
   setTab('play');toast(`🔓 «${String(s.t||'').slice(0,80)}» è tuo: lo trovi qui nella Palestra.`,8000);});
  // enti (v0.176.0, enti.js): percorsi riservati visibili e link d'ingresso ?ente=<codice>. Entrando in un ente con una sola galassia la si apre
- const link=startEnti({cambiato:()=>{applyStudio();if(app.tab==='path'&&!app.L)renderPath();},
+ const link=startEnti({percorso:()=>percorsoId(),cambiato:()=>{applyStudio();if(app.tab==='path'&&!app.L)renderPath();},
   entrato:d=>{const ps=(d.percorsi||[]).filter(p=>app.PERCORSI?.[p]?.nodi?.length),nome=String(d.nome||'').slice(0,80);
    if(ps.length===1){setStudio(ps[0],[]);save();head();const g=app.PCAT?.find(x=>x.id===ps[0])?.nome||ps[0];toast(`🏢 Sei in «${nome}»: ti apro la galassia «${g}».`,8000);setTab('path');}
    else toast(`🏢 Sei in «${nome}»: le sue galassie sono in «Cosa studi?».`,8000);

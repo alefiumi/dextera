@@ -16,7 +16,13 @@ const SQL_PAG='supabase/migrations/20261226090000_dextera_pacchetti_pagamento.sq
    privato (PRIV), quelli dei gratuiti nell'archivio pubblico. Cambiando prodotto i file si copiano nell'altro archivio, poi si cambia il
    prodotto sul server e solo alla fine si tolgono dal primo: se qualcosa va storto i file restano dove erano. */
 const prodDi=id=>((H.V.pk&&H.V.pk.list)||[]).find(x=>x.id===id&&x.prodotto)?.prodotto||null;
-const bk=id=>prodDi(id)?PRIV:BUCKET;
+/* Quesiti privati delle galassie riservate (v0.177.0, enti rilascio 2, file 20270107090000_dextera_quesiti_privati.sql): un pacchetto legato a una
+   galassia arriva solo a chi la vede (membri e staff dell'ente, classi, iscrizioni, staff di Dextera); i suoi file stanno nell'archivio privato.
+   Si carica come ogni pacchetto oppure si scrive qui con «Scrivi un quiz» (editor: un'attività quiz, senza file). */
+const SQL_GAL='supabase/migrations/20270107090000_dextera_quesiti_privati.sql';
+const galDi=id=>(H.V.pk&&H.V.pk.gal&&H.V.pk.gal[id])||null;
+const privato=id=>!!(prodDi(id)||galDi(id));
+const bk=id=>privato(id)?PRIV:BUCKET;
 const via=p=>p.split('/').map(encodeURIComponent).join('/');
 // un file di un pacchetto caricato, dall'archivio giusto (il privato con l'accesso da amministratore)
 async function leggiFile(id,path){
@@ -32,7 +38,7 @@ export const PK_HINT={dextera_pk:'Il manifesto non è valido: controlla id, vers
  dextera_pk_pubblicato:'Questa versione è già stata pubblicata: non si cambia più. Aumenta la versione nel manifesto (es. 1.0.1).',
  dextera_pk_versione:'La versione deve essere più alta di tutte quelle già caricate di questo pacchetto.',dextera_pk_manca:'Versione non trovata (forse è già cambiata: ricarica).',
  dextera_pk_bozza:'La versione in uso non si elimina da sola: ritirala prima, oppure elimina il pacchetto intero.',
- dextera_pk_prodotto:'Prodotto inesistente: ricarica la pagina.'};
+ dextera_pk_prodotto:'Prodotto inesistente: ricarica la pagina.',dextera_pk_galassia:'Galassia non valida (la galassia di base è per tutti).'};
 const SQL_EL='supabase/migrations/20261223090000_dextera_pacchetti_elimina.sql';
 const errP=(e,f=SQL_PK)=>missing(e)?'Sul server manca il file '+f+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
 const fmtB=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB';
@@ -111,8 +117,12 @@ function glbInfo(buf){
 /* ---------- caricamento e controllo ---------- */
 export async function loadPacchetti(){
  const V=H.V;
- const [{data,error},pr]=await Promise.all([V.sb.rpc('dextera_admin_pacchetti'),V.sb.rpc('dextera_admin_prodotti')]);
- V.pk={...(V.pk||{}),...(error?{err:errP(error)}:{err:null,list:data||[]}),prodotti:pr.error?null:pr.data||[],pagOk:!!(data||[]).every(r=>'prodotto' in r)};
+ const [{data,error},pr,gl,en]=await Promise.all([V.sb.rpc('dextera_admin_pacchetti'),V.sb.rpc('dextera_admin_prodotti'),
+  V.sb.rpc('dextera_admin_pacchetti_galassie'),V.sb.rpc('dextera_admin_enti')]);
+ // galassie che si possono scegliere: quelle comprate dagli enti (sono le riservate), con i nomi degli enti
+ const gs={};for(const e of (en.data&&en.data.enti)||[])for(const g of e.percorsi||[])(gs[g]||(gs[g]=[])).push(e.nome);
+ V.pk={...(V.pk||{}),...(error?{err:errP(error)}:{err:null,list:data||[]}),prodotti:pr.error?null:pr.data||[],pagOk:!!(data||[]).every(r=>'prodotto' in r),
+  gal:gl.error?null:gl.data||{},galOk:!gl.error,galErr:gl.error&&!missing(gl.error)?H.errText(gl.error):'',galassie:gs};
  if(V.tab==='pk')H.render();
 }
 async function prepara(files){
@@ -159,7 +169,10 @@ async function salva(){
  }
  const id=U.m.id,ver=U.m.versione;
  for(const u of Object.values(U.urls||{}))URL.revokeObjectURL(u);
- V.pk.up=null;V.pk.open=id;await loadPacchetti();H.status(`Bozza «${id}» ${ver} salvata. Controlla e poi «Pubblica».`);
+ // editor: galassia scelta (il quiz scritto qui non ha file: niente da spostare fra gli archivi, salvo versioni vecchie con file)
+ let gmsg='';
+ if(U.gal!==undefined&&(U.gal||null)!==galDi(id)){const r=await cambiaGalassia(id,U.gal||null);gmsg=r?' '+r:'';}
+ V.pk.up=null;V.pk.open=id;await loadPacchetti();H.status(`Bozza «${id}» ${ver} salvata. Controlla e poi «Pubblica».`+gmsg,!!gmsg);
 }
 // prima di pubblicare: ogni file del manifesto è nell'archivio ed è quello giusto
 async function fileOk(m){
@@ -293,13 +306,15 @@ export function pacchettiHtml(){
   <p class="small mut">I file dei pacchetti gratuiti sono leggibili da chi conosce il loro indirizzo anche prima della pubblicazione; quelli dei pacchetti a pagamento stanno in un archivio privato e li scarica solo chi ha l'accesso al prodotto (il prodotto si sceglie sul pacchetto, sotto).</p>
   <p class="small mut"> Ogni dato ha la sua fonte e il suo stato (${STATI.join(', ')}): l'app scrive «da verificare» finché non è verificato. Il formato è spiegato in docs/pacchetti.md.</p>
   <div class="row"><button class="btn" data-a="pkpick" data-v="pkfile">📦 Scegli .zip o file…</button><input type="file" id="pkfile" hidden multiple accept=".zip,.json,.webp,.png,.jpg,.jpeg,.glb,.html,.js,.css">
-   <button class="btn" data-a="pkpick" data-v="pkdir">📁 Scegli una cartella…</button><input type="file" id="pkdir" hidden webkitdirectory></div>
-  ${upHtml(P.up)}</div>
+   <button class="btn" data-a="pkpick" data-v="pkdir">📁 Scegli una cartella…</button><input type="file" id="pkdir" hidden webkitdirectory>
+   <button class="btn" data-a="pkednuovo"${P.ed?' disabled':''}>✏️ Scrivi un quiz</button></div>
+  <p class="small mut">🔒 Quesiti delle galassie riservate degli enti: scegli la galassia nell'editor o sul pacchetto. Non vanno mai nei file di content/ né nella Struttura, che sono pubblici.</p>
+  ${P.ed?edHtml(P.ed):''}${upHtml(P.up)}</div>
   <div class="box" aria-labelledby="pk-l"><h2 id="pk-l">Pacchetti caricati</h2>
   ${ids.length?ids.map(id=>{const rs=by[id],pub=rs.find(r=>r.stato==='pubblicato'),t=(pub||rs[0]).titolo;
-   const pr=prodDi(id),prn=pr&&((P.prodotti||[]).find(x=>x.id===pr)?.nome||pr);
-   return `<details class="pkp"${P.open===id?' open':''}><summary><b>${esc(t)}</b> <code>${esc(id)}</code> ${pub?`<span class="pill">in uso: ${esc(pub.versione)}</span>`:'<span class="pill">non in uso</span>'} ${pr?`<span class="pill">🔒 ${esc(prn)}</span>`:''}</summary>
-    ${prodHtml(id,pr)}
+   const pr=prodDi(id),prn=pr&&((P.prodotti||[]).find(x=>x.id===pr)?.nome||pr),g=galDi(id);
+   return `<details class="pkp"${P.open===id?' open':''}><summary><b>${esc(t)}</b> <code>${esc(id)}</code> ${pub?`<span class="pill">in uso: ${esc(pub.versione)}</span>`:'<span class="pill">non in uso</span>'} ${pr?`<span class="pill">🔒 ${esc(prn)}</span>`:''}${g?`<span class="pill">🪐 ${esc(g)}</span>`:''}</summary>
+    ${prodHtml(id,pr)}${galHtml(id,g)}
     <ul class="pkv">${rs.map(r=>`<li><p><b>${esc(r.versione)}</b> · ${STATO[r.stato]||esc(r.stato)} · caricato ${H.day(r.caricato_il)}${r.caricato?' da '+esc(r.caricato):''}${r.pubblicato_il?` · pubblicato ${H.day(r.pubblicato_il)}${r.pubblicato?' da '+esc(r.pubblicato):''}`:''}${r.nota?` · «${esc(r.nota)}»`:''}</p>
      <p class="small mut">${(r.manifesto.attivita||[]).map(a=>esc(a.titolo)+' ('+esc(MOTORI[a.motore]||a.motore)+')').join(' · ')}</p>
      <div class="row">${r.stato!=='pubblicato'?`<form class="pkpub row" data-id="${esc(r.id)}" data-v="${esc(r.versione)}"><label class="f">Nota<input name="nota" maxlength="300" placeholder="facoltativa"></label><button class="btn acc" type="submit">${r.stato==='bozza'?'Pubblica':'Pubblica questa versione'}</button></form>`
@@ -307,6 +322,7 @@ export function pacchettiHtml(){
       ${r.stato!=='pubblicato'?`<button class="btn" data-a="pkdel" data-id="${esc(r.id)}" data-v="${esc(r.versione)}" data-s="${esc(r.stato)}">${r.stato==='bozza'?'Elimina la bozza…':'Elimina questa versione…'}</button>`:''}
       ${(r.manifesto.attivita||[]).filter(a=>a&&a.motore==='html').map(a=>`<button class="btn" data-a="pkgioco" data-id="${esc(r.id)}" data-v="${esc(r.versione)}" data-act="${esc(a.id)}">▶ Prova «${esc(a.titolo)}»</button>`).join('')}
       ${r.manifesto.tipo==='modello3d'?`<button class="btn" data-a="pk3d" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">🧊 Guarda in 3D</button>`:''}
+      ${editabile(r.manifesto)&&r.versione===rs.map(x=>x.versione).sort(cmpVer).pop()?`<button class="btn" data-a="pkedit" data-id="${esc(r.id)}" data-v="${esc(r.versione)}"${P.ed?' disabled':''}>✏️ Modifica</button>`:''}
       <button class="btn" data-a="pkjson" data-id="${esc(r.id)}" data-v="${esc(r.versione)}">Scarica il manifesto</button></div></li>`).join('')}</ul>
     <div class="row pkdanger"><button class="btn bad" data-a="pkcancella" data-id="${esc(id)}" data-n="${rs.length}" data-pub="${pub?1:0}" aria-label="Elimina il pacchetto ${esc(t)}">🗑 Elimina il pacchetto…</button>
      <span class="small mut">Tutte le versioni (${rs.length}) e i loro file. Non si può annullare.</span></div></details>`;}).join('')
@@ -318,7 +334,7 @@ export function pacchettiChange(t){
  if(t.id!=='pkfile'&&t.id!=='pkdir')return false;
  const fs=[...(t.files||[])];t.value='';if(fs.length)prepara(fs);return true;
 }
-export function pacchettiSubmit(f){if(f.classList.contains('pkprod')){prodotto(f);return true;}if(!f.classList.contains('pkpub'))return false;pubblica(f);return true;}
+export function pacchettiSubmit(f){if(f.classList.contains('pked')){edPrepara(f);return true;}if(f.classList.contains('pkgal')){galassia(f);return true;}if(f.classList.contains('pkprod')){prodotto(f);return true;}if(!f.classList.contains('pkpub'))return false;pubblica(f);return true;}
 // scelta del prodotto di un pacchetto (gratuito o un prodotto di Studia)
 function prodHtml(id,pr){
  const P=H.V.pk,esc=H.esc;
@@ -334,26 +350,129 @@ async function prodotto(f){
  const nome=nuovo?((V.pk.prodotti||[]).find(x=>x.id===nuovo)?.nome||nuovo):'gratuito';
  if(!confirm(nuovo?`Rendere «${id}» a pagamento (${nome})? Chi non ha l'accesso vede solo titolo e descrizione con il lucchetto; i file passano all'archivio privato.`:`Rendere «${id}» gratuito? I suoi giochi tornano per tutti e i file passano all'archivio pubblico.`))return;
  b.disabled=true;
- const paths=(V.pk.list||[]).filter(r=>r.id===id).flatMap(r=>Object.keys(r.manifesto.file||{}).map(p=>percorso(r.manifesto,p)));
+ const g=galDi(id),r=await sposta(id,g?PRIV:da,g?PRIV:a,()=>V.sb.rpc('dextera_admin_pacchetto_prodotto',{p_id:id,p_prodotto:nuovo}),SQL_PAG);
+ if(r.err){b.disabled=false;H.status(r.err,true);return;}
+ const rimasti=r.rimasti;
+ V.pk.open=id;await loadPacchetti();
+ H.status(`«${id}»: ${nuovo?'a pagamento ('+nome+')':'gratuito'}. Arriva nell'app alla prossima apertura con la rete.`+(rimasti?` ${rimasti} file sono rimasti anche nell'archivio ${da}: toglili dal pannello di Supabase.`:''),!!rimasti);
+}
+/* Sposta i file di tutte le versioni del pacchetto da un archivio all'altro intorno a una chiamata al server (fai): prima li copia, poi chiama,
+   poi li toglie dal primo; se qualcosa va storto prima della chiamata non cambia niente. → {err} oppure {rimasti} */
+async function sposta(id,da,a,fai,sql){
+ const V=H.V,paths=(V.pk.list||[]).filter(r=>r.id===id).flatMap(r=>Object.keys(r.manifesto.file||{}).map(p=>percorso(r.manifesto,p)));
  if(da!==a){
   for(const [i,p] of paths.entries()){
    H.say(`Copio i file nell'archivio ${a===PRIV?'privato':'pubblico'} (${i+1} di ${paths.length})…`);
    const buf=await leggiFile(id,p);
-   if(!buf){b.disabled=false;H.say('');H.status(`Non cambio: il file «${p}» non si legge dall'archivio di adesso.`,true);return;}
+   if(!buf){H.say('');return {err:`Non cambio: il file «${p}» non si legge dall'archivio di adesso.`};}
    const ext=p.split('.').pop();
    const {error}=await V.sb.storage.from(a).upload(p,new Blob([buf],{type:EST[ext]}),{contentType:EST[ext],upsert:true});
-   if(error){b.disabled=false;H.say('');H.status(`Non cambio: il file «${p}» non è arrivato nell'altro archivio (${error.message||error}).`+(a===PRIV?' Forse sul server manca il file '+SQL_PAG+'.':''),true);return;}
+   if(error){H.say('');return {err:`Non cambio: il file «${p}» non è arrivato nell'altro archivio (${error.message||error}).`+(a===PRIV?' Forse sul server manca il file '+SQL_PAG+'.':'')};}
   }
  }
- const {error}=await V.sb.rpc('dextera_admin_pacchetto_prodotto',{p_id:id,p_prodotto:nuovo});
- if(error){b.disabled=false;H.say('');H.status(errP(error,SQL_PAG),true);return;}
+ const {error}=await fai();
+ if(error){H.say('');return {err:errP(error,sql)};}
  let rimasti=0;
  if(da!==a)for(let i=0;i<paths.length;i+=100){const {error:re}=await V.sb.storage.from(da).remove(paths.slice(i,i+100)).catch(e=>({error:e}));if(re)rimasti+=Math.min(100,paths.length-i);}
- H.say('');V.pk.open=id;await loadPacchetti();
- H.status(`«${id}»: ${nuovo?'a pagamento ('+nome+')':'gratuito'}. Arriva nell'app alla prossima apertura con la rete.`+(rimasti?` ${rimasti} file sono rimasti anche nell'archivio ${da}: toglili dal pannello di Supabase.`:''),!!rimasti);
+ H.say('');
+ return {rimasti};
+}
+// galassia del pacchetto: con la galassia i file vanno nell'archivio privato. → testo d'errore o ''
+async function cambiaGalassia(id,nuova){
+ const V=H.V,prima=galDi(id),pr=prodDi(id);
+ const da=(pr||prima)?PRIV:BUCKET,a=(pr||nuova)?PRIV:BUCKET;
+ const r=await sposta(id,da,a,()=>V.sb.rpc('dextera_admin_pacchetto_galassia',{p_id:id,p_percorso:nuova}),SQL_GAL);
+ if(r.err)return r.err;
+ if(V.pk.gal){if(nuova)V.pk.gal[id]=nuova;else delete V.pk.gal[id];}
+ return r.rimasti?`${r.rimasti} file sono rimasti anche nell'altro archivio: toglili dal pannello di Supabase.`:'';
+}
+const galNome=g=>{const e=(H.V.pk.galassie||{})[g];return g+(e&&e.length?' ('+e.join(', ')+')':'');};
+function galOpts(sel){
+ const gs=Object.keys(H.V.pk.galassie||{});if(sel&&!gs.includes(sel))gs.push(sel);
+ return `<option value="">Nessuna: per tutti</option>${gs.sort().map(g=>`<option value="${H.esc(g)}"${g===sel?' selected':''}>🔒 ${H.esc(galNome(g))}</option>`).join('')}`;
+}
+function galHtml(id,g){
+ const P=H.V.pk,esc=H.esc;
+ if(!P.galOk)return `<p class="small mut">Quesiti delle galassie riservate: ${P.galErr?esc(P.galErr):'sul server manca il file '+SQL_GAL+'.'}</p>`;
+ return `<form class="pkgal row" data-id="${esc(id)}"><label class="f">Galassia riservata<select name="gal">${galOpts(g)}</select></label>
+  <button class="btn" type="submit">Salva la galassia</button><span class="small mut">Con una galassia il pacchetto arriva solo a chi la vede (membri e staff dell'ente, classi e iscrizioni del percorso): gli altri non lo vedono neppure chiuso. I file passano all'archivio privato.</span></form>`;
+}
+async function galassia(f){
+ const id=f.dataset.id,nuova=f.gal.value||null;
+ if((nuova||null)===galDi(id)){H.status('Nessun cambiamento.');return;}
+ if(!confirm(nuova?`Riservare «${id}» alla galassia «${nuova}»? Chi non la vede non trova più il pacchetto nell'app.`:`Togliere la galassia a «${id}»? Il pacchetto torna per tutti${prodDi(id)?' (con il suo prodotto)':''}.`))return;
+ const b=f.querySelector('button[type=submit]');b.disabled=true;
+ const e=await cambiaGalassia(id,nuova);
+ H.V.pk.open=id;await loadPacchetti();
+ if(e&&e.startsWith('Non cambio')){H.status(e,true);return;}
+ H.status(`«${id}»: ${nuova?'riservato alla galassia '+nuova:'per tutti'}. Arriva nell'app alla prossima apertura con la rete.`+(e?' '+e:''),!!e);
+}
+
+/* ---------- editor dei quiz (v0.177.0): un pacchetto con un'attività quiz, scritto qui senza file ---------- */
+const nuovaQ=()=>({d:'',o:['','',''],x:'',fonte:'',stato:'da verificare'});
+// si può modificare qui: una sola attività quiz, nessun file, domande senza immagini né grafici
+export const editabile=m=>!!m&&Array.isArray(m.attivita)&&m.attivita.length===1&&m.attivita[0].motore==='quiz'&&!Object.keys(m.file||{}).length
+ &&(m.attivita[0].domande||[]).every(q=>!q.img&&!q.grafico);
+function edApri(r){
+ const V=H.V,m=r&&r.manifesto;
+ V.pk.ed=m?{id:m.id,titolo:m.titolo,descrizione:m.descrizione||'',gal:galDi(m.id)||'',licenza:m.licenza,ambito:m.ambito,base:m,
+   qs:(m.attivita[0].domande||[]).map(q=>({...q,o:[...q.o]}))}
+  :{id:'',titolo:'',descrizione:'',gal:'',qs:[nuovaQ()],nuovo:true};
+ H.render();document.querySelector('#pked-t')?.focus();
+}
+// legge il modulo nell'editor (prima di aggiungere o togliere domande e opzioni, e al «Controlla»)
+function edLeggi(f){
+ const E=H.V.pk.ed;if(!E||!f)return E;const v=n=>(f.elements[n]?.value??'');
+ if(E.nuovo)E.id=v('id').trim().toLowerCase();E.titolo=v('titolo').trim();E.descrizione=v('descrizione').trim();E.gal=v('gal');
+ E.qs.forEach((q,i)=>{q.d=v('d'+i).trim();q.o=q.o.map((_,k)=>v(`o${i}_${k}`).trim());q.x=v('x'+i).trim();q.fonte=v('f'+i).trim();q.stato=v('s'+i)||'da verificare';});
+ return E;
+}
+function edHtml(E){
+ const esc=H.esc,P=H.V.pk;
+ return `<form class="pked box" aria-labelledby="pked-t"><h3 id="pked-t" tabindex="-1">✏️ ${E.nuovo?'Scrivi un quiz':'Modifica il quiz «'+esc(E.id)+'»'}</h3>
+  <p class="small mut">Diventa un pacchetto (un'attività quiz nella Palestra, sezione Quiz). In ogni domanda la <b>prima opzione è quella giusta</b>: l'app le mescola. Prima si controlla e si salva come bozza, poi si pubblica come ogni pacchetto${E.nuovo?'':'; si salva come versione nuova'}.</p>
+  <div class="row"><label class="f">Id del pacchetto<input name="id" required pattern="[a-z0-9][a-z0-9\-]{1,29}" maxlength="30" placeholder="es. atm-mcb-quiz" value="${esc(E.id)}"${E.nuovo?'':' readonly'}></label>
+   <label class="f">Titolo<input name="titolo" required maxlength="80" value="${esc(E.titolo)}"></label></div>
+  <label class="f">Descrizione<input name="descrizione" maxlength="120" value="${esc(E.descrizione)}" placeholder="facoltativa"></label>
+  ${P.galOk?`<label class="f">Galassia riservata<select name="gal">${galOpts(E.gal)}</select></label>`:`<p class="small mut">Galassie riservate: sul server manca il file ${SQL_GAL}.</p>`}
+  ${E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
+   <label class="f">Testo<textarea name="d${i}" rows="2" maxlength="600" required>${esc(q.d)}</textarea></label>
+   ${q.o.map((o,k)=>`<label class="f">${k===0?'✔ Opzione giusta':'Opzione '+(k+1)}<input name="o${i}_${k}" maxlength="200" value="${esc(o)}"${k<2?' required':''}></label>`).join('')}
+   <div class="row">${q.o.length<6?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="1">+ Opzione</button>`:''}${q.o.length>2?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="-1">− Opzione</button>`:''}</div>
+   <label class="f">Spiegazione<textarea name="x${i}" rows="2" maxlength="1000" placeholder="facoltativa, si legge dopo la risposta">${esc(q.x||'')}</textarea></label>
+   <div class="row"><label class="f">Fonte<input name="f${i}" maxlength="120" value="${esc(q.fonte||'')}" placeholder="libro, docente, AI…"></label>
+    <label class="f">Stato<select name="s${i}">${STATI.map(s=>`<option${s===(q.stato||'da verificare')?' selected':''}>${s}</option>`).join('')}</select></label>
+    ${E.qs.length>1?`<button type="button" class="btn bad" data-a="pkedqdel" data-i="${i}" aria-label="Togli la domanda ${i+1}">Togli la domanda</button>`:''}</div></fieldset>`).join('')}
+  <div class="row"><button type="button" class="btn" data-a="pkedqadd"${E.qs.length>=LIM.domande?' disabled':''}>+ Aggiungi una domanda</button></div>
+  <div class="row"><button type="submit" class="btn acc">Controlla e prepara la bozza</button><button type="button" class="btn" data-a="pkedchiudi">Annulla</button></div></form>`;
+}
+// dall'editor al controllo di sempre (valida + anteprima + «Salva come bozza»)
+function edPrepara(f){
+ const V=H.V,P=V.pk,E=edLeggi(f);
+ const vs=(P.list||[]).filter(x=>x.id===E.id).map(x=>x.versione).sort(cmpVer),ult=vs[vs.length-1];
+ const ver=ult?(([a,b])=>`${a}.${b+1}.0`)(ult.split('.').map(Number)):'1.0.0';
+ const base=E.base||{};
+ const m={formato:1,id:E.id,versione:ver,tipo:'esercizi',...(base.ambito?{ambito:base.ambito}:{}),titolo:E.titolo,...(E.descrizione?{descrizione:E.descrizione}:{}),
+  dove:base.dove||{palestra:'quiz'},licenza:base.licenza||'Tutti i diritti riservati',...(base.crediti?{crediti:base.crediti}:{}),
+  attivita:[{id:(base.attivita&&base.attivita[0].id)||'quiz',motore:'quiz',titolo:E.titolo,...(base.attivita&&base.attivita[0].icona?{icona:base.attivita[0].icona}:{}),
+   domande:E.qs.map((q,i)=>{const o=q.o.filter(Boolean),r={...q,id:q.id||'d'+(i+1),d:q.d,o};
+    if(!r.x)delete r.x;if(!r.fonte)delete r.fonte;return r;})}]};
+ const v=valida(m,{app:V.aver||null});
+ if(E.nuovo&&vs.length)v.err.unshift(`C'è già un pacchetto «${E.id}»: scegli un altro id, oppure aprilo e usa «✏️ Modifica».`);
+ const pub=(P.list||[]).find(x=>x.id===E.id&&x.stato==='pubblicato');
+ P.up={m,F:{},v,urls:{},glb:{},nome:s=>s,pub:pub?.versione||null,sost:false,gal:P.galOk?(E.gal||null):undefined};
+ P.ed=v.err.length?P.ed:null; // con errori l'editor resta aperto per correggere
+ H.render();document.querySelector('#pk-esito')?.focus();
 }
 export async function pacchettiClick(a,b){
  const V=H.V;
+ if(a==='pkednuovo'){edApri(null);return;}
+ if(a==='pkedit'){edApri((V.pk.list||[]).find(x=>x.id===b.dataset.id&&x.versione===b.dataset.v));return;}
+ if(a==='pkedchiudi'){V.pk.ed=null;H.render();return;}
+ if(a==='pkedqadd'||a==='pkedqdel'||a==='pkedop'){const E=edLeggi(b.closest('form'));if(!E)return;const i=+b.dataset.i;
+  if(a==='pkedqadd')E.qs.push(nuovaQ());else if(a==='pkedqdel')E.qs.splice(i,1);
+  else if(b.dataset.v==='1'&&E.qs[i].o.length<6)E.qs[i].o.push('');else if(E.qs[i].o.length>2)E.qs[i].o.pop();
+  H.render();const k=a==='pkedqadd'?E.qs.length-1:Math.min(i,E.qs.length-1);document.querySelector(`.pked [name=d${k}]`)?.focus();return;}
  if(a==='pksave')return salva();
  if(a==='pkpick'){H.$(b.dataset.v)?.click();return;}
  if(a==='pkannulla'){for(const u of Object.values(V.pk.up?.urls||{}))URL.revokeObjectURL(u);V.pk.up=null;H.render();document.querySelector('[data-a=pkpick]')?.focus();return;}

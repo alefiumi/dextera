@@ -20,6 +20,7 @@ const STATI={richiesta:'In attesa di conferma',attiva:'Attiva',sospesa:'Sospesa'
 const ERR={dextera_iscritto:'Hai già un\'iscrizione aperta a questo corso.',dextera_offerta_chiusa:'Le iscrizioni a questo corso sono chiuse.',
  dextera_troppe_richieste:'Hai già 5 richieste in attesa: aspetta che la segreteria risponda.',dextera_trovata:'Richiesta non trovata.',
  dextera_pagata:'Questa rata risulta già pagata.',dextera_online_spento:'Il pagamento online non è attivo: chiedi alla segreteria come pagare.',
+ dextera_online_ente:'Questo corso lo paghi all\'ente che lo organizza: chiedi a lui come pagare. La ricevuta arriva qui quando registra il pagamento.',
  dextera_stato:'L\'iscrizione non è attiva: scrivi alla segreteria.',dextera_troppi_pagamenti:'Troppi tentativi di pagamento oggi: riprova domani o scrivi alla segreteria.',
  dextera_stripe_modalita:'Il pagamento online non è configurato bene: avvisa la segreteria.',dextera_stripe_chiave:'Il pagamento online non è configurato: avvisa la segreteria.',
  dextera_stripe:'Stripe non risponde: riprova tra poco.'};
@@ -45,13 +46,15 @@ export function iscrVisible(){
  if(!A.user||IS.missing)return false;
  const d=IS.data;return !(d&&d!==false&&!d.iscrizioni.length&&!d.offerte.length);
 }
-const canPay=(i,r)=>IS.modo!=='spento'&&!r.pagata_il&&(i.stato==='attiva'||i.stato==='sospesa');
+// v0.177.0: le offerte di un ente che incassa si pagano all'ente (ente_incassa = suo nome), mai online
+const canPay=(i,r)=>IS.modo!=='spento'&&!r.pagata_il&&(i.stato==='attiva'||i.stato==='sospesa')&&!i.offerta?.ente_incassa;
 const rataTxt=r=>r.pagata_il?`✅ Pagata il ${day(r.pagata_il)}${r.metodo?' · '+esc(METODI[r.metodo]||r.metodo):''}`:r.scaduta?'⚠️ <b>Scaduta</b>':'⏳ Da pagare';
 function iscrHtmlOne(i){
  const o=i.offerta||{},rate=i.rate||[],pag=rate.filter(r=>r.pagata_il).reduce((a,r)=>a+r.importo_cent,0),dapagare=rate.some(r=>!r.pagata_il);
  const nome=esc(o.nome)+(o.anno?' '+esc(o.anno):'');
  return `<article class="isci" aria-labelledby="isci-${esc(i.id)}"><h3 id="isci-${esc(i.id)}">${nome}</h3>
   <p class="istato st-${esc(i.stato)}">${esc(STATI[i.stato]||i.stato)}${o.classe?` · classe ${esc(o.classe)}`:''}</p>
+  ${o.ente_incassa&&i.stato!=='richiesta'?`<p class="mut">🏢 Organizzato da <b>${esc(o.ente_incassa)}</b>: i pagamenti si fanno all'ente, che li registra qui e ti manda la ricevuta.</p>`:''}
   ${i.stato==='richiesta'?`<p class="mut">La segreteria la conferma e ti arriva una notifica 🔔. Poi qui trovi le rate.</p>
    <button type="button" class="chip" data-set="is-ann" data-id="${esc(i.id)}">Annulla la richiesta</button>`
   :`<p><b>${euro(i.prezzo_cent)}</b>${i.prezzo_cent?` · pagato ${euro(pag)}`:' · gratuito'}</p>

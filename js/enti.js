@@ -5,8 +5,12 @@
    di una classe o di un'iscrizione attiva di quel percorso, staff (dextera_miei_percorsi). Riservato non vuol dire segreto: i file sono pubblici.
    Entrando da un ente con una sola galassia l'app la apre direttamente, senza passare da «Cosa studi?».
    Copia sul telefono in localStorage «dextera-enti» (per l'offline e per il codice del link in attesa dell'accesso).
-   Non importa niente da percorso.js (percorso.js usa vedoRiservato): le azioni sull'app passano da startEnti({cambiato, entrato}). */
-import {account as A,online,addAccountListener,configured} from './account.js';
+   Non importa niente da percorso.js (percorso.js usa vedoRiservato): le azioni sull'app passano da startEnti({cambiato, entrato, percorso}).
+   v0.177.0 (rilascio 2): marchio dell'ente (nome, logo, colore; lo disegna js/marchio.js) e dominio proprio dell'ente (es. dextera.atm.it):
+   aperta da un indirizzo che non è github.io né locale, l'app chiede al server di quale ente è (dextera_ente_dominio, anche senza account).
+   Marchio mostrato: quello del dominio, altrimenti quello dell'ente della galassia che si studia, altrimenti del primo ente con il marchio,
+   altrimenti quello del link d'ingresso in attesa. */
+import {account as A,online,addAccountListener,configured,lastAccount,hasSession} from './account.js';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 
 const KEY='dextera-enti';
@@ -14,11 +18,11 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const missing=e=>e&&(e.code==='PGRST202'||e.code==='42883'||/could not find the function/i.test(e.message||''));
 // uid: di chi sono i dati; t: quando sono arrivati dal server (0 = mai); pend: codice del link in attesa dell'accesso; info: {nome, percorsi} del link
-export const EN={uid:null,perc:[],tutti:false,enti:[],t:0,pend:null,info:null,missing:false,err:'',msg:'',busy:false};
+export const EN={uid:null,perc:[],tutti:false,enti:[],t:0,pend:null,info:null,dom:null,missing:false,err:'',msg:'',busy:false};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
  EN.uid=o.uid||null;EN.perc=Array.isArray(o.perc)?o.perc:[];EN.tutti=!!o.tutti;EN.enti=Array.isArray(o.enti)?o.enti:[];EN.t=+o.t||0;
- EN.pend=/^[A-Z0-9]{8}$/.test(o.pend||'')?o.pend:null;EN.info=o.info&&typeof o.info==='object'?o.info:null;}}catch(e){}
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:EN.uid,perc:EN.perc,tutti:EN.tutti,enti:EN.enti,t:EN.t,pend:EN.pend,info:EN.info}));}catch(e){}};
+ EN.pend=/^[A-Z0-9]{8}$/.test(o.pend||'')?o.pend:null;EN.info=o.info&&typeof o.info==='object'?o.info:null;EN.dom=o.dom&&typeof o.dom==='object'?o.dom:null;}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:EN.uid,perc:EN.perc,tutti:EN.tutti,enti:EN.enti,t:EN.t,pend:EN.pend,info:EN.info,dom:EN.dom}));}catch(e){}};
 // link d'ingresso: ?ente=<codice>. Si legge una volta all'avvio e si toglie dall'indirizzo.
 {
  const q=new URLSearchParams(location.search),c=norm(q.get('ente'));
@@ -33,14 +37,35 @@ export const vedoRiservato=pid=>EN.uid===uid()&&!!uid()&&(EN.tutti||EN.perc.incl
 // il percorso riservato va tolto a chi l'aveva scelto? solo se i dati del server sono di questo account (offline e all'avvio si tiene)
 export const riservatoNo=pid=>!!uid()&&EN.uid===uid()&&EN.t>0&&!EN.missing&&!EN.tutti&&!EN.perc.includes(pid);
 
-let H={cambiato:()=>{},entrato:()=>{},redraw:()=>{}};
+let H={cambiato:()=>{},entrato:()=>{},redraw:()=>{},percorso:()=>null};
+// marchio da mostrare (vedi in testa); lo disegna js/marchio.js
+const conM=e=>e&&e.marchio&&e.valido!==false;
+export function marchio(){
+ if(EN.dom?.marchio)return EN.dom.marchio;
+ const p=H.percorso();
+ const e=EN.enti.find(x=>conM(x)&&(x.percorsi||[]).includes(p))||EN.enti.find(conM);
+ if(e)return e.marchio;
+ return EN.pend&&EN.info?.marchio||null;
+}
+export function aggiornaMarchio(){try{window.dexMarchio?.(marchio());}catch(e){}}
+// dominio proprio dell'ente: tutto ciò che non è github.io, locale o un indirizzo IP
+const HOST=location.hostname.toLowerCase();
+const PROPRIO=/\.[a-z]{2,}$/.test(HOST)&&!/(^|\.)github\.io$|^localhost$|\.localhost$|\.test$/.test(HOST);
+const anon=(fn,body)=>fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function dominio(){
+ if(!PROPRIO||!configured||!online())return;
+ try{const r=await anon('dextera_ente_dominio',{p_host:HOST});if(!r.ok)return;const d=await r.json();
+  EN.dom=d&&d.id?{id:String(d.id),nome:String(d.nome||''),percorsi:Array.isArray(d.percorsi)?d.percorsi:[],marchio:d.marchio||null}:null;store();aggiornaMarchio();H.redraw();
+ }catch(e){}
+}
 export const setEntiRedraw=f=>{H.redraw=f;};
 const sig=()=>JSON.stringify([EN.uid,EN.perc,EN.tutti]);
 
 export async function loadEnti(force){
  if(!configured)return;
  const u=uid(),prima=sig();
- if(!u){if(EN.uid!==null||EN.perc.length||EN.enti.length){EN.uid=null;EN.perc=[];EN.tutti=false;EN.enti=[];EN.t=0;store();}}
+ // senza utente si svuota solo se non c'è un account in attesa: all'avvio l'accesso può arrivare dopo (il marchio non deve sparire per un attimo)
+ if(!u){if(!lastAccount()&&!hasSession()&&(EN.uid!==null||EN.perc.length||EN.enti.length)){EN.uid=null;EN.perc=[];EN.tutti=false;EN.enti=[];EN.t=0;store();}}
  else if(online()&&A.sb&&(force||EN.uid!==u||Date.now()-EN.t>600000)){
   const {data,error}=await A.sb.rpc('dextera_miei_percorsi');
   if(uid()!==u)return;
@@ -49,14 +74,15 @@ export async function loadEnti(force){
   store();
  }
  if(sig()!==prima)H.cambiato();
+ aggiornaMarchio();
  H.redraw();
 }
 // nome dell'ente del link, anche senza account (per dire «accedi per entrare in …»)
 async function infoLink(){
  if(!EN.pend||EN.info||!configured||!online())return;
- try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/dextera_ente_info',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_codice:EN.pend})});
+ try{const r=await anon('dextera_ente_info',{p_codice:EN.pend});
   if(!r.ok)return;const d=await r.json();
-  if(d&&d.nome){EN.info={nome:String(d.nome),percorsi:Array.isArray(d.percorsi)?d.percorsi:[]};store();H.redraw();}
+  if(d&&d.nome){EN.info={nome:String(d.nome),percorsi:Array.isArray(d.percorsi)?d.percorsi:[],marchio:d.marchio||null};store();aggiornaMarchio();H.redraw();}
   else{EN.err='Il link d\'ingresso non vale più: chiedi all\'ente il codice nuovo.';EN.pend=null;store();H.redraw();}
  }catch(e){}
 }
@@ -88,7 +114,8 @@ export function startEnti(h){
  H={...H,...h};
  let u0=uid();
  addAccountListener(()=>{const u=uid();if(u!==u0){u0=u;loadEnti(true).then(()=>{if(u&&EN.pend)entraEnte(EN.pend);});}});
- addEventListener('online',()=>{loadEnti();infoLink();if(uid()&&EN.pend)entraEnte(EN.pend);});
+ addEventListener('online',()=>{loadEnti();infoLink();dominio();if(uid()&&EN.pend)entraEnte(EN.pend);});
+ aggiornaMarchio();dominio();
  loadEnti().then(()=>{if(uid()&&EN.pend)entraEnte(EN.pend);else infoLink();});
  return !!EN.link;
 }

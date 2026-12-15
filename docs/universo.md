@@ -96,4 +96,35 @@ vede l'Universo con in più le galassie riservate dell'ente (l'«universo dell'e
   nel gestionale con la sola voce «Il mio ente» (senza verifica in due passaggi, come i docenti delle classi): vedono membri (nome utente, nome
   e cognome dell'anagrafica, XP, ultima attività; mai l'email: la vedono solo amministratori e segreteria, v0.176.1), classi e iscrizioni; il referente toglie un membro e cambia il codice.
 - **Informativa**: riga «Enti» in `privacy.html`; il referente vede nome e cognome dei membri.
-- **Non ancora**: prodotti legati all'ente, intestazione delle ricevute per ente, marchio dell'ente nell'app (rilascio 2), sottodominio.
+- **Non ancora** (fatto nel rilascio 2, sezione 4): prodotti legati all'ente, intestazione delle ricevute per ente, marchio dell'ente nell'app, dominio.
+
+## 4. Rilascio 2 degli enti (v0.177.0, file SQL `20270106090000_dextera_enti_marchio.sql` e `20270107090000_dextera_quesiti_privati.sql`)
+Scelte dell'autore (15/12/2026): marchio **completo**; ricevute: **incassa l'ente**; quesiti privati: **sia caricando un file sia scrivendoli nel
+gestionale**; dominio: **al contrario**, un indirizzo sul sito dell'ente (`dextera.atm.it` o `lms.atm.it`) invece di un sottodominio di Dextera.
+- **Marchio** (scheda dell'ente → «🎨 Marchio e dominio», amministratori e segreteria): nome dell'app, logo (ridotto a 256 px, PNG/JPEG/WebP in base64,
+  al massimo ~150 kB) e colore. Lo vedono i membri dell'ente, chi apre il suo link d'ingresso e chi apre il suo dominio: schermata d'avvio (logo e
+  nome, «Ente · con Dextera»), titolo della pagina, logo nell'intestazione, colore principale (`--acc`, schiarito nel tema scuro). `js/marchio.js`
+  (script classico dopo il foglio di stile) lo applica prima di disegnare dalla copia `dextera-marchio`; `js/enti.js` sceglie quale: dominio → ente
+  della galassia che si studia → primo ente con il marchio → link in attesa. Senza marchio l'app resta Dextera. L'icona dell'app installata e il suo
+  nome (manifest) restano quelli di Dextera.
+- **Dominio dell'ente**: l'app aperta da un indirizzo che non è github.io né locale chiede `dextera_ente_dominio(host)` (anche senza account; mai il
+  codice) e mostra il marchio. Per entrare nell'ente serve ancora il codice. Da fare fuori dall'app per ogni ente: un inoltro dal dominio
+  dell'ente alla copia su GitHub Pages (GitHub Pages serve un solo dominio per sito: Worker di Cloudflare o sito Netlify che fa da proxy), il dominio
+  negli indirizzi di ritorno di Supabase e nel client OAuth di Google. Progressi: stesso account, ma il telefono tiene una copia separata per indirizzo.
+- **Intestazione e incassi** (scheda → «🧾 Intestazione e incassi»): intestazione, indirizzo, codice fiscale o P. IVA, email, telefono, firmatario
+  degli attestati, sigla, «incassa l'ente». Gli attestati delle offerte dell'ente hanno la sua intestazione e il suo firmatario. Se l'ente incassa:
+  ricevute delle sue offerte con la sua intestazione e numerazione **SIGLA-anno-numero** (contatore per ente e anno, la sigla non si cambia dopo la
+  prima ricevuta), pagamento online e acquisto diretto spenti per quelle offerte (i soldi andrebbero sullo Stripe del titolare; l'app dice di pagare
+  all'ente), i pagamenti li registra il **referente** (o amministratori e segreteria) in «💶 Pagamenti» della scheda; il collaboratore li vede.
+  Le offerte (prodotti) si legano all'ente come nel rilascio 1 («Collega all'ente»). Annullare un pagamento resta alla segreteria (Iscrizioni).
+- **Quesiti privati**: un **pacchetto** (docs/pacchetti.md) legato a una galassia (`dextera_pacchetti_galassia`) arriva solo a chi vede la galassia
+  (`private.vede_percorso`, stesse regole di `dextera_miei_percorsi`); gli altri non lo vedono neppure chiuso; i file stanno nell'archivio privato.
+  Con anche un prodotto servono tutti e due gli accessi. Nel gestionale (📦 Pacchetti): «✏️ Scrivi un quiz» (editor: id, titolo, galassia,
+  domande con la prima opzione giusta, spiegazione, fonte, stato → stesso controllo e anteprima dei pacchetti caricati, poi bozza e «Pubblica»),
+  «✏️ Modifica» sui quiz scritti così (versione minor nuova, id delle domande uguali) e la scelta «Galassia riservata» su ogni pacchetto.
+  Non vanno mai nei file di `content/` né nella Struttura, che sono pubblici. Scrivere i quesiti resta agli amministratori (non al referente).
+- **Ordine**: pubblicare l'app 0.177.0, poi applicare `20270106090000_dextera_enti_marchio.sql` e `20270107090000_dextera_quesiti_privati.sql`.
+  Il primo copia con il ramo dell'ente `private.rata_registra`, `dextera_rata_online`, `dextera_acquista`, `dextera_admin_attestato_emetti`,
+  `dextera_mie_iscrizioni` e le funzioni degli enti; il secondo `private.pk_sbloccato` e `dextera_pacchetti`: se si riapplica uno dei file
+  originali, rieseguirli.
+- **Informativa**: riga «Enti» di `privacy.html`: con «incassa» il referente vede le rate dei corsi dell'ente.

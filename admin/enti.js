@@ -5,14 +5,25 @@
    membro, cambia il codice; collaboratore: solo vede), membri (nome utente, nome e cognome dell'anagrafica, mai l'email), classi e offerte
    collegate, iscrizioni alle offerte dell'ente, CSV dei membri.
    Le persone dello staff di un ente che non sono amministratori entrano nel gestionale con la sola voce «🏢 Il mio ente» (V.enteStaff).
-   La galassia si segna «riservata» in Struttura → 🌌 Universo: si offre in «Cosa studi?» solo a chi la vede (membri dell'ente, classi, iscrizioni). */
+   La galassia si segna «riservata» in Struttura → 🌌 Universo: si offre in «Cosa studi?» solo a chi la vede (membri dell'ente, classi, iscrizioni).
+   v0.177.0 (rilascio 2, file 20270106090000_dextera_enti_marchio.sql): nella scheda, per amministratori e segreteria, «🎨 Marchio e dominio»
+   (nome dell'app, logo, colore, dominio proprio come dextera.atm.it) e «🧾 Intestazione e incassi» (intestazione di ricevute e attestati,
+   sigla della numerazione, «incassa l'ente»); se l'ente incassa, «💶 Pagamenti» con le rate delle sue offerte: il referente registra i
+   pagamenti e scarica le ricevute. */
 import {qr} from '../js/qr.js';
+import {scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
+export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
 export const SQL_ENTI='supabase/migrations/20270104090000_dextera_enti.sql';
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, N, loadUser}
 export const initEnti=h=>{H=h;};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 const HINT={dextera_ente_id:'Id non valido: da 2 a 30 caratteri tra lettere minuscole, numeri e trattini (per esempio «atm» o «aba2020»).',
- dextera_ente_doppio:'Esiste già un ente con questo id.',dextera_ente:'Dati dell\'ente non validi: controlla nome, posti (da 1 a 100000) e date (la fine non prima dell\'inizio).'};
+ dextera_ente_doppio:'Esiste già un ente con questo id.',
+ dextera_ente_dati:'Dati non validi: controlla colore, logo (PNG, JPEG o WebP), dominio (es. dextera.atm.it, senza https://), sigla (da 2 a 10 lettere maiuscole o cifre). Per «incassa l\'ente» servono intestazione e sigla.',
+ dextera_ente_doppio_dato:'Sigla o dominio già usati da un altro ente.',dextera_ente_sigla:'La sigla non si cambia più: ci sono già ricevute con questa numerazione.',
+ dextera_metodo:'Scegli come ha pagato.',dextera_data:'Data non valida (non nel futuro).',dextera_pagata:'Questa rata risulta già pagata: ricarica.',
+ dextera_stato:'L\'iscrizione non è attiva.',dextera_trovata:'Rata non trovata: ricarica.',dextera_ente:'Dati dell\'ente non validi: controlla nome, posti (da 1 a 100000) e date (la fine non prima dell\'inizio).'};
+const errM=e=>missing(e)?'Sul server manca il file '+SQL_MARCHIO+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.177.0).':errT(e);
 const errT=e=>HINT[e?.hint]||(missing(e)?'Sul server manca il file '+SQL_ENTI+': l\'autore deve applicarlo dallo SQL Editor di Supabase (dopo aver pubblicato l\'app 0.176.0).':H.errText(e));
 const e_=s=>H.esc(s);
 const E=()=>H.V.en||(H.V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false});
@@ -37,7 +48,7 @@ export async function loadEnti(){
  H.render();
 }
 export async function openEnte(id){
- const en=E();en.open=id;en.det=null;en.find=null;H.render();
+ const en=E();en.open=id;en.det=null;en.find=null;en.logo=undefined;en.mdraft=null;en.paga=null;H.render();
  const {data,error}=await H.V.sb.rpc('dextera_ente_scheda',{p_ente:id});
  if(en.open!==id)return;
  en.det=error?{err:errT(error)}:data;
@@ -115,8 +126,82 @@ function enteDet(){
   ${(d.offerte||[]).length?`<ul class="mlist">${d.offerte.map(o=>`<li class="row sp"><span>🎓 <b>${e_(o.nome)}${o.anno?' '+e_(o.anno):''}</b> <span class="small mut">${o.percorso?e_(pn(o.percorso))+' · ':''}${H.N(o.iscritti)} iscritti attivi${o.archiviata?' · archiviata':''}</span></span>${adm?`<button class="btn mini" data-a="ecoll" data-t="offerta" data-id="${e_(o.id)}" data-e="" aria-label="Scollega l'offerta ${e_(o.nome)}">Scollega</button>`:''}</li>`).join('')}</ul>`:''}
   ${!(d.classi||[]).length&&!(d.offerte||[]).length?'<p class="mut">Nessuna classe o offerta collegata.</p>':''}
   ${adm?collegaHtml(d):''}</div>
+ ${adm?marchioHtml(d)+intestHtml(d):''}
+ ${d.incassa&&(d.rate||[]).length?rateHtml(d,ref):d.incassa?'<div class="box"><h3>💶 Pagamenti</h3><p class="mut">Nessuna rata: collega un\'offerta all\'ente e conferma le iscrizioni.</p></div>':''}
  ${(d.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte dell'ente</h3><div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Stato</th><th scope="col">Aggiornata</th></tr></thead>
   <tbody>${d.iscrizioni.map(i=>`<tr><th scope="row">${e_(i.nome||'—')}</th><td>${e_(i.offerta)}</td><td>${e_(i.stato)}</td><td>${e_(H.dt(i.il))}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
+}
+/* ---------- marchio, dominio, intestazione, pagamenti (v0.177.0) ---------- */
+const appNome=d=>d.marchio&&d.marchio.nome!==d.nome?d.marchio.nome:'';
+function marchioHtml(d){
+ const en=E(),m=d.marchio||{},lg=en.logo!==undefined?en.logo:(m.logo||null),dr=en.mdraft||{};
+ // dr: quanto scritto nel modulo prima di scegliere o togliere il logo (che ridisegna la scheda)
+ const v=(k,x)=>dr[k]!==undefined?dr[k]:x,col=v('colore',m.colore||'#0f766e'),nocol=v('nocol',!m.colore);
+ return `<div class="box" aria-labelledby="em-t"><h3 id="em-t">🎨 Marchio e dominio</h3>
+  <p class="small mut">Marchio completo: per i membri dell'ente (e per chi apre il suo link o il suo dominio) l'app prende nome, logo e colore dell'ente nella schermata d'avvio, nell'intestazione, nel titolo e nei pulsanti; Dextera resta come «con Dextera». Senza nome, logo e colore l'app resta Dextera.</p>
+  <form id="emarchf" aria-describedby="em-t">
+   <div class="row"><label class="f">Nome dell'app (vuoto = nome dell'ente)<input name="app_nome" maxlength="40" value="${e_(v('app_nome',appNome(d)))}" placeholder="${e_(d.nome)}"></label>
+    <label class="f">Colore<input type="color" name="colore" value="${e_(col)}"></label><label class="ck"><input type="checkbox" name="nocol"${nocol?' checked':''}> Senza colore (quello di Dextera)</label></div>
+   <div class="row" style="align-items:center"><span class="emlogo">${lg?`<img src="${e_(lg)}" alt="Logo dell'ente">`:'<span class="small mut">Nessun logo</span>'}</span>
+    <button type="button" class="btn" data-a="elogo">🖼 Scegli il logo…</button><input type="file" id="elogof" accept="image/png,image/jpeg,image/webp" hidden>
+    ${lg?'<button type="button" class="btn" data-a="elogovia">Togli il logo</button>':''}<span class="small mut">PNG, JPEG o WebP; si riduce a 256 px.</span></div>
+   <label class="f">Dominio proprio (facoltativo)<input name="dominio" maxlength="120" value="${e_(v('dominio',d.dominio||''))}" placeholder="dextera.atm.it oppure lms.atm.it" autocomplete="off" spellcheck="false"></label>
+   <details class="small"><summary>Come si attiva un dominio proprio</summary><ol>
+    <li>L'ente crea sul suo dominio un indirizzo (es. <code>dextera.atm.it</code>) che porta a una copia di Dextera: GitHub Pages serve un solo dominio per sito, quindi serve un piccolo inoltro (per esempio un Worker di Cloudflare o un sito Netlify che fa da proxy verso alefiumi.github.io/dextera).</li>
+    <li>Su Supabase (Authentication → URL Configuration) aggiungi <code>https://dextera.atm.it/**</code> agli indirizzi di ritorno; per l'accesso con Google aggiungi il dominio anche nel client OAuth su Google Cloud.</li>
+    <li>Scrivi qui il dominio e salva: l'app aperta da lì mostra subito il marchio dell'ente, anche prima dell'accesso. Per entrare nell'ente serve comunque il codice.</li>
+    <li>Progressi e accesso: l'account è lo stesso (si sincronizza), ma il telefono tiene una copia separata per ogni indirizzo.</li></ol></details>
+   <div class="row"><button class="btn acc">Salva marchio e dominio</button></div></form>
+  ${d.marchio?`<div class="emprev" style="--c:${e_(m.colore||'#0f766e')}" aria-hidden="true">${m.logo?`<img src="${e_(m.logo)}" alt="">`:''}<b>${e_(m.nome)}</b><small>${e_(m.ente&&m.ente!==m.nome?m.ente+' · ':'')}con Dextera</small><span class="embtn">Pulsante</span></div>`:''}</div>`;
+}
+function intestHtml(d){
+ const i=d.intestazione||{};
+ return `<div class="box" aria-labelledby="ei-t"><h3 id="ei-t">🧾 Intestazione e incassi</h3>
+  <p class="small mut">L'intestazione va sugli attestati delle offerte dell'ente (con il suo firmatario). Se l'ente incassa, anche sulle ricevute delle sue offerte, con la sua numerazione (SIGLA-anno-numero): il pagamento online con Stripe è spento per quelle offerte (i soldi andrebbero al titolare di Dextera) e i pagamenti li registra il referente dell'ente, o tu e la segreteria, qui sotto in «💶 Pagamenti».</p>
+  <form id="eintf"><div class="row"><label class="f">Intestazione (ragione sociale)<input name="intestazione" maxlength="120" value="${e_(i.intestazione||'')}"></label>
+   <label class="f">Codice fiscale o P. IVA<input name="codice" maxlength="40" value="${e_(i.codice||'')}"></label></div>
+   <label class="f">Indirizzo<input name="indirizzo" maxlength="200" value="${e_(i.indirizzo||'')}"></label>
+   <div class="row"><label class="f">Email<input name="email" type="email" maxlength="120" value="${e_(i.email||'')}"></label><label class="f">Telefono<input name="telefono" maxlength="40" value="${e_(i.telefono||'')}"></label></div>
+   <div class="row"><label class="f">Firmatario degli attestati<input name="firmatario" maxlength="120" value="${e_(i.firmatario||'')}"></label><label class="f">Ruolo del firmatario<input name="firmatario_ruolo" maxlength="120" value="${e_(i.firmatario_ruolo||'')}"></label></div>
+   <div class="row"><label class="f">Sigla della numerazione<input name="sigla" maxlength="10" pattern="[A-Za-z0-9]{2,10}" value="${e_(d.sigla||'')}" placeholder="ATM" style="text-transform:uppercase"></label>
+    <label class="ck"><input type="checkbox" name="incassa"${d.incassa?' checked':''}> Incassa l'ente (ricevute sue, niente pagamento online)</label></div>
+   <div class="row"><button class="btn acc">Salva intestazione</button><button type="button" class="btn" data-a="eprova">📄 Ricevuta di prova</button></div></form></div>`;
+}
+// ricorda il modulo del marchio prima di ridisegnare la scheda
+const bozzaMarchio=()=>{const f=H.$('emarchf');if(!f)return;const F=f.elements;E().mdraft={app_nome:F.app_nome.value,colore:F.colore.value,nocol:F.nocol.checked,dominio:F.dominio.value};};
+const day=x=>x?e_(H.day(String(x).slice(0,10))):'—';
+function rateHtml(d,ref){
+ const en=E(),r=d.rate||[],da=r.filter(x=>!x.pagata_il),pg=r.filter(x=>x.pagata_il);
+ const riga=x=>`<tr><th scope="row">${e_(x.persona)}</th><td>${e_(x.offerta)}${x.tot>1?` <span class="small mut">rata ${x.n} di ${x.tot}</span>`:''}</td><td class="n">${euro(x.importo_cent)}</td>
+  <td>${x.pagata_il?`✅ ${day(x.pagata_il)}${x.metodo?' · '+e_(METODI[x.metodo]||x.metodo):''}`:`entro il ${day(x.scadenza)}`}</td>
+  <td>${x.ricevuta?`<button class="btn mini" data-a="ericev" data-id="${e_(x.id)}" aria-label="Scarica la ricevuta ${e_(x.ricevuta.numero)}">📄 ${e_(x.ricevuta.numero)}</button>`:ref&&!x.pagata_il&&x.stato!=='conclusa'?`<button class="btn mini" data-a="epaga" data-id="${e_(x.id)}" aria-expanded="${en.paga===x.id}">Registra il pagamento</button>`:''}</td></tr>
+  ${en.paga===x.id?`<tr><td colspan="5"><form id="epagaf" class="row" data-id="${e_(x.id)}" style="align-items:flex-end"><label class="f">Data<input type="date" name="data" required value="${new Date().toISOString().slice(0,10)}" max="${new Date().toISOString().slice(0,10)}"></label>
+   <label class="f">Metodo<select name="metodo" required>${['bonifico','contanti','pos','carta','altro'].map(k=>`<option value="${k}">${e_(METODI[k])}</option>`).join('')}</select></label>
+   <label class="f">Riferimento (CRO, nota)<input name="rif" maxlength="100"></label><button class="btn acc">Registra e fai la ricevuta</button><button type="button" class="btn" data-a="epaga" data-id="">Annulla</button></form></td></tr>`:''}`;
+ const tab=(rs,cap)=>`<div class="tw"><table><caption class="small mut" style="text-align:left">${cap}</caption><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col" class="n">Importo</th><th scope="col">Stato</th><th scope="col"><span class="sr">Ricevuta</span></th></tr></thead><tbody>${rs.map(riga).join('')}</tbody></table></div>`;
+ return `<div class="box" aria-labelledby="ep-t"><h3 id="ep-t">💶 Pagamenti <span class="pill">${da.length} da pagare</span></h3>
+  <p class="small mut">Rate delle offerte dell'ente. ${ref?'Registra un pagamento quando l\'ente lo riceve: la ricevuta (intestata all\'ente, numero '+e_(d.sigla||'SIGLA')+'-anno-numero) arriva alla persona in ⚙️ Impostazioni → Iscrizioni e pagamenti.':'Solo il referente registra i pagamenti.'} Per annullare un pagamento scrivi alla segreteria di Dextera.</p>
+  ${da.length?tab(da,'Da pagare'):''}${pg.length?tab(pg,'Pagate'):''}</div>`;
+}
+// logo scelto: ridotto a 256 px, PNG (con la trasparenza) o WebP se il PNG è troppo pesante
+async function leggiLogo(file){
+ const img=await createImageBitmap(file),k=Math.min(1,256/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+ let u=c.toDataURL('image/png');if(u.length>150000)u=c.toDataURL('image/webp',0.85);if(u.length>150000)u=c.toDataURL('image/jpeg',0.8);
+ if(u.length>190000)throw new Error('logo troppo pesante anche ridotto');
+ return u;
+}
+export function entiChange(t){
+ if(t.id!=='elogof')return false;
+ const f=t.files&&t.files[0];t.value='';if(!f)return true;
+ leggiLogo(f).then(u=>{bozzaMarchio();E().logo=u;H.render();H.say('Logo pronto: «Salva marchio e dominio» per tenerlo.');}).catch(e=>H.status('Logo non letto: '+(e.message||e)+'.',true));
+ return true;
+}
+async function salvaDati(p,ok){
+ const en=E();H.say('Salvo…');
+ const {data,error}=await H.V.sb.rpc('dextera_admin_ente_dati',{p_ente:en.open,p});
+ if(error){H.status(errM(error),true);return;}
+ en.det=data;en.logo=undefined;en.mdraft=null;H.render();H.say(ok);loadEnti();
 }
 function collegaHtml(d){
  const en=E(),cl=en.classi.filter(c=>c.ente!==d.id),of=en.offerte.filter(o=>o.ente!==d.id);
@@ -153,7 +238,22 @@ export function entiSubmit(f){
  if(id==='efindf'){const q=f.q.value.trim();if(q.length<2){H.status('Scrivi almeno 2 caratteri.',true);return true;}
   const en=E();H.V.sb.rpc('dextera_admin_cerca',{p_q:q}).then(({data,error})=>{if(error)H.status(errT(error),true);en.find={q,res:data||[]};H.render();H.$('endet')?.querySelector('[data-a=emembro]')?.focus();});return true;}
  if(id==='ecollf'){const [t,x]=String(f.x.value).split(':');coll(t,x,E().open);return true;}
+ if(id==='emarchf'){const F=f.elements,en=E(),p={app_nome:F.app_nome.value.trim(),colore:F.nocol.checked?'':F.colore.value,dominio:F.dominio.value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'')};
+  if(en.logo!==undefined)p.logo=en.logo||'';
+  salvaDati(p,'Marchio salvato: i membri lo vedono alla prossima apertura dell\'app con la rete.');return true;}
+ if(id==='eintf'){const F=f.elements,p={};for(const k of ['intestazione','codice','indirizzo','email','telefono','firmatario','firmatario_ruolo','sigla'])p[k]=F[k].value.trim();
+  p.sigla=p.sigla.toUpperCase();p.incassa=F.incassa.checked;
+  if(p.incassa&&!E().det?.incassa&&!confirm('L\'ente incassa: le ricevute delle sue offerte avranno la sua intestazione e la sua numerazione, e il pagamento online sarà spento per quelle offerte. Continuare?'))return true;
+  salvaDati(p,'Intestazione salvata.');return true;}
+ if(id==='epagaf'){paga(f);return true;}
  return false;
+}
+async function paga(f){
+ const en=E(),b=f.querySelector('button.acc');b.disabled=true;H.say('Registro…');
+ const {data,error}=await H.V.sb.rpc('dextera_ente_rata_paga',{p_rata:f.dataset.id,p_data:f.data.value,p_metodo:f.metodo.value,p_riferimento:f.rif.value.trim()||null});
+ if(error){b.disabled=false;H.status(errM(error),true);return;}
+ const x=(data?.rate||[]).find(r=>r.id===f.dataset.id);
+ en.det=data;en.paga=null;H.render();H.say('Pagamento registrato'+(x?.ricevuta?': ricevuta '+x.ricevuta.numero+'.':'.'));
 }
 async function coll(t,x,ente){
  const {error}=await H.V.sb.rpc('dextera_admin_ente_collega',{p_tipo:t,p_id:x,p_ente:ente||null});
@@ -179,6 +279,15 @@ export async function entiClick(a,b){
   case 'ecoll':if(confirm('Scollegare dall\'ente?'))await coll(b.dataset.t,b.dataset.id,null);break;
   case 'ecsv':csv();break;
   case 'euser':V.tab='utenti';V.chosen=true;H.render();await H.loadUser(b.dataset.id);break;
+  case 'elogo':H.$('elogof')?.click();break;
+  case 'elogovia':bozzaMarchio();en.logo=null;H.render();H.say('Logo tolto: «Salva marchio e dominio» per confermare.');break;
+  case 'epaga':en.paga=b.dataset.id||null;H.render();if(en.paga)document.querySelector('#epagaf [name=metodo]')?.focus();break;
+  case 'ericev':{const x=(en.det?.rate||[]).find(r=>r.id===b.dataset.id);if(x?.ricevuta){scaricaRicevuta(x.ricevuta);H.say('Ricevuta '+x.ricevuta.numero+' scaricata.');}}break;
+  case 'eprova':{const f=H.$('eintf'),F=f&&f.elements,d=en.det||{};if(!F)break;
+   scaricaRicevuta({numero:(F.sigla.value.trim().toUpperCase()||'SIGLA')+'-'+new Date().getFullYear()+'-0000',data:new Date().toISOString().slice(0,10),importo_cent:30000,metodo:'bonifico',riferimento:'PROVA',
+    intestatario:'Mario Rossi',codice_fiscale:'RSSMRA80A01H501U',descrizione:'Iscrizione «Corso di prova» – rata 1 di 2',
+    emittente:{intestazione:F.intestazione.value.trim()||d.nome,indirizzo:F.indirizzo.value.trim(),codice:F.codice.value.trim(),email:F.email.value.trim(),telefono:F.telefono.value.trim()}});
+   H.say('Ricevuta di prova scaricata (non è registrata).');}break;
   default:return false;
  }
  return true;

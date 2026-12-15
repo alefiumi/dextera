@@ -12,7 +12,7 @@ const AQ={list:null,uid:null,t:0,loading:false,modo:null};
 let redraw=()=>{},dlg=null,opener=null;
 export const setAcqRedraw=f=>{redraw=f;};
 export const SEGNO='dextera-acquisto';
-const ERR={dextera_online_spento:'Il pagamento online è spento: per ora chiedi l\'accesso all\'autore dell\'app.',dextera_offerta_chiusa:'Questa offerta non è più in vendita.',
+const ERR={dextera_online_spento:'Il pagamento online è spento: per ora chiedi l\'accesso all\'autore dell\'app.',dextera_offerta_chiusa:'Questa offerta non è più in vendita.',dextera_online_ente:'Questa offerta la vende l\'ente che la organizza: chiedi a lui come acquistarla.',
  dextera_pagata:'L\'hai già acquistato: riapri l\'app e lo trovi nella Palestra.',dextera_iscritto:'Hai già un\'iscrizione a questa offerta: guarda in ⚙️ Impostazioni → Iscrizioni e pagamenti.',
  dextera_troppi_pagamenti:'Troppi tentativi di pagamento oggi: riprova domani.'};
 

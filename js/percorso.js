@@ -12,7 +12,7 @@
 import {app,S,onBeforeSave,onBump,ymd} from './state.js';
 import {fleetGain,fleetContrib,fleetXp} from './flotta.js';
 import {flaggedIds} from './segnala.js';
-import {vedoRiservato,riservatoNo} from './enti.js';
+import {vedoRiservato,riservatoNo,aggiornaMarchio} from './enti.js';
 
 export const R=()=>app.REGOLE;
 export const ready=()=>!!(app.MAPPA&&app.REGOLE&&app.PERCORSO&&app.LEZ&&app.MODS.corpo);
@@ -44,7 +44,7 @@ export const percorsoId=()=>app.PERCORSO?.id||'base';
 // anche la scelta arrivata dal server (syncStudio) può cambiare il corso aperto: l'evento parte sempre
 // v0.176.0: un percorso riservato (enti.js) non si apre più a chi non lo vede (uscito dall'ente, contratto finito): torna il percorso completo
 const vietato=id=>!!app.PCAT?.find(x=>x.id===id)?.riservato&&riservatoNo(id);
-export function applyStudio(){const id=S.studio?.percorso;app.PERCORSO=(id&&app.PERCORSI?.[id]?.nodi?.length&&!vietato(id)&&app.PERCORSI[id])||app.PBASE||app.PERCORSO;corsoEv();}
+export function applyStudio(){const id=S.studio?.percorso;app.PERCORSO=(id&&app.PERCORSI?.[id]?.nodi?.length&&!vietato(id)&&app.PERCORSI[id])||app.PBASE||app.PERCORSO;corsoEv();aggiornaMarchio();}
 export function setStudio(percorso,ids){S.studio={percorso:percorso||'base',corsi:[...new Set(ids||[])],t:Date.now(),u:1};applyStudio();}
 export const isMine=c=>!S.studio?.corsi?.length||S.studio.corsi.includes(c.id);
 // percorsi del catalogo: {id, nome, file, bozza, ok (il file c'è sul telefono)}; senza file = «in arrivo»

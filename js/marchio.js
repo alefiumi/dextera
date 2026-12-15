@@ -1,0 +1,61 @@
+/* Marchio dell'ente (v0.177.0, enti rilascio 2, scelta dell'autore «completo», docs/universo.md). Per i membri di un ente con il marchio (e per chi
+   apre il suo link d'ingresso o il suo dominio) l'app prende nome, logo e colore dell'ente: schermata d'avvio, intestazione, titolo della
+   pagina, pulsanti e colore principale, riquadro «Cosa studi?» dell'Universo. Dextera resta solo come «con Dextera».
+   Script classico caricato in testa a index.html (come tema.js): applica subito il marchio salvato in «dextera-marchio», prima di disegnare,
+   così la schermata d'avvio non mostra Dextera per un attimo. enti.js sceglie il marchio e chiama window.dexMarchio(m | null).
+   m = {nome, ente, logo (data:image/…), colore (#rrggbb)}. */
+(function(){
+ var K='dextera-marchio',HEX=/^#[0-9a-f]{6}$/i,orig=null,cur=null;
+ function rgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});}
+ function hex(a){return '#'+a.map(function(v){return ('0'+Math.round(Math.max(0,Math.min(255,v))).toString(16)).slice(-2);}).join('');}
+ function mix(h,t,w){var a=rgb(h),b=rgb(t);return hex(a.map(function(v,i){return v+(b[i]-v)*w;}));}
+ function lum(h){var c=rgb(h).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
+ function on(h){return lum(h)>0.38?'#111111':'#ffffff';}
+ // colore principale leggibile sullo sfondo chiaro (non troppo chiaro) e su quello scuro (non troppo scuro)
+ function css(c){
+  var l=c,d=c,i;
+  for(i=0;i<6&&lum(l)>0.45;i++)l=mix(l,'#000000',0.18);
+  for(i=0;i<6&&lum(d)<0.22;i++)d=mix(d,'#ffffff',0.22);
+  return ':root{--acc:'+l+';--on-acc:'+on(l)+'}'+
+   '@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--acc:'+d+';--on-acc:'+on(d)+'}}'+
+   ':root[data-theme=dark]{--acc:'+d+';--on-acc:'+on(d)+'}';
+ }
+ function valido(m){return m&&typeof m==='object'&&typeof m.nome==='string'&&m.nome.length>0&&m.nome.length<=60
+  &&(!m.logo||/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.logo))&&(!m.colore||HEX.test(m.colore));}
+ function style(m){
+  var s=document.getElementById('dex-marchio');
+  if(!m||!m.colore){if(s)s.remove();return;}
+  if(!s){s=document.createElement('style');s.id='dex-marchio';document.head.appendChild(s);}
+  s.textContent=css(m.colore.toLowerCase());
+ }
+ function dom(m){
+  var g=document.querySelector('#gate .gbox'),gt=g&&g.querySelector('.gt'),tag=g&&g.querySelector('.gtag'),svg=g&&g.querySelector('svg.glogo'),
+   b=document.getElementById('mbrand');
+  if(!orig)orig={title:document.title,gt:gt?gt.textContent:'',tag:tag?tag.textContent:''};
+  if(gt)gt.textContent=m?m.nome:orig.gt;
+  if(tag)tag.textContent=m?((m.ente&&m.ente!==m.nome?m.ente+' · ':'')+'con Dextera'):orig.tag;
+  var im=g&&g.querySelector('img.glogo');
+  if(m&&m.logo){if(!im&&svg){im=document.createElement('img');im.className='glogo gente';im.alt='';im.width=88;im.height=88;svg.after(im);}if(im)im.src=m.logo;if(svg)svg.style.display='none';}
+  else{if(im)im.remove();if(svg)svg.style.display='';}
+  if(g)g.classList.toggle('marchio',!!m);
+  if(b){
+   b.hidden=!m;b.title=m?m.nome:'';
+   b.innerHTML='';
+   if(m){if(m.logo){var i=document.createElement('img');i.src=m.logo;i.alt=m.nome;b.appendChild(i);}else{var s=document.createElement('b');s.textContent=m.nome;b.appendChild(s);}}
+  }
+  document.title=m?m.nome+' – con Dextera':orig.title;
+  document.documentElement.classList.toggle('marchio',!!m);
+ }
+ function applica(m){
+  m=valido(m)?m:null;cur=m;style(m);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){dom(cur);},{once:true});else dom(m);
+ }
+ window.dexMarchio=function(m){
+  m=valido(m)?{nome:m.nome,ente:m.ente||'',logo:m.logo||null,colore:m.colore||null}:null;
+  if(JSON.stringify(m)===JSON.stringify(cur))return;
+  try{if(m)localStorage.setItem(K,JSON.stringify(m));else localStorage.removeItem(K);}catch(e){}
+  applica(m);
+ };
+ window.dexMarchioAttivo=function(){return cur;};
+ try{applica(JSON.parse(localStorage.getItem(K)||'null'));}catch(e){}
+})();

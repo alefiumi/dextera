@@ -73,9 +73,22 @@ export function dexMorph(el,forma,{px=30}={}){
    risultato) è già annunciato dall'app.
    v0.142.0: coda=true dove DEX è già visibile subito sopra (riga «DEX ti accompagna», riquadro «Cosa studi?»): nuvoletta senza il secondo DEX,
    con la punta verso quello di sopra (prima i due DEX uguali uno sopra l'altro sembravano un doppione); la posa del momento cambia quel DEX. */
-export function dexBolla(momento,vars={},cls='',coda=false,posa=null){
+export function dexBolla(momento,vars={},cls='',coda=false,posa=null,azione=null){
  if(!V.parla())return '';
  const b=V.battuta(momento,vars);if(!b)return '';
+ return bolla(b,momento,cls,coda,posa,azione);
+}
+/* v0.170.0 (fase 4): più momenti in un solo dialogo (es. saluto e poi consiglio), una battuta per volta con ‹ ›.
+   parti: [[momento, vars], …]. azione: {p, id?, label}: pulsante che fa la cosa suggerita (data-p, lo gestisce chi disegna la schermata),
+   nei dialoghi visibile all'ultima battuta. */
+export function dexDialogo(parti,{cls='',coda=false,posa=null,azione=null}={}){
+ if(!V.parla())return '';
+ const bs=parti.map(([m,v])=>V.battuta(m,v||{})).filter(Boolean);if(!bs.length)return '';
+ const passi=bs.flatMap(b=>b.passi||[{posa:b.posa,testo:b.testo}]);
+ const b=passi.length>1?{posa:passi[0].posa,poi:null,testo:passi[0].testo,passi}:bs[0];
+ return bolla(b,parti.map(x=>x[0]).join('+'),cls,coda,posa,azione);
+}
+function bolla(b,momento,cls,coda,posa,azione){
  if(posa&&ASSET[posa]){b.posa=posa;b.poi=null;if(b.passi)b.passi=b.passi.map(p=>({...p,posa}));} // es. assonnato di notte (v0.144.0): resta assonnato
  const k=String(++DXK),dlg=b.passi&&b.passi.length>1;
  if(dlg)DLG.set(k,{passi:b.passi,i:0,coda});
@@ -83,7 +96,7 @@ export function dexBolla(momento,vars={},cls='',coda=false,posa=null){
  const img=coda?'':`<span class="dxslot"${!dlg&&b.poi&&ASSET[b.poi]?` data-poi="${escD(b.poi)}"`:''}>${dexImg(p0.posa,40)}</span>`;
  // v0.151.0: ✕ per chiudere il fumetto; nei dialoghi «›» per la battuta successiva (dexDlg)
  const nav=dlg?`<span class="dxnav"><button type="button" class="dxprev" hidden aria-label="Indietro: battuta precedente di ${NOMI.dex}">‹</button><small class="dxn" aria-hidden="true">1/${b.passi.length}</small><button type="button" class="dxnext" aria-label="Avanti: battuta successiva di ${NOMI.dex}">›</button></span>`:'';
- return `<div class="dxsay${coda?' dxsay-c':''}${dlg?' dxdlg':''} ${cls}" data-dxk="${k}" data-momento="${escD(momento)}" data-posa="${escD(p0.posa)}">${img}<span class="dxb"><span class="sr">${NOMI.dex}: </span><span class="dxtxt" aria-live="polite">${escD(p0.testo)}</span>${nav}<button type="button" class="dxx" aria-label="Chiudi il fumetto di ${NOMI.dex}">✕</button></span></div>`;
+ return `<div class="dxsay${coda?' dxsay-c':''}${dlg?' dxdlg':''} ${cls}" data-dxk="${k}" data-momento="${escD(momento)}" data-posa="${escD(p0.posa)}">${img}<span class="dxb"><span class="sr">${NOMI.dex}: </span><span class="dxtxt" aria-live="polite">${escD(p0.testo)}</span>${azione?`<button type="button" class="dxact" data-p="${escD(azione.p)}"${azione.id?` data-id="${escD(azione.id)}"`:''}${dlg?' hidden':''}>${escD(azione.label)}</button>`:''}${nav}<button type="button" class="dxx" aria-label="Chiudi il fumetto di ${NOMI.dex}">✕</button></span></div>`;
 }
 /* v0.151.0 (chiesto dall'autore): ogni fumetto si chiude con ✕ e resta chiuso anche se la schermata si ridisegna (stessa stringa, stesso
    data-dxk). Dialoghi: un momento con più battute (`passi` in dex-dialoghi.js) mostra una battuta per volta; «›» passa alla successiva con
@@ -97,6 +110,7 @@ function dlgShow(el,st,anim){
  // v0.167.0 (chiesto dall'autore): «‹» torna alla battuta precedente; i pulsanti si nascondono (non si tolgono) a inizio e fine
  const nx=el.querySelector('.dxnext'),pv=el.querySelector('.dxprev'),fine=st.i>=st.passi.length-1,ae=document.activeElement;
  if(nx)nx.hidden=fine;if(pv)pv.hidden=st.i<=0;
+ const ac=el.querySelector('.dxact');if(ac)ac.hidden=!fine; // v0.170.0: il pulsante del consiglio all'ultima battuta
  if(anim&&fine&&ae===nx)el.querySelector('.dxx')?.focus();else if(anim&&st.i<=0&&ae===pv)nx?.focus();
  // la posa: il DEX del fumetto, o con la coda quello della riga di sopra
  const slot=st.coda?el.closest('.dxtalk')?.previousElementSibling?.querySelector('.dxslot'):el.querySelector('.dxslot');

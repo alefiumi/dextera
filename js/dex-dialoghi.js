@@ -169,3 +169,18 @@ export const TOUR=Object.freeze({
  fine:[b('determinato','Ora tocca a te: Continua porta al prossimo passo.'),
   b('naturale','Io resto qui accanto. Buono studio!')]
 });
+
+/* ---------- DEX fase 4 (v0.170.0): consigli sui dati veri dello studente, con regole fisse (dex-voce.js, consiglioDa) ----------
+   Battute approvate dall'autore il 15/12/2026. I segnaposto con singolare e plurale ({manca}, {g}, {torna}, {n}) li riempie chi chiama,
+   così «1 giorno» e «3 giorni» restano giusti. I nomi di strutture e satelliti tra «» (si legge bene qualunque sia il genere del nome). */
+export const CONSIGLI=Object.freeze({
+ consiglio_esame:{posa:'determinato',frasi:["{manca} {g} all'esame di {nome}: puntiamo sul ripasso."]},
+ consiglio_ripasso:{posa:'determinato',frasi:['Oggi {torna} {n} nel ripasso: pochi minuti e restano.']},
+ consiglio_pianeta:{posa:'felice',frasi:["I satelliti di {nome} sono tutti accesi: l'esame ti aspetta."]},
+ consiglio_satellite:{posa:'curioso',frasi:['A «{nome}» manca un passo per accendersi.']},
+ consiglio_incerta:{posa:'pensieroso',frasi:['La struttura «{nome}» è ancora incerta: proviamo a richiamarla?']},
+ consiglio_spegne:{posa:'pensieroso',frasi:['«{nome}» si sta spegnendo: un ripasso lo riaccende.']},
+ consiglio_ritorno:{posa:'felice',frasi:['Che bello rivederti! Ripartiamo dal ripasso per riprendere il filo.']},
+ consiglio_obiettivo:{posa:'curioso',frasi:["{manca} {xp} XP all'obiettivo di oggi."]},
+ fine_difficile:{posa:'sornione',frasi:['«{nome}» ha dato filo da torcere: torna domani nel ripasso.']}
+});

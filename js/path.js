@@ -2,13 +2,13 @@
    con le briciole di pane e l'interruttore Mappa / Elenco, i 6 passi del satellite, obiettivo del giorno e serie.
    La mappa è un SVG leggero: orbite ferme, movimento solo come animazione d'ingresso, ogni corpo celeste si tocca su almeno 44 pt.
    Le regole stanno in percorso.js, la lezione in lezione.js. Scelte dell'interfaccia in 'dextera-percorso-ui'. */
-import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla,dexPosa} from './dex.js';
+import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla,dexPosa,dexDialogo} from './dex.js';
 import {tourOpen} from './guida.js';
 import * as V from './dex-voce.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
 import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
-import {startLesson,startReview,startExam,renderLesson,lessonClick,lessonSubmit,setLessonExit} from './lezione.js';
+import {startLesson,startReview,startExam,renderLesson,lessonClick,lessonSubmit,setLessonExit,nomeStruttura} from './lezione.js';
 import {startSim,simInfo,setSimExit} from './simulazione.js';
 import {startAmm,prove,ultima,setAmmExit,LINK_UFFICIALE} from './ammissione.js';
 import * as ST from './studia.js';
@@ -210,7 +210,7 @@ function ripHtml(){
 let dexSys=''; // ultimo sistema in cui DEX ha fatto la metamorfosi nell'Universo
 /* DEX fase 3 (v0.141.0): sotto DEX nell'Universo (riquadro «Cosa studi?» o riga «DEX ti accompagna») il saluto del primo accesso del giorno,
    che resta finché non si cambia livello, e in modalità copilota il pulsante «Un consiglio di DEX» (battute generali, nessun dato dello studente). */
-let dxSaluto=null,dxHtml='',dxNuovo={id:'',h:''};
+let dxSaluto=null,dxHtml='',dxNuovo={id:'',h:''},dxCi=0;
 /* v0.167.0: il saluto conta come visto dopo 2 s davvero sullo schermo: schermata di avvio chiusa, niente tour, pagina in primo piano,
    fumetto presente e non chiuso. Chiuderlo con ✕ (o «›» nel dialogo) lo segna subito. */
 let dxTimer=0;
@@ -228,11 +228,32 @@ function dxVisto(){
 // v0.143.0 (chiesto dall'autore): anche nell'Universo la riga «DEX ti accompagna in <galassia>» sopra la mappa, con la nuvoletta sotto
 const galNome=()=>P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'Universo';
 // v0.145.1: un saluto di notte e uno di giorno (prima uno solo al giorno: dopo il saluto delle 2 quello del mattino non arrivava, e viceversa)
+/* v0.170.0 (DEX fase 4): i dati per i consigli, solo quelli che l'app ha già (sistemi scelti in «Cosa studi?»). Niente rete, niente stime. */
+function datiConsiglio(){
+ const mine=P.corsi().filter(P.isMine),pls=mine.flatMap(c=>P.pianeti(c)),sats=pls.flatMap(p=>P.satelliti(p));
+ let esame=null;for(const p of pls){const d=P.exams()[p.id];if(!d||P.examPassed(p))continue;const g=P.daysTo(d);if(g>=1&&g<=7&&(!esame||g<esame.g))esame={g,nome:p.nome,id:p.id};}
+ const pr=pls.find(p=>P.examOpen(p)&&!P.examPassed(p));
+ const gs=P.guide()?.sat,quasi=s=>P.satState(s)!=='acceso'&&P.passi(s).filter(x=>!P.stepDone(x)).length===1;
+ const sq=gs&&quasi(gs)?gs:sats.find(quasi);
+ const sp=sats.find(s=>P.look(s)==='ripassare');
+ const now=Date.now(),seen=S.seen||{};let inc=null;
+ for(const [k,t] of Object.entries(seen)){if(now-t<3*864e5||P.mastery(k)>1)continue;const e=P.revEntry(k);if(!e||P.isQ(e.sid)||!P.isMine(P.corsoNav(e.sat)))continue;
+  const n=nomeStruttura(e.sid);if(n&&(!inc||P.mastery(k)<inc.m||P.mastery(k)===inc.m&&t<inc.t))inc={nome:n,m:P.mastery(k),t};}
+ const day=S.day&&S.day.d===P.today()?S.day:{xp:0},goal=P.goal(),xp=day.xp||0;
+ return {esame,ripasso:P.dailyLeft().length,pianeta:pr?{nome:pr.nome,id:pr.id}:null,satellite:sq?{nome:sq.nome,id:sq.id}:null,incerta:inc,
+  spegne:sp?{nome:sp.nome,id:sp.id}:null,assenza:S.last?Math.max(0,-P.daysTo(String(S.last))):0,obiettivo:goal?{mancano:Math.max(0,goal-xp),pct:xp/goal}:null};
+}
 function dexTalk(pl){
  // v0.167.0: presentazione e saluto si segnano come visti solo quando lo sono davvero (dxVisto), non quando si disegnano
  const slot=P.today()+(V.notte()?'-notte':'');
  // v0.168.0: la presentazione di DEX (v0.151.0) ora è il primo passo del tour (tour.js), non più un fumetto qui
- if(!dxSaluto&&V.parla()&&V.daSalutare(slot))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto(),{},'',true),segna:()=>V.segnaSaluto(slot)};
+ // v0.170.0 (DEX fase 4): nell'Universo, dopo il saluto, al massimo un consiglio al giorno sui dati veri (esame vicino, ripasso, ritorno);
+ // saluto e consiglio insieme sono un dialogo (‹ ›), il pulsante del consiglio all'ultima battuta. Si segnano quando sono stati visti.
+ if(!dxSaluto&&V.parla()){
+  const oggi=P.today(),sal=V.daSalutare(slot),cons=ui.lvl==='universo'&&V.daConsigliare(oggi)?V.consiglioDa(datiConsiglio(),V.CONTESTUALE):null;
+  if(sal||cons){const parti=[];if(sal)parti.push([V.momentoSaluto(),{}]);if(cons)parti.push([cons.momento,cons.vars]);
+   dxSaluto={lvl:ui.lvl,h:dexDialogo(parti,{coda:true,azione:cons?.azione}),segna:()=>{if(sal)V.segnaSaluto(slot);if(cons)V.segnaConsiglio(oggi);}};}
+ }
  if(dxSaluto&&dxSaluto.lvl!==ui.lvl){if(dxSaluto.segna&&dxSaluto.vis)dxSaluto.segna();dxSaluto={lvl:'',h:''};}
  // v0.150.0 (chiesto dall'autore): aprendo un pianeta ancora da iniziare DEX curioso lo presenta (la stessa battuta finché si resta lì)
  if(pl&&P.planetGlow(pl).st==='nuovo'){if(dxNuovo.id!==pl.id)dxNuovo={id:pl.id,h:dexBolla('pianeta_nuovo',{nome:pl.nome},'',true,V.notte()?'assonnato':null)};}else dxNuovo={id:'',h:''};
@@ -584,7 +605,11 @@ export function pathClick(e){
  const b=e.target.closest('[data-p]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
  e.preventDefault();
  const a=b.dataset.p;
- if(a==='dexc'){const t=b.closest('.dxguida')?.nextElementSibling;if(!t?.classList.contains('dxtalk'))return;if(t){t.querySelector('.dxsay')?.remove();t.insertAdjacentHTML('afterbegin',dexBolla('consiglio',{},'',true));dexPosa(t);}return;}
+ if(a==='dexc'){const t=b.closest('.dxguida')?.nextElementSibling;if(!t?.classList.contains('dxtalk'))return;
+  // v0.170.0 (fase 4): 💬 dà i consigli sui dati veri, uno per tocco nell'ordine dell'elenco; finiti quelli, i consigli generali
+  const L=V.consigliDa(datiConsiglio()),c=L[dxCi++%(L.length+1)];
+  t.querySelector('.dxsay')?.remove();t.insertAdjacentHTML('afterbegin',c?dexBolla(c.momento,c.vars,'',true,null,c.azione):dexBolla('consiglio',{},'',true));dexPosa(t);return;}
+ if(a==='dxpl'){const pl=P.corsi().flatMap(c=>P.pianeti(c)).find(p=>p.id===b.dataset.id),c=pl&&P.corsoNav(pl);if(!pl)return;if(c){ui.c=c.id;P.setCorso(ui.c);}ui.lvl='pianeta';ui.p=pl.id;keep();renderPath();$('panel').scrollTop=0;return;}
  if(a==='mode'){ui.mode=b.dataset.v;}
  else if(a==='lvl'){ui.lvl=b.dataset.lvl;if(ui.lvl==='pianeta')ui.p=b.dataset.id;if(ui.lvl==='satellite'&&b.dataset.id)ui.s=b.dataset.id;}
  else if(a==='planet'){ui.lvl='pianeta';ui.p=b.dataset.id;}

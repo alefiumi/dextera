@@ -8,7 +8,8 @@
      Il controllo «fallisce chiuso»: parla solo nei tipi elencati qui sotto, qualunque tipo nuovo o sconosciuto lo fa tacere;
    - dell'esame si commenta solo il risultato, a prova finita;
    - mai pressione sulle serie (nessun avviso di serie a rischio o persa), mai colpa per gli errori, mai la stessa battuta due volte di seguito. */
-import {DIALOGHI} from './dex-dialoghi.js';
+import {DIALOGHI as D0,CONSIGLI} from './dex-dialoghi.js';
+const DIALOGHI={...D0,...CONSIGLI};
 
 export const MODI=Object.freeze(['silenzioso','contestuale','copilota']);
 const KEY='dextera-dex-mode',KEY_G='dextera-dex-giorno';
@@ -67,7 +68,7 @@ export function momentoFine(f){
  if(f.giornoNuovo)return 'giorno';
  if(f.stelle===3)return 'fine_stelle3';
  if(f.passo)return 'fine_passo';
- return 'fine';
+ return f.difficile?'fine_difficile':'fine'; // v0.170.0 (fase 4): una struttura sbagliata due volte nella lezione, già nel calendario del ripasso
 }
 
 /* ---------- Universo: saluto, una volta al giorno sul dispositivo ---------- */
@@ -85,3 +86,32 @@ export const daPresentare=()=>!ls.get('dextera-dex-presentato');
 export function segnaPresentato(){ls.set('dextera-dex-presentato','1');}
 export const daSalutare=oggi=>ls.get(KEY_G)!==oggi;
 export function segnaSaluto(oggi){ls.set(KEY_G,oggi);}
+
+/* ---------- DEX fase 4 (v0.170.0, elenco approvato dall'autore il 15/12/2026): consigli sui dati veri, regole fisse ----------
+   d: dati già calcolati dall'app (path.js, datiConsiglio), mai inventati:
+   {esame:{g,nome,id}|null, ripasso:n, pianeta:{nome,id}|null, satellite:{nome,id}|null, incerta:{nome}|null, spegne:{nome,id}|null,
+    assenza:giorni senza studio, obiettivo:{mancano,pct}|null}.
+   Un consiglio alla volta, il primo che vale nell'ordine dell'elenco. solo: momenti ammessi (contestuale: esame, ripasso, ritorno).
+   Ritorna {momento, vars, azione} o null. azione: {p:'rip'|'dxpl'|'sat'|'cont', id?, label}. */
+const pl=(n,uno,molti)=>n===1?'1 '+uno:n+' '+molti;
+export const CONTESTUALE=Object.freeze(['consiglio_esame','consiglio_ripasso','consiglio_ritorno']);
+export function consigliDa(d,solo=null){ // tutti quelli che valgono, nell'ordine dell'elenco
+ const ok=m=>!solo||solo.includes(m),rip=d.ripasso>0?{p:'rip',label:'Ripassa ora'}:null;
+ const L=[
+  ['consiglio_esame',d.esame&&d.esame.g>=1&&d.esame.g<=7,()=>({manca:d.esame.g===1?'Manca':'Mancano',g:pl(d.esame.g,'giorno','giorni'),nome:d.esame.nome}),()=>rip||{p:'dxpl',id:d.esame.id,label:'Vai al pianeta'}],
+  // il ritorno dice «ripartiamo dal ripasso»: vale solo se c'è un ripasso, e allora sta prima del consiglio n. 2 (v0.170.0)
+  ['consiglio_ritorno',d.assenza>=3&&d.ripasso>0,()=>({}),()=>rip],
+  ['consiglio_ripasso',d.ripasso>0,()=>({torna:d.ripasso===1?'torna':'tornano',n:pl(d.ripasso,'struttura','strutture')}),()=>rip],
+  ['consiglio_pianeta',!!d.pianeta,()=>({nome:d.pianeta.nome}),()=>({p:'dxpl',id:d.pianeta.id,label:"Vai all'esame"})],
+  ['consiglio_satellite',!!d.satellite,()=>({nome:d.satellite.nome}),()=>({p:'sat',id:d.satellite.id,label:'Apri il satellite'})],
+  ['consiglio_incerta',!!d.incerta,()=>({nome:d.incerta.nome}),()=>rip],
+  ['consiglio_spegne',!!d.spegne,()=>({nome:d.spegne.nome}),()=>({p:'sat',id:d.spegne.id,label:'Apri il satellite'})],
+  ['consiglio_obiettivo',!!d.obiettivo&&d.obiettivo.pct>=.7&&d.obiettivo.pct<1&&d.obiettivo.mancano>0,()=>({manca:d.obiettivo.mancano===1?'Manca':'Mancano',xp:d.obiettivo.mancano}),()=>({p:'cont',label:'Continua'})]
+ ];
+ return L.filter(([m,vale])=>vale&&ok(m)).map(([m,,vars,az])=>({momento:m,vars:vars(),azione:az()}));
+}
+export const consiglioDa=(d,solo=null)=>consigliDa(d,solo)[0]||null;
+// contestuale: al massimo un consiglio al giorno sul dispositivo (si segna quando è stato visto, come il saluto)
+const KEY_C='dextera-dex-consiglio';
+export const daConsigliare=oggi=>ls.get(KEY_C)!==oggi;
+export function segnaConsiglio(oggi){ls.set(KEY_C,oggi);}

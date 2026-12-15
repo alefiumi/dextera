@@ -83,6 +83,7 @@ const info=sid=>{
  if(sid.startsWith('r.')){const r=P.rep(sid);return {n:clean(r.n),l:clean(r.l),d:r.d};}
  const m=P.muscle(sid);return {n:m.n,l:m.l,d:m.a};
 };
+export const nomeStruttura=sid=>{try{return info(sid).n||'';}catch(e){return '';}}; // v0.170.0: per i consigli di DEX (path.js)
 const canTap=(ps,sid)=>P.isTor(sid)?ps.tipo==='strutture'&&torTap(sid):P.isNeuro(sid)?ps.tipo==='strutture'&&nfig(sid).length>0:ps.tipo==='ossa'||ps.tipo==='connessioni'||(ps.tipo==='reperi'&&!!P.rep(sid).o);
 // vista in cui un osso si vede: la vista di zona del suo gruppo (mano, piede, cranio) o una vista del corpo in cui è visibile
 function boneView(id){
@@ -557,7 +558,7 @@ function answer(L,q,ok){
  // ripasso: una risposta di richiamo giusta su una struttura che scade entro 1 giorno la porta all'intervallo successivo
  if(P.reviewAnswer(k,ok,q.t!=='scelta'||qRecall(sid))&&L.kind==='ripasso'){L.rv++;P.gain(P.R().ripasso.xp_puntuale,true,P.plsOf(k));} // di progresso (sezione 6)
  const mmax=S.mmax||(S.mmax={}),reached=mmax[k]??m;
- ding(ok);if(ok){S.ok++;L.ok++;P.gain(m>=M.max?X.giusta_gia_3:X.giusta,false);}else{S.ko++;if(L.hearts0)L.hearts--;L.wrong.push(sid);}
+ ding(ok);if(ok){S.ok++;L.ok++;P.gain(m>=M.max?X.giusta_gia_3:X.giusta,false);}else{S.ko++;if(L.hearts0)L.hearts--;L.wrong.push(sid);const e=(L.kos||(L.kos={}))[k]||(L.kos[k]={n:0,sid});e.n++;}
  const m3=nm>reached&&nm>=M.max&&!P.isQ(sid);
  if(nm>reached){mmax[k]=nm;P.gain(X.livello_nuovo,true,P.plsOf(k));}
  if(nm>m)L.up.push({k,sid,nm});
@@ -665,8 +666,10 @@ function endScreen(L){
  const exh=ex?`<p class="party ${L.passed?'okh':'koh'}">${L.passed?'✅ Esame superato':'❌ Esame non superato'}</p>${L.caso?`<p>Caso clinico: ${L.solved?'risolto':'non risolto'}</p>`:''}`+
   (!L.passed?`<p>${L.ok<L.need?`Servivano almeno ${L.need} risposte giuste. `:''}${L.weak?.length?`I satelliti più deboli: <b>${L.weak.map(s=>esc(s.nome)).join('</b> e <b>')}</b>. Ripassali e poi riprova: le domande saranno diverse.`:''}</p>`:''):'';
  // DEX fase 3: una battuta sul risultato (anche dell'esame, a prova finita); la stessa se la schermata si ridisegna
+ // v0.170.0 (DEX fase 4, n. 9): una struttura sbagliata almeno 2 volte, già nel calendario del ripasso (torna davvero domani), non un quesito
+ const dif=L.dxEnd===undefined?Object.entries(L.kos||{}).map(([k,e])=>({k,...e})).filter(e=>e.n>=2&&P.rev(e.k)&&!P.isQ(e.sid)&&nomeStruttura(e.sid)).sort((a,b)=>b.n-a.n)[0]:null;
  if(L.dxEnd===undefined)L.dxEnd=V.puoParlare(L.kind,'fine')?dexBolla(V.momentoFine({kind:L.kind,passed:!!L.passed,sistema:!!L.sysNew,galassia:!!L.galNew,satellite:(L.rewards||[]).some(r=>r.t==='satellite'),
-  cuori0:!!L.hearts0&&L.hearts<=0,stelle:L.stars,passo:done,giornoNuovo:'dxd' in L&&!!S.last&&S.last!==L.dxd,serie:S.streak|0}),{n:S.streak|0},'',false,V.notte()?'assonnato':null):'';
+  cuori0:!!L.hearts0&&L.hearts<=0,stelle:L.stars,passo:done,giornoNuovo:'dxd' in L&&!!S.last&&S.last!==L.dxd,serie:S.streak|0,difficile:!!dif}),{n:S.streak|0,nome:dif?nomeStruttura(dif.sid):''},'',false,V.notte()?'assonnato':null):'';
  $('panel').innerHTML=`<div class="res"><div class="kick">Risultato</div><div class="h" id="lq" tabindex="-1">${title(L)}</div>${exh}${stars}<div class="rtiles"><div><b>${L.ok}/${L.n}</b><small>giuste</small></div><div><b>+${L.gain}</b><small>XP</small></div>${L.hearts0?`<div><b>${L.hearts>0?'❤️ '+L.hearts:'🖤 0'}</b><small>${L.hearts>0?'cuori':'cuori finiti'}</small></div>`:''}</div>
   ${L.dxEnd}${L.msg?`<p>${esc(L.msg)}</p>`:''}${rw}${done&&!rw&&L.kind==='lezione'?'<p class="party">✅ Passo fatto</p>':''}
   ${ups?`<div class="sub">Strutture salite di livello</div><ul class="ups">${ups}</ul>`:''}

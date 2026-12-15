@@ -1373,6 +1373,10 @@ body>nav button i.dxslot{font-size:0}
 .dxsay .dxnext:hover,.dxsay .dxnext:focus-visible,.dxsay .dxprev:hover,.dxsay .dxprev:focus-visible{border-color:var(--acc)}
 .dxsay .dxprev{min-width:44px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:inherit;font-size:20px;line-height:1;cursor:pointer;margin-right:auto}
 .dxsay .dxprev[hidden],.dxsay .dxnext[hidden]{display:none}
+/* v0.170.0 (DEX fase 4): pulsante del consiglio («Ripassa ora», «Apri il satellite»…) sotto la battuta */
+.dxsay .dxact{display:block;margin:8px 0 2px;min-height:40px;padding:8px 14px;border:0;border-radius:12px;background:var(--acc);color:var(--on-acc,#fff);font:600 14px/1.2 inherit;cursor:pointer}
+.dxsay .dxact[hidden]{display:none}
+.dxsay .dxact:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .dxsay.dxdlg .dxb{display:block}
 .dxsay.dx-chiusa{opacity:0;transition:opacity .2s}
 /* v0.152.0: sopra la mappa le nuvolette di DEX sono in sovrimpressione (livello superiore): il contenitore non occupa spazio e la mappa resta

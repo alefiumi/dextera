@@ -22,7 +22,7 @@ Non si passa da soli alla fase successiva: ogni fase parte solo con il via dell'
 | **DEX fase 1** | 1A mascotte statica; 1B pulsante e contenuti di DexAtlante dal corso; 1C tutorial; 1D legende e terminologia; 1E verifica | 1A e 1B fatte (v0.133.0); 1C e 1D fatte dopo il via dell'autore (v0.134.0); 1E fatta; pubblicata (13/12/2026) |
 | DEX fase 2 | animazioni e metamorfosi leggere, interrompibili; con «riduci movimento» sola dissolvenza | fatta (v0.135.0–0.138.0, pubblicata); disegni veri dalla v0.139.0 |
 | DEX fase 3 | assistente contestuale con dialoghi già scritti, senza modelli linguistici, offline | fatta (v0.141.0–0.143.0), pubblicata (14/12/2026) |
-| DEX fase 4 | tutor con regole fisse sui dati veri dello studente (maestria, ripasso, errori) | solo documentata |
+| DEX fase 4 | tutor con regole fisse sui dati veri dello studente (maestria, ripasso, errori) | fatta (v0.170.0, 15/12/2026): elenco dei consigli approvato dall'autore |
 | DEX fase 5 | assistente con AI, solo con l'approvazione esplicita dell'autore: backend, nessuna chiave nel frontend, facoltativo, offline preservato | solo documentata |
 
 In DEX fase 1 non si usa nessun servizio di intelligenza artificiale.
@@ -74,6 +74,15 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
 - v0.153.0 (chiesto dall'autore): in modalità copilota il pulsante per chiedere un consiglio è un 💬 tondo a destra nella riga di DEX
 - v0.167.0 (chiesto dall'autore): presentazione e saluto del giorno si segnano come visti solo dopo 2 s davvero sullo schermo (schermata di avvio chiusa, niente tour, pagina in primo piano) o quando si tocca il fumetto; prima si segnavano già disegnandoli sotto la schermata di avvio e, se la pagina si ricaricava per una versione nuova, non comparivano più. Nei dialoghi «‹» torna alla battuta precedente (con la sua espressione)
 - v0.168.0 (chiesto dall'autore): il tour dell'app lo guida DEX. Si presenta nel primo passo, spiega che è un mutaforma e intanto passa per tutte le sue forme (osso, cuore, encefalo, neurone, polmoni: `forme` nella battuta, `giroForme()` in `tour.js`) (la presentazione non è più un fumetto nell'Universo) e spiega ogni parte con battute brevi, una per volta con la sua espressione (`TOUR` in `dex-dialoghi.js`, testi approvati dall'autore il 15/12/2026). Con DEX in silenzio il tour resta quello neutro. Corretto anche un conflitto: il testo dei fumetti usava la classe `.dxt` del tour, che dopo un tour lo rendeva fisso a tutto schermo
+- v0.170.0, **DEX fase 4** (elenco approvato dall'autore il 15/12/2026): consigli sui dati veri, con regole fisse, offline, nessun dato inventato
+  (`consigliDa()` in `dex-voce.js`, dati da `datiConsiglio()` in `path.js`, battute in `CONSIGLI` di `dex-dialoghi.js`). In ordine: esame di un
+  pianeta entro 7 giorni (data nel Profilo), ritorno dopo 3+ giorni (solo se c'è un ripasso: la battuta dice «ripartiamo dal ripasso»), ripasso di
+  oggi, pianeta pronto per l'esame, satellite a un passo dall'accendersi, struttura ancora incerta (maestria 0–1, vista da più di 3 giorni, non i
+  quesiti), satellite che si spegne, obiettivo del giorno oltre il 70%. Ognuno con un pulsante che fa la cosa («Ripassa ora», «Vai al pianeta»,
+  «Apri il satellite», «Continua»). Contestuale: al massimo uno al giorno nell'Universo (esame, ritorno, ripasso), insieme al saluto come dialogo,
+  segnato quando è stato visto (`dextera-dex-consiglio`). Copilota: 💬 li scorre uno per tocco, poi i consigli generali. Fine lezione: una
+  struttura sbagliata 2+ volte e già nel calendario del ripasso → «ha dato filo da torcere: torna domani nel ripasso» (al posto di «fine»).
+  Nomi tra «» e singolare/plurale nelle battute («Manca 1 giorno», «torna 1 struttura»); «La struttura «…» è ancora incerta» invece di «… è ancora incerta».
   (prima «💬 Un consiglio di DEX» copriva l'angolo della mappa); il consiglio compare come nuvoletta sopra la mappa.
 - v0.152.0 (chiesto dall'autore): la riga di DEX torna sopra la mappa su ogni schermo (annullata la v0.150.1); le nuvolette sopra la mappa
   sono in sovrimpressione (`.pmain>.dxtalk` alto 0, figli in posizione assoluta), così la mappa resta intera e al suo posto.
@@ -154,9 +163,9 @@ animazioni lavorano sul segnaposto e useranno i disegni da soli quando saranno i
 | 13/12/2026 | La tavola intera non si usa come avatar: segnaposto dichiarati finché mancano i disegni isolati | autore |
 | 13/12/2026 | Tutorial e testi (1C, 1D) si cambiano solo dopo aver mostrato all'autore censimento, proposte e glossario | autore |
 | 13/12/2026 | Il nome è in `js/dex.js` (`NOMI`); un modulo `js/dex.js` invece della cartella `js/dex/` del pacchetto | sviluppo |
-| 13/12/2026 | «Corso» = sistema aperto (`P.corso()`); UCBM usa i moduli dei suoi satelliti ospiti; i sistemi a quiz hanno lo stato vuoto | sviluppo, da confermare dall'autore |
-| 13/12/2026 | Una partita 3D della Palestra e una voce della maestria del Profilo aprono DexAtlante anche con un corso senza atlante (richiesta esplicita) | sviluppo, da confermare |
-| 13/12/2026 | Al cambio di corso il 3D riparte da una scena pulita (gli strati accesi a mano si spengono) | sviluppo, da confermare |
+| 13/12/2026 | «Corso» = sistema aperto (`P.corso()`); UCBM usa i moduli dei suoi satelliti ospiti; i sistemi a quiz hanno lo stato vuoto | sviluppo; confermato dall'autore il 15/12/2026 (Sistema = materia, come nella presentazione all'Accademia) |
+| 13/12/2026 | Una partita 3D della Palestra e una voce della maestria del Profilo aprono DexAtlante anche con un corso senza atlante (richiesta esplicita) | sviluppo; **cambiato dall'autore il 15/12/2026** (v0.169.0): con un sistema senza atlante la voce della maestria apre la schermata «Niente da esplorare»; le partite 3D della Palestra restano come sono (la Palestra decide già per galassia) |
+| 13/12/2026 | Al cambio di corso il 3D riparte da una scena pulita (gli strati accesi a mano si spengono) | sviluppo; confermato dall'autore il 15/12/2026 |
 | 13/12/2026 | Documentazione in `docs/dex/` (non c'era una cartella di documentazione; richiesta dall'autore) | sviluppo |
 | 14/12/2026 | DEX fase 3: momenti, posizione del fumetto, tre modalità (contestuale di base), silenzio nelle prove valutate, battute di esempio | autore (piano approvato) |
 | 14/12/2026 | Regole in `js/dex-voce.js`, battute in `js/dex-dialoghi.js`; prove con `node --test` in `docs/dex/voce.test.mjs`; «Lo so già» e sfide della Flotta contano come prove | sviluppo |

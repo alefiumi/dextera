@@ -130,3 +130,23 @@ test('v0.168.0: battute del tour guidato da DEX (4–16 parole, pose esistenti, 
    assert.ok(n>=4&&n<=16,`${k}: ${n} parole in «${b.testo}»`);assert.ok(POSE.includes(b.posa),`${k}: posa ${b.posa}`);}
  }
 });
+
+test('v0.170.0 (fase 4): consigli nell\'ordine dell\'elenco, singolare e plurale, contestuale solo 1, 2 e 7', async () => {
+ const {CONSIGLI}=await import('../../js/dex-dialoghi.js');
+ for(const [m,D] of Object.entries(CONSIGLI)){assert.ok(POSE.includes(D.posa),m);for(const f of D.frasi){const n=f.split(/\s+/).filter(w=>/[\p{L}\d]/u.test(w)).length;assert.ok(n>=4&&n<=16,`${m}: ${n}`);}}
+ const tutto={esame:{g:3,nome:'Arto inferiore',id:'pl'},ripasso:5,pianeta:{nome:'Torace',id:'p2'},satellite:{nome:'Ginocchio',id:'s1'},incerta:{nome:'Femore'},
+  spegne:{nome:'Anca',id:'s2'},assenza:4,obiettivo:{mancano:10,pct:.8}};
+ assert.deepEqual(V.consigliDa(tutto).map(c=>c.momento),['consiglio_esame','consiglio_ritorno','consiglio_ripasso','consiglio_pianeta','consiglio_satellite','consiglio_incerta','consiglio_spegne','consiglio_obiettivo']);
+ assert.equal(V.battuta('consiglio_esame',V.consiglioDa(tutto).vars).testo,"Mancano 3 giorni all'esame di Arto inferiore: puntiamo sul ripasso.");
+ assert.equal(V.battuta('consiglio_esame',V.consiglioDa({esame:{g:1,nome:'Arto',id:'x'}}).vars).testo,"Manca 1 giorno all'esame di Arto: puntiamo sul ripasso.");
+ assert.equal(V.battuta('consiglio_ripasso',V.consiglioDa({ripasso:1}).vars).testo,'Oggi torna 1 struttura nel ripasso: pochi minuti e restano.');
+ assert.equal(V.consiglioDa({esame:{g:9,nome:'A',id:'x'}}),null); // oltre 7 giorni niente
+ assert.equal(V.consiglioDa({...tutto,esame:null},V.CONTESTUALE).momento,'consiglio_ritorno');
+ assert.equal(V.consiglioDa({...tutto,esame:null,ripasso:0},V.CONTESTUALE),null); // senza ripasso niente «ripartiamo dal ripasso»
+ assert.equal(V.consiglioDa({pianeta:{nome:'T',id:'p'},satellite:{nome:'G',id:'s'}},V.CONTESTUALE),null);
+ assert.equal(V.consiglioDa({ripasso:2}).azione.p,'rip');
+ assert.equal(V.consiglioDa({obiettivo:{mancano:5,pct:1}}),null);
+ assert.equal(V.momentoFine({kind:'lezione',difficile:true}),'fine_difficile');
+ assert.equal(V.momentoFine({kind:'lezione',passo:true,difficile:true}),'fine_passo');
+ localStorage.removeItem('dextera-dex-consiglio');assert.equal(V.daConsigliare('2026-12-15'),true);V.segnaConsiglio('2026-12-15');assert.equal(V.daConsigliare('2026-12-15'),false);
+});

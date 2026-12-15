@@ -251,6 +251,7 @@ $('panel').addEventListener('click',e=>{
  else if(t.classList.contains('next'))nextQ();
  else if(t.classList.contains('again'))startGame(G.mode);
  else if(t.classList.contains('menu'))renderMenu();
+ else if(t.classList.contains('row')&&(()=>{const ax=atlasCtx();return ax&&!ax.mods.length;})()){app.av='2d';setTab('atlas');} // v0.169.0 (deciso dall'autore): sistema aperto senza atlante → la schermata «Niente da esplorare» (o grafici e formule)
  else if(t.classList.contains('row')){app.av='2d';atlForce=true;if(t.dataset.mod&&t.dataset.mod!==app.MOD.id){app.tab='atlas';useMod(t.dataset.mod);}setTab('atlas');selectBone(t.dataset.id);}
  else if(t.dataset.go){if(t.dataset.go==='atlas')app.av='2d';setTab(t.dataset.go);}
 });

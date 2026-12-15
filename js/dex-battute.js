@@ -7,6 +7,7 @@
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 import {DIALOGHI,TOUR,CONSIGLI,ASSET} from './dex-dialoghi.js';
 import {preparaImmagini} from './dex-immagini.js';
+import {impostaAnim,animPubblicate,fileDi} from './dex-anim.js';
 
 const KEY='dextera-dex-battute';
 export const POSE=Object.keys(ASSET).filter(p=>p!=='icona'&&!p.startsWith('forma-'));
@@ -56,12 +57,17 @@ export function applicaBattute(B){
 }
 
 let ver=0,RAMI=[];
-try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.battute){applicaBattute(c.battute);ver=c.versione||0;RAMI=Array.isArray(c.rami)?c.rami:[];}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.battute){applicaBattute(c.battute);ver=c.versione||0;RAMI=Array.isArray(c.rami)?c.rami:[];impostaAnim(c.anim);}}catch(e){}
 export const versioneBattute=()=>ver;
 // v0.173.0: diramazioni pubblicate insieme alle battute (js/dex-rami.js le controlla e le sceglie)
 export const ramiPubblicati=()=>RAMI;
 // v0.174.0: immagini e animazioni delle diramazioni, dalla copia sul telefono (subito) e poi dall'archivio
-if(RAMI.length)preparaImmagini(RAMI,{rete:false}).catch(()=>{});
+// v0.180.0: anche i file delle animazioni scelte per le galassie (js/dex-anim.js)
+// quando arrivano file nuovi l'evento «dex-immagini» fa ridisegnare la schermata (path.js), così si vedono già in questa apertura
+let pronte=0;
+const prepara=rete=>{const anim=fileDi(animPubblicate());if(!RAMI.length&&!anim.length)return Promise.resolve(0);
+ return preparaImmagini(RAMI,{rete,anim}).then(n=>{if(rete&&n>pronte&&typeof dispatchEvent==='function')dispatchEvent(new CustomEvent('dex-immagini'));pronte=Math.max(pronte,n);return n;}).catch(()=>0);};
+export const immaginiPronte=prepara(false);
 
 // rilegge l'ultima versione dal server; true se è cambiata
 export async function refreshDexBattute(ms=1500){
@@ -72,12 +78,13 @@ export async function refreshDexBattute(ms=1500){
    headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:'{}'});
   if(!r.ok)return false;   // senza il file SQL (404) resta la copia di prima
   const c=await r.json();
-  if(c===null){if(ver){try{localStorage.removeItem(KEY);}catch(e){}applicaBattute(null);ver=0;RAMI=[];return true;}return false;}
+  if(c===null){if(ver){try{localStorage.removeItem(KEY);}catch(e){}applicaBattute(null);impostaAnim(null);ver=0;RAMI=[];return true;}return false;}
   if(!c||typeof c!=='object'||!c.battute)return false;
-  if((c.versione||0)===ver){if(RAMI.length)preparaImmagini(RAMI).catch(()=>{});return false;}   // file non ancora scaricati (prima volta senza rete)
-  const rami=Array.isArray(c.rami)?c.rami:[];
-  try{localStorage.setItem(KEY,JSON.stringify({versione:c.versione||0,battute:c.battute,rami,t:Date.now()}));}catch(e){}
-  applicaBattute(c.battute);ver=c.versione||0;RAMI=rami;preparaImmagini(RAMI).catch(()=>{});return true;
+  if((c.versione||0)===ver){prepara(true);return false;}   // file non ancora scaricati (prima volta senza rete)
+  const rami=Array.isArray(c.rami)?c.rami:[],anim=c.anim&&typeof c.anim==='object'?c.anim:null;
+  try{localStorage.setItem(KEY,JSON.stringify({versione:c.versione||0,battute:c.battute,rami,anim,t:Date.now()}));}catch(e){}
+  applicaBattute(c.battute);ver=c.versione||0;RAMI=rami;impostaAnim(anim);
+  prepara(true);return true;
  }catch(e){return false;}
  finally{clearTimeout(tm);}
 }

@@ -1276,6 +1276,8 @@ span.chip.done{background:color-mix(in srgb,var(--ok,#16a34a) 12%,var(--card));b
    Segnaposto di DEX finché mancano i disegni del personaggio isolato: un tondo nei colori della tavola (turchese con il bordo ramato),
    con la scritta DEX dai 28 px in su. Non è il personaggio: sostituito dai file di img/dex/ quando ci sono (ASSET in dex.js). Statico. */
 .dex{flex:none;display:inline-block;width:var(--dx,48px);height:var(--dx,48px);vertical-align:middle}
+/* v0.180.0: animazione Lottie di DEX (js/dex-immagini.js): l'svg di lottie riempie il riquadro di DEX */
+.dxlot{overflow:hidden}.dxlot>svg{display:block;width:100%!important;height:100%!important}
 img.dex{object-fit:contain}
 .dex-ph{display:inline-grid;place-items:center;border-radius:50%;box-sizing:border-box;
  background:radial-gradient(circle at 35% 30%,#55c8c5 0,#287f85 62%,#1d5f66 100%);border:max(2px,calc(var(--dx,48px)*.06)) solid #c65b43;

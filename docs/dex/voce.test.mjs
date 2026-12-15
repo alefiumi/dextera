@@ -222,3 +222,41 @@ test('diramazioni: immagini e animazioni',async()=>{
  assert.deepEqual(R.passiDi(r({f:[H],ms:150,giri:0}))[0].img,{f:[H],ms:150,giri:0});
  assert.equal(await I.sha256(new TextEncoder().encode('abc')),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
+
+test('v0.180.0: animazioni di DEX per galassia (libreria, scelte, ripiego, ingresso)',async()=>{
+ const X=await import('../../js/dex-anim.js');
+ const h=c=>'img/'+c.repeat(64)+'.';
+ const lib=[{id:'seq1',nome:'Saluto',tipo:'seq',f:[h('a')+'png',h('b')+'png'],ms:120,giri:0},
+  {id:'gif1',nome:'Gif',tipo:'file',f:[h('c')+'gif'],fermo:h('d')+'png'},{id:'lot1',nome:'Lottie',tipo:'lottie',f:[h('e')+'json'],giri:2}];
+ const A={lib,usa:{'*':{guida:'seq1','posa.felice':'gif1'},luiss:{guida:'lot1','posa.felice':'-','pres.0':'gif1'}},ingresso:{luiss:[{t:'Benvenuto in {galassia}, si parte!',p:'curioso',a:'lot1'}]}};
+ assert.equal(X.erroreAnim(A,true),'');
+ assert.equal(X.fileDi(A).length,5);
+ // errori
+ assert.match(X.erroreAnim({...A,lib:[...lib,{...lib[0]}]}),/stesso codice/);
+ assert.match(X.erroreAnim({...A,lib:[{...lib[0],f:[h('a')+'png']}]}),/da 2 a 12/);
+ assert.match(X.erroreAnim({lib:[{...lib[1],f:[h('c')+'json']}]}),/WebP, GIF o PNG/);
+ assert.match(X.erroreAnim({lib:[{...lib[2],giri:30}]}),/ripetizioni/);
+ assert.match(X.erroreAnim({lib:[{...lib[0],ms:10}]}),/durata/);
+ assert.match(X.erroreAnim({lib:[{...lib[0],nome:'<b>'}]}),/nome/);
+ assert.match(X.erroreAnim({lib,usa:{luiss:{guida:'nessuna'}}}),/non più in libreria/);
+ assert.match(X.erroreAnim({lib,usa:{luiss:{boh:'seq1'}}}),/Momento sconosciuto/);
+ assert.match(X.erroreAnim({lib,usa:{'LUISS!':{guida:'seq1'}}}),/non valide/);
+ assert.match(X.erroreAnim({lib,ingresso:{luiss:[{t:'Ciao {nome} come va oggi',p:'curioso'}]}}),/segnaposto/);
+ assert.match(X.erroreAnim({lib,ingresso:{luiss:[{t:'Ciao a tutti quanti voi',p:'boh'}]}}),/posa/);
+ assert.match(X.erroreAnim({lib,ingresso:{luiss:[{t:'Ciao',p:'curioso'}]}},true),/1 parola/);
+ assert.match(X.erroreAnim({lib,ingresso:{luiss:[]}}),/da 1 a 5/);
+ // ripiego: galassia → tutte → DEX di sempre
+ X.impostaAnim(A);
+ assert.equal(X.voceDi('guida','luiss').id,'lot1');
+ assert.equal(X.voceDi('guida','base').id,'seq1');
+ assert.equal(X.voceDi('posa.felice','luiss'),null,'«-» toglie la predefinita');
+ assert.equal(X.voceDi('posa.felice','base').id,'gif1');
+ assert.equal(X.voceDi('pres.0','base'),null);
+ assert.equal(X.voceDi('pres.0','luiss').id,'gif1');
+ assert.equal(X.ingressoDi('luiss').length,1);assert.equal(X.ingressoDi('base'),null);
+ // ingresso visto per galassia
+ assert.equal(X.ingressoVisto('luiss'),false);X.segnaIngresso('luiss');assert.equal(X.ingressoVisto('luiss'),true);assert.equal(X.ingressoVisto('ucbm'),false);
+ // un insieme non valido non si usa
+ X.impostaAnim({lib:[{id:'x'}]});assert.equal(X.voceDi('guida','luiss'),null);
+ X.impostaAnim(null);assert.equal(X.voceDi('guida','base'),null);
+});

@@ -229,6 +229,12 @@ dialog.pkgh{width:100%;max-width:min(60rem,calc(100vw - 32px));height:min(52rem,
 /* battute di DEX (admin/dex.js) */
 details.dxm{border-top:1px solid var(--line);padding:6px 0}details.dxm>summary{cursor:pointer}
 details.dxramo{border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0;background:var(--bg)}details.dxramo>summary{cursor:pointer}details.dxramo[open]{display:flex;flex-direction:column;gap:10px}details.dxramo .dxr{background:var(--card)}
+/* v0.180.0: animazioni di DEX (admin/dex-anim.js) */
+.dxlib,.dxus{list-style:none;padding:0;margin:8px 0;display:grid;gap:10px}.dxlib{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.dxv{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px}.dxvd{flex:1;min-width:0}
+.dxvp{flex:none;display:grid;place-items:center;min-width:64px}.dxvp .dex{width:var(--dx,64px);height:var(--dx,64px);object-fit:contain;border-radius:10px;background:var(--card)}
+.dxu{display:flex;gap:10px;align-items:center}.dxu .dxvp{min-width:44px}.dxud{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}.dxud select{max-width:100%}
+.dxlot{display:inline-block;overflow:hidden}.dxlot>svg{display:block;width:100%!important;height:100%!important}
 .dxim{display:flex;flex-direction:column;gap:6px;margin-top:6px}.dxim img.dex{width:64px;height:64px;object-fit:contain;border-radius:10px;background:var(--card)}.dxfr img{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:2px;border:1px solid var(--line);border-radius:4px}
 .dxl{margin:8px 0;padding-left:1.4em;display:flex;flex-direction:column;gap:10px}
 .dxr{padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.dxr.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}

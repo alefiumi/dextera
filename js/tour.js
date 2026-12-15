@@ -9,7 +9,8 @@
 import {app} from './state.js';
 import {startTour,tourOpen} from './guida.js';
 import {NOMI} from './nomi.js';
-import {dexImg,ASSET} from './dex.js';
+import {dexImg,ASSET,animMomento} from './dex.js';
+import {visHtml} from './dex-immagini.js';
 import {DIALOGHI,TOUR} from './dex-dialoghi.js';
 import {parla} from './dex-voce.js';
 
@@ -40,7 +41,9 @@ const TITOLI_DEX={benvenuto:NOMI.dex,fine:'Si parte!'}; // titoli neutri rispett
 function conDex(s){
  const L=s.k==='benvenuto'?DIALOGHI.presentazione?.passi:TOUR[s.k];
  if(!L||!L.length)return s;
- const passi=L.map(b=>({ic:dexImg(b.posa,44),x:escT(b.testo),on:b.forme?el=>giroForme(el,b.posa):null}));
+ // v0.180.0: nella presentazione ogni battuta può avere l'animazione scelta nel gestionale per la galassia (momenti pres.0, pres.1…)
+ const pres=s.k==='benvenuto';
+ const passi=L.map((b,i)=>{const v=pres&&animMomento('pres.'+i);return {ic:v?visHtml(v,44):dexImg(b.posa,44),x:escT(b.testo),on:b.forme&&!v?el=>giroForme(el,b.posa):null};});
  return {...s,t:TITOLI_DEX[s.k]||s.t,ic:passi[0].ic,x:passi[0].x,passi};
 }
 /* v0.168.0 (chiesto dall'autore): «Sono un mutaforma…» — mentre DEX lo dice passa per tutte le sue forme (osso, cuore, encefalo,
@@ -48,7 +51,7 @@ function conDex(s){
    Si ferma da sola se si passa a un'altra battuta (l'icona non c'è più). */
 const FORME=['forma-osso','forma-cuore','forma-encefalo','forma-neurone','forma-polmoni'];
 function giroForme(el,posa){
- const img=el.querySelector('img');if(!img)return;
+ const img=el.querySelector('img');if(!img||img.classList.contains('dxcus'))return; // v0.180.0: niente giro sopra un'animazione caricata
  const src=f=>'img/dex/'+ASSET[f],fermo=matchMedia('(prefers-reduced-motion: reduce)').matches;
  [...FORME,posa].forEach(f=>{if(ASSET[f]){const i=new Image();i.src=src(f);}}); // già pronte prima di mostrarle
  img.style.transition=fermo?'':'opacity .22s ease';

@@ -101,6 +101,8 @@ licenza, che prevale su questo avviso:
     atlante/vendor/LICENSE-three.txt.
   - supabase-js (vendor/supabase.js): licenza MIT, testo in
     vendor/LICENSE-supabase.txt.
+  - lottie-web 5.13.0 (vendor/lottie/lottie_light.min.js): licenza MIT, testo in
+    vendor/lottie/LICENSE.md.
 
 Crediti completi in atlante/CREDITI.md.
 

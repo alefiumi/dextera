@@ -12,7 +12,8 @@ import * as P from './percorso.js';
 import * as V from './dex-voce.js';
 import {ASSET} from './dex-dialoghi.js';
 import {passiDi} from './dex-rami.js';
-import {visDi,visHtml} from './dex-immagini.js';
+import {visDi,visHtml,visVoce} from './dex-immagini.js';
+import {voceDi,voceId,ingressoDi} from './dex-anim.js';
 
 import {NOMI} from './nomi.js';
 export {NOMI};                 // nomi a tema: il file piccolo che usa anche l'atlante 3D
@@ -26,7 +27,13 @@ export {ASSET}; // v0.172.0: l'elenco sta in dex-dialoghi.js (solo dati), così 
 const FORMA={cuore:['🫀','cuore'],encefalo:['🧠','encefalo'],osso:['🦴','osso'],neurone:['✳️','neurone'],polmoni:['🫁','polmoni']};
 /* Immagine di DEX: il file se c'è, altrimenti il segnaposto. Sempre decorativa (aria-hidden): accanto c'è sempre il testo.
    px: lato in pixel; sotto 28 px il segnaposto non ha scritta. Dai 48 px DEX compare con una breve animazione (.dx-in, solo CSS). */
+/* v0.180.0: animazioni scelte nel gestionale per la galassia aperta (js/dex-anim.js): una posa può avere la sua animazione, che vale
+   in tutti i fumetti; senza (o con un file che manca sul telefono) resta il disegno di sempre. */
+const POSE_ANIM=new Set(Object.keys(ASSET).filter(p=>p!=='icona'&&!p.startsWith('forma-')));
+export const animMomento=m=>visVoce(voceDi(m,P.percorsoId()));
+export const haAnim=posa=>POSE_ANIM.has(posa)&&!!animMomento('posa.'+posa);
 export function dexImg(posa='naturale',px=48,cls=''){
+ if(POSE_ANIM.has(posa)){const v=animMomento('posa.'+posa);if(v)return visHtml(v,px,('dex '+cls+(px>=48?' dx-in':'')).trim());}
  // sotto i 48 px la forma naturale (alta e sfrangiata) non si legge: si usa l'icona (DEX curioso, compatto)
  const f=(posa==='naturale'&&px<48?ASSET.icona:ASSET[posa])||(posa.startsWith('forma-')?null:ASSET.naturale);
  if(px>=48)cls+=' dx-in';
@@ -91,6 +98,15 @@ export function dexRamo(r,vars={},{cls='',coda=false}={}){
  const b=passi.length>1?{posa:passi[0].posa,poi:null,testo:passi[0].testo,passi}:{posa:passi[0].posa,poi:null,testo:passi[0].testo,vis:passi[0].vis};
  return bolla(b,'ramo.'+r.id,cls,coda,null,az);
 }
+/* v0.180.0: ingresso nella galassia (scritto nel gestionale, js/dex-anim.js): un dialogo con le sue battute, pose e animazioni.
+   gal: id della galassia, nome: il suo nome per {galassia}. '' se DEX tace o la galassia non ha un ingresso. */
+export function dexIngresso(gal,nome,{cls='',coda=false}={}){
+ const rs=V.parla()&&ingressoDi(gal);if(!rs)return '';
+ const passi=rs.filter(x=>ASSET[x.p]).map(x=>{const p={posa:x.p,testo:String(x.t).trim().replace(/\{galassia\}/g,nome||'')};const v=x.a?visVoce(voceId(x.a)):null;if(v)p.vis=v;return p;});
+ if(!passi.length)return '';
+ const b=passi.length>1?{posa:passi[0].posa,poi:null,testo:passi[0].testo,passi}:{posa:passi[0].posa,poi:null,testo:passi[0].testo,vis:passi[0].vis};
+ return bolla(b,'ingresso.'+gal,cls,coda,null,null);
+}
 function bolla(b,momento,cls,coda,posa,azione){
  if(posa&&ASSET[posa]){b.posa=posa;b.poi=null;if(b.passi)b.passi=b.passi.map(p=>({...p,posa}));} // es. assonnato di notte (v0.144.0): resta assonnato
  const k=String(++DXK),dlg=b.passi&&b.passi.length>1;
@@ -119,8 +135,8 @@ function dlgShow(el,st,anim){
  const slot=st.coda?el.closest('.dxtalk')?.previousElementSibling?.querySelector('.dxslot'):el.querySelector('.dxslot');
  const f=ASSET[p.posa];if(!slot||!f)return;
  // v0.174.0: immagine o animazione caricata dal gestionale (diramazioni): si sostituisce senza dissolvenza
- const im0=slot.querySelector('img.dex');
- if(p.vis||im0&&im0.classList.contains('dxcus')){slot.querySelectorAll('.dxov').forEach(o=>o.remove());if(im0)im0.outerHTML=p.vis?visHtml(p.vis,40):dexImg(p.posa,40);else slot.insertAdjacentHTML('afterbegin',p.vis?visHtml(p.vis,40):dexImg(p.posa,40));return;}
+ const im0=slot.querySelector('.dex');
+ if(p.vis||haAnim(p.posa)||im0&&im0.classList.contains('dxcus')){slot.querySelectorAll('.dxov').forEach(o=>o.remove());if(im0)im0.outerHTML=p.vis?visHtml(p.vis,40):dexImg(p.posa,40);else slot.insertAdjacentHTML('afterbegin',p.vis?visHtml(p.vis,40):dexImg(p.posa,40));return;}
  const img=im0;if(!img)return;
  if(!anim){img.src='img/dex/'+f;return;}
  slot.querySelectorAll('.dxov').forEach(o=>o.remove());slot.classList.remove('dx-on');
@@ -159,10 +175,10 @@ export function dexPoi(root){
 
 // v0.142.0: con la nuvoletta a coda il DEX di sopra prende la posa del momento (es. assonnato di notte). talk: il contenitore .dxtalk.
 export function dexPosa(talk){
- const s=talk&&talk.querySelector('.dxsay-c'),img=talk&&talk.previousElementSibling?.querySelector('img.dex'),f=s&&ASSET[s.dataset.posa];
+ const s=talk&&talk.querySelector('.dxsay-c'),img=talk&&talk.previousElementSibling?.querySelector('.dxslot>.dex'),f=s&&ASSET[s.dataset.posa];
  // v0.174.0: un'immagine caricata dal gestionale (diramazioni) prende il posto di DEX nella riga di sopra; senza, torna la posa
  let v=null;try{v=s&&s.dataset.vis?JSON.parse(s.dataset.vis):null;}catch(e){}
- if(img&&(v||img.classList.contains('dxcus'))){img.outerHTML=v?visHtml(v,40):dexImg(s?s.dataset.posa:'naturale',40);return;}
+ if(img&&(v||s&&haAnim(s.dataset.posa)||img.classList.contains('dxcus'))){img.outerHTML=v?visHtml(v,40):dexImg(s?s.dataset.posa:'naturale',40);return;}
  if(img&&f)img.src='img/dex/'+f;
 }
 
@@ -197,9 +213,12 @@ export const FORMA_PIANETA=Object.freeze({'neuro-basi':'neurone','neuro-midollo'
 export const formaDi=(c,pl)=>pl&&FORMA_PIANETA[pl.id]||(c&&c.modulo&&MODULI[c.modulo]?MODULI[c.modulo].forma:null);
 // v0.145.1: di notte (0–6) il DEX della riga è sempre assonnato, anche senza il saluto (l'autore non lo vedeva: il saluto è uno al giorno)
 // v0.153.0 (chiesto dall'autore): ask=true (modalità copilota) aggiunge nella riga, a destra, il pulsante 💬 per chiedere un consiglio
-export const dexGuida=(c,ask=false)=>`<div class="dxguida"><span class="dxslot">${dexImg(V.notte()?'assonnato':'naturale',40)}</span><span class="dxg-t"><small>${NOMI.dex} ti accompagna in</small><b>${escD(c.nome)}</b></span>${ask?`<button type="button" class="dxask" data-p="dexc" aria-label="Chiedi un consiglio a ${NOMI.dex}" title="Chiedi un consiglio a ${NOMI.dex}"><span aria-hidden="true">💬</span></button>`:''}</div>`;
+// v0.180.0: di giorno, l'animazione scelta per la riga nella galassia aperta (di notte resta DEX assonnato, o l'animazione della sua posa)
+const guidaImg=()=>{const nt=V.notte(),v=!nt&&animMomento('guida');return v?visHtml(v,40):dexImg(nt?'assonnato':'naturale',40);};
+export const dexGuida=(c,ask=false)=>`<div class="dxguida"><span class="dxslot">${guidaImg()}</span><span class="dxg-t"><small>${NOMI.dex} ti accompagna in</small><b>${escD(c.nome)}</b></span>${ask?`<button type="button" class="dxask" data-p="dexc" aria-label="Chiedi un consiglio a ${NOMI.dex}" title="Chiedi un consiglio a ${NOMI.dex}"><span aria-hidden="true">💬</span></button>`:''}</div>`;
 export function morphGuida(root,c,pl){
  const s=root&&root.querySelector('.dxguida'),f=formaDi(c,pl);
+ if(s&&s.querySelector('.dxcus'))return false; // v0.180.0: un'animazione della galassia non si copre con la metamorfosi
  return !!s&&!!f&&dexMorph(s.querySelector('.dxslot'),f,{px:40});
 }
 /* Palestra (v0.136.0, deciso dall'autore il 13/12/2026): i giochi sono di anatomia e valgono per galassia, non per sistema. Le galassie dei

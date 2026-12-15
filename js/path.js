@@ -2,7 +2,8 @@
    con le briciole di pane e l'interruttore Mappa / Elenco, i 6 passi del satellite, obiettivo del giorno e serie.
    La mappa è un SVG leggero: orbite ferme, movimento solo come animazione d'ingresso, ogni corpo celeste si tocca su almeno 44 pt.
    Le regole stanno in percorso.js, la lezione in lezione.js. Scelte dell'interfaccia in 'dextera-percorso-ui'. */
-import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla,dexPosa,dexDialogo,dexRamo} from './dex.js';
+import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla,dexPosa,dexDialogo,dexRamo,dexIngresso} from './dex.js';
+import {ingressoVisto,segnaIngresso} from './dex-anim.js';
 import {trovaRamo,segnaRamo} from './dex-rami.js';
 import {ramiPubblicati} from './dex-battute.js';
 import {tourOpen} from './guida.js';
@@ -222,7 +223,8 @@ function dxVisto(){
  const fatto=()=>{clearInterval(dxTimer);dxTimer=0;removeEventListener('dex-letto',letto);if(dxSaluto&&dxSaluto.segna){dxSaluto.segna();dxSaluto.segna=null;}};
  const letto=e=>{if(e.detail===k)fatto();};addEventListener('dex-letto',letto);
  let ms=0;dxTimer=setInterval(()=>{
-  if(!dxSaluto||!dxSaluto.segna){clearInterval(dxTimer);dxTimer=0;removeEventListener('dex-letto',letto);return;}
+  // v0.180.0: anche se il fumetto è stato sostituito (ingresso in un'altra galassia): il controllo riparte per quello nuovo
+  if(!dxSaluto||!dxSaluto.segna||!dxSaluto.h.includes(`data-dxk="${k}"`)){clearInterval(dxTimer);dxTimer=0;removeEventListener('dex-letto',letto);return;}
   const el=document.querySelector(`.dxsay[data-dxk="${k}"]`),g=$('gate');
   if(el&&el.getClientRects().length&&(!g||g.hidden)&&!tourOpen()&&document.visibilityState==='visible'){ms+=400;dxSaluto.vis=true;if(ms>=2000)fatto();}
  },400);
@@ -251,6 +253,13 @@ function dexTalk(pl){
  // v0.168.0: la presentazione di DEX (v0.151.0) ora è il primo passo del tour (tour.js), non più un fumetto qui
  // v0.170.0 (DEX fase 4): nell'Universo, dopo il saluto, al massimo un consiglio al giorno sui dati veri (esame vicino, ripasso, ritorno);
  // saluto e consiglio insieme sono un dialogo (‹ ›), il pulsante del consiglio all'ultima battuta. Si segnano quando sono stati visti.
+ // v0.180.0: la prima volta in una galassia (anche cambiandola), nell'Universo o nel sistema, DEX la presenta con le battute e le animazioni scritte nel gestionale
+ // (js/dex-anim.js); prende il posto del saluto del giorno, che non torna lo stesso giorno. Visto: per galassia, sul telefono.
+ const gal=P.percorsoId();
+ if(V.parla()&&!ingressoVisto(gal)&&!(dxSaluto&&dxSaluto.ingr===gal)){ // come il saluto: dove compare (una galassia con un sistema solo si apre lì)
+  const h=dexIngresso(gal,galNome(),{coda:true});
+  if(h){if(dxSaluto&&dxSaluto.segna&&dxSaluto.vis)dxSaluto.segna();dxSaluto={lvl:ui.lvl,h,ingr:gal,segna:()=>{segnaIngresso(gal);V.segnaSaluto(slot);}};}
+ }
  // v0.173.0: una diramazione «universo» del gestionale prende il posto di saluto e consiglio (vale come saluto del giorno)
  if(!dxSaluto&&V.parla()&&ui.lvl==='universo'){
   const rm=trovaRamo(ramiPubblicati(),'universo',{galassia:P.percorsoId(),sistema:P.corso()?.id});
@@ -391,6 +400,8 @@ function galaxy(W,H,seed,cx=W/2,cy=H/2,faint=false){
 }
 // computer e tablet in orizzontale (come la griglia in fondo a style.css): galassie più larghe che alte
 const WIDEQ='(min-width:900px) and (min-aspect-ratio:5/4)',wide=()=>matchMedia(WIDEQ).matches;
+// v0.180.0: arrivano i file delle animazioni di DEX (prima volta con la rete): si ridisegna per mostrarle subito
+addEventListener('dex-immagini',()=>{if(app.tab==='path'&&!app.L)renderPath();});
 try{matchMedia(WIDEQ).addEventListener('change',()=>{if(app.tab==='path'&&!app.L&&$('panel').querySelector('.map'))renderPath();});}catch(e){}
 let mapFocus=null; // punto da tenere al centro all'inizio (corso aperto, satellite scelto)
 function fitUniverse(){

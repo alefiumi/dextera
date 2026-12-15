@@ -7,13 +7,14 @@ import {codice,erroreRiga,parole,POSE} from '../js/dex-battute.js';
 import {ASSET} from '../js/dex-dialoghi.js';
 import {EVENTI,CONDIZIONI,FREQ,AZIONI,NOME_DI,erroreRamo,erroreRigaRamo} from '../js/dex-rami.js';
 import {IMG_RE,urlPubblico,sha256,percorsiDi,animaDex} from '../js/dex-immagini.js';
+import {initAnim,animDa,animPulita,erroriAnim,anteprimeAnim,animHtml,animInput,animChange,animClick} from './dex-anim.js'; // v0.180.0
 
 export const SQL_DEX='supabase/migrations/20261230090000_dextera_dex_battute.sql',SQL_RAMI='supabase/migrations/20270101090000_dextera_dex_rami.sql';
 let H=null;
-export const initDex=h=>{H=h;};
+export const initDex=h=>{H=h;initAnim(h);};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 export const DEX_HINT={dextera_dex:'Battute non valide: ricarica la pagina e riprova.',dextera_dex_riga:'Una battuta non è valida (vuota, troppo lunga o con < >).',
- dextera_versione_dex:'Questa versione non esiste più: ricarica la pagina.',dextera_dex_ramo:'Una diramazione non è valida: controlla quelle segnate con ⚠️.'};
+ dextera_versione_dex:'Questa versione non esiste più: ricarica la pagina.',dextera_dex_ramo:'Una diramazione non è valida: controlla quelle segnate con ⚠️.',dextera_dex_anim:'Le animazioni non sono valide: controlla il riquadro «Animazioni di DEX».'};
 export const SQL_IMG='supabase/migrations/20270102090000_dextera_dex_immagini.sql';
 const errD=e=>missing(e)?'Sul server manca il file '+SQL_DEX+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
 
@@ -54,7 +55,7 @@ function completa(C,B){
  return out;
 }
 export const dexDirty=()=>!!(H&&H.V.dx&&H.V.dx.dirty);
-const errori=D=>{let n=0;for(const [k,m] of Object.entries(D.B))for(const r of m.righe)if(erroreRiga(k,r,true))n++;for(const r of D.R||[])if(erroreRamo(r,true))n++;return n;};
+const errori=D=>{let n=erroriAnim(D);for(const [k,m] of Object.entries(D.B))for(const r of m.righe)if(erroreRiga(k,r,true))n++;for(const r of D.R||[])if(erroreRamo(r,true))n++;return n;};
 const daVer=D=>{let n=0;for(const m of Object.values(D.B))for(const r of m.righe)if(!r.ok)n++;return n;};
 
 export async function loadDex(){
@@ -64,8 +65,10 @@ export async function loadDex(){
  const C=codice(),src=data?.bozza?.battute||data?.pubblicata?.battute||null,rs=data?.bozza?data.bozza.rami:data?.pubblicata?.rami;
  await mappa();
  anteprime(Array.isArray(rs)?rs:[]);
+ const an=data?.bozza?data.bozza.anim:data?.pubblicata?.anim;anteprimeAnim(an||{});
  V.dx={err:null,C,B:completa(C,src),bozza:data?.bozza||null,pub:data?.pubblicata||null,versioni:data?.versioni||[],dirty:false,R:JSON.parse(JSON.stringify(Array.isArray(rs)?rs:[])),ramiOk:!!data?.rami,imgOk:!!data?.img,openR:V.dx?.openR??null,
-  filt:V.dx?.filt||'tutte',open:V.dx?.open||null,nuova:!data?.bozza};
+  filt:V.dx?.filt||'tutte',open:V.dx?.open||null,nuova:!data?.bozza,
+  A:animDa(an),animOk:!!data?.anim,agal:V.dx?.agal||'*'};
  if(V.tab==='dex')H.render();
 }
 
@@ -113,10 +116,11 @@ export function dexHtml(){
   <div class="row"><button type="button" class="btn acc" data-a="dxsave"${D.dirty?'':' disabled'}>💾 Salva la bozza</button>${D.dirty?'<span class="small" role="status">Modifiche non salvate</span>':''}</div>
   <form class="row dxpub" id="dxpub"><label class="f">Nota della versione<input name="nota" maxlength="300" placeholder="facoltativa, es. «battute della lezione riviste»"></label>
    <button class="btn acc" type="submit"${D.dirty||ne||!D.bozza?' disabled':''}>Pubblica</button></form>
-  <p class="small mut">${D.dirty?'Salva la bozza prima di pubblicare.':ne?'Correggi le battute segnate con ⚠️ prima di pubblicare.':!D.bozza?'Salva la bozza, poi pubblica.':''}</p>
+  <p class="small mut">${D.dirty?'Salva la bozza prima di pubblicare.':ne?'Correggi le battute e le animazioni segnate con ⚠️ prima di pubblicare.':!D.bozza?'Salva la bozza, poi pubblica.':''}</p>
   <div class="seg tabs" role="group" aria-label="Mostra">${F.map(([v,t])=>`<button type="button" data-a="dxfilt" data-v="${v}" aria-pressed="${D.filt===v}">${t}</button>`).join('')}</div></div>
   ${GRUPPI.map(([g,ks])=>{const h=Object.entries(ks).filter(([k])=>D.B[k]).map(([k,q])=>momentoHtml(D,k,q)).join('');return h?`<div class="box"><h3>${esc(g)}</h3>${h}</div>`:'';}).join('')}
   ${(()=>{const altri=Object.keys(D.B).filter(k=>!GRUPPI.some(([,ks])=>k in ks)).map(k=>momentoHtml(D,k,k)).join('');return altri?`<div class="box"><h3>Altri momenti</h3>${altri}</div>`:'';})()}
+  ${animHtml(D,MAPPA)}
   ${ramiHtml(D)}
   <div class="box" aria-labelledby="dx-v"><h2 id="dx-v">Versioni pubblicate</h2>
   ${D.versioni.length?`<ul class="logl">${D.versioni.map(v=>`<li><span><b>Versione ${v.versione}</b> · ${H.day(v.il)}${v.da?' · '+esc(v.da):''}${v.da_versione?' · copia della '+v.da_versione:''}${v.nota?' · «'+esc(v.nota)+'»':''}</span>
@@ -127,7 +131,7 @@ export function dexHtml(){
 const riga=t=>{const li=t.closest&&t.closest('.dxr');return li?{k:li.dataset.k,i:+li.dataset.i,li}:null;};
 const segna=()=>{const D=H.V.dx;if(!D.dirty){D.dirty=true;H.render();}};
 export function dexInput(t){
- const D=H.V.dx;if(D&&t.dataset.rx)return ramoInput(t);if(!D||t.dataset.dx!=='t')return false;
+ const D=H.V.dx;if(D&&t.dataset.an)return animInput(t);if(D&&t.dataset.rx)return ramoInput(t);if(!D||t.dataset.dx!=='t')return false;
  const x=riga(t);if(!x)return false;
  const r=D.B[x.k].righe[x.i];r.t=t.value;
  const e=erroreRiga(x.k,r,true),p=x.li.querySelector('[id$="-e"]');
@@ -137,7 +141,7 @@ export function dexInput(t){
  return true;
 }
 export function dexChange(t){
- const D=H.V.dx;if(D&&t.dataset&&t.dataset.rx)return ramoChange(t);if(!D||!t.dataset||!t.dataset.dx||t.dataset.dx==='t')return false;
+ const D=H.V.dx;if(D&&t.dataset&&t.dataset.an)return animChange(t);if(D&&t.dataset&&t.dataset.rx)return ramoChange(t);if(!D||!t.dataset||!t.dataset.dx||t.dataset.dx==='t')return false;
  const m=t.closest('.dxm');if(!m)return false;const k=m.dataset.k;D.open=k;
  if(t.dataset.dx==='posa'){D.B[k].posa=t.value;D.dirty=true;H.render();return true;}
  const x=riga(t);if(!x)return false;const r=D.B[k].righe[x.i];
@@ -152,14 +156,15 @@ async function salva(){
  for(const [k,m] of Object.entries(D.B))B[k]={...(m.posa?{posa:m.posa}:{}),righe:m.righe.map(pulisci)};
  H.say('Salvo la bozza…');
  const R=(D.R||[]).map(r=>{const x={id:r.id,nome:r.nome.trim(),attivo:r.attivo!==false,evento:r.evento,freq:r.freq,cond:r.cond||{},righe:r.righe.map(x=>{const y=pulisci(x);if(x.img)y.img={f:[...x.img.f],ms:x.img.ms,giri:x.img.giri};return y;})};if(r.azione)x.azione=r.azione;return x;});
- const {error}=await V.sb.rpc('dextera_admin_dex_salva',D.ramiOk?{p_battute:B,p_rami:R}:{p_battute:B});
+ const args=D.ramiOk?{p_battute:B,p_rami:R}:{p_battute:B};if(D.animOk)args.p_anim=animPulita(D.A); // v0.180.0
+ const {error}=await V.sb.rpc('dextera_admin_dex_salva',args);
  if(error){H.status(errD(error),true);return;}
  await loadDex();H.status('Bozza salvata. Nell\'app non cambia niente finché non pubblichi.');
 }
 async function pubblica(f){
  const V=H.V,D=V.dx;
  if(D.dirty){H.status('Salva la bozza prima di pubblicare.',true);return;}
- if(errori(D)){H.status('Correggi le battute segnate con ⚠️ prima di pubblicare.',true);return;}
+ if(errori(D)){H.status('Correggi le battute e le animazioni segnate con ⚠️ prima di pubblicare.',true);return;}
  const nota=f.nota.value.trim(),nv=daVer(D);
  if(!confirm('Pubblicare le battute di DEX? Arrivano nell\'app alla prossima apertura con la rete.'+(nv?' '+nv+' battute sono ancora da verificare: l\'app le mostra lo stesso.':'')))return;
  H.say('Pubblico…');
@@ -172,6 +177,7 @@ export async function dexClick(a,b){
  if(a==='dxsave')return salva();
  if(a==='dxfilt'){D.filt=b.dataset.v;H.render();document.querySelector(`[data-a=dxfilt][data-v=${D.filt}]`)?.focus();return;}
  if(a.startsWith('dxr')&&a!=='dxrip')return ramoClick(a,b);
+ if(a.startsWith('dxan'))return animClick(a,b);
  if(a==='dxrip'){
   if(D.dirty&&!confirm('Le modifiche non salvate vanno perse. Continuare?'))return;
   if(!confirm('Tornare alla versione '+b.dataset.v+'? Diventa la versione in uso nell\'app e anche la bozza.'))return;

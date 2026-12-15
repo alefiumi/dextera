@@ -82,7 +82,7 @@ export function dexBolla(momento,vars={},cls='',coda=false,posa=null){
  const p0=dlg?b.passi[0]:b;
  const img=coda?'':`<span class="dxslot"${!dlg&&b.poi&&ASSET[b.poi]?` data-poi="${escD(b.poi)}"`:''}>${dexImg(p0.posa,40)}</span>`;
  // v0.151.0: ✕ per chiudere il fumetto; nei dialoghi «›» per la battuta successiva (dexDlg)
- const nav=dlg?`<span class="dxnav"><small class="dxn" aria-hidden="true">1/${b.passi.length}</small><button type="button" class="dxnext" aria-label="Avanti: battuta successiva di ${NOMI.dex}">›</button></span>`:'';
+ const nav=dlg?`<span class="dxnav"><button type="button" class="dxprev" hidden aria-label="Indietro: battuta precedente di ${NOMI.dex}">‹</button><small class="dxn" aria-hidden="true">1/${b.passi.length}</small><button type="button" class="dxnext" aria-label="Avanti: battuta successiva di ${NOMI.dex}">›</button></span>`:'';
  return `<div class="dxsay${coda?' dxsay-c':''}${dlg?' dxdlg':''} ${cls}" data-dxk="${k}" data-momento="${escD(momento)}" data-posa="${escD(p0.posa)}">${img}<span class="dxb"><span class="sr">${NOMI.dex}: </span><span class="dxt" aria-live="polite">${escD(p0.testo)}</span>${nav}<button type="button" class="dxx" aria-label="Chiudi il fumetto di ${NOMI.dex}">✕</button></span></div>`;
 }
 /* v0.151.0 (chiesto dall'autore): ogni fumetto si chiude con ✕ e resta chiuso anche se la schermata si ridisegna (stessa stringa, stesso
@@ -94,7 +94,10 @@ function dlgShow(el,st,anim){
  el.dataset.posa=p.posa;
  const t=el.querySelector('.dxt');if(t){t.textContent=p.testo;if(anim){t.classList.remove('dxt-in');void t.offsetWidth;t.classList.add('dxt-in');}}
  const n=el.querySelector('.dxn');if(n)n.textContent=`${st.i+1}/${st.passi.length}`;
- const nx=el.querySelector('.dxnext');if(nx&&st.i>=st.passi.length-1){nx.remove();el.querySelector('.dxx')?.focus();}
+ // v0.167.0 (chiesto dall'autore): «‹» torna alla battuta precedente; i pulsanti si nascondono (non si tolgono) a inizio e fine
+ const nx=el.querySelector('.dxnext'),pv=el.querySelector('.dxprev'),fine=st.i>=st.passi.length-1,ae=document.activeElement;
+ if(nx)nx.hidden=fine;if(pv)pv.hidden=st.i<=0;
+ if(anim&&fine&&ae===nx)el.querySelector('.dxx')?.focus();else if(anim&&st.i<=0&&ae===pv)nx?.focus();
  // la posa: il DEX del fumetto, o con la coda quello della riga di sopra
  const slot=st.coda?el.closest('.dxtalk')?.previousElementSibling?.querySelector('.dxslot'):el.querySelector('.dxslot');
  const f=ASSET[p.posa];if(!slot||!f)return;
@@ -112,10 +115,13 @@ function dxSistema(el){
 }
 if(typeof document!=='undefined'){
  document.addEventListener('click',e=>{
-  const x=e.target.closest('.dxsay .dxx'),nx=!x&&e.target.closest('.dxsay .dxnext');if(!x&&!nx)return;
+  const x=e.target.closest('.dxsay .dxx'),nx=!x&&e.target.closest('.dxsay .dxnext'),pv=!x&&!nx&&e.target.closest('.dxsay .dxprev');if(!x&&!nx&&!pv)return;
   e.stopPropagation();e.preventDefault();const el=e.target.closest('.dxsay'),k=el.dataset.dxk;
+  dispatchEvent(new CustomEvent('dex-letto',{detail:k})); // v0.167.0: chi ha toccato il fumetto l'ha visto (saluto in path.js)
   if(x){CHIUSE.add(k);DLG.delete(k);el.classList.add('dx-chiusa');setTimeout(()=>el.remove(),200);return;}
-  const st=DLG.get(k);if(st&&st.i<st.passi.length-1){st.i++;dlgShow(el,st,true);}
+  const st=DLG.get(k);if(!st)return;
+  if(nx&&st.i<st.passi.length-1){st.i++;dlgShow(el,st,true);}
+  else if(pv&&st.i>0){st.i--;dlgShow(el,st,true);}
  },true);
  // la schermata si ridisegna spesso con le stesse stringhe: un fumetto chiuso non torna, un dialogo riprende dalla battuta a cui era
  new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;

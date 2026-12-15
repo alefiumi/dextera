@@ -3,6 +3,7 @@
    La mappa è un SVG leggero: orbite ferme, movimento solo come animazione d'ingresso, ogni corpo celeste si tocca su almeno 44 pt.
    Le regole stanno in percorso.js, la lezione in lezione.js. Scelte dell'interfaccia in 'dextera-percorso-ui'. */
 import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla,dexPosa} from './dex.js';
+import {tourOpen} from './guida.js';
 import * as V from './dex-voce.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
 import {app,S,save,head} from './state.js';
@@ -185,7 +186,7 @@ export function renderPath(){
  const dxAsk=V.parla()&&V.modo()==='copilota',dxBlock=(ui.lvl==='universo'?dexGuida({nome:galNome()},dxAsk):dexGuida(C,dxAsk))+dxHtml,dxSide=ui.lvl==='satellite';
  $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
   <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
- $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);
+ $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);dxVisto();
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
  // v0.137.0: in sistema e pianeta la riga sta sopra la mappa (sotto, sul telefono, restava fuori schermo); nel satellite in cima ai riquadri.
  // v0.140.0: nei pianeti con una forma propria (FORMA_PIANETA, es. neurone) DEX la prende entrando nel pianeta; uscendone torna quella del sistema
@@ -210,13 +211,29 @@ let dexSys=''; // ultimo sistema in cui DEX ha fatto la metamorfosi nell'Univers
 /* DEX fase 3 (v0.141.0): sotto DEX nell'Universo (riquadro «Cosa studi?» o riga «DEX ti accompagna») il saluto del primo accesso del giorno,
    che resta finché non si cambia livello, e in modalità copilota il pulsante «Un consiglio di DEX» (battute generali, nessun dato dello studente). */
 let dxSaluto=null,dxHtml='',dxNuovo={id:'',h:''};
+/* v0.167.0: il saluto conta come visto dopo 2 s davvero sullo schermo: schermata di avvio chiusa, niente tour, pagina in primo piano,
+   fumetto presente e non chiuso. Chiuderlo con ✕ (o «›» nel dialogo) lo segna subito. */
+let dxTimer=0;
+function dxVisto(){
+ if(!dxSaluto||!dxSaluto.segna||dxTimer)return;
+ const k=(/data-dxk="(\d+)"/.exec(dxSaluto.h)||[])[1];if(!k)return;
+ const fatto=()=>{clearInterval(dxTimer);dxTimer=0;removeEventListener('dex-letto',letto);if(dxSaluto&&dxSaluto.segna){dxSaluto.segna();dxSaluto.segna=null;}};
+ const letto=e=>{if(e.detail===k)fatto();};addEventListener('dex-letto',letto);
+ let ms=0;dxTimer=setInterval(()=>{
+  if(!dxSaluto||!dxSaluto.segna){clearInterval(dxTimer);dxTimer=0;removeEventListener('dex-letto',letto);return;}
+  const el=document.querySelector(`.dxsay[data-dxk="${k}"]`),g=$('gate');
+  if(el&&el.getClientRects().length&&(!g||g.hidden)&&!tourOpen()&&document.visibilityState==='visible'){ms+=400;dxSaluto.vis=true;if(ms>=2000)fatto();}
+ },400);
+}
 // v0.143.0 (chiesto dall'autore): anche nell'Universo la riga «DEX ti accompagna in <galassia>» sopra la mappa, con la nuvoletta sotto
 const galNome=()=>P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'Universo';
 // v0.145.1: un saluto di notte e uno di giorno (prima uno solo al giorno: dopo il saluto delle 2 quello del mattino non arrivava, e viceversa)
 function dexTalk(pl){
- if(!dxSaluto&&V.parla()&&ui.lvl==='universo'&&V.primaVolta()){V.primoDelGiorno(P.today()+(V.notte()?'-notte':''));dxSaluto={lvl:ui.lvl,h:dexBolla('presentazione',{},'',true)};} // v0.151.0
- if(!dxSaluto&&V.parla()&&V.primoDelGiorno(P.today()+(V.notte()?'-notte':'')))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto(),{},'',true)};
- if(dxSaluto&&dxSaluto.lvl!==ui.lvl)dxSaluto={lvl:'',h:''};
+ // v0.167.0: presentazione e saluto si segnano come visti solo quando lo sono davvero (dxVisto), non quando si disegnano
+ const slot=P.today()+(V.notte()?'-notte':'');
+ if(!dxSaluto&&V.parla()&&ui.lvl==='universo'&&V.daPresentare())dxSaluto={lvl:ui.lvl,h:dexBolla('presentazione',{},'',true),segna:()=>{V.segnaPresentato();V.segnaSaluto(slot);}}; // v0.151.0
+ if(!dxSaluto&&V.parla()&&V.daSalutare(slot))dxSaluto={lvl:ui.lvl,h:dexBolla(V.momentoSaluto(),{},'',true),segna:()=>V.segnaSaluto(slot)};
+ if(dxSaluto&&dxSaluto.lvl!==ui.lvl){if(dxSaluto.segna&&dxSaluto.vis)dxSaluto.segna();dxSaluto={lvl:'',h:''};}
  // v0.150.0 (chiesto dall'autore): aprendo un pianeta ancora da iniziare DEX curioso lo presenta (la stessa battuta finché si resta lì)
  if(pl&&P.planetGlow(pl).st==='nuovo'){if(dxNuovo.id!==pl.id)dxNuovo={id:pl.id,h:dexBolla('pianeta_nuovo',{nome:pl.nome},'',true,V.notte()?'assonnato':null)};}else dxNuovo={id:'',h:''};
  const ask=V.modo()==='copilota'; // v0.153.0: il pulsante 💬 sta nella riga di DEX (dexGuida); qui resta il posto per la nuvoletta

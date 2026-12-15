@@ -78,3 +78,10 @@ export const momentoSaluto=(ora=new Date().getHours())=>notte(ora)?'saluto_notte
 // v0.151.0: la presentazione di DEX (dialogo) compare una volta sola sul dispositivo
 export function primaVolta(){try{if(localStorage.getItem('dextera-dex-presentato'))return false;localStorage.setItem('dextera-dex-presentato','1');return true;}catch(e){return false;}}
 export function primoDelGiorno(oggi){if(ls.get(KEY_G)===oggi)return false;ls.set(KEY_G,oggi);return true;}
+/* v0.167.0: controllo e segno separati. Prima il saluto (e la presentazione) si segnava già disegnandolo, anche sotto la schermata di avvio
+   o sotto il tour; se poi la pagina si ricaricava (versione nuova dell'app) il saluto era «già fatto» e non si vedeva più.
+   Ora path.js lo segna solo dopo che è rimasto davvero visibile per un paio di secondi (o quando lo si chiude o si cambia livello). */
+export const daPresentare=()=>!ls.get('dextera-dex-presentato');
+export function segnaPresentato(){ls.set('dextera-dex-presentato','1');}
+export const daSalutare=oggi=>ls.get(KEY_G)!==oggi;
+export function segnaSaluto(oggi){ls.set(KEY_G,oggi);}

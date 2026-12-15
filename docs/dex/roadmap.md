@@ -72,6 +72,7 @@ Piano approvato dall'autore il 14/12/2026. Nessuna AI, nessun modello linguistic
   DEX sta sopra la nuvoletta e la punta guarda verso di lui (dopo la prova dell'autore: prima era a sinistra). Sul telefono la riga sopra la mappa ha le scritte su due righe accanto a DEX, come nel satellite.
 
 - v0.153.0 (chiesto dall'autore): in modalità copilota il pulsante per chiedere un consiglio è un 💬 tondo a destra nella riga di DEX
+- v0.167.0 (chiesto dall'autore): presentazione e saluto del giorno si segnano come visti solo dopo 2 s davvero sullo schermo (schermata di avvio chiusa, niente tour, pagina in primo piano) o quando si tocca il fumetto; prima si segnavano già disegnandoli sotto la schermata di avvio e, se la pagina si ricaricava per una versione nuova, non comparivano più. Nei dialoghi «‹» torna alla battuta precedente (con la sua espressione)
   (prima «💬 Un consiglio di DEX» copriva l'angolo della mappa); il consiglio compare come nuvoletta sopra la mappa.
 - v0.152.0 (chiesto dall'autore): la riga di DEX torna sopra la mappa su ogni schermo (annullata la v0.150.1); le nuvolette sopra la mappa
   sono in sovrimpressione (`.pmain>.dxtalk` alto 0, figli in posizione assoluta), così la mappa resta intera e al suo posto.

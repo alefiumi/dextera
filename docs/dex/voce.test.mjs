@@ -109,3 +109,13 @@ test('notte: da mezzanotte alle 6',()=>{
  for(const h of [0,2,5])assert.equal(V.notte(h),true,String(h));
  for(const h of [6,12,23])assert.equal(V.notte(h),false,String(h));
 });
+
+test('v0.167.0: saluto e presentazione si controllano senza segnarli', async () => {
+ const V = await import('../../js/dex-voce.js');
+ localStorage.removeItem('dextera-dex-presentato');localStorage.removeItem('dextera-dex-giorno');
+ assert.equal(V.daPresentare(), true);assert.equal(V.daPresentare(), true); // controllare non consuma
+ V.segnaPresentato();assert.equal(V.daPresentare(), false);
+ assert.equal(V.daSalutare('2026-12-15'), true);assert.equal(V.daSalutare('2026-12-15'), true);
+ V.segnaSaluto('2026-12-15');assert.equal(V.daSalutare('2026-12-15'), false);
+ assert.equal(V.daSalutare('2026-12-15-notte'), true);
+});

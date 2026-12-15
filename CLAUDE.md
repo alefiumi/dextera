@@ -161,6 +161,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.142.0: saluto della notte (0–5) con DEX assonnato (`dex-sleepy.webp`); sotto un DEX già visibile nuvoletta senza secondo DEX (`.dxsay-c`).
   v0.143.0: riga «DEX ti accompagna in <galassia>» anche nell'Universo; negli altri fumetti DEX sopra la nuvoletta, punta verso di lui; riga sopra la mappa su due righe.
   v0.153.0: in copilota il 💬 per il consiglio sta nella riga di DEX, a destra.
+  v0.167.0: saluto e presentazione si segnano come visti solo quando lo sono davvero (`dxVisto()` in `path.js`, `daSalutare`/`segnaSaluto` in `dex-voce.js`); «‹» nei dialoghi.
   v0.152.0: riga di DEX di nuovo sopra la mappa ovunque; nuvolette in sovrimpressione sulla mappa.
   v0.151.0: ✕ per chiudere i fumetti di DEX; dialoghi a più battute (`passi`, «›»); presentazione di DEX una volta sola nell'Universo.
   v0.150.1: su computer la riga di DEX sta tra i riquadri a destra, la mappa resta in alto a sinistra.

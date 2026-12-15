@@ -8,7 +8,7 @@
    La galassia si segna «riservata» in Struttura → 🌌 Universo: si offre in «Cosa studi?» solo a chi la vede (membri dell'ente, classi, iscrizioni). */
 import {qr} from '../js/qr.js';
 export const SQL_ENTI='supabase/migrations/20270104090000_dextera_enti.sql';
-let H=null; // {V, $, esc, day, dt, status, say, errText, render, N}
+let H=null; // {V, $, esc, day, dt, status, say, errText, render, N, loadUser}
 export const initEnti=h=>{H=h;};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 const HINT={dextera_ente_id:'Id non valido: da 2 a 30 caratteri tra lettere minuscole, numeri e trattini (per esempio «atm» o «aba2020»).',
@@ -17,6 +17,8 @@ const errT=e=>HINT[e?.hint]||(missing(e)?'Sul server manca il file '+SQL_ENTI+':
 const e_=s=>H.esc(s);
 const E=()=>H.V.en||(H.V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false});
 const pn=id=>H.V.percorsi?.[id]||id;
+// persona dello staff: nome utente, nome e cognome o (solo per amministratori e segreteria) email
+const chi=s=>s.nome||s.email||'(senza nome utente)';
 // link d'ingresso: la cartella dell'app accanto a /admin/
 export const linkEnte=c=>new URL('../?ente='+encodeURIComponent(c),location.href).href;
 function qrSvg(text){
@@ -38,7 +40,10 @@ export async function openEnte(id){
  const en=E();en.open=id;en.det=null;en.find=null;H.render();
  const {data,error}=await H.V.sb.rpc('dextera_ente_scheda',{p_ente:id});
  if(en.open!==id)return;
- en.det=error?{err:errT(error)}:data;H.render();
+ en.det=error?{err:errT(error)}:data;
+ // l'elenco si legge una volta: i posti usati e lo stato li aggiorna la scheda appena letta (qualcuno può essere entrato dall'app)
+ const x=!error&&data&&en.list?.find(e=>e.id===id);if(x&&x.usati!=null)Object.assign(x,{usati:data.usati,posti:data.posti,valido:data.valido,archiviato:data.archiviato});
+ H.render();
 }
 // gli enti di cui chi entra è nello staff (referente o collaboratore): null se il file SQL non c'è
 export async function entiStaffMiei(sb){
@@ -92,7 +97,8 @@ function enteDet(){
    ${adm&&d.nota?`<dt>Nota</dt><dd>${e_(d.nota)}</dd>`:''}
    ${d.codice?`<dt>Codice</dt><dd><code class="ccode">${e_(d.codice)}</code> <button class="btn" data-a="ecopy" data-v="${e_(d.codice)}">Copia</button>${ref?` <button class="btn" data-a="ecode" data-id="${e_(d.id)}">Nuovo codice</button>`:''}</dd>
    <dt>Link d'ingresso</dt><dd><code class="small">${e_(link)}</code> <button class="btn" data-a="ecopy" data-v="${e_(link)}">Copia il link</button></dd>`:''}
-   ${adm?`<dt>Persone dell'ente</dt><dd>${(d.staff||[]).length?d.staff.map(s=>`${e_(s.nome||'?')} · ${s.ruolo==='referente'?'referente':'collaboratore'} <button class="btn mini" data-a="estaff" data-id="${e_(s.user_id)}" data-r="" aria-label="Togli ${e_(s.nome||'')} dallo staff dell'ente">✕</button>`).join('<br>'):'Nessuna'}</dd>`:''}</dl>
+   ${adm?`<dt>Persone dell'ente</dt><dd>${(d.staff||[]).length?`<ul class="estaff">${d.staff.map(s=>`<li><span><b>${e_(chi(s))}</b> · ${s.ruolo==='referente'?'referente':'collaboratore'}${s.email&&s.nome?`<br><span class="small mut">${e_(s.email)}</span>`:''}</span>
+    <span class="row"><button class="btn mini" data-a="euser" data-id="${e_(s.user_id)}" aria-label="Apri la scheda di ${e_(chi(s))}">👤 Scheda</button><button class="btn mini" data-a="estaff" data-id="${e_(s.user_id)}" data-r="" aria-label="Togli ${e_(chi(s))} dallo staff dell'ente">✕</button></span></li>`).join('')}</ul>`:'Nessuna'}</dd>`:''}</dl>
   ${qrc?`<details><summary>Codice QR del link (da stampare o proiettare)</summary><div class="qrbox">${qrc}</div><p class="small mut">Chi lo inquadra apre l'app; dopo l'accesso entra nell'ente da solo${(d.percorsi||[]).length===1?' e trova la galassia già aperta':''}.</p></details>`:''}
   ${adm?`<div class="row"><button class="btn" data-a="eedit" data-id="${e_(d.id)}">Modifica</button><button class="btn" data-a="efind" aria-expanded="${!!find}">＋ Aggiungi persone</button></div>`:''}
   ${find&&adm?`<div class="inset"><form id="efindf" class="row" role="search"><label class="f">Cerca per nome utente o email<input type="search" name="q" minlength="2" maxlength="100" value="${e_(find.q||'')}" autocomplete="off"></label><button class="btn">Cerca</button></form>
@@ -101,7 +107,7 @@ function enteDet(){
  </div>
  <div class="box"><h3>Membri <span class="pill">${m.length}</span></h3>
   ${m.length?`<div class="tw"><table><thead><tr><th scope="col">Nome utente</th><th scope="col">Nome e cognome</th><th scope="col">Entrato</th><th scope="col" class="n">XP</th><th scope="col">Ultima attività</th>${ref?'<th scope="col"><span class="sr">Azioni</span></th>':''}</tr></thead>
-  <tbody>${m.map(x=>`<tr><th scope="row">${e_(x.nome||'(senza nome)')}</th><td>${e_(x.nome_vero||'—')}</td><td>${e_(H.day(String(x.entrato_il||'').slice(0,10)))}${x.via==='gestionale'?' <span class="small mut">(dal gestionale)</span>':''}</td><td class="n">${H.N(x.xp||0)}</td><td>${x.ultimo?e_(H.day(x.ultimo)):'—'}</td>
+  <tbody>${m.map(x=>`<tr><th scope="row">${adm?`<button class="lnk" data-a="euser" data-id="${e_(x.user_id)}">${e_(x.nome||x.email||'(senza nome)')}</button>`:e_(x.nome||'(senza nome)')}${adm&&x.email&&x.nome?`<br><span class="small mut">${e_(x.email)}</span>`:''}</th><td>${e_(x.nome_vero||'—')}</td><td>${e_(H.day(String(x.entrato_il||'').slice(0,10)))}${x.via==='gestionale'?' <span class="small mut">(dal gestionale)</span>':''}</td><td class="n">${H.N(x.xp||0)}</td><td>${x.ultimo?e_(H.day(x.ultimo)):'—'}</td>
    ${ref?`<td><button class="btn mini" data-a="etogli" data-id="${e_(x.user_id)}" aria-label="Togli ${e_(x.nome||'')} dall'ente">Togli</button></td>`:''}</tr>`).join('')}</tbody></table></div>
   <button class="btn" data-a="ecsv">⬇️ Esporta CSV dei membri</button>`:'<p class="mut">Nessun membro: dai il codice o il link d\'ingresso.</p>'}</div>
  <div class="box"><h3>Classi e offerte dell'ente</h3>
@@ -137,7 +143,8 @@ async function salva(f){
 function csv(){
  const d=E().det;if(!d)return;
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const rows=[['nome utente','nome e cognome','entrato il','via','xp','ultima attività'].map(q).join(';'),...(d.membri||[]).map(x=>[x.nome,x.nome_vero,String(x.entrato_il||'').slice(0,10),x.via,x.xp,x.ultimo].map(q).join(';'))];
+ const em=(d.membri||[]).some(x=>x.email); // l'email arriva solo ad amministratori e segreteria
+ const rows=[['nome utente','nome e cognome',...(em?['email']:[]),'entrato il','via','xp','ultima attività'].map(q).join(';'),...(d.membri||[]).map(x=>[x.nome,x.nome_vero,...(em?[x.email]:[]),String(x.entrato_il||'').slice(0,10),x.via,x.xp,x.ultimo].map(q).join(';'))];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'}));a.download=`ente-${d.id}-membri.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 export function entiSubmit(f){
@@ -171,6 +178,7 @@ export async function entiClick(a,b){
    const {error}=await V.sb.rpc('dextera_admin_ente_staff',{p_ente:en.open,p_user:b.dataset.id,p_ruolo:r});if(error){H.status(errT(error),true);break;}await openEnte(en.open);H.say(r?'Ora è '+r+' dell\'ente.':'Tolto dallo staff.');}break;
   case 'ecoll':if(confirm('Scollegare dall\'ente?'))await coll(b.dataset.t,b.dataset.id,null);break;
   case 'ecsv':csv();break;
+  case 'euser':V.tab='utenti';V.chosen=true;H.render();await H.loadUser(b.dataset.id);break;
   default:return false;
  }
  return true;

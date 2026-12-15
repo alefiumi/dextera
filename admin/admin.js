@@ -1033,7 +1033,7 @@ initPacchetti({V,$,esc,day,status,say,errText,render:()=>render()});
 initDex({V,$,esc,day,status,say,errText,render:()=>render()});
 initSegr({V,$,esc,day,dt,status,say,errText,render:()=>render()});
 initIscr({V,$,esc,day,dt,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
-initEnti({V,$,esc,day,dt,status,say,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});
+initEnti({V,$,esc,day,dt,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id),N:x=>Number(x||0).toLocaleString('it-IT')});
 initDoc({V,$,esc,day,dt,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
 initMessaggi({V,$,esc,day,status,say,errText,render:()=>render()});
 initAccount({V,$,esc,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id),NOMI_T});

@@ -94,6 +94,6 @@ vede l'Universo con in più le galassie riservate dell'ente (l'«universo dell'e
 - **Gestionale**: «🏢 Enti» (amministratori e segreteria): nuovo ente, scheda con codice, link, QR, posti, persone dell'ente (referente /
   collaboratore), membri (aggiunti anche a mano, oltre i posti), classi e offerte collegate, iscrizioni, CSV. Referenti e collaboratori entrano
   nel gestionale con la sola voce «Il mio ente» (senza verifica in due passaggi, come i docenti delle classi): vedono membri (nome utente, nome
-  e cognome dell'anagrafica, XP, ultima attività; mai l'email), classi e iscrizioni; il referente toglie un membro e cambia il codice.
+  e cognome dell'anagrafica, XP, ultima attività; mai l'email: la vedono solo amministratori e segreteria, v0.176.1), classi e iscrizioni; il referente toglie un membro e cambia il codice.
 - **Informativa**: riga «Enti» in `privacy.html`; il referente vede nome e cognome dei membri.
 - **Non ancora**: prodotti legati all'ente, intestazione delle ricevute per ente, marchio dell'ente nell'app (rilascio 2), sottodominio.

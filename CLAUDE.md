@@ -170,6 +170,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.172.1: la sezione DEX del gestionale solo per il super amministratore (anche sul server: SQL `20261231090000_dextera_dex_super.sql`, da applicare).
   v0.173.0: diramazioni di DEX (evento + condizioni → battute con le pose, pulsante, frequenza) nel gestionale e nell'app (`js/dex-rami.js`, agganci in `path.js` e `lezione.js`). SQL `20270101090000_dextera_dex_rami.sql` da applicare dopo la pubblicazione. Immagini caricate e animazioni nel rilascio 3.
   v0.174.0: immagini e animazioni caricate dal gestionale per le battute delle diramazioni (`js/dex-immagini.js`, archivio pubblico `dextera-dex`, nome = sha256, copia offline `dextera-dex-img`). SQL `20270102090000_dextera_dex_immagini.sql` da applicare dopo la pubblicazione.
+  v0.176.1: scheda dell'ente: persone senza nome utente con nome e cognome o email (non più «?»), email di staff e membri solo ad amministratori e segreteria, «👤 Scheda» apre la persona in Utenti, posti dell'elenco aggiornati. SQL `20270105090000_dextera_enti_nomi.sql` da applicare dopo la pubblicazione.
   v0.176.0: Enti (commercializzazione, rilascio 1): codice e link d'ingresso `?ente=`, posti, galassie «riservate», sezione 🏢 Enti nel gestionale e «Il mio ente» per referenti e collaboratori. SQL `20270104090000_dextera_enti.sql` da applicare dopo la pubblicazione. Vedi «Enti».
   v0.175.0: Universo nel gestionale (Struttura → 🌌 Universo): catalogo dei percorsi modificabile (nascondi/mostra, nuovo, modifica, elimina) e albero dei contenuti di ogni percorso fino alle attività, con domande, giochi, casi, testi e video. SQL `20270103090000_dextera_catalogo.sql` da applicare dopo la pubblicazione. Vedi «Universo: catalogo dei percorsi».
   v0.152.0: riga di DEX di nuovo sopra la mappa ovunque; nuvolette in sovrimpressione sulla mappa.
@@ -1933,9 +1934,10 @@ percorso; l'ente non è un livello nuovo.
   dall'indirizzo; con l'account si entra da soli (`startEnti` in `main.js`; una sola galassia → `setStudio`). `percorsiCat()` nasconde le galassie
   `riservato` non visibili (`vedoRiservato`), `applyStudio()` torna al completo se non si vedono più (`riservatoNo`, solo con dati del server di
   quell'account). Impostazioni → 🏢 Enti. `CAT_CAMPI` ha `riservato`; etichetta «🔒 riservata» in «Cosa studi?».
-- **Gestionale**: `admin/enti.js`, voce «🏢 Enti» (anche segreteria); staff dell'ente senza ruolo nel gestionale: solo «Il mio ente» (`V.enteStaff`,
+- **Gestionale**: `admin/enti.js`, voce «🏢 Enti» (anche segreteria; v0.176.1, `20270105090000_dextera_enti_nomi.sql`: nome di ripiego,
+  email di staff e membri solo ad amministratori e segreteria, «👤 Scheda» → Utenti); staff dell'ente senza ruolo nel gestionale: solo «Il mio ente» (`V.enteStaff`,
   `ridotto()` in `admin.js`, insieme a «Le mie classi» se è anche docente). Casella «Riservata» nel modulo della galassia (Universo).
-- Prove (note delle sessioni): `enti_rls.mjs` (PGlite con tutti i file di Dextera, 47), `enti.mjs` (Chrome headless con finto Supabase, 39:
+- Prove (note delle sessioni): `enti_rls.mjs` (PGlite con tutti i file di Dextera, 51), `enti.mjs` (Chrome headless con finto Supabase, 43:
   gestionale admin, referente, collaboratore, Universo riservata, file mancante; app con link da ospite, ingresso con l'account, galassia aperta,
   uscita e ritorno al completo).
 

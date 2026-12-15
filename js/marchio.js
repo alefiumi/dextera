@@ -13,15 +13,17 @@
  function hex(a){return '#'+a.map(function(v){return ('0'+Math.round(Math.max(0,Math.min(255,v))).toString(16)).slice(-2);}).join('');}
  function mix(h,t,w){var a=rgb(h),b=rgb(t);return hex(a.map(function(v,i){return v+(b[i]-v)*w;}));}
  function lum(h){var c=rgb(h).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
- function on(h){return lum(h)>0.38?'#111111':'#ffffff';}
+ // bianco o nero sopra il colore: quello con il contrasto più alto
+ function on(h){var L=lum(h);return (L+0.05)/0.05>1.05/(L+0.05)?'#111111':'#ffffff';}
  // colore principale leggibile sullo sfondo chiaro (non troppo chiaro) e su quello scuro (non troppo scuro)
  function css(c,cs){
   var l=c,d=cs||c,i;
   for(i=0;i<6&&lum(l)>0.45;i++)l=mix(l,'#000000',0.18);
   if(!cs)for(i=0;i<6&&lum(d)<0.22;i++)d=mix(d,'#ffffff',0.22);
-  return ':root{--acc:'+l+';--on-acc:'+on(l)+'}'+
-   '@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--acc:'+d+';--on-acc:'+on(d)+'}}'+
-   ':root[data-theme=dark]{--acc:'+d+';--on-acc:'+on(d)+'}';
+  // --acc-t: i testi che in Dextera hanno il colore principale restano del colore del testo (richiesta dell'autore: niente scritte blu o celesti)
+  return ':root{--acc:'+l+';--on-acc:'+on(l)+';--on-m:'+on(l)+';--acc-t:var(--ink)}'+
+   '@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--acc:'+d+';--on-acc:'+on(d)+';--on-m:'+on(d)+'}}'+
+   ':root[data-theme=dark]{--acc:'+d+';--on-acc:'+on(d)+';--on-m:'+on(d)+'}';
  }
  function valido(m){return m&&typeof m==='object'&&typeof m.nome==='string'&&m.nome.length>0&&m.nome.length<=60
   &&(!m.logo||IMG.test(m.logo))&&(!m.logo_scuro||IMG.test(m.logo_scuro))&&(!m.colore||HEX.test(m.colore))&&(!m.colore_scuro||HEX.test(m.colore_scuro));}

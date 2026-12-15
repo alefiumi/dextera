@@ -105,7 +105,8 @@ gestionale**; dominio: **al contrario**, un indirizzo sul sito dell'ente (`dexte
   al massimo ~150 kB), logo negativo per il tema scuro e la schermata d'avvio (v0.178.0, `20270108090000_dextera_enti_logo_scuro.sql`; senza, il
   logo normale su un riquadro bianco), «Dimensione nel riquadro» di ogni logo (v0.179.0: al salvataggio il gestionale lo rimpicciolisce con un
   margine trasparente, così entra tutto nei riquadri arrotondati), colore e colore nel tema scuro (v0.179.0, `20270109090000_dextera_enti_colore_scuro.sql`;
-  «Automatico» = il colore schiarito). Lo vedono i membri dell'ente, chi apre il suo link d'ingresso e chi apre il suo dominio: schermata d'avvio (logo e
+  «Automatico» = il colore schiarito). Il colore va solo su pulsanti, barre e riquadri: i testi che in Dextera sono colorati restano del colore del
+  testo (`--acc-t` in `css/style.css`, v0.179.1); sopra il colore il testo è bianco o nero, quello con il contrasto più alto. Lo vedono i membri dell'ente, chi apre il suo link d'ingresso e chi apre il suo dominio: schermata d'avvio (logo e
   nome, «Ente · con Dextera»), titolo della pagina, logo nell'intestazione, colore principale (`--acc`, schiarito nel tema scuro). `js/marchio.js`
   (script classico dopo il foglio di stile) lo applica prima di disegnare dalla copia `dextera-marchio`; `js/enti.js` sceglie quale: dominio → ente
   della galassia che si studia (galassia non ancora scelta: il primo ente con il marchio) → link in attesa; nelle altre galassie, anche nel percorso completo, l'app resta Dextera (v0.177.1). L'icona dell'app installata e il suo

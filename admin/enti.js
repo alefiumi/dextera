@@ -133,25 +133,35 @@ function enteDet(){
 }
 /* ---------- marchio, dominio, intestazione, pagamenti (v0.177.0) ---------- */
 const appNome=d=>d.marchio&&d.marchio.nome!==d.nome?d.marchio.nome:'';
+// testo leggibile sopra il colore (bianco o nero, il contrasto più alto): stesso calcolo di js/marchio.js
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];};
+const suAcc=h=>/^#[0-9a-f]{6}$/i.test(h||'')&&(lum(h)+0.05)/0.05>1.05/(lum(h)+0.05)?'#111111':'#ffffff';
 function marchioHtml(d){
  const en=E(),m=d.marchio||{},lg=en.logo!==undefined?en.logo:(m.logo||null),ls=en.logoS!==undefined?en.logoS:(m.logo_scuro||null),dr=en.mdraft||{};
  // dr: quanto scritto nel modulo prima di scegliere o togliere il logo (che ridisegna la scheda)
  const v=(k,x)=>dr[k]!==undefined?dr[k]:x,col=v('colore',m.colore||'#0f766e'),nocol=v('nocol',!m.colore),
   cols=v('colore_scuro',m.colore_scuro||col),auto=v('auto',!m.colore_scuro),sc=v('scala',100),scs=v('scalas',100);
- const sl=(n,x)=>`<label class="f emsc">Dimensione nel riquadro <output>${x}%</output><input type="range" name="${n}" min="40" max="100" step="5" value="${x}"></label>`;
+ const sl=(n,x)=>`<label class="f emsc"><span>Dimensione nel riquadro <output>${x}%</output></span><input type="range" name="${n}" min="40" max="100" step="5" value="${x}"></label>`;
  return `<div class="box" aria-labelledby="em-t"><h3 id="em-t">🎨 Marchio e dominio</h3>
   <p class="small mut">Marchio completo: per i membri dell'ente (e per chi apre il suo link o il suo dominio) l'app prende nome, logo e colore dell'ente nella schermata d'avvio, nell'intestazione, nel titolo e nei pulsanti; Dextera resta come «con Dextera». Senza nome, logo e colore l'app resta Dextera.</p>
-  <form id="emarchf" aria-describedby="em-t">
-   <div class="row"><label class="f">Nome dell'app (vuoto = nome dell'ente)<input name="app_nome" maxlength="40" value="${e_(v('app_nome',appNome(d)))}" placeholder="${e_(d.nome)}"></label>
-    <label class="f">Colore<input type="color" name="colore" value="${e_(col)}"></label><label class="ck"><input type="checkbox" name="nocol"${nocol?' checked':''}> Senza colore (quello di Dextera)</label></div>
-   <div class="row"><label class="f">Colore nel tema scuro<input type="color" name="colore_scuro" value="${e_(cols)}"></label><label class="ck"><input type="checkbox" name="auto"${auto?' checked':''}> Automatico (il colore schiarito)</label></div>
-   <div class="row" style="align-items:center"><span class="emlogo">${lg?`<img src="${e_(lg)}" alt="Logo dell'ente">`:'<span class="small mut">Nessun logo</span>'}</span>
-    <button type="button" class="btn" data-a="elogo">🖼 Scegli il logo…</button><input type="file" id="elogof" accept="image/png,image/jpeg,image/webp" hidden>
-    ${lg?'<button type="button" class="btn" data-a="elogovia">Togli il logo</button>':''}<span class="small mut">PNG, JPEG o WebP; si riduce a 256 px.</span>${lg?sl('scala',sc):''}</div>
-   <div class="row" style="align-items:center"><span class="emlogo scuro">${ls?`<img src="${e_(ls)}" alt="Logo negativo dell'ente">`:'<span class="small">Nessun logo negativo</span>'}</span>
-    <button type="button" class="btn" data-a="elogos">🌙 Logo negativo…</button><input type="file" id="elogosf" accept="image/png,image/jpeg,image/webp" hidden>
-    ${ls?'<button type="button" class="btn" data-a="elogosvia">Togli il negativo</button>':''}<span class="small mut">Facoltativo: versione chiara del logo su fondo trasparente, per il tema scuro e la schermata d'avvio. Senza, lì si usa il logo normale su un riquadro bianco.</span>${ls?sl('scalas',scs):''}</div>
-   ${lg||ls?'<p class="small mut">Se il logo esce dal riquadro o tocca gli angoli arrotondati, abbassa «Dimensione nel riquadro»: al salvataggio il logo si rimpicciolisce con un margine trasparente intorno.</p>':''}
+  <form id="emarchf" class="emf" aria-describedby="em-t">
+   <label class="f">Nome dell'app (vuoto = nome dell'ente)<input name="app_nome" maxlength="40" value="${e_(v('app_nome',appNome(d)))}" placeholder="${e_(d.nome)}"></label>
+   <fieldset><legend>Colori</legend>
+    <div class="emc"><label class="f">Tema chiaro<input type="color" name="colore" value="${e_(col)}"></label><label class="ck"><input type="checkbox" name="nocol"${nocol?' checked':''}> Quello di Dextera (nessun colore)</label></div>
+    <div class="emc"><label class="f">Tema scuro<input type="color" name="colore_scuro" value="${e_(cols)}"></label><label class="ck"><input type="checkbox" name="auto"${auto?' checked':''}> Automatico (il colore schiarito)</label></div>
+    <p class="small mut">Il colore va su pulsanti, barre e riquadri: il testo sopra diventa bianco o nero, il più leggibile. I testi dell'app non prendono il colore (niente scritte blu o celesti): restano del colore normale del testo.</p>
+   </fieldset>
+   <fieldset><legend>Logo</legend>
+    <div class="emlc"><b class="small">Tema chiaro</b><span class="emlogo">${lg?`<img src="${e_(lg)}" alt="Logo dell'ente">`:'<span class="small mut">Nessun logo</span>'}</span>
+     <div class="row"><button type="button" class="btn" data-a="elogo">🖼 Scegli il logo…</button>${lg?'<button type="button" class="btn" data-a="elogovia">Togli</button>':''}</div>
+     <input type="file" id="elogof" accept="image/png,image/jpeg,image/webp" hidden>${lg?sl('scala',sc):''}
+     <span class="small mut">PNG, JPEG o WebP; si riduce a 256 px.</span></div>
+    <div class="emlc scuro"><b class="small">Tema scuro e schermata d'avvio</b><span class="emlogo scuro">${ls?`<img src="${e_(ls)}" alt="Logo negativo dell'ente">`:'<span class="small">Nessun logo negativo</span>'}</span>
+     <div class="row"><button type="button" class="btn" data-a="elogos">🌙 Logo negativo…</button>${ls?'<button type="button" class="btn" data-a="elogosvia">Togli</button>':''}</div>
+     <input type="file" id="elogosf" accept="image/png,image/jpeg,image/webp" hidden>${ls?sl('scalas',scs):''}
+     <span class="small">Facoltativo: versione chiara del logo su fondo trasparente. Senza, si usa il logo normale su un riquadro bianco.</span></div>
+    ${lg||ls?'<p class="small mut">Se il logo esce dal riquadro o tocca gli angoli arrotondati, abbassa «Dimensione nel riquadro»: al salvataggio il logo si rimpicciolisce con un margine trasparente intorno.</p>':''}
+   </fieldset>
    <label class="f">Dominio proprio (facoltativo)<input name="dominio" maxlength="120" value="${e_(v('dominio',d.dominio||''))}" placeholder="dextera.atm.it oppure lms.atm.it" autocomplete="off" spellcheck="false"></label>
    <details class="small"><summary>Come si attiva un dominio proprio</summary><ol>
     <li>L'ente crea sul suo dominio un indirizzo (es. <code>dextera.atm.it</code>) che porta a una copia di Dextera: GitHub Pages serve un solo dominio per sito, quindi serve un piccolo inoltro (per esempio un Worker di Cloudflare o un sito Netlify che fa da proxy verso alefiumi.github.io/dextera).</li>
@@ -161,7 +171,7 @@ function marchioHtml(d){
    <div class="row"><button class="btn acc">Salva marchio e dominio</button></div></form>
   ${d.marchio||lg||ls?`<p class="small mut" style="margin:10px 0 0">Anteprima (tema chiaro e tema scuro${en.logo!==undefined||en.logoS!==undefined?', con i loghi non ancora salvati':''}):</p><div class="row">${['chiaro','scuro'].map(t=>{
     const sc_=t==='scuro'&&ls,lo=t==='scuro'?(ls||lg):(lg||ls),neg=t==='scuro'?!!ls:!lg,k=(t==='scuro'?ls:lg)?(t==='scuro'?'scalas':'scala'):(t==='scuro'?'scala':'scalas'),c=t==='scuro'&&!nocol?(auto?col:cols):(nocol?'#0f766e':col);
-    return `<div class="emprev ${t}" style="--c:${e_(c)}" aria-hidden="true">${lo?`<span class="emimg"><img src="${e_(lo)}" alt="" data-k="${k}" style="transform:scale(${(k==='scalas'?scs:sc)/100})"${neg?' class="neg"':''}></span>`:''}<b>${e_(v('app_nome','')||m.nome||appNome(d))}</b><small>${e_(d.nome)} · con Dextera</small><span class="embtn">Pulsante</span></div>`;}).join('')}</div>`:''}</div>`;
+    return `<div class="emprev ${t}" style="--c:${e_(c)}" aria-hidden="true">${lo?`<span class="emimg"><img src="${e_(lo)}" alt="" data-k="${k}" style="transform:scale(${(k==='scalas'?scs:sc)/100})"${neg?' class="neg"':''}></span>`:''}<b>${e_(v('app_nome','')||m.nome||appNome(d))}</b><small>${e_(d.nome)} · con Dextera</small><span class="embtn" style="color:${suAcc(c)}">Pulsante</span></div>`;}).join('')}</div>`:''}</div>`;
 }
 function intestHtml(d){
  const i=d.intestazione||{};
@@ -213,7 +223,7 @@ export function entiChange(t){
  // scegliere un colore toglie «Senza colore» (prima restava spuntata e il colore non si salvava)
  if(t.name==='colore'&&t.form?.id==='emarchf'){t.form.elements.nocol.checked=false;return true;}
  if(t.name==='colore_scuro'&&t.form?.id==='emarchf'){t.form.elements.auto.checked=false;return true;}
- if((t.name==='scala'||t.name==='scalas')&&t.form?.id==='emarchf'){t.previousElementSibling&&(t.previousElementSibling.textContent=t.value+'%');
+ if((t.name==='scala'||t.name==='scalas')&&t.form?.id==='emarchf'){const o=t.closest('label')?.querySelector('output');if(o)o.textContent=t.value+'%';
   for(const i of document.querySelectorAll(`.emprev img[data-k=${t.name}]`))i.style.transform=`scale(${t.value/100})`;return true;}
  if(t.id!=='elogof'&&t.id!=='elogosf')return false;
  const f=t.files&&t.files[0],neg=t.id==='elogosf';t.value='';if(!f)return true;

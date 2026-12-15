@@ -14,10 +14,10 @@
    manifest e dai link in testa alla pagina. v0.184.0: si scelgono nel gestionale (scheda dell'ente, «📱 App installata», file SQL
    20270114090000_dextera_enti_app.sql) e li dà la Edge Function dextera-manifest (FN: manifest con start_url e scope https://<dominio>/,
    icone lette dal database). Si usa la funzione solo se il marchio salvato dice che l'ente ha un'icona (app_icona, dal file SQL): così l'app
-   funziona prima e dopo il file SQL e la funzione. Fino ad allora edu.aba2020.it usa ancora i file fissi di enti/<dominio>/ (DOMINI).
+   funziona prima e dopo il file SQL e la funzione. v0.186.2: tolti i file fissi di enti/edu.aba2020.it/ (DOMINI), l'icona è nel gestionale.
    Solo sui domini degli enti: su github.io e in locale i link restano quelli di Dextera. */
 (function(){
- var DOMINI={'edu.aba2020.it':'aba2020'},FN='https://zxtamxgmvtgvpgngecyz.supabase.co/functions/v1/dextera-manifest';
+ var FN='https://zxtamxgmvtgvpgngecyz.supabase.co/functions/v1/dextera-manifest';
  var h=location.hostname.toLowerCase();
  if(/(^|\.)github\.io$/.test(h)||h==='localhost'||h==='127.0.0.1'||h==='[::1]'||!/\./.test(h))return;
  function set(sel,attr,val){var el=document.querySelector(sel);if(el&&el.getAttribute(attr)!==val)el.setAttribute(attr,val);}
@@ -25,9 +25,6 @@
   if(m&&m.app_icona){var q=FN+'?d='+encodeURIComponent(h);
    set('link[rel="manifest"]','href',q);set('link[rel="icon"]','href',q+'&f=favicon');set('link[rel="apple-touch-icon"]','href',q+'&f=icona');
    set('meta[name="apple-mobile-web-app-title"]','content',(m.breve||m.nome).slice(0,15));}
-  else if(DOMINI[h]){var dir='enti/'+h+'/';
-   set('link[rel="manifest"]','href',dir+'manifest.webmanifest');set('link[rel="icon"]','href',dir+'favicon.png');
-   set('link[rel="apple-touch-icon"]','href',dir+'apple-touch-icon.png');set('meta[name="apple-mobile-web-app-title"]','content',(m&&m.breve)||DOMINI[h]);}
  }
  window.dexAppLink=link;
  var st=null;try{st=JSON.parse(localStorage.getItem('dextera-marchio')||'null');}catch(e){}
@@ -38,7 +35,7 @@
   setTimeout(function(){R.classList.remove('dexattesa');},8000);}
 })();
 (function(){
- var K='dextera-marchio',HEX=/^#[0-9a-f]{6}$/i,IMG=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/,orig=null,cur=null;
+ var K='dextera-marchio',HEX=/^#[0-9a-f]{6}$/i,IMG=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/,orig=null,cur=null,T0=document.title;
  function rgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});}
  function hex(a){return '#'+a.map(function(v){return ('0'+Math.round(Math.max(0,Math.min(255,v))).toString(16)).slice(-2);}).join('');}
  function mix(h,t,w){var a=rgb(h),b=rgb(t);return hex(a.map(function(v,i){return v+(b[i]-v)*w;}));}
@@ -82,7 +79,7 @@
  function dom(m){
   var g=document.querySelector('#gate .gbox'),gt=g&&g.querySelector('.gt'),tag=g&&g.querySelector('.gtag'),svg=g&&g.querySelector('svg.glogo'),
    b=document.getElementById('mbrand');
-  if(!orig)orig={title:document.title,gt:gt?gt.textContent:'',tag:tag?tag.textContent:''};
+  if(!orig)orig={title:T0,gt:gt?gt.textContent:'',tag:tag?tag.textContent:''};
   if(gt)gt.textContent=m?m.nome:orig.gt;
   // «Nascondi con Dextera» (v0.184.0, senza_dextera): resta solo il nome dell'ente, se è diverso da quello dell'app
   var en_=m&&m.ente&&m.ente!==m.nome?m.ente:'';
@@ -106,9 +103,14 @@
   // «Nascondi Dextera nel caricamento e nell'accesso» (v0.186.0, avvio_neutro): niente pianeta di Dextera ed elenco dei punti (la versione resta)
   document.documentElement.classList.toggle('dexneutro',!!(m&&m.avvio_neutro));
   if(m)document.documentElement.classList.remove('dexattesa');
+  document.documentElement.classList.remove('dexpre');
  }
  function applica(m){
   m=valido(m)?m:null;cur=m;style(m);
+  // v0.186.2: le classi su <html> subito, in testa alla pagina (prima si mettevano a DOMContentLoaded e il telefono faceva in tempo a mostrare
+  // per un attimo pianeta, nome e frase di Dextera); dexpre nasconde logo, nome e frase finché dom() non mette quelli dell'ente
+  var R=document.documentElement;R.classList.toggle('marchio',!!m);R.classList.toggle('dexneutro',!!(m&&m.avvio_neutro));
+  if(m&&document.readyState==='loading'){R.classList.add('dexpre');document.title=m.nome+(m.senza_dextera?'':' – con Dextera');}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){dom(cur);},{once:true});else dom(m);
  }
  window.dexMarchio=function(m){

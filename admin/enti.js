@@ -185,8 +185,6 @@ function marchioHtml(d){
    quella in uso ora, se non c'è) e della bozza. en.ad: bozza {src (canvas dell'immagine scelta), fsrc (favicon), icona, icona_m, favicon, sfondo,
    dim, ffondo, ftrasp, breve, senza, acc, accS, usa} finché non si salva. */
 const ICON_DIM=80;
-// domini con i file fissi di enti/<dominio>/ (DOMINI in js/marchio.js): finché l'ente non salva un'icona, l'app installata usa quelli
-const FISSI={'edu.aba2020.it':1};
 function appHtml(d){
  const en=E(),a=en.app,T='📱 App installata e schermata d\'accesso';
  if(!a)return `<div class="box"><h3>${T}</h3><p class="mut">Carico…</p></div>`;
@@ -195,12 +193,11 @@ function appHtml(d){
  const ic=v('icona',a.icona),im=v('icona_m',a.icona_m),fv=v('favicon',a.favicon),sf=v('sfondo',a.sfondo||'#ffffff'),senza=v('senza',!!a.senza_dextera),
   br=v('breve',a.breve||''),nome=a.nome||d.nome,dim=v('dim',ICON_DIM),ff=v('ffondo',a.colore||'#0f766e'),ft=v('ftrasp',false),
   acc=v('acc',a.accesso||null),accS=v('accS',a.accesso_scuro||null),usa=v('usa',a.accesso_usa||''),neutro=v('neutro',!!a.avvio_neutro);
- const dom=d.dominio,fisso=dom&&FISSI[dom],sotto=e_(br||nome.slice(0,15));
- // icona e favicon in uso ora se l'ente non ne ha salvata una
- const icOra=ic||(fisso?`../enti/${dom}/icon-512.png`:'../icons/icon-512.png'),imOra=im||ic||(fisso?`../enti/${dom}/icon-maskable-512.png`:'../icons/icon-512.png'),
-  fvOra=fv||ic||(fisso?`../enti/${dom}/favicon.png`:'../icons/icon-192.png');
+ const dom=d.dominio,sotto=e_(br||nome.slice(0,15));
+ // icona e favicon in uso ora se l'ente non ne ha salvata una: quelle di Dextera
+ const icOra=ic||'../icons/icon-512.png',imOra=im||ic||'../icons/icon-512.png',fvOra=fv||ic||'../icons/icon-192.png';
  const stato=(x,bz,y)=>`<small class="eapst">${bz?'Bozza, non ancora salvata':x?'Salvata':y}</small>`;
- const altIc=fisso?'In uso ora (file fisso del dominio)':'In uso ora: icona di Dextera';
+ const altIc='In uso ora: icona di Dextera';
  // schermata d'accesso: quale immagine si vede (stessa regola di js/marchio.js)
  const scelta=usa==='positivo'?(acc||accS):usa==='negativo'?(accS||acc):(accS||acc),neg=!!scelta&&scelta===accS;
  const lo=scelta||m.logo_scuro||m.logo,loNeg=scelta?neg:!!m.logo_scuro,tag=senza?(m.ente&&m.ente!==nome?m.ente:''):((d.nome&&d.nome!==nome?d.nome+' · ':'')+'con Dextera');
@@ -226,7 +223,7 @@ function appHtml(d){
    </fieldset>
    <fieldset><legend>Favicon (icona della scheda del browser)</legend>
     <div class="eapsez"><div class="eapprev chiaro" aria-hidden="true"><span class="eaptab"><img src="${e_(fvOra)}" alt="" width="16" height="16"><span>${e_(senza?nome:nome+' – con Dextera')}</span></span><img src="${e_(fvOra)}" alt="" class="eapfav"></div>
-     <div>${stato(fv,bz('favicon'),ic?'Uguale all\'icona dell\'app':fisso?'In uso ora (file fisso del dominio)':'In uso ora: favicon di Dextera')}
+     <div>${stato(fv,bz('favicon'),ic?'Uguale all\'icona dell\'app':'In uso ora: favicon di Dextera')}
       <div class="row"><button type="button" class="btn" data-a="efav">🔖 ${fv?'Cambia':'Scegli'} la favicon…</button>${fv?'<button type="button" class="btn" data-a="efavvia">Usa l\'icona dell\'app</button>':''}</div>
       <input type="file" id="efavf" accept="image/png,image/jpeg,image/webp" hidden>
       <span class="small mut">Facoltativa: senza, la scheda mostra l'icona dell'app rimpicciolita. Un logo bianco su fondo trasparente non si vede sulle schede chiare: mettilo su un fondo colorato.</span>

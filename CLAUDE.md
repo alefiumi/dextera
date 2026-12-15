@@ -1973,7 +1973,7 @@ percorso; l'ente non è un livello nuovo.
   Apache e nginx del sottodominio. Aggiunti anche: `https://edu.aba2020.it/**` nei Redirect URLs di Supabase, `edu.aba2020.it` negli hostname
   del widget Turnstile, `dominio` dell'ente nel gestionale, conteggio dei dispositivi dai domini degli enti (`20270113090000_dextera_conta_domini.sql`,
   applicato). Per il browser è un'altra app (installazione e dati locali separati da github.io).
-- **Nome e icona dell'app sul dominio dell'ente** (v0.183.0, scelta dell'autore): il manifest e le icone sono file fissi per dominio in
+- **(Superato in v0.186.2: cartella e `DOMINI` tolti, si usa il gestionale.)** **Nome e icona dell'app sul dominio dell'ente** (v0.183.0, scelta dell'autore): il manifest e le icone sono file fissi per dominio in
   `enti/<dominio>/` (`manifest.webmanifest` con `id`, `start_url` e `scope` "/", `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`,
   `apple-touch-icon.png`, `favicon.png`); il primo blocco di `js/marchio.js` (`DOMINI`) cambia in testa alla pagina i link del manifest,
   dell'icona e dell'icona di iPhone e il nome sotto l'icona (`apple-mobile-web-app-title`). Non sono in `APP_FILES`. Un dominio nuovo = cartella
@@ -1992,12 +1992,12 @@ percorso; l'ente non è un livello nuovo.
   `start_url`/`scope` `https://<dominio>/`, `&f=icona|icona_m|favicon` le immagini dal database, dominio sconosciuto = manifest di Dextera,
   icona mancante = rinvio a `icons/` del dominio. `js/marchio.js`: sui domini degli enti (non github.io, non locale) se il marchio ha
   `app_icona` i link di manifest, favicon e apple-touch-icon vanno alla funzione (CSP: `manifest-src` e `img-src` con supabase.co),
-  altrimenti i file fissi di `DOMINI` (solo edu.aba2020.it, da togliere quando l'icona di aba2020 è salvata nel gestionale); con
+  altrimenti restano quelli di Dextera (i file fissi di `DOMINI` per edu.aba2020.it sono stati tolti in v0.186.2); con
   `senza_dextera` titolo e schermata d'avvio senza «con Dextera». Ordine: app, file SQL, funzione pubblicata, e solo dopo si salva
   un'icona nel gestionale (con `app_icona` l'app chiede la funzione).
 - **Anteprime e immagine della schermata d'accesso** (v0.185.0, 15/12/2026, richiesta dell'autore): il riquadro diventa «📱 App installata e
   schermata d'accesso»; ogni parte (icona, favicon, accesso) ha accanto l'anteprima di quella salvata, della bozza o di quella in uso ora (file
-  fissi del dominio, `FISSI` in `admin/enti.js` come `DOMINI` in `js/marchio.js`, oppure Dextera). Immagine dell'accesso in positivo (su
+  fissi, tolti in v0.186.2, oppure Dextera). Immagine dell'accesso in positivo (su
   riquadro bianco) e in negativo (sul cielo), «Quale mostrare» se ci sono tutte e due (`accesso_usa`; senza scelta il negativo), anche larga
   (fino a 260×120, classe `gacc` in `css/style.css`); senza, restano i loghi del marchio. File SQL `20270115090000_dextera_enti_accesso.sql`:
   colonne `accesso_logo`, `accesso_logo_scuro`, `accesso_usa`; `private.ente_marchio` dà `accesso`, `accesso_scuro`, `accesso_usa`; le funzioni
@@ -2008,7 +2008,8 @@ percorso; l'ente non è un livello nuovo.
   nell'accesso» (colonna `avvio_neutro`, file SQL `20270116090000_dextera_enti_avvio.sql`, nel marchio): classe `dexneutro`, niente pianeta di
   Dextera ed elenco «Un universo… DexAtlante…»; restano nome e logo dell'ente. La versione («alpha 0.x») resta sempre, anche nella
   schermata d'accesso in fondo (v0.186.1, richiesta dell'autore; prima si vedeva solo durante il caricamento). Regole in fondo alla parte del marchio di
-  `css/style.css`. «Nascondi con Dextera» (`senza_dextera`) resta a parte: titolo, scritta sotto il nome, nome dell'app installata.
+  `css/style.css`. v0.186.2: le classi `marchio` e `dexneutro` e il titolo si mettono subito in testa alla pagina (`applica()`), con `dexpre`
+  che nasconde logo, nome e frase di Dextera fino a `dom()`: prima comparivano per un attimo sul telefono. «Nascondi con Dextera» (`senza_dextera`) resta a parte: titolo, scritta sotto il nome, nome dell'app installata.
 
 ## Pacchetti di contenuto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`)
 Dal gestionale si aggiungono giochi ed esercizi alla Palestra senza un rilascio dell'app (decisione dell'autore del 14/12/2026, «Sì, rilascio 1»;
@@ -2225,6 +2226,20 @@ Chiesta dall'autore perché l'app si sta diffondendo (scuole interessate a una v
   Registrazione con spunta obbligatoria (informativa letta, almeno 14 anni) e versione `PRIVACY_V` salvata nei metadati
   dell'utente; per Google un avviso sotto il pulsante. Impostazioni (⚙️) → "Privacy e dati": scarica i miei dati (JSON con dispositivo e
   server, `myData()`), cancella i dati da questo dispositivo, elimina l'account. Password di almeno 8 caratteri nell'app.
+
+## Da fare (richieste dell'autore del 15/12/2026, non ancora iniziate)
+Nell'ordine in cui le ha scritte l'autore; la priorità dichiarata è sui giochi del percorso LUISS (ultimo punto).
+- **Distribuzioni per gli enti su branch separati**: un branch per ente (come le versioni di un software), con gli aggiornamenti di `main` portati
+  anche lì. L'autore non è sicuro che sia una buona idea: prima di farlo valutare pro e contro e come tenere allineati i branch (merge o rebase
+  da `main`, cosa può essere diverso per ente). Oggi un ente si personalizza dal gestionale (marchio, app installata, galassie) con un solo codice.
+- **Centro di gestione con il fumetto di DEX**: punto centrale dell'app, assistente a tutto tondo. Dal fumetto di DEX sulla mappa, con uno swipe
+  stile selettore a ruota (come quello dei videogiochi MOBA per i segnali sulla mappa), si scelgono consigli, aiuto, chat, lezioni, notifiche ecc.
+- **Privacy e regolamento per ente**: informativa e regole specifiche per ogni ente, oltre a quelle di Dextera. **Da verificare subito**: su Dextera
+  ai nuovi utenti non viene chiesta l'accettazione (informativa e termini).
+- **Giochi su computer con l'impostazione delle domande di anatomia**: nel percorso e nella Palestra alcuni giochi su computer hanno ancora la
+  disposizione da telefono. Standard su computer: a sinistra quello che si deve guardare (modello 3D, immagine, grafico, formula da completare…),
+  a destra la domanda con le opzioni, come nelle domande di anatomia.
+- **Completare i giochi da inserire nell'app**, con priorità ai giochi per il percorso LUISS.
 
 ## Vincoli
 - Nel frontend va solo la chiave pubblica di Supabase. La chiave `service_role` non entra mai

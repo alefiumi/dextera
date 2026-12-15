@@ -1476,3 +1476,5 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 .dexattesa #gate svg.glogo,.dexattesa .gbox>.gt,.dexattesa .gbox>.gtag,.dexattesa .gfeat,
 .dexneutro #gate svg.glogo,.dexneutro .gfeat{display:none!important}
 .dexattesa #gate.busy .gbox .spin,.dexneutro #gate.busy .gbox .spin{display:block;margin:0 auto}
+/* v0.186.2: marchio salvato, pagina non ancora pronta (dexpre, messo in testa da js/marchio.js): niente logo, nome e frase di Dextera */
+.dexpre #gate svg.glogo,.dexpre .gbox>.gt,.dexpre .gbox>.gtag,.dexpre .gfeat{visibility:hidden}

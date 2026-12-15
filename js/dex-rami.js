@@ -6,6 +6,7 @@
    le diramazioni non parlano dove DEX tace (esami e prove in corso, DEX in silenzio).
    Questo modulo non tocca il DOM: si prova con node --test (docs/dex/voce.test.mjs). */
 import {POSE} from './dex-battute.js';
+import {IMG_RE} from './dex-immagini.js';
 
 // evento → nome per il gestionale, segnaposto che l'app sa riempire, condizioni che hanno senso, pulsante ammesso
 export const EVENTI=Object.freeze({
@@ -71,6 +72,10 @@ export function erroreRigaRamo(evento,x,misura=false){
  if(ign.length)return 'segnaposto sconosciuto {'+ign[0]+'}. '+(E&&E.vars.length?'Qui vale '+E.vars.map(v=>'{'+v+'}').join(' '):'Qui non ne valgono')+'.';
  if(/[{}]/.test(t.replace(/\{[a-z]+\}/g,'')))return 'le { } servono solo per i segnaposto.';
  if(!POSE.includes(x.p))return 'scegli la posa.';
+ if(x.img!=null){const g=x.img;   // v0.174.0: immagine o animazione caricata (la posa resta come riserva)
+  if(typeof g!=='object'||!Array.isArray(g.f)||!g.f.length||g.f.length>12||!g.f.every(f=>typeof f==='string'&&IMG_RE.test(f)))return 'immagine non valida (da 1 a 12 file).';
+  if(!Number.isInteger(g.ms)||g.ms<60||g.ms>2000)return 'durata di ogni immagine tra 60 e 2000 ms.';
+  if(!Number.isInteger(g.giri)||g.giri<0||g.giri>20)return 'ripetizioni tra 0 (sempre) e 20.';}
  if(misura){const n=parole(t);if(n<4||n>16)return n+(n===1?' parola':' parole')+', la misura è 4–16.';}
  return '';
 }
@@ -104,4 +109,4 @@ export function trovaRamo(rami,evento,ctx={},now=new Date(),visti=leggi()){
  return null;
 }
 // battute con i segnaposto riempiti, pronte per il fumetto
-export const passiDi=(r,vars={})=>r.righe.map(x=>({posa:x.p,testo:x.t.trim().replace(/\{(\w+)\}/g,(_,k)=>vars[k]!=null?String(vars[k]):'')}));
+export const passiDi=(r,vars={})=>r.righe.map(x=>({posa:x.p,...(x.img?{img:x.img}:{}),testo:x.t.trim().replace(/\{(\w+)\}/g,(_,k)=>vars[k]!=null?String(vars[k]):'')}));

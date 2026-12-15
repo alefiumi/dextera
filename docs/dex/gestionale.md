@@ -7,7 +7,7 @@ Chiesto dall'autore il 15/12/2026: una sezione del gestionale per verificare e m
 |---|---|---|
 | 1 | Battute dei momenti che esistono già: modifica, aggiunta, rimozione, «verificata», bozza, «Pubblica», versioni | fatto (v0.172.0) |
 | 2 | Diramazioni nuove: evento scelto da un elenco fisso (+ condizioni), battuta o dialogo con le pose di DEX, pulsante, frequenza | fatto (v0.173.0) |
-| 3 | Immagini caricate dal gestionale e animazioni (serie di immagini con velocità e ripetizioni; con «riduci movimento» solo l'ultima) | da fare |
+| 3 | Immagini caricate dal gestionale e animazioni (serie di immagini con velocità e ripetizioni; con «riduci movimento» solo l'ultima) | fatto (v0.174.0) |
 
 ## Solo il super amministratore (v0.172.1, file SQL `20261231090000_dextera_dex_super.sql`, scelta dell'autore il 15/12/2026)
 La sezione «🪐 DEX» e la sua voce nella guida compaiono solo al super amministratore (`SUPER_TABS` in `admin/admin.js`); sul server le
@@ -62,3 +62,23 @@ sul telefono per l'uso offline, CSP che non permette immagini da Supabase). Qui 
   Supabase (creazione, condizioni, errori, pulsante, ordine, salvataggio); app con diramazioni finte: Universo (dialogo con pulsante),
   pianeta («una volta sola»: la seconda volta torna la battuta di sempre), risposta sbagliata in una lezione. Fine lezione ed esame non
   provati nel browser. Niente su un telefono vero.
+
+## Rilascio 3: immagini e animazioni (v0.174.0, file SQL `20270102090000_dextera_dex_immagini.sql`)
+- **Cosa**: ogni battuta di una diramazione può avere un'immagine caricata dal gestionale al posto della posa di DEX: un file = immagine ferma,
+  da 2 a 12 file = animazione (ordine dei nomi dei file: `1.png`, `2.png`, … `10.png`), con la durata di ogni immagine (60–2000 ms) e quante
+  volte ripeterla (0 = sempre; finita, resta l'ultima). WebP, PNG o JPEG, al massimo 512 KB l'uno. La posa resta come riserva.
+- **Archivio**: Supabase Storage, archivio pubblico `dextera-dex` (leggono tutti, scrive solo il super amministratore: regola
+  `dextera_dex_super` con `interno.dex_super()`). Il nome di ogni file è l'impronta sha256 del contenuto (`img/<sha256>.<tipo>`): lo stesso file
+  caricato due volte non fa doppioni, e l'app scarta un file il cui contenuto non corrisponde al nome.
+- **App** (`js/dex-immagini.js`): dopo aver letto le diramazioni pubblicate scarica le immagini che mancano, le tiene in Cache Storage
+  (`dextera-dex-img`, valgono offline, contate in «Spazio usato» come «Immagini di DEX») e toglie quelle non più usate. Le mostra come `blob:`
+  (la CSP non permette immagini da Supabase; `connect-src` sì). Se un file manca (prima volta senza rete) DEX usa la posa. Un solo orologio
+  per tutte le animazioni della pagina (`animaDex()`), si ferma da solo; con «riduci movimento» si vede solo l'ultima immagine.
+- **Gestionale**: sotto ogni battuta «🖼 Immagine o animazione…» (o «Sostituisci…»), anteprima animata con le miniature, durata, ripetizioni,
+  «Togli l'immagine». Senza il file SQL il pulsante non c'è e il riquadro lo dice. I file caricati e poi non usati restano nell'archivio
+  (pochi KB; si tolgono dal pannello di Supabase, Storage → dextera-dex).
+- **Prove**: `node --test docs/dex/voce.test.mjs` (controlli dell'immagine, percorsi, sha256); SQL su PGlite (55 prove, anche 11 immagini
+  rifiutate e l'archivio creato pubblico, 512 KB, senza SVG); gestionale con un finto Supabase (caricamento di 3 file in ordine numerico, nome
+  = sha256 del contenuto, anteprima che si anima, durata non valida segnalata, salvataggio); app: scaricamento e copia (3 file), animazione
+  nel fumetto dell'Universo, passaggio alla battuta con la posa e ritorno, immagini dalla copia senza rete. Niente su un telefono vero e
+  niente caricamento sul vero Storage.

@@ -169,6 +169,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.172.0: battute di DEX nel gestionale (Contenuti → 🪐 DEX, `admin/dex.js`): modifica, «verificata», bozza, «Pubblica», versioni; l'app le legge con `js/dex-battute.js` (copia in `dextera-dex-battute`, ripiego sul codice). `ASSET` spostato in `dex-dialoghi.js`. SQL `20261230090000_dextera_dex_battute.sql` da applicare dopo la pubblicazione. Spiegazione in `docs/dex/gestionale.md`.
   v0.172.1: la sezione DEX del gestionale solo per il super amministratore (anche sul server: SQL `20261231090000_dextera_dex_super.sql`, da applicare).
   v0.173.0: diramazioni di DEX (evento + condizioni → battute con le pose, pulsante, frequenza) nel gestionale e nell'app (`js/dex-rami.js`, agganci in `path.js` e `lezione.js`). SQL `20270101090000_dextera_dex_rami.sql` da applicare dopo la pubblicazione. Immagini caricate e animazioni nel rilascio 3.
+  v0.174.0: immagini e animazioni caricate dal gestionale per le battute delle diramazioni (`js/dex-immagini.js`, archivio pubblico `dextera-dex`, nome = sha256, copia offline `dextera-dex-img`). SQL `20270102090000_dextera_dex_immagini.sql` da applicare dopo la pubblicazione.
   v0.152.0: riga di DEX di nuovo sopra la mappa ovunque; nuvolette in sovrimpressione sulla mappa.
   v0.151.0: ✕ per chiudere i fumetti di DEX; dialoghi a più battute (`passi`, «›»); presentazione di DEX una volta sola nell'Universo.
   v0.150.1: su computer la riga di DEX sta tra i riquadri a destra, la mappa resta in alto a sinistra.

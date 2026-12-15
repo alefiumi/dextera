@@ -204,3 +204,21 @@ test('diramazioni: controlli, condizioni, frequenza, ordine',async()=>{
  assert.equal(R.trovaRamo([b,a],'sbagliata',{satellite:'gamba'},d(3,3),{}).id,'a');
  assert.deepEqual(R.passiDi({righe:[{t:'Su {nome} si vola.',p:'felice'}]},{nome:'Femore'}),[{posa:'felice',testo:'Su Femore si vola.'}]);
 });
+
+// v0.174.0: immagini e animazioni caricate (js/dex-immagini.js)
+test('diramazioni: immagini e animazioni',async()=>{
+ const R=await import('../../js/dex-rami.js'),I=await import('../../js/dex-immagini.js');
+ const H='img/'+'a'.repeat(64)+'.webp',H2='img/'+'b'.repeat(64)+'.png';
+ const r=img=>({id:'x',nome:'X',evento:'giusta',freq:'sempre',cond:{},righe:[{t:'Ottimo lavoro, si continua così.',p:'felice',img}]});
+ assert.equal(R.erroreRamo(r({f:[H,H2],ms:150,giri:2}),true),'');
+ assert.equal(R.erroreRamo(r({f:[H],ms:150,giri:0}),true),'');
+ assert.match(R.erroreRamo(r({f:['../x.webp'],ms:150,giri:0})),/immagine/);
+ assert.match(R.erroreRamo(r({f:Array(13).fill(H),ms:150,giri:0})),/immagine/);
+ assert.match(R.erroreRamo(r({f:[H],ms:10,giri:0})),/durata/);
+ assert.match(R.erroreRamo(r({f:[H],ms:150,giri:30})),/ripetizioni/);
+ assert.deepEqual(I.percorsiDi([r({f:[H,H2,H],ms:150,giri:0}),{righe:[{t:'x'}]},null]),[H,H2]);
+ assert.equal(I.visDi({f:[H],ms:150,giri:0}),null);          // file non ancora scaricato: si usa la posa
+ assert.equal(I.visDi(null),null);
+ assert.deepEqual(R.passiDi(r({f:[H],ms:150,giri:0}))[0].img,{f:[H],ms:150,giri:0});
+ assert.equal(await I.sha256(new TextEncoder().encode('abc')),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+});

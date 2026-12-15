@@ -43,7 +43,7 @@ export async function offlineState(){
 /* Spazio occupato sul dispositivo (v0.171.0, chiesto dall'autore): le copie salvate da Dextera (cache del service worker) e i suoi dati
    in localStorage (solo le chiavi `dextera-`). Si misura qui, senza rete: ogni risposta salvata conta per la sua dimensione vera.
    navigator.storage.estimate() non basta: in Safari manca o conta anche altro, in Chrome gonfia le risposte di altri siti. */
-const PARTI=[['dextera-app-','App'],['dextera-content-','Contenuti delle lezioni'],['dextera-3d-',`Modelli 3D`],['dextera-pk-','Pacchetti scaricati'],['dextera-audio-','Musica e suoni']];
+const PARTI=[['dextera-app-','App'],['dextera-content-','Contenuti delle lezioni'],['dextera-3d-',`Modelli 3D`],['dextera-pk-','Pacchetti scaricati'],['dextera-audio-','Musica e suoni'],['dextera-dex-img','Immagini di DEX']];
 export async function spazioUsato(){
  const out=PARTI.map(([pre,nome])=>({pre,nome,b:0}));
  if(window.caches)for(const k of await caches.keys()){

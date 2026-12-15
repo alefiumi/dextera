@@ -6,6 +6,7 @@
 import {codice,erroreRiga,parole,POSE} from '../js/dex-battute.js';
 import {ASSET} from '../js/dex-dialoghi.js';
 import {EVENTI,CONDIZIONI,FREQ,AZIONI,NOME_DI,erroreRamo,erroreRigaRamo} from '../js/dex-rami.js';
+import {IMG_RE,urlPubblico,sha256,percorsiDi,animaDex} from '../js/dex-immagini.js';
 
 export const SQL_DEX='supabase/migrations/20261230090000_dextera_dex_battute.sql',SQL_RAMI='supabase/migrations/20270101090000_dextera_dex_rami.sql';
 let H=null;
@@ -13,6 +14,7 @@ export const initDex=h=>{H=h;};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 export const DEX_HINT={dextera_dex:'Battute non valide: ricarica la pagina e riprova.',dextera_dex_riga:'Una battuta non è valida (vuota, troppo lunga o con < >).',
  dextera_versione_dex:'Questa versione non esiste più: ricarica la pagina.',dextera_dex_ramo:'Una diramazione non è valida: controlla quelle segnate con ⚠️.'};
+export const SQL_IMG='supabase/migrations/20270102090000_dextera_dex_immagini.sql';
 const errD=e=>missing(e)?'Sul server manca il file '+SQL_DEX+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
 
 /* ---------- quando compare ogni momento (testi per chi usa il gestionale) ---------- */
@@ -61,7 +63,8 @@ export async function loadDex(){
  if(error){V.dx={err:errD(error)};if(V.tab==='dex')H.render();return;}
  const C=codice(),src=data?.bozza?.battute||data?.pubblicata?.battute||null,rs=data?.bozza?data.bozza.rami:data?.pubblicata?.rami;
  await mappa();
- V.dx={err:null,C,B:completa(C,src),bozza:data?.bozza||null,pub:data?.pubblicata||null,versioni:data?.versioni||[],dirty:false,R:JSON.parse(JSON.stringify(Array.isArray(rs)?rs:[])),ramiOk:!!data?.rami,openR:V.dx?.openR??null,
+ anteprime(Array.isArray(rs)?rs:[]);
+ V.dx={err:null,C,B:completa(C,src),bozza:data?.bozza||null,pub:data?.pubblicata||null,versioni:data?.versioni||[],dirty:false,R:JSON.parse(JSON.stringify(Array.isArray(rs)?rs:[])),ramiOk:!!data?.rami,imgOk:!!data?.img,openR:V.dx?.openR??null,
   filt:V.dx?.filt||'tutte',open:V.dx?.open||null,nuova:!data?.bozza};
  if(V.tab==='dex')H.render();
 }
@@ -148,7 +151,7 @@ async function salva(){
  const V=H.V,D=V.dx,B={};
  for(const [k,m] of Object.entries(D.B))B[k]={...(m.posa?{posa:m.posa}:{}),righe:m.righe.map(pulisci)};
  H.say('Salvo la bozza…');
- const R=(D.R||[]).map(r=>{const x={id:r.id,nome:r.nome.trim(),attivo:r.attivo!==false,evento:r.evento,freq:r.freq,cond:r.cond||{},righe:r.righe.map(pulisci)};if(r.azione)x.azione=r.azione;return x;});
+ const R=(D.R||[]).map(r=>{const x={id:r.id,nome:r.nome.trim(),attivo:r.attivo!==false,evento:r.evento,freq:r.freq,cond:r.cond||{},righe:r.righe.map(x=>{const y=pulisci(x);if(x.img)y.img={f:[...x.img.f],ms:x.img.ms,giri:x.img.giri};return y;})};if(r.azione)x.azione=r.azione;return x;});
  const {error}=await V.sb.rpc('dextera_admin_dex_salva',D.ramiOk?{p_battute:B,p_rami:R}:{p_battute:B});
  if(error){H.status(errD(error),true);return;}
  await loadDex();H.status('Bozza salvata. Nell\'app non cambia niente finché non pubblichi.');
@@ -228,7 +231,7 @@ function ramoHtml(D,r,i){
     <div class="row"><label class="f dxp">Posa<select id="${rid}-p" data-rx="p">${POSE.map(p=>`<option value="${p}"${p===x.p?' selected':''}>${NPOSA[p]||p}</option>`).join('')}</select></label>
     <label class="ck"><input type="checkbox" id="${rid}-ok" data-rx="ok"${x.ok?' checked':''}> ✔ Verificata</label>
     <button type="button" class="btn mini" data-a="dxrsu" aria-label="Sposta su la battuta ${j+1}"${j?'':' disabled'}>↑</button><button type="button" class="btn mini" data-a="dxrgiu" aria-label="Sposta giù la battuta ${j+1}"${j<r.righe.length-1?'':' disabled'}>↓</button>
-    <button type="button" class="btn mini" data-a="dxrtogli" aria-label="Togli la battuta ${j+1}"${r.righe.length>1?'':' disabled'}>Togli</button></div></li>`;}).join('')}</ol>
+    <button type="button" class="btn mini" data-a="dxrtogli" aria-label="Togli la battuta ${j+1}"${r.righe.length>1?'':' disabled'}>Togli</button></div>${imgHtml(D,x,rid,j)}</li>`;}).join('')}</ol>
   <div class="row"><button type="button" class="btn" data-a="dxrriga"${r.righe.length>=10?' disabled':''}>＋ Aggiungi battuta</button></div>
   ${E&&E.azione?`<fieldset><legend>Pulsante (facoltativo, all'ultima battuta)</legend><div class="fgrid">
    <label class="f">Cosa fa<select id="${id}-ap" data-rx="az:p"><option value="">nessun pulsante</option>${Object.entries(AZIONI).map(([k,t])=>`<option value="${k}"${r.azione?.p===k?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
@@ -242,6 +245,7 @@ function ramiHtml(D){
  return `<div class="box" aria-labelledby="dx-r"><h2 id="dx-r">Diramazioni</h2>
   <p>Una diramazione fa dire a DEX qualcosa di tuo in un momento preciso: per esempio auguri a Natale aprendo l'Universo, un incoraggiamento sbagliando in un satellite, un traguardo a 30 giorni di serie. Prende il posto della battuta di sempre di quel momento.</p>
   <p class="small mut">Per ogni momento vale la prima diramazione attiva dell'elenco le cui condizioni valgono («↑ Prima» per darle precedenza). Si salvano e si pubblicano insieme alle battute.</p>
+  ${D.ramiOk&&!D.imgOk?`<p class="small mut">Per caricare immagini e animazioni serve il file ${esc(SQL_IMG)} sul server: intanto DEX usa le sue pose.</p>`:''}
   ${D.ramiOk?'':`<p class="msg err">Sul server manca il file ${esc(SQL_RAMI)}: le diramazioni non si salvano finché l'autore non lo applica dallo SQL Editor di Supabase.</p>`}
   ${(D.R||[]).length?D.R.map((r,i)=>ramoHtml(D,r,i)).join(''):'<p class="mut">Nessuna diramazione.</p>'}
   <div class="row"><button type="button" class="btn" data-a="dxrnuova"${D.ramiOk?'':' disabled'}>＋ Nuova diramazione</button></div></div>`;
@@ -265,13 +269,16 @@ function campo(r,f,t){
 }
 function ramoInput(t){
  const D=H.V.dx,x=ramoDi(t);if(!x)return false;const f=t.dataset.rx;
+ if(f==='img:ms'||f==='img:giri'){const li=t.closest('li[data-j]'),r=D.R[x.i],g=r.righe[+li.dataset.j].img;if(g){g[f.slice(4)]=t.value===''?NaN:Number(t.value);sporca(D);aggiornaErr(D,x.i);const e=erroreRigaRamo(r.evento,r.righe[+li.dataset.j],true),p=li.querySelector('[id$="-e"]');if(p)p.textContent=e?'⚠️ '+e:'';const im=li.querySelector('img[data-fr]');if(im&&g.ms>=60){im.dataset.ms=g.ms;im.dataset.giri=g.giri|0;delete im.dataset.t0;}}return true;}
  if(!['nome','t','az:label','c:giorni','c:struttura','ore:da','ore:a','date:da','date:a'].includes(f))return false;
  campo(D.R[x.i],f,t);sporca(D);aggiornaErr(D,x.i);
  if(f==='t'){const li=t.closest('li[data-j]'),r=D.R[x.i],e=erroreRigaRamo(r.evento,r.righe[+li.dataset.j],true),p=li.querySelector('[id$="-e"]');if(p)p.textContent=e?'⚠️ '+e:'';}
  return true;
 }
 function ramoChange(t){
- const D=H.V.dx,x=ramoDi(t);if(!x)return false;D.openR=x.i;campo(D.R[x.i],t.dataset.rx,t);D.dirty=true;H.render();return true;
+ const D=H.V.dx,x=ramoDi(t);if(!x)return false;
+ if(t.dataset.rx==='img:file'){carica(D,x.i,+t.closest('li[data-j]').dataset.j,[...t.files]);t.value='';return true;}
+ if(t.dataset.rx==='img:ms'||t.dataset.rx==='img:giri')return true;D.openR=x.i;campo(D.R[x.i],t.dataset.rx,t);D.dirty=true;H.render();return true;
 }
 function ramoClick(a,b){
  const D=H.V.dx;
@@ -281,6 +288,52 @@ function ramoClick(a,b){
  if(a==='dxrsopra'||a==='dxrsotto'){const j=a==='dxrsopra'?x.i-1:x.i+1;if(j<0||j>=D.R.length)return;[D.R[x.i],D.R[j]]=[D.R[j],D.R[x.i]];D.openR=j;D.dirty=true;H.render();document.querySelector(`details.dxramo[data-r="${j}"] [data-a=${a}]`)?.focus();return;}
  if(a==='dxrriga'){if(r.righe.length>=10)return;r.righe.push({t:'',p:r.righe[r.righe.length-1]?.p||'curioso',ok:false});D.dirty=true;H.render();document.getElementById(`dxr-${x.i}-${r.righe.length-1}-t`)?.focus();return;}
  const li=b.closest('li[data-j]');if(!li)return;const j=+li.dataset.j;
+ if(a==='dxrimgx'){if(!confirm('Togliere l\'immagine da questa battuta? DEX torna alla posa scelta.'))return;delete r.righe[j].img;D.dirty=true;H.render();return;}
  if(a==='dxrtogli'){if(r.righe.length<2)return;r.righe.splice(j,1);D.dirty=true;H.render();return;}
  if(a==='dxrsu'||a==='dxrgiu'){const k=a==='dxrsu'?j-1:j+1;if(k<0||k>=r.righe.length)return;[r.righe[j],r.righe[k]]=[r.righe[k],r.righe[j]];D.dirty=true;H.render();document.getElementById(`dxr-${x.i}-${k}-t`)?.focus();return;}
+}
+
+/* ---------- rilascio 3 (v0.174.0): immagini e animazioni caricate ----------
+   Ogni file va nell'archivio pubblico dextera-dex con il nome = sha256 del contenuto (stesso file = stesso nome, niente doppioni). Anteprime come
+   blob: (la CSP del gestionale non permette immagini da Supabase). Più file insieme = animazione, nell'ordine dei nomi dei file. */
+const ANTE=new Map(),TIPI={'image/webp':'webp','image/png':'png','image/jpeg':'jpg'},MAXB=524288;
+async function anteprime(rami){
+ const ps=percorsiDi(rami).filter(p=>!ANTE.has(p));if(!ps.length)return;
+ await Promise.all(ps.map(async p=>{try{const r=await fetch(urlPubblico(p),{cache:'no-cache'});if(r.ok)ANTE.set(p,URL.createObjectURL(await r.blob()));}catch(e){}}));
+ if(H.V.dx&&H.V.tab==='dex')H.render();
+}
+function imgHtml(D,x,rid,j){
+ if(!D.imgOk&&!x.img)return '';
+ const g=x.img,esc=H.esc;let h='<div class="dxim">';
+ if(g&&Array.isArray(g.f)){
+  const u=g.f.map(p=>ANTE.get(p));const tutte=u.every(Boolean);
+  const anim=g.f.length>1&&tutte&&!matchMedia('(prefers-reduced-motion: reduce)').matches;if(anim)animaDex();
+  h+=`<div class="row">${tutte?`<img class="dex dxcus" src="${u[anim?0:u.length-1]}"${anim?` data-fr="${u.join(' ')}" data-ms="${g.ms}" data-giri="${g.giri|0}"`:''} width="64" height="64" alt="Anteprima${g.f.length>1?' dell\'animazione':' dell\'immagine'}">`:'<span class="mut small">Anteprima in arrivo…</span>'}
+   <span class="small">${g.f.length>1?`Animazione di ${g.f.length} immagini`:'Immagine ferma'}${g.f.length>1?` · <span class="dxfr">${u.map((v,k)=>v?`<img src="${v}" width="28" height="28" alt="Immagine ${k+1}">`:'').join('')}</span>`:''}</span></div>`;
+  if(g.f.length>1)h+=`<div class="fgrid"><label class="f">Ogni immagine (ms)<input type="number" min="60" max="2000" step="10" id="${rid}-ms" data-rx="img:ms" value="${Number.isFinite(g.ms)?g.ms:''}"></label>
+   <label class="f">Quante volte (0 = sempre)<input type="number" min="0" max="20" id="${rid}-gi" data-rx="img:giri" value="${Number.isFinite(g.giri)?g.giri:''}"></label></div>
+   <p class="small mut">Con «riduci movimento» attivo si vede solo l'ultima immagine.</p>`;
+  h+=`<div class="row"><button type="button" class="btn mini" data-a="dxrimgx">Togli l'immagine</button>`;
+ }else h+='<div class="row">';
+ if(D.imgOk)h+=`<label class="btn mini" for="${rid}-f">🖼 ${g?'Sostituisci':'Immagine o animazione'}…</label><input type="file" class="sr" id="${rid}-f" data-rx="img:file" multiple accept="image/webp,image/png,image/jpeg">`;
+ h+=`</div>${g?'':`<p class="small mut">Facoltativa: un file = immagine ferma; da 2 a 12 file = animazione, nell'ordine dei nomi. WebP, PNG o JPEG, al massimo 512 KB l'uno; quadrata, sfondo trasparente. Senza, DEX usa la posa.</p>`}</div>`;
+ return h;
+}
+async function carica(D,i,j,files){
+ if(!files.length)return;
+ if(files.length>12){H.status('Al massimo 12 immagini per un\'animazione.',true);return;}
+ files.sort((a,b)=>a.name.localeCompare(b.name,'it',{numeric:true}));
+ for(const f of files){if(!TIPI[f.type]){H.status('«'+f.name+'»: solo WebP, PNG o JPEG.',true);return;}if(f.size>MAXB){H.status('«'+f.name+'» supera 512 KB: rimpiccioliscila (bastano 256×256 px).',true);return;}}
+ H.status('Carico '+files.length+(files.length>1?' immagini…':' immagine…'));
+ const ps=[];
+ for(const f of files){
+  const b=await f.arrayBuffer(),p='img/'+await sha256(b)+'.'+TIPI[f.type];
+  if(!IMG_RE.test(p)){H.status('Nome del file non valido.',true);return;}
+  const {error}=await H.V.sb.storage.from('dextera-dex').upload(p,new Blob([b],{type:f.type}),{contentType:f.type,upsert:true,cacheControl:'31536000'});
+  if(error){H.status('Caricamento non riuscito: '+(error.message||error),true);return;}
+  if(!ANTE.has(p))ANTE.set(p,URL.createObjectURL(f));ps.push(p);
+ }
+ const r=D.R[i];if(!r||!r.righe[j])return;
+ const old=r.righe[j].img;r.righe[j].img={f:ps,ms:old?.ms||150,giri:old?.giri??0};
+ D.openR=i;D.dirty=true;H.render();H.status(ps.length>1?'Animazione caricata: ricordati di salvare.':'Immagine caricata: ricordati di salvare.');
 }

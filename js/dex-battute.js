@@ -6,6 +6,7 @@
    esistenti. Un momento senza battute valide, o assente, resta come nel codice. Le regole su quando DEX parla restano nel codice (dex-voce.js). */
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 import {DIALOGHI,TOUR,CONSIGLI,ASSET} from './dex-dialoghi.js';
+import {preparaImmagini} from './dex-immagini.js';
 
 const KEY='dextera-dex-battute';
 export const POSE=Object.keys(ASSET).filter(p=>p!=='icona'&&!p.startsWith('forma-'));
@@ -59,6 +60,8 @@ try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.battute){appli
 export const versioneBattute=()=>ver;
 // v0.173.0: diramazioni pubblicate insieme alle battute (js/dex-rami.js le controlla e le sceglie)
 export const ramiPubblicati=()=>RAMI;
+// v0.174.0: immagini e animazioni delle diramazioni, dalla copia sul telefono (subito) e poi dall'archivio
+if(RAMI.length)preparaImmagini(RAMI,{rete:false}).catch(()=>{});
 
 // rilegge l'ultima versione dal server; true se è cambiata
 export async function refreshDexBattute(ms=1500){
@@ -71,10 +74,10 @@ export async function refreshDexBattute(ms=1500){
   const c=await r.json();
   if(c===null){if(ver){try{localStorage.removeItem(KEY);}catch(e){}applicaBattute(null);ver=0;RAMI=[];return true;}return false;}
   if(!c||typeof c!=='object'||!c.battute)return false;
-  if((c.versione||0)===ver)return false;
+  if((c.versione||0)===ver){if(RAMI.length)preparaImmagini(RAMI).catch(()=>{});return false;}   // file non ancora scaricati (prima volta senza rete)
   const rami=Array.isArray(c.rami)?c.rami:[];
   try{localStorage.setItem(KEY,JSON.stringify({versione:c.versione||0,battute:c.battute,rami,t:Date.now()}));}catch(e){}
-  applicaBattute(c.battute);ver=c.versione||0;RAMI=rami;return true;
+  applicaBattute(c.battute);ver=c.versione||0;RAMI=rami;preparaImmagini(RAMI).catch(()=>{});return true;
  }catch(e){return false;}
  finally{clearTimeout(tm);}
 }

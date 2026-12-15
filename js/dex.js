@@ -12,6 +12,7 @@ import * as P from './percorso.js';
 import * as V from './dex-voce.js';
 import {ASSET} from './dex-dialoghi.js';
 import {passiDi} from './dex-rami.js';
+import {visDi,visHtml} from './dex-immagini.js';
 
 import {NOMI} from './nomi.js';
 export {NOMI};                 // nomi a tema: il file piccolo che usa anche l'atlante 3D
@@ -85,9 +86,9 @@ export function dexDialogo(parti,{cls='',coda=false,posa=null,azione=null}={}){
 /* v0.173.0: fumetto di una diramazione pubblicata dal gestionale (js/dex-rami.js): le sue battute con le sue pose (anche di notte). */
 export function dexRamo(r,vars={},{cls='',coda=false}={}){
  if(!V.parla()||!r)return '';
- const passi=passiDi(r,vars).filter(p=>p.testo&&ASSET[p.posa]);if(!passi.length)return '';
+ const passi=passiDi(r,vars).filter(p=>p.testo&&ASSET[p.posa]).map(p=>{const v=visDi(p.img);delete p.img;if(v)p.vis=v;return p;});if(!passi.length)return '';
  const az=r.azione?{p:r.azione.p,id:r.azione.id||'',label:r.azione.label}:null;
- const b=passi.length>1?{posa:passi[0].posa,poi:null,testo:passi[0].testo,passi}:{posa:passi[0].posa,poi:null,testo:passi[0].testo};
+ const b=passi.length>1?{posa:passi[0].posa,poi:null,testo:passi[0].testo,passi}:{posa:passi[0].posa,poi:null,testo:passi[0].testo,vis:passi[0].vis};
  return bolla(b,'ramo.'+r.id,cls,coda,null,az);
 }
 function bolla(b,momento,cls,coda,posa,azione){
@@ -95,10 +96,10 @@ function bolla(b,momento,cls,coda,posa,azione){
  const k=String(++DXK),dlg=b.passi&&b.passi.length>1;
  if(dlg)DLG.set(k,{passi:b.passi,i:0,coda});
  const p0=dlg?b.passi[0]:b;
- const img=coda?'':`<span class="dxslot"${!dlg&&b.poi&&ASSET[b.poi]?` data-poi="${escD(b.poi)}"`:''}>${dexImg(p0.posa,40)}</span>`;
+ const img=coda?'':`<span class="dxslot"${!dlg&&b.poi&&ASSET[b.poi]?` data-poi="${escD(b.poi)}"`:''}>${p0.vis?visHtml(p0.vis,40):dexImg(p0.posa,40)}</span>`;
  // v0.151.0: ✕ per chiudere il fumetto; nei dialoghi «›» per la battuta successiva (dexDlg)
  const nav=dlg?`<span class="dxnav"><button type="button" class="dxprev" hidden aria-label="Indietro: battuta precedente di ${NOMI.dex}">‹</button><small class="dxn" aria-hidden="true">1/${b.passi.length}</small><button type="button" class="dxnext" aria-label="Avanti: battuta successiva di ${NOMI.dex}">›</button></span>`:'';
- return `<div class="dxsay${coda?' dxsay-c':''}${dlg?' dxdlg':''} ${cls}" data-dxk="${k}" data-momento="${escD(momento)}" data-posa="${escD(p0.posa)}">${img}<span class="dxb"><span class="sr">${NOMI.dex}: </span><span class="dxtxt" aria-live="polite">${escD(p0.testo)}</span>${azione?`<button type="button" class="dxact" data-p="${escD(azione.p)}"${azione.id?` data-id="${escD(azione.id)}"`:''}${dlg?' hidden':''}>${escD(azione.label)}</button>`:''}${nav}<button type="button" class="dxx" aria-label="Chiudi il fumetto di ${NOMI.dex}">✕</button></span></div>`;
+ return `<div class="dxsay${coda?' dxsay-c':''}${dlg?' dxdlg':''} ${cls}" data-dxk="${k}" data-momento="${escD(momento)}" data-posa="${escD(p0.posa)}"${p0.vis?` data-vis="${escD(JSON.stringify(p0.vis))}"`:''}>${img}<span class="dxb"><span class="sr">${NOMI.dex}: </span><span class="dxtxt" aria-live="polite">${escD(p0.testo)}</span>${azione?`<button type="button" class="dxact" data-p="${escD(azione.p)}"${azione.id?` data-id="${escD(azione.id)}"`:''}${dlg?' hidden':''}>${escD(azione.label)}</button>`:''}${nav}<button type="button" class="dxx" aria-label="Chiudi il fumetto di ${NOMI.dex}">✕</button></span></div>`;
 }
 /* v0.151.0 (chiesto dall'autore): ogni fumetto si chiude con ✕ e resta chiuso anche se la schermata si ridisegna (stessa stringa, stesso
    data-dxk). Dialoghi: un momento con più battute (`passi` in dex-dialoghi.js) mostra una battuta per volta; «›» passa alla successiva con
@@ -117,7 +118,10 @@ function dlgShow(el,st,anim){
  // la posa: il DEX del fumetto, o con la coda quello della riga di sopra
  const slot=st.coda?el.closest('.dxtalk')?.previousElementSibling?.querySelector('.dxslot'):el.querySelector('.dxslot');
  const f=ASSET[p.posa];if(!slot||!f)return;
- const img=slot.querySelector('img.dex');if(!img)return;
+ // v0.174.0: immagine o animazione caricata dal gestionale (diramazioni): si sostituisce senza dissolvenza
+ const im0=slot.querySelector('img.dex');
+ if(p.vis||im0&&im0.classList.contains('dxcus')){slot.querySelectorAll('.dxov').forEach(o=>o.remove());if(im0)im0.outerHTML=p.vis?visHtml(p.vis,40):dexImg(p.posa,40);else slot.insertAdjacentHTML('afterbegin',p.vis?visHtml(p.vis,40):dexImg(p.posa,40));return;}
+ const img=im0;if(!img)return;
  if(!anim){img.src='img/dex/'+f;return;}
  slot.querySelectorAll('.dxov').forEach(o=>o.remove());slot.classList.remove('dx-on');
  const ov=document.createElement('span');ov.className='dxov';ov.setAttribute('aria-hidden','true');ov.innerHTML=dexImg(p.posa,40);slot.appendChild(ov);
@@ -156,6 +160,9 @@ export function dexPoi(root){
 // v0.142.0: con la nuvoletta a coda il DEX di sopra prende la posa del momento (es. assonnato di notte). talk: il contenitore .dxtalk.
 export function dexPosa(talk){
  const s=talk&&talk.querySelector('.dxsay-c'),img=talk&&talk.previousElementSibling?.querySelector('img.dex'),f=s&&ASSET[s.dataset.posa];
+ // v0.174.0: un'immagine caricata dal gestionale (diramazioni) prende il posto di DEX nella riga di sopra; senza, torna la posa
+ let v=null;try{v=s&&s.dataset.vis?JSON.parse(s.dataset.vis):null;}catch(e){}
+ if(img&&(v||img.classList.contains('dxcus'))){img.outerHTML=v?visHtml(v,40):dexImg(s?s.dataset.posa:'naturale',40);return;}
  if(img&&f)img.src='img/dex/'+f;
 }
 

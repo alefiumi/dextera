@@ -112,7 +112,7 @@ export function ammRender(L){
 function intro(L){
  const Rs=R(),p=L.prova,last=ultima(p.id),mm=s=>Math.round(s/60),part=p.id==='partenza';
  const ex=[0,...(Rs.extra||[])];
- $('panel').innerHTML=`<div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: torna all'universo" title="Torna all'universo"><span aria-hidden="true">‹</span> Indietro</button></div>
+ $('panel').innerHTML=`<div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: torna alla galassia" title="Torna alla galassia"><span aria-hidden="true">‹</span> Indietro</button></div>
   <div class="q" id="lq" tabindex="-1"><small>Galassia «Test di ammissione LUISS»</small><br><b>${esc(p.nome)}</b></div>
   ${part?'<p>Una fotografia del tuo punto di partenza, non un voto: alla fine vedi come vai in ogni area e da quale satellite conviene cominciare.</p>':''}
   <ul><li>${p.n} quesiti a risposta multipla (3 o 4 opzioni, una sola giusta), ${mm(p.sec)} minuti in tutto.</li>
@@ -187,7 +187,7 @@ function results(L){
   ${play.length||arr.length?`<div class="sub">Da dove ripartire</div>${play.map(t=>`<button class="btn alt" data-l="asat" data-id="${esc(t.id)}">Studia «${esc(t.nome)}»</button>`).join('')}${arr.length?`<p class="mut">In arrivo: ${esc(arr.map(t=>t.nome).join(', '))}.</p>`:''}`:''}
   <div class="sub">I quesiti, uno per uno</div><p class="mut">Prima quelli sbagliati e senza risposta, con il tempo che ci hai messo (lento: più del doppio di ${Math.round(per)} secondi). Quesiti da verificare con un docente.</p><ol class="srev">${order.map(j=>item(L.slots[j],j)).join('')}</ol>
   ${disclaimer()}
-  <button class="btn" data-l="aagain">Rifai la prova</button><button class="btn alt" data-l="quit">Torna all'universo</button></div>`;
+  <button class="btn" data-l="aagain">Rifai la prova</button><button class="btn alt" data-l="quit">Torna alla galassia</button></div>`;
  try{$('lq').focus({preventScroll:true});}catch(e){}
 }
 

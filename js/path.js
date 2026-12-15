@@ -160,7 +160,7 @@ function rwText(rw){
  return `🎉 ${[np?`${np} ${np===1?'passo fatto':'passi fatti'}`:'',ns?`${ns} ${ns===1?'satellite acceso':'satelliti accesi'}`:''].filter(Boolean).join(' e ')}! +${xp} XP`;
 }
 export function renderPath(){
- if(!P.ready()){$('panel').innerHTML=`<div class="path"><div class="h">Il tuo universo</div><p class="mut">I contenuti dell'universo non sono ancora su questo telefono: apri l'app una volta con la connessione.</p></div>`;return;}
+ if(!P.ready()){$('panel').innerHTML=`<div class="path"><div class="h">La tua galassia</div><p class="mut">I contenuti della galassia non sono ancora su questo telefono: apri l'app una volta con la connessione.</p></div>`;return;}
  if(app.L){renderLesson();return;} // renderLesson cambia figura se la domanda è di un altro corso
  if(!S.studio)return studioScreen(); // «Cosa studi?» alla prima apertura (fase 6)
  const rw=P.checkProgress();if(rw.length){save();head();toast(rwText(rw));}
@@ -170,7 +170,7 @@ export function renderPath(){
  const sat=ui.s&&P.satById(ui.s),pl=ui.p&&P.pianeti().find(p=>p.id===ui.p);
  if(ui.lvl==='satellite'&&!sat)ui.lvl='sistema';if(ui.lvl==='pianeta'&&!pl)ui.lvl='sistema';
  dxHtml=dexTalk(ui.lvl==='pianeta'?pl:null);
- const crumbs=ui.lvl==='universo'?[['universo','Universo']]:[['universo','Universo'],['sistema',C.nome]];
+ const crumbs=ui.lvl==='universo'?[['universo',galNome()]]:[['universo',galNome()],['sistema',C.nome]];
  const curP=ui.lvl==='satellite'?P.planetOf(sat):pl;
  if(ui.lvl==='pianeta'||ui.lvl==='satellite')crumbs.push(['pianeta',curP.nome,curP.id]);
  const host=ui.lvl==='satellite'&&P.hostOf(sat);if(host)crumbs.push(['satellite',host.nome,host.id]);
@@ -187,11 +187,14 @@ export function renderPath(){
  // telefono si vede solo «‹ <livello sopra>» (un solo indietro) e il luogo in cui sei lo dice la riga di DEX; su computer restano le briciole.
  const upNome=ui.lvl==='satellite'?(host?host.nome:curP.nome):ui.lvl==='pianeta'?C.nome:ui.lvl==='sistema'?galNome():'';
  const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro: ${esc(upNome)}" title="Torna a ${esc(upNome)}"><span class="pbk-i" aria-hidden="true">‹</span><span class="pbk-n" aria-hidden="true">${esc(upNome)}</span></button>`:'';
+ // v0.188.0 (chiesto dall'autore il 16/12/2026): dal pianeta e dal satellite un tasto 🪐 riporta subito all'inizio, la mappa della galassia
+ // (sul telefono; su computer c'è la prima briciola). Dal sistema basta «‹», che porta già lì.
+ const home=ui.lvl==='pianeta'||ui.lvl==='satellite'?`<button class="phome" data-p="lvl" data-lvl="universo" aria-label="Torna alla galassia: ${esc(galNome())}" title="Torna alla galassia">🪐</button>`:'';
  // v0.187.0: «DEX ti accompagna in» dice il luogo in cui sei (galassia, sistema, pianeta o satellite), non più sempre il sistema.
  // v0.152.0 (chiesto dall'autore): la riga di DEX torna sopra la mappa su ogni schermo; le nuvolette stanno sopra la mappa, in sovrimpressione
  // (CSS .pmain>.dxtalk): la mappa non si accorcia né scende. Nel satellite tutto resta nei riquadri a destra come prima.
  const dxAsk=V.parla()&&V.modo()==='copilota',dxBlock=dexGuida({...C,nome:ui.lvl==='universo'?galNome():ui.lvl==='pianeta'?curP.nome:ui.lvl==='satellite'?sat.nome:C.nome},dxAsk)+dxHtml,dxSide=ui.lvl==='satellite';
- $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
+ $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa della galassia"><div class="phead">${back}${bc}${home}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
   <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
  $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);dxVisto();
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
@@ -234,7 +237,7 @@ function dxVisto(){
  },400);
 }
 // v0.143.0 (chiesto dall'autore): anche nell'Universo la riga «DEX ti accompagna in <galassia>» sopra la mappa, con la nuvoletta sotto
-const galNome=()=>P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'Universo';
+const galNome=()=>P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'Galassia';
 // v0.145.1: un saluto di notte e uno di giorno (prima uno solo al giorno: dopo il saluto delle 2 quello del mattino non arrivava, e viceversa)
 /* v0.170.0 (DEX fase 4): i dati per i consigli, solo quelli che l'app ha già (sistemi scelti in «Cosa studi?»). Niente rete, niente stime. */
 function datiConsiglio(){
@@ -309,7 +312,7 @@ function infoHtml(g,pl){
    ${pbar(pl_lit,L.length)}<p class="pn">${pl_lit} accesi su ${L.length}</p>${glowHtml(pl)}
    <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${arrSats(pl)}${legend()}</div>${ST.studiaCard([[pl.id,'']])}${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
  }
- if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">${esc(window.dexMarchioAttivo?.()?.nome||'Universo')}</div><h2>Cosa studi?</h2></div></div>
+ if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">${esc(window.dexMarchioAttivo?.()?.nome||'Galassia')}</div><h2>Cosa studi?</h2></div></div>
   <p class="mut">Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM…): è lo stesso universo visto con lenti diverse e i progressi valgono in tutte. Ogni sistema solare è una materia: i pianeti sono le sue unità, i satelliti gli argomenti da studiare. I sistemi che segni vengono prima e da loro partono Continua e il Ripasso del giorno.</p>
   ${studioForm(P.percorsoId(),S.studio?.corsi||[],false)}
   ${pbar(lit,all.length)}<p class="pn">${esc(C.nome)}: ${lit} satelliti accesi su ${all.length}</p></div>`;
@@ -376,7 +379,7 @@ function studioScreen(){
  const d=draft||(draft={percorso:P.galassiaIniziale(),corsi:[]}); // chi è in un ente parte dalla sua galassia (v0.181.0)
  if(!P.percorsiCat().some(x=>x.id===d.percorso&&x.ok))d.percorso=P.galassiaIniziale(); // la lista può cambiare dopo (enti arrivati dal server)
  $('panel').innerHTML=`<div class="path pv-studio"><div class="card info studio"><div class="dxhd">${dexImg('curioso',64)}<div><div class="kick">Benvenuto nell'universo</div><h2 id="sth" tabindex="-1">Cosa studi?</h2></div></div>
-  <p class="mut">Scegli la galassia (il tuo percorso di studio) e i sistemi (le materie) che ti interessano: vengono prima sulla mappa e da loro partono Continua, la stella guida e il Ripasso del giorno. Gli altri sistemi restano aperti e i progressi valgono ovunque. Puoi cambiare quando vuoi dall'universo.</p>
+  <p class="mut">Scegli la galassia (il tuo percorso di studio) e i sistemi (le materie) che ti interessano: vengono prima sulla mappa e da loro partono Continua, la stella guida e il Ripasso del giorno. Gli altri sistemi restano aperti e i progressi valgono ovunque. Puoi cambiare quando vuoi dalla scheda Galassia.</p>
   ${studioForm(d.percorso,d.corsi,true)}
   <button class="btn" data-p="sgo">Inizia</button><button class="btn alt" data-p="sskip">Decidi dopo</button></div></div>`;
  try{$('sth').focus({preventScroll:true});}catch(e){}
@@ -492,7 +495,7 @@ function universeSvg(bw=ubox[0],bh=ubox[1]){
  const arr=(c,p)=>`<a href="#" data-p="arrivo" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: in arrivo, ${c.pianeti.length} pianeti. Tocca per vedere il programma"${ui.arr===c.id?' aria-current="true"':''}>
   ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+9}" class="hit"/>${disc(c,false)}${sun(0,0,18,c)}<circle cx="0" cy="0" r="18" fill="#05071a" opacity=".35"/>`,c)}${lab(c,p,'lab big dim','in arrivo')}</a>`;
  const P0=L.map((c,i)=>pos(i));const ci=L.indexOf(C);mapFocus=H>bh+1?(ci>=0?P0[ci]:[W/2,bh/2]):null;
- return `${svgOpen(H,'Universo dei sistemi',W)}${galaxy(W,H,hash(P.percorsoId()||'base'),W/2,UTOP+(H-UTOP)/2,true)}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
+ return `${svgOpen(H,'Galassia dei sistemi',W)}${galaxy(W,H,hash(P.percorsoId()||'base'),W/2,UTOP+(H-UTOP)/2,true)}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
 }
 function systemSvg(g){
  // pianeti su orbite ellittiche inclinate, ad angoli diversi (angolo aureo da un punto che dipende dal corso); intorno a ogni pianeta

@@ -381,7 +381,7 @@ export async function sync(full){
    A.studioMissing=m?'La scelta di «Cosa studi?» resta su questo telefono finché sul server non c\'è il file '+STUDIO_SQL+'.':'';if(!m)A.warn='Scelta dei sistemi non sincronizzata: riprovo più tardi.';}
   // percorso, impostazioni e segnalazioni (fase 1): se sul server mancano le tabelle restano in coda qui, senza bloccare il resto
   try{await syncPercorso(sb,uid,full);}catch(e){A.warn=/path_progress|dextera_settings|error_report|schema cache|does not exist|PGRST205|42P01/i.test((e.message||'')+(e.code||''))
-   ?'Progressi dell\'universo e segnalazioni restano su questo telefono finché sul server non c\'è il file supabase/migrations/20261121090000_dextera_percorso.sql.':'Progressi dell\'universo non sincronizzati: riprovo più tardi.';}
+   ?'Progressi della galassia e segnalazioni restano su questo telefono finché sul server non c\'è il file supabase/migrations/20261121090000_dextera_percorso.sql.':'Progressi della galassia non sincronizzati: riprovo più tardi.';}
   // calendario del ripasso (fase 2): stessa regola, con il suo file SQL
   try{await syncRipasso(sb,uid,full);}catch(e){A.warn=/review_items|schema cache|does not exist|PGRST205|42P01/i.test((e.message||'')+(e.code||''))
    ?'Il calendario del ripasso resta su questo telefono finché sul server non c\'è il file supabase/migrations/20261122090000_dextera_ripasso.sql.':'Ripasso non sincronizzato: riprovo più tardi.';}
@@ -437,7 +437,7 @@ export function clearPart(a){
 // Copertina, badge in vetrina e titolo scelto (fase 5) in dextera_profili: si leggono da sé e dagli amici accettati.
 // All'accesso vince la modifica più recente (S.prof.ct contro aggiornato_il); poi si invia quando cambia (S.prof.cu).
 export const BADGE_SQL='supabase/migrations/20261124090000_dextera_badge.sql';
-const BADGE_WARN='I badge nuovi dell\'universo e della Flotta restano su questo telefono finché sul server non c\'è il file '+BADGE_SQL+'.';
+const BADGE_WARN='I badge nuovi della galassia e della Flotta restano su questo telefono finché sul server non c\'è il file '+BADGE_SQL+'.';
 // v0.94.0: con il file dei gruppi anche la foto di copertina caricata (copertina_img; S.prof.bimg). Senza la colonna si manda il resto
 // e la foto resta qui (S.prof.bu = da mandare quando arriva il file). Una foto nascosta da un amministratore torna vuota dal server.
 let CIMG=null; // la colonna copertina_img c'è? (null = non ancora provato)

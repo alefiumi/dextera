@@ -1494,6 +1494,11 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   sul telefono (e tablet in verticale) al posto delle briciole c'è solo «‹ <livello sopra>» (`upNome` in `js/path.js`, un solo indietro) e il
   luogo in cui sei lo dice la riga «DEX ti accompagna in» (galassia, sistema, pianeta o satellite: prima diceva sempre il sistema). Su computer in
   orizzontale restano le briciole intere con «‹». Regole `.pbk-n` e `.phead .crumbs` in `css/style.css`.
+- **«Galassia» al posto di «Universo»** (v0.188.0, 16/12/2026, deciso dall'autore: il livello con i sistemi è la galassia scelta). Nei testi visibili
+  (scheda in basso, briciole, mappa, tour, aiuto, frasi di DEX, «Torna alla galassia» di lezioni e simulazioni) si dice «Galassia»; la prima briciola
+  è il nome della galassia (`galNome()`). «Universo» resta solo per l'insieme delle galassie («Benvenuto nell'universo», «compagno di viaggio in
+  questo universo», «lo stesso universo visto con lenti diverse»). Nel codice il livello si chiama ancora `universo` (`ui.lvl`, chiavi di DEX e del tour).
+  Tasto 🪐 (`.phome`) sul telefono dal pianeta e dal satellite: torna subito alla mappa della galassia.
 
 ## Notifiche (v0.106.0, file SQL `20261209090000_dextera_notifiche.sql`)
 Scelte dell'autore (01/12/2026): campanella in alto; per ora solo dentro l'app (niente notifiche push del telefono); ogni tipo di notifica,

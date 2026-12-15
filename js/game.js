@@ -49,7 +49,7 @@ function zoneHead(){
   return `<div class="zpl"><div class="sub">${esc(p.nome)}</div><div class="zlist">${ss.map(s=>{const a=P.zoneAvg(s);
    return `<button class="zchip" data-z="open" data-id="${esc(s.id)}" aria-label="${esc(s.nome)}: maestria media ${avgTxt(a)} su 3">${dot(a)}<span>${esc(s.nome)}</span></button>`;}).join('')}</div></div>`;}).join('');
  return `<div class="card zhead"><div class="ghero"><span class="gic" aria-hidden="true">🎯</span><div><div class="kick">Allenamento per zone</div><h2>Tocca una zona per allenarti</h2></div></div>
-  <p class="mut">${nn?'Tocca una parte del cervello: si apre la sua zona (un satellite del sistema Neurologia), con i giochi solo su quella.':'La figura è colorata per maestria (da beige a oro). Tocca un osso: si apre la sua zona, con i giochi solo su quella.'} Tutto fa salire la stessa maestria dell'Universo.</p>
+  <p class="mut">${nn?'Tocca una parte del cervello: si apre la sua zona (un satellite del sistema Neurologia), con i giochi solo su quella.':'La figura è colorata per maestria (da beige a oro). Tocca un osso: si apre la sua zona, con i giochi solo su quella.'} Tutto fa salire la stessa maestria della Galassia.</p>
   ${ws.length?`<button class="btn" data-z="weak">💪 Allenati sulle zone deboli</button><p class="mut zweak">${ws.length>1?'Le zone':'La zona'} più ${ws.length>1?'deboli':'debole'}:</p><div class="zlist zwl">${ws.map(s=>`<button class="zchip" data-z="open" data-id="${esc(s.id)}" aria-label="${esc(s.nome)}: maestria media ${avgTxt(P.zoneAvg(s))} su 3">${dot(P.zoneAvg(s))}<span>${esc(s.nome)}</span></button>`).join('')}</div>`:''}
   <details class="zall"><summary>Tutte le zone</summary>${pls}</details></div>`;
 }

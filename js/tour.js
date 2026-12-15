@@ -18,17 +18,17 @@ const KEY='dextera-tour',VER=3; // v0.168.0: 3 = tour guidato da DEX
 const $=id=>document.getElementById(id);
 
 export const STEPS=[
- {k:'benvenuto',ic:'👋',t:'Benvenuto in Dextera',nuovo:2,x:`Ti mostro in un minuto dove sta tutto. Ti accompagna <b>${NOMI.dex}</b>, il compagno di esplorazione: lo trovi nell'Universo e in ${NOMI.atlante}. Puoi saltare quando vuoi e rivedere il tour da <b>⚙️ → Aiuto</b>.`,
-  nt:`Novità: ${NOMI.dex} e ${NOMI.atlante}`,nx:`Ti accompagna <b>${NOMI.dex}</b>, il compagno di esplorazione: lo trovi nell'Universo e in ${NOMI.atlante}. Rivedi il tour intero quando vuoi da <b>⚙️ → Aiuto</b>.`},
+ {k:'benvenuto',ic:'👋',t:'Benvenuto in Dextera',nuovo:2,x:`Ti mostro in un minuto dove sta tutto. Ti accompagna <b>${NOMI.dex}</b>, il compagno di esplorazione: lo trovi nella Galassia e in ${NOMI.atlante}. Puoi saltare quando vuoi e rivedere il tour da <b>⚙️ → Aiuto</b>.`,
+  nt:`Novità: ${NOMI.dex} e ${NOMI.atlante}`,nx:`Ti accompagna <b>${NOMI.dex}</b>, il compagno di esplorazione: lo trovi nella Galassia e in ${NOMI.atlante}. Rivedi il tour intero quando vuoi da <b>⚙️ → Aiuto</b>.`},
  {k:'profilo',ic:'🧑',t:'Il tuo profilo',el:'#mering',round:true,x:'Tocca la foto per aprire il <b>Profilo</b>: badge, competenze e date degli esami. L\'anello dorato si riempie con l\'esperienza: quando è pieno sali di livello.'},
  {k:'serie',ic:'🔥',t:'Serie ed esperienza',el:'#lv',x:'<b>🔥</b> conta i giorni di fila in cui studi, <b>⭐</b> è l\'esperienza (XP) che hai guadagnato. Per tenere viva la serie basta l\'obiettivo del giorno.'},
  {k:'notifiche',ic:'🔔',t:'Notifiche',el:'#bell',x:'Traguardi, ripasso pronto, messaggi degli amici e dei docenti. Il numero rosso dice quante sono nuove.'},
  {k:'musica',ic:'🎵',t:'Musica e suoni',el:'#mus',x:'Musica da studio o da gioco, volume e suoni delle risposte. Si spegne quando vuoi.'},
  {k:'impostazioni',ic:'⚙️',t:'Impostazioni e aiuto',el:'#set',x:'Account, sfondo chiaro o scuro, uso offline, privacy e domande frequenti. Da qui puoi anche <b>rivedere questo tour</b>.'},
- {k:'universo',ic:'🪐',t:'Universo',el:'#tab-path',x:'Ogni <b>galassia</b> è un percorso di studio e ogni <b>sistema</b> solare una materia: <b>sistema → pianeta</b> (un\'unità) <b>→ satellite</b> (un argomento). Ogni satellite ha 6 passi: ossa, reperi, muscoli, connessioni, funzione e caso clinico. Finiti i passi il satellite si accende ✨.'},
- {k:'ripasso',ic:'📅',t:'Ripasso del giorno',el:'#panel [data-p="rip"]',x:'Quello che hai imparato torna dopo 1, 3, 7… giorni, così non lo dimentichi. Ogni giorno al massimo 10 domande, in cima all\'Universo: finirlo vale un giorno di serie.'},
+ {k:'universo',ic:'🪐',t:'Galassia',el:'#tab-path',x:'Ogni <b>galassia</b> è un percorso di studio e ogni <b>sistema</b> solare una materia: <b>sistema → pianeta</b> (un\'unità) <b>→ satellite</b> (un argomento). Ogni satellite ha 6 passi: ossa, reperi, muscoli, connessioni, funzione e caso clinico. Finiti i passi il satellite si accende ✨.'},
+ {k:'ripasso',ic:'📅',t:'Ripasso del giorno',el:'#panel [data-p="rip"]',x:'Quello che hai imparato torna dopo 1, 3, 7… giorni, così non lo dimentichi. Ogni giorno al massimo 10 domande, in cima alla Galassia: finirlo vale un giorno di serie.'},
  {k:'palestra',ic:'🏋️',t:'Palestra',el:'#tab-play',x:'Giochi liberi in 2D e sul modello 3D. Sul corpo tocca una zona della figura per allenarti proprio lì.'},
- {k:'atlante',ic:dexImg('icona',28),t:NOMI.atlante,el:'#tab-atlas',nuovo:2,x:'Il tuo <b>atlante anatomico</b>: la figura <b>2D</b> o il modello <b>3D</b> da ruotare, a strati. Mostra le strutture del sistema che stai studiando nell\'Universo.'},
+ {k:'atlante',ic:dexImg('icona',28),t:NOMI.atlante,el:'#tab-atlas',nuovo:2,x:'Il tuo <b>atlante anatomico</b>: la figura <b>2D</b> o il modello <b>3D</b> da ruotare, a strati. Mostra le strutture del sistema che stai studiando nella Galassia.'},
  {k:'flotta',ic:'🚀',t:'Flotta',el:'#tab-soc',x:'Amici e classifiche, la tua <b>casata</b> (una gara a squadre che dura una stagione) e gli <b>equipaggi</b>, piccoli gruppi con un obiettivo ogni settimana.'},
  {k:'fine',ic:'🎉',t:'Pronto!',el:'#panel [data-p="cont"]',x:'Comincia da <b>Continua</b>: ti porta al prossimo passo da fare. Buono studio!'}
 ];

@@ -10,7 +10,7 @@ import {IMG_RE} from './dex-immagini.js';
 
 // evento → nome per il gestionale, segnaposto che l'app sa riempire, condizioni che hanno senso, pulsante ammesso
 export const EVENTI=Object.freeze({
- universo:{nome:'Apertura dell\'Universo (al posto del saluto del giorno)',vars:[],cond:['galassia','sistema'],azione:true},
+ universo:{nome:'Apertura della Galassia (al posto del saluto del giorno)',vars:[],cond:['galassia','sistema'],azione:true},
  pianeta:{nome:'Si apre un pianeta',vars:['nome'],cond:['galassia','sistema','pianeta','nuovo'],azione:true},
  giusta:{nome:'Risposta giusta in una lezione',vars:['nome'],cond:['galassia','sistema','pianeta','satellite','struttura']},
  sbagliata:{nome:'Risposta sbagliata in una lezione',vars:['nome'],cond:['galassia','sistema','pianeta','satellite','struttura']},
@@ -54,7 +54,7 @@ export function erroreRamo(r,misura=false){
  for(const [i,x] of r.righe.entries()){const e=erroreRigaRamo(r.evento,x,misura);if(e)return 'Battuta '+(i+1)+': '+e;}
  if(r.azione!=null){
   const a=r.azione;
-  if(!E.azione)return 'Il pulsante vale solo all\'apertura dell\'Universo o di un pianeta.';
+  if(!E.azione)return 'Il pulsante vale solo all\'apertura della Galassia o di un pianeta.';
   if(!a||!AZIONI[a.p])return 'Pulsante non valido.';
   if(typeof a.label!=='string'||!a.label.trim()||a.label.length>40||!TXT.test(a.label))return 'Scrivi il testo del pulsante (fino a 40 caratteri).';
   if(a.p==='dxpl'&&(typeof a.id!=='string'||!/^[A-Za-z0-9._-]{1,120}$/.test(a.id)))return 'Scegli il pianeta del pulsante.';

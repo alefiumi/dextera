@@ -116,9 +116,9 @@ function gymEmpty(){
  const cat=P.percorsiCat(),gal=cat.find(g=>g.id===P.percorsoId())?.nome||'',ok=cat.filter(g=>g.ok&&!SENZA_GIOCHI.has(g.id)).map(g=>'«'+escH(g.nome)+'»');
  const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1];
  $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">Palestra</div><h2>Niente giochi in questa galassia</h2></div></div>${dexBolla('vuoto_palestra')}
-  <p>Al momento la Palestra non ha giochi per la galassia <b>«${escH(gal)}»</b>: si studia con le domande dell'Universo.</p>`+
+  <p>Al momento la Palestra non ha giochi per la galassia <b>«${escH(gal)}»</b>: si studia con le domande della Galassia.</p>`+
   (ok.length?`<p class="mut">I giochi della Palestra sono di anatomia: li trovi ${ok.length<2?'nella galassia':'nelle galassie'} ${el(ok)}.</p>`:'')+
-  `<button class="btn wide" data-go="path">🪐 Vai all'Universo</button>`+
+  `<button class="btn wide" data-go="path">🪐 Vai alla Galassia</button>`+
   // pacchetti del gestionale scritti per un sistema di questa galassia (dove.corsi): quiz e casi, senza figura (v0.154.0)
   (pk?`<div class="gym pkgym">${pk}</div>`:'')+'</div>';
 }
@@ -128,10 +128,10 @@ function atlasEmpty(x){
  const C=corsiConAtlante(),gal=P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'';
  const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1],n=escH(x.c.nome);
  $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">${escH(NOMI.atlante)} · ${escH(NOMI.atlanteSotto)}</div><h2>Niente da esplorare per ${n}</h2></div></div>${dexBolla('vuoto_atlante')}
-  <p>Il sistema che stai studiando, <b>${n}</b>, non ha figure né modelli nell'atlante: si studia con le domande dell'Universo.</p>`+
-  (C.length?`<p class="mut">In questa galassia l'atlante c'è per ${escH(el(C.map(c=>c.nome)))}. Apri uno di questi sistemi nell'Universo e ${escH(NOMI.atlante)} mostrerà le sue strutture.</p>`
+  <p>Il sistema che stai studiando, <b>${n}</b>, non ha figure né modelli nell'atlante: si studia con le domande della Galassia.</p>`+
+  (C.length?`<p class="mut">In questa galassia l'atlante c'è per ${escH(el(C.map(c=>c.nome)))}. Apri uno di questi sistemi nella Galassia e ${escH(NOMI.atlante)} mostrerà le sue strutture.</p>`
    :`<p class="mut">La galassia «${escH(gal)}» non ha sistemi di anatomia.</p>`)+
-  `<button class="btn wide" data-go="path">🪐 Vai all'Universo</button></div>`;
+  `<button class="btn wide" data-go="path">🪐 Vai alla Galassia</button></div>`;
 }
 // corso cambiato con DexAtlante aperto, o con la Palestra sul menu (non durante una partita o un allenamento)
 window.addEventListener('dextera-corso',()=>{if(app.tab==='atlas')setTab('atlas');else if(app.tab==='play'&&!app.G&&app.L?.tab!=='play')setTab('play');});

@@ -255,7 +255,9 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#lav{grid-area:f}#pw{grid-a
 .pback:focus-visible{outline:2px solid var(--acc)}
 /* v0.187.0: sul telefono al posto delle briciole un solo «‹ livello sopra» (il luogo attuale lo dice la riga di DEX); su computer le briciole */
 .phead .crumbs{display:none}.phead .seg2{margin-left:auto}
-.pback{display:flex;align-items:center;gap:2px;width:auto;max-width:calc(100% - 110px);min-width:44px;padding:0 8px 0 4px;text-align:left}
+.phome{flex:none;width:44px;height:44px;margin-left:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:22px;line-height:1;cursor:pointer}
+.phome+.seg2{margin-left:0}.phome:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pback{display:flex;align-items:center;gap:2px;width:auto;flex:0 1 auto;min-width:44px;overflow:hidden;padding:0 8px 0 4px;text-align:left}
 .pbk-i{flex:none;font-size:34px;line-height:1;padding-bottom:4px}
 .pbk-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.2 system-ui,sans-serif;color:var(--ink)}
 .lcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 14px 10px}
@@ -383,7 +385,7 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#lav{grid-area:f}#pw{grid-a
 .mapw{max-width:none}
 .pmain .map{max-width:none;width:100%;height:calc(var(--app-h,100svh) - 240px);max-height:none;aspect-ratio:auto}
 .pv-satellite .pmain{display:flex}.pv-satellite .pmain>:not(.phead){display:block}.pv-satellite .seg2{display:flex}
-.phead .crumbs{display:flex}.phead .seg2{margin-left:0}.pback{width:44px;padding:0 0 4px}.pbk-n{display:none}
+.phead .crumbs{display:flex}.phead .seg2{margin-left:0}.phome{display:none}.pback{width:44px;padding:0 0 4px}.pbk-n{display:none}
 .pside{display:flex;flex-direction:column;gap:12px}
 .pmain .lcard{max-height:calc(var(--app-h,100svh) - 190px);overflow:auto}
 }

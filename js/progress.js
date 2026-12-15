@@ -109,7 +109,7 @@ function compHtml(){
  const L=satList(c),lit=L.filter(x=>x.st==='acceso'||x.st==='brillante'||x.st==='ripassare').length;
  const sag=`<div class="card pfs"><div class="kick">Sagoma</div><h2>${lit} su ${L.length} satelliti accesi</h2>${chips}<div class="sagw">${sagoma(c)}</div>
   <ul class="legend aleg" aria-label="Colori della maestria">${['da studiare','iniziato','in corso','padroneggiato'].map((t,i)=>`<li><span class="mdot m${i}" aria-hidden="true">${i}</span>${t}</li>`).join('')}</ul>
-  <p class="mut">Tocca una zona o un simbolo per aprire il suo satellite nell'Universo.</p>
+  <p class="mut">Tocca una zona o un simbolo per aprire il suo satellite nella Galassia.</p>
   <details class="sats"><summary>Stato dei satelliti</summary><ul>${L.map(({s,st})=>`<li><button class="srow" data-pf="sat" data-id="${esc(s.id)}"><span class="sn">${esc(s.nome)}</span><small>${P.STATI[st]}</small></button></li>`).join('')}</ul></details></div>`;
  return [sag,comp];
 }

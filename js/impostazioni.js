@@ -66,7 +66,7 @@ function lookSec(){
 }
 /* DEX fase 3 (v0.141.0): quanto parla DEX, preferenza del dispositivo in localStorage `dextera-dex-mode` (dex-voce.js) */
 const DEXM={silenzioso:['🤫 Silenzioso','DEX resta nell\'app ma non parla.'],contestuale:['💬 Contestuale','Due parole dopo alcune risposte, sul risultato e nel primo accesso del giorno.'],
- copilota:['🧭 Copilota','Come contestuale, e nell\'Universo un pulsante per chiedere un consiglio a DEX.']};
+ copilota:['🧭 Copilota','Come contestuale, e nella Galassia un pulsante per chiedere un consiglio a DEX.']};
 function dexSec(){
  const m=dexModo();
  return sec('dex',dexImg('icona',28),NOMI.dex,`<fieldset class="setopt"><legend>Quanto parla</legend>${MODI.map(k=>`<label class="mopt${m===k?' on':''}"><input type="radio" name="set-dex" value="${k}" data-set="dexmode"${m===k?' checked':''}><span>${DEXM[k][0]}<small>${DEXM[k][1]}</small></span></label>`).join('')}</fieldset>
@@ -110,7 +110,7 @@ function classiSec(){
 }
 // domande frequenti: risposte brevi su come funziona l'app (niente dati anatomici)
 const FAQ=[
- ['Come funziona l\'Universo?','Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM) e ogni sistema solare una materia: i pianeti sono le unità, i satelliti gli argomenti. Ogni satellite ha dei passi (per esempio ossa, reperi, muscoli, caso clinico): ogni passo è una lezione breve. Finiti i passi il satellite si accende; con tutti i satelliti accesi si apre l\'esame del pianeta.'],
+ ['Come funziona la Galassia?','Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM) e ogni sistema solare una materia: i pianeti sono le unità, i satelliti gli argomenti. Ogni satellite ha dei passi (per esempio ossa, reperi, muscoli, caso clinico): ogni passo è una lezione breve. Finiti i passi il satellite si accende; con tutti i satelliti accesi si apre l\'esame del pianeta.'],
  ['Cos\'è il ripasso del giorno?','Le strutture che conosci tornano a intervalli sempre più lunghi (1, 3, 7, 14, 30 e 60 giorni). Il ripasso del giorno ne propone al massimo 10 e vale come giorno di serie. Se metti la data dell\'esame di un pianeta, i ripassi si avvicinano.'],
  ['Funziona senza connessione?','Sì. Apri l\'app una volta con la rete e aspetta il messaggio «Pronta»: da lì lezioni, Palestra e '+NOMI.atlante+' funzionano anche in modalità aereo. Classifiche, Flotta e notifiche dagli amici vogliono la rete; i progressi fatti offline partono appena torna.'],
  ['Mi serve un account?','No: senza account si gioca tutto e i progressi restano su questo dispositivo. Con un account (gratuito) li ritrovi su altri dispositivi, entri nelle classifiche e nella Flotta con gli amici.'],

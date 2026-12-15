@@ -136,10 +136,10 @@ export const DIALOGHI=Object.freeze({
   '{nome}, terra inesplorata. Curiosità accesa?']},
  vuoto_atlante:{posa:'curioso',frasi:[
   'Questo sistema si studia a quiz: l\'atlante vive negli altri.',
-  'Qui niente figure da esplorare. Le domande dell\'Universo aspettano.']},
+  'Qui niente figure da esplorare. Le domande della galassia aspettano.']},
  vuoto_palestra:{posa:'curioso',frasi:[
   'Qui niente giochi: questa galassia si allena sui quesiti.',
-  'Palestra vuota in questa galassia. I quesiti dell\'Universo fanno da allenamento.']},
+  'Palestra vuota in questa galassia. I quesiti della galassia fanno da allenamento.']},
 
  /* ---------- modalità copilota: toccando DEX nell'Universo (consigli generali, nessun dato dello studente: quelli sono la fase 4) ---------- */
  consiglio:{posa:'sornione',frasi:[
@@ -174,7 +174,7 @@ export const TOUR=Object.freeze({
   b('determinato','Tocca una zona del corpo per allenarti proprio lì.')],
  atlante:[b('sorpreso','Questo porta il mio nome: è il tuo atlante anatomico.'),
   b('curioso','Figura 2D o modello 3D da ruotare, a strati.'),
-  b('curioso',"Mostra le strutture del sistema che stai studiando nell'Universo.")],
+  b('curioso',"Mostra le strutture del sistema che stai studiando nella Galassia.")],
  flotta:[b('felice','Amici, classifiche e la tua casata: una gara a squadre per stagione.'),
   b('felice','Poi gli equipaggi: piccoli gruppi con un obiettivo ogni settimana.')],
  fine:[b('determinato','Ora tocca a te: Continua porta al prossimo passo.'),

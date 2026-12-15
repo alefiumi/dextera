@@ -1455,4 +1455,8 @@ button.mode.tile.pkchiuso[data-off]{cursor:pointer}
 .mbrand b{font-size:13px;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
 .mbrand[hidden]{display:none}
 img.glogo.gente{object-fit:contain;background:#fff;padding:8px;box-sizing:border-box}
+img.glogo.gente.neg{background:transparent;padding:0;box-shadow:none}
+.mbrand img.ms{display:none}.mbrand img.bianco{background:#fff;padding:2px 4px}
+:root[data-theme=dark] .mbrand img.ml{display:none}:root[data-theme=dark] .mbrand img.ms{display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mbrand img.ml{display:none}:root:not([data-theme=light]) .mbrand img.ms{display:block}}
 #gate:not(.busy) img.glogo.gente{width:112px;height:112px}

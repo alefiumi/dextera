@@ -48,7 +48,7 @@ export async function loadEnti(){
  H.render();
 }
 export async function openEnte(id){
- const en=E();en.open=id;en.det=null;en.find=null;en.logo=undefined;en.mdraft=null;en.paga=null;H.render();
+ const en=E();en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;H.render();
  const {data,error}=await H.V.sb.rpc('dextera_ente_scheda',{p_ente:id});
  if(en.open!==id)return;
  en.det=error?{err:errT(error)}:data;
@@ -134,7 +134,7 @@ function enteDet(){
 /* ---------- marchio, dominio, intestazione, pagamenti (v0.177.0) ---------- */
 const appNome=d=>d.marchio&&d.marchio.nome!==d.nome?d.marchio.nome:'';
 function marchioHtml(d){
- const en=E(),m=d.marchio||{},lg=en.logo!==undefined?en.logo:(m.logo||null),dr=en.mdraft||{};
+ const en=E(),m=d.marchio||{},lg=en.logo!==undefined?en.logo:(m.logo||null),ls=en.logoS!==undefined?en.logoS:(m.logo_scuro||null),dr=en.mdraft||{};
  // dr: quanto scritto nel modulo prima di scegliere o togliere il logo (che ridisegna la scheda)
  const v=(k,x)=>dr[k]!==undefined?dr[k]:x,col=v('colore',m.colore||'#0f766e'),nocol=v('nocol',!m.colore);
  return `<div class="box" aria-labelledby="em-t"><h3 id="em-t">🎨 Marchio e dominio</h3>
@@ -145,6 +145,9 @@ function marchioHtml(d){
    <div class="row" style="align-items:center"><span class="emlogo">${lg?`<img src="${e_(lg)}" alt="Logo dell'ente">`:'<span class="small mut">Nessun logo</span>'}</span>
     <button type="button" class="btn" data-a="elogo">🖼 Scegli il logo…</button><input type="file" id="elogof" accept="image/png,image/jpeg,image/webp" hidden>
     ${lg?'<button type="button" class="btn" data-a="elogovia">Togli il logo</button>':''}<span class="small mut">PNG, JPEG o WebP; si riduce a 256 px.</span></div>
+   <div class="row" style="align-items:center"><span class="emlogo scuro">${ls?`<img src="${e_(ls)}" alt="Logo negativo dell'ente">`:'<span class="small">Nessun logo negativo</span>'}</span>
+    <button type="button" class="btn" data-a="elogos">🌙 Logo negativo…</button><input type="file" id="elogosf" accept="image/png,image/jpeg,image/webp" hidden>
+    ${ls?'<button type="button" class="btn" data-a="elogosvia">Togli il negativo</button>':''}<span class="small mut">Facoltativo: versione chiara del logo su fondo trasparente, per il tema scuro e la schermata d'avvio. Senza, lì si usa il logo normale su un riquadro bianco.</span></div>
    <label class="f">Dominio proprio (facoltativo)<input name="dominio" maxlength="120" value="${e_(v('dominio',d.dominio||''))}" placeholder="dextera.atm.it oppure lms.atm.it" autocomplete="off" spellcheck="false"></label>
    <details class="small"><summary>Come si attiva un dominio proprio</summary><ol>
     <li>L'ente crea sul suo dominio un indirizzo (es. <code>dextera.atm.it</code>) che porta a una copia di Dextera: GitHub Pages serve un solo dominio per sito, quindi serve un piccolo inoltro (per esempio un Worker di Cloudflare o un sito Netlify che fa da proxy verso alefiumi.github.io/dextera).</li>
@@ -152,7 +155,8 @@ function marchioHtml(d){
     <li>Scrivi qui il dominio e salva: l'app aperta da lì mostra subito il marchio dell'ente, anche prima dell'accesso. Per entrare nell'ente serve comunque il codice.</li>
     <li>Progressi e accesso: l'account è lo stesso (si sincronizza), ma il telefono tiene una copia separata per ogni indirizzo.</li></ol></details>
    <div class="row"><button class="btn acc">Salva marchio e dominio</button></div></form>
-  ${d.marchio?`<div class="emprev" style="--c:${e_(m.colore||'#0f766e')}" aria-hidden="true">${m.logo?`<img src="${e_(m.logo)}" alt="">`:''}<b>${e_(m.nome)}</b><small>${e_(m.ente&&m.ente!==m.nome?m.ente+' · ':'')}con Dextera</small><span class="embtn">Pulsante</span></div>`:''}</div>`;
+  ${d.marchio?`<p class="small mut" style="margin:10px 0 0">Anteprima (tema chiaro e tema scuro):</p><div class="row">${['chiaro','scuro'].map(t=>{const lo=t==='scuro'?(m.logo_scuro||m.logo):(m.logo||m.logo_scuro),neg=t==='scuro'?!!m.logo_scuro:!m.logo;
+   return `<div class="emprev ${t}" style="--c:${e_(m.colore||'#0f766e')}" aria-hidden="true">${lo?`<img src="${e_(lo)}" alt=""${neg?' class="neg"':''}>`:''}<b>${e_(m.nome)}</b><small>${e_(m.ente&&m.ente!==m.nome?m.ente+' · ':'')}con Dextera</small><span class="embtn">Pulsante</span></div>`;}).join('')}</div>`:''}</div>`;
 }
 function intestHtml(d){
  const i=d.intestazione||{};
@@ -192,16 +196,18 @@ async function leggiLogo(file){
  return u;
 }
 export function entiChange(t){
- if(t.id!=='elogof')return false;
- const f=t.files&&t.files[0];t.value='';if(!f)return true;
- leggiLogo(f).then(u=>{bozzaMarchio();E().logo=u;H.render();H.say('Logo pronto: «Salva marchio e dominio» per tenerlo.');}).catch(e=>H.status('Logo non letto: '+(e.message||e)+'.',true));
+ // scegliere un colore toglie «Senza colore» (prima restava spuntata e il colore non si salvava)
+ if(t.name==='colore'&&t.form?.id==='emarchf'){t.form.elements.nocol.checked=false;return true;}
+ if(t.id!=='elogof'&&t.id!=='elogosf')return false;
+ const f=t.files&&t.files[0],neg=t.id==='elogosf';t.value='';if(!f)return true;
+ leggiLogo(f).then(u=>{bozzaMarchio();E()[neg?'logoS':'logo']=u;H.render();H.say((neg?'Logo negativo pronto':'Logo pronto')+': «Salva marchio e dominio» per tenerlo.');}).catch(e=>H.status('Logo non letto: '+(e.message||e)+'.',true));
  return true;
 }
 async function salvaDati(p,ok){
  const en=E();H.say('Salvo…');
  const {data,error}=await H.V.sb.rpc('dextera_admin_ente_dati',{p_ente:en.open,p});
  if(error){H.status(errM(error),true);return;}
- en.det=data;en.logo=undefined;en.mdraft=null;H.render();H.say(ok);loadEnti();
+ en.det=data;en.logo=undefined;en.logoS=undefined;en.mdraft=null;H.render();H.say(ok);loadEnti();
 }
 function collegaHtml(d){
  const en=E(),cl=en.classi.filter(c=>c.ente!==d.id),of=en.offerte.filter(o=>o.ente!==d.id);
@@ -240,6 +246,7 @@ export function entiSubmit(f){
  if(id==='ecollf'){const [t,x]=String(f.x.value).split(':');coll(t,x,E().open);return true;}
  if(id==='emarchf'){const F=f.elements,en=E(),p={app_nome:F.app_nome.value.trim(),colore:F.nocol.checked?'':F.colore.value,dominio:F.dominio.value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'')};
   if(en.logo!==undefined)p.logo=en.logo||'';
+  if(en.logoS!==undefined)p.logo_scuro=en.logoS||'';
   salvaDati(p,'Marchio salvato: i membri lo vedono alla prossima apertura dell\'app con la rete.');return true;}
  if(id==='eintf'){const F=f.elements,p={};for(const k of ['intestazione','codice','indirizzo','email','telefono','firmatario','firmatario_ruolo','sigla'])p[k]=F[k].value.trim();
   p.sigla=p.sigla.toUpperCase();p.incassa=F.incassa.checked;
@@ -280,6 +287,8 @@ export async function entiClick(a,b){
   case 'ecsv':csv();break;
   case 'euser':V.tab='utenti';V.chosen=true;H.render();await H.loadUser(b.dataset.id);break;
   case 'elogo':H.$('elogof')?.click();break;
+  case 'elogos':H.$('elogosf')?.click();break;
+  case 'elogosvia':bozzaMarchio();en.logoS=null;H.render();H.say('Logo negativo tolto: «Salva marchio e dominio» per confermare.');break;
   case 'elogovia':bozzaMarchio();en.logo=null;H.render();H.say('Logo tolto: «Salva marchio e dominio» per confermare.');break;
   case 'epaga':en.paga=b.dataset.id||null;H.render();if(en.paga)document.querySelector('#epagaf [name=metodo]')?.focus();break;
   case 'ericev':{const x=(en.det?.rate||[]).find(r=>r.id===b.dataset.id);if(x?.ricevuta){scaricaRicevuta(x.ricevuta);H.say('Ricevuta '+x.ricevuta.numero+' scaricata.');}}break;

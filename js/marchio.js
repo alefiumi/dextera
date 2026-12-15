@@ -3,9 +3,11 @@
    pagina, pulsanti e colore principale, riquadro «Cosa studi?» dell'Universo. Dextera resta solo come «con Dextera».
    Script classico caricato in testa a index.html (come tema.js): applica subito il marchio salvato in «dextera-marchio», prima di disegnare,
    così la schermata d'avvio non mostra Dextera per un attimo. enti.js sceglie il marchio e chiama window.dexMarchio(m | null).
-   m = {nome, ente, logo (data:image/…), colore (#rrggbb)}. */
+   m = {nome, ente, logo (data:image/…), logo_scuro (negativo per il tema scuro, v0.178.0), colore (#rrggbb)}.
+   Logo: nell'intestazione il normale nel tema chiaro e il negativo nel tema scuro (classi ml/ms, regole in css/style.css); nella schermata
+   d'avvio (sempre scura) il negativo senza riquadro, altrimenti il normale su un riquadro bianco. */
 (function(){
- var K='dextera-marchio',HEX=/^#[0-9a-f]{6}$/i,orig=null,cur=null;
+ var K='dextera-marchio',HEX=/^#[0-9a-f]{6}$/i,IMG=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/,orig=null,cur=null;
  function rgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});}
  function hex(a){return '#'+a.map(function(v){return ('0'+Math.round(Math.max(0,Math.min(255,v))).toString(16)).slice(-2);}).join('');}
  function mix(h,t,w){var a=rgb(h),b=rgb(t);return hex(a.map(function(v,i){return v+(b[i]-v)*w;}));}
@@ -21,7 +23,7 @@
    ':root[data-theme=dark]{--acc:'+d+';--on-acc:'+on(d)+'}';
  }
  function valido(m){return m&&typeof m==='object'&&typeof m.nome==='string'&&m.nome.length>0&&m.nome.length<=60
-  &&(!m.logo||/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(m.logo))&&(!m.colore||HEX.test(m.colore));}
+  &&(!m.logo||IMG.test(m.logo))&&(!m.logo_scuro||IMG.test(m.logo_scuro))&&(!m.colore||HEX.test(m.colore));}
  function style(m){
   var s=document.getElementById('dex-marchio');
   if(!m||!m.colore){if(s)s.remove();return;}
@@ -35,13 +37,16 @@
   if(gt)gt.textContent=m?m.nome:orig.gt;
   if(tag)tag.textContent=m?((m.ente&&m.ente!==m.nome?m.ente+' · ':'')+'con Dextera'):orig.tag;
   var im=g&&g.querySelector('img.glogo');
-  if(m&&m.logo){if(!im&&svg){im=document.createElement('img');im.className='glogo gente';im.alt='';im.width=88;im.height=88;svg.after(im);}if(im)im.src=m.logo;if(svg)svg.style.display='none';}
+  var gl=m&&(m.logo_scuro||m.logo);
+  if(gl){if(!im&&svg){im=document.createElement('img');im.alt='';im.width=88;im.height=88;svg.after(im);}if(im){im.className='glogo gente'+(m.logo_scuro?' neg':'');im.src=gl;}if(svg)svg.style.display='none';}
   else{if(im)im.remove();if(svg)svg.style.display='';}
   if(g)g.classList.toggle('marchio',!!m);
   if(b){
    b.hidden=!m;b.title=m?m.nome:'';
    b.innerHTML='';
-   if(m){if(m.logo){var i=document.createElement('img');i.src=m.logo;i.alt=m.nome;b.appendChild(i);}else{var s=document.createElement('b');s.textContent=m.nome;b.appendChild(s);}}
+   if(m){if(m.logo||m.logo_scuro){
+     var L=[[m.logo||m.logo_scuro,'ml'],[m.logo_scuro||m.logo,m.logo_scuro?'ms':'ms bianco']];
+     L.forEach(function(x){var i=document.createElement('img');i.src=x[0];i.alt=m.nome;i.className=x[1];b.appendChild(i);});}else{var s=document.createElement('b');s.textContent=m.nome;b.appendChild(s);}}
   }
   document.title=m?m.nome+' – con Dextera':orig.title;
   document.documentElement.classList.toggle('marchio',!!m);
@@ -51,7 +56,7 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){dom(cur);},{once:true});else dom(m);
  }
  window.dexMarchio=function(m){
-  m=valido(m)?{nome:m.nome,ente:m.ente||'',logo:m.logo||null,colore:m.colore||null}:null;
+  m=valido(m)?{nome:m.nome,ente:m.ente||'',logo:m.logo||null,logo_scuro:m.logo_scuro||null,colore:m.colore||null}:null;
   if(JSON.stringify(m)===JSON.stringify(cur))return;
   try{if(m)localStorage.setItem(K,JSON.stringify(m));else localStorage.removeItem(K);}catch(e){}
   applica(m);

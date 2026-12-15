@@ -165,6 +165,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.168.0: il tour lo guida DEX (battute in `TOUR` di `dex-dialoghi.js`, approvate dall'autore; primo passo = `presentazione`, non più un fumetto nell'Universo, con DEX mutaforma che passa per tutte le forme: `giroForme()` in `tour.js`); `guida.js` accetta `passi:[{ic,x}]` per passo; testo dei fumetti `.dxtxt` (prima `.dxt`, la stessa classe del tour che lo rendeva fisso a tutto schermo).
   v0.169.0: dal Profilo una voce della maestria con un sistema aperto senza atlante apre la schermata «Niente da esplorare» (deciso dall'autore); confermati «corso = sistema» e 3D pulito al cambio di corso.
   v0.170.0: DEX fase 4, consigli sui dati veri (`consigliDa()` in `dex-voce.js`, `datiConsiglio()` in `path.js`, `CONSIGLI` in `dex-dialoghi.js`, pulsante `.dxact`, `dexDialogo()` in `dex.js`); dettagli in `docs/dex/roadmap.md`.
+  v0.171.0: Impostazioni → App e uso offline mostra lo spazio occupato sul dispositivo, per parti (`spazioUsato()` in `install.js`: cache `dextera-*` e chiavi `dextera-` di localStorage). DEX fase 5 (AI) in attesa finché l'autore non la chiede (15/12/2026).
   v0.152.0: riga di DEX di nuovo sopra la mappa ovunque; nuvolette in sovrimpressione sulla mappa.
   v0.151.0: ✕ per chiudere i fumetti di DEX; dialoghi a più battute (`passi`, «›»); presentazione di DEX una volta sola nell'Universo.
   v0.150.1: su computer la riga di DEX sta tra i riquadri a destra, la mappa resta in alto a sinistra.

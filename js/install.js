@@ -40,6 +40,23 @@ export async function offlineState(){
  const models=!!mc&&!!(await (await caches.open(mc)).match(new URL('atlante/.offline-completo',location.href).href));
  return {app,models};
 }
+/* Spazio occupato sul dispositivo (v0.171.0, chiesto dall'autore): le copie salvate da Dextera (cache del service worker) e i suoi dati
+   in localStorage (solo le chiavi `dextera-`). Si misura qui, senza rete: ogni risposta salvata conta per la sua dimensione vera.
+   navigator.storage.estimate() non basta: in Safari manca o conta anche altro, in Chrome gonfia le risposte di altri siti. */
+const PARTI=[['dextera-app-','App'],['dextera-content-','Contenuti delle lezioni'],['dextera-3d-',`Modelli 3D`],['dextera-pk-','Pacchetti scaricati'],['dextera-audio-','Musica e suoni']];
+export async function spazioUsato(){
+ const out=PARTI.map(([pre,nome])=>({pre,nome,b:0}));
+ if(window.caches)for(const k of await caches.keys()){
+  const p=out.find(x=>k.startsWith(x.pre));if(!p)continue;
+  const c=await caches.open(k);
+  for(const req of await c.keys()){const r=await c.match(req);if(!r)continue;const n=+r.headers.get('content-length');p.b+=n>0?n:(await r.blob()).size;}
+ }
+ let ls=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('dextera-'))ls+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}
+ out.push({pre:'',nome:'Progressi e impostazioni',b:ls});
+ const parti=out.filter(x=>x.b>0);
+ return {tot:parti.reduce((a,x)=>a+x.b,0),parti};
+}
+export const misura=b=>b>=1048576?(b/1048576).toLocaleString('it-IT',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(b/1024)).toLocaleString('it-IT')+' KB';
 export async function offlineReady(){const o=await offlineState();return o.app&&o.models;}
 
 // versione dell'app («alpha v0.68.1»), letta dal nome della cache dell'app (la scrive sw.js): c'è anche offline

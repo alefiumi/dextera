@@ -6,7 +6,7 @@
 import {$,toast} from './util.js';
 import {account as A,accountHtml,configured,myData,deleteAccount,CONTATTO,online} from './account.js';
 import {adminCard,isAdmin} from './gruppi.js';
-import {offlineState,isStandalone,showInstall,fillVersion,appVersion} from './install.js';
+import {offlineState,isStandalone,showInstall,fillVersion,appVersion,spazioUsato,misura} from './install.js';
 import {openMus,musState} from './musica.js';
 import {reports} from './segnala.js';
 import {app} from './state.js';
@@ -82,6 +82,7 @@ function musicSec(){
 function appSec(){
  return sec('app','📲','App e uso offline',`<p class="mut" id="set-off">Controllo la copia offline…</p>
   <div class="chips"><button type="button" class="chip" data-set="install">${isStandalone()?'📶 Uso offline':'📲 Installa l\'app'}</button><button type="button" class="chip" data-set="update"${online()?'':' disabled'}>🔄 Cerca aggiornamenti</button></div>
+  <div id="set-spazio" class="spazio"><p class="mut">💾 Calcolo lo spazio occupato su questo dispositivo…</p></div>
   <p class="note" data-appv>Dextera alpha</p>`);
 }
 function privacySec(){
@@ -142,6 +143,11 @@ export function renderSet(){
  $('panel').innerHTML=`<div class="setp"><div class="ghead seth0"><div class="kick">Impostazioni</div><h2>Impostazioni e aiuto</h2></div>
   <div class="setg"><div class="setcol">${accountSec()}${iscrSec()}${docSec()}${anagSec()}${classiSec()}${lookSec()}${dexSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
  fillVersion($('panel'));
+ // v0.171.0 (chiesto dall'autore): quanto occupa Dextera su questo dispositivo, con le parti
+ spazioUsato().then(({tot,parti})=>{const e=$('set-spazio');if(!e)return;
+  e.innerHTML=`<p><b>💾 Su questo dispositivo: ${misura(tot)}</b></p><ul class="spl">${parti.map(x=>`<li><span>${x.nome}</span><b>${misura(x.b)}</b></li>`).join('')}</ul>
+   <p class="note">Il telefono può indicare un po' di più per l'app installata (memoria del browser). Quasi tutto è la copia che serve per usare l'app senza connessione.</p>`;
+ }).catch(()=>{const e=$('set-spazio');if(e)e.innerHTML='<p class="mut">💾 Spazio occupato non disponibile in questo browser.</p>';});
  offlineState().then(o=>{const e=$('set-off');if(!e)return;e.textContent=o.app&&o.models?`✅ Pronta anche senza connessione, compresi i modelli 3D di ${NOMI.atlante}.`:o.app?`⏳ App pronta offline; i modelli 3D di ${NOMI.atlante} si stanno salvando (tieni l'app aperta con la connessione).`:'⏳ Non ancora pronta offline: tieni l\'app aperta con la connessione per qualche secondo.';}).catch(()=>{});
  if($('pw'))$('pw').scrollTop=sc;
  if(fk)$('panel').querySelector(fk)?.focus({preventScroll:true});

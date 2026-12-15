@@ -30,7 +30,12 @@
    set('link[rel="apple-touch-icon"]','href',dir+'apple-touch-icon.png');set('meta[name="apple-mobile-web-app-title"]','content',(m&&m.breve)||DOMINI[h]);}
  }
  window.dexAppLink=link;
- try{link(JSON.parse(localStorage.getItem('dextera-marchio')||'null'));}catch(e){link(null);}
+ var st=null;try{st=JSON.parse(localStorage.getItem('dextera-marchio')||'null');}catch(e){}
+ link(st);
+ // v0.186.0: alla prima apertura dal dominio di un ente il marchio non si sa ancora (lo dice il server): niente Dextera nel caricamento
+ // (classe dexattesa, regole in css/style.css), finché dexMarchio non riceve la risposta; se non arriva (senza rete) dopo 8 s torna normale
+ if(!st&&!/(^|\.)localhost$|\.test$/.test(h)){var R=document.documentElement;R.classList.add('dexattesa');
+  setTimeout(function(){R.classList.remove('dexattesa');},8000);}
 })();
 (function(){
  var K='dextera-marchio',HEX=/^#[0-9a-f]{6}$/i,IMG=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/,orig=null,cur=null;
@@ -98,15 +103,19 @@
   }
   document.title=m?m.nome+(m.senza_dextera?'':' – con Dextera'):orig.title;
   document.documentElement.classList.toggle('marchio',!!m);
+  // «Nascondi Dextera nel caricamento e nell'accesso» (v0.186.0, avvio_neutro): niente pianeta di Dextera, elenco dei punti e versione
+  document.documentElement.classList.toggle('dexneutro',!!(m&&m.avvio_neutro));
+  if(m)document.documentElement.classList.remove('dexattesa');
  }
  function applica(m){
   m=valido(m)?m:null;cur=m;style(m);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){dom(cur);},{once:true});else dom(m);
  }
  window.dexMarchio=function(m){
+  document.documentElement.classList.remove('dexattesa'); // risposta del server arrivata (anche «nessun ente»)
   m=valido(m)?{nome:m.nome,ente:m.ente||'',logo:m.logo||null,logo_scuro:m.logo_scuro||null,colore:m.colore||null,colore_scuro:m.colore_scuro||null,
    logo_scala:sc(m.logo_scala),logo_scuro_scala:sc(m.logo_scuro_scala),breve:m.breve||null,senza_dextera:m.senza_dextera===true,app_icona:m.app_icona===true,
-   accesso:m.accesso||null,accesso_scuro:m.accesso_scuro||null,accesso_usa:m.accesso_usa==='positivo'||m.accesso_usa==='negativo'?m.accesso_usa:null}:null;
+   accesso:m.accesso||null,accesso_scuro:m.accesso_scuro||null,accesso_usa:m.accesso_usa==='positivo'||m.accesso_usa==='negativo'?m.accesso_usa:null,avvio_neutro:m.avvio_neutro===true}:null;
   if(JSON.stringify(m)===JSON.stringify(cur))return;
   try{if(m)localStorage.setItem(K,JSON.stringify(m));else localStorage.removeItem(K);}catch(e){}
   applica(m);

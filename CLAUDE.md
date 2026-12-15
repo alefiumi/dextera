@@ -2002,6 +2002,12 @@ percorso; l'ente non è un livello nuovo.
   (fino a 260×120, classe `gacc` in `css/style.css`); senza, restano i loghi del marchio. File SQL `20270115090000_dextera_enti_accesso.sql`:
   colonne `accesso_logo`, `accesso_logo_scuro`, `accesso_usa`; `private.ente_marchio` dà `accesso`, `accesso_scuro`, `accesso_usa`; le funzioni
   del gestionale le leggono e salvano (`private.ente_app_gestionale`; la funzione pubblica per il manifest non le dà).
+- **Niente Dextera nel caricamento** (v0.186.0, 15/12/2026, richiesta dell'autore): sui domini degli enti, alla prima apertura (nessun marchio
+  salvato), `js/marchio.js` mette la classe `dexattesa` su `<html>`: logo, nome, frase, elenco dei punti e versione di Dextera nascosti finché
+  arriva la risposta di `dextera_ente_dominio` (anche «nessun ente») o per 8 s. Spunta del gestionale «Nascondi Dextera nel caricamento e
+  nell'accesso» (colonna `avvio_neutro`, file SQL `20270116090000_dextera_enti_avvio.sql`, nel marchio): classe `dexneutro`, niente pianeta di
+  Dextera, elenco «Un universo… DexAtlante…» e versione «alpha»; restano nome e logo dell'ente. Regole in fondo alla parte del marchio di
+  `css/style.css`. «Nascondi con Dextera» (`senza_dextera`) resta a parte: titolo, scritta sotto il nome, nome dell'app installata.
 
 ## Pacchetti di contenuto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`)
 Dal gestionale si aggiungono giochi ed esercizi alla Palestra senza un rilascio dell'app (decisione dell'autore del 14/12/2026, «Sì, rilascio 1»;

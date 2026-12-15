@@ -15,6 +15,7 @@ import {scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
 export const SQL_ENTI='supabase/migrations/20270104090000_dextera_enti.sql';
 export const SQL_APP='supabase/migrations/20270114090000_dextera_enti_app.sql';
+export const SQL_AVVIO='supabase/migrations/20270116090000_dextera_enti_avvio.sql';
 export const SQL_ACCESSO='supabase/migrations/20270115090000_dextera_enti_accesso.sql';
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, N, loadUser}
 export const initEnti=h=>{H=h;};
@@ -193,7 +194,7 @@ function appHtml(d){
  const b=en.ad||{},v=(k,x)=>b[k]!==undefined?b[k]:x,m=d.marchio||{};
  const ic=v('icona',a.icona),im=v('icona_m',a.icona_m),fv=v('favicon',a.favicon),sf=v('sfondo',a.sfondo||'#ffffff'),senza=v('senza',!!a.senza_dextera),
   br=v('breve',a.breve||''),nome=a.nome||d.nome,dim=v('dim',ICON_DIM),ff=v('ffondo',a.colore||'#0f766e'),ft=v('ftrasp',false),
-  acc=v('acc',a.accesso||null),accS=v('accS',a.accesso_scuro||null),usa=v('usa',a.accesso_usa||'');
+  acc=v('acc',a.accesso||null),accS=v('accS',a.accesso_scuro||null),usa=v('usa',a.accesso_usa||''),neutro=v('neutro',!!a.avvio_neutro);
  const dom=d.dominio,fisso=dom&&FISSI[dom],sotto=e_(br||nome.slice(0,15));
  // icona e favicon in uso ora se l'ente non ne ha salvata una
  const icOra=ic||(fisso?`../enti/${dom}/icon-512.png`:'../icons/icon-512.png'),imOra=im||ic||(fisso?`../enti/${dom}/icon-maskable-512.png`:'../icons/icon-512.png'),
@@ -209,6 +210,8 @@ function appHtml(d){
   <form id="eappf" class="emf">
    <div class="row"><label class="f">Nome breve, sotto l'icona (max 15 caratteri)<input name="breve" maxlength="15" value="${e_(br)}" placeholder="${e_(nome.slice(0,15))}"></label></div>
    <label class="ck"><input type="checkbox" name="senza"${senza?' checked':''}> Nascondi «con Dextera» (titolo della pagina, schermata d'avvio, nome dell'app installata)</label>
+   <label class="ck"><input type="checkbox" name="neutro"${neutro?' checked':''}> Nascondi Dextera nel caricamento e nell'accesso (logo di Dextera, elenco «Un universo da esplorare… DexAtlante…», versione dell'app)</label>
+   <p class="small mut" style="margin:0">Sul dominio dell'ente, alla prima apertura (quando l'app non sa ancora di quale ente è), il caricamento non mostra Dextera in ogni caso.</p>
    <fieldset><legend>Icona dell'app</legend>
     <div class="eapsez"><div class="eapprev" aria-hidden="true">
       <figure><img src="${e_(icOra)}" alt="" class="eapic"><figcaption>${sotto}</figcaption><small>iPhone, computer</small></figure>
@@ -231,7 +234,7 @@ function appHtml(d){
      </div></div>
    </fieldset>
    <fieldset><legend>Immagine della schermata d'accesso</legend>
-    <div class="eapsez"><div class="eapgate" aria-hidden="true">${lo?`<span class="eapgl${loNeg?' neg':''}"><img src="${e_(lo)}" alt=""></span>`:'<span class="eapdx">🪐</span>'}<b>${e_(nome)}</b>${tag?`<small>${e_(tag)}</small>`:''}<span class="eapgb">Accedi</span></div>
+    <div class="eapsez"><div class="eapgate" aria-hidden="true">${lo?`<span class="eapgl${loNeg?' neg':''}"><img src="${e_(lo)}" alt=""></span>`:neutro?'':'<span class="eapdx">🪐</span>'}<b>${e_(nome)}</b>${tag?`<small>${e_(tag)}</small>`:''}<span class="eapgb">Accedi</span></div>
      <div>${stato(scelta,bz('acc')||bz('accS')||bz('usa'),lo?'In uso ora: il logo del marchio':'In uso ora: il logo di Dextera')}
       <div class="emacc">
        <div class="emlc"><b class="small">Positivo</b><span class="emlogo">${acc?`<img src="${e_(acc)}" alt="Immagine in positivo">`:'<span class="small mut">Nessuna</span>'}</span>
@@ -276,10 +279,12 @@ function iconeDa(b){
  return b;
 }
 const bozzaApp=()=>{const f=H.$('eappf');if(!f)return;const F=f.elements,b=E().ad||(E().ad={});
- b.breve=F.breve.value;b.senza=F.senza.checked;if(F.usa&&F.usa.value)b.usa=F.usa.value;if(F.sfondo&&b.src)b.sfondo=F.sfondo.value;if(F.dim)b.dim=+F.dim.value;
+ b.breve=F.breve.value;b.senza=F.senza.checked;b.neutro=F.neutro.checked;if(F.usa&&F.usa.value)b.usa=F.usa.value;if(F.sfondo&&b.src)b.sfondo=F.sfondo.value;if(F.dim)b.dim=+F.dim.value;
  if(F.ffondo)b.ffondo=F.ffondo.value;if(F.ftrasp)b.ftrasp=F.ftrasp.checked;};
 async function salvaApp(f){
  const en=E(),F=f.elements,b=en.ad||{},p={breve:F.breve.value.trim(),senza_dextera:F.senza.checked};
+ // spunta del caricamento: si manda solo se cambiata. Senza il file 20270116090000 il server ignora la chiave: lo si dice dopo il salvataggio
+ if(F.neutro.checked!==!!en.app?.avvio_neutro)p.avvio_neutro=F.neutro.checked;
  if(b.icona!==undefined){p.icona=b.icona||'';p.icona_m=b.icona_m||'';p.sfondo=b.icona?(b.sfondo||'#ffffff'):'';}
  if(b.favicon!==undefined)p.favicon=b.favicon||'';
  if(b.acc!==undefined)p.accesso=b.acc||'';
@@ -288,6 +293,7 @@ async function salvaApp(f){
  const {data,error}=await H.V.sb.rpc('dextera_admin_ente_app_salva',{p_ente:en.open,p});
  if(error){H.status(error.hint==='dextera_ente_app'?'Dati non validi: nome breve fino a 15 caratteri, immagini non troppo pesanti (sul server serve anche il file '+SQL_ACCESSO+' per le immagini dell\'accesso).':errT(error),true);return;}
  en.app=data||{};en.ad=null;H.render();
+ if(p.avvio_neutro!==undefined&&data&&!('avvio_neutro' in data)){H.status('Salvato, tranne «Nascondi Dextera nel caricamento»: sul server manca il file '+SQL_AVVIO+'.',true);return;}
  H.say('App e accesso salvati: chi apre il dominio dell\'ente vede nome e icona nuovi (chi l\'ha già installata quando il browser ricontrolla).');
 }
 function intestHtml(d){

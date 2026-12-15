@@ -1469,3 +1469,8 @@ img.glogo.gente.neg{background:transparent;padding:0;box-shadow:none}
 /* v0.185.0: immagine della schermata d'accesso scelta dall'ente, anche larga (logo orizzontale): fino a 260×120 */
 img.glogo.gente.gacc,#gate:not(.busy) img.glogo.gente.gacc{width:auto;height:auto;max-width:min(260px,80vw);max-height:120px}
 img.glogo.gente.gacc:not(.neg){padding:10px 14px}
+/* v0.186.0: niente Dextera nel caricamento. dexattesa: prima apertura dal dominio di un ente, marchio non ancora noto (tutto nascosto tranne
+   il modulo d'accesso, al posto del logo una rotella); dexneutro: spunta dell'ente «Nascondi Dextera nel caricamento e nell'accesso». */
+.dexattesa #gate svg.glogo,.dexattesa .gbox>.gt,.dexattesa .gbox>.gtag,.dexattesa .gfeat,.dexattesa .gver,
+.dexneutro #gate svg.glogo,.dexneutro .gfeat,.dexneutro .gver{display:none!important}
+.dexattesa #gate.busy .gbox .spin,.dexneutro #gate.busy .gbox .spin{display:block;margin:0 auto}

@@ -215,7 +215,10 @@ export const formaDi=(c,pl)=>pl&&FORMA_PIANETA[pl.id]||(c&&c.modulo&&MODULI[c.mo
 // v0.153.0 (chiesto dall'autore): ask=true (modalità copilota) aggiunge nella riga, a destra, il pulsante 💬 per chiedere un consiglio
 // v0.180.0: di giorno, l'animazione scelta per la riga nella galassia aperta (di notte resta DEX assonnato, o l'animazione della sua posa)
 const guidaImg=()=>{const nt=V.notte(),v=!nt&&animMomento('guida');return v?visHtml(v,40):dexImg(nt?'assonnato':'naturale',40);};
-export const dexGuida=(c,ask=false)=>`<div class="dxguida"><span class="dxslot">${guidaImg()}</span><span class="dxg-t"><small>${NOMI.dex} ti accompagna in</small><b>${escD(c.nome)}</b></span>${ask?`<button type="button" class="dxask" data-p="dexc" aria-label="Chiedi un consiglio a ${NOMI.dex}" title="Chiedi un consiglio a ${NOMI.dex}"><span aria-hidden="true">💬</span></button>`:''}</div>`;
+/* v0.182.0 (chiesto dall'autore il 15/12/2026): da PC sembrava che DEX non parlasse più, perché saluto e consiglio passano una volta al giorno.
+   Toccando DEX nella riga si riapre il fumetto: un consiglio sui dati veri per tocco, poi quelli generali (come 💬). Non conta come saluto.
+   Con DEX «silenzioso» niente pulsante: resta in silenzio. */
+export const dexGuida=(c,ask=false)=>`<div class="dxguida">${V.parla()?`<button type="button" class="dxslot dxtap" data-p="dexc" aria-label="Fai parlare ${NOMI.dex}" title="Tocca ${NOMI.dex} per un consiglio">${guidaImg()}</button>`:`<span class="dxslot">${guidaImg()}</span>`}<span class="dxg-t"><small>${NOMI.dex} ti accompagna in</small><b>${escD(c.nome)}</b></span>${ask?`<button type="button" class="dxask" data-p="dexc" aria-label="Chiedi un consiglio a ${NOMI.dex}" title="Chiedi un consiglio a ${NOMI.dex}"><span aria-hidden="true">💬</span></button>`:''}</div>`;
 export function morphGuida(root,c,pl){
  const s=root&&root.querySelector('.dxguida'),f=formaDi(c,pl);
  if(s&&s.querySelector('.dxcus'))return false; // v0.180.0: un'animazione della galassia non si copre con la metamorfosi

@@ -202,3 +202,5 @@ Provato in locale con `python3 -m http.server` (configurazione «dextera» del p
 
 Da provare sul telefono dell'autore: leggibilità del segnaposto a 24 px nella barra in basso, barra di DexAtlante su iPhone, cambio di sistema
 e ritorno in DexAtlante, uso offline nell'app installata.
+
+- v0.182.0 (15/12/2026, chiesto dall'autore): DEX nella riga «DEX ti accompagna in…» è un pulsante che riapre il fumetto con un consiglio (`dexGuida()` in `js/dex.js`, azione `dexc` in `js/path.js`). Saluto e consiglio restano una volta al giorno per dispositivo.

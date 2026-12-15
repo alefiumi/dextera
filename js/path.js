@@ -632,7 +632,9 @@ export function pathClick(e){
  const b=e.target.closest('[data-p]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
  e.preventDefault();
  const a=b.dataset.p;
- if(a==='dexc'){const t=b.closest('.dxguida')?.nextElementSibling;if(!t?.classList.contains('dxtalk'))return;
+ if(a==='dexc'){const g=b.closest('.dxguida');if(!g)return;let t=g.nextElementSibling;
+  // v0.182.0: anche toccando DEX nella riga; senza fumetto aperto (saluto già passato) se ne crea uno sotto la riga
+  if(!t?.classList.contains('dxtalk')){g.insertAdjacentHTML('afterend','<div class="dxtalk"></div>');t=g.nextElementSibling;}
   // v0.170.0 (fase 4): 💬 dà i consigli sui dati veri, uno per tocco nell'ordine dell'elenco; finiti quelli, i consigli generali
   const L=V.consigliDa(datiConsiglio()),c=L[dxCi++%(L.length+1)];
   t.querySelector('.dxsay')?.remove();t.insertAdjacentHTML('afterbegin',c?dexBolla(c.momento,c.vars,'',true,null,c.azione):dexBolla('consiglio',{},'',true));dexPosa(t);return;}

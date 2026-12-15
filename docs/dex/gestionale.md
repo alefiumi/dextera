@@ -9,6 +9,12 @@ Chiesto dall'autore il 15/12/2026: una sezione del gestionale per verificare e m
 | 2 | Diramazioni nuove: trigger scelto da un elenco fisso (+ condizioni), battuta o dialogo, immagine di DEX (posa o caricata), pulsante | da fare |
 | 3 | Animazioni: serie di immagini con velocità e ripetizioni; con «riduci movimento» solo l'ultima immagine | da fare |
 
+## Solo il super amministratore (v0.172.1, file SQL `20261231090000_dextera_dex_super.sql`, scelta dell'autore il 15/12/2026)
+La sezione «🪐 DEX» e la sua voce nella guida compaiono solo al super amministratore (`SUPER_TABS` in `admin/admin.js`); sul server le
+funzioni del gestionale usano `private.solo_superadmin()`: un amministratore normale riceve «dextera_superadmin» e nessun dato.
+`dextera_dex()` (lettura dell'app) resta pubblica. Provato su PGlite (26 prove) e nel gestionale con un finto Supabase (amministratore
+normale: niente voce, la scheda salvata torna al Cruscotto; super amministratore: la sezione si apre).
+
 ## Rilascio 1 (v0.172.0, file SQL `20261230090000_dextera_dex_battute.sql`)
 - **Gestionale**: Contenuti → «🪐 DEX» (`admin/dex.js`). I momenti sono divisi in gruppi (lezione, esame, fine lezione, Universo, consigli,
   tour) con «quando compare», i segnaposto validi e la posa. Per ogni battuta: testo, posa (nei dialoghi e nel tour), «✔ Verificata»,

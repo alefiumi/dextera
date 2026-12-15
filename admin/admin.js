@@ -164,6 +164,7 @@ async function checkStaff(){
  if(error){showNo(errText(error));return;}
  V.segr=!!data&&data.ruolo==='segreteria';V.super=!!data&&data.ruolo==='admin'&&data.super===true;
  if(V.segr&&!SEGR_TABS.includes(V.tab))V.tab='dash';
+ if(!V.super&&SUPER_TABS.includes(V.tab))V.tab='dash';
  if(!data||!['admin','segreteria'].includes(data.ruolo)){
   // un docente di una classe (anche senza ruolo nel gestionale) vede solo «Le mie classi»
   const dc=await V.sb.rpc('dextera_classi_docente');
@@ -209,7 +210,9 @@ const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Persone',[['utenti','�
  ['Comunicazione',[['msg','✉️','Messaggi'],['log','📜','Registro']]]];
 // segreteria: persone, classi, messaggi e registro (il server le nega il resto)
 const SEGR_TABS=['dash','utenti','nacc','classi','isc','doc','att','msg','log'];
-const navList=()=>V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:V.segr?NAV.map(([g,it])=>[g,it.filter(x=>SEGR_TABS.includes(x[0]))]).filter(g=>g[1].length):NAV;
+// v0.172.1 (scelta dell'autore): le battute di DEX solo per il super amministratore (anche sul server: private.solo_superadmin)
+const SUPER_TABS=['dex'];
+const navList=()=>V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:V.segr?NAV.map(([g,it])=>[g,it.filter(x=>SEGR_TABS.includes(x[0]))]).filter(g=>g[1].length):V.super?NAV:NAV.map(([g,it])=>[g,it.filter(x=>!SUPER_TABS.includes(x[0]))]);
 const TNAME=Object.fromEntries(NAV.flatMap(g=>g[1].map(([k,ic,t])=>[k,ic+' '+t])));
 function navExtra(k){
  const c=V.conta||{},n=(c.errori||0)+(c.gruppi||0);
@@ -260,7 +263,7 @@ function guidaVista(){try{const v=JSON.parse(localStorage.getItem(guidaKey())||'
 function runGuida(come){
  if(tourOpen()||!V.user)return;
  const menu0=V.menu,openMenu=()=>{if(innerWidth<900&&!V.menu){V.menu=true;render();}};
- const steps=(V.teacher?GUIDA_DOC:V.segr?GUIDA.filter(s=>!s.k||SEGR_TABS.includes(s.k)).map(s=>s.k==='utenti'?{...s,x:SEGR_UTENTI}:s.k==='nacc'?{...s,x:'Crea gli account di studenti e docenti delle classi, uno alla volta o da un elenco CSV, con una password temporanea da consegnare. Puoi metterli subito in una classe e iscriverli a un\'offerta.'}:s):GUIDA).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
+ const steps=(V.teacher?GUIDA_DOC:V.segr?GUIDA.filter(s=>!s.k||SEGR_TABS.includes(s.k)).map(s=>s.k==='utenti'?{...s,x:SEGR_UTENTI}:s.k==='nacc'?{...s,x:'Crea gli account di studenti e docenti delle classi, uno alla volta o da un elenco CSV, con una password temporanea da consegnare. Puoi metterli subito in una classe e iscriverli a un\'offerta.'}:s):V.super?GUIDA:GUIDA.filter(s=>!SUPER_TABS.includes(s.k))).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
  startTour({steps,label:'Guida del gestionale',fallback:()=>[...document.querySelectorAll('#nav [data-a=guida],[data-a=menu]')].find(e=>e.getClientRects().length),onEnd:why=>{
   try{localStorage.setItem(guidaKey(),JSON.stringify({v:GUIDA_V,t:new Date().toISOString(),come:come==='prima'?why:come}));}catch(e){}
   if(V.menu!==menu0){V.menu=menu0;render();}

@@ -167,6 +167,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.170.0: DEX fase 4, consigli sui dati veri (`consigliDa()` in `dex-voce.js`, `datiConsiglio()` in `path.js`, `CONSIGLI` in `dex-dialoghi.js`, pulsante `.dxact`, `dexDialogo()` in `dex.js`); dettagli in `docs/dex/roadmap.md`.
   v0.171.0: Impostazioni → App e uso offline mostra lo spazio occupato sul dispositivo, per parti (`spazioUsato()` in `install.js`: cache `dextera-*` e chiavi `dextera-` di localStorage). DEX fase 5 (AI) in attesa finché l'autore non la chiede (15/12/2026).
   v0.172.0: battute di DEX nel gestionale (Contenuti → 🪐 DEX, `admin/dex.js`): modifica, «verificata», bozza, «Pubblica», versioni; l'app le legge con `js/dex-battute.js` (copia in `dextera-dex-battute`, ripiego sul codice). `ASSET` spostato in `dex-dialoghi.js`. SQL `20261230090000_dextera_dex_battute.sql` da applicare dopo la pubblicazione. Spiegazione in `docs/dex/gestionale.md`.
+  v0.172.1: la sezione DEX del gestionale solo per il super amministratore (anche sul server: SQL `20261231090000_dextera_dex_super.sql`, da applicare).
   v0.152.0: riga di DEX di nuovo sopra la mappa ovunque; nuvolette in sovrimpressione sulla mappa.
   v0.151.0: ✕ per chiudere i fumetti di DEX; dialoghi a più battute (`passi`, «›»); presentazione di DEX una volta sola nell'Universo.
   v0.150.1: su computer la riga di DEX sta tra i riquadri a destra, la mappa resta in alto a sinistra.

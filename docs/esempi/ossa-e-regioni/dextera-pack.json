@@ -1,7 +1,7 @@
 {
   "formato": 1,
   "id": "ossa-e-regioni",
-  "versione": "1.1.0",
+  "versione": "1.1.1",
   "tipo": "giochi",
   "ambito": "anatomia",
   "titolo": "Ossa e regioni (gioco HTML di prova)",
@@ -18,7 +18,7 @@
       "icona": "🦴",
       "file": "gioco/index.html",
       "fonte": "Dextera, prova del motore",
-      "stato": "da verificare",
+      "stato": "verificato",
       "dati": {
         "domande": 8,
         "regioni": [

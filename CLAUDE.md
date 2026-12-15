@@ -1980,6 +1980,21 @@ percorso; l'ente non è un livello nuovo.
   + riga in `DOMINI` (un rilascio). aba2020: icone dal logo positivo dell'ente su bianco (maskable con margine), favicon «edu» bianco su
   blu `#0b4a86`, nome «aba2020 – con Dextera», breve «aba2020». Chi aveva già installato da quel dominio vede il nome nuovo quando il browser
   ricontrolla il manifest (iPhone: reinstallare).
+- **App installata dal gestionale e «Nascondi con Dextera»** (v0.184.0, 15/12/2026, richiesta dell'autore): nella scheda dell'ente
+  (🏢 Enti, amministratori e segreteria) il riquadro «📱 App installata» (`appHtml()` in `admin/enti.js`): nome breve (max 15), icona
+  (il gestionale prepara con un canvas l'icona 512×512 sul fondo scelto, «Dimensione dell'immagine nell'icona», la versione maskable
+  con l'immagine al 56% e la favicon 64×64 con fondo colorato o trasparente; anteprima iPhone, Android a cerchio, scheda del browser),
+  favicon facoltativa, casella «Nascondi "con Dextera"». File SQL `20270114090000_dextera_enti_app.sql`: colonne `app_breve`,
+  `app_icona`, `app_icona_m`, `app_favicon`, `app_sfondo`, `senza_dextera` di `dextera_enti`; `dextera_admin_ente_app(_salva)` (segreteria);
+  `dextera_ente_app(dominio)` per anon (solo enti validi); `private.ente_marchio` dà in più `breve`, `senza_dextera`, `app_icona`
+  (se si riapplica `20270111090000`, rieseguire questo). Edge Function `supabase/functions/dextera-manifest` (index.ts e handler.ts, nessun import da _shared,
+  «Verify JWT» spento; prove `deno test supabase/functions/dextera-manifest/handler.test.ts`): `?d=<dominio>` manifest con
+  `start_url`/`scope` `https://<dominio>/`, `&f=icona|icona_m|favicon` le immagini dal database, dominio sconosciuto = manifest di Dextera,
+  icona mancante = rinvio a `icons/` del dominio. `js/marchio.js`: sui domini degli enti (non github.io, non locale) se il marchio ha
+  `app_icona` i link di manifest, favicon e apple-touch-icon vanno alla funzione (CSP: `manifest-src` e `img-src` con supabase.co),
+  altrimenti i file fissi di `DOMINI` (solo edu.aba2020.it, da togliere quando l'icona di aba2020 è salvata nel gestionale); con
+  `senza_dextera` titolo e schermata d'avvio senza «con Dextera». Ordine: app, file SQL, funzione pubblicata, e solo dopo si salva
+  un'icona nel gestionale (con `app_icona` l'app chiede la funzione).
 
 ## Pacchetti di contenuto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`)
 Dal gestionale si aggiungono giochi ed esercizi alla Palestra senza un rilascio dell'app (decisione dell'autore del 14/12/2026, «Sì, rilascio 1»;

@@ -14,6 +14,7 @@ import {qr} from '../js/qr.js';
 import {scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
 export const SQL_ENTI='supabase/migrations/20270104090000_dextera_enti.sql';
+export const SQL_APP='supabase/migrations/20270114090000_dextera_enti_app.sql';
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, N, loadUser}
 export const initEnti=h=>{H=h;};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
@@ -48,10 +49,12 @@ export async function loadEnti(){
  H.render();
 }
 export async function openEnte(id){
- const en=E();en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;H.render();
- const {data,error}=await H.V.sb.rpc('dextera_ente_scheda',{p_ente:id});
+ const en=E();en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;en.app=null;en.ad=null;H.render();
+ const [{data,error},ap]=await Promise.all([H.V.sb.rpc('dextera_ente_scheda',{p_ente:id}),
+  H.V.segrOrAdmin?H.V.sb.rpc('dextera_admin_ente_app',{p_ente:id}):Promise.resolve({data:null,error:null})]);
  if(en.open!==id)return;
  en.det=error?{err:errT(error)}:data;
+ en.app=ap.error?{err:missing(ap.error)?'Sul server manca il file '+SQL_APP+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.184.0).':errT(ap.error)}:(ap.data||{});
  // l'elenco si legge una volta: i posti usati e lo stato li aggiorna la scheda appena letta (qualcuno può essere entrato dall'app)
  const x=!error&&data&&en.list?.find(e=>e.id===id);if(x&&x.usati!=null)Object.assign(x,{usati:data.usati,posti:data.posti,valido:data.valido,archiviato:data.archiviato});
  H.render();
@@ -126,7 +129,7 @@ function enteDet(){
   ${(d.offerte||[]).length?`<ul class="mlist">${d.offerte.map(o=>`<li class="row sp"><span>🎓 <b>${e_(o.nome)}${o.anno?' '+e_(o.anno):''}</b> <span class="small mut">${o.percorso?e_(pn(o.percorso))+' · ':''}${H.N(o.iscritti)} iscritti attivi${o.archiviata?' · archiviata':''}</span></span>${adm?`<button class="btn mini" data-a="ecoll" data-t="offerta" data-id="${e_(o.id)}" data-e="" aria-label="Scollega l'offerta ${e_(o.nome)}">Scollega</button>`:''}</li>`).join('')}</ul>`:''}
   ${!(d.classi||[]).length&&!(d.offerte||[]).length?'<p class="mut">Nessuna classe o offerta collegata.</p>':''}
   ${adm?collegaHtml(d):''}</div>
- ${adm?marchioHtml(d)+intestHtml(d):''}
+ ${adm?marchioHtml(d)+appHtml(d)+intestHtml(d):''}
  ${d.incassa&&(d.rate||[]).length?rateHtml(d,ref):d.incassa?'<div class="box"><h3>💶 Pagamenti</h3><p class="mut">Nessuna rata: collega un\'offerta all\'ente e conferma le iscrizioni.</p></div>':''}
  ${(d.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte dell'ente</h3><div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Stato</th><th scope="col">Aggiornata</th></tr></thead>
   <tbody>${d.iscrizioni.map(i=>`<tr><th scope="row">${e_(i.nome||'—')}</th><td>${e_(i.offerta)}</td><td>${e_(i.stato)}</td><td>${e_(H.dt(i.il))}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
@@ -164,14 +167,92 @@ function marchioHtml(d){
    </fieldset>
    <label class="f">Dominio proprio (facoltativo)<input name="dominio" maxlength="120" value="${e_(v('dominio',d.dominio||''))}" placeholder="dextera.atm.it oppure lms.atm.it" autocomplete="off" spellcheck="false"></label>
    <details class="small"><summary>Come si attiva un dominio proprio</summary><ol>
-    <li>L'ente crea sul suo dominio un indirizzo (es. <code>dextera.atm.it</code>) che porta a una copia di Dextera: GitHub Pages serve un solo dominio per sito, quindi serve un piccolo inoltro (per esempio un Worker di Cloudflare o un sito Netlify che fa da proxy verso alefiumi.github.io/dextera).</li>
-    <li>Su Supabase (Authentication → URL Configuration) aggiungi <code>https://dextera.atm.it/**</code> agli indirizzi di ritorno; per l'accesso con Google aggiungi il dominio anche nel client OAuth su Google Cloud.</li>
-    <li>Scrivi qui il dominio e salva: l'app aperta da lì mostra subito il marchio dell'ente, anche prima dell'accesso. Per entrare nell'ente serve comunque il codice.</li>
+    <li>L'ente crea sul suo dominio un sottodominio (es. <code>edu.ente.it</code>) e ci mette una copia di Dextera che si aggiorna da GitHub (su Plesk: «Git», repository alefiumi/dextera, ramo main, poi «Estrai ora» a ogni aggiornamento o un webhook). Su Plesk spunta «Servi file statici direttamente da Nginx», altrimenti la cartella <code>icons/</code> non si apre.</li>
+    <li>Su Supabase (Authentication → URL Configuration) aggiungi <code>https://edu.ente.it/**</code> agli indirizzi di ritorno; su Cloudflare Turnstile aggiungi il dominio agli hostname del widget; per l'accesso con Google aggiungi il dominio anche nel client OAuth su Google Cloud.</li>
+    <li>Scrivi qui il dominio e salva: l'app aperta da lì mostra subito il marchio dell'ente, anche prima dell'accesso, e si installa con nome e icona di «📱 App installata». Per entrare nell'ente serve comunque il codice.</li>
     <li>Progressi e accesso: l'account è lo stesso (si sincronizza), ma il telefono tiene una copia separata per ogni indirizzo.</li></ol></details>
    <div class="row"><button class="btn acc">Salva marchio e dominio</button></div></form>
   ${d.marchio||lg||ls?`<p class="small mut" style="margin:10px 0 0">Anteprima (tema chiaro e tema scuro${en.logo!==undefined||en.logoS!==undefined?', con i loghi non ancora salvati':''}):</p><div class="row">${['chiaro','scuro'].map(t=>{
     const sc_=t==='scuro'&&ls,lo=t==='scuro'?(ls||lg):(lg||ls),neg=t==='scuro'?!!ls:!lg,k=(t==='scuro'?ls:lg)?(t==='scuro'?'scalas':'scala'):(t==='scuro'?'scala':'scalas'),c=t==='scuro'&&!nocol?(auto?col:cols):(nocol?'#0f766e':col);
-    return `<div class="emprev ${t}" style="--c:${e_(c)}" aria-hidden="true">${lo?`<span class="emimg"><img src="${e_(lo)}" alt="" data-k="${k}" style="transform:scale(${(k==='scalas'?scs:sc)/100})"${neg?' class="neg"':''}></span>`:''}<b>${e_(v('app_nome','')||m.nome||appNome(d))}</b><small>${e_(d.nome)} · con Dextera</small><span class="embtn" style="color:${suAcc(c)}">Pulsante</span></div>`;}).join('')}</div>`:''}</div>`;
+    return `<div class="emprev ${t}" style="--c:${e_(c)}" aria-hidden="true">${lo?`<span class="emimg"><img src="${e_(lo)}" alt="" data-k="${k}" style="transform:scale(${(k==='scalas'?scs:sc)/100})"${neg?' class="neg"':''}></span>`:''}<b>${e_(v('app_nome','')||m.nome||appNome(d))}</b><small>${e_(d.nome)}${en.app&&!en.app.err&&(en.ad?.senza??en.app.senza_dextera)?'':' · con Dextera'}</small><span class="embtn" style="color:${suAcc(c)}">Pulsante</span></div>`;}).join('')}</div>`:''}</div>`;
+}
+/* ---------- app installata (v0.184.0, file 20270114090000_dextera_enti_app.sql, Edge Function dextera-manifest) ----------
+   Nome breve, icona (il gestionale la prepara: 512×512 su un fondo, versione con margine per Android, favicon 64×64), «Nascondi con Dextera».
+   Valgono per l'app aperta e installata dal dominio dell'ente. en.ad: bozza {src (ImageBitmap dell'immagine scelta), fsrc (favicon), icona,
+   icona_m, favicon, sfondo, dim, ffondo, ftrasp, breve, senza} finché non si salva. */
+const ICON_DIM=80;
+function appHtml(d){
+ const en=E(),a=en.app;
+ if(!a)return '<div class="box"><h3>📱 App installata</h3><p class="mut">Carico…</p></div>';
+ if(a.err)return `<div class="box"><h3>📱 App installata</h3><p class="mut">${e_(a.err)}</p></div>`;
+ const b=en.ad||{},v=(k,x)=>b[k]!==undefined?b[k]:x;
+ const ic=v('icona',a.icona),im=v('icona_m',a.icona_m),fv=v('favicon',a.favicon),sf=v('sfondo',a.sfondo||'#ffffff'),senza=v('senza',!!a.senza_dextera),
+  br=v('breve',a.breve||''),nome=a.nome||d.nome,dim=v('dim',ICON_DIM),ff=v('ffondo',a.colore||'#0f766e'),ft=v('ftrasp',false);
+ const dom=d.dominio;
+ return `<div class="box" aria-labelledby="ea-t"><h3 id="ea-t">📱 App installata</h3>
+  <p class="small mut">Nome e icona dell'app quando la si installa dal dominio dell'ente${dom?` (<code>${e_(dom)}</code>)`:' (prima scrivi il dominio in «Marchio e dominio»)'}: schermata Home, Dock, barra delle applicazioni, finestra «Installa app», icona della scheda del browser. Valgono subito, senza aggiornare l'app; chi l'ha già installata vede l'icona nuova quando il browser ricontrolla (su iPhone va reinstallata).</p>
+  <form id="eappf" class="emf">
+   <div class="row"><label class="f">Nome breve, sotto l'icona (max 15 caratteri)<input name="breve" maxlength="15" value="${e_(br)}" placeholder="${e_(nome.slice(0,15))}"></label></div>
+   <label class="ck"><input type="checkbox" name="senza"${senza?' checked':''}> Nascondi «con Dextera» (titolo della pagina, schermata d'avvio, nome dell'app installata)</label>
+   <fieldset><legend>Icona dell'app</legend>
+    <div class="row"><button type="button" class="btn" data-a="eicona">🖼 Scegli l'immagine…</button>${ic?'<button type="button" class="btn" data-a="eiconavia">Togli l\'icona</button>':''}</div>
+    <input type="file" id="eiconaf" accept="image/png,image/jpeg,image/webp" hidden>
+    <span class="small mut">Meglio un'immagine quadrata di almeno 512×512 (PNG, JPEG o WebP). Il gestionale la mette al centro di un quadrato con il fondo scelto e prepara anche la versione con il margine per Android (che ritaglia l'icona a cerchio o a goccia).</span>
+    ${b.src?`<div class="row"><label class="f emc">Fondo<input type="color" name="sfondo" value="${e_(sf)}"></label>
+     <label class="f emsc"><span>Dimensione dell'immagine nell'icona <output>${dim}%</output></span><input type="range" name="dim" min="50" max="100" step="5" value="${dim}"></label></div>`:
+     ic?`<input type="hidden" name="sfondo" value="${e_(sf)}">`:''}
+   </fieldset>
+   <fieldset><legend>Favicon (icona della scheda del browser)</legend>
+    <div class="row"><button type="button" class="btn" data-a="efav">🔖 Scegli la favicon…</button>${b.fsrc||(a.favicon&&b.favicon!==null)?'<button type="button" class="btn" data-a="efavvia">Usa l\'icona dell\'app</button>':''}</div>
+    <input type="file" id="efavf" accept="image/png,image/jpeg,image/webp" hidden>
+    <span class="small mut">Facoltativa: senza, la scheda mostra l'icona dell'app rimpicciolita. Un logo bianco su fondo trasparente non si vede sulle schede chiare: mettilo su un fondo colorato.</span>
+    ${b.fsrc?`<div class="row"><label class="f emc">Fondo<input type="color" name="ffondo" value="${e_(ff)}"></label><label class="ck"><input type="checkbox" name="ftrasp"${ft?' checked':''}> Fondo trasparente</label></div>`:''}
+   </fieldset>
+   <div class="row"><button class="btn acc">Salva l'app installata</button>${en.ad?'<button type="button" class="btn" data-a="eappann">Annulla le modifiche</button>':''}</div>
+  </form>
+  ${ic||fv?`<p class="small mut" style="margin:10px 0 0">Anteprima${en.ad?' (non ancora salvata)':''}:</p><div class="row eappprev" aria-hidden="true">
+   ${ic?`<figure><img src="${e_(ic)}" alt="" class="eapic"><figcaption>${e_(br||nome.slice(0,15))}</figcaption><small>iPhone, computer</small></figure>`:''}
+   ${im||ic?`<figure><img src="${e_(im||ic)}" alt="" class="eapic tondo"><figcaption>${e_(br||nome.slice(0,15))}</figcaption><small>Android</small></figure>`:''}
+   <figure><span class="eaptab"><img src="${e_(fv||ic)}" alt="" width="16" height="16"><span>${e_(senza?nome:nome+' – con Dextera')}</span></span><small>Scheda del browser</small></figure></div>`:''}
+ </div>`;
+}
+// immagine scelta → icone. Toglie i bordi trasparenti, la mette al centro di un quadrato col fondo
+function bordi(img){
+ const w=img.width,h=img.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0);
+ let d;try{d=x.getImageData(0,0,w,h).data;}catch(e){return [0,0,w,h];}
+ let x0=w,y0=h,x1=-1,y1=-1;
+ for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(d[(y*w+i)*4+3]>16){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y;}
+ return x1<0?[0,0,w,h]:[x0,y0,x1-x0+1,y1-y0+1];
+}
+function quadrato(img,size,frac,fondo,tondo){
+ const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+ if(fondo){x.fillStyle=fondo;if(tondo){const r=size*0.22;x.beginPath();x.roundRect(0,0,size,size,r);x.fill();}else x.fillRect(0,0,size,size);}
+ const [sx,sy,sw,sh]=bordi(img),k=frac*size/Math.max(sw,sh),dw=sw*k,dh=sh*k;
+ x.drawImage(img,sx,sy,sw,sh,(size-dw)/2,(size-dh)/2,dw,dh);
+ return c;
+}
+const comeDato=(c,max)=>{let u=c.toDataURL('image/png');if(u.length>max)u=c.toDataURL('image/jpeg',0.9);if(u.length>max)u=c.toDataURL('image/jpeg',0.75);
+ if(u.length>max)throw new Error('immagine troppo pesante anche ridotta');return u;};
+function iconeDa(b){
+ if(b.src){const s=b.sfondo||'#ffffff',f=(b.dim||ICON_DIM)/100;
+  b.icona=comeDato(quadrato(b.src,512,f,s),380000);
+  // Android ritaglia fino al cerchio dell'80%: l'immagine sta nel 56% del lato
+  b.icona_m=comeDato(quadrato(b.src,512,Math.min(f,0.56),s),380000);}
+ if(b.fsrc){const c=quadrato(b.fsrc,64,b.ftrasp?1:0.8,b.ftrasp?null:(b.ffondo||'#0f766e'),true);b.favicon=c.toDataURL('image/png');}
+ return b;
+}
+const bozzaApp=()=>{const f=H.$('eappf');if(!f)return;const F=f.elements,b=E().ad||(E().ad={});
+ b.breve=F.breve.value;b.senza=F.senza.checked;if(F.sfondo&&b.src)b.sfondo=F.sfondo.value;if(F.dim)b.dim=+F.dim.value;
+ if(F.ffondo)b.ffondo=F.ffondo.value;if(F.ftrasp)b.ftrasp=F.ftrasp.checked;};
+async function salvaApp(f){
+ const en=E(),F=f.elements,b=en.ad||{},p={breve:F.breve.value.trim(),senza_dextera:F.senza.checked};
+ if(b.icona!==undefined){p.icona=b.icona||'';p.icona_m=b.icona_m||'';p.sfondo=b.icona?(b.sfondo||'#ffffff'):'';}
+ if(b.favicon!==undefined)p.favicon=b.favicon||'';
+ H.say('Salvo…');
+ const {data,error}=await H.V.sb.rpc('dextera_admin_ente_app_salva',{p_ente:en.open,p});
+ if(error){H.status(error.hint==='dextera_ente_app'?'Dati dell\'app non validi: nome breve fino a 15 caratteri, immagini PNG o JPEG non troppo pesanti.':errT(error),true);return;}
+ en.app=data||{};en.ad=null;H.render();
+ H.say('App installata salvata: chi apre il dominio dell\'ente vede nome e icona nuovi (chi l\'ha già installata quando il browser ricontrolla).');
 }
 function intestHtml(d){
  const i=d.intestazione||{};
@@ -204,6 +285,11 @@ function rateHtml(d,ref){
   ${da.length?tab(da,'Da pagare'):''}${pg.length?tab(pg,'Pagate'):''}</div>`;
 }
 // logo scelto: ridotto a 256 px, PNG (con la trasparenza) o WebP se il PNG è troppo pesante
+// immagine per le icone: al massimo 1024 px di lato (basta per 512 e si cercano in fretta i bordi trasparenti)
+async function leggiImg(file){
+ const img=await createImageBitmap(file),k=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c;
+}
 async function leggiLogo(file){
  const img=await createImageBitmap(file),k=Math.min(1,256/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
@@ -217,6 +303,13 @@ export function entiChange(t){
  if(t.name==='colore_scuro'&&t.form?.id==='emarchf'){t.form.elements.auto.checked=false;return true;}
  if((t.name==='scala'||t.name==='scalas')&&t.form?.id==='emarchf'){const o=t.closest('label')?.querySelector('output');if(o)o.textContent=t.value+'%';
   for(const i of document.querySelectorAll(`#endet img[data-k=${t.name}]`))i.style.transform=`scale(${t.value/100})`;return true;}
+ if(t.form?.id==='eappf'&&['sfondo','dim','ffondo','ftrasp'].includes(t.name)){
+  if(t.name==='dim'){const o=t.closest('label')?.querySelector('output');if(o)o.textContent=t.value+'%';}
+  bozzaApp();try{iconeDa(E().ad);}catch(e){H.status(e.message,true);}H.render();return true;}
+ if(t.id==='eiconaf'||t.id==='efavf'){const f=t.files&&t.files[0],fav=t.id==='efavf';t.value='';if(!f)return true;
+  leggiImg(f).then(c=>{bozzaApp();const b=E().ad;if(fav)b.fsrc=c;else{b.src=c;if(!b.sfondo)b.sfondo=E().app?.sfondo||'#ffffff';}
+   iconeDa(b);H.render();H.say((fav?'Favicon pronta':'Icona pronta')+': guarda l\'anteprima e «Salva l\'app installata» per tenerla.');})
+   .catch(e=>H.status('Immagine non letta: '+(e.message||e)+'.',true));return true;}
  if(t.id!=='elogof'&&t.id!=='elogosf')return false;
  const f=t.files&&t.files[0],neg=t.id==='elogosf';t.value='';if(!f)return true;
  leggiLogo(f).then(u=>{bozzaMarchio();E()[neg?'logoS':'logo']=u;H.render();H.say((neg?'Logo negativo pronto':'Logo pronto')+': «Salva marchio e dominio» per tenerlo.');}).catch(e=>H.status('Logo non letto: '+(e.message||e)+'.',true));
@@ -275,6 +368,7 @@ export function entiSubmit(f){
   if(p.incassa&&!E().det?.incassa&&!confirm('L\'ente incassa: le ricevute delle sue offerte avranno la sua intestazione e la sua numerazione, e il pagamento online sarà spento per quelle offerte. Continuare?'))return true;
   salvaDati(p,'Intestazione salvata.');return true;}
  if(id==='epagaf'){paga(f);return true;}
+ if(id==='eappf'){salvaApp(f);return true;}
  return false;
 }
 async function paga(f){
@@ -312,6 +406,11 @@ export async function entiClick(a,b){
   case 'elogos':H.$('elogosf')?.click();break;
   case 'elogosvia':bozzaMarchio();en.logoS=null;H.render();H.say('Logo negativo tolto: «Salva marchio e dominio» per confermare.');break;
   case 'elogovia':bozzaMarchio();en.logo=null;H.render();H.say('Logo tolto: «Salva marchio e dominio» per confermare.');break;
+  case 'eicona':H.$('eiconaf')?.click();break;
+  case 'efav':H.$('efavf')?.click();break;
+  case 'eiconavia':bozzaApp();Object.assign(en.ad,{src:null,icona:null,icona_m:null});H.render();H.say('Icona tolta: «Salva l\'app installata» per confermare (si torna all\'icona di Dextera).');break;
+  case 'efavvia':bozzaApp();Object.assign(en.ad,{fsrc:null,favicon:null});H.render();H.say('La scheda del browser userà l\'icona dell\'app: «Salva l\'app installata» per confermare.');break;
+  case 'eappann':en.ad=null;H.render();H.say('Modifiche annullate.');break;
   case 'epaga':en.paga=b.dataset.id||null;H.render();if(en.paga)document.querySelector('#epagaf [name=metodo]')?.focus();break;
   case 'ericev':{const x=(en.det?.rate||[]).find(r=>r.id===b.dataset.id);if(x?.ricevuta){scaricaRicevuta(x.ricevuta);H.say('Ricevuta '+x.ricevuta.numero+' scaricata.');}}break;
   case 'eprova':{const f=H.$('eintf'),F=f&&f.elements,d=en.det||{};if(!F)break;

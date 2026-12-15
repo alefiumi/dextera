@@ -10,19 +10,26 @@
    Logo: nell'intestazione il normale nel tema chiaro e il negativo nel tema scuro (classi ml/ms, regole in css/style.css); nella schermata
    d'avvio (sempre scura) il negativo senza riquadro, altrimenti il normale su un riquadro bianco. */
 /* App installata dal dominio di un ente (v0.183.0, 15/12/2026, scelta dell'autore): nome, icona e favicon dell'ente. Il browser li prende dal
-   manifest e dai link in testa alla pagina, che devono essere file veri sullo stesso indirizzo (un manifest fatto al volo non è affidabile,
-   soprattutto su iPhone): ogni dominio ha la sua cartella enti/<dominio>/ (manifest.webmanifest con start_url e scope "/", icon-192.png,
-   icon-512.png, icon-maskable-512.png, apple-touch-icon.png, favicon.png). Un dominio nuovo: la cartella e una riga in DOMINI. I file non
-   sono in APP_FILES (servono solo a chi installa da quel dominio). */
+   manifest e dai link in testa alla pagina. v0.184.0: si scelgono nel gestionale (scheda dell'ente, «📱 App installata», file SQL
+   20270114090000_dextera_enti_app.sql) e li dà la Edge Function dextera-manifest (FN: manifest con start_url e scope https://<dominio>/,
+   icone lette dal database). Si usa la funzione solo se il marchio salvato dice che l'ente ha un'icona (app_icona, dal file SQL): così l'app
+   funziona prima e dopo il file SQL e la funzione. Fino ad allora edu.aba2020.it usa ancora i file fissi di enti/<dominio>/ (DOMINI).
+   Solo sui domini degli enti: su github.io e in locale i link restano quelli di Dextera. */
 (function(){
- var DOMINI={'edu.aba2020.it':'aba2020'};
- var h=location.hostname.toLowerCase(),nome=DOMINI[h];if(!nome)return;
- var dir='enti/'+h+'/';
- function set(sel,attr,val){var el=document.querySelector(sel);if(el)el.setAttribute(attr,val);}
- set('link[rel="manifest"]','href',dir+'manifest.webmanifest');
- set('link[rel="icon"]','href',dir+'favicon.png');
- set('link[rel="apple-touch-icon"]','href',dir+'apple-touch-icon.png');
- set('meta[name="apple-mobile-web-app-title"]','content',nome);
+ var DOMINI={'edu.aba2020.it':'aba2020'},FN='https://zxtamxgmvtgvpgngecyz.supabase.co/functions/v1/dextera-manifest';
+ var h=location.hostname.toLowerCase();
+ if(/(^|\.)github\.io$/.test(h)||h==='localhost'||h==='127.0.0.1'||h==='[::1]'||!/\./.test(h))return;
+ function set(sel,attr,val){var el=document.querySelector(sel);if(el&&el.getAttribute(attr)!==val)el.setAttribute(attr,val);}
+ function link(m){
+  if(m&&m.app_icona){var q=FN+'?d='+encodeURIComponent(h);
+   set('link[rel="manifest"]','href',q);set('link[rel="icon"]','href',q+'&f=favicon');set('link[rel="apple-touch-icon"]','href',q+'&f=icona');
+   set('meta[name="apple-mobile-web-app-title"]','content',(m.breve||m.nome).slice(0,15));}
+  else if(DOMINI[h]){var dir='enti/'+h+'/';
+   set('link[rel="manifest"]','href',dir+'manifest.webmanifest');set('link[rel="icon"]','href',dir+'favicon.png');
+   set('link[rel="apple-touch-icon"]','href',dir+'apple-touch-icon.png');set('meta[name="apple-mobile-web-app-title"]','content',(m&&m.breve)||DOMINI[h]);}
+ }
+ window.dexAppLink=link;
+ try{link(JSON.parse(localStorage.getItem('dextera-marchio')||'null'));}catch(e){link(null);}
 })();
 (function(){
  var K='dextera-marchio',HEX=/^#[0-9a-f]{6}$/i,IMG=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/,orig=null,cur=null;
@@ -58,7 +65,8 @@
    if(cur)dom(cur);}catch(e){}};img.src=u;return u;
  }
  function valido(m){return m&&typeof m==='object'&&typeof m.nome==='string'&&m.nome.length>0&&m.nome.length<=60
-  &&(!m.logo||IMG.test(m.logo))&&(!m.logo_scuro||IMG.test(m.logo_scuro))&&(!m.colore||HEX.test(m.colore))&&(!m.colore_scuro||HEX.test(m.colore_scuro))&&(m.logo_scala==null||typeof m.logo_scala==='number')&&(m.logo_scuro_scala==null||typeof m.logo_scuro_scala==='number');}
+  &&(!m.logo||IMG.test(m.logo))&&(!m.logo_scuro||IMG.test(m.logo_scuro))&&(!m.colore||HEX.test(m.colore))&&(!m.colore_scuro||HEX.test(m.colore_scuro))&&(m.logo_scala==null||typeof m.logo_scala==='number')&&(m.logo_scuro_scala==null||typeof m.logo_scuro_scala==='number')
+  &&(m.breve==null||(typeof m.breve==='string'&&m.breve.length<=15));}
  function style(m){
   var s=document.getElementById('dex-marchio');
   if(!m||!m.colore){if(s)s.remove();return;}
@@ -70,7 +78,9 @@
    b=document.getElementById('mbrand');
   if(!orig)orig={title:document.title,gt:gt?gt.textContent:'',tag:tag?tag.textContent:''};
   if(gt)gt.textContent=m?m.nome:orig.gt;
-  if(tag)tag.textContent=m?((m.ente&&m.ente!==m.nome?m.ente+' · ':'')+'con Dextera'):orig.tag;
+  // «Nascondi con Dextera» (v0.184.0, senza_dextera): resta solo il nome dell'ente, se è diverso da quello dell'app
+  var en_=m&&m.ente&&m.ente!==m.nome?m.ente:'';
+  if(tag)tag.textContent=m?(m.senza_dextera?en_:(en_?en_+' · ':'')+'con Dextera'):orig.tag;
   var im=g&&g.querySelector('img.glogo');
   var lo=m&&rid(m.logo,m.logo_scala),ls=m&&rid(m.logo_scuro,m.logo_scuro_scala),gl=m&&(ls||lo);
   if(gl){if(!im&&svg){im=document.createElement('img');im.alt='';im.width=88;im.height=88;svg.after(im);}if(im){im.className='glogo gente'+(m.logo_scuro?' neg':'');if(im.src!==gl)im.src=gl;}if(svg)svg.style.display='none';}
@@ -83,7 +93,7 @@
      var L=[[lo||ls,'ml'],[ls||lo,ls?'ms':'ms bianco']];
      L.forEach(function(x){var i=document.createElement('img');i.src=x[0];i.alt=m.nome;i.className=x[1];b.appendChild(i);});}else{var s=document.createElement('b');s.textContent=m.nome;b.appendChild(s);}}
   }
-  document.title=m?m.nome+' – con Dextera':orig.title;
+  document.title=m?m.nome+(m.senza_dextera?'':' – con Dextera'):orig.title;
   document.documentElement.classList.toggle('marchio',!!m);
  }
  function applica(m){
@@ -92,10 +102,11 @@
  }
  window.dexMarchio=function(m){
   m=valido(m)?{nome:m.nome,ente:m.ente||'',logo:m.logo||null,logo_scuro:m.logo_scuro||null,colore:m.colore||null,colore_scuro:m.colore_scuro||null,
-   logo_scala:sc(m.logo_scala),logo_scuro_scala:sc(m.logo_scuro_scala)}:null;
+   logo_scala:sc(m.logo_scala),logo_scuro_scala:sc(m.logo_scuro_scala),breve:m.breve||null,senza_dextera:m.senza_dextera===true,app_icona:m.app_icona===true}:null;
   if(JSON.stringify(m)===JSON.stringify(cur))return;
   try{if(m)localStorage.setItem(K,JSON.stringify(m));else localStorage.removeItem(K);}catch(e){}
   applica(m);
+  if(window.dexAppLink)window.dexAppLink(m);
  };
  window.dexMarchioAttivo=function(){return cur;};
  try{applica(JSON.parse(localStorage.getItem(K)||'null'));}catch(e){}

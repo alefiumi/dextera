@@ -208,8 +208,10 @@ Dove questo file e la specifica differiscono, vale la specifica.
 - Acquisto diretto dei pacchetti a pagamento: offerta di Iscrizioni e pagamenti con la casella «🛒 Acquisto immediato» (prodotto e prezzo, una
   rata); nella Palestra le tessere chiuse dicono «Acquista · prezzo», l'iscrizione nasce attiva e si paga subito con Stripe; pagata, il pacchetto
   si apre (`js/acquisti.js`): v0.166.0, pubblicata (14/12/2026); SQL `20261229090000_dextera_acquisto_diretto.sql` applicato (verificato: colonna,
-  funzioni con ponte, pulizia notturna con pg_cron). Vedi `docs/pacchetti.md`,
-  «Acquisto diretto».
+  funzioni con ponte, pulizia notturna con pg_cron). Provato dall'autore il 15/12/2026 in modalità di prova con un account non dello staff
+  (0,99 €: iscrizione, rata pagata con ricevuta, accesso al prodotto). Lo staff vede sempre aperti i pacchetti a pagamento: le prove si fanno
+  con un account normale. v0.166.1: nel gestionale l'errore dell'acquisto immediato dice quale campo manca (prodotto o prezzo) e ci porta.
+  Vedi `docs/pacchetti.md`, «Acquisto diretto».
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

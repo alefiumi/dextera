@@ -400,7 +400,8 @@ export function iscrSubmit(f){
   if(id==='isoform'){
    keepForm();const x=s.edit,tot=parseEuro(x.prezzo);
    if(Number.isNaN(tot)){H.status(HINT.dextera_prezzo+' Scrivi il prezzo, per esempio 900,00.',true);focusEl('#isoform input[name=prezzo]');return;}
-   if(x.immediato&&(!x.prodotto||!(tot>0))){H.status(HINT.dextera_immediato,true);return;}
+   if(x.immediato&&!x.prodotto){H.status('Acquisto immediato: scegli il prodotto in «Contenuti a pagamento sbloccati».',true);focusEl('#isoform select[name=prodotto]');return;}
+   if(x.immediato&&!(tot>0)){H.status('Acquisto immediato: scrivi un prezzo maggiore di zero in «Prezzo totale».',true);focusEl('#isoform input[name=prezzo]');return;}
    if(x.immediato)x.rate=[{imp:eur(tot),sc:oggi()}]; // la rata dell'acquisto la fa il server
    if(tot>0&&!x.rate.length){x.nrate=x.nrate||1;await iscrClick('isrcalc',{dataset:{}});}
    const rate=x.rate.map(r=>({importo_cent:parseEuro(r.imp),scadenza:r.sc}));

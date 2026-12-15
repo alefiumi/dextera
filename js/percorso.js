@@ -12,6 +12,7 @@
 import {app,S,onBeforeSave,onBump,ymd} from './state.js';
 import {fleetGain,fleetContrib,fleetXp} from './flotta.js';
 import {flaggedIds} from './segnala.js';
+import {vedoRiservato,riservatoNo} from './enti.js';
 
 export const R=()=>app.REGOLE;
 export const ready=()=>!!(app.MAPPA&&app.REGOLE&&app.PERCORSO&&app.LEZ&&app.MODS.corpo);
@@ -41,14 +42,17 @@ export const corso=()=>{const L=corsi();return L.find(c=>c.id===CUR)||L.find(c=>
    stella guida e Ripasso del giorno. corsi vuoto = tutti. I progressi valgono in tutti i percorsi (stessi nodi e chiavi). */
 export const percorsoId=()=>app.PERCORSO?.id||'base';
 // anche la scelta arrivata dal server (syncStudio) può cambiare il corso aperto: l'evento parte sempre
-export function applyStudio(){const id=S.studio?.percorso;app.PERCORSO=(id&&app.PERCORSI?.[id]?.nodi?.length&&app.PERCORSI[id])||app.PBASE||app.PERCORSO;corsoEv();}
+// v0.176.0: un percorso riservato (enti.js) non si apre più a chi non lo vede (uscito dall'ente, contratto finito): torna il percorso completo
+const vietato=id=>!!app.PCAT?.find(x=>x.id===id)?.riservato&&riservatoNo(id);
+export function applyStudio(){const id=S.studio?.percorso;app.PERCORSO=(id&&app.PERCORSI?.[id]?.nodi?.length&&!vietato(id)&&app.PERCORSI[id])||app.PBASE||app.PERCORSO;corsoEv();}
 export function setStudio(percorso,ids){S.studio={percorso:percorso||'base',corsi:[...new Set(ids||[])],t:Date.now(),u:1};applyStudio();}
 export const isMine=c=>!S.studio?.corsi?.length||S.studio.corsi.includes(c.id);
 // percorsi del catalogo: {id, nome, file, bozza, ok (il file c'è sul telefono)}; senza file = «in arrivo»
 // v0.175.0: il catalogo si cambia dal gestionale (js/struttura.js, applicaCatalogo): un percorso nascosto non si offre, salvo a chi l'ha già scelto;
 // un percorso vuoto (nuovo, o senza file come Fisioterapia) è «in arrivo»
 const pieno=id=>!!app.PERCORSI?.[id]?.nodi?.length;
-export const percorsiCat=()=>(app.PCAT||[{id:'base',nome:'Percorso completo'}]).filter(x=>!x.nascosto||x.id===percorsoId()).map(x=>({...x,ok:pieno(x.id)}));
+// v0.176.0: un percorso riservato si offre solo a chi lo vede (enti, classi e iscrizioni di quel percorso, staff: vedoRiservato in enti.js)
+export const percorsiCat=()=>(app.PCAT||[{id:'base',nome:'Percorso completo'}]).filter(x=>(!x.nascosto&&(!x.riservato||vedoRiservato(x.id)))||x.id===percorsoId()).map(x=>({...x,ok:pieno(x.id)}));
 // corsi giocabili di un percorso qualsiasi (per la scelta, prima di aprirlo)
 export function corsiDi(pid){const P0=app.PERCORSI?.[pid];if(!P0)return [];const ns=new Map(P0.nodi.map(n=>[n.id,n]));
  return app.MAPPA.corsi.filter(c=>ns.has(c.id)&&!c.in_arrivo).sort((a,b)=>(ns.get(a.id).ordine??99)-(ns.get(b.id).ordine??99));}

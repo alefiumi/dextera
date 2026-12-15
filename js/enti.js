@@ -1,0 +1,108 @@
+/* Enti (v0.176.0, rilascio 1 della commercializzazione, docs/universo.md). Un ente (Accademia delle Terapie Manuali, ABA2020…) compra una o più
+   galassie (percorsi). Si entra nell'ente con il suo codice di 8 caratteri: dalle Impostazioni (sezione «Enti», serve l'account) oppure dal
+   link d'ingresso …/dextera/?ente=<codice> (anche come codice QR). Ogni persona occupa un posto; i posti li controlla il server.
+   Un percorso «riservato» nel catalogo (dal gestionale) si offre in «Cosa studi?» solo a chi lo vede: membri di un ente che l'ha comprato, studenti
+   di una classe o di un'iscrizione attiva di quel percorso, staff (dextera_miei_percorsi). Riservato non vuol dire segreto: i file sono pubblici.
+   Entrando da un ente con una sola galassia l'app la apre direttamente, senza passare da «Cosa studi?».
+   Copia sul telefono in localStorage «dextera-enti» (per l'offline e per il codice del link in attesa dell'accesso).
+   Non importa niente da percorso.js (percorso.js usa vedoRiservato): le azioni sull'app passano da startEnti({cambiato, entrato}). */
+import {account as A,online,addAccountListener,configured} from './account.js';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
+
+const KEY='dextera-enti';
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const missing=e=>e&&(e.code==='PGRST202'||e.code==='42883'||/could not find the function/i.test(e.message||''));
+// uid: di chi sono i dati; t: quando sono arrivati dal server (0 = mai); pend: codice del link in attesa dell'accesso; info: {nome, percorsi} del link
+export const EN={uid:null,perc:[],tutti:false,enti:[],t:0,pend:null,info:null,missing:false,err:'',msg:'',busy:false};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
+ EN.uid=o.uid||null;EN.perc=Array.isArray(o.perc)?o.perc:[];EN.tutti=!!o.tutti;EN.enti=Array.isArray(o.enti)?o.enti:[];EN.t=+o.t||0;
+ EN.pend=/^[A-Z0-9]{8}$/.test(o.pend||'')?o.pend:null;EN.info=o.info&&typeof o.info==='object'?o.info:null;}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:EN.uid,perc:EN.perc,tutti:EN.tutti,enti:EN.enti,t:EN.t,pend:EN.pend,info:EN.info}));}catch(e){}};
+// link d'ingresso: ?ente=<codice>. Si legge una volta all'avvio e si toglie dall'indirizzo.
+{
+ const q=new URLSearchParams(location.search),c=norm(q.get('ente'));
+ if(q.has('ente')){
+  if(c.length===8){EN.pend=c;EN.info=null;EN.link=true;store();}
+  q.delete('ente');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}catch(e){}
+ }
+}
+const uid=()=>A.user?.id||null;
+// chi è collegato può vedere il percorso riservato?
+export const vedoRiservato=pid=>EN.uid===uid()&&!!uid()&&(EN.tutti||EN.perc.includes(pid));
+// il percorso riservato va tolto a chi l'aveva scelto? solo se i dati del server sono di questo account (offline e all'avvio si tiene)
+export const riservatoNo=pid=>!!uid()&&EN.uid===uid()&&EN.t>0&&!EN.missing&&!EN.tutti&&!EN.perc.includes(pid);
+
+let H={cambiato:()=>{},entrato:()=>{},redraw:()=>{}};
+export const setEntiRedraw=f=>{H.redraw=f;};
+const sig=()=>JSON.stringify([EN.uid,EN.perc,EN.tutti]);
+
+export async function loadEnti(force){
+ if(!configured)return;
+ const u=uid(),prima=sig();
+ if(!u){if(EN.uid!==null||EN.perc.length||EN.enti.length){EN.uid=null;EN.perc=[];EN.tutti=false;EN.enti=[];EN.t=0;store();}}
+ else if(online()&&A.sb&&(force||EN.uid!==u||Date.now()-EN.t>600000)){
+  const {data,error}=await A.sb.rpc('dextera_miei_percorsi');
+  if(uid()!==u)return;
+  if(error){EN.missing=missing(error);if(EN.uid!==u){EN.uid=u;EN.perc=[];EN.tutti=false;EN.enti=[];EN.t=0;}}
+  else{EN.missing=false;EN.uid=u;EN.perc=Array.isArray(data?.percorsi)?data.percorsi:[];EN.tutti=!!data?.tutti;EN.enti=Array.isArray(data?.enti)?data.enti:[];EN.t=Date.now();}
+  store();
+ }
+ if(sig()!==prima)H.cambiato();
+ H.redraw();
+}
+// nome dell'ente del link, anche senza account (per dire «accedi per entrare in …»)
+async function infoLink(){
+ if(!EN.pend||EN.info||!configured||!online())return;
+ try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/dextera_ente_info',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_codice:EN.pend})});
+  if(!r.ok)return;const d=await r.json();
+  if(d&&d.nome){EN.info={nome:String(d.nome),percorsi:Array.isArray(d.percorsi)?d.percorsi:[]};store();H.redraw();}
+  else{EN.err='Il link d\'ingresso non vale più: chiedi all\'ente il codice nuovo.';EN.pend=null;store();H.redraw();}
+ }catch(e){}
+}
+const ERR={dextera_codice:'Codice non trovato: controlla con il tuo ente.',dextera_ente_scaduto:'Il contratto dell\'ente non è attivo: chiedi all\'ente.',
+ dextera_ente_pieno:'I posti dell\'ente sono finiti: chiedi all\'ente di liberarne uno.',dextera_max_enti:'Sei già in 10 enti: esci da uno per entrare in un altro.'};
+export async function entraEnte(code){
+ code=norm(code);EN.err='';EN.msg='';
+ if(code.length!==8){EN.err='Il codice ha 8 caratteri (lettere e numeri).';H.redraw();return null;}
+ if(!A.user||!A.sb){EN.pend=code;store();EN.err='Accedi con il tuo account per entrare nell\'ente.';H.redraw();return null;}
+ if(!online()){EN.err='Serve la connessione.';H.redraw();return null;}
+ EN.busy=true;H.redraw();
+ const {data,error}=await A.sb.rpc('dextera_ente_entra',{p_codice:code});
+ EN.busy=false;
+ if(error){EN.err=ERR[error.hint]||(missing(error)?'Gli enti non sono ancora attivi sul server.':'Non riuscito: riprova tra poco.');
+  if(error.hint in ERR||missing(error)){EN.pend=null;EN.info=null;store();}H.redraw();return null;}
+ EN.pend=null;EN.info=null;EN.msg='Sei nell\'ente «'+(data?.nome||'')+'».';store();
+ await loadEnti(true);
+ H.entrato(data||{});
+ return data;
+}
+export async function esciEnte(id){
+ if(!online()||!A.sb){EN.err='Serve la connessione.';H.redraw();return;}
+ const {error}=await A.sb.rpc('dextera_ente_esci',{p_ente:id});
+ EN.err=error?'Non riuscito: riprova tra poco.':'';EN.msg=error?'':'Sei uscito dall\'ente.';
+ await loadEnti(true);
+}
+// main.js: cambiato = i percorsi riservati visibili sono cambiati; entrato({id, nome, percorsi}) = appena entrati in un ente
+export function startEnti(h){
+ H={...H,...h};
+ let u0=uid();
+ addAccountListener(()=>{const u=uid();if(u!==u0){u0=u;loadEnti(true).then(()=>{if(u&&EN.pend)entraEnte(EN.pend);});}});
+ addEventListener('online',()=>{loadEnti();infoLink();if(uid()&&EN.pend)entraEnte(EN.pend);});
+ loadEnti().then(()=>{if(uid()&&EN.pend)entraEnte(EN.pend);else infoLink();});
+ return !!EN.link;
+}
+export const entiVisible=()=>configured;
+export function entiHtml(){
+ if(!A.user){
+  const p=EN.pend?`<p>🔗 ${EN.info?.nome?`Hai aperto il link d'ingresso di <b>${esc(EN.info.nome)}</b>.`:'Hai aperto il link d\'ingresso di un ente.'} Accedi o registrati: entri nell'ente da solo.</p>`:'';
+  return p+'<p class="mut">Accedi con il tuo account per entrare nell\'ente (scuola, accademia, azienda) che ti ha dato il codice.</p>'+(EN.err?`<p class="mut">⚠️ ${esc(EN.err)}</p>`:'');
+ }
+ if(EN.missing)return '<p class="mut">Gli enti non sono ancora attivi sul server.</p>';
+ const rows=EN.enti.map(e=>`<li class="clrow"><div><b>${esc(e.nome)}</b><small class="mut">${e.valido?'':'Contratto non attivo · '}${(e.percorsi||[]).length} ${(e.percorsi||[]).length===1?'galassia':'galassie'}</small></div>
+  <button type="button" class="chip" data-set="en-esci" data-id="${esc(e.id)}" aria-label="Esci dall'ente ${esc(e.nome)}">Esci</button></li>`).join('');
+ return `<p class="mut">Con il codice del tuo ente trovi in «Cosa studi?» le galassie che ha preparato per te. Le persone dell'ente che lo gestiscono vedono il tuo nome utente, il nome e cognome dei dati personali (se li hai messi), XP e ultima attività. Non vedono la tua email.</p>
+  ${rows?`<ul class="cllist">${rows}</ul>`:'<p class="mut">Non sei in nessun ente.</p>'}
+  <form class="clform" data-set="en-form"><label for="en-cod">Codice dell'ente</label><div class="clin"><input id="en-cod" name="cod" autocomplete="off" autocapitalize="characters" maxlength="10" inputmode="text" placeholder="ES. K7QW3MZP" value="${esc(EN.pend||'')}"><button type="submit" class="btn"${EN.busy?' disabled':''}>Entra</button></div></form>
+  <p class="mut" role="status" aria-live="polite">${EN.err?'⚠️ '+esc(EN.err):EN.msg?'✅ '+esc(EN.msg):''}</p>`;
+}

@@ -66,7 +66,7 @@ l'ente ne ha uno solo, l'app lo apre direttamente, senza «Cosa studi?». Il lin
 `atm.dextera.it`) potrà rimandare a quel link. Da sapere per il sottodominio vero: GitHub Pages dà un solo dominio per repository; un indirizzo
 diverso è un'«origine» diversa (dati sul telefono, accesso con Google e indirizzi autorizzati di Supabase separati), quindi va deciso con calma.
 
-### Piano del rilascio 1 (proposta)
+### Piano del rilascio 1 (proposta; fatto nella v0.176.0, vedi sotto)
 - **SQL**: `dextera_enti` (nome, codice d'ingresso, link, contratto dal/al, posti, intestazione per ricevute e attestati, archiviato),
   `dextera_ente_percorsi` (ente, percorso, dal/al), `dextera_ente_staff` (persona, ente, ruolo `referente` o `collaboratore`),
   `dextera_ente_membri` (persona, ente, da codice o da iscrizione, entrata il; conta i posti). Colonna `ente` facoltativa in classi, offerte e
@@ -78,3 +78,22 @@ diverso è un'«origine» diversa (dati sul telefono, accesso con Google e indir
 - **Gestionale**: sezione «🏢 Enti» per l'amministratore (ente, percorsi, posti usati e rimasti, persone con accesso, link e codice);
   referenti e collaboratori vedono solo il loro ente: studenti, classi, iscrizioni, posti.
 - **Rilascio 2**: nome, logo e colori dell'ente nell'app; quesiti dei percorsi riservati serviti dal server solo a chi ha l'accesso.
+
+## 3. Rilascio 1 degli enti (v0.176.0, file SQL `20270104090000_dextera_enti.sql`)
+Nomi: l'**Universo** è il catalogo di tutte le galassie; ogni **galassia** è un percorso. Un ente non aggiunge un livello: chi entra dal suo codice
+vede l'Universo con in più le galassie riservate dell'ente (l'«universo dell'ente»).
+- **Ente**: id (2–30 caratteri), nome, codice di 8 caratteri (lettere e cifre senza 0/O/1/I), galassie comprate, posti (vuoto = senza limite),
+  contratto dal/al, nota interna, archiviato. Fuori dalle date o archiviato: il codice non vale e le galassie riservate non si vedono più.
+- **Ingresso**: dalle Impostazioni → 🏢 Enti con il codice, oppure dal link `…/dextera/?ente=<codice>` (anche QR, nella scheda dell'ente). Senza
+  account il codice resta in attesa e si entra da soli dopo l'accesso. Ogni persona occupa un posto; i posti li conta il server
+  (`dextera_ente_entra`, «posti finiti»). Se l'ente ha una sola galassia, l'app la apre subito; con più galassie le trovi in «Cosa studi?».
+- **Galassia riservata**: in Struttura → 🌌 Universo → Modifica → «Riservata 🔒». Si offre solo a chi la vede (`dextera_miei_percorsi`: membri di un
+  ente valido che l'ha comprata, staff dell'ente, studenti di una classe di quel percorso, iscrizione attiva a un'offerta di quel percorso;
+  amministratori, revisori e segreteria vedono tutto). Chi esce dall'ente torna al percorso completo; offline si tiene l'ultima scelta.
+  **Riservata non vuol dire segreta**: struttura e quesiti restano file pubblici (rilascio 2: quesiti serviti dal server).
+- **Gestionale**: «🏢 Enti» (amministratori e segreteria): nuovo ente, scheda con codice, link, QR, posti, persone dell'ente (referente /
+  collaboratore), membri (aggiunti anche a mano, oltre i posti), classi e offerte collegate, iscrizioni, CSV. Referenti e collaboratori entrano
+  nel gestionale con la sola voce «Il mio ente» (senza verifica in due passaggi, come i docenti delle classi): vedono membri (nome utente, nome
+  e cognome dell'anagrafica, XP, ultima attività; mai l'email), classi e iscrizioni; il referente toglie un membro e cambia il codice.
+- **Informativa**: riga «Enti» in `privacy.html`; il referente vede nome e cognome dei membri.
+- **Non ancora**: prodotti legati all'ente, intestazione delle ricevute per ente, marchio dell'ente nell'app (rilascio 2), sottodominio.

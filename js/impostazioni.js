@@ -11,6 +11,7 @@ import {openMus,musState} from './musica.js';
 import {reports} from './segnala.js';
 import {app} from './state.js';
 import {classiHtml,joinClasse,esciClasse,setClassiRedraw,CL} from './classi.js';
+import {entiHtml,entraEnte,esciEnte,setEntiRedraw,entiVisible} from './enti.js';
 import {usoOn,setUso} from './uso.js';
 import {runTour} from './tour.js';
 import {anagHtml,anagVisible,saveAnag,delAnag,loadAnag,setAnagRedraw,anagInput} from './anagrafica.js';
@@ -101,6 +102,9 @@ function iscrSec(){
 function anagSec(){
  return configured&&anagVisible()?sec('anag','🪪','Dati personali',anagHtml(),'Facoltativi: nome, telefono, nascita, indirizzo, scuola'):'';
 }
+function entiSec(){
+ return entiVisible()?sec('enti','🏢','Enti',entiHtml(),'Entra con il codice della tua scuola o accademia'):'';
+}
 function classiSec(){
  return configured?sec('classi','🏫','Classi',classiHtml(),'Entra con il codice del tuo docente'):'';
 }
@@ -141,7 +145,7 @@ let VER='';appVersion().then(v=>{VER=v;}).catch(()=>{});
 export function renderSet(){
  const sc=$('pw')?.scrollTop||0,ae=document.activeElement,fk=ae&&ae.dataset&&ae.dataset.set?`[data-set="${ae.dataset.set}"]`+(ae.value&&ae.type==='radio'?`[value="${ae.value}"]`:''):'';
  $('panel').innerHTML=`<div class="setp"><div class="ghead seth0"><div class="kick">Impostazioni</div><h2>Impostazioni e aiuto</h2></div>
-  <div class="setg"><div class="setcol">${accountSec()}${iscrSec()}${docSec()}${anagSec()}${classiSec()}${lookSec()}${dexSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
+  <div class="setg"><div class="setcol">${accountSec()}${iscrSec()}${docSec()}${anagSec()}${classiSec()}${entiSec()}${lookSec()}${dexSec()}${musicSec()}</div><div class="setcol">${helpSec()}${appSec()}${privacySec()}</div></div></div>`;
  fillVersion($('panel'));
  // v0.171.0 (chiesto dall'autore): quanto occupa Dextera su questo dispositivo, con le parti
  spazioUsato().then(({tot,parti})=>{const e=$('set-spazio');if(!e)return;
@@ -199,6 +203,7 @@ export function wireSet(panel){
   else if(k==='is-ric')iscrRicevuta(b.dataset.v);
   else if(k==='is-open'){iscrOpen(b.dataset.id);if(b.dataset.id)setTimeout(()=>document.querySelector('form[data-set="is-form"] input')?.focus(),0);}
   else if(k==='is-ann'){if(confirm('Annullare la richiesta di iscrizione?'))iscrAnnulla(b.dataset.id);}
+  else if(k==='en-esci'){if(confirm('Uscire dall\'ente? Liberi il tuo posto e le sue galassie riservate non si vedono più. Per tornare serve di nuovo il codice.'))esciEnte(b.dataset.id);}
   else if(k==='cl-esci'){if(confirm('Uscire dalla classe? I docenti non vedranno più i tuoi progressi. Per tornare serve di nuovo il codice.'))esciClasse(b.dataset.id);}
  });
  panel.addEventListener('change',e=>{
@@ -211,10 +216,12 @@ export function wireSet(panel){
   if(!isSet())return;
   const af=e.target.closest('form[data-set="an-form"]');if(af){e.preventDefault();saveAnag(af);return;}
   const isf=e.target.closest('form[data-set="is-form"]');if(isf){e.preventDefault();if(confirm('Mandare alla segreteria la richiesta di iscrizione?'))iscrRichiedi(isf);return;}
+  const ef=e.target.closest('form[data-set="en-form"]');if(ef){e.preventDefault();entraEnte(ef.elements.cod.value);return;}
   const f=e.target.closest('form[data-set="cl-form"]');if(!f)return;
   e.preventDefault();joinClasse(f.elements.cod.value);
  });
  setClassiRedraw(()=>{if(isSet()){renderSet();}});
+ setEntiRedraw(()=>{if(isSet()){renderSet();}});
  setAnagRedraw(()=>{if(isSet()){renderSet();}});
  setIscrRedraw(()=>{if(isSet()){renderSet();}});
  setDocRedraw(()=>{if(isSet()){renderSet();}});

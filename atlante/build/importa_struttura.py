@@ -59,7 +59,7 @@ RISERVATI = {'app', 'mappa', 'catalogo', 'domande', 'casi', 'tutto'}
 def applica_catalogo(cat, righe):
     """Catalogo dei percorsi (Universo, v0.175.0): come applicaCatalogo() in js/struttura.js. Righe {ambito: 'catalogo', tipo: 'percorso'}:
     tolto = esce da index.json → percorsi (il file del percorso resta); nuovo = voce nuova con il file percorsi/<id>.json; altrimenti i campi
-    cambiati (nome, descrizione, nascosto, bozza, ordine). Ordine: «ordine» se c'è, altrimenti la posizione di prima (i nuovi in fondo).
+    cambiati (nome, descrizione, nascosto, bozza, ordine, riservato: v0.176.0, enti). Ordine: «ordine» se c'è, altrimenti la posizione di prima (i nuovi in fondo).
     Restituisce (errori, id dei percorsi nuovi)."""
     err, nuovi = [], []
     pos = {x['id']: i + 1 for i, x in enumerate(cat)}
@@ -75,7 +75,7 @@ def applica_catalogo(cat, righe):
             if r['id'] in RISERVATI: err.append(f"{r['id']}: id riservato"); continue
             x = {'id': r['id']}; put(x, d); x.setdefault('nome', r['id']); cat.append(x); pos[r['id']] = len(cat); nuovi.append(r['id']); continue
         put(cat[i], d)
-        if cat[i]['id'] == 'base': cat[i].pop('nascosto', None)
+        if cat[i]['id'] == 'base': cat[i].pop('nascosto', None); cat[i].pop('riservato', None)
     cat.sort(key=lambda x: x['ordine'] - 0.5 if x.get('ordine') is not None else pos[x['id']])
     return err, nuovi
 

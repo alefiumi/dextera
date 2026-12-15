@@ -170,6 +170,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.172.1: la sezione DEX del gestionale solo per il super amministratore (anche sul server: SQL `20261231090000_dextera_dex_super.sql`, da applicare).
   v0.173.0: diramazioni di DEX (evento + condizioni → battute con le pose, pulsante, frequenza) nel gestionale e nell'app (`js/dex-rami.js`, agganci in `path.js` e `lezione.js`). SQL `20270101090000_dextera_dex_rami.sql` da applicare dopo la pubblicazione. Immagini caricate e animazioni nel rilascio 3.
   v0.174.0: immagini e animazioni caricate dal gestionale per le battute delle diramazioni (`js/dex-immagini.js`, archivio pubblico `dextera-dex`, nome = sha256, copia offline `dextera-dex-img`). SQL `20270102090000_dextera_dex_immagini.sql` da applicare dopo la pubblicazione.
+  v0.176.0: Enti (commercializzazione, rilascio 1): codice e link d'ingresso `?ente=`, posti, galassie «riservate», sezione 🏢 Enti nel gestionale e «Il mio ente» per referenti e collaboratori. SQL `20270104090000_dextera_enti.sql` da applicare dopo la pubblicazione. Vedi «Enti».
   v0.175.0: Universo nel gestionale (Struttura → 🌌 Universo): catalogo dei percorsi modificabile (nascondi/mostra, nuovo, modifica, elimina) e albero dei contenuti di ogni percorso fino alle attività, con domande, giochi, casi, testi e video. SQL `20270103090000_dextera_catalogo.sql` da applicare dopo la pubblicazione. Vedi «Universo: catalogo dei percorsi».
   v0.152.0: riga di DEX di nuovo sopra la mappa ovunque; nuvolette in sovrimpressione sulla mappa.
   v0.151.0: ✕ per chiudere i fumetti di DEX; dialoghi a più battute (`passi`, «›»); presentazione di DEX una volta sola nell'Universo.
@@ -1896,7 +1897,7 @@ Valutazioni (S3) pubblicato subito con il criterio rigoroso.
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo
 stava solo in `content/index.json` → `percorsi` e il gestionale lo leggeva senza poterlo cambiare (Fisioterapia e Medicina, senza file, non
 comparivano nemmeno in Struttura). Spiegazione completa e proposta per la commercializzazione in `docs/universo.md`.
-- Commercializzazione per ente (scelte dell'autore del 15/12/2026, piano del rilascio 1 in `docs/universo.md`, non ancora scritto): percorso
+- Commercializzazione per ente (scelte dell'autore del 15/12/2026, piano del rilascio 1 in `docs/universo.md`, fatto nella v0.176.0: sezione «Enti»): percorso
   «riservato» visibile con classe, iscrizione o prodotto e con il codice dell'ente; referente e collaboratori dell'ente nel gestionale; licenze a
   posti e iscrizioni singole; marchio dell'ente nell'app nel rilascio 2; sottodominio per ente da decidere (intanto link d'ingresso `?ente=`).
 - **Modello**: righe della stessa bozza della struttura, `{ambito:'catalogo', tipo:'percorso', id, dati:{nome, descrizione, nascosto, bozza,
@@ -1919,6 +1920,24 @@ comparivano nemmeno in Struttura). Spiegazione completa e proposta per la commer
 - Prove (note delle sessioni): `catalogo_rls.mjs` (PGlite, 27), `universo.mjs` (Chrome headless con un finto Supabase, 40: catalogo, nascondi,
   mostra, elimina, nuovo con id, posizione e controlli, riempimento, albero con video e testi di Studia, corso a quiz, pubblica, eliminazione del
   nuovo, 375 px, tema scuro, file mancante, app con «Cosa studi?» dal catalogo pubblicato), `cat.test.mjs` (regola, 7).
+
+## Enti (v0.176.0, file SQL `20270104090000_dextera_enti.sql`, 15/12/2026)
+Commercializzazione, rilascio 1 (scelte dell'autore e dettagli in `docs/universo.md`, sezione 3). Universo = catalogo di tutte le galassie; galassia =
+percorso; l'ente non è un livello nuovo.
+- **SQL**: `dextera_enti` (id, nome, codice 8 caratteri, posti, dal/al, nota, archiviato), `dextera_ente_percorsi`, `dextera_ente_staff` (referente,
+  collaboratore), `dextera_ente_membri` (via codice o gestionale); colonna `ente` in `dextera_classi` e `dextera_offerte`. Tabelle con RLS e nessun
+  permesso diretto; funzioni in `interno` con ponti in `public`; `private.solo_ente(ente, referente)` (staff dell'ente, altrimenti
+  `solo_segreteria`); registro `ente_*`. Riscrive `private.nodo_campi`/`nodo_valido` con `riservato` nel catalogo (base non riservato): se si
+  riapplica `20270103090000_dextera_catalogo.sql` o `…_domande.sql`, rieseguire questo. Si applica **dopo** l'app 0.176.0.
+- **App**: `js/enti.js` (copia `dextera-enti`: percorsi visibili, enti, codice del link in attesa). Link `?ente=<codice>` letto all'avvio e tolto
+  dall'indirizzo; con l'account si entra da soli (`startEnti` in `main.js`; una sola galassia → `setStudio`). `percorsiCat()` nasconde le galassie
+  `riservato` non visibili (`vedoRiservato`), `applyStudio()` torna al completo se non si vedono più (`riservatoNo`, solo con dati del server di
+  quell'account). Impostazioni → 🏢 Enti. `CAT_CAMPI` ha `riservato`; etichetta «🔒 riservata» in «Cosa studi?».
+- **Gestionale**: `admin/enti.js`, voce «🏢 Enti» (anche segreteria); staff dell'ente senza ruolo nel gestionale: solo «Il mio ente» (`V.enteStaff`,
+  `ridotto()` in `admin.js`, insieme a «Le mie classi» se è anche docente). Casella «Riservata» nel modulo della galassia (Universo).
+- Prove (note delle sessioni): `enti_rls.mjs` (PGlite con tutti i file di Dextera, 47), `enti.mjs` (Chrome headless con finto Supabase, 39:
+  gestionale admin, referente, collaboratore, Universo riservata, file mancante; app con link da ospite, ingresso con l'account, galassia aperta,
+  uscita e ritorno al completo).
 
 ## Pacchetti di contenuto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`)
 Dal gestionale si aggiungono giochi ed esercizi alla Palestra senza un rilascio dell'app (decisione dell'autore del 14/12/2026, «Sì, rilascio 1»;

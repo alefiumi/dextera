@@ -17,6 +17,7 @@ import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,mess
 import {initLms,LMS_HINT,probeG2,dashHtml,loadDash,utentiListHtml,utentiSubmit,loadUtenti,casateHtml,loadCasate,stagioniHtml,loadStagioni,classiHtml,loadClassi,registroHtml,loadRegistro,lmsSubmit,lmsChange,lmsClick} from './lms.js';
 import {initSegr,SEGR_HINT,loadAnag,anagHtml,anagSubmit,impHtml,segrChange,segrClick} from './segreteria.js';
 import {initDoc,loadDoc,loadAtt,docHtml,attHtml,docClick,docSubmit,docInput,loadUserDoc,userDocHtml} from './documenti.js';
+import {initEnti,loadEnti,entiHtml,entiClick,entiSubmit,entiStaffMiei} from './enti.js';
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
 import {initPacchetti,PK_HINT,loadPacchetti,pacchettiHtml,pacchettiChange,pacchettiSubmit,pacchettiClick} from './pacchetti.js';
 import {initDex,DEX_HINT,loadDex,dexHtml,dexInput,dexChange,dexToggle,dexSubmit,dexClick,dexDirty} from './dex.js';
@@ -35,7 +36,7 @@ const PK='dextera-admin';
 const pref=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){return {};}})();
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V.filt,rf:V.rf}));}catch(e){}};
 
-const TABS=['dash','utenti','nacc','classi','isc','doc','att','cas','stag','segn','rev','str','studia','pk','dex','reg','msg','log'];
+const TABS=['dash','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','dex','reg','msg','log'];
 const V={sb:null,user:null,tab:TABS.includes(pref.tab)?pref.tab:'dash',chosen:TABS.includes(pref.tab),g2:null,teacher:false,menu:false,filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
  q:'',res:null,sel:null,det:null,seg:null,conta:null,percorsi:{},busy:false,
  rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null,rg:null,st:null,sbl:null};
@@ -163,14 +164,18 @@ async function checkStaff(){
  say('Controllo il ruolo…');
  const {data,error}=await V.sb.rpc('dextera_staff');
  if(error){showNo(errText(error));return;}
- V.segr=!!data&&data.ruolo==='segreteria';V.super=!!data&&data.ruolo==='admin'&&data.super===true;
+ V.segr=!!data&&data.ruolo==='segreteria';V.super=!!data&&data.ruolo==='admin'&&data.super===true;V.segrOrAdmin=!!data&&['admin','segreteria'].includes(data.ruolo);
  if(V.segr&&!SEGR_TABS.includes(V.tab))V.tab='dash';
  if(!V.super&&SUPER_TABS.includes(V.tab))V.tab='dash';
  if(!data||!['admin','segreteria'].includes(data.ruolo)){
   // un docente di una classe (anche senza ruolo nel gestionale) vede solo «Le mie classi»
-  const dc=await V.sb.rpc('dextera_classi_docente');
-  if(!dc.error&&Array.isArray(dc.data)&&dc.data.length){V.teacher=true;V.tab='classi';V.cls={list:dc.data,open:null,det:null,edit:null,find:null,err:''};say('');
+  // v0.176.0: anche una persona dello staff di un ente (referente o collaboratore) vede solo «Il mio ente» (admin/enti.js)
+  const [dc,es]=await Promise.all([V.sb.rpc('dextera_classi_docente'),entiStaffMiei(V.sb)]);
+  const doc=!dc.error&&Array.isArray(dc.data)&&dc.data.length;
+  if(doc||es.length){V.teacher=!!doc;V.enteStaff=es.length?es:null;V.tab=doc&&V.tab!=='enti'||!es.length?'classi':'enti';if(!doc)V.tab='enti';
+   if(doc)V.cls={list:dc.data,open:null,det:null,edit:null,find:null,err:''};say('');
    nomiPercorsi().then(()=>render()).catch(()=>{});
+   if(V.tab==='enti')loadEnti();
    render();autoGuida();return;}
   showNo(data&&data.ruolo==='revisore'?'Sei un docente revisore: lavori dalla pagina di revisione, dove le tue segnature arrivano all\'autore. Il gestionale è solo per gli amministratori e la segreteria.'
    :'Questa pagina è solo per gli amministratori di Dextera. Con il tuo account non puoi vedere nulla qui.');return;}
@@ -178,7 +183,7 @@ async function checkStaff(){
  nomiPercorsi().then(d=>{V.cver=d.version;render();}).catch(()=>{});
  render();autoGuida();
  // file nuovo del gestionale (cruscotto, utenti con filtri, casate, stagioni, classi, registro): senza, si torna alla scheda Utenti
- probeG2().then(ok=>{if(!ok&&!V.chosen&&V.tab==='dash')V.tab='utenti';if(V.tab==='utenti'&&ok)openUtenti();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi')loadClassi();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();if(V.tab==='nacc')loadAccount();render();});
+ probeG2().then(ok=>{if(!ok&&!V.chosen&&V.tab==='dash')V.tab='utenti';if(V.tab==='utenti'&&ok)openUtenti();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi')loadClassi();if(V.tab==='enti')loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();if(V.tab==='nacc')loadAccount();render();});
  if(V.tab==='msg')loadMessaggi();
  if(V.segr)return; // la segreteria non vede segnalazioni, revisioni, ruoli, regole, Studia, struttura
  if(V.tab==='segn')loadSeg();else loadConta();
@@ -214,14 +219,15 @@ function render(){
  if(h2){const h=$('pan')?.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}return;}
  if(fid&&(!document.activeElement||document.activeElement===document.body)){const e=$(fid);if(e){if(!e.hasAttribute('tabindex')&&e.tabIndex<0)e.tabIndex=-1;e.focus({preventScroll:true});}}
 }
-const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Persone',[['utenti','👥','Utenti'],['nacc','➕','Nuovi account'],['classi','🏫','Classi'],['isc','🎓','Iscrizioni'],['doc','📄','Documenti'],['att','🏅','Attestati'],['cas','🏠','Casate'],['stag','📅','Stagioni']]],
+const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Persone',[['utenti','👥','Utenti'],['nacc','➕','Nuovi account'],['classi','🏫','Classi'],['enti','🏢','Enti'],['isc','🎓','Iscrizioni'],['doc','📄','Documenti'],['att','🏅','Attestati'],['cas','🏠','Casate'],['stag','📅','Stagioni']]],
  ['Contenuti',[['segn','🚩','Segnalazioni'],['rev','✍️','Revisioni'],['str','🧭','Struttura'],['studia','📚','Studia'],['pk','📦','Pacchetti'],['dex','🪐','DEX'],['reg','⚙️','Regole e badge']]],
  ['Comunicazione',[['msg','✉️','Messaggi'],['log','📜','Registro']]]];
 // segreteria: persone, classi, messaggi e registro (il server le nega il resto)
-const SEGR_TABS=['dash','utenti','nacc','classi','isc','doc','att','msg','log'];
+const SEGR_TABS=['dash','utenti','nacc','classi','enti','isc','doc','att','msg','log'];
 // v0.172.1 (scelta dell'autore): le battute di DEX solo per il super amministratore (anche sul server: private.solo_superadmin)
 const SUPER_TABS=['dex'];
-const navList=()=>V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:V.segr?NAV.map(([g,it])=>[g,it.filter(x=>SEGR_TABS.includes(x[0]))]).filter(g=>g[1].length):V.super?NAV:NAV.map(([g,it])=>[g,it.filter(x=>!SUPER_TABS.includes(x[0]))]);
+const ridotto=()=>(V.teacher||!!V.enteStaff)&&!V.segrOrAdmin;
+const navList=()=>ridotto()?[[V.teacher?'Docente':'Ente',[...(V.teacher?[['classi','🏫','Le mie classi']]:[]),...(V.enteStaff?[['enti','🏢',V.enteStaff.length===1?'Il mio ente':'I miei enti']]:[])]]]:V.segr?NAV.map(([g,it])=>[g,it.filter(x=>SEGR_TABS.includes(x[0]))]).filter(g=>g[1].length):V.super?NAV:NAV.map(([g,it])=>[g,it.filter(x=>!SUPER_TABS.includes(x[0]))]);
 const TNAME=Object.fromEntries(NAV.flatMap(g=>g[1].map(([k,ic,t])=>[k,ic+' '+t])));
 function navExtra(k){
  const c=V.conta||{},n=(c.errori||0)+(c.gruppi||0);
@@ -246,6 +252,7 @@ const GUIDA=[
  {ic:'👥',t:'Utenti',k:'utenti',x:'Cerca e filtra le persone ed esporta il CSV. Nella scheda di una persona: progressi, accesso (conferma dell\'email, nuova password), ruolo nel gestionale e messaggio. Azzerare, scollegare dai dispositivi e ripristinare un account li fa solo il super amministratore.'},
  {ic:'➕',t:'Nuovi account',k:'nacc',x:'Crea gli account di studenti, docenti delle classi, docenti revisori, segreteria e amministratori, uno alla volta o da un elenco CSV, con una password temporanea da consegnare (o con l\'invito per email). Puoi metterli subito in una classe e iscriverli a un\'offerta.'},
  {ic:'🏫',t:'Classi',k:'classi',x:'Crea una classe con il suo codice, aggiungi docenti e studenti e segui l\'avanzamento. Gli studenti entrano con il codice da ⚙️ nell\'app.'},
+ {ic:'🏢',t:'Enti',k:'enti',x:'I clienti (scuole, accademie, aziende) che comprano una o più galassie: codice e link d\'ingresso con il QR, posti, periodo del contratto, membri, referenti e collaboratori. La galassia riservata si segna in Struttura → 🌌 Universo.'},
  {ic:'🎓',t:'Iscrizioni e pagamenti',k:'isc',x:'Offerte con prezzo e rate, iscrizioni (anche quelle chieste dall\'app), pagamenti registrati a mano con la ricevuta in PDF e insoluti, con il CSV.'},
  {ic:'📄',t:'Documenti',k:'doc',x:'Documenti degli studenti (certificato medico, documento d\'identità…): li carichi in Dextera o metti il link a Google Drive, li approvi o li rifiuti; vedi chi deve ancora consegnarli.'},
  {ic:'🏅',t:'Attestati',k:'att',x:'Chi ha finito il percorso della sua offerta: controlli ed emetti l\'attestato in PDF, con un codice e un QR per la verifica pubblica.'},
@@ -265,14 +272,15 @@ const GUIDA=[
 const SEGR_UTENTI='Cerca e filtra le persone (anche per nome, cognome, telefono o matricola), esporta il CSV con email e anagrafica e importa l\'anagrafica da un CSV. Nella scheda di una persona: anagrafica, accesso (conferma dell\'email, nuova password, scollega), accessi ai contenuti e messaggio.';
 const GUIDA_DOC=[
  {ic:'🏫',t:'Le tue classi',k:'classi',x:'Qui trovi le classi in cui sei docente: apri una classe per vedere l\'avanzamento degli studenti (satelliti accesi, XP, ultima attività) e scaricare il CSV.'},
+ {ic:'🏢',t:'Il tuo ente',k:'enti',x:'Qui trovi l\'ente di cui fai parte: membri con nome utente e nome e cognome (mai l\'email), posti usati, classi e iscrizioni. Il referente toglie un membro e cambia il codice; il link d\'ingresso con il QR porta le persone dritte nella loro galassia.'},
  {ic:'✅',t:'Fatto!',el:'#nav [data-a=guida]',x:'Per rivedere questa spiegazione tocca <b>❓ Guida</b>.'}
 ];
-const guidaKey=()=>V.teacher?'dextera-guida-docente':V.segr?'dextera-guida-segreteria':'dextera-guida-admin';
+const guidaKey=()=>ridotto()?'dextera-guida-docente':V.segr?'dextera-guida-segreteria':'dextera-guida-admin';
 function guidaVista(){try{const v=JSON.parse(localStorage.getItem(guidaKey())||'null');return !!v&&v.v>=GUIDA_V;}catch(e){return false;}}
 function runGuida(come){
  if(tourOpen()||!V.user)return;
  const menu0=V.menu,openMenu=()=>{if(innerWidth<900&&!V.menu){V.menu=true;render();}};
- const steps=(V.teacher?GUIDA_DOC:V.segr?GUIDA.filter(s=>!s.k||SEGR_TABS.includes(s.k)).map(s=>s.k==='utenti'?{...s,x:SEGR_UTENTI}:s.k==='nacc'?{...s,x:'Crea gli account di studenti e docenti delle classi, uno alla volta o da un elenco CSV, con una password temporanea da consegnare. Puoi metterli subito in una classe e iscriverli a un\'offerta.'}:s):V.super?GUIDA:GUIDA.filter(s=>!SUPER_TABS.includes(s.k))).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
+ const steps=(ridotto()?GUIDA_DOC.filter(s=>!s.k||navList()[0][1].some(x=>x[0]===s.k)):V.segr?GUIDA.filter(s=>!s.k||SEGR_TABS.includes(s.k)).map(s=>s.k==='utenti'?{...s,x:SEGR_UTENTI}:s.k==='nacc'?{...s,x:'Crea gli account di studenti e docenti delle classi, uno alla volta o da un elenco CSV, con una password temporanea da consegnare. Puoi metterli subito in una classe e iscriverli a un\'offerta.'}:s):V.super?GUIDA:GUIDA.filter(s=>!SUPER_TABS.includes(s.k))).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
  startTour({steps,label:'Guida del gestionale',fallback:()=>[...document.querySelectorAll('#nav [data-a=guida],[data-a=menu]')].find(e=>e.getClientRects().length),onEnd:why=>{
   try{localStorage.setItem(guidaKey(),JSON.stringify({v:GUIDA_V,t:new Date().toISOString(),come:come==='prima'?why:come}));}catch(e){}
   if(V.menu!==menu0){V.menu=menu0;render();}
@@ -324,13 +332,13 @@ function autoGuida(){
 
 function draw(){
  const nav=navList();
- const cur=V.teacher?'🏫 Le mie classi':TNAME[V.tab]||'';
- const body=V.teacher?classiHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
+ const cur=ridotto()?(V.tab==='enti'?'🏢 '+(V.enteStaff?.length===1?'Il mio ente':'I miei enti'):'🏫 Le mie classi'):TNAME[V.tab]||'';
+ const body=ridotto()?(V.tab==='enti'?entiHtml():classiHtml()):V.tab==='enti'?entiHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
   :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():segHtml();
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
   <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>`<li><button data-a="tab" data-v="${k}" aria-pressed="${V.tab===k}"${V.tab===k?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`).join('')}</ul>`).join('')}
    <button type="button" class="btn nguide" data-a="guida">❓ Guida</button><button type="button" class="btn nguide" data-a="glossario">📖 Glossario</button>
-   <p class="nacc small mut">${esc(V.user&&V.user.email||'')}${V.super?'<br>⭐ Super amministratore':V.segr?'<br>Segreteria':V.teacher?'':'<br>Amministratore'}</p><button class="btn nout" data-a="out">Esci (anche dall'app in questo browser)</button>
+   <p class="nacc small mut">${esc(V.user&&V.user.email||'')}${V.super?'<br>⭐ Super amministratore':V.segr?'<br>Segreteria':ridotto()?'':'<br>Amministratore'}</p><button class="btn nout" data-a="out">Esci (anche dall'app in questo browser)</button>
    <p class="nver small mut">${V.aver?'Dextera alpha v'+esc(V.aver):''}</p></nav>
   <div id="pan">${body}</div></div>`;
 }
@@ -961,6 +969,7 @@ document.addEventListener('submit',async e=>{
   V.user=data.user;await gate();return;}
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(iscrSubmit(f)){e.preventDefault();return;}
+ if(entiSubmit(f)){e.preventDefault();return;}
  if(docSubmit(f)){e.preventDefault();return;}
  if(f.id==='cerca'&&V.g2){e.preventDefault();const q=f.q.value.trim();if(q.length===1){status(HINT.dextera_ricerca,true);return;}utentiSubmit(f);return;}
  if(f.id==='cerca'){e.preventDefault();const q=f.q.value.trim();if(q.length<2){status(HINT.dextera_ricerca,true);return;}search(q);return;}
@@ -987,10 +996,11 @@ document.addEventListener('click',async e=>{
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
  if(a.startsWith('is')){e.preventDefault();await iscrClick(a,b);return;}
+ if(/^e[a-z]/.test(a)&&await entiClick(a,b)){e.preventDefault();return;}
  if(a.startsWith('dc')){e.preventDefault();await docClick(a,b);return;}
  if(a.startsWith('sg')){e.preventDefault();if(await segrClick(a)===true&&V.g2)loadUtenti();return;}
  if(a==='tab'){const fromNav=!!b.closest('#nav');V.tab=b.dataset.v;V.chosen=true;V.menu=false;savePref();render();
-  if(V.tab==='dash')loadDash();if(V.tab==='utenti')openUtenti();if(V.tab==='nacc')loadAccount();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi'&&(!V.cls||V.cls.list==null))loadClassi();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();
+  if(V.tab==='dash')loadDash();if(V.tab==='utenti')openUtenti();if(V.tab==='nacc')loadAccount();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi'&&(!V.cls||V.cls.list==null))loadClassi();if(V.tab==='enti'&&(!V.en||V.en.list==null))loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();
   if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
   const nb=document.querySelector(`#nav [data-a=tab][data-v=${V.tab}]`);if(fromNav&&nb&&nb.offsetParent)nb.focus();else{const h=$('pan')?.querySelector('h2');if(h){h.tabIndex=-1;h.focus();}}}
  else if(a==='rfilt'){V.rf=b.dataset.v;savePref();await loadRev();document.querySelector(`[data-a=rfilt][data-v=${V.rf}]`)?.focus();say(RFILT[V.rf]+': '+(V.rev?.length||0)+'.');}
@@ -1013,7 +1023,7 @@ document.addEventListener('click',async e=>{
  else if(a.startsWith('pk')){e.preventDefault();await pacchettiClick(a,b);}
  else if(a.startsWith('dx')){e.preventDefault();await dexClick(a,b);}
  else if(a.startsWith('st')||a==='sbldel'){e.preventDefault();studiaClick(a,b);}
- else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.pk=V.dx=V.msg=V.dash=V.ul=V.cas=V.casM=V.stg=V.stgE=V.cls=V.log=V.anag=V.imp=V.isc=V.iscU=V.doc=V.att=V.docU=V.nacc=null;V.g2=null;V.teacher=V.segr=V.super=false;showLogin();}
+ else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.pk=V.dx=V.msg=V.dash=V.ul=V.cas=V.casM=V.stg=V.stgE=V.cls=V.log=V.anag=V.imp=V.isc=V.iscU=V.doc=V.att=V.docU=V.nacc=null;V.g2=null;V.teacher=V.segr=V.super=V.segrOrAdmin=false;V.enteStaff=V.en=null;showLogin();}
 });
 
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
@@ -1023,6 +1033,7 @@ initPacchetti({V,$,esc,day,status,say,errText,render:()=>render()});
 initDex({V,$,esc,day,status,say,errText,render:()=>render()});
 initSegr({V,$,esc,day,dt,status,say,errText,render:()=>render()});
 initIscr({V,$,esc,day,dt,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
+initEnti({V,$,esc,day,dt,status,say,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});
 initDoc({V,$,esc,day,dt,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
 initMessaggi({V,$,esc,day,status,say,errText,render:()=>render()});
 initAccount({V,$,esc,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id),NOMI_T});

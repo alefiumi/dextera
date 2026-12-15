@@ -136,18 +136,22 @@ const appNome=d=>d.marchio&&d.marchio.nome!==d.nome?d.marchio.nome:'';
 function marchioHtml(d){
  const en=E(),m=d.marchio||{},lg=en.logo!==undefined?en.logo:(m.logo||null),ls=en.logoS!==undefined?en.logoS:(m.logo_scuro||null),dr=en.mdraft||{};
  // dr: quanto scritto nel modulo prima di scegliere o togliere il logo (che ridisegna la scheda)
- const v=(k,x)=>dr[k]!==undefined?dr[k]:x,col=v('colore',m.colore||'#0f766e'),nocol=v('nocol',!m.colore);
+ const v=(k,x)=>dr[k]!==undefined?dr[k]:x,col=v('colore',m.colore||'#0f766e'),nocol=v('nocol',!m.colore),
+  cols=v('colore_scuro',m.colore_scuro||col),auto=v('auto',!m.colore_scuro),sc=v('scala',100),scs=v('scalas',100);
+ const sl=(n,x)=>`<label class="f emsc">Dimensione nel riquadro <output>${x}%</output><input type="range" name="${n}" min="40" max="100" step="5" value="${x}"></label>`;
  return `<div class="box" aria-labelledby="em-t"><h3 id="em-t">🎨 Marchio e dominio</h3>
   <p class="small mut">Marchio completo: per i membri dell'ente (e per chi apre il suo link o il suo dominio) l'app prende nome, logo e colore dell'ente nella schermata d'avvio, nell'intestazione, nel titolo e nei pulsanti; Dextera resta come «con Dextera». Senza nome, logo e colore l'app resta Dextera.</p>
   <form id="emarchf" aria-describedby="em-t">
    <div class="row"><label class="f">Nome dell'app (vuoto = nome dell'ente)<input name="app_nome" maxlength="40" value="${e_(v('app_nome',appNome(d)))}" placeholder="${e_(d.nome)}"></label>
     <label class="f">Colore<input type="color" name="colore" value="${e_(col)}"></label><label class="ck"><input type="checkbox" name="nocol"${nocol?' checked':''}> Senza colore (quello di Dextera)</label></div>
+   <div class="row"><label class="f">Colore nel tema scuro<input type="color" name="colore_scuro" value="${e_(cols)}"></label><label class="ck"><input type="checkbox" name="auto"${auto?' checked':''}> Automatico (il colore schiarito)</label></div>
    <div class="row" style="align-items:center"><span class="emlogo">${lg?`<img src="${e_(lg)}" alt="Logo dell'ente">`:'<span class="small mut">Nessun logo</span>'}</span>
     <button type="button" class="btn" data-a="elogo">🖼 Scegli il logo…</button><input type="file" id="elogof" accept="image/png,image/jpeg,image/webp" hidden>
-    ${lg?'<button type="button" class="btn" data-a="elogovia">Togli il logo</button>':''}<span class="small mut">PNG, JPEG o WebP; si riduce a 256 px.</span></div>
+    ${lg?'<button type="button" class="btn" data-a="elogovia">Togli il logo</button>':''}<span class="small mut">PNG, JPEG o WebP; si riduce a 256 px.</span>${lg?sl('scala',sc):''}</div>
    <div class="row" style="align-items:center"><span class="emlogo scuro">${ls?`<img src="${e_(ls)}" alt="Logo negativo dell'ente">`:'<span class="small">Nessun logo negativo</span>'}</span>
     <button type="button" class="btn" data-a="elogos">🌙 Logo negativo…</button><input type="file" id="elogosf" accept="image/png,image/jpeg,image/webp" hidden>
-    ${ls?'<button type="button" class="btn" data-a="elogosvia">Togli il negativo</button>':''}<span class="small mut">Facoltativo: versione chiara del logo su fondo trasparente, per il tema scuro e la schermata d'avvio. Senza, lì si usa il logo normale su un riquadro bianco.</span></div>
+    ${ls?'<button type="button" class="btn" data-a="elogosvia">Togli il negativo</button>':''}<span class="small mut">Facoltativo: versione chiara del logo su fondo trasparente, per il tema scuro e la schermata d'avvio. Senza, lì si usa il logo normale su un riquadro bianco.</span>${ls?sl('scalas',scs):''}</div>
+   ${lg||ls?'<p class="small mut">Se il logo esce dal riquadro o tocca gli angoli arrotondati, abbassa «Dimensione nel riquadro»: al salvataggio il logo si rimpicciolisce con un margine trasparente intorno.</p>':''}
    <label class="f">Dominio proprio (facoltativo)<input name="dominio" maxlength="120" value="${e_(v('dominio',d.dominio||''))}" placeholder="dextera.atm.it oppure lms.atm.it" autocomplete="off" spellcheck="false"></label>
    <details class="small"><summary>Come si attiva un dominio proprio</summary><ol>
     <li>L'ente crea sul suo dominio un indirizzo (es. <code>dextera.atm.it</code>) che porta a una copia di Dextera: GitHub Pages serve un solo dominio per sito, quindi serve un piccolo inoltro (per esempio un Worker di Cloudflare o un sito Netlify che fa da proxy verso alefiumi.github.io/dextera).</li>
@@ -155,8 +159,9 @@ function marchioHtml(d){
     <li>Scrivi qui il dominio e salva: l'app aperta da lì mostra subito il marchio dell'ente, anche prima dell'accesso. Per entrare nell'ente serve comunque il codice.</li>
     <li>Progressi e accesso: l'account è lo stesso (si sincronizza), ma il telefono tiene una copia separata per ogni indirizzo.</li></ol></details>
    <div class="row"><button class="btn acc">Salva marchio e dominio</button></div></form>
-  ${d.marchio?`<p class="small mut" style="margin:10px 0 0">Anteprima (tema chiaro e tema scuro):</p><div class="row">${['chiaro','scuro'].map(t=>{const lo=t==='scuro'?(m.logo_scuro||m.logo):(m.logo||m.logo_scuro),neg=t==='scuro'?!!m.logo_scuro:!m.logo;
-   return `<div class="emprev ${t}" style="--c:${e_(m.colore||'#0f766e')}" aria-hidden="true">${lo?`<img src="${e_(lo)}" alt=""${neg?' class="neg"':''}>`:''}<b>${e_(m.nome)}</b><small>${e_(m.ente&&m.ente!==m.nome?m.ente+' · ':'')}con Dextera</small><span class="embtn">Pulsante</span></div>`;}).join('')}</div>`:''}</div>`;
+  ${d.marchio||lg||ls?`<p class="small mut" style="margin:10px 0 0">Anteprima (tema chiaro e tema scuro${en.logo!==undefined||en.logoS!==undefined?', con i loghi non ancora salvati':''}):</p><div class="row">${['chiaro','scuro'].map(t=>{
+    const sc_=t==='scuro'&&ls,lo=t==='scuro'?(ls||lg):(lg||ls),neg=t==='scuro'?!!ls:!lg,k=(t==='scuro'?ls:lg)?(t==='scuro'?'scalas':'scala'):(t==='scuro'?'scala':'scalas'),c=t==='scuro'&&!nocol?(auto?col:cols):(nocol?'#0f766e':col);
+    return `<div class="emprev ${t}" style="--c:${e_(c)}" aria-hidden="true">${lo?`<span class="emimg"><img src="${e_(lo)}" alt="" data-k="${k}" style="transform:scale(${(k==='scalas'?scs:sc)/100})"${neg?' class="neg"':''}></span>`:''}<b>${e_(v('app_nome','')||m.nome||appNome(d))}</b><small>${e_(d.nome)} · con Dextera</small><span class="embtn">Pulsante</span></div>`;}).join('')}</div>`:''}</div>`;
 }
 function intestHtml(d){
  const i=d.intestazione||{};
@@ -172,7 +177,16 @@ function intestHtml(d){
    <div class="row"><button class="btn acc">Salva intestazione</button><button type="button" class="btn" data-a="eprova">📄 Ricevuta di prova</button></div></form></div>`;
 }
 // ricorda il modulo del marchio prima di ridisegnare la scheda
-const bozzaMarchio=()=>{const f=H.$('emarchf');if(!f)return;const F=f.elements;E().mdraft={app_nome:F.app_nome.value,colore:F.colore.value,nocol:F.nocol.checked,dominio:F.dominio.value};};
+const bozzaMarchio=()=>{const f=H.$('emarchf');if(!f)return;const F=f.elements;E().mdraft={app_nome:F.app_nome.value,colore:F.colore.value,nocol:F.nocol.checked,
+ colore_scuro:F.colore_scuro.value,auto:F.auto.checked,scala:F.scala?+F.scala.value:100,scalas:F.scalas?+F.scalas.value:100,dominio:F.dominio.value};};
+// logo rimpicciolito al s% dentro la stessa tela, con un margine trasparente (per farlo entrare tutto nel riquadro)
+async function rimpicciolisci(url,s){
+ const img=new Image();img.src=url;await img.decode();
+ const w=img.naturalWidth,h=img.naturalHeight,k=s/100,c=document.createElement('canvas');c.width=w;c.height=h;
+ c.getContext('2d').drawImage(img,(w-w*k)/2,(h-h*k)/2,w*k,h*k);
+ let u=c.toDataURL('image/png');if(u.length>150000)u=c.toDataURL('image/webp',0.85);
+ return u;
+}
 const day=x=>x?e_(H.day(String(x).slice(0,10))):'—';
 function rateHtml(d,ref){
  const en=E(),r=d.rate||[],da=r.filter(x=>!x.pagata_il),pg=r.filter(x=>x.pagata_il);
@@ -198,6 +212,9 @@ async function leggiLogo(file){
 export function entiChange(t){
  // scegliere un colore toglie «Senza colore» (prima restava spuntata e il colore non si salvava)
  if(t.name==='colore'&&t.form?.id==='emarchf'){t.form.elements.nocol.checked=false;return true;}
+ if(t.name==='colore_scuro'&&t.form?.id==='emarchf'){t.form.elements.auto.checked=false;return true;}
+ if((t.name==='scala'||t.name==='scalas')&&t.form?.id==='emarchf'){t.previousElementSibling&&(t.previousElementSibling.textContent=t.value+'%');
+  for(const i of document.querySelectorAll(`.emprev img[data-k=${t.name}]`))i.style.transform=`scale(${t.value/100})`;return true;}
  if(t.id!=='elogof'&&t.id!=='elogosf')return false;
  const f=t.files&&t.files[0],neg=t.id==='elogosf';t.value='';if(!f)return true;
  leggiLogo(f).then(u=>{bozzaMarchio();E()[neg?'logoS':'logo']=u;H.render();H.say((neg?'Logo negativo pronto':'Logo pronto')+': «Salva marchio e dominio» per tenerlo.');}).catch(e=>H.status('Logo non letto: '+(e.message||e)+'.',true));
@@ -245,9 +262,15 @@ export function entiSubmit(f){
   const en=E();H.V.sb.rpc('dextera_admin_cerca',{p_q:q}).then(({data,error})=>{if(error)H.status(errT(error),true);en.find={q,res:data||[]};H.render();H.$('endet')?.querySelector('[data-a=emembro]')?.focus();});return true;}
  if(id==='ecollf'){const [t,x]=String(f.x.value).split(':');coll(t,x,E().open);return true;}
  if(id==='emarchf'){const F=f.elements,en=E(),p={app_nome:F.app_nome.value.trim(),colore:F.nocol.checked?'':F.colore.value,dominio:F.dominio.value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'')};
+  p.colore_scuro=F.nocol.checked||F.auto.checked?'':F.colore_scuro.value;
   if(en.logo!==undefined)p.logo=en.logo||'';
   if(en.logoS!==undefined)p.logo_scuro=en.logoS||'';
-  salvaDati(p,'Marchio salvato: i membri lo vedono alla prossima apertura dell\'app con la rete.');return true;}
+  const d=en.det,lg=en.logo!==undefined?en.logo:d?.marchio?.logo,ls=en.logoS!==undefined?en.logoS:d?.marchio?.logo_scuro;
+  (async()=>{try{
+   if(lg&&F.scala&&+F.scala.value<100)p.logo=await rimpicciolisci(lg,+F.scala.value);
+   if(ls&&F.scalas&&+F.scalas.value<100)p.logo_scuro=await rimpicciolisci(ls,+F.scalas.value);
+  }catch(e){H.status('Logo non ridimensionato: '+(e.message||e)+'.',true);return;}
+  salvaDati(p,'Marchio salvato: i membri lo vedono alla prossima apertura dell\'app con la rete.');})();return true;}
  if(id==='eintf'){const F=f.elements,p={};for(const k of ['intestazione','codice','indirizzo','email','telefono','firmatario','firmatario_ruolo','sigla'])p[k]=F[k].value.trim();
   p.sigla=p.sigla.toUpperCase();p.incassa=F.incassa.checked;
   if(p.incassa&&!E().det?.incassa&&!confirm('L\'ente incassa: le ricevute delle sue offerte avranno la sua intestazione e la sua numerazione, e il pagamento online sarà spento per quelle offerte. Continuare?'))return true;

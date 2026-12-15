@@ -3,7 +3,8 @@
    pagina, pulsanti e colore principale, riquadro «Cosa studi?» dell'Universo. Dextera resta solo come «con Dextera».
    Script classico caricato in testa a index.html (come tema.js): applica subito il marchio salvato in «dextera-marchio», prima di disegnare,
    così la schermata d'avvio non mostra Dextera per un attimo. enti.js sceglie il marchio e chiama window.dexMarchio(m | null).
-   m = {nome, ente, logo (data:image/…), logo_scuro (negativo per il tema scuro, v0.178.0), colore (#rrggbb)}.
+   m = {nome, ente, logo (data:image/…), logo_scuro (negativo per il tema scuro, v0.178.0), colore (#rrggbb),
+   colore_scuro (#rrggbb, colore nel tema scuro scelto dall'ente, v0.179.0; senza, il colore schiarito)}.
    Logo: nell'intestazione il normale nel tema chiaro e il negativo nel tema scuro (classi ml/ms, regole in css/style.css); nella schermata
    d'avvio (sempre scura) il negativo senza riquadro, altrimenti il normale su un riquadro bianco. */
 (function(){
@@ -14,21 +15,21 @@
  function lum(h){var c=rgb(h).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
  function on(h){return lum(h)>0.38?'#111111':'#ffffff';}
  // colore principale leggibile sullo sfondo chiaro (non troppo chiaro) e su quello scuro (non troppo scuro)
- function css(c){
-  var l=c,d=c,i;
+ function css(c,cs){
+  var l=c,d=cs||c,i;
   for(i=0;i<6&&lum(l)>0.45;i++)l=mix(l,'#000000',0.18);
-  for(i=0;i<6&&lum(d)<0.22;i++)d=mix(d,'#ffffff',0.22);
+  if(!cs)for(i=0;i<6&&lum(d)<0.22;i++)d=mix(d,'#ffffff',0.22);
   return ':root{--acc:'+l+';--on-acc:'+on(l)+'}'+
    '@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--acc:'+d+';--on-acc:'+on(d)+'}}'+
    ':root[data-theme=dark]{--acc:'+d+';--on-acc:'+on(d)+'}';
  }
  function valido(m){return m&&typeof m==='object'&&typeof m.nome==='string'&&m.nome.length>0&&m.nome.length<=60
-  &&(!m.logo||IMG.test(m.logo))&&(!m.logo_scuro||IMG.test(m.logo_scuro))&&(!m.colore||HEX.test(m.colore));}
+  &&(!m.logo||IMG.test(m.logo))&&(!m.logo_scuro||IMG.test(m.logo_scuro))&&(!m.colore||HEX.test(m.colore))&&(!m.colore_scuro||HEX.test(m.colore_scuro));}
  function style(m){
   var s=document.getElementById('dex-marchio');
   if(!m||!m.colore){if(s)s.remove();return;}
   if(!s){s=document.createElement('style');s.id='dex-marchio';document.head.appendChild(s);}
-  s.textContent=css(m.colore.toLowerCase());
+  s.textContent=css(m.colore.toLowerCase(),m.colore_scuro?m.colore_scuro.toLowerCase():null);
  }
  function dom(m){
   var g=document.querySelector('#gate .gbox'),gt=g&&g.querySelector('.gt'),tag=g&&g.querySelector('.gtag'),svg=g&&g.querySelector('svg.glogo'),
@@ -56,7 +57,7 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){dom(cur);},{once:true});else dom(m);
  }
  window.dexMarchio=function(m){
-  m=valido(m)?{nome:m.nome,ente:m.ente||'',logo:m.logo||null,logo_scuro:m.logo_scuro||null,colore:m.colore||null}:null;
+  m=valido(m)?{nome:m.nome,ente:m.ente||'',logo:m.logo||null,logo_scuro:m.logo_scuro||null,colore:m.colore||null,colore_scuro:m.colore_scuro||null}:null;
   if(JSON.stringify(m)===JSON.stringify(cur))return;
   try{if(m)localStorage.setItem(K,JSON.stringify(m));else localStorage.removeItem(K);}catch(e){}
   applica(m);

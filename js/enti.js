@@ -8,8 +8,8 @@
    Non importa niente da percorso.js (percorso.js usa vedoRiservato): le azioni sull'app passano da startEnti({cambiato, entrato, percorso}).
    v0.177.0 (rilascio 2): marchio dell'ente (nome, logo, colore; lo disegna js/marchio.js) e dominio proprio dell'ente (es. dextera.atm.it):
    aperta da un indirizzo che non è github.io né locale, l'app chiede al server di quale ente è (dextera_ente_dominio, anche senza account).
-   Marchio mostrato: quello del dominio, altrimenti quello dell'ente della galassia che si studia, altrimenti del primo ente con il marchio,
-   altrimenti quello del link d'ingresso in attesa. */
+   Marchio mostrato: quello del dominio, altrimenti quello dell'ente della galassia che si studia, altrimenti quello del link d'ingresso in
+   attesa; se la galassia non è ancora scelta, quello del primo ente. Nelle altre galassie (anche il percorso completo) l'app resta Dextera (v0.177.1, richiesta dell'autore). */
 import {account as A,online,addAccountListener,configured,lastAccount,hasSession} from './account.js';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 
@@ -43,7 +43,8 @@ const conM=e=>e&&e.marchio&&e.valido!==false;
 export function marchio(){
  if(EN.dom?.marchio)return EN.dom.marchio;
  const p=H.percorso();
- const e=EN.enti.find(x=>conM(x)&&(x.percorsi||[]).includes(p))||EN.enti.find(conM);
+ // p null = galassia non ancora scelta: il marchio del primo ente (si è arrivati per l'ente)
+ const e=p?EN.enti.find(x=>conM(x)&&(x.percorsi||[]).includes(p)):EN.enti.find(conM);
  if(e)return e.marchio;
  return EN.pend&&EN.info?.marchio||null;
 }

@@ -105,7 +105,7 @@ gestionale**; dominio: **al contrario**, un indirizzo sul sito dell'ente (`dexte
   al massimo ~150 kB) e colore. Lo vedono i membri dell'ente, chi apre il suo link d'ingresso e chi apre il suo dominio: schermata d'avvio (logo e
   nome, «Ente · con Dextera»), titolo della pagina, logo nell'intestazione, colore principale (`--acc`, schiarito nel tema scuro). `js/marchio.js`
   (script classico dopo il foglio di stile) lo applica prima di disegnare dalla copia `dextera-marchio`; `js/enti.js` sceglie quale: dominio → ente
-  della galassia che si studia → primo ente con il marchio → link in attesa. Senza marchio l'app resta Dextera. L'icona dell'app installata e il suo
+  della galassia che si studia (galassia non ancora scelta: il primo ente con il marchio) → link in attesa; nelle altre galassie, anche nel percorso completo, l'app resta Dextera (v0.177.1). L'icona dell'app installata e il suo
   nome (manifest) restano quelli di Dextera.
 - **Dominio dell'ente**: l'app aperta da un indirizzo che non è github.io né locale chiede `dextera_ente_dominio(host)` (anche senza account; mai il
   codice) e mostra il marchio. Per entrare nell'ente serve ancora il codice. Da fare fuori dall'app per ogni ente: un inoltro dal dominio

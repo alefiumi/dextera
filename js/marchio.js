@@ -103,7 +103,7 @@
   }
   document.title=m?m.nome+(m.senza_dextera?'':' – con Dextera'):orig.title;
   document.documentElement.classList.toggle('marchio',!!m);
-  // «Nascondi Dextera nel caricamento e nell'accesso» (v0.186.0, avvio_neutro): niente pianeta di Dextera, elenco dei punti e versione
+  // «Nascondi Dextera nel caricamento e nell'accesso» (v0.186.0, avvio_neutro): niente pianeta di Dextera ed elenco dei punti (la versione resta)
   document.documentElement.classList.toggle('dexneutro',!!(m&&m.avvio_neutro));
   if(m)document.documentElement.classList.remove('dexattesa');
  }

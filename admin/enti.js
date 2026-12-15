@@ -210,7 +210,7 @@ function appHtml(d){
   <form id="eappf" class="emf">
    <div class="row"><label class="f">Nome breve, sotto l'icona (max 15 caratteri)<input name="breve" maxlength="15" value="${e_(br)}" placeholder="${e_(nome.slice(0,15))}"></label></div>
    <label class="ck"><input type="checkbox" name="senza"${senza?' checked':''}> Nascondi «con Dextera» (titolo della pagina, schermata d'avvio, nome dell'app installata)</label>
-   <label class="ck"><input type="checkbox" name="neutro"${neutro?' checked':''}> Nascondi Dextera nel caricamento e nell'accesso (logo di Dextera, elenco «Un universo da esplorare… DexAtlante…», versione dell'app)</label>
+   <label class="ck"><input type="checkbox" name="neutro"${neutro?' checked':''}> Nascondi Dextera nel caricamento e nell'accesso (logo di Dextera ed elenco «Un universo da esplorare… DexAtlante…»; la versione dell'app resta in fondo)</label>
    <p class="small mut" style="margin:0">Sul dominio dell'ente, alla prima apertura (quando l'app non sa ancora di quale ente è), il caricamento non mostra Dextera in ogni caso.</p>
    <fieldset><legend>Icona dell'app</legend>
     <div class="eapsez"><div class="eapprev" aria-hidden="true">

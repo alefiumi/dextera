@@ -1490,6 +1490,11 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   `path.js`, `COLORI` in `logo.js`): giallo, viola, rosso, azzurro, verde, rosa, ciano, arancio, lime, argento. Prima erano 5 e in MCB i corsi a
   quiz ripetevano i colori dell'anatomia. `controlla_percorsi()` in `testi.py` dà errore con più di 10 corsi (aggiungere colori nei tre elenchi).
 
+- **Dove sei, sul telefono** (v0.187.0, 16/12/2026, chiesto dall'autore: le briciole «U… › Apparato mu… › Arto superi…» erano illeggibili):
+  sul telefono (e tablet in verticale) al posto delle briciole c'è solo «‹ <livello sopra>» (`upNome` in `js/path.js`, un solo indietro) e il
+  luogo in cui sei lo dice la riga «DEX ti accompagna in» (galassia, sistema, pianeta o satellite: prima diceva sempre il sistema). Su computer in
+  orizzontale restano le briciole intere con «‹». Regole `.pbk-n` e `.phead .crumbs` in `css/style.css`.
+
 ## Notifiche (v0.106.0, file SQL `20261209090000_dextera_notifiche.sql`)
 Scelte dell'autore (01/12/2026): campanella in alto; per ora solo dentro l'app (niente notifiche push del telefono); ogni tipo di notifica,
 anche dell'amministratore, di sistema e degli errori; tabella sul server, così valgono su tutti i dispositivi.

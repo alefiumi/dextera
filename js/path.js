@@ -183,10 +183,14 @@ export function renderPath(){
  const side=ui.lvl==='satellite'?satHtml(sat,g):infoHtml(g,curP);
  // pulsante Indietro: sale di un livello (nell'app installata su iPhone non c'è il tasto del browser)
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
- const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro">‹</button>`:'';
+ // v0.187.0 (chiesto dall'autore il 16/12/2026): sul telefono le briciole erano illeggibili («U… › Apparato mu… › Arto superi…»). Ora sul
+ // telefono si vede solo «‹ <livello sopra>» (un solo indietro) e il luogo in cui sei lo dice la riga di DEX; su computer restano le briciole.
+ const upNome=ui.lvl==='satellite'?(host?host.nome:curP.nome):ui.lvl==='pianeta'?C.nome:ui.lvl==='sistema'?galNome():'';
+ const back=up?`<button class="pback" data-p="lvl" data-lvl="${up[0]}"${up[1]?` data-id="${esc(up[1])}"`:''} aria-label="Indietro: ${esc(upNome)}" title="Torna a ${esc(upNome)}"><span class="pbk-i" aria-hidden="true">‹</span><span class="pbk-n" aria-hidden="true">${esc(upNome)}</span></button>`:'';
+ // v0.187.0: «DEX ti accompagna in» dice il luogo in cui sei (galassia, sistema, pianeta o satellite), non più sempre il sistema.
  // v0.152.0 (chiesto dall'autore): la riga di DEX torna sopra la mappa su ogni schermo; le nuvolette stanno sopra la mappa, in sovrimpressione
  // (CSS .pmain>.dxtalk): la mappa non si accorcia né scende. Nel satellite tutto resta nei riquadri a destra come prima.
- const dxAsk=V.parla()&&V.modo()==='copilota',dxBlock=(ui.lvl==='universo'?dexGuida({nome:galNome()},dxAsk):dexGuida(C,dxAsk))+dxHtml,dxSide=ui.lvl==='satellite';
+ const dxAsk=V.parla()&&V.modo()==='copilota',dxBlock=dexGuida({...C,nome:ui.lvl==='universo'?galNome():ui.lvl==='pianeta'?curP.nome:ui.lvl==='satellite'?sat.nome:C.nome},dxAsk)+dxHtml,dxSide=ui.lvl==='satellite';
  $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa dell'universo"><div class="phead">${back}${bc}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
   <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
  $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);dxVisto();

@@ -133,3 +133,19 @@ gestionale**; dominio: **al contrario**, un indirizzo sul sito dell'ente (`dexte
   `dextera_mie_iscrizioni` e le funzioni degli enti; il secondo `private.pk_sbloccato` e `dextera_pacchetti`: se si riapplica uno dei file
   originali, rieseguirli.
 - **Informativa**: riga «Enti» di `privacy.html`: con «incassa» il referente vede le rate dei corsi dell'ente.
+
+## 5. Chi è in un ente vede solo le galassie dell'ente (v0.181.0, file SQL `20270112090000_dextera_enti_solo.sql`)
+Prima un membro di ABA vedeva in «Cosa studi?» anche il percorso completo e le galassie libere (MCB): `percorsiCat()` nascondeva solo le galassie
+riservate non sue. Scelte dell'autore (15/12/2026):
+- un membro di un ente vede **solo le galassie dell'ente**, niente percorso completo;
+- ogni ente avrà la sua app (dominio proprio): **sul dominio dell'ente** solo le galassie di quell'ente, per tutti, anche ospiti e chi non è nell'ente
+  (le riservate solo a chi le vede); **sull'indirizzo generale** l'unione delle galassie di tutti i suoi enti;
+- classi e iscrizioni a offerte di altre galassie **non aggiungono** galassie a chi è in un ente;
+- **referenti e collaboratori** come i membri; **amministratori e staff di Dextera** vedono sempre tutto, anche se sono in un ente.
+
+Come funziona: `dextera_miei_percorsi()` restituisce `solo` (galassie degli enti validi di cui si è membri e di quelli di cui si è staff, null per lo
+staff di Dextera e per chi non è in un ente); l'app la ricorda in `dextera-enti` e la usa anche offline (`galassieEnte()` in `js/enti.js`). Se la
+galassia scelta non è dell'ente, l'app apre la prima galassia dell'ente; la scelta salvata resta, così chi esce dall'ente ritrova la sua. Un ente
+scaduto non filtra più (le sue galassie riservate si chiudono come prima). Ordine: pubblicare l'app 0.181.0, poi applicare il file SQL; finché non è
+applicato la lista viene dagli enti di cui si è membri (referenti e collaboratori non ancora filtrati).
+

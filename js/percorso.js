@@ -12,7 +12,7 @@
 import {app,S,onBeforeSave,onBump,ymd} from './state.js';
 import {fleetGain,fleetContrib,fleetXp} from './flotta.js';
 import {flaggedIds} from './segnala.js';
-import {vedoRiservato,riservatoNo,aggiornaMarchio} from './enti.js';
+import {vedoRiservato,riservatoNo,aggiornaMarchio,galassieEnte} from './enti.js';
 
 export const R=()=>app.REGOLE;
 export const ready=()=>!!(app.MAPPA&&app.REGOLE&&app.PERCORSO&&app.LEZ&&app.MODS.corpo);
@@ -44,7 +44,12 @@ export const percorsoId=()=>app.PERCORSO?.id||'base';
 // anche la scelta arrivata dal server (syncStudio) può cambiare il corso aperto: l'evento parte sempre
 // v0.176.0: un percorso riservato (enti.js) non si apre più a chi non lo vede (uscito dall'ente, contratto finito): torna il percorso completo
 const vietato=id=>!!app.PCAT?.find(x=>x.id===id)?.riservato&&riservatoNo(id);
-export function applyStudio(){const id=S.studio?.percorso;app.PERCORSO=(id&&app.PERCORSI?.[id]?.nodi?.length&&!vietato(id)&&app.PERCORSI[id])||app.PBASE||app.PERCORSO;corsoEv();aggiornaMarchio();}
+// v0.181.0: chi è in un ente studia solo le galassie dell'ente (galassieEnte in enti.js): se la galassia scelta è un'altra (anche il percorso
+// completo) si apre la prima dell'ente che c'è sul telefono. La scelta salvata (S.studio) non cambia: uscendo dall'ente torna quella.
+const fuoriEnte=id=>{const G=galassieEnte();return !!G&&!G.includes(id);};
+const offerta=x=>!x.nascosto&&(!x.riservato||vedoRiservato(x.id))&&!fuoriEnte(x.id);
+export function galassiaIniziale(){if(!fuoriEnte('base'))return 'base';return (app.PCAT||[]).find(x=>offerta(x)&&pieno(x.id))?.id||'base';}
+export function applyStudio(){let id=S.studio?.percorso;if(fuoriEnte(id||'base'))id=galassiaIniziale();app.PERCORSO=(id&&app.PERCORSI?.[id]?.nodi?.length&&!vietato(id)&&app.PERCORSI[id])||app.PBASE||app.PERCORSO;corsoEv();aggiornaMarchio();}
 export function setStudio(percorso,ids){S.studio={percorso:percorso||'base',corsi:[...new Set(ids||[])],t:Date.now(),u:1};applyStudio();}
 export const isMine=c=>!S.studio?.corsi?.length||S.studio.corsi.includes(c.id);
 // percorsi del catalogo: {id, nome, file, bozza, ok (il file c'è sul telefono)}; senza file = «in arrivo»
@@ -52,7 +57,11 @@ export const isMine=c=>!S.studio?.corsi?.length||S.studio.corsi.includes(c.id);
 // un percorso vuoto (nuovo, o senza file come Fisioterapia) è «in arrivo»
 const pieno=id=>!!app.PERCORSI?.[id]?.nodi?.length;
 // v0.176.0: un percorso riservato si offre solo a chi lo vede (enti, classi e iscrizioni di quel percorso, staff: vedoRiservato in enti.js)
-export const percorsiCat=()=>(app.PCAT||[{id:'base',nome:'Percorso completo'}]).filter(x=>(!x.nascosto&&(!x.riservato||vedoRiservato(x.id)))||x.id===percorsoId()).map(x=>({...x,ok:pieno(x.id)}));
+// v0.181.0: e per chi è in un ente solo le galassie dell'ente (offerta); quella aperta resta se è dell'ente o se non ce n'è nessun'altra
+export const percorsiCat=()=>{const C=app.PCAT||[{id:'base',nome:'Percorso completo'}],L=C.filter(offerta),cur=percorsoId();
+ return (L.some(x=>x.id===cur)?L:C.filter(x=>L.includes(x)||x.id===cur&&(!L.length||!fuoriEnte(cur)))).map(x=>({...x,ok:pieno(x.id)}));};
+// nome di una galassia anche se non si offre (classifiche, badge)
+export const nomeGalassia=id=>app.PCAT?.find(x=>x.id===id)?.nome||(id==='base'?'Percorso completo':id);
 // corsi giocabili di un percorso qualsiasi (per la scelta, prima di aprirlo)
 export function corsiDi(pid){const P0=app.PERCORSI?.[pid];if(!P0)return [];const ns=new Map(P0.nodi.map(n=>[n.id,n]));
  return app.MAPPA.corsi.filter(c=>ns.has(c.id)&&!c.in_arrivo).sort((a,b)=>(ns.get(a.id).ordine??99)-(ns.get(b.id).ordine??99));}

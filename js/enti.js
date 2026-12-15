@@ -9,7 +9,8 @@
    v0.177.0 (rilascio 2): marchio dell'ente (nome, logo, colore; lo disegna js/marchio.js) e dominio proprio dell'ente (es. dextera.atm.it):
    aperta da un indirizzo che non è github.io né locale, l'app chiede al server di quale ente è (dextera_ente_dominio, anche senza account).
    Marchio mostrato: quello del dominio, altrimenti quello dell'ente della galassia che si studia, altrimenti quello del link d'ingresso in
-   attesa; se la galassia non è ancora scelta, quello del primo ente. Nelle altre galassie (anche il percorso completo) l'app resta Dextera (v0.177.1, richiesta dell'autore). */
+   attesa; se la galassia non è ancora scelta, quello del primo ente. Nelle altre galassie (anche il percorso completo) l'app resta Dextera (v0.177.1, richiesta dell'autore).
+   v0.181.0: chi è in un ente vede solo le galassie dell'ente (galassieEnte, regola dell'autore del 15/12/2026; docs/universo.md). */
 import {account as A,online,addAccountListener,configured,lastAccount,hasSession} from './account.js';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 
@@ -18,11 +19,11 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const missing=e=>e&&(e.code==='PGRST202'||e.code==='42883'||/could not find the function/i.test(e.message||''));
 // uid: di chi sono i dati; t: quando sono arrivati dal server (0 = mai); pend: codice del link in attesa dell'accesso; info: {nome, percorsi} del link
-export const EN={uid:null,perc:[],tutti:false,enti:[],t:0,pend:null,info:null,dom:null,missing:false,err:'',msg:'',busy:false};
+export const EN={uid:null,perc:[],tutti:false,solo:null,enti:[],t:0,pend:null,info:null,dom:null,missing:false,err:'',msg:'',busy:false};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
- EN.uid=o.uid||null;EN.perc=Array.isArray(o.perc)?o.perc:[];EN.tutti=!!o.tutti;EN.enti=Array.isArray(o.enti)?o.enti:[];EN.t=+o.t||0;
+ EN.uid=o.uid||null;EN.perc=Array.isArray(o.perc)?o.perc:[];EN.tutti=!!o.tutti;EN.solo=Array.isArray(o.solo)?o.solo:null;EN.enti=Array.isArray(o.enti)?o.enti:[];EN.t=+o.t||0;
  EN.pend=/^[A-Z0-9]{8}$/.test(o.pend||'')?o.pend:null;EN.info=o.info&&typeof o.info==='object'?o.info:null;EN.dom=o.dom&&typeof o.dom==='object'?o.dom:null;}}catch(e){}
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:EN.uid,perc:EN.perc,tutti:EN.tutti,enti:EN.enti,t:EN.t,pend:EN.pend,info:EN.info,dom:EN.dom}));}catch(e){}};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:EN.uid,perc:EN.perc,tutti:EN.tutti,solo:EN.solo,enti:EN.enti,t:EN.t,pend:EN.pend,info:EN.info,dom:EN.dom}));}catch(e){}};
 // link d'ingresso: ?ente=<codice>. Si legge una volta all'avvio e si toglie dall'indirizzo.
 {
  const q=new URLSearchParams(location.search),c=norm(q.get('ente'));
@@ -36,6 +37,18 @@ const uid=()=>A.user?.id||null;
 export const vedoRiservato=pid=>EN.uid===uid()&&!!uid()&&(EN.tutti||EN.perc.includes(pid));
 // il percorso riservato va tolto a chi l'aveva scelto? solo se i dati del server sono di questo account (offline e all'avvio si tiene)
 export const riservatoNo=pid=>!!uid()&&EN.uid===uid()&&EN.t>0&&!EN.missing&&!EN.tutti&&!EN.perc.includes(pid);
+/* v0.181.0: galassie dell'ente (scelte dell'autore del 15/12/2026). null = nessun filtro, altrimenti gli id delle sole galassie da offrire:
+   - staff di Dextera (amministratori, segreteria, docenti: «tutti»): sempre tutto;
+   - sul dominio proprio di un ente: solo le galassie di quell'ente, per tutti (anche ospiti e chi non è nell'ente; le riservate solo a chi le vede);
+   - sull'indirizzo generale, per membri e staff (referenti, collaboratori) di enti validi: l'unione delle galassie dei loro enti. Classi e
+     iscrizioni non ne aggiungono. «solo» arriva dal server (dextera_miei_percorsi, 20270112090000_dextera_enti_solo.sql); col server di prima
+     si ricava dagli enti di cui si è membri. Si ricorda sul telefono (dextera-enti), quindi vale anche offline. */
+export function galassieEnte(){
+ const mio=!!uid()&&EN.uid===uid();
+ if(mio&&EN.tutti)return null;
+ const L=EN.dom?EN.dom.percorsi:!mio?null:Array.isArray(EN.solo)?EN.solo:[...new Set(EN.enti.filter(e=>e.valido!==false).flatMap(e=>e.percorsi||[]))];
+ return Array.isArray(L)&&L.length?L:null;
+}
 
 let H={cambiato:()=>{},entrato:()=>{},redraw:()=>{},percorso:()=>null};
 // marchio da mostrare (vedi in testa); lo disegna js/marchio.js
@@ -56,25 +69,31 @@ const anon=(fn,body)=>fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',heade
 async function dominio(){
  if(!PROPRIO||!configured||!online())return;
  try{const r=await anon('dextera_ente_dominio',{p_host:HOST});if(!r.ok)return;const d=await r.json();
-  EN.dom=d&&d.id?{id:String(d.id),nome:String(d.nome||''),percorsi:Array.isArray(d.percorsi)?d.percorsi:[],marchio:d.marchio||null}:null;store();aggiornaMarchio();H.redraw();
+  EN.dom=d&&d.id?{id:String(d.id),nome:String(d.nome||''),percorsi:Array.isArray(d.percorsi)?d.percorsi:[],marchio:d.marchio||null}:null;store();
+  avvisa(); // le galassie offerte dipendono dal dominio (galassieEnte)
+  aggiornaMarchio();H.redraw();
  }catch(e){}
 }
 export const setEntiRedraw=f=>{H.redraw=f;};
 const sig=()=>JSON.stringify([EN.uid,EN.perc,EN.tutti]);
+// galassie offerte a chi è collegato ora: cambiano anche quando l'accesso arriva dopo i dati salvati (avvio offline) o col dominio
+const eff=()=>JSON.stringify([!!uid()&&EN.uid===uid(),EN.tutti,EN.perc,galassieEnte()]);
+let ult=null;
+const avvisa=()=>{const e=eff();if(ult!==null&&e!==ult)H.cambiato();ult=e;};
 
 export async function loadEnti(force){
  if(!configured)return;
  const u=uid(),prima=sig();
  // senza utente si svuota solo se non c'è un account in attesa: all'avvio l'accesso può arrivare dopo (il marchio non deve sparire per un attimo)
- if(!u){if(!lastAccount()&&!hasSession()&&(EN.uid!==null||EN.perc.length||EN.enti.length)){EN.uid=null;EN.perc=[];EN.tutti=false;EN.enti=[];EN.t=0;store();}}
+ if(!u){if(!lastAccount()&&!hasSession()&&(EN.uid!==null||EN.perc.length||EN.enti.length)){EN.uid=null;EN.perc=[];EN.tutti=false;EN.solo=null;EN.enti=[];EN.t=0;store();}}
  else if(online()&&A.sb&&(force||EN.uid!==u||Date.now()-EN.t>600000)){
   const {data,error}=await A.sb.rpc('dextera_miei_percorsi');
   if(uid()!==u)return;
-  if(error){EN.missing=missing(error);if(EN.uid!==u){EN.uid=u;EN.perc=[];EN.tutti=false;EN.enti=[];EN.t=0;}}
-  else{EN.missing=false;EN.uid=u;EN.perc=Array.isArray(data?.percorsi)?data.percorsi:[];EN.tutti=!!data?.tutti;EN.enti=Array.isArray(data?.enti)?data.enti:[];EN.t=Date.now();}
+  if(error){EN.missing=missing(error);if(EN.uid!==u){EN.uid=u;EN.perc=[];EN.tutti=false;EN.solo=null;EN.enti=[];EN.t=0;}}
+  else{EN.missing=false;EN.uid=u;EN.perc=Array.isArray(data?.percorsi)?data.percorsi:[];EN.tutti=!!data?.tutti;EN.solo=Array.isArray(data?.solo)?data.solo:null;EN.enti=Array.isArray(data?.enti)?data.enti:[];EN.t=Date.now();}
   store();
  }
- if(sig()!==prima)H.cambiato();
+ if(sig()!==prima)H.cambiato();else avvisa();ult=eff();
  aggiornaMarchio();
  H.redraw();
 }
@@ -112,7 +131,7 @@ export async function esciEnte(id){
 }
 // main.js: cambiato = i percorsi riservati visibili sono cambiati; entrato({id, nome, percorsi}) = appena entrati in un ente
 export function startEnti(h){
- H={...H,...h};
+ H={...H,...h};ult=eff();
  let u0=uid();
  addAccountListener(()=>{const u=uid();if(u!==u0){u0=u;loadEnti(true).then(()=>{if(u&&EN.pend)entraEnte(EN.pend);});}});
  addEventListener('online',()=>{loadEnti();infoLink();dominio();if(uid()&&EN.pend)entraEnte(EN.pend);});

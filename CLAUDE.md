@@ -171,6 +171,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.173.0: diramazioni di DEX (evento + condizioni → battute con le pose, pulsante, frequenza) nel gestionale e nell'app (`js/dex-rami.js`, agganci in `path.js` e `lezione.js`). SQL `20270101090000_dextera_dex_rami.sql` da applicare dopo la pubblicazione. Immagini caricate e animazioni nel rilascio 3.
   v0.174.0: immagini e animazioni caricate dal gestionale per le battute delle diramazioni (`js/dex-immagini.js`, archivio pubblico `dextera-dex`, nome = sha256, copia offline `dextera-dex-img`). SQL `20270102090000_dextera_dex_immagini.sql` da applicare dopo la pubblicazione.
   v0.179.1: con il marchio i testi dell'app non prendono il colore dell'ente (`--acc-t` = colore del testo, richiesta dell'autore: niente scritte blu o celesti); testo sopra il colore bianco o nero secondo il contrasto (`--on-acc`, `--on-m`); riquadro del marchio nel gestionale riordinato (nome, colori, loghi).
+  v0.181.0: chi è in un ente vede in «Cosa studi?» solo le galassie dei suoi enti (anche referenti e collaboratori; amministratori e staff di Dextera tutto; sul dominio dell'ente solo quelle dell'ente, per tutti). `galassieEnte()` in `js/enti.js`. SQL `20270112090000_dextera_enti_solo.sql` da applicare dopo la pubblicazione. Vedi «Enti».
   v0.180.0: animazioni di DEX scelte per galassia (gestionale → 🪐 DEX → «Animazioni di DEX», solo super amministratore): libreria di animazioni caricate (sequenza di 2–12 immagini, file animato WebP/GIF/APNG con la prima immagine per «riduci movimento», Lottie JSON con `vendor/lottie/lottie_light.min.js`, MIT), scelta per momento (riga «DEX ti accompagna», battute della presentazione nel tour, ogni posa) per tutte le galassie o per una galassia sola, e «ingresso nella galassia» (battute con animazione, una volta per galassia, `dextera-dex-ingresso`). Logica in `js/dex-anim.js`, disegno in `js/dex-immagini.js`, gestionale in `admin/dex-anim.js`; colonna `anim` pubblicata con battute e diramazioni, file offline in `dextera-dex-img`. SQL `20270110090000_dextera_dex_animazioni.sql` da applicare dopo la pubblicazione (archivio a 2 MB con GIF e JSON). Vedi `docs/dex/gestionale.md`, «Rilascio 4».
   v0.179.0: colore dell'ente per il tema scuro (o automatico) e «Dimensione nel riquadro» dei loghi (rimpiccioliti con un margine trasparente al salvataggio). SQL `20270109090000_dextera_enti_colore_scuro.sql` da applicare dopo la pubblicazione.
   v0.178.0: logo negativo dell'ente per il tema scuro e la schermata d'avvio; nel gestionale scegliere un colore toglie «Senza colore» (prima il colore non si salvava). SQL `20270108090000_dextera_enti_logo_scuro.sql` da applicare dopo la pubblicazione.
@@ -1956,6 +1957,15 @@ percorso; l'ente non è un livello nuovo.
   `marchio()`/`aggiornaMarchio()` e dominio in `js/enti.js` (all'avvio gli enti salvati non si svuotano finché c'è un account o una sessione:
   l'accesso arriva dopo), `ente_incassa` in `js/iscrizioni.js`. Gestionale: marchio, intestazione e «💶 Pagamenti» in `admin/enti.js`; galassia ed
   editor dei quiz in `admin/pacchetti.js`. Prove: `enti2_rls.mjs` (32), `quesiti_rls.mjs` (21), `enti2.mjs` (Chrome, 44).
+- **Solo le galassie dell'ente** (v0.181.0, scelte dell'autore del 15/12/2026, `docs/universo.md` sezione 5): `galassieEnte()` in `js/enti.js` dà la
+  lista delle galassie da offrire (null = nessun filtro): staff di Dextera (`tutti`) sempre tutto; sul dominio dell'ente (`EN.dom`) solo le sue, per
+  tutti; altrimenti, per membri di enti validi e per referenti e collaboratori, l'unione delle galassie dei loro enti (`solo` di
+  `dextera_miei_percorsi`, `20270112090000_dextera_enti_solo.sql`; col server di prima dagli enti di cui si è membri). Classi e iscrizioni non
+  aggiungono galassie. `percorsiCat()` filtra con `offerta()`; `applyStudio()` apre la prima galassia dell'ente se quella scelta è fuori
+  (`galassiaIniziale()`), senza cambiare `S.studio` (uscendo dall'ente torna). Si ricorda in `dextera-enti` (anche `solo`): vale offline; se
+  l'accesso arriva dopo i dati salvati, `avvisa()` riapplica la scelta. Nomi delle galassie non offerte (classifiche, badge): `nomeGalassia()`.
+  Prove: `enti_solo.mjs` (Chrome, 18) e `enti_solo_rls.mjs` (PGlite, 13) nelle note della sessione; in `enti2.mjs` il controllo «percorso completo:
+  niente marchio» non vale più (un membro non apre il percorso completo).
 
 ## Pacchetti di contenuto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`)
 Dal gestionale si aggiungono giochi ed esercizi alla Palestra senza un rilascio dell'app (decisione dell'autore del 14/12/2026, «Sì, rilascio 1»;

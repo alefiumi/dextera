@@ -223,7 +223,7 @@ function resHtml(){
    Con il file 20261126090000_dextera_percorsi.sql season_scores ha una riga per casata e percorso: le casate di oggi sommano tutti i
    percorsi (scTot), il campionato del percorso aperto usa le sue righe (scOf). Gli equipaggi giocano in un percorso: si vedono quelli
    del percorso aperto (myCrews); il limite di 3 equipaggi a testa vale per tutti i percorsi insieme. */
-const pname=id=>(P.percorsiCat().find(x=>x.id===id)?.nome)||id;
+const pname=id=>P.nomeGalassia(id);
 function scTot(fl){const m={};for(const r of fl.sc){const x=m[r.constellation_id]||(m[r.constellation_id]={constellation_id:r.constellation_id,punti:0,membri_attivi:0});x.punti+=+r.punti||0;x.membri_attivi=Math.max(x.membri_attivi,r.membri_attivi||0);}return Object.values(m);}
 const scOf=(fl,p)=>fl.sc.filter(r=>(r.percorso||'base')===p);
 const myCrews=fl=>fl.crews.filter(c=>(c.percorso||'base')===FL.pid());

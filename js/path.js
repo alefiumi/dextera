@@ -369,7 +369,8 @@ function materieHtml(pid){
   ${c.fonte?`<p class="mut"><small>${esc(c.fonte)}</small></p>`:''}</fieldset>`;}).join('');
 }
 function studioScreen(){
- const d=draft||(draft={percorso:'base',corsi:[]});
+ const d=draft||(draft={percorso:P.galassiaIniziale(),corsi:[]}); // chi è in un ente parte dalla sua galassia (v0.181.0)
+ if(!P.percorsiCat().some(x=>x.id===d.percorso&&x.ok))d.percorso=P.galassiaIniziale(); // la lista può cambiare dopo (enti arrivati dal server)
  $('panel').innerHTML=`<div class="path pv-studio"><div class="card info studio"><div class="dxhd">${dexImg('curioso',64)}<div><div class="kick">Benvenuto nell'universo</div><h2 id="sth" tabindex="-1">Cosa studi?</h2></div></div>
   <p class="mut">Scegli la galassia (il tuo percorso di studio) e i sistemi (le materie) che ti interessano: vengono prima sulla mappa e da loro partono Continua, la stella guida e il Ripasso del giorno. Gli altri sistemi restano aperti e i progressi valgono ovunque. Puoi cambiare quando vuoi dall'universo.</p>
   ${studioForm(d.percorso,d.corsi,true)}
@@ -642,7 +643,7 @@ export function pathClick(e){
  else if(a==='corso'){ui.c=b.dataset.id;P.setCorso(ui.c);ui.lvl='sistema';ui.arr='';}
  else if(a==='arrivo'){ui.arr=ui.arr===b.dataset.id?'':b.dataset.id;}
  else if(a==='arrx'){ui.arr='';}
- else if(a==='sgo'||a==='sskip'){const d=draft||{percorso:'base',corsi:[]};P.setStudio(a==='sgo'?d.percorso:'base',a==='sgo'?d.corsi:[]);draft=null;ui.lvl='universo';ui.c='';P.setCorso('');save();keep();renderPath();return;}
+ else if(a==='sgo'||a==='sskip'){const d=draft||{percorso:P.galassiaIniziale(),corsi:[]};P.setStudio(a==='sgo'?d.percorso:P.galassiaIniziale(),a==='sgo'?d.corsi:[]);draft=null;ui.lvl='universo';ui.c='';P.setCorso('');save();keep();renderPath();return;}
  else if(a==='sat'){ui.lvl='satellite';ui.s=b.dataset.id;P.setLast(ui.s);save();}
  else if(a==='cont'){const g=P.guide();ui.lvl='satellite';ui.s=g.sat.id;keep();if(P.stepOpen(g.sat,g.ps)&&(g.ps.tipo!=='progetto'||P.passi(g.sat).slice(0,-1).every(P.stepDone)))return go(g.sat,g.ps,g.ps.tipo==='progetto'?(P.casoOf(g.sat)?'caso':'quiz'):'lezione');}
  else if(a==='rip'){let ks=P.dailyLeft();if(!ks.length){ks=P.moreDaily();save();}keep();if(!startReview(P.slotsOf(ks),{daily:true})){toast('Niente da ripassare adesso.');renderPath();return;}return hooks.setTab('path');}
@@ -665,7 +666,7 @@ export function pathChange(e){
  // «Cosa studi?»: nella prima apertura cambia la bozza, nell'universo vale subito
  const sp=e.target.closest('input[data-p=spercorso]'),sc=e.target.closest('input[data-p=scorso]');
  if(sp||sc){
-  const box=e.target.closest('.card'),ids=[...box.querySelectorAll('input[data-p=scorso]')],pid=box.querySelector('input[data-p=spercorso]:checked')?.value||'base';
+  const box=e.target.closest('.card'),ids=[...box.querySelectorAll('input[data-p=scorso]')],pid=box.querySelector('input[data-p=spercorso]:checked')?.value||P.galassiaIniziale();
   let sel=ids.filter(x=>x.checked).map(x=>x.value);if(sel.length===ids.length)sel=[];
   if(sp){const ok=new Set(P.corsiDi(pid).map(c=>c.id));sel=sel.filter(x=>ok.has(x));}
   if(sc&&!ids.some(x=>x.checked)){sc.checked=true;toast('Tieni almeno un sistema.');return;}

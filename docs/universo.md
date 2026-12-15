@@ -103,8 +103,9 @@ Scelte dell'autore (15/12/2026): marchio **completo**; ricevute: **incassa l'ent
 gestionale**; dominio: **al contrario**, un indirizzo sul sito dell'ente (`dextera.atm.it` o `lms.atm.it`) invece di un sottodominio di Dextera.
 - **Marchio** (scheda dell'ente → «🎨 Marchio e dominio», amministratori e segreteria): nome dell'app, logo (ridotto a 256 px, PNG/JPEG/WebP in base64,
   al massimo ~150 kB), logo negativo per il tema scuro e la schermata d'avvio (v0.178.0, `20270108090000_dextera_enti_logo_scuro.sql`; senza, il
-  logo normale su un riquadro bianco), «Dimensione nel riquadro» di ogni logo (v0.179.0: al salvataggio il gestionale lo rimpicciolisce con un
-  margine trasparente, così entra tutto nei riquadri arrotondati), colore e colore nel tema scuro (v0.179.0, `20270109090000_dextera_enti_colore_scuro.sql`;
+  logo normale su un riquadro bianco), «Dimensione nel riquadro» di ogni logo (40–100%, v0.180.0, `20270111090000_dextera_enti_logo_scala.sql`: si salva come
+  percentuale `logo_scala`/`logo_scuro_scala` e l'app ridisegna il logo più piccolo dentro la stessa tela, con copia in `dextera-marchio-rid`;
+  nella v0.179.0 il gestionale rimpiccioliva l'immagine e il cursore tornava a 100%, sembrava non salvato), colore e colore nel tema scuro (v0.179.0, `20270109090000_dextera_enti_colore_scuro.sql`;
   «Automatico» = il colore schiarito). Il colore va solo su pulsanti, barre e riquadri: i testi che in Dextera sono colorati restano del colore del
   testo (`--acc-t` in `css/style.css`, v0.179.1); sopra il colore il testo è bianco o nero, quello con il contrasto più alto. Lo vedono i membri dell'ente, chi apre il suo link d'ingresso e chi apre il suo dominio: schermata d'avvio (logo e
   nome, «Ente · con Dextera»), titolo della pagina, logo nell'intestazione, colore principale (`--acc`, schiarito nel tema scuro). `js/marchio.js`

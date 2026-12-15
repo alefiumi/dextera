@@ -140,7 +140,7 @@ function marchioHtml(d){
  const en=E(),m=d.marchio||{},lg=en.logo!==undefined?en.logo:(m.logo||null),ls=en.logoS!==undefined?en.logoS:(m.logo_scuro||null),dr=en.mdraft||{};
  // dr: quanto scritto nel modulo prima di scegliere o togliere il logo (che ridisegna la scheda)
  const v=(k,x)=>dr[k]!==undefined?dr[k]:x,col=v('colore',m.colore||'#0f766e'),nocol=v('nocol',!m.colore),
-  cols=v('colore_scuro',m.colore_scuro||col),auto=v('auto',!m.colore_scuro),sc=v('scala',100),scs=v('scalas',100);
+  cols=v('colore_scuro',m.colore_scuro||col),auto=v('auto',!m.colore_scuro),sc=v('scala',m.logo_scala||100),scs=v('scalas',m.logo_scuro_scala||100);
  const sl=(n,x)=>`<label class="f emsc"><span>Dimensione nel riquadro <output>${x}%</output></span><input type="range" name="${n}" min="40" max="100" step="5" value="${x}"></label>`;
  return `<div class="box" aria-labelledby="em-t"><h3 id="em-t">🎨 Marchio e dominio</h3>
   <p class="small mut">Marchio completo: per i membri dell'ente (e per chi apre il suo link o il suo dominio) l'app prende nome, logo e colore dell'ente nella schermata d'avvio, nell'intestazione, nel titolo e nei pulsanti; Dextera resta come «con Dextera». Senza nome, logo e colore l'app resta Dextera.</p>
@@ -160,7 +160,7 @@ function marchioHtml(d){
      <div class="row"><button type="button" class="btn" data-a="elogos">🌙 Logo negativo…</button>${ls?'<button type="button" class="btn" data-a="elogosvia">Togli</button>':''}</div>
      <input type="file" id="elogosf" accept="image/png,image/jpeg,image/webp" hidden>${ls?sl('scalas',scs):''}
      <span class="small">Facoltativo: versione chiara del logo su fondo trasparente. Senza, si usa il logo normale su un riquadro bianco.</span></div>
-    ${lg||ls?'<p class="small mut">Se il logo esce dal riquadro o tocca gli angoli arrotondati, abbassa «Dimensione nel riquadro»: al salvataggio il logo si rimpicciolisce con un margine trasparente intorno.</p>':''}
+    ${lg||ls?'<p class="small mut">Se il logo esce dal riquadro o tocca gli angoli arrotondati, abbassa «Dimensione nel riquadro»: l\'app lo mostra più piccolo, l\'immagine non cambia.</p>':''}
    </fieldset>
    <label class="f">Dominio proprio (facoltativo)<input name="dominio" maxlength="120" value="${e_(v('dominio',d.dominio||''))}" placeholder="dextera.atm.it oppure lms.atm.it" autocomplete="off" spellcheck="false"></label>
    <details class="small"><summary>Come si attiva un dominio proprio</summary><ol>
@@ -189,14 +189,6 @@ function intestHtml(d){
 // ricorda il modulo del marchio prima di ridisegnare la scheda
 const bozzaMarchio=()=>{const f=H.$('emarchf');if(!f)return;const F=f.elements;E().mdraft={app_nome:F.app_nome.value,colore:F.colore.value,nocol:F.nocol.checked,
  colore_scuro:F.colore_scuro.value,auto:F.auto.checked,scala:F.scala?+F.scala.value:100,scalas:F.scalas?+F.scalas.value:100,dominio:F.dominio.value};};
-// logo rimpicciolito al s% dentro la stessa tela, con un margine trasparente (per farlo entrare tutto nel riquadro)
-async function rimpicciolisci(url,s){
- const img=new Image();img.src=url;await img.decode();
- const w=img.naturalWidth,h=img.naturalHeight,k=s/100,c=document.createElement('canvas');c.width=w;c.height=h;
- c.getContext('2d').drawImage(img,(w-w*k)/2,(h-h*k)/2,w*k,h*k);
- let u=c.toDataURL('image/png');if(u.length>150000)u=c.toDataURL('image/webp',0.85);
- return u;
-}
 const day=x=>x?e_(H.day(String(x).slice(0,10))):'—';
 function rateHtml(d,ref){
  const en=E(),r=d.rate||[],da=r.filter(x=>!x.pagata_il),pg=r.filter(x=>x.pagata_il);
@@ -224,7 +216,7 @@ export function entiChange(t){
  if(t.name==='colore'&&t.form?.id==='emarchf'){t.form.elements.nocol.checked=false;return true;}
  if(t.name==='colore_scuro'&&t.form?.id==='emarchf'){t.form.elements.auto.checked=false;return true;}
  if((t.name==='scala'||t.name==='scalas')&&t.form?.id==='emarchf'){const o=t.closest('label')?.querySelector('output');if(o)o.textContent=t.value+'%';
-  for(const i of document.querySelectorAll(`.emprev img[data-k=${t.name}]`))i.style.transform=`scale(${t.value/100})`;return true;}
+  for(const i of document.querySelectorAll(`#endet img[data-k=${t.name}]`))i.style.transform=`scale(${t.value/100})`;return true;}
  if(t.id!=='elogof'&&t.id!=='elogosf')return false;
  const f=t.files&&t.files[0],neg=t.id==='elogosf';t.value='';if(!f)return true;
  leggiLogo(f).then(u=>{bozzaMarchio();E()[neg?'logoS':'logo']=u;H.render();H.say((neg?'Logo negativo pronto':'Logo pronto')+': «Salva marchio e dominio» per tenerlo.');}).catch(e=>H.status('Logo non letto: '+(e.message||e)+'.',true));
@@ -275,12 +267,9 @@ export function entiSubmit(f){
   p.colore_scuro=F.nocol.checked||F.auto.checked?'':F.colore_scuro.value;
   if(en.logo!==undefined)p.logo=en.logo||'';
   if(en.logoS!==undefined)p.logo_scuro=en.logoS||'';
-  const d=en.det,lg=en.logo!==undefined?en.logo:d?.marchio?.logo,ls=en.logoS!==undefined?en.logoS:d?.marchio?.logo_scuro;
-  (async()=>{try{
-   if(lg&&F.scala&&+F.scala.value<100)p.logo=await rimpicciolisci(lg,+F.scala.value);
-   if(ls&&F.scalas&&+F.scalas.value<100)p.logo_scuro=await rimpicciolisci(ls,+F.scalas.value);
-  }catch(e){H.status('Logo non ridimensionato: '+(e.message||e)+'.',true);return;}
-  salvaDati(p,'Marchio salvato: i membri lo vedono alla prossima apertura dell\'app con la rete.');})();return true;}
+  // dimensione nel riquadro: si salva come percentuale (logo_scala), l'immagine resta com'è (prima si rimpiccioliva l'immagine e il cursore tornava a 100%)
+  p.logo_scala=F.scala?+F.scala.value:100;p.logo_scuro_scala=F.scalas?+F.scalas.value:100;
+  salvaDati(p,'Marchio salvato: i membri lo vedono alla prossima apertura dell\'app con la rete.');return true;}
  if(id==='eintf'){const F=f.elements,p={};for(const k of ['intestazione','codice','indirizzo','email','telefono','firmatario','firmatario_ruolo','sigla'])p[k]=F[k].value.trim();
   p.sigla=p.sigla.toUpperCase();p.incassa=F.incassa.checked;
   if(p.incassa&&!E().det?.incassa&&!confirm('L\'ente incassa: le ricevute delle sue offerte avranno la sua intestazione e la sua numerazione, e il pagamento online sarà spento per quelle offerte. Continuare?'))return true;

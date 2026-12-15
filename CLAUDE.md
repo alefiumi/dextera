@@ -212,6 +212,10 @@ Dove questo file e la specifica differiscono, vale la specifica.
   (0,99 €: iscrizione, rata pagata con ricevuta, accesso al prodotto). Lo staff vede sempre aperti i pacchetti a pagamento: le prove si fanno
   con un account normale. v0.166.1: nel gestionale l'errore dell'acquisto immediato dice quale campo manca (prodotto o prezzo) e ci porta.
   Vedi `docs/pacchetti.md`, «Acquisto diretto».
+- Pacchetto di esempio «Ossa e regioni» (`docs/esempi/ossa-e-regioni/` e `.zip`, gioco HTML, 8 ossa a caso su 12 da mettere nella regione):
+  1.1.1 caricata su Supabase (15/12/2026), legata al prodotto «Giochi extra di anatomia» (a pagamento). Testi rivisti in 1.0.1 (regione
+  «Colonna e torace», «Scafoide (carpo)»); da 1.1.0 dopo ogni risposta una spiegazione breve dell'osso (`perche` nei dati, scritta dall'AI) e
+  «Avanti»; spiegazioni rilette dall'autore, attività «verificato» dalla 1.1.1. Restano sul server anche 1.0.0 e 1.1.0 (l'app usa la più recente).
 - GitHub Pages attivo (ramo `main`, cartella radice): online su `alefiumi.github.io/dextera`.
 
 ## Situazione al 20/11/2026

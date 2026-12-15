@@ -1967,6 +1967,19 @@ percorso; l'ente non è un livello nuovo.
   l'accesso arriva dopo i dati salvati, `avvisa()` riapplica la scelta. Nomi delle galassie non offerte (classifiche, badge): `nomeGalassia()`.
   Prove: `enti_solo.mjs` (Chrome, 18) e `enti_solo_rls.mjs` (PGlite, 13) nelle note della sessione; in `enti2.mjs` il controllo «percorso completo:
   niente marchio» non vale più (un membro non apre il percorso completo).
+- **Dominio proprio: edu.aba2020.it** (15/12/2026, ente `aba2020`). Plesk del provider dell'ente: il sottodominio è una copia del repository
+  (estensione Git di Plesk, branch `main`, aggiornamento a ogni push), non un proxy. Su quel Plesk Apache riserva `/icons/` alle sue icone
+  (404 su `icons/icon-192.png` → il service worker non si installa): risolto con «Servi file statici direttamente da Nginx» nelle impostazioni
+  Apache e nginx del sottodominio. Aggiunti anche: `https://edu.aba2020.it/**` nei Redirect URLs di Supabase, `edu.aba2020.it` negli hostname
+  del widget Turnstile, `dominio` dell'ente nel gestionale, conteggio dei dispositivi dai domini degli enti (`20270113090000_dextera_conta_domini.sql`,
+  applicato). Per il browser è un'altra app (installazione e dati locali separati da github.io).
+- **Nome e icona dell'app sul dominio dell'ente** (v0.183.0, scelta dell'autore): il manifest e le icone sono file fissi per dominio in
+  `enti/<dominio>/` (`manifest.webmanifest` con `id`, `start_url` e `scope` "/", `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`,
+  `apple-touch-icon.png`, `favicon.png`); il primo blocco di `js/marchio.js` (`DOMINI`) cambia in testa alla pagina i link del manifest,
+  dell'icona e dell'icona di iPhone e il nome sotto l'icona (`apple-mobile-web-app-title`). Non sono in `APP_FILES`. Un dominio nuovo = cartella
+  + riga in `DOMINI` (un rilascio). aba2020: icone dal logo positivo dell'ente su bianco (maskable con margine), favicon «edu» bianco su
+  blu `#0b4a86`, nome «aba2020 – con Dextera», breve «aba2020». Chi aveva già installato da quel dominio vede il nome nuovo quando il browser
+  ricontrolla il manifest (iPhone: reinstallare).
 
 ## Pacchetti di contenuto (v0.154.0, file SQL `20261221090000_dextera_pacchetti.sql`)
 Dal gestionale si aggiungono giochi ed esercizi alla Palestra senza un rilascio dell'app (decisione dell'autore del 14/12/2026, «Sì, rilascio 1»;

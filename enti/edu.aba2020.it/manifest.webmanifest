@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "aba2020 – con Dextera",
+  "short_name": "aba2020",
+  "description": "Il percorso di studio di aba2020, con Dextera: passi brevi, giochi, atlante 2D e 3D. Funziona anche offline.",
+  "lang": "it",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0b4a86",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

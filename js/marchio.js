@@ -9,6 +9,21 @@
    trasparente; il risultato resta in «dextera-marchio-rid» così la schermata d'avvio lo ha subito)}.
    Logo: nell'intestazione il normale nel tema chiaro e il negativo nel tema scuro (classi ml/ms, regole in css/style.css); nella schermata
    d'avvio (sempre scura) il negativo senza riquadro, altrimenti il normale su un riquadro bianco. */
+/* App installata dal dominio di un ente (v0.183.0, 15/12/2026, scelta dell'autore): nome, icona e favicon dell'ente. Il browser li prende dal
+   manifest e dai link in testa alla pagina, che devono essere file veri sullo stesso indirizzo (un manifest fatto al volo non è affidabile,
+   soprattutto su iPhone): ogni dominio ha la sua cartella enti/<dominio>/ (manifest.webmanifest con start_url e scope "/", icon-192.png,
+   icon-512.png, icon-maskable-512.png, apple-touch-icon.png, favicon.png). Un dominio nuovo: la cartella e una riga in DOMINI. I file non
+   sono in APP_FILES (servono solo a chi installa da quel dominio). */
+(function(){
+ var DOMINI={'edu.aba2020.it':'aba2020'};
+ var h=location.hostname.toLowerCase(),nome=DOMINI[h];if(!nome)return;
+ var dir='enti/'+h+'/';
+ function set(sel,attr,val){var el=document.querySelector(sel);if(el)el.setAttribute(attr,val);}
+ set('link[rel="manifest"]','href',dir+'manifest.webmanifest');
+ set('link[rel="icon"]','href',dir+'favicon.png');
+ set('link[rel="apple-touch-icon"]','href',dir+'apple-touch-icon.png');
+ set('meta[name="apple-mobile-web-app-title"]','content',nome);
+})();
 (function(){
  var K='dextera-marchio',HEX=/^#[0-9a-f]{6}$/i,IMG=/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/,orig=null,cur=null;
  function rgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});}

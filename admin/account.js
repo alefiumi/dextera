@@ -127,8 +127,8 @@ function enteHtml(s,dis){
  if(STAFF.includes(baseR(s))||!s.enti||!s.enti.length)return '';
  return `<fieldset${dis}><legend>Ente (facoltativo)</legend>
   <label class="f">Metti nell'ente<select name="ente">${opt('','Nessuno',s.ente)}${s.enti.map(x=>opt(x.id,x.nome,s.ente)).join('')}</select></label>
-  ${s.ente?`<label class="f">Ruolo nell'ente<select name="eruolo">${ruoliEnte().map(([k,t])=>opt(k,t,s.eruolo)).join('')}</select></label>
-  <p class="small mut">Lo studente dell'ente occupa un posto del contratto; lo staff entra nel gestionale con le sezioni del suo ruolo.</p>`:''}</fieldset>`;
+  <label class="f">Ruolo nell'ente (referente, amministrazione, LDM…)<select name="eruolo">${ruoliEnte().map(([k,t])=>opt(k,t,s.eruolo)).join('')}</select></label>
+  <p class="small mut">${s.ente?'':'Scegli prima l\'ente. '}Lo studente dell'ente occupa un posto del contratto; lo staff (per esempio il referente) entra nel gestionale con le sezioni del suo ruolo. Per un referente lascia «Studente» in «Chi è».</p></fieldset>`;
 }
 function resHtml(){
  const s=S(),e=H.esc,r=s.res,pw=r.some(x=>x.password);

@@ -95,11 +95,12 @@ export async function loadStruttura(){
  const V=H.V;
  try{await files();}catch(e){V.sx={err:'Non riesco a leggere i file dei contenuti: '+e.message,ente:V.sxEnte||null};if(V.tab==='str'||V.tab==='uni'||V.tab==='enti')H.render();return;}
  const ente=V.sxEnte||null; // v0.211.0: galassie di un ente (V.sxEnte lo mette la scheda dell'ente)
- const {data,error}=ente?await V.sb.rpc('dextera_ente_struttura',{p_ente:ente}):await V.sb.rpc('dextera_admin_struttura');
+ const {data:d0,error}=ente?await V.sb.rpc('dextera_ente_struttura',{p_ente:ente}):await V.sb.rpc('dextera_admin_struttura');const data=d0||{};
  const o=V.sx&&(V.sx.ente||null)===ente?V.sx:{};
  V.sx=error?{err:ente&&missing(error)?'Sul server manca il file '+SQL_ENTE+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.211.0).':errS(error),ente}
-  :{err:null,bozza:data.bozza||[],versioni:data.versioni||[],ultima:data.ultima||null,sel:o.sel||'uni',edit:o.edit||null,open:o.open||{},dq:o.dq||null,studia:ente?null:o.studia,enti:ente?[{id:ente,nome:data.nome,percorsi:[]}]:o.enti,
+  :{err:null,bozza:data.bozza||[],versioni:data.versioni||[],ultima:data.ultima||null,sel:V.sxSel||o.sel||'uni',edit:V.sxSel?null:(o.edit||null),open:o.open||{},dq:o.dq||null,studia:ente?null:o.studia,enti:ente?[{id:ente,nome:data.nome,percorsi:[]}]:o.enti,
    ente,en:ente?{nome:data.nome,mie:data.mie||[],comprate:data.comprate||[],limite:data.limite??null,admin:!!data.admin}:null};
+ V.sxSel=null;
  if(!error&&!['uni','mappa','dc'].includes(V.sx.sel)&&!vista().p[V.sx.sel])V.sx.sel='uni';
  // contenuti di Studia (testi e video) per l'albero dell'Universo: una volta sola (senza il loro file l'albero li salta)
  if(!error&&V.sx.enti===undefined){const r=await V.sb.rpc('dextera_admin_enti');V.sx.enti=r.error?[]:(r.data?.enti||[]).filter(e=>!e.archiviato).map(e=>({id:e.id,nome:e.nome,percorsi:e.percorsi||[]}));}

@@ -242,6 +242,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
   dell'ente = ultima versione con le righe dell'ente prese dalla bozza; «Pubblica» di Dextera non porta più le bozze degli enti (in Struttura il
   riquadro «Galassie degli enti con modifiche da pubblicare» con «Pubblica le galassie di …»); «Torna a questa versione» non tocca le galassie degli
   enti. Limite «galassie proprie» nel contratto. Prossimo: Studia per le galassie dell'ente, e materie e domande proprie dell'ente.
+  v0.211.1 (chiesto dall'autore dopo la prova): nell'Universo dell'ente i pulsanti verso la Struttura: «🧭 Apri la Struttura →», e per ogni galassia
+  dell'ente «🧭 Contenuti in Struttura →» e «🌀 Galassia in Struttura →», per le comprate «📄 Fai una copia in Struttura →» (azione `estr`; l'Universo
+  carica la Struttura dell'ente per sapere quali galassie sono sue).
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

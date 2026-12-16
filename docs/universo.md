@@ -192,3 +192,17 @@ Fatto nel rilascio A (v0.192.0): la vetrina per ora porta a Impostazioni → Isc
 «Acquista» per galassia arrivano con il rilascio B (offerte legate alla galassia). Chi non ha nessuna galassia da aprire vede «Accedi per
 iniziare» (senza account) o «Nessun corso aperto per te» con la vetrina; Palestra e DexAtlante riportano lì.
 
+## 7. Gestionale: Universo separato dai contenuti (v0.193.0, scelta dell'autore del 16/12/2026)
+
+L'autore: il gestionale sembrava «tutto confusionario e messo insieme»; serve una voce Universo con il catalogo di Dextera e degli enti, tenendo
+Struttura per creare galassie, sistemi e il resto. Fatto così:
+- **Menu**: Panoramica · **Universo** (🌌 Universo, 🏢 Enti, 🎓 Iscrizioni, 📦 Pacchetti: che cosa si offre e a chi) · **Contenuti** (🧭 Struttura,
+  📚 Studia, Revisioni, Segnalazioni, 🪐 DEX, Regole e badge: come sono fatti) · Persone · Comunicazione.
+- **🌌 Universo**: «🪐 Dextera · app madre» (ogni galassia: a chi si offre in Dextera, quali enti la hanno e come, contenuto; Nascondi, «A chi si
+  offre…», contenuti in Struttura, battute di DEX) e «🏢 Enti» (comprate, gratuite, vetrina, cosa vede chi non ha l'account; «Cosa si vede…» e
+  scheda dell'ente). Le scelte sulle galassie di Dextera restano nella bozza della struttura e valgono dopo «Pubblica» (pulsante anche
+  nell'Universo); quelle degli enti valgono subito.
+- **🧭 Struttura**: il laboratorio. Sotto-scheda «🌀 Galassie» (prima «🌌 Universo»): crea, elimina, nome e descrizione, che cosa contiene.
+- **Scheda dell'ente** in schede: Ente e contratto · Persone e classi · 🌐 Cosa si vede · 🎨 Marchio e app · 🧾 Incassi.
+- Dove andranno i rilasci successivi: badge della galassia (C) e prezzo e «Acquista» (B) nella scheda della galassia dell'Universo.
+

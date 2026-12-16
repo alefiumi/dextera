@@ -17,7 +17,8 @@ import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,mess
 import {initLms,LMS_HINT,probeG2,dashHtml,loadDash,utentiListHtml,utentiSubmit,loadUtenti,casateHtml,loadCasate,stagioniHtml,loadStagioni,classiHtml,loadClassi,registroHtml,loadRegistro,lmsSubmit,lmsChange,lmsClick} from './lms.js';
 import {initSegr,SEGR_HINT,loadAnag,anagHtml,anagSubmit,impHtml,segrChange,segrClick} from './segreteria.js';
 import {initDoc,loadDoc,loadAtt,docHtml,attHtml,docClick,docSubmit,docInput,loadUserDoc,userDocHtml} from './documenti.js';
-import {initEnti,loadEnti,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange} from './enti.js';
+import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange} from './enti.js';
+import {initUniverso,loadUniverso,universoHtml,universoClick} from './universo.js';
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
 import {initPacchetti,PK_HINT,loadPacchetti,pacchettiHtml,pacchettiChange,pacchettiSubmit,pacchettiClick} from './pacchetti.js';
 import {initDex,DEX_HINT,loadDex,dexHtml,dexInput,dexChange,dexToggle,dexSubmit,dexClick,dexDirty} from './dex.js';
@@ -36,7 +37,7 @@ const PK='dextera-admin';
 const pref=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){return {};}})();
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V.filt,rf:V.rf}));}catch(e){}};
 
-const TABS=['dash','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','dex','reg','msg','log'];
+const TABS=['dash','uni','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','dex','reg','msg','log'];
 const V={sb:null,user:null,tab:TABS.includes(pref.tab)?pref.tab:'dash',chosen:TABS.includes(pref.tab),g2:null,teacher:false,menu:false,filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
  q:'',res:null,sel:null,det:null,seg:null,conta:null,percorsi:{},busy:false,
  rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null,rg:null,st:null,sbl:null};
@@ -192,6 +193,7 @@ async function checkStaff(){
  if(V.tab==='reg')loadReg();
  if(V.tab==='studia')loadStudia();
  if(V.tab==='str')loadStruttura();
+ if(V.tab==='uni')loadUniverso();
  if(V.tab==='pk')loadPacchetti();
  if(V.tab==='dex')loadDex();
 }
@@ -219,8 +221,11 @@ function render(){
  if(h2){const h=$('pan')?.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}return;}
  if(fid&&(!document.activeElement||document.activeElement===document.body)){const e=$(fid);if(e){if(!e.hasAttribute('tabindex')&&e.tabIndex<0)e.tabIndex=-1;e.focus({preventScroll:true});}}
 }
-const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Persone',[['utenti','👥','Utenti'],['nacc','➕','Nuovi account'],['classi','🏫','Classi'],['enti','🏢','Enti'],['isc','🎓','Iscrizioni'],['doc','📄','Documenti'],['att','🏅','Attestati'],['cas','🏠','Casate'],['stag','📅','Stagioni']]],
- ['Contenuti',[['segn','🚩','Segnalazioni'],['rev','✍️','Revisioni'],['str','🧭','Struttura'],['studia','📚','Studia'],['pk','📦','Pacchetti'],['dex','🪐','DEX'],['reg','⚙️','Regole e badge']]],
+// v0.193.0 (scelta dell'autore del 16/12/2026): «Universo» = che cosa si offre e a chi (catalogo di Dextera ed enti, iscrizioni, pacchetti);
+// «Contenuti» = come sono fatti (Struttura resta il laboratorio dove si creano galassie, sistemi, pianeti…)
+const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Universo',[['uni','🌌','Universo'],['enti','🏢','Enti'],['isc','🎓','Iscrizioni'],['pk','📦','Pacchetti']]],
+ ['Contenuti',[['str','🧭','Struttura'],['studia','📚','Studia'],['rev','✍️','Revisioni'],['segn','🚩','Segnalazioni'],['dex','🪐','DEX'],['reg','⚙️','Regole e badge']]],
+ ['Persone',[['utenti','👥','Utenti'],['nacc','➕','Nuovi account'],['classi','🏫','Classi'],['doc','📄','Documenti'],['att','🏅','Attestati'],['cas','🏠','Casate'],['stag','📅','Stagioni']]],
  ['Comunicazione',[['msg','✉️','Messaggi'],['log','📜','Registro']]]];
 // segreteria: persone, classi, messaggi e registro (il server le nega il resto)
 const SEGR_TABS=['dash','utenti','nacc','classi','enti','isc','doc','att','msg','log'];
@@ -244,27 +249,28 @@ function navExtra(k){
    Alla prima apertura (amministratore o docente) i fumetti indicano le sezioni del menu; si rifà con «❓ Guida» nel menu.
    Sul telefono il menu è chiuso: la guida lo apre e alla fine lo rimette com'era. Stato in `dextera-guida-admin` /
    `dextera-guida-docente` (solo comodità). */
-const GUIDA_V=1;
+const GUIDA_V=2; // 2: menu con il gruppo Universo (v0.193.0)
 const navSel=k=>`#nav button[data-v="${k}"]`;
 const GUIDA=[
  {ic:'🛠️',t:'Benvenuto nel gestionale',x:'Ti mostro in poco tempo le sezioni del menu e cosa si fa in ognuna. Puoi saltare quando vuoi e rivedere tutto con <b>❓ Guida</b> in fondo al menu.'},
  {ic:'📊',t:'Cruscotto',k:'dash',x:'I numeri di oggi: iscritti, persone attive, dispositivi (anche senza account), grafici degli ultimi 30 giorni e le cose da fare (segnalazioni, revisioni).'},
+ {ic:'🌌',t:'Universo',k:'uni',x:'Che cosa si offre e a chi, in un posto solo: le galassie dell\'app di Dextera (visibili, nascoste, riservate, solo per gli enti, in vetrina) e quelle di ogni ente (comprate, gratuite, vetrina sul suo dominio). Da qui apri la scheda dell\'ente e i contenuti in Struttura.'},
+ {ic:'🏢',t:'Enti',k:'enti',x:'I clienti (scuole, accademie, aziende) che comprano una o più galassie: codice e link d\'ingresso con il QR, posti, periodo del contratto, membri, referenti e collaboratori. La scheda è divisa in parti: ente e contratto, persone e classi, cosa si vede, marchio e app, incassi.'},
+ {ic:'🎓',t:'Iscrizioni e pagamenti',k:'isc',x:'Offerte con prezzo e rate, iscrizioni (anche quelle chieste dall\'app), pagamenti registrati a mano con la ricevuta in PDF e insoluti, con il CSV.'},
+ {ic:'📦',t:'Pacchetti',k:'pk',x:'Giochi ed esercizi nuovi per la Palestra, caricati come pacchetti (un manifesto e le immagini): la pagina li controlla, poi bozza e «Pubblica». Niente nuova versione dell\'app.'},
+ {ic:'🧭',t:'Struttura, domande e casi',k:'str',x:'Il laboratorio: si apre sulle <b>Galassie</b> (crea, elimina, che cosa contiene ognuna). Poi corsi, pianeti, satelliti, passi; dentro c\'è anche <b>Domande e casi</b>. Lavori su una bozza, poi «Pubblica»: arriva nell\'app alla prossima apertura con la rete.'},
+ {ic:'📚',t:'Studia',k:'studia',x:'Testi e video collegati ai passi, prodotti e accessi. La scheda resta spenta per gli studenti finché non la accendi; docenti e amministratori vedono l\'anteprima.'},
+ {ic:'✍️',t:'Revisioni',k:'rev',x:'Le proposte dei docenti revisori. Se accetti, la correzione vale subito nell\'app; poi esporti il CSV per fissarla nei file.'},
+ {ic:'🚩',t:'Segnalazioni',k:'segn',x:'Errori nei contenuti segnalati dagli studenti e annunci o copertine segnalati nella Flotta: risolvi, scarta, rimuovi o approva. Il numero dice quante sono aperte.'},
+ {ic:'🪐',t:'DEX',k:'dex',x:'Le battute di DEX: le leggi, le correggi, ne aggiungi e le segni «verificata». Bozza, poi «Pubblica»: arrivano nell\'app senza una nuova versione.'},
+ {ic:'⚙️',t:'Regole e badge',k:'reg',x:'I numeri del gioco (XP, ripasso, esami…) e i badge, anche nuovi. Bozza, poi «Pubblica»; puoi sempre tornare a una versione di prima.'},
  {ic:'👥',t:'Utenti',k:'utenti',x:'Cerca e filtra le persone ed esporta il CSV. Nella scheda di una persona: progressi, accesso (conferma dell\'email, nuova password), ruolo nel gestionale e messaggio. Azzerare, scollegare dai dispositivi e ripristinare un account li fa solo il super amministratore.'},
  {ic:'➕',t:'Nuovi account',k:'nacc',x:'Crea gli account di studenti, docenti delle classi, docenti revisori, segreteria e amministratori, uno alla volta o da un elenco CSV, con una password temporanea da consegnare (o con l\'invito per email). Puoi metterli subito in una classe e iscriverli a un\'offerta.'},
  {ic:'🏫',t:'Classi',k:'classi',x:'Crea una classe con il suo codice, aggiungi docenti e studenti e segui l\'avanzamento. Gli studenti entrano con il codice da ⚙️ nell\'app.'},
- {ic:'🏢',t:'Enti',k:'enti',x:'I clienti (scuole, accademie, aziende) che comprano una o più galassie: codice e link d\'ingresso con il QR, posti, periodo del contratto, membri, referenti e collaboratori. La galassia riservata si segna in Struttura → 🌌 Universo.'},
- {ic:'🎓',t:'Iscrizioni e pagamenti',k:'isc',x:'Offerte con prezzo e rate, iscrizioni (anche quelle chieste dall\'app), pagamenti registrati a mano con la ricevuta in PDF e insoluti, con il CSV.'},
  {ic:'📄',t:'Documenti',k:'doc',x:'Documenti degli studenti (certificato medico, documento d\'identità…): li carichi in Dextera o metti il link a Google Drive, li approvi o li rifiuti; vedi chi deve ancora consegnarli.'},
  {ic:'🏅',t:'Attestati',k:'att',x:'Chi ha finito il percorso della sua offerta: controlli ed emetti l\'attestato in PDF, con un codice e un QR per la verifica pubblica.'},
  {ic:'🏠',t:'Casate',k:'cas',x:'Membri e punti di ogni casata. Puoi assegnare una o più persone a una casata scelta o a caso, e bloccare il cambio fino alla fine della stagione.'},
  {ic:'📅',t:'Stagioni',k:'stag',x:'Decidi inizio, fine e giorni del voto di capo e vice. Nei giorni senza una stagione decisa vale il mese.'},
- {ic:'🚩',t:'Segnalazioni',k:'segn',x:'Errori nei contenuti segnalati dagli studenti e annunci o copertine segnalati nella Flotta: risolvi, scarta, rimuovi o approva. Il numero dice quante sono aperte.'},
- {ic:'✍️',t:'Revisioni',k:'rev',x:'Le proposte dei docenti revisori. Se accetti, la correzione vale subito nell\'app; poi esporti il CSV per fissarla nei file.'},
- {ic:'🧭',t:'Struttura, domande e casi',k:'str',x:'Si apre sull\'<b>Universo</b>: i percorsi (nascondi, crea, elimina) e che cosa contiene ognuno. Poi corsi, pianeti, satelliti, passi; dentro c\'è anche <b>Domande e casi</b>. Lavori su una bozza, poi «Pubblica»: arriva nell\'app alla prossima apertura con la rete.'},
- {ic:'📚',t:'Studia',k:'studia',x:'Testi e video collegati ai passi, prodotti e accessi. La scheda resta spenta per gli studenti finché non la accendi; docenti e amministratori vedono l\'anteprima.'},
- {ic:'📦',t:'Pacchetti',k:'pk',x:'Giochi ed esercizi nuovi per la Palestra, caricati come pacchetti (un manifesto e le immagini): la pagina li controlla, poi bozza e «Pubblica». Niente nuova versione dell\'app.'},
- {ic:'🪐',t:'DEX',k:'dex',x:'Le battute di DEX: le leggi, le correggi, ne aggiungi e le segni «verificata». Bozza, poi «Pubblica»: arrivano nell\'app senza una nuova versione.'},
- {ic:'⚙️',t:'Regole e badge',k:'reg',x:'I numeri del gioco (XP, ripasso, esami…) e i badge, anche nuovi. Bozza, poi «Pubblica»; puoi sempre tornare a una versione di prima.'},
  {ic:'✉️',t:'Messaggi',k:'msg',x:'Un messaggio a tutti gli iscritti o a una persona: arriva nella campanella 🔔 dell\'app.'},
  {ic:'📜',t:'Registro',k:'log',x:'Chi ha fatto cosa e quando: casate, stagioni, classi, azzeramenti, regole, struttura, messaggi, revisioni.'},
  {ic:'✅',t:'Fatto!',el:'#nav [data-a=guida]',x:'Questa è la guida: toccala quando vuoi rivedere i passi. Buon lavoro!'}
@@ -333,7 +339,7 @@ function autoGuida(){
 function draw(){
  const nav=navList();
  const cur=ridotto()?(V.tab==='enti'?'🏢 '+(V.enteStaff?.length===1?'Il mio ente':'I miei enti'):'🏫 Le mie classi'):TNAME[V.tab]||'';
- const body=ridotto()?(V.tab==='enti'?entiHtml():classiHtml()):V.tab==='enti'?entiHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
+ const body=ridotto()?(V.tab==='enti'?entiHtml():classiHtml()):V.tab==='enti'?entiHtml():V.tab==='uni'?universoHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
   :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():segHtml();
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
   <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>`<li><button data-a="tab" data-v="${k}" aria-pressed="${V.tab===k}"${V.tab===k?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`).join('')}</ul>`).join('')}
@@ -999,9 +1005,7 @@ document.addEventListener('click',async e=>{
  if(/^e[a-z]/.test(a)&&await entiClick(a,b)){e.preventDefault();return;}
  if(a.startsWith('dc')){e.preventDefault();await docClick(a,b);return;}
  if(a.startsWith('sg')){e.preventDefault();if(await segrClick(a)===true&&V.g2)loadUtenti();return;}
- if(a==='tab'){const fromNav=!!b.closest('#nav');V.tab=b.dataset.v;V.chosen=true;V.menu=false;savePref();render();
-  if(V.tab==='dash')loadDash();if(V.tab==='utenti')openUtenti();if(V.tab==='nacc')loadAccount();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi'&&(!V.cls||V.cls.list==null))loadClassi();if(V.tab==='enti'&&(!V.en||V.en.list==null))loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();
-  if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
+ if(a==='tab'){const fromNav=!!b.closest('#nav');goTab(b.dataset.v);
   const nb=document.querySelector(`#nav [data-a=tab][data-v=${V.tab}]`);if(fromNav&&nb&&nb.offsetParent)nb.focus();else{const h=$('pan')?.querySelector('h2');if(h){h.tabIndex=-1;h.focus();}}}
  else if(a==='rfilt'){V.rf=b.dataset.v;savePref();await loadRev();document.querySelector(`[data-a=rfilt][data-v=${V.rf}]`)?.focus();say(RFILT[V.rf]+': '+(V.rev?.length||0)+'.');}
  else if(['racc','rresp','rann','rent'].includes(a))revDialog(V.rev.find(r=>r.id===b.dataset.id),a);
@@ -1019,13 +1023,27 @@ document.addEventListener('click',async e=>{
  else if(a==='stsave'||a==='sxsave'){/* il modulo si invia da solo (evento submit) */}
  else if(a==='msgall')messaggiClick(a);
  else if(a==='msgto')messaggioA(b.dataset.id,b.dataset.n);
+ else if(a.startsWith('ug')){e.preventDefault();await universoClick(a,b);}
  else if(a.startsWith('sx')){e.preventDefault();strutturaClick(a,b);}
  else if(a.startsWith('pk')){e.preventDefault();await pacchettiClick(a,b);}
  else if(a.startsWith('dx')){e.preventDefault();await dexClick(a,b);}
  else if(a.startsWith('st')||a==='sbldel'){e.preventDefault();studiaClick(a,b);}
- else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.pk=V.dx=V.msg=V.dash=V.ul=V.cas=V.casM=V.stg=V.stgE=V.cls=V.log=V.anag=V.imp=V.isc=V.iscU=V.doc=V.att=V.docU=V.nacc=null;V.g2=null;V.teacher=V.segr=V.super=V.segrOrAdmin=false;V.enteStaff=V.en=null;showLogin();}
+ else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.pk=V.dx=V.msg=V.dash=V.ul=V.cas=V.casM=V.stg=V.stgE=V.cls=V.log=V.anag=V.imp=V.isc=V.iscU=V.doc=V.att=V.docU=V.nacc=V.uv=null;V.g2=null;V.teacher=V.segr=V.super=V.segrOrAdmin=false;V.enteStaff=V.en=null;showLogin();}
 });
 
+// cambio di sezione (menu, e dall'Universo verso enti, struttura e DEX con o: {ente, sub, nuovo, scope})
+async function goTab(t,o={}){
+ V.tab=t;V.chosen=true;V.menu=false;savePref();
+ if(t==='dex'&&o.scope){if(V.dx)V.dx.scope=o.scope;else V.dxScope0=o.scope;}
+ if(t==='enti'&&o.nuovo){if(!V.en)V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false,sub:'gen'};V.en.edit={};}
+ render();
+  if(V.tab==='dash')loadDash();if(V.tab==='utenti')openUtenti();if(V.tab==='nacc')loadAccount();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi'&&(!V.cls||V.cls.list==null))loadClassi();if(V.tab==='enti'&&(!V.en||V.en.list==null))loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();
+  if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
+ if(t==='uni'){if(V.uv)V.uv.enti=null;await loadUniverso();}
+ if(t==='enti'&&o.ente)await openEnte(o.ente,o.sub);
+ if(t==='enti'&&o.nuovo)$('eform')?.nome?.focus();
+}
+initUniverso({V,esc,render:()=>render(),status,say,errText,go:goTab,N:x=>Number(x||0).toLocaleString('it-IT')});
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
 initLms({V,$,esc,day,dt,N,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
 initStruttura({V,$,esc,day,status,say,errText,render:()=>render()});

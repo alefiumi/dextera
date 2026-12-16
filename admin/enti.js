@@ -5,7 +5,7 @@
    membro, cambia il codice; collaboratore: solo vede), membri (nome utente, nome e cognome dell'anagrafica, mai l'email), classi e offerte
    collegate, iscrizioni alle offerte dell'ente, CSV dei membri.
    Le persone dello staff di un ente che non sono amministratori entrano nel gestionale con la sola voce «🏢 Il mio ente» (V.enteStaff).
-   La galassia si segna «riservata» in Struttura → 🌌 Universo: si offre in «Cosa studi?» solo a chi la vede (membri dell'ente, classi, iscrizioni).
+   La galassia si segna «riservata» in 🌌 Universo (prima della v0.193.0 in Struttura): si offre in «Cosa studi?» solo a chi la vede (membri dell'ente, classi, iscrizioni).
    v0.177.0 (rilascio 2, file 20270106090000_dextera_enti_marchio.sql): nella scheda, per amministratori e segreteria, «🎨 Marchio e dominio»
    (nome dell'app, logo, colore, dominio proprio come dextera.atm.it) e «🧾 Intestazione e incassi» (intestazione di ricevute e attestati,
    sigla della numerazione, «incassa l'ente»); se l'ente incassa, «💶 Pagamenti» con le rate delle sue offerte: il referente registra i
@@ -30,7 +30,7 @@ const HINT={dextera_ente_id:'Id non valido: da 2 a 30 caratteri tra lettere minu
 const errM=e=>missing(e)?'Sul server manca il file '+SQL_MARCHIO+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.177.0).':errT(e);
 const errT=e=>HINT[e?.hint]||(missing(e)?'Sul server manca il file '+SQL_ENTI+': l\'autore deve applicarlo dallo SQL Editor di Supabase (dopo aver pubblicato l\'app 0.176.0).':H.errText(e));
 const e_=s=>H.esc(s);
-const E=()=>H.V.en||(H.V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false});
+const E=()=>H.V.en||(H.V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false,sub:'gen'});
 const pn=id=>H.V.percorsi?.[id]||id;
 // persona dello staff: nome utente, nome e cognome o (solo per amministratori e segreteria) email
 const chi=s=>s.nome||s.email||'(senza nome utente)';
@@ -51,8 +51,8 @@ export async function loadEnti(){
  en.err='';en.missing=false;en.list=data?.enti||[];en.classi=data?.classi||[];en.offerte=data?.offerte||[];
  H.render();
 }
-export async function openEnte(id){
- const en=E();en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;en.app=null;en.ad=null;en.vista=null;H.render();
+export async function openEnte(id,sub){
+ const en=E();if(sub||en.open!==id)en.sub=sub||'gen';en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;en.app=null;en.ad=null;en.vista=null;H.render();
  const [{data,error},ap,vi]=await Promise.all([H.V.sb.rpc('dextera_ente_scheda',{p_ente:id}),
   H.V.segrOrAdmin?H.V.sb.rpc('dextera_admin_ente_app',{p_ente:id}):Promise.resolve({data:null,error:null}),
   H.V.segrOrAdmin?H.V.sb.rpc('dextera_admin_ente_vista',{p_ente:id}):Promise.resolve({data:null,error:null})]);
@@ -81,7 +81,7 @@ export function entiHtml(){
  const one=solo()&&en.list.length===1;
  return `<div class="cols">${one?'':`<div class="box"><h2>${titolo}</h2>
   ${en.err?`<p class="msg err">${e_(en.err)}</p>`:''}
-  ${solo()?'<p class="small mut">Gli enti di cui fai parte nel gestionale.</p>':`<p class="small mut">Un ente è un cliente (scuola, accademia, azienda) che compra una o più galassie. Le persone entrano nell'ente con il suo codice dalle impostazioni dell'app (⚙️ → Enti) o dal link d'ingresso; ognuna occupa un posto. Per offrire una galassia solo a loro, segnala «riservata» in Struttura → 🌌 Universo.</p>
+  ${solo()?'<p class="small mut">Gli enti di cui fai parte nel gestionale.</p>':`<p class="small mut">Un ente è un cliente (scuola, accademia, azienda) che compra una o più galassie. Le persone entrano nell'ente con il suo codice dalle impostazioni dell'app (⚙️ → Enti) o dal link d'ingresso; ognuna occupa un posto. Per offrire una galassia solo a loro, segnala «riservata» in 🌌 Universo.</p>
   <div class="row"><button class="btn acc" data-a="enew">＋ Nuovo ente</button></div>`}
   ${en.edit&&!solo()?enteForm(en.edit):''}
   ${en.list.length?`<ul class="list">${en.list.map(x=>`<li><button data-a="eopen" data-id="${e_(x.id)}" aria-current="${en.open===x.id}"><span><b>${e_(x.nome)}</b>${x.archiviato?' · archiviato':x.valido===false?' · contratto non attivo':''}<br><span class="small mut">${x.ruolo?e_(x.ruolo==='referente'?'Referente':'Collaboratore'):(x.percorsi||[]).map(p=>e_(pn(p))).join(', ')||'Nessuna galassia'}</span></span>${x.usati!=null?`<span class="small mut num">${H.N(x.usati)}${x.posti?' / '+H.N(x.posti):''} posti</span>`:''}</button></li>`).join('')}</ul>`:`<p class="mut">${solo()?'Non sei nello staff di nessun ente.':'Nessun ente.'}</p>`}
@@ -109,23 +109,42 @@ function enteDet(){
  const pieni=d.posti&&d.usati>=d.posti;
  const link=d.codice?linkEnte(d.codice):'';
  let qrc='';try{qrc=link?qrSvg(link):'';}catch(e){}
- return `<div class="box"><h2 id="en-t">${e_(d.nome)}</h2>
+ const top=`<div class="box"><h2 id="en-t">${e_(d.nome)}</h2>
   ${d.archiviato?'<p class="msg err">Archiviato: il codice non vale e le galassie riservate non si vedono.</p>':d.valido===false?'<p class="msg err">Contratto non attivo oggi (fuori dalle date): il codice non vale e le galassie riservate non si vedono.</p>':''}
-  <dl class="kv"><dt>Galassie</dt><dd>${(d.percorsi||[]).map(p=>e_(pn(p))).join(', ')||'Nessuna'}</dd>
+`;
+ const kv=`<dl class="kv"><dt>Galassie</dt><dd>${(d.percorsi||[]).map(p=>e_(pn(p))).join(', ')||'Nessuna'}</dd>
    <dt>Posti</dt><dd>${H.N(d.usati)} usati${d.posti?' su '+H.N(d.posti):' (senza limite)'}${pieni?' · <b>finiti</b>: chi prova a entrare riceve «posti finiti»':''}</dd>
    ${d.dal||d.al?`<dt>Contratto</dt><dd>${d.dal?'dal '+e_(H.day(d.dal)):''}${d.al?' al '+e_(H.day(d.al)):''}</dd>`:''}
    ${adm&&d.nota?`<dt>Nota</dt><dd>${e_(d.nota)}</dd>`:''}
    ${d.codice?`<dt>Codice</dt><dd><code class="ccode">${e_(d.codice)}</code> <button class="btn" data-a="ecopy" data-v="${e_(d.codice)}">Copia</button>${ref?` <button class="btn" data-a="ecode" data-id="${e_(d.id)}">Nuovo codice</button>`:''}</dd>
    <dt>Link d'ingresso</dt><dd><code class="small">${e_(link)}</code> <button class="btn" data-a="ecopy" data-v="${e_(link)}">Copia il link</button></dd>`:''}
-   ${adm?`<dt>Persone dell'ente</dt><dd>${(d.staff||[]).length?`<ul class="estaff">${d.staff.map(s=>`<li><span><b>${e_(chi(s))}</b> · ${s.ruolo==='referente'?'referente':'collaboratore'}${s.email&&s.nome?`<br><span class="small mut">${e_(s.email)}</span>`:''}</span>
-    <span class="row"><button class="btn mini" data-a="euser" data-id="${e_(s.user_id)}" aria-label="Apri la scheda di ${e_(chi(s))}">👤 Scheda</button><button class="btn mini" data-a="estaff" data-id="${e_(s.user_id)}" data-r="" aria-label="Togli ${e_(chi(s))} dallo staff dell'ente">✕</button></span></li>`).join('')}</ul>`:'Nessuna'}</dd>`:''}</dl>
+   </dl>`;
+ const staffH=`${adm?`<dl class="kv"><dt>Persone dell'ente</dt><dd>${(d.staff||[]).length?`<ul class="estaff">${d.staff.map(s=>`<li><span><b>${e_(chi(s))}</b> · ${s.ruolo==='referente'?'referente':'collaboratore'}${s.email&&s.nome?`<br><span class="small mut">${e_(s.email)}</span>`:''}</span>
+    <span class="row"><button class="btn mini" data-a="euser" data-id="${e_(s.user_id)}" aria-label="Apri la scheda di ${e_(chi(s))}">👤 Scheda</button><button class="btn mini" data-a="estaff" data-id="${e_(s.user_id)}" data-r="" aria-label="Togli ${e_(chi(s))} dallo staff dell'ente">✕</button></span></li>`).join('')}</ul>`:'Nessuna'}</dd></dl>`:''}`;
+ const qrH=`
   ${qrc?`<details><summary>Codice QR del link (da stampare o proiettare)</summary><div class="qrbox">${qrc}</div><p class="small mut">Chi lo inquadra apre l'app; dopo l'accesso entra nell'ente da solo${(d.percorsi||[]).length===1?' e trova la galassia già aperta':''}.</p></details>`:''}
-  ${adm?`<div class="row"><button class="btn" data-a="eedit" data-id="${e_(d.id)}">Modifica</button><button class="btn" data-a="efind" aria-expanded="${!!find}">＋ Aggiungi persone</button></div>`:''}
+`;
+ const modH=adm?`<div class="row"><button class="btn" data-a="eedit" data-id="${e_(d.id)}">Modifica</button></div>`:'';
+ const findH=`${adm?`<div class="row"><button class="btn" data-a="efind" aria-expanded="${!!find}">＋ Aggiungi persone</button></div>`:''}
   ${find&&adm?`<div class="inset"><form id="efindf" class="row" role="search"><label class="f">Cerca per nome utente o email<input type="search" name="q" minlength="2" maxlength="100" value="${e_(find.q||'')}" autocomplete="off"></label><button class="btn">Cerca</button></form>
    ${find.res?find.res.length?`<ul class="mlist">${find.res.map(p=>`<li class="row sp"><span><b>${e_(p.nome||'(senza nome)')}</b> <span class="small mut">${e_(p.email||'')}</span></span><span class="row"><button class="btn" data-a="emembro" data-id="${e_(p.id)}">Membro</button><button class="btn" data-a="estaff" data-r="referente" data-id="${e_(p.id)}">Referente</button><button class="btn" data-a="estaff" data-r="collaboratore" data-id="${e_(p.id)}">Collaboratore</button></span></li>`).join('')}</ul>`:'<p class="mut">Nessuno trovato.</p>':''}
-   <p class="small mut">Membro: occupa un posto (qui si può superare il numero di posti). Referente e collaboratore: entrano nel gestionale con la sola voce «Il mio ente» (il referente toglie membri e cambia il codice).</p></div>`:''}
- </div>
- <div class="box"><h3>Membri <span class="pill">${m.length}</span></h3>
+   <p class="small mut">Membro: occupa un posto (qui si può superare il numero di posti). Referente e collaboratore: entrano nel gestionale con la sola voce «Il mio ente» (il referente toglie membri e cambia il codice).</p></div>`:''}`;
+ // v0.193.0: la scheda è divisa in schede (scelta dell'autore del 16/12/2026: prima era un'unica pagina lunghissima)
+ const SUB=[['gen','Ente e contratto'],['pers','Persone e classi'],...(adm?[['vista','🌐 Cosa si vede'],['marchio','🎨 Marchio e app']]:[]),...(adm||d.incassa?[['soldi','🧾 Incassi']]:[])];
+ const sub=SUB.some(x=>x[0]===en.sub)?en.sub:'gen';
+ const pers=personeHtml(d,ref,adm,m);
+ const isc=(d.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte dell'ente</h3><div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Stato</th><th scope="col">Aggiornata</th></tr></thead>
+  <tbody>${d.iscrizioni.map(i=>`<tr><th scope="row">${e_(i.nome||'—')}</th><td>${e_(i.offerta)}</td><td>${e_(i.stato)}</td><td>${e_(H.dt(i.il))}</td></tr>`).join('')}</tbody></table></div></div>`:'';
+ const soldi=`${adm?intestHtml(d):''}${d.incassa&&(d.rate||[]).length?rateHtml(d,ref):d.incassa?'<div class="box"><h3>💶 Pagamenti</h3><p class="mut">Nessuna rata: collega un\'offerta all\'ente e conferma le iscrizioni.</p></div>':''}`;
+ return `${top}
+  <div class="seg tabs" role="group" aria-label="Parti della scheda dell'ente">${SUB.map(([k,t])=>`<button type="button" data-a="esub" data-v="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div></div>
+ ${sub==='gen'?`<div class="box">${kv}${qrH}${modH}</div>`:''}
+ ${sub==='pers'?`<div class="box"><h3>Persone dell'ente nel gestionale</h3>${staffH||'<p class="small mut">Referenti e collaboratori li aggiunge l\'amministrazione.</p>'}${findH}</div>`+pers+isc:''}
+ ${sub==='vista'?vistaHtml(d):''}${sub==='marchio'?marchioHtml(d)+appHtml(d):''}${sub==='soldi'?soldi:''}`;
+}
+function personeHtml(d,ref,adm,m){
+ return `<div class="box"><h3>Membri <span class="pill">${m.length}</span></h3>
+  <p class="small mut">Posti: ${H.N(d.usati)} usati${d.posti?' su '+H.N(d.posti):' (senza limite)'}${d.posti&&d.usati>=d.posti?' · <b>finiti</b>':''}.</p>
   ${m.length?`<div class="tw"><table><thead><tr><th scope="col">Nome utente</th><th scope="col">Nome e cognome</th><th scope="col">Entrato</th><th scope="col" class="n">XP</th><th scope="col">Ultima attività</th>${ref?'<th scope="col"><span class="sr">Azioni</span></th>':''}</tr></thead>
   <tbody>${m.map(x=>`<tr><th scope="row">${adm?`<button class="lnk" data-a="euser" data-id="${e_(x.user_id)}">${e_(x.nome||x.email||'(senza nome)')}</button>`:e_(x.nome||'(senza nome)')}${adm&&x.email&&x.nome?`<br><span class="small mut">${e_(x.email)}</span>`:''}</th><td>${e_(x.nome_vero||'—')}</td><td>${e_(H.day(String(x.entrato_il||'').slice(0,10)))}${x.via==='gestionale'?' <span class="small mut">(dal gestionale)</span>':''}</td><td class="n">${H.N(x.xp||0)}</td><td>${x.ultimo?e_(H.day(x.ultimo)):'—'}</td>
    ${ref?`<td><button class="btn mini" data-a="etogli" data-id="${e_(x.user_id)}" aria-label="Togli ${e_(x.nome||'')} dall'ente">Togli</button></td>`:''}</tr>`).join('')}</tbody></table></div>
@@ -134,11 +153,7 @@ function enteDet(){
   ${(d.classi||[]).length?`<ul class="mlist">${d.classi.map(c=>`<li class="row sp"><span>🏫 <b>${e_(c.nome)}</b> <span class="small mut">${e_(pn(c.percorso))} · ${H.N(c.studenti)} studenti${c.archiviata?' · archiviata':''}</span></span>${adm?`<button class="btn mini" data-a="ecoll" data-t="classe" data-id="${e_(c.id)}" data-e="" aria-label="Scollega la classe ${e_(c.nome)}">Scollega</button>`:''}</li>`).join('')}</ul>`:''}
   ${(d.offerte||[]).length?`<ul class="mlist">${d.offerte.map(o=>`<li class="row sp"><span>🎓 <b>${e_(o.nome)}${o.anno?' '+e_(o.anno):''}</b> <span class="small mut">${o.percorso?e_(pn(o.percorso))+' · ':''}${H.N(o.iscritti)} iscritti attivi${o.archiviata?' · archiviata':''}</span></span>${adm?`<button class="btn mini" data-a="ecoll" data-t="offerta" data-id="${e_(o.id)}" data-e="" aria-label="Scollega l'offerta ${e_(o.nome)}">Scollega</button>`:''}</li>`).join('')}</ul>`:''}
   ${!(d.classi||[]).length&&!(d.offerte||[]).length?'<p class="mut">Nessuna classe o offerta collegata.</p>':''}
-  ${adm?collegaHtml(d):''}</div>
- ${adm?vistaHtml(d)+marchioHtml(d)+appHtml(d)+intestHtml(d):''}
- ${d.incassa&&(d.rate||[]).length?rateHtml(d,ref):d.incassa?'<div class="box"><h3>💶 Pagamenti</h3><p class="mut">Nessuna rata: collega un\'offerta all\'ente e conferma le iscrizioni.</p></div>':''}
- ${(d.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte dell'ente</h3><div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Stato</th><th scope="col">Aggiornata</th></tr></thead>
-  <tbody>${d.iscrizioni.map(i=>`<tr><th scope="row">${e_(i.nome||'—')}</th><td>${e_(i.offerta)}</td><td>${e_(i.stato)}</td><td>${e_(H.dt(i.il))}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
+  ${adm?collegaHtml(d):''}</div>`;
 }
 /* ---------- marchio, dominio, intestazione, pagamenti (v0.177.0) ---------- */
 const appNome=d=>d.marchio&&d.marchio.nome!==d.nome?d.marchio.nome:'';
@@ -473,6 +488,7 @@ export async function entiClick(a,b){
   case 'eedit':en.edit=en.list.find(x=>x.id===b.dataset.id)||{...en.det};H.render();H.$('eform')?.nome?.focus();break;
   case 'ecancel':en.edit=null;H.render();break;
   case 'eopen':await openEnte(b.dataset.id);H.$('en-t')?.focus?.();break;
+  case 'esub':en.sub=b.dataset.v;H.render();document.querySelector(`[data-a=esub][data-v=${en.sub}]`)?.focus();break;
   case 'ecopy':try{await navigator.clipboard.writeText(b.dataset.v);H.say('Copiato.');}catch(e){H.say(b.dataset.v);}break;
   case 'ecode':if(!confirm('Fare un codice nuovo? Il codice e il link d\'ingresso di adesso smettono di valere; chi è già nell\'ente resta.'))break;
    {const {data,error}=await V.sb.rpc('dextera_admin_ente_codice',{p_ente:b.dataset.id});if(error){H.status(errT(error),true);break;}await openEnte(b.dataset.id);H.say('Codice nuovo: '+data+'.');}break;

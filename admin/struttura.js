@@ -83,7 +83,7 @@ const rawI=()=>F._ri||(F._ri=indice(F.mappa));
 /* ---------- caricamento ---------- */
 export async function loadStruttura(){
  const V=H.V;
- try{await files();}catch(e){V.sx={err:'Non riesco a leggere i file dei contenuti: '+e.message};if(V.tab==='str')H.render();return;}
+ try{await files();}catch(e){V.sx={err:'Non riesco a leggere i file dei contenuti: '+e.message};if(V.tab==='str'||V.tab==='uni')H.render();return;}
  const {data,error}=await V.sb.rpc('dextera_admin_struttura');
  const o=V.sx||{};
  V.sx=error?{err:errS(error)}:{err:null,bozza:data.bozza||[],versioni:data.versioni||[],ultima:data.ultima||null,sel:o.sel||'uni',edit:o.edit||null,open:o.open||{},dq:o.dq||null,studia:o.studia};
@@ -97,7 +97,7 @@ export async function loadStruttura(){
   await Promise.all([...mods].map(m=>modulo(m).catch(()=>{})));
   // domande e casi nella bozza (o la vista aperta): servono quesiti dei corsi a quiz e casi completi per i controlli
   if(V.sx.sel==='dc'||rowsOf().some(r=>r.ambito==='domande'||r.ambito==='casi'))await Promise.all([quizFiles(),casiFiles()]).catch(()=>{});}
- if(V.tab==='str')H.render();
+ if(V.tab==='str'||V.tab==='uni')H.render();
 }
 
 /* ---------- differenze e controlli ---------- */
@@ -107,7 +107,7 @@ const sig=r=>canon([r.tipo,r.dati||{},!!r.nuovo,!!r.tolto]);
 function diff(){
  const A=new Map((S().ultima?.struttura||[]).map(r=>[key(r),r])),B=new Map(rowsOf().map(r=>[key(r),r])),L=[],W=vista();
  const nome=r=>{if(r.ambito==='domande'||r.ambito==='casi')return nomeRiga(r);if(r.ambito==='catalogo')return catNome(r.id,W);return W.I.get(r.id)?.n.nome||rawI().get(r.id)?.n.nome||r.id;};
- const dove=r=>r.ambito==='mappa'?'Mappa':r.ambito==='domande'?'Domande':r.ambito==='casi'?'Casi clinici':r.ambito==='catalogo'?'Universo':'Percorso '+catNome(r.ambito,W);
+ const dove=r=>r.ambito==='mappa'?'Mappa':r.ambito==='domande'?'Domande':r.ambito==='casi'?'Casi clinici':r.ambito==='catalogo'?'Galassie':'Percorso '+catNome(r.ambito,W);
  for(const [k,r] of B){const a=A.get(k);if(a&&sig(a)===sig(r))continue;
   L.push(`${dove(r)} · ${r.tipo} «${nome(r)}»: ${r.tolto?'tolto':r.nuovo?'nuovo':a?'cambiato di nuovo':'cambiato'}`);}
  for(const [k,a] of A)if(!B.has(k))L.push(`${dove(a)} · ${a.tipo} «${nome(a)}»: di nuovo come nei file`);
@@ -133,7 +133,7 @@ function controlli(){
   }
  }
  for(const x of W.cat){const r=rowOf('catalogo',x.id);if(!r||r.tolto)continue;
-  if(!x.nascosto&&!(W.p[x.id]?.nodi||[]).length)A.push(`Universo: il percorso «${x.nome}» è vuoto: nell'app si vede «in arrivo» finché non ci metti un corso (scheda «${x.nome}» qui sotto)`);}
+  if(!x.nascosto&&!(W.p[x.id]?.nodi||[]).length)A.push(`Galassie: «${x.nome}» è vuota: nell'app si vede «in arrivo» finché non ci metti un corso (scheda «${x.nome}» in 🌀 Galassie)`);}
  for(const [pid,P] of Object.entries(W.p)){
   const nm=catNome(pid,W),ids=new Set(P.nodi.map(n=>n.id));
   const toccati=new Set(rowsOf().filter(r=>r.ambito===pid||r.ambito==='mappa').map(r=>r.id));
@@ -169,8 +169,8 @@ export function strutturaHtml(){
   <div class="row"><button class="btn acc" data-a="sxpub"${D.length&&!C.E.length?'':' disabled'}>Pubblica…</button>${U?'<button class="btn" data-a="sxexp">Esporta per i file (JSON)</button>':''}</div></div>
  ${X.edit?formHtml(X.edit):''}
  <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
-  <div class="seg tabs" role="group" aria-label="Universo, mappa, percorso o domande"><button data-a="sxsel" data-v="uni" aria-pressed="${X.sel==='uni'}">🌌 Universo</button><button data-a="sxsel" data-v="mappa" aria-pressed="${X.sel==='mappa'}">Mappa dei corsi</button>${W0.cat.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${X.sel===p.id}">${esc(p.nome)}${p.nascosto?' 🙈':''}</button>`).join('')}<button data-a="sxsel" data-v="dc" aria-pressed="${X.sel==='dc'}">Domande e casi</button></div>
-  <p class="small mut">${X.sel==='uni'?'L\'Universo è il catalogo dei percorsi (le galassie) tra cui si sceglie in «Cosa studi?». Apri un percorso per vedere che cosa contiene, fino alle attività, alle domande, ai testi e ai video.':X.sel==='mappa'?'La mappa dice che cosa c\'è in ogni corso: pianeti, satelliti, passi e le strutture di ogni passo. I percorsi scelgono che cosa includere.':X.sel==='dc'?'Domande e casi clinici si pubblicano insieme alla struttura.':'Il percorso sceglie quali corsi, pianeti, satelliti e passi della mappa includere, in che ordine e con quale caso clinico.'}</p>
+  <div class="seg tabs" role="group" aria-label="Galassie, mappa, percorso o domande"><button data-a="sxsel" data-v="uni" aria-pressed="${X.sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${X.sel==='mappa'}">Mappa dei corsi</button>${W0.cat.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${X.sel===p.id}">${esc(p.nome)}${p.nascosto?' 🙈':''}</button>`).join('')}<button data-a="sxsel" data-v="dc" aria-pressed="${X.sel==='dc'}">Domande e casi</button></div>
+  <p class="small mut">${X.sel==='uni'?'Le galassie (i percorsi) e che cosa contengono, fino alle attività, alle domande, ai testi e ai video. A chi si offrono si decide in 🌌 Universo.':X.sel==='mappa'?'La mappa dice che cosa c\'è in ogni corso: pianeti, satelliti, passi e le strutture di ogni passo. I percorsi scelgono che cosa includere.':X.sel==='dc'?'Domande e casi clinici si pubblicano insieme alla struttura.':'Il percorso sceglie quali corsi, pianeti, satelliti e passi della mappa includere, in che ordine e con quale caso clinico.'}</p>
   ${X.sel==='uni'?uniHtml(W0):X.sel==='mappa'?mappaHtml():X.sel==='dc'?dcHtml():percHtml(X.sel)}</div>
  ${versioniHtml()}`;
 }
@@ -311,8 +311,8 @@ const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 function leggi(form){
  const E=S().edit,f=E.f,el=form.elements;
  if(E.kind){dqLeggi(form);return;}
- if(E.amb==='catalogo'){f.nome=el.nome.value;f.descrizione=el.descrizione.value;f.bozza=el.bozza.checked;if(el.nascosto)f.nascosto=el.nascosto.checked;if(el.riservato)f.riservato=el.riservato.checked;if(el.solo_enti)f.solo_enti=el.solo_enti.checked;if(el.vetrina)f.vetrina=el.vetrina.checked;
-  if(el.id){f.id=el.id.value.trim();}f.ordine=el.ordine.value===''?null:Number(el.ordine.value);return;}
+ if(E.amb==='catalogo'){if(el.nome)f.nome=el.nome.value;if(el.descrizione)f.descrizione=el.descrizione.value;if(el.bozza)f.bozza=el.bozza.checked;if(el.nascosto)f.nascosto=el.nascosto.checked;if(el.riservato)f.riservato=el.riservato.checked;if(el.solo_enti)f.solo_enti=el.solo_enti.checked;if(el.vetrina)f.vetrina=el.vetrina.checked;
+  if(el.id){f.id=el.id.value.trim();}if(el.ordine)f.ordine=el.ordine.value===''?null:Number(el.ordine.value);return;}
  if(E.amb!=='mappa'){
   f.incl=el.incl.checked;f.ordine=el.ordine.value===''?null:Number(el.ordine.value);
   if(el.esame)f.esame=el.esame.value;if(el.caso)f.caso=el.caso.value;if(el.ospite_di)f.ospite_di=el.ospite_di.value;
@@ -510,27 +510,38 @@ function uniHtml(W){
     x.nascosto?tag('🙈 Nascosto','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.solo_enti?tag('🏢 Solo enti','aperta'):'',x.vetrina?tag('🛍 In vetrina','risolta'):'',x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',stato('catalogo',x.id)].join(' '))}</div>
    ${x.descrizione?`<p class="small">${esc(x.descrizione)}</p>`:''}
    <p class="small mut">${vuoto?'Nessuna materia.':numeri(k)}</p>
-   <div class="row">${x.id==='base'?'':`<button class="btn" data-a="sxcvis" data-id="${esc(x.id)}">${x.nascosto?'👁 Mostra':'🙈 Nascondi'}</button>`}
-    <button class="btn" data-a="sxcedit" data-id="${esc(x.id)}">Modifica</button><button class="btn" data-a="sxsel" data-v="${esc(x.id)}">Contenuti →</button>
+   <div class="row"><button class="btn" data-a="sxcedit" data-id="${esc(x.id)}">Modifica</button><button class="btn" data-a="sxsel" data-v="${esc(x.id)}">Contenuti →</button>
+    <button class="btn" data-a="ugo" data-id="${esc(x.id)}">🌌 A chi si offre →</button>
     ${r&&!r.nuovo?`<button class="btn" data-a="sxcundo" data-id="${esc(x.id)}">Come nei file</button>`:''}
     ${x.id==='base'?'':`<button class="btn bad" data-a="sxcdel" data-id="${esc(x.id)}">Elimina…</button>`}</div>
    ${vuoto?'':det('u:'+x.id,'ul0',`Che cosa contiene <span class="small mut">(${plur(k.corsi,'materia','materie')})</span>`,()=>alberoHtml(x.id,W))}</li>`;};
- return `<div class="uuni"><div class="uhead">${'<span class="ulv"><span class="uic" aria-hidden="true">✨</span><span class="unm"><b>Universo</b><span class="small mut">Catalogo dei percorsi · '+plur(W.cat.length,'percorso','percorsi')+'</span></span></span>'}</div>
-  <div class="row"><button class="btn acc" data-a="sxcnew">+ Nuovo percorso</button></div>
-  <p class="small mut">«Nascondi» toglie il percorso da «Cosa studi?» (chi l'ha già scelto lo tiene); «Elimina» lo toglie dal catalogo (chi lo studiava torna al percorso completo, i progressi restano). Valgono dopo «Pubblica».</p>
+ return `<div class="uuni"><div class="uhead">${'<span class="ulv"><span class="uic" aria-hidden="true">✨</span><span class="unm"><b>Galassie</b><span class="small mut">'+plur(W.cat.length,'galassia','galassie')+' · contenuti</span></span></span>'}</div>
+  <div class="row"><button class="btn acc" data-a="sxcnew">+ Nuova galassia</button></div>
+  <p class="small mut">Qui si creano le galassie e se ne cambia il contenuto; a chi si offrono (nascoste, riservate, vetrina, enti) si decide in 🌌 Universo. «Elimina» toglie la galassia dal catalogo (chi la studiava torna al percorso completo, i progressi restano). Vale dopo «Pubblica».</p>
   <ul class="ugals">${W.cat.map(card).join('')}</ul>
   ${tolti.length?`<h3>Eliminati nella bozza</h3><ul class="list">${tolti.map(r=>`<li class="item"><span>Percorso «${esc(catNome(r.id,W))}» (${esc(r.id)})</span><div class="row"><button class="btn" data-a="sxcundo" data-id="${esc(r.id)}">Rimetti nel catalogo</button></div></li>`).join('')}</ul>`:''}</div>`;
 }
+// v0.193.0: due moduli per la stessa voce del catalogo. In 🌌 Universo (E.dove==='uni') l'offerta: a chi si mostra, vetrina, posizione e
+// descrizione di «Cosa studi?»; in Struttura → 🌀 Galassie l'identità: nome, id, descrizione, etichetta «bozza».
 function catForm(E,W){
- const esc=H.esc,f=E.f,i=W.cat.findIndex(x=>x.id===E.id),R=rowOf('catalogo',E.id);
- return `<form class="box" id="sxform" aria-labelledby="sxf-t" novalidate><h2 id="sxf-t" tabindex="-1">${E.nuovo?'Nuovo percorso (galassia)':'Percorso «'+esc(f.nome||E.id)+'»'}</h2>
-  <p class="small mut">${E.nuovo?'Nasce vuoto: dopo averlo salvato, scegli le materie dalla sua scheda (Contenuti →) e pubblica.':'Id '+esc(E.id)+(R?' · cambiato nella bozza':'')}</p>
-  <label class="f">Nome<input type="text" name="nome" maxlength="80" required value="${esc(f.nome||'')}" autocomplete="off"></label>
+ const esc=H.esc,f=E.f,i=W.cat.findIndex(x=>x.id===E.id),R=rowOf('catalogo',E.id),uni=E.dove==='uni';
+ const desc=`<label class="f">Descrizione (facoltativa, si legge in «Cosa studi?» e nella vetrina)<textarea name="descrizione" maxlength="300">${esc(f.descrizione||'')}</textarea></label>`;
+ const campi=uni?`${desc}
+  ${E.id==='base'?'<p class="small mut">Il percorso completo è sempre visibile: è quello di partenza.</p>':`<fieldset class="f"><legend>A chi si offre nell'app di Dextera</legend>
+   ${ck('nascosto','Nascosta (non si offre a nessuno in «Cosa studi?»; chi l\'ha già scelta la tiene)',f.nascosto)}
+   ${ck('riservato','Riservata 🔒 (si offre solo a chi la vede: membri degli enti che l\'hanno comprata, classi e iscrizioni di questa galassia)',f.riservato)}
+   ${ck('solo_enti','Non mostrare in Dextera (si offre solo dagli enti che la hanno)',f.solo_enti)}
+   ${ck('vetrina','In vetrina su Dextera 🔒 (a chi non la può aprire si mostra con il lucchetto e «Chiedi l\'iscrizione»)',f.vetrina)}</fieldset>`}
+  <label class="f">Posizione in «Cosa studi?» (facoltativa; ora ${i>=0?i+1:W.cat.length+1}°)<input type="number" name="ordine" min="1" max="99" step="1" value="${esc(f.ordine??'')}" inputmode="numeric"></label>
+  <p class="small mut">Le galassie degli enti (comprate, gratuite, in vetrina sul loro dominio) si scelgono nella scheda dell'ente, «🌐 Cosa si vede».</p>`
+ :`<label class="f">Nome<input type="text" name="nome" maxlength="80" required value="${esc(f.nome||'')}" autocomplete="off"></label>
   ${E.nuovo?`<label class="f">Id (non si cambia più: lettere minuscole, numeri e trattini, al massimo 30)<input type="text" name="id" maxlength="30" pattern="[a-z0-9-]{1,30}" required value="${esc(f.id||'')}" autocomplete="off" aria-describedby="sxid-d"></label><span class="small mut" id="sxid-d">Lega progressi, XP e badge del percorso: sceglilo bene.</span>`:''}
-  <label class="f">Descrizione (facoltativa, si legge in «Cosa studi?»)<textarea name="descrizione" maxlength="300">${esc(f.descrizione||'')}</textarea></label>
-  ${E.id==='base'?'<p class="small mut">Il percorso completo è sempre visibile: è quello di partenza.</p>':ck('nascosto','Nascosto (non si offre in «Cosa studi?»)',f.nascosto)+ck('riservato','Riservata 🔒 (si offre solo a chi la vede: membri degli enti che l\'hanno comprata, classi e iscrizioni di questo percorso; sezione 🏢 Enti)',f.riservato)+ck('solo_enti','Non mostrare in Dextera (si offre solo dagli enti che la hanno)',f.solo_enti)+ck('vetrina','In vetrina su Dextera 🔒 (a chi non la può aprire si mostra con il lucchetto e «Chiedi l\'iscrizione»)',f.vetrina)}
-  ${ck('bozza','Etichetta «bozza» (percorso in prova)',f.bozza)}
-  <label class="f">Posizione nel catalogo (facoltativa; ora ${i>=0?i+1:W.cat.length+1}°)<input type="number" name="ordine" min="1" max="99" step="1" value="${esc(f.ordine??'')}" inputmode="numeric"></label>
+  ${desc}
+  ${ck('bozza','Etichetta «bozza» (galassia in prova)',f.bozza)}
+  ${E.nuovo?'':'<p class="small mut">A chi si offre (nascosta, riservata, vetrina) si sceglie in 🌌 Universo.</p>'}`;
+ return `<form class="box" id="sxform" aria-labelledby="sxf-t" novalidate><h2 id="sxf-t" tabindex="-1">${E.nuovo?'Nuova galassia (percorso)':(uni?'Offerta di «':'Galassia «')+esc(f.nome||E.id)+'»'}</h2>
+  <p class="small mut">${E.nuovo?'Nasce vuota e nascosta a nessuno: dopo averla salvata, scegli le materie (Contenuti →), decidi a chi offrirla in 🌌 Universo e pubblica.':'Id '+esc(E.id)+(R?' · cambiata nella bozza':'')}</p>
+  ${campi}
   <div class="row"><button class="btn acc" data-a="sxsave">Salva nella bozza</button><button type="button" class="btn" data-a="sxcancel">Annulla</button></div></form>`;
 }
 const catF=x=>({nome:x?.nome||'',descrizione:x?.descrizione||'',nascosto:!!x?.nascosto,riservato:!!x?.riservato,solo_enti:!!x?.solo_enti,vetrina:!!x?.vetrina,bozza:!!x?.bozza,ordine:x?.ordine??null});
@@ -561,7 +572,7 @@ async function catSubmit(form){
 async function catClick(a,b){
  const X=S(),V=H.V,W=vista(),id=b.dataset.id,x=W.cat.find(c=>c.id===id);
  if(a==='sxcnew'){X.edit={amb:'catalogo',tipo:'percorso',nuovo:true,id:'',f:{...catF(null),bozza:true}};redraw(true);return;}
- if(a==='sxcedit'){if(!x)return;X.edit={amb:'catalogo',tipo:'percorso',nuovo:!F.catAll.some(c=>c.id===id),id,f:catF(x)};
+ if(a==='sxcedit'){if(!x)return;X.edit={amb:'catalogo',tipo:'percorso',nuovo:!F.catAll.some(c=>c.id===id),id,f:catF(x),dove:b.dataset.dove||'str'};
   X.edit.nuovo=false;redraw(true);return;}
  if(a==='sxcvis'){if(!x||id==='base')return;H.say('Salvo…');
   if(await catSave(id,{...catF(x),nascosto:!x.nascosto},x.nascosto?`«${x.nome}» di nuovo visibile nella bozza: ricordati di pubblicare.`:`«${x.nome}» nascosto nella bozza: ricordati di pubblicare.`))
@@ -577,6 +588,36 @@ async function catClick(a,b){
    if(!error)({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'catalogo',p_id:id}));}
   if(error){H.status(errS(error),true);return;}
   if(X.sel===id)X.sel='uni';X.edit=null;await loadStruttura();H.say(file?`«${x.nome}» eliminato nella bozza: ricordati di pubblicare.`:`«${x.nome}» eliminato dalla bozza.`);document.querySelector('[data-a=sxcnew]')?.focus();return;}
+}
+
+/* ---------- 🌌 Universo (v0.193.0, scelta dell'autore del 16/12/2026) ----------
+   La voce del menu «🌌 Universo» (admin/universo.js) mostra che cosa si offre e a chi: le galassie dell'app di Dextera (qui, dal catalogo
+   della bozza) e quelle di ogni ente. Le scelte sulle galassie di Dextera stanno nella stessa bozza della struttura e valgono dopo «Pubblica». */
+export const sxPronta=()=>!!S()&&!S().err&&!!F.mappa;
+export const sxErr=()=>S()?.err||'';
+// modifiche del catalogo non pubblicate, tutte le modifiche, errori che bloccano la pubblicazione
+export function bozzaCat(){
+ const A=new Map((S().ultima?.struttura||[]).filter(r=>r.ambito==='catalogo').map(r=>[r.id,r])),B=rowsOf().filter(r=>r.ambito==='catalogo');
+ let n=B.filter(r=>{const a=A.get(r.id);return !a||sig(a)!==sig(r);}).length;for(const id of A.keys())if(!B.some(r=>r.id===id))n++;
+ return {n,tot:diff().length,err:controlli().E.length};
+}
+export const catEditHtml=()=>{const E=S()?.edit;return E&&E.amb==='catalogo'&&E.dove==='uni'?catForm(E,vista()):'';};
+export const galassie=()=>vista().cat;
+// ctx: {enti: {galassia: [{id, nome, come}]}, dex: true se si possono aprire le battute di DEX}
+export function catalogoHtml(ctx){
+ const W=vista(),esc=H.esc,SP=studiaPer();
+ const card=x=>{const T=albero(x.id,W),k=conta(T,SP),vuoto=!T.length,en=ctx.enti[x.id]||[];
+  const dove=x.nascosto?'Non si offre':x.solo_enti?'Solo dagli enti':x.riservato?'Solo a chi la vede (enti, classi, iscrizioni)':'A tutti';
+  return `<li class="ugal${x.nascosto?' unasc':''}" data-gal="${esc(x.id)}"><div class="uhead">${lvHead('percorso',x.nome,x.id,' '+[
+    x.nascosto?tag('🙈 Nascosta','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.solo_enti?tag('🏢 Solo enti','aperta'):'',x.vetrina?tag('🛍 In vetrina','risolta'):'',vuoto?tag('in arrivo (vuota)','aperta'):'',stato('catalogo',x.id)].join(' '))}</div>
+   <dl class="kv small"><dt>In Dextera</dt><dd>${esc(dove)}${x.vetrina&&!x.nascosto?' · in vetrina a chi non la apre':''}</dd>
+    <dt>Enti</dt><dd>${en.length?en.map(e=>`<button class="lnk" data-a="ugente" data-id="${esc(e.id)}">${esc(e.nome)}</button> <span class="mut">(${esc(e.come)})</span>`).join(', '):'<span class="mut">Nessuno</span>'}</dd>
+    <dt>Contenuto</dt><dd>${vuoto?'Nessuna materia.':esc(numeri(k))}</dd></dl>
+   <div class="row">${x.id==='base'?'':`<button class="btn" data-a="sxcvis" data-id="${esc(x.id)}">${x.nascosto?'👁 Mostra':'🙈 Nascondi'}</button>`}
+    <button class="btn" data-a="sxcedit" data-dove="uni" data-id="${esc(x.id)}">A chi si offre…</button>
+    <button class="btn" data-a="ugstr" data-id="${esc(x.id)}">🧭 Contenuti in Struttura →</button>
+    ${ctx.dex?`<button class="btn" data-a="ugdex" data-v="g:${esc(x.id)}">🪐 Battute di DEX →</button>`:''}</div></li>`;};
+ return `<ul class="ugals">${W.cat.map(card).join('')}</ul>`;
 }
 
 /* ---------- pubblicazione, versioni, esportazione ---------- */

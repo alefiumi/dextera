@@ -74,7 +74,7 @@ export async function loadDex(){
  V.dx={err:null,C,B:completa(C,src),bozza:data?.bozza||null,pub:data?.pubblicata||null,versioni:data?.versioni||[],dirty:false,R:JSON.parse(JSON.stringify(Array.isArray(rs)?rs:[])),ramiOk:!!data?.rami,imgOk:!!data?.img,openR:V.dx?.openR??null,
   filt:V.dx?.filt||'tutte',open:V.dx?.open||null,nuova:!data?.bozza,
   A:animDa(an),animOk:!!data?.anim,agal:V.dx?.agal||'*',
-  VAR:JSON.parse(JSON.stringify((data?.bozza?data.bozza.varianti:data?.pubblicata?.varianti)||{})),varOk:!!data?.varianti,enti:data?.enti||[],scope:V.dx?.scope||'*'};
+  VAR:JSON.parse(JSON.stringify((data?.bozza?data.bozza.varianti:data?.pubblicata?.varianti)||{})),varOk:!!data?.varianti,enti:data?.enti||[],scope:V.dx?.scope||V.dxScope0||'*'};
  if(!V.dx.varOk)V.dx.scope='*';
  if(V.tab==='dex')H.render();
 }

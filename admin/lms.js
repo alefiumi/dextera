@@ -4,6 +4,7 @@
    Un docente che non è amministratore vede solo «Le mie classi». Senza il file SQL queste sezioni lo dicono e il resto del gestionale
    funziona come prima (la ricerca degli utenti torna quella del rilascio 1). Tutto il testo passa da esc(). */
 export const SQL_G2='supabase/migrations/20261210090000_dextera_gestionale2.sql';
+import {casateEditHtml,cardBtns} from './casate.js';
 import {ANAG_COLS,anagCells} from './segreteria.js';
 let H=null; // {V, $, esc, day, dt, N, status, say, errText, render, loadUser}
 export const initLms=h=>{H=h;};
@@ -178,7 +179,8 @@ export function casateHtml(){
    <div class="ccards">${(a.casate||[]).map(k=>`<div class="ccard" style="--kc:${/^#[0-9a-f]{3,8}$/i.test(k.colore||'')?k.colore:'var(--acc)'}">
     <p class="cnm"><span aria-hidden="true">${e_(k.simbolo||'')}</span> <b>${e_(k.nome)}</b></p>
     <p class="small"><span class="num">${H.N(k.membri)}</span> membri · <span class="num">${H.N(k.punti)}</span> punti${k.bloccati?` · 🔒 ${H.N(k.bloccati)}`:''}</p>
-    <button type="button" class="btn" data-a="g2membri" data-v="${e_(k.id)}" aria-expanded="${m.id===k.id}">${m.id===k.id?'Chiudi i membri':'Membri'}</button></div>`).join('')}</div>
+    <button type="button" class="btn" data-a="g2membri" data-v="${e_(k.id)}" aria-expanded="${m.id===k.id}">${m.id===k.id?'Chiudi i membri':'Membri'}</button>${cardBtns(a.ambito,k)}</div>`).join('')}</div>
+   ${casateEditHtml(a)}
    ${(a.casate||[]).some(k=>k.id===m.id)?membriHtml(a.ambito):''}</section>`).join('')}`;
 }
 function membriHtml(amb){

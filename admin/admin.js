@@ -21,6 +21,7 @@ import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,e
 import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit} from './universo.js';
 import {initOfferta} from './offerta.js';
 import {initScambio} from './scambio.js';
+import {initCasate,casateClick,casateSubmit,casateChange,setReloadDextera} from './casate.js';
 import {installa as installaVai,arriva,dissolvi} from './vai.js';
 installaVai(); // v0.197.0: spostamenti dolci, lo schermo sulla sezione (admin/vai.js)
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
@@ -965,7 +966,7 @@ document.addEventListener('change',e=>{
  const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
 });
 
-document.addEventListener('change',e=>{if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
+document.addEventListener('change',e=>{if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='dex'&&e.target.matches){dexToggle(e.target);return;}if(V.tab==='str'&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
 document.addEventListener('input',e=>{if(accountInput(e.target))return;if(iscrInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia')studiaInput(e.target);if(V.tab==='str')strutturaInput(e.target);});
 
@@ -978,6 +979,7 @@ document.addEventListener('submit',async e=>{
   try{({data,error}=await V.sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.pw.value,options:{captchaToken:await captcha()}}));}catch(e){error=e;}
   if(error){showLogin(errText(error));say('');return;}
   V.user=data.user;await gate();return;}
+ if(f.getAttribute('id')==='ksform'){e.preventDefault();casateSubmit(f);return;}
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(iscrSubmit(f)){e.preventDefault();return;}
  if(entiSubmit(f)){e.preventDefault();return;}
@@ -1006,6 +1008,7 @@ document.addEventListener('click',async e=>{
  if(a==='glossario'){glossario(b);return;}
  if(a==='back'){e.preventDefault();await indietro();return;}
  if(a==='menu'){V.menu=!V.menu;render();document.querySelector('[data-a=menu]')?.focus();if(V.menu)document.querySelector('#nav [aria-pressed=true]')?.focus();return;}
+ if(a.startsWith('ks')){e.preventDefault();await casateClick(a,b);return;}
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
  if(a.startsWith('is')){e.preventDefault();await iscrClick(a,b);return;}
@@ -1076,6 +1079,7 @@ initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
 initLms({V,$,esc,day,dt,N,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
 initStruttura({V,$,esc,day,status,say,errText,render:()=>render()});
 initScambio({V,$,esc,day,status,say,errText,render:()=>render()});
+initCasate({V,$,esc,day,status,say,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});setReloadDextera(()=>loadCasate(true));
 initPacchetti({V,$,esc,day,status,say,errText,render:()=>render()});
 initDex({V,$,esc,day,status,say,errText,render:()=>render()});
 initSegr({V,$,esc,day,dt,status,say,errText,render:()=>render()});

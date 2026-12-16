@@ -22,10 +22,10 @@ import * as G from './gruppi.js';
 import {tabelloneHtml} from './tabellone.js';
 
 const KEY='dextera-social';
-const SO={cimg:{},tab:'friends',all:[],rank:null,friends:[],rel:{fr:[],inc:[],out:[]},cards:{},card:null,at:0,fleet:null,done:{},loading:false,err:'',ferr:'',found:null,q:'',chg:false,pick:null,pk:null,sel:[]};
+const SO={allW:null,cimg:{},tab:'friends',all:[],rank:null,friends:[],rel:{fr:[],inc:[],out:[]},cards:{},card:null,at:0,fleet:null,done:{},loading:false,err:'',ferr:'',found:null,q:'',chg:false,pick:null,pk:null,sel:[]};
 try{Object.assign(SO,JSON.parse(localStorage.getItem(KEY)||'{}'),{cimg:{},loading:false,err:'',ferr:'',found:null,q:'',chg:false,pick:null,pk:null,sel:[],card:null});}catch(e){}
 if(!['friends','houses','crews','all'].includes(SO.tab))SO.tab='friends';
-const keep=()=>{try{const {tab,all,rank,friends,rel,at,uid,fleet,done,cards}=SO;localStorage.setItem(KEY,JSON.stringify({tab,all,rank,friends,rel,at,uid,fleet,done,cards}));}catch(e){}};
+const keep=()=>{try{const {tab,all,allW,rank,friends,rel,at,uid,fleet,done,cards}=SO;localStorage.setItem(KEY,JSON.stringify({tab,all,allW,rank,friends,rel,at,uid,fleet,done,cards}));}catch(e){}};
 let isOpen=()=>false,NAV={};
 export const setSocialOpen=f=>{isOpen=f;};
 export const setSocialNav=o=>{NAV=o;}; // {useMod, setTab} da ui.js: per giocare una sfida nella scheda Palestra
@@ -55,13 +55,20 @@ export async function loadSocial(){
   if(A.profile&&A.profile.username&&!all.data.some(r=>r.id===uid)){
    const {count,error}=await sb.from('leaderboard').select('id',{count:'exact',head:true}).gt('xp',S.xp);if(!error)rank=(count||0)+1;
   }
+  // v0.199.0: classifica del mondo della galassia aperta (ente: chi studia la stessa galassia; Dextera: XP delle galassie di Dextera)
+  SO.allW=null;
+  {const w=await sb.rpc('dextera_classifica_mondo',{p_percorso:FL.pid()});
+   if(!w.error&&w.data){SO.allW={mondo:w.data.mondo,pid:FL.pid(),xp:+w.data.io?.xp||0};all.data=(w.data.righe||[]).map(r=>({id:r.id,username:r.username,avatar:r.avatar,xp:+r.xp||0,streak:0}));
+    rank=w.data.io&&!all.data.some(r=>r.id===uid)?w.data.io.pos:null;}}
   // nomi e foto di chi compare nelle richieste
   const other=f=>f.user_id===uid?f.friend_id:f.user_id;
   const ids=[...new Set(rel.data.map(other))];
   let ps=[];if(ids.length){const r=await sb.from('public_profiles').select('id,username,avatar').in('id',ids);if(r.error)throw r.error;ps=r.data;}
   const who=Object.fromEntries(ps.map(p=>[p.id,p]));
   const person=f=>({id:other(f),username:who[other(f)]?.username||'(senza nome)',avatar:who[other(f)]?.avatar||''});
-  Object.assign(SO,{uid,all:mine(all.data),rank,friends:mine(fr.data),at:Date.now(),
+  rel.data=rel.data.filter(f=>who[other(f)]); // v0.199.0: chi è in un altro mondo (ente o Dextera) non si vede: l'amicizia resta nascosta
+  const myW=SO.allW?(/^ente-/.test(SO.allW.mondo)?Math.max(SO.allW.xp,P.xpOf(SO.allW.pid)||0):SO.allW.xp):S.xp;
+  Object.assign(SO,{uid,all:mine(all.data,myW),rank,friends:mine(fr.data),at:Date.now(),
    rel:{fr:rel.data.filter(f=>f.status==='accepted').map(person),inc:rel.data.filter(f=>f.status==='pending'&&f.friend_id===uid).map(person),
     out:rel.data.filter(f=>f.status==='pending'&&f.user_id===uid).map(person)}});
   // copertine, vetrine e titoli degli amici (fase 5): se sul server manca la tabella resta tutto com'era
@@ -76,10 +83,14 @@ export async function loadSocial(){
 
 /* ---------- dati della Flotta ---------- */
 async function loadFleet(sb,uid){
- await FL.ensureCasata(sb,uid);
+ // v0.199.0 (rilascio C1): mondo della galassia aperta. Nel mondo di un ente casate dell'ente (solo totali), niente casate di Dextera.
+ let mondo=null;
+ {const r=await sb.rpc('dextera_mio_mondo',{p_percorso:FL.pid()});if(!r.error&&r.data)mondo={...r.data,pid:FL.pid()};}
+ const ente=!!(mondo&&/^ente-/.test(mondo.mondo||''));
+ if(!ente)await FL.ensureCasata(sb,uid);
  const sg=!!(await FL.loadSeason(sb).catch(()=>FL.STG.d)); // v0.118.0: stagione con le date decise (senza il file: il mese)
  const px=await FL.probePx(sb).catch(()=>false); // con il file dei percorsi: punti delle casate ed equipaggi per percorso
- const cx=!!(await FL.ensureCasate(sb,uid).catch(()=>null)); // con il file delle casate su due livelli
+ const cx=ente?true:!!(await FL.ensureCasate(sb,uid).catch(()=>null)); // con il file delle casate su due livelli
  if(cx)await G.loadGruppi(sb,uid).catch(()=>{}); // v0.94.0: capi, voto, annunci e banner (con il file dei gruppi)
  const [k,sc,ss,wk,cr]=await Promise.all([
   sb.from('constellations').select('id,nome,simbolo,colore,ordine,membri'+(cx?',ambito':'')).order('ordine'),
@@ -97,7 +108,7 @@ async function loadFleet(sb,uid){
  const chs=ch.data||[];
  const an=chs.length?await sb.from('crew_challenge_answers').select('challenge_id,user_id,giuste').in('challenge_id',chs.map(c=>c.id)):{data:[]};
  if(an.error)throw an.error;
- SO.fleet={uid,cx,k:k.data||[],sc:sc.data||[],ss:ss.data||[],week:wk.data||[],crews,prof:Object.fromEntries((pp.data||[]).map(p=>[p.id,p])),ch:chs,ans:an.data||[],at:Date.now()};
+ SO.fleet={uid,cx,mondo,k:k.data||[],sc:sc.data||[],ss:ss.data||[],week:wk.data||[],crews,prof:Object.fromEntries((pp.data||[]).map(p=>[p.id,p])),ch:chs,ans:an.data||[],at:Date.now()};
  for(const a of SO.fleet.ans)if(a.user_id===uid)delete SO.done[a.challenge_id]; // già sul server
  // pianeti degli equipaggi: i contributi della settimana si mandano per ogni equipaggio; se ne cambia uno si rimandano
  const f=FL.F(),pl=Object.fromEntries(crews.map(c=>[c.id,c.pianeta||null]));
@@ -178,10 +189,13 @@ export function renderSocial(){
  else if(SO.tab==='crews')body=fl?crewsHtml(fl):(SO.loading?'':miss?preview('In arrivo'):card('Equipaggi','','<p class="mut">Equipaggi non ancora scaricati: serve la connessione.</p>'));
  else if(!fresh)body=SO.loading?'':card('Classifica','','<p class="mut">Classifica non ancora scaricata: serve la connessione.</p>');
  else{
-  TOP=Math.max(1,...SO.all.map(r=>r.xp||0),S.xp);
+  TOP=Math.max(1,...SO.all.map(r=>r.xp||0),SO.allW?0:S.xp);
   let list=SO.all.length?SO.all.map(row).join(''):'<p class="mut">Nessuno in classifica per ora.</p>';
-  if(SO.rank&&name&&SO.rank>SO.all.length)list+=`<div class="gap">…</div>`+row({id:A.user.id,username:name,xp:S.xp,streak:S.streak,avatar:S.prof.avatar},SO.rank-1);
-  body=card('Classifica generale · XP totali','',`<p class="mut">Tutti gli XP, da sempre. Tocca un nome per chiedere l'amicizia.</p>${list}`);
+  if(SO.rank&&name&&SO.rank>SO.all.length)list+=`<div class="gap">…</div>`+row({id:A.user.id,username:name,xp:SO.allW?SO.allW.xp:S.xp,streak:S.streak,avatar:S.prof.avatar},SO.rank-1);
+  const W=SO.allW,ente=W&&/^ente-/.test(W.mondo);
+  body=ente?card('Classifica · '+esc(pname(W.pid)),'',`<p class="mut">Chi studia questa galassia nel tuo ente: XP della galassia. Tocca un nome per chiedere l'amicizia.</p>${list}`)
+   :W?card('Classifica di Dextera · XP','',`<p class="mut">Gli XP delle galassie di Dextera, da sempre. Tocca un nome per chiedere l'amicizia.</p>${list}`)
+   :card('Classifica generale · XP totali','',`<p class="mut">Tutti gli XP, da sempre. Tocca un nome per chiedere l'amicizia.</p>${list}`);
  }
  P0.innerHTML=`<div class="fleet">${HEAD}${tabs}${state}${noName}${SO.tab==='all'?'':miss}${body}`+
   `<p class="note">Punteggi calcolati sui dispositivi di chi gioca: valgono come sfida tra amici. I tuoi amici vedono i tuoi XP di progresso di ogni giorno.</p></div>`;
@@ -239,6 +253,7 @@ function planetOptions(sel,none){
 // casate di un ambito ('base' = percorso completo, 'app' = casate grandi, altrimenti l'id del percorso)
 const ofAmb=(fl,a)=>fl.k.filter(k=>(k.ambito||'base')===a);
 function housesHtml(fl){
+ if(fl.mondo&&/^ente-/.test(fl.mondo.mondo||''))return housesEnteHtml(fl);
  if(fl.cx)return houses2Html(fl);
  const f=FL.F(),K=ofAmb(fl,'base'),my=K.find(k=>k.id===f.casata),Rf=FL.FR();
  if(!my)return card('La tua casata','','<p class="mut">Casata non ancora assegnata: serve la connessione.</p>');
@@ -270,6 +285,19 @@ function changeHtml(K,my,amb,nextTxt){
  if(!FL.canChange(amb))return lockTxt(amb)||`<p class="mut">Hai già cambiato questa casata nella stagione: potrai cambiarla di nuovo dal ${esc(nextTxt)}.</p>`;
  if(SO.chg!==amb)return `<button class="chip" data-so="chg" data-a="${esc(amb)}">Cambia casata</button>`;
  return `<div class="sub">Passa a un'altra casata</div><p class="mut">Si può cambiare una volta per stagione; i punti già fatti restano a ${esc(my.nome)}.</p><div class="chips">${K.filter(k=>k.id!==my.id).map(k=>`<button class="chip hchip" style="--c:${esc(k.colore)}" data-so="house" data-a="${esc(amb)}" data-h="${esc(k.id)}"><span aria-hidden="true">${esc(k.simbolo)}</span> ${esc(k.nome)}</button>`).join('')}<button class="chip" data-so="chg" data-a="${esc(amb)}">Annulla</button></div>`;
+}
+// v0.199.0: casate dell'ente (le gestiscono referente e amministratori): solo totali, nessun nome
+function housesEnteHtml(fl){
+ const W=fl.mondo,pid=FL.pid(),Rf=FL.FR();
+ if(W.pid!==pid)return card('Casate','','<p class="mut">⏳ Aggiorno le casate della galassia aperta…</p>');
+ const K=(W.casate||[]).map((k,i)=>({...k,ordine:i})),my=K.find(k=>k.id===W.casata),nome=esc(W.nome||'il tuo ente');
+ if(!K.length)return card('Casate di '+nome,'',`<p class="mut">${nome} non ha ancora casate. Quando il referente le crea entri in una casata da solo, e da quel giorno i tuoi punti vanno a lei.</p>`);
+ const sn=FL.seasonNow(),rows=rankOf(K,K.map(k=>({constellation_id:k.id,punti:k.punti,membri_attivi:k.attivi}))),top=Math.max(1,...rows.map(r=>r.p)),hr=hrowOf(my?.id);
+ const mine=my?`<div class="card house" style="--c:${esc(my.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(my.simbolo)}</span><div><div class="kick">La tua casata · ${nome}</div><h3>${esc(my.nome)}</h3><p class="mut">${fmt(my.membri)} ${my.membri===1?'membro':'membri'}</p></div></div>
+  <div class="hnums"><div><b>${FL.todayPoints(pid)}</b><small>punti oggi in questa galassia (al massimo ${Rf.tetto_giorno})</small></div><div><b>${fmt(FL.seasonPoints(pid))}</b><small>tuoi punti in questa stagione</small></div></div>
+  <p class="mut">La casata la decidono il referente e gli amministratori dell'ente.</p></div>`:card('La tua casata','','<p class="mut">Casata non ancora assegnata: serve la connessione.</p>');
+ const season=card(esc(seasonTitle()),'',`<p class="mut">Finisce il ${esc(dayTxt(sn.fine))}: vince la casata di ${nome} con più punti. Contano i punti di tutte le galassie dell'ente.</p>`+rows.map((r,i)=>hr(r,i,top)).join(''));
+ return mine+season;
 }
 function houses2Html(fl){
  const f=FL.F(),Rf=FL.FR(),pid=FL.pid(),M=ofAmb(fl,'app'),my=M.find(k=>k.id===FL.myCasata('app'));
@@ -306,6 +334,10 @@ export function fleetCard(){
  if(!A.user)return `<div class="card pfl">${kick}<h2>Casata ed equipaggi</h2><p class="mut">Con un account entri in una casata grande, in quella della tua galassia, e puoi unirti a un equipaggio di amici.</p></div>`;
  const fl=SO.fleet&&SO.fleet.uid===A.user.id?SO.fleet:null,f=FL.F(),my=fl?.k.find(k=>k.id===(fl.cx?FL.myCasata('app'):f.casata));
  const open=(v,t)=>`<button class="chip" data-pf="flotta" data-v="${v}">${t}</button>`;
+ // v0.199.0: nel mondo di un ente la casata dell'ente
+ const W=fl?.mondo;
+ if(W&&/^ente-/.test(W.mondo||'')){const K=[...(W.casate||[])].sort((x,y)=>(+y.punti||0)-(+x.punti||0)),me=K.find(k=>k.id===W.casata),i=K.indexOf(me);
+  return `<div class="card pfl">${kick}<h2>Casata · ${esc(W.nome||'ente')}</h2>${me?`<p class="pfpcas" style="--c:${esc(me.colore)}"><span aria-hidden="true">${esc(me.simbolo)}</span> <b>${esc(me.nome)}</b>${+me.punti?` · ${i+1}ª con ${fmt(me.punti)} punti`:''}</p>`:'<p class="mut">L\'ente non ha ancora casate.</p>'}<div class="chips">${open('houses','Casate')}${open('crews','Equipaggi')}</div></div>`;}
  if(!fl||!my)return `<div class="card pfl">${kick}<h2>Casata ed equipaggi</h2><p class="mut">${A.fleetMissing?'Casate ed equipaggi arrivano quando sul server c\'è il file della Flotta. Intanto i tuoi punti si contano su questo telefono.':'Apri la scheda Flotta con la connessione per vedere la tua casata.'}</p><div class="chips">${open('houses','🚀 Apri la Flotta')}</div></div>`;
  const sc=(fl.cx?scOf(fl,'app'):scTot(fl)).map(r=>({id:r.constellation_id,p:+r.punti||0})).sort((a,b)=>b.p-a.p),pos=sc.findIndex(r=>r.id===my.id),mp=sc.find(r=>r.id===my.id)?.p||0;
  // casata del percorso aperto (v0.93.0) e la sua posizione nel campionato del percorso

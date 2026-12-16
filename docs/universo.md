@@ -182,6 +182,31 @@ Scelte dell'autore (16/12/2026): ordine **A, poi C, poi B**; vetrina **sul domin
   Cuore/Polmoni) solo dove la galassia ha quei corsi.
 - **Casate e classifiche** dell'ente solo con le sue persone; gli **equipaggi** restano dentro ogni corso, come ora.
 
+**Decisioni dell'autore del 16/12/2026 sul rilascio C** (diviso in due parti, C1 e C2):
+- **Mondi separati come app diverse**: l'app di Dextera e ogni ente. Competizioni, classifiche, badge, casate e tutta la gamification
+  sono separati; chi è in un mondo non vede chi è in un altro (né nome, né profilo, né richiesta d'amicizia). Vale **sul server**, non solo
+  nell'app. Chi ha l'account in tutti e due ha due «vite»: sul dominio dell'ente è nell'ente, su Dextera è in Dextera (lo studio, XP e
+  maestria, resta in comune).
+- **Dentro un ente**: nomi, profili, classifica personale, amicizie ed equipaggi solo tra chi ha la **stessa galassia**; le casate dell'ente
+  mostrano solo i totali (punti, quante persone). **Nell'app di Dextera** ci si vede anche tra galassie diverse, come oggi.
+- **Casate dell'ente**: solo casate generali dell'ente (di solito 3), per tutte le sue galassie; dentro le galassie ci sono gli equipaggi.
+  Le casate grandi di Dextera e quelle delle galassie restano solo in Dextera. Ogni studente entra in una casata in automatico; amministratori e
+  referente creano, modificano e cancellano le casate dell'ente, spostano le persone e avviano lo smistamento di chi non ha casata. In Dextera
+  lo stesso, solo amministratori e super amministratore.
+- **Badge dell'ente**: li creano, modificano e cancellano super amministratore, amministratori e referente; si vedono solo nell'ente.
+- **Riepilogo degli studenti** per il referente, con tutti i dati (per ora solo il referente; filtri per permesso più avanti).
+- **BodyMania** (scelta dell'autore del 16/12/2026, eccezione alla regola «Dextera non tocca BodyMania»): profili e classifiche sono in comune,
+  quindi il file SQL di C1 cambia le **regole** (non i dati) di classifiche e ricerca di BodyMania perché non mostrino chi è in un ente e non ha
+  mai giocato in BodyMania. L'app BodyMania non cambia.
+- **Chi è nel mondo di Dextera**: chi non è in nessun ente, oppure chi ha almeno una galassia aperta su Dextera (codice, acquisto, o gratuita già
+  usata dall'indirizzo di Dextera). Gli altri esistono solo nel loro ente.
+- Le **amicizie** che attraversano i mondi (o le galassie di un ente) restano **nascoste**, non cancellate.
+- **C1**: mondi separati sul server, casate dell'ente con gestione e smistamento, classifiche e amicizie solo nel proprio mondo (e galassia,
+  nell'ente). **C2**: badge con ambito (generale, galassia, corso, ente), profilo per ente, riepilogo per il referente.
+
+**Fatto C1 (v0.199.0)**: mondi separati sul server, casate dell'ente con gestione e smistamento, classifiche e amicizie per mondo (file SQL
+`20270120090000_dextera_mondi.sql`). Resta **C2**: badge con ambito, profilo per ente, riepilogo degli studenti per il referente.
+
 ### Rilascio B: galassie a pagamento
 - Una galassia «a pagamento» si apre con un'iscrizione attiva a una delle sue **offerte** (le tabelle di iscrizioni, rate e Stripe ci sono già);
   più offerte = più **versioni** (annuale, con tutor…) con prezzi diversi.

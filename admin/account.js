@@ -23,6 +23,13 @@ export const RUOLI_ENTE=[['membro','🎓 Studente dell\'ente (occupa un posto)']
  ['ldm','LDM (contenuti e classi)'],['docente','Docente dell\'ente'],['collaboratore','Collaboratore (solo lettura)']];
 // v0.209.0: ruoli nuovi (dextera_gestionale_conf().ruoli): quelli dell'ente si aggiungono all'elenco; quelli di Dextera (solo il super) sono un ruolo
 // del gestionale con la loro base (amministratore o segreteria) più staff_role.profilo
+// v0.209.2 (chiesto dall'autore il 16/12/2026): prima si sceglie per chi è l'account (Dextera o un ente), poi compaiono solo i ruoli di quella scelta
+const NOME_E={membro:'Studente dell\'ente',referente:'Referente',amministrazione:'Amministrazione',ldm:'Learning development manager (LDM)',docente:'Docente dell\'ente',collaboratore:'Collaboratore'};
+const nomeE=k=>NOME_E[k]||(nuovi('ente').find(r=>r.id===k)||{}).nome||k;
+const DESC_E={membro:['🎓','Usa l\'app con le galassie dell\'ente e occupa un posto del contratto. Puoi iscriverlo a un\'offerta.'],
+ referente:['🏢','Amministra l\'ente dentro il contratto e nomina lo staff. Vede il gestionale con le sezioni dell\'ente.'],
+ amministrazione:['🗂️','Studenti con email e anagrafica, iscrizioni, rate e ricevute dell\'ente.'],ldm:['🧭','Offerta, badge, casate e classi dell\'ente.'],
+ docente:['🏫','Solo le sue classi dell\'ente, in «Le mie classi».'],collaboratore:['👀','Vede gli studenti senza dati personali, senza cambiare nulla.']};
 const nuovi=t=>((H.V.gconf&&H.V.gconf.ruoli)||[]).filter(r=>r.tipo===t);
 export const ruoliEnte=()=>[...RUOLI_ENTE,...nuovi('ente').map(r=>[r.id,r.nome])];
 const pers=s=>s.ruolo.startsWith('p:')?nuovi('dextera').find(r=>r.id===s.ruolo.slice(2)):null;
@@ -33,7 +40,7 @@ export async function mettiNellEnte(sb,uid,ente,ruolo){
  if(!ente||!ruolo)return '';
  const {error}=ruolo==='membro'?await sb.rpc('dextera_admin_ente_membro',{p_ente:ente,p_user:uid,p_dentro:true})
   :await sb.rpc('dextera_ente_staff_salva',{p_ente:ente,p_email:null,p_user:uid,p_ruolo:ruolo});
- const t=ruolo==='membro'?'studente':(ruoliEnte().find(x=>x[0]===ruolo)||[,''])[1].replace(/^\S+ /,'').replace(/ \(.*\)$/,'').toLowerCase();
+ const t=ruolo==='membro'?'studente':nomeE(ruolo).toLowerCase();
  return error?'ente non riuscito: '+H.errText(error):'nell\'ente come '+t;
 }
 const ERR={dextera_superadmin:'Solo il super amministratore può creare account di amministratori.',dextera_account_permesso:'Solo un amministratore può creare account di docenti revisori, segreteria e amministratori.',
@@ -46,7 +53,7 @@ const ERR={dextera_superadmin:'Solo il super amministratore può creare account 
  dextera_accesso:'Sessione scaduta: esci e rientra.',dextera_errore:'Errore del server: riprova.'};
 const NOFN='La funzione '+FN+' non risponde: l\'autore deve pubblicarla su Supabase (Edge Functions) e applicare il file '+SQL_A+'.';
 
-const S=()=>H.V.nacc||(H.V.nacc={ruolo:'studente',metodo:'password',come:'uno',classe:'',offerta:'',ente:'',eruolo:'membro',enti:null,aree:[],f:{email:'',nome:'',cognome:'',telefono:''},
+const S=()=>H.V.nacc||(H.V.nacc={per:'dextera',ruolo:'studente',metodo:'password',come:'uno',classe:'',offerta:'',ente:'',eruolo:'membro',enti:null,aree:[],f:{email:'',nome:'',cognome:'',telefono:''},
  testo:'',righe:null,busy:false,prog:'',err:'',res:null,classi:null,off:null});
 const canStaff=()=>!H.V.segr;
 
@@ -89,11 +96,11 @@ export function accountHtml(){
  const s=S(),e=H.esc,ruoli=[...Object.entries(RUOLI_A).filter(([k])=>(canStaff()||!STAFF.includes(k))&&(k!=='admin'||H.V.super)),
   ...(H.V.super?nuovi('dextera').map(r=>['p:'+r.id,['🧩',r.nome,'Ruolo nuovo: nel gestionale vale come '+(r.base==='admin'?'amministratore':'segreteria')+', con le voci scelte in «Ruoli e permessi».']]):[])];
  if(!canStaff()&&STAFF.includes(s.ruolo)||s.ruolo==='admin'&&!H.V.super||s.ruolo.startsWith('p:')&&(!H.V.super||!pers(s)))s.ruolo='studente';
- const cl=s.ruolo==='studente'||s.ruolo==='docente',dis=s.busy?' disabled':'';
+ const dx=s.per!=='ente',cl=dx&&(s.ruolo==='studente'||s.ruolo==='docente'),dis=s.busy?' disabled':'';
  const opt=(v,t,cur)=>`<option value="${e(v)}"${v===cur?' selected':''}>${e(t)}</option>`;
  const classi=s.classi==null?'<p class="small mut">Carico le classi…</p>':`<label class="f">${s.ruolo==='docente'?'Docente della classe':'Metti nella classe'} (facoltativo)<select name="classe"${dis}>${opt('','Nessuna',s.classe)}${s.classi.map(c=>opt(c.id,c.nome,s.classe)).join('')}</select></label>`;
- const off=s.ruolo!=='studente'?'':s.off==null?'':`<label class="f">Iscrivi all'offerta (facoltativo)<select name="offerta"${dis}>${opt('','Nessuna',s.offerta)}${s.off.map(o=>opt(o.id,o.nome+(o.anno?' · '+o.anno:''),s.offerta)).join('')}</select></label>`;
- const aree=s.ruolo!=='revisore'?'':`<fieldset${dis}><legend class="small">Aree che può segnare</legend><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:0 12px">${Object.entries(H.NOMI_T).map(([k,t])=>`<label class="ck"><input type="checkbox" name="aree" value="${k}"${s.aree.includes(k)?' checked':''}> ${e(t)}</label>`).join('')}</div></fieldset>`;
+ const off=(dx?s.ruolo!=='studente':s.eruolo!=='membro')?'':s.off==null?'':`<label class="f">Iscrivi all'offerta (facoltativo)<select name="offerta"${dis}>${opt('','Nessuna',s.offerta)}${s.off.map(o=>opt(o.id,o.nome+(o.anno?' · '+o.anno:''),s.offerta)).join('')}</select></label>`;
+ const aree=!dx||s.ruolo!=='revisore'?'':`<fieldset${dis}><legend class="small">Aree che può segnare</legend><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:0 12px">${Object.entries(H.NOMI_T).map(([k,t])=>`<label class="ck"><input type="checkbox" name="aree" value="${k}"${s.aree.includes(k)?' checked':''}> ${e(t)}</label>`).join('')}</div></fieldset>`;
  const uno=`<div class="agrid">
    <label class="f">Email<input type="email" name="email" autocomplete="off" maxlength="254" value="${e(s.f.email)}"${dis}></label>
    <label class="f">Nome (facoltativo)<input type="text" name="nome" maxlength="80" value="${e(s.f.nome)}"${dis}></label>
@@ -104,14 +111,15 @@ export function accountHtml(){
    <label class="f">File CSV<input type="file" name="file" accept=".csv,text/csv,text/plain"${dis}></label>
    <label class="f">oppure incolla l'elenco<textarea name="testo" rows="6"${dis}>${e(s.testo)}</textarea></label>
    <p class="small" id="nacount" role="status">${countTxt(pr)}</p>`;
+ const chi=`<fieldset${dis}><legend>Chi è</legend>${ruoli.map(([k,[ic,t,x]])=>`<label class="ck" style="align-items:flex-start"><input type="radio" name="ruolo" value="${e(k)}"${s.ruolo===k?' checked':''}> <span><span aria-hidden="true">${ic}</span> <b>${e(t)}</b><br><span class="small mut">${e(x)}</span></span></label>`).join('')}</fieldset>`;
  const res=s.res?resHtml():'';
  return `<div class="box"><h2>➕ Nuovi account</h2>
   <p class="small mut">Crea l'account e consegna le credenziali alla persona. Con la <b>password temporanea</b> entra con email e password e al primo accesso sceglie la sua (e accetta termini e informativa). Con l'<b>invito per email</b> riceve un link per scegliere la password: funziona solo se su Supabase è configurato un servizio email (SMTP).${canStaff()?(H.V.super?'':' Gli account di amministratore li crea solo il super amministratore.'):' La segreteria crea studenti e docenti delle classi; gli account dello staff li crea un amministratore.'}</p>
   <form id="naform">
-   <fieldset${dis}><legend>Chi è</legend>${ruoli.map(([k,[ic,t,x]])=>`<label class="ck" style="align-items:flex-start"><input type="radio" name="ruolo" value="${e(k)}"${s.ruolo===k?' checked':''}> <span><span aria-hidden="true">${ic}</span> <b>${e(t)}</b><br><span class="small mut">${e(x)}</span></span></label>`).join('')}</fieldset>
+   <div class="seg" role="group" aria-label="Per chi è l'account"><button type="button" data-a="naper" data-v="dextera" aria-pressed="${dx}"${dis}>🪐 Account di Dextera</button><button type="button" data-a="naper" data-v="ente" aria-pressed="${!dx}"${dis}>🏢 Account per un ente</button></div>
+   ${dx?chi:enteHtml(s,dis)}
    ${aree}
    ${cl?classi:''}${off}
-   ${enteHtml(s,dis)}
    <fieldset${dis}><legend>Come entra</legend>
     <label class="ck"><input type="radio" name="metodo" value="password"${s.metodo==='password'?' checked':''}> <span><b>Password temporanea</b> (consigliata) <span class="small mut">· la vedi solo qui, una volta</span></span></label>
     <label class="ck"><input type="radio" name="metodo" value="invito"${s.metodo==='invito'?' checked':''}> <span><b>Invito per email</b> <span class="small mut">· serve l'SMTP su Supabase</span></span></label></fieldset>
@@ -124,11 +132,13 @@ export function accountHtml(){
 }
 function enteHtml(s,dis){
  const e=H.esc,opt=(v,t,cur)=>`<option value="${e(v)}"${v===cur?' selected':''}>${e(t)}</option>`;
- if(STAFF.includes(baseR(s))||!s.enti||!s.enti.length)return '';
- return `<fieldset${dis}><legend>Ente (facoltativo)</legend>
-  <label class="f">Metti nell'ente<select name="ente">${opt('','Nessuno',s.ente)}${s.enti.map(x=>opt(x.id,x.nome,s.ente)).join('')}</select></label>
-  <label class="f">Ruolo nell'ente (referente, amministrazione, LDM…)<select name="eruolo">${ruoliEnte().map(([k,t])=>opt(k,t,s.eruolo)).join('')}</select></label>
-  <p class="small mut">${s.ente?'':'Scegli prima l\'ente. '}Lo studente dell'ente occupa un posto del contratto; lo staff (per esempio il referente) entra nel gestionale con le sezioni del suo ruolo. Per un referente lascia «Studente» in «Chi è».</p></fieldset>`;
+ if(s.enti==null)return '<p class="small mut">Carico gli enti…</p>';
+ if(!s.enti.length)return '<p class="msg">Non ci sono enti: creane uno in 🏢 Enti.</p>';
+ const L=[...RUOLI_ENTE.map(([k])=>[k,DESC_E[k][0],NOME_E[k],DESC_E[k][1]]),
+  ...nuovi('ente').map(r=>[r.id,'🧩',r.nome,'Ruolo nuovo: '+((r.permessi||[]).filter(p=>p!=='vedi'&&!(p==='leggi_studenti'&&r.permessi.includes('studenti'))).join(', ')||'vede la panoramica')+'.'])];
+ if(!L.some(x=>x[0]===s.eruolo))s.eruolo='membro';
+ return `<label class="f">Ente<select name="ente" required${dis}>${opt('','Scegli l\'ente…',s.ente)}${s.enti.map(x=>opt(x.id,x.nome,s.ente)).join('')}</select></label>
+  <fieldset${dis}><legend>Ruolo nell'ente</legend>${L.map(([k,ic,t,x])=>`<label class="ck" style="align-items:flex-start"><input type="radio" name="eruolo" value="${e(k)}"${s.eruolo===k?' checked':''}> <span><span aria-hidden="true">${ic}</span> <b>${e(t)}</b><br><span class="small mut">${e(x)}</span></span></label>`).join('')}</fieldset>`;
 }
 function resHtml(){
  const s=S(),e=H.esc,r=s.res,pw=r.some(x=>x.password);
@@ -146,7 +156,7 @@ function resHtml(){
 /* ---------- eventi ---------- */
 function readForm(f){
  const s=S();
- s.ruolo=f.ruolo.value||'studente';s.metodo=f.metodo.value||'password';
+ if(f.ruolo)s.ruolo=f.ruolo.value||'studente';s.metodo=f.metodo.value||'password';
  if(f.classe)s.classe=f.classe.value;if(f.offerta)s.offerta=f.offerta.value;
  s.ente=f.ente?f.ente.value:'';if(f.eruolo)s.eruolo=f.eruolo.value;
  s.aree=[...f.querySelectorAll('[name=aree]:checked')].map(x=>x.value);
@@ -158,8 +168,8 @@ export function accountChange(t){
  if(t.name==='file'&&t.files&&t.files[0]){const fl=t.files[0];if(fl.size>1e6){S().err='File troppo grande (al massimo 1 MB).';H.render();return true;}
   fl.text().then(x=>{const s=S();s.testo=x;s.righe=parseElenco(x);s.err='';H.render();}).catch(()=>{S().err='Non riesco a leggere il file.';H.render();});return true;}
  if(t.name==='ruolo'||t.name==='metodo'){readForm(f);H.render();H.$('pan')?.querySelector(`[name=${t.name}][value="${t.value}"]`)?.focus();return true;}
- if(t.name==='ente'){readForm(f);H.render();H.$('pan')?.querySelector('[name=ente]')?.focus();return true;}
- if(t.name==='classe'||t.name==='offerta'||t.name==='aree'||t.name==='eruolo'){readForm(f);return true;}
+ if(t.name==='eruolo'){readForm(f);H.render();H.$('pan')?.querySelector(`[name=eruolo][value="${t.value}"]`)?.focus();return true;}
+ if(t.name==='classe'||t.name==='offerta'||t.name==='aree'||t.name==='ente'){readForm(f);return true;}
  return false;
 }
 export function accountInput(t){
@@ -169,6 +179,7 @@ export function accountInput(t){
 }
 export async function accountClick(a,b){
  const s=S();
+ if(a==='naper'){s.per=b.dataset.v;s.err='';H.render();H.$('pan')?.querySelector(`[data-a=naper][data-v=${s.per}]`)?.focus();return;}
  if(a==='nacome'){s.come=b.dataset.v;s.err='';H.render();H.$('pan')?.querySelector(`[data-a=nacome][data-v=${s.come}]`)?.focus();}
  else if(a==='nacopy'){const x=s.res&&s.res[+b.dataset.i];if(!x)return;try{await navigator.clipboard.writeText(x.password);H.say('Password copiata.');}catch(e){H.status('Non riesco a copiare: selezionala e copiala a mano.',true);}}
  else if(a==='nauser'){H.V.tab='utenti';H.render();H.loadUser(b.dataset.id);}
@@ -187,7 +198,7 @@ function downloadCsv(){
 async function crea(p,s){
  const sb=H.V.sb,x={...p,ok:false,note:[]};
  let data=null,error=null;
- try{({data,error}=await sb.functions.invoke(FN,{body:{email:p.email,ruolo:baseR(s),modo:s.metodo}}));}catch(e){error=e||{};}
+ try{({data,error}=await sb.functions.invoke(FN,{body:{email:p.email,ruolo:s.per==='ente'?'studente':baseR(s),modo:s.metodo}}));}catch(e){error=e||{};}
  if(error){
   let hint='';const st=error.context&&error.context.status;
   try{const b=error.context&&typeof error.context.json==='function'?await error.context.json():null;hint=b&&b.errore||'';}catch(e){}
@@ -198,20 +209,20 @@ async function crea(p,s){
  if(data.cancellato){x.ok=false;x.esito='Email di un account in cancellazione: ripristinalo dalla sua scheda (riquadro Accesso).';return x;}
  x.esito=data.gia?'Già registrato: uso il suo account':s.metodo==='invito'?'Creato, invito mandato':'Creato';
  const nome=[p.nome,p.cognome].filter(Boolean).join(' ');
- if(STAFF.includes(baseR(s))){
+ if(s.per!=='ente'&&STAFF.includes(baseR(s))){
   const {error:e}=await sb.rpc('dextera_admin_ruolo',{p_user:x.id,p_ruolo:baseR(s),p_nome:nome,p_area:'',p_aree:s.ruolo==='revisore'?s.aree:[]});
   let e2=null;if(!e&&pers(s))({error:e2}=await sb.rpc('dextera_admin_profilo',{p_user:x.id,p_profilo:pers(s).id}));
   x.note.push(e||e2?'ruolo non dato: '+H.errText(e||e2):'ruolo: '+nomeR(s).toLowerCase());
  }
- if((s.ruolo==='studente'||s.ruolo==='docente')&&s.classe){
+ if(s.per!=='ente'&&(s.ruolo==='studente'||s.ruolo==='docente')&&s.classe){
   const {error:e}=await sb.rpc('dextera_admin_classe_persone',{p_id:s.classe,p_ruolo:s.ruolo,p_ids:[x.id],p_togli:false});
   x.note.push(e?'classe non riuscita: '+H.errText(e):'nella classe');
  }
- if(s.ruolo==='studente'&&s.offerta){
+ if((s.per!=='ente'?s.ruolo==='studente':s.eruolo==='membro')&&s.offerta){
   const {error:e}=await sb.rpc('dextera_admin_iscrivi',{p_user:x.id,p_offerta:s.offerta,p_nota:'Account creato dal gestionale'});
   x.note.push(e?(e.hint==='dextera_iscritto'?'già iscritto all\'offerta':'iscrizione non riuscita: '+H.errText(e)):'iscritto all\'offerta');
  }
- if(s.ente&&!STAFF.includes(baseR(s))){const n=await mettiNellEnte(sb,x.id,s.ente,s.eruolo);if(n)x.note.push(n);}
+ if(s.per==='ente'&&s.ente){const n=await mettiNellEnte(sb,x.id,s.ente,s.eruolo);if(n)x.note.push(n);}
  if(!data.gia&&(p.nome||p.cognome||p.telefono)){
   const {error:e}=await sb.rpc('dextera_admin_anagrafica_salva',{p_user:x.id,p:{nome:p.nome||'',cognome:p.cognome||'',telefono:p.telefono||''}});
   if(e)x.note.push('anagrafica non salvata: '+H.errText(e));
@@ -232,9 +243,10 @@ export async function accountSubmit(f){
   if(s.righe.err){s.err=s.righe.err;H.render();return;}
   list=s.righe.rows;if(!list.length){s.err='L\'elenco è vuoto.';H.render();return;}
  }
- if(s.ruolo==='revisore'&&!s.aree.length&&!confirm('Nessuna area scelta: il docente revisore potrà solo leggere. Continuare?'))return;
- const chi=nomeR(s).toLowerCase();
- if(STAFF.includes(baseR(s))&&s.ruolo!=='revisore'&&!confirm(`Creare ${list.length===1?'un account':list.length+' account'} «${chi}»? Vedrà i dati di tutti gli utenti.`))return;
+ if(s.per==='ente'&&!s.ente){s.err='Scegli l\'ente.';H.render();H.$('pan')?.querySelector('[name=ente]')?.focus();return;}
+ if(s.per!=='ente'&&s.ruolo==='revisore'&&!s.aree.length&&!confirm('Nessuna area scelta: il docente revisore potrà solo leggere. Continuare?'))return;
+ const chi=(s.per==='ente'?nomeE(s.eruolo)+' · '+((s.enti||[]).find(x=>x.id===s.ente)||{}).nome:nomeR(s)).toLowerCase();
+ if(s.per!=='ente'&&STAFF.includes(baseR(s))&&s.ruolo!=='revisore'&&!confirm(`Creare ${list.length===1?'un account':list.length+' account'} «${chi}»? Vedrà i dati di tutti gli utenti.`))return;
  if(list.length>1&&!confirm(`Creare ${list.length} account «${chi}»?`))return;
  s.busy=true;s.res=null;H.render();
  const out=[];

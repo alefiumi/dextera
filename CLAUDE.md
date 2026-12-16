@@ -221,6 +221,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
   non si cancella. «Nuovi account» e «Iscrizioni» (singola e da Utenti) mettono anche in un ente con il ruolo nell'ente (studente = membro, o staff,
   anche i ruoli nuovi): `mettiNellEnte()` in `admin/account.js`. SQL `20270127090000_dextera_ruoli_personali.sql` (applicato il 16/12/2026; dopo 20270125… e 20270126…;
   se si riesegue 20270125… va rieseguito anche questo). Prove: `ruoli_personali_rls.mjs` (PGlite) e `ruoli_nuovi.mjs` nelle note.
+  v0.209.2: «Nuovi account» chiede prima per chi è l'account («🪐 Account di Dextera» o «🏢 Account per un ente»): con Dextera i ruoli di sempre
+  (più quelli nuovi di Dextera per il super), classe e offerta; con un ente l'ente (obbligatorio) e solo i ruoli dell'ente con la descrizione (studente
+  dell'ente con l'offerta facoltativa, referente, amministrazione, LDM, docente, collaboratore e i ruoli nuovi). L'account si crea come studente e poi entra nell'ente.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

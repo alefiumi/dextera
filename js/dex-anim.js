@@ -27,7 +27,11 @@ export const vuota=()=>({lib:[],usa:{},ingresso:{}});
 /* v0.189.0 (chiesto dall'autore il 16/12/2026): forme del «giro del mutaforma» (battuta della presentazione con «Cambia forma mentre parla»).
    anim.giro = [codice, …] nell'ordine: le forme di sempre (FORME_BASE) o le voci della libreria. Senza giro: le cinque forme di sempre. */
 export const FORME_BASE=Object.freeze(['forma-osso','forma-cuore','forma-encefalo','forma-neurone','forma-polmoni']);
-export const MAX_GIRO=20;
+export const MAX_GIRO=20,MAX_SET=20;
+/* v0.191.0 (chiesto dall'autore il 16/12/2026): set di giri con un nome e scelta del set per tutti, per galassia o per ente.
+   anim.giri = [{id, nome, forme: [codice, …]}], anim.giro_usa = {"*" | "g:<galassia>" | "e:<ente>": <id del set>}.
+   Vince l'ente, poi la galassia, poi «*»; senza scelta vale anim.giro (v0.189.0) o le cinque forme di sempre. */
+const SID=/^[a-z0-9][a-z0-9-]{0,39}$/,GKEY=/^([*]|[ge]:[a-z0-9][a-z0-9_-]{0,39})$/;
 
 // perché una voce della libreria non va ('' se va bene)
 export function erroreVoce(a){
@@ -74,6 +78,20 @@ export function erroreAnim(A,misura=false){
   if(!Array.isArray(A.giro)||A.giro.length>MAX_GIRO||!A.giro.every(x=>typeof x==='string'&&x.length<=40))return 'Giro del mutaforma: al massimo '+MAX_GIRO+' forme.';
   if(misura){const x=A.giro.find(x=>!FORME_BASE.includes(x)&&!ids.has(x));if(x)return 'Giro del mutaforma: una forma non è più in libreria.';}
  }
+ if(A.giri!=null){
+  if(!Array.isArray(A.giri)||A.giri.length>MAX_SET)return 'Giri del mutaforma: al massimo '+MAX_SET+' set.';
+  const sid=new Set();
+  for(const g of A.giri){
+   if(!g||typeof g!=='object'||!SID.test(g.id||'')||sid.has(g.id))return 'Giri del mutaforma: un set non è valido.';sid.add(g.id);
+   if(typeof g.nome!=='string'||!g.nome.trim()||g.nome.length>60||!TXT.test(g.nome))return 'Giri del mutaforma: dai un nome a ogni set (fino a 60 caratteri, niente < >).';
+   if(!Array.isArray(g.forme)||g.forme.length>MAX_GIRO||!g.forme.every(x=>typeof x==='string'&&x.length<=40))return 'Set «'+g.nome+'»: al massimo '+MAX_GIRO+' forme.';
+   if(misura){const x=g.forme.find(x=>!FORME_BASE.includes(x)&&!ids.has(x));if(x)return 'Set «'+g.nome+'»: una forma non è più in libreria.';}
+  }
+  if(A.giro_usa!=null){
+   if(typeof A.giro_usa!=='object'||Array.isArray(A.giro_usa)||Object.keys(A.giro_usa).length>60)return 'Giri del mutaforma: scelte non valide.';
+   for(const [k,v] of Object.entries(A.giro_usa)){if(!GKEY.test(k)||typeof v!=='string')return 'Giri del mutaforma: scelte non valide.';if(misura&&!sid.has(v))return 'Giri del mutaforma: una scelta usa un set che non c\'è più.';}
+  }
+ }else if(A.giro_usa!=null&&(typeof A.giro_usa!=='object'||Array.isArray(A.giro_usa)))return 'Giri del mutaforma: scelte non valide.';
  if(typeof ing!=='object'||Array.isArray(ing)||Object.keys(ing).length>60)return 'Ingressi non validi.';
  for(const [g,rs] of Object.entries(ing)){
   if(!GAL.test(g)||!Array.isArray(rs)||rs.length<1||rs.length>MAX_INGR)return 'Ingresso della galassia «'+g+'»: da 1 a '+MAX_INGR+' battute.';
@@ -96,7 +114,13 @@ export function voceDi(momento,gal){
 }
 export const voceId=id=>LIB.get(id)||null;
 // le tappe del giro del mutaforma: {base:'forma-…'} o {voce} (le voci tolte dalla libreria si saltano)
-export const giroPubblicato=()=>(Array.isArray(A.giro)?A.giro:FORME_BASE).map(x=>FORME_BASE.includes(x)?{base:x}:LIB.get(x)?{voce:LIB.get(x)}:null).filter(Boolean);
+// c = {gal, ente}: il set scelto per l'ente, poi per la galassia, poi per tutti; poi anim.giro di prima; poi le cinque di sempre
+export function formeGiro(c={}){
+ const u=A.giro_usa&&typeof A.giro_usa==='object'?A.giro_usa:{},S=new Map((Array.isArray(A.giri)?A.giri:[]).map(g=>[g.id,g]));
+ for(const k of [c.ente&&'e:'+c.ente,c.gal&&'g:'+c.gal,'*']){const g=k&&S.get(u[k]);if(g&&Array.isArray(g.forme))return g.forme;}
+ return Array.isArray(A.giro)?A.giro:FORME_BASE;
+}
+export const giroPubblicato=(c)=>formeGiro(c).map(x=>FORME_BASE.includes(x)?{base:x}:LIB.get(x)?{voce:LIB.get(x)}:null).filter(Boolean);
 // battute dell'ingresso nella galassia (o quelle per tutte le galassie), null se non ce ne sono
 export function ingressoDi(gal){const g=A.ingresso||{};const r=Array.isArray(g[gal])?g[gal]:Array.isArray(g['*'])?g['*']:null;return r&&r.length?r:null;}
 

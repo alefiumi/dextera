@@ -1511,6 +1511,11 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   bloccato). Nell'app (`scegli()` in `js/dex-battute.js`) vince l'ente, poi la galassia, poi le predefinite, momento per momento; contesto da
   `setContestoBattute` (main.js: galassia aperta ed `enteAttivo()` di `js/enti.js`: ente del dominio o dell'iscritto a cui appartiene la galassia),
   riapplicato in `renderPath()` e all'avvio del tour (`aggiornaContestoBattute()`). Le varianti si leggono anche senza account (come le battute).
+- **Set di giri del mutaforma per galassia ed ente** (v0.191.0, 16/12/2026, chiesto dall'autore). Nel gestionale, Animazioni di DEX → Giro del
+  mutaforma: «Set di giri» con nome (nuovo, duplica, elimina; ognuno con le sue forme) e «Quale set usare» per tutti, per ogni galassia e per ogni ente.
+  In `anim`: `giri` [{id, nome, forme}] e `giro_usa` {"*"|"g:<galassia>"|"e:<ente>": id}; nessun SQL (il server accetta chiavi in più). Nell'app
+  `formeGiro(contesto())` in `js/dex-anim.js`: ente, poi galassia, poi «*», poi il vecchio `anim.giro`, poi le cinque forme di sempre. Il gestionale
+  trasforma il vecchio giro unico nel set «Giro predefinito» usato da tutti.
 
 ## Notifiche (v0.106.0, file SQL `20261209090000_dextera_notifiche.sql`)
 Scelte dell'autore (01/12/2026): campanella in alto; per ora solo dentro l'app (niente notifiche push del telefono); ogni tipo di notifica,

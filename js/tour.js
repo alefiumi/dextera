@@ -12,7 +12,7 @@ import {NOMI} from './nomi.js';
 import {dexImg,ASSET,animMomento} from './dex.js';
 import {visHtml,visVoce} from './dex-immagini.js';
 import {giroPubblicato} from './dex-anim.js';
-import {aggiornaContestoBattute} from './dex-battute.js';
+import {aggiornaContestoBattute,contesto} from './dex-battute.js';
 import {DIALOGHI,TOUR} from './dex-dialoghi.js';
 import {parla} from './dex-voce.js';
 
@@ -55,7 +55,7 @@ function conDex(s){
 function giroForme(el,posa){
  const cur=()=>el.querySelector('img,.dxlot'),c0=cur();if(!c0||c0.classList.contains('dxcus'))return; // v0.180.0: niente giro sopra un'animazione caricata
  const px=+c0.getAttribute('width')||44,orig=c0.outerHTML,fermo=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const tappe=giroPubblicato().map(t=>{
+ const tappe=giroPubblicato(contesto()).map(t=>{ // v0.191.0: il set di giri dell'ente o della galassia
   if(t.base){if(!ASSET[t.base])return null;const i=new Image();i.src='img/dex/'+ASSET[t.base];return {h:`<img class="dex" src="img/dex/${ASSET[t.base]}" width="${px}" height="${px}" alt="" aria-hidden="true">`,ms:850};}
   const v=visVoce(t.voce);return v?{h:visHtml(v,px),ms:1600}:null; // le animazioni caricate restano di più: si devono vedere muovere
  }).filter(Boolean);

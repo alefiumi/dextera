@@ -2,7 +2,7 @@
    Riquadro «Animazioni di DEX» nella sezione 🪐 DEX (solo super amministratore): libreria di animazioni caricate (sequenza di immagini,
    file animato WebP/GIF/APNG, Lottie), scelta di quale usare in ogni momento per tutte le galassie o per una galassia, battute dell'ingresso
    nella galassia. Si salva e si pubblica con battute e diramazioni (p_anim). Controlli uguali all'app: erroreAnim() in js/dex-anim.js. */
-import {TIPI,MOMENTI,nomeMomento,erroreAnim,erroreVoce,erroreIngresso,fileDi,MAX_INGR,MAX_LIB,vuota,FORME_BASE,MAX_GIRO} from '../js/dex-anim.js';
+import {TIPI,MOMENTI,nomeMomento,erroreAnim,erroreVoce,erroreIngresso,fileDi,MAX_INGR,MAX_LIB,vuota,FORME_BASE,MAX_GIRO,MAX_SET} from '../js/dex-anim.js';
 import {urlPubblico,sha256,visHtml,registraLottie,lottieDi,MAX_FILE} from '../js/dex-immagini.js';
 import {POSE} from '../js/dex-battute.js';
 import {ASSET} from '../js/dex-dialoghi.js';
@@ -15,14 +15,20 @@ const IMG={'image/webp':'webp','image/png':'png','image/jpeg':'jpg','image/gif':
 const NPOSA={naturale:'naturale',curioso:'curioso',felice:'felice',assonnato:'assonnato',pensieroso:'pensieroso',sorpreso:'sorpreso',determinato:'determinato',sornione:'sornione'};
 
 // copia di lavoro: {lib, usa, ingresso}
-export const animDa=x=>{const A=x&&typeof x==='object'?JSON.parse(JSON.stringify(x)):vuota();A.lib=Array.isArray(A.lib)?A.lib:[];A.usa=A.usa&&typeof A.usa==='object'?A.usa:{};A.ingresso=A.ingresso&&typeof A.ingresso==='object'?A.ingresso:{};return A;};
+export const animDa=x=>{const A=x&&typeof x==='object'?JSON.parse(JSON.stringify(x)):vuota();A.lib=Array.isArray(A.lib)?A.lib:[];A.usa=A.usa&&typeof A.usa==='object'?A.usa:{};A.ingresso=A.ingresso&&typeof A.ingresso==='object'?A.ingresso:{};
+ // v0.191.0: il giro unico di prima diventa il set «Giro predefinito», usato da tutti
+ if(!Array.isArray(A.giri)){A.giri=Array.isArray(A.giro)?[{id:'predefinito',nome:'Giro predefinito',forme:A.giro}]:[];A.giro_usa=Array.isArray(A.giro)?{'*':'predefinito'}:{};}
+ if(!A.giro_usa||typeof A.giro_usa!=='object'||Array.isArray(A.giro_usa))A.giro_usa={};delete A.giro;return A;};
 // per il salvataggio: senza le galassie vuote
 export function animPulita(A){
  const usa={},ingresso={};
  for(const [g,m] of Object.entries(A.usa||{})){const k=Object.entries(m||{}).filter(([,v])=>v);if(k.length)usa[g]=Object.fromEntries(k);}
  for(const [g,rs] of Object.entries(A.ingresso||{}))if(Array.isArray(rs)&&rs.length)ingresso[g]=rs.map(x=>({t:String(x.t||'').trim(),p:x.p,...(x.a?{a:x.a}:{})}));
  const x={lib:(A.lib||[]).map(a=>{const y={id:a.id,nome:String(a.nome||'').trim(),tipo:a.tipo,f:[...a.f]};if(a.tipo==='seq')y.ms=a.ms;if(a.tipo!=='file')y.giri=a.giri;if(a.fermo)y.fermo=a.fermo;return y;}),usa,ingresso};
- if(Array.isArray(A.giro))x.giro=A.giro.filter(g=>FORME_BASE.includes(g)||(A.lib||[]).some(a=>a.id===g)); // v0.189.0
+ // v0.191.0: set di giri e scelte (solo set che esistono); il giro unico di prima non si salva più
+ const ok=g=>FORME_BASE.includes(g)||(A.lib||[]).some(a=>a.id===g);
+ if(Array.isArray(A.giri)&&A.giri.length){x.giri=A.giri.map(g=>({id:g.id,nome:String(g.nome||'').trim(),forme:(g.forme||[]).filter(ok).slice(0,MAX_GIRO)}));
+  const ids=new Set(x.giri.map(g=>g.id)),u={};for(const [k,v] of Object.entries(A.giro_usa||{}))if(ids.has(v))u[k]=v;if(Object.keys(u).length)x.giro_usa=u;}
  return x;
 }
 export const erroriAnim=D=>D.A&&erroreAnim(animPulita(D.A),true)?1:0;
@@ -48,12 +54,29 @@ const quanteVolte=(A,id)=>{let n=0;for(const m of Object.values(A.usa||{}))for(c
 /* ---------- disegno ---------- */
 const NFORMA={'forma-osso':'Osso','forma-cuore':'Cuore','forma-encefalo':'Encefalo','forma-neurone':'Neurone','forma-polmoni':'Polmoni'};
 // v0.189.0: elenco da spuntare (forme di sempre, poi la libreria); senza scelta salvata sono spuntate le cinque di sempre
-function giroH(A){
- const esc=H.esc,on=new Set(Array.isArray(A.giro)?A.giro:FORME_BASE),n=[...on].filter(g=>FORME_BASE.includes(g)||A.lib.some(a=>a.id===g)).length;
- const voce=(id,img,nome)=>`<li><label class="ck dxgiro"><input type="checkbox" data-an="giro" data-g="${esc(id)}"${on.has(id)?' checked':''}${!on.has(id)&&n>=MAX_GIRO?' disabled':''}> <span class="dxvp">${img}</span> ${esc(nome)}</label></li>`;
- return `<ul class="dxgl">${FORME_BASE.map(f=>voce(f,posaImg(f,40),NFORMA[f]+' (di sempre)')).join('')}${A.lib.map(a=>voce(a.id,ante(a,40),a.nome||'Senza nome')).join('')}</ul>
-  <p class="small mut">${n?`${n} ${n===1?'forma':'forme'} nel giro.`:'Nessuna forma: DEX resta com\'è.'}</p>`;
+function giroH(D,MAPPA){
+ const esc=H.esc,A=D.A,gals=(MAPPA&&MAPPA.gal)||[],enti=D.enti||[],ok=g=>FORME_BASE.includes(g)||A.lib.some(a=>a.id===g);
+ const setH=(g,si)=>{const on=new Set(g.forme||[]),n=[...on].filter(ok).length,id=`dxan-gs-${si}`;
+  const voce=(fid,img,nome)=>`<li><label class="ck dxgiro"><input type="checkbox" data-an="gsf" data-g="${esc(fid)}"${on.has(fid)?' checked':''}${!on.has(fid)&&n>=MAX_GIRO?' disabled':''}> <span class="dxvp">${img}</span> ${esc(nome)}</label></li>`;
+  const usato=Object.entries(A.giro_usa).filter(([,v])=>v===g.id).length;
+  return `<li class="dxgs" data-s="${si}"><details${D.gsOpen===si?' open':''}><summary><b>${esc(g.nome||'Senza nome')}</b> <span class="tag">${n} ${n===1?'forma':'forme'}</span>${usato?`<span class="tag risolta">usato in ${usato} ${usato===1?'scelta':'scelte'}</span>`:'<span class="tag">non usato</span>'}</summary>
+   <label class="f">Nome del set<input type="text" id="${id}-n" data-an="gsn" maxlength="60" value="${esc(g.nome)}"></label>
+   <ul class="dxgl">${FORME_BASE.map(f=>voce(f,posaImg(f,40),NFORMA[f]+' (di sempre)')).join('')}${A.lib.map(a=>voce(a.id,ante(a,40),a.nome||'Senza nome')).join('')}</ul>
+   <p class="small mut">${n?`${n} ${n===1?'forma':'forme'} nel giro, nell'ordine dell'elenco.`:'Nessuna forma: con questo set DEX resta com\'è.'}</p>
+   <div class="row"><button type="button" class="btn mini" data-a="dxangdup">Duplica</button><button type="button" class="btn mini bad" data-a="dxangdel">Elimina…</button></div></details></li>`;};
+ const sel=(k,nome,eredita)=>`<li class="dxu"><span class="dxud"><b>${esc(nome)}</b><select id="dxan-gu-${esc(k.replace(/[^a-z0-9]/gi,'-'))}" data-an="gusa" data-k="${esc(k)}" aria-label="Set di giri per ${esc(nome)}">
+   <option value="">${esc(eredita)}</option>${A.giri.map(g=>`<option value="${esc(g.id)}"${A.giro_usa[k]===g.id?' selected':''}>${esc(g.nome||'Senza nome')}</option>`).join('')}</select></span></li>`;
+ const nT=A.giri.find(g=>g.id===A.giro_usa['*'])?.nome;
+ const come='Come per tutti ('+(nT||'le cinque forme di sempre')+')';
+ return `<h4>Set di giri</h4>${A.giri.length?`<ul class="dxgsl">${A.giri.map(setH).join('')}</ul>`:'<p class="mut">Nessun set: DEX passa per le cinque forme di sempre.</p>'}
+  <div class="row"><button type="button" class="btn" data-a="dxangnew"${A.giri.length>=MAX_SET?' disabled':''}>＋ Nuovo set</button></div>
+  <h4>Quale set usare</h4>
+  <p class="small mut">Vince l'ente, poi la galassia, poi la scelta per tutti.</p>
+  <ul class="dxus">${sel('*','Tutte le galassie e gli enti','Le cinque forme di sempre')}
+   ${gals.map(g=>sel('g:'+g.id,'Galassia «'+g.nome+'»',come)).join('')}
+   ${enti.map(e=>sel('e:'+e.id,'Ente «'+e.nome+'»',come)).join('')}</ul>`;
 }
+
 export function animHtml(D,MAPPA){
  const esc=H.esc,A=D.A,gal=D.agal||'*',gals=(MAPPA&&MAPPA.gal)||[];
  if(!D.animOk)return `<div class="box" aria-labelledby="dx-an"><h2 id="dx-an">Animazioni di DEX</h2><p class="msg err">Sul server manca il file ${esc(SQL_ANIM)}: le animazioni non si salvano finché l'autore non lo applica dallo SQL Editor di Supabase.</p></div>`;
@@ -101,8 +124,8 @@ export function animHtml(D,MAPPA){
   <p class="small mut">Scelte per ${gnome}.${gal!=='*'?' Dove lasci «Come in tutte le galassie» vale la scelta predefinita.':''} Di notte (0–6) la riga «DEX ti accompagna» mostra DEX assonnato.</p>
   <ul class="dxus">${righe}</ul>
   <h3>Giro del mutaforma</h3>
-  <p class="small mut">Nella presentazione del tour, la battuta con «Cambia forma mentre parla» fa passare DEX per le forme spuntate, nell'ordine dell'elenco, poi torna alla sua posa. Vale per tutte le galassie. Se a quella battuta scegli un'animazione qui sopra, il giro non parte.</p>
-  ${giroH(A)}
+  <p class="small mut">Nella presentazione del tour, la battuta con «Cambia forma mentre parla» fa passare DEX per le forme di un set, poi torna alla sua posa. Crea i set che vuoi (per esempio «Anatomia», «LUISS») e scegli quale usare per tutti, per una galassia o per un ente. Se a quella battuta scegli un'animazione qui sopra, il giro non parte.</p>
+  ${giroH(D,MAPPA)}
   <h3>Ingresso nella galassia</h3>
   <p class="small mut">La prima volta che si entra nella galassia (anche cambiandola) DEX la presenta, sopra la mappa, con queste battute al posto del saluto del giorno. Una sola volta per galassia. <code>{galassia}</code> = il nome della galassia.</p>
   ${ingH}</div>`;
@@ -119,6 +142,7 @@ export function animInput(t){
   sporca(D);const e=erroreVoce({...a,nome:String(a.nome||'').trim()}),p=t.closest('li.dxv')?.querySelector('[id$="-e"]');if(p){p.className='small'+(e?' dxerr':' mut');p.textContent=e?'⚠️ '+e:'';}
   const im=t.closest('li.dxv')?.querySelector('img[data-fr]');if(im&&a.tipo==='seq'&&a.ms>=60){im.dataset.ms=a.ms;im.dataset.giri=a.giri|0;delete im.dataset.t0;}
   abilita();return true;}
+ if(f==='gsn'){const gs=t.closest('li.dxgs'),G=gs&&D.A.giri[+gs.dataset.s];if(G){G.nome=t.value;sporca(D);abilita();}return true;}
  if(f==='it'){const g=D.agal||'*',x=(D.A.ingresso[g]||[])[rigaDi(t)];if(!x)return true;x.t=t.value;sporca(D);
   const e=erroreIngresso(x,new Set(D.A.lib.map(a=>a.id)),true),p=t.closest('li')?.querySelector('[id$="-e"]');if(p){p.className='small'+(e?' dxerr':' mut');p.textContent=e?'⚠️ '+e:'';}
   abilita();return true;}
@@ -130,9 +154,12 @@ export function animChange(t){
  const D=H.V.dx,f=t.dataset.an;if(!D||!f)return false;
  if(f==='nome'||f==='ms'||f==='giri'||f==='it')return true; // già fatto in animInput: niente ridisegno (il fuoco resta)
  if(f==='file'){carica(D,[...t.files]);t.value='';return true;}
- if(f==='giro'){const on=new Set(Array.isArray(D.A.giro)?D.A.giro:FORME_BASE),g=t.dataset.g;if(t.checked)on.add(g);else on.delete(g);
-  const ordine=[...FORME_BASE,...D.A.lib.map(a=>a.id)];D.A.giro=ordine.filter(x=>on.has(x)).slice(0,MAX_GIRO);
-  sporca(D);H.render();document.querySelector(`[data-an=giro][data-g="${CSS.escape(g)}"]`)?.focus();return true;}
+ const gs=t.closest&&t.closest('li.dxgs'),si=gs?+gs.dataset.s:-1;
+ if(f==='gsn')return true; // già fatto in animInput
+ if(f==='gsf'){const G=D.A.giri[si];if(!G)return true;const on=new Set(G.forme||[]),g=t.dataset.g;if(t.checked)on.add(g);else on.delete(g);
+  const ordine=[...FORME_BASE,...D.A.lib.map(a=>a.id)];G.forme=ordine.filter(x=>on.has(x)).slice(0,MAX_GIRO);D.gsOpen=si;
+  sporca(D);H.render();document.querySelector(`li.dxgs[data-s="${si}"] [data-an=gsf][data-g="${CSS.escape(g)}"]`)?.focus();return true;}
+ if(f==='gusa'){const k=t.dataset.k;if(t.value)D.A.giro_usa[k]=t.value;else delete D.A.giro_usa[k];sporca(D);H.render();document.getElementById(t.id)?.focus();return true;}
  if(f==='gal'){D.agal=t.value;H.render();document.getElementById('dxan-gal')?.focus();return true;}
  const g=D.agal||'*';
  if(f==='usa'){const m=t.dataset.m,u=D.A.usa[g]||(D.A.usa[g]={});if(t.value)u[m]=t.value;else delete u[m];if(!Object.keys(u).length)delete D.A.usa[g];
@@ -147,7 +174,16 @@ export function animClick(a,b){
   D.A.lib.splice(i,1);
   for(const [k,m] of Object.entries(D.A.usa)){for(const [mm,id] of Object.entries(m))if(id===v.id)delete m[mm];if(!Object.keys(m).length)delete D.A.usa[k];}
   for(const rs of Object.values(D.A.ingresso))for(const x of rs)if(x.a===v.id)delete x.a;
+  for(const G of D.A.giri||[])G.forme=(G.forme||[]).filter(f=>f!==v.id); // v0.191.0
   sporca(D);H.render();H.say('Animazione eliminata: ricordati di salvare.');return;}
+ if(a==='dxangnew'||a==='dxangdup'||a==='dxangdel'){ // v0.191.0: set di giri
+  const gs=b.closest('li.dxgs'),si=gs?+gs.dataset.s:-1,G=D.A.giri[si],nid=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  if(a==='dxangnew'){if(D.A.giri.length>=MAX_SET)return;D.A.giri.push({id:nid(),nome:'Nuovo giro '+(D.A.giri.length+1),forme:[...FORME_BASE]});D.gsOpen=D.A.giri.length-1;}
+  else if(!G)return;
+  else if(a==='dxangdup'){if(D.A.giri.length>=MAX_SET)return;D.A.giri.splice(si+1,0,{id:nid(),nome:(G.nome+' (copia)').slice(0,60),forme:[...G.forme]});D.gsOpen=si+1;}
+  else{const n=Object.values(D.A.giro_usa).filter(v=>v===G.id).length;if(!confirm('Eliminare il set «'+G.nome+'»?'+(n?' È usato in '+n+(n===1?' scelta, che torna':' scelte, che tornano')+' come per tutti.':'')))return;
+   D.A.giri.splice(si,1);for(const [k,v] of Object.entries(D.A.giro_usa))if(v===G.id)delete D.A.giro_usa[k];D.gsOpen=null;}
+  sporca(D);H.render();if(a!=='dxangdel')document.getElementById(`dxan-gs-${D.gsOpen}-n`)?.focus();H.say('Set di giri cambiati: ricordati di salvare.');return;}
  if(a==='dxanadd'){const rs=D.A.ingresso[g]||(D.A.ingresso[g]=[]);if(rs.length>=MAX_INGR)return;
   rs.push({t:rs.length?'':'Benvenuto in {galassia}! Esploriamola insieme.',p:rs.length?rs[rs.length-1].p:'curioso'});sporca(D);H.render();document.getElementById(`dxan-i-${rs.length-1}-t`)?.focus();return;}
  const rs=D.A.ingresso[g],j=rigaDi(b);if(!rs||j<0)return;

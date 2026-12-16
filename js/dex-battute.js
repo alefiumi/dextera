@@ -47,7 +47,7 @@ let BASE=null,VAR={},CTX=()=>({gal:'',ente:''}),CK='';
 export const setContestoBattute=f=>{CTX=f;};
 const VK=/^[ge]:[a-z0-9][a-z0-9_-]{0,39}$/;
 function varianti(x){const o={};if(x&&typeof x==='object'&&!Array.isArray(x))for(const [k,v] of Object.entries(x))if(VK.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))o[k]=v;return o;}
-function contesto(){let c={};try{c=CTX()||{};}catch(e){}return {gal:String(c.gal||''),ente:String(c.ente||'')};}
+export function contesto(){let c={};try{c=CTX()||{};}catch(e){}return {gal:String(c.gal||''),ente:String(c.ente||'')};}
 // il momento k da usare: variante dell'ente, poi della galassia, poi le predefinite (una variante con righe non valide non conta)
 function scegli(k,c){
  for(const s of [c.ente&&'e:'+c.ente,c.gal&&'g:'+c.gal]){if(!s)continue;const v=VAR[s]&&VAR[s][k];

@@ -186,7 +186,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.205.0: rilascio D, ruoli sotto il referente e contratto (`admin/enti-ruoli.js`; decisioni e dettagli in `docs/universo.md`). Ruoli
   amministrazione (studenti, iscrizioni, pagamenti), ldm (offerta, badge, casate, archivio, classi), docente (solo «Le mie classi»), oltre a
   referente e collaboratore; permessi in `private.ente_puo()` (`puo()` nel gestionale ripete le regole); `contratto_conf` con funzioni,
-  limiti e delega (solo amministratori). SQL `20270123090000_dextera_ente_ruoli.sql` da applicare dopo la pubblicazione: riscrive il controllo
+  limiti e delega (solo amministratori). SQL `20270123090000_dextera_ente_ruoli.sql` (applicato dall'autore il 16/12/2026): riscrive il controllo
   dei permessi delle funzioni dell'ente già esistenti leggendone la definizione (si ferma se una non è quella attesa).
   Prove: `ruoli_rls.mjs` (PGlite) e `gestionale_ruoli.mjs` nelle note.
   v0.206.0 (chiesto dall'autore il 16/12/2026, «ci sono ancora pochi utenti»): casate delle galassie di Dextera spente per ora ed equipaggi
@@ -197,7 +197,16 @@ Dove questo file e la specifica differiscono, vale la specifica.
   nella galassia). Obiettivo scelto da chi crea (`crews.obiettivo`): `settimana` (pianeta, come prima), `traguardo` (pianeta, sistema o
   galassia della galassia aperta: satelliti in `meta_sat`, avanzamento per membro con `dextera_crew_traguardo`, solo conteggi dei satelliti
   accesi, solo ai membri), `libero` (contributi su tutto: righe `crew_weeks` con pianeta `tutti`). SQL `20270124090000_dextera_flotta_dextera.sql`
-  da applicare dopo la pubblicazione. Prove: `flotta_dextera_rls.mjs` (PGlite) e `flotta_dextera.mjs` (browser) nelle note.
+  applicato dall'autore il 16/12/2026. Prove: `flotta_dextera_rls.mjs` (PGlite) e `flotta_dextera.mjs` (browser) nelle note.
+  v0.207.0 (scelte dell'autore del 16/12/2026): gestionale semplice per ruolo, un solo menu che si accorcia scendendo di ruolo. DEX, Struttura,
+  Universo e Pacchetti solo nel menu del super amministratore (`SUPER_TABS`; sul server per ora solo DEX è del super; poi le voci per ruolo
+  si potranno cambiare dal gestionale, rilascio successivo). Segreteria invariata (10 voci). Chi lavora nell'ente ha nel menu le sezioni
+  dell'ente (`sezioniEnte()`/`enteMenu()` in `admin/enti.js`, voci `esub`/`eopen`), niente linguette nella scheda; con più enti li sceglie
+  nel menu. Referente: tutto tranne il marchio; amministrazione: persone, studenti, privacy, incassi; LDM: classi, casate, badge, archivio,
+  cosa si vede; collaboratore: panoramica e studenti in sola lettura; docente: solo «Le mie classi». SQL
+  `20270125090000_dextera_gestionale_ruoli.sql` da applicare dopo la pubblicazione: permesso `leggi_studenti` (referente, amministrazione,
+  collaboratore) per elenco e scheda degli studenti; email, matricola e anagrafica solo a referente e amministrazione dell'ente
+  (`private.ente_dati_personali`). Prove: `gestionale_ruoli_rls.mjs` (PGlite) e `gestionale_menu.mjs` nelle note.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

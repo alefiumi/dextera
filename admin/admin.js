@@ -17,7 +17,7 @@ import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,mess
 import {initLms,LMS_HINT,probeG2,dashHtml,loadDash,utentiListHtml,utentiSubmit,loadUtenti,casateHtml,loadCasate,stagioniHtml,loadStagioni,classiHtml,loadClassi,registroHtml,loadRegistro,lmsSubmit,lmsChange,lmsClick} from './lms.js';
 import {initSegr,SEGR_HINT,loadAnag,anagHtml,anagSubmit,impHtml,segrChange,segrClick} from './segreteria.js';
 import {initDoc,loadDoc,loadAtt,docHtml,attHtml,docClick,docSubmit,docInput,loadUserDoc,userDocHtml} from './documenti.js';
-import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange} from './enti.js';
+import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange,enteMenu} from './enti.js';
 import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit} from './universo.js';
 import {initOfferta} from './offerta.js';
 import {initScambio} from './scambio.js';
@@ -241,9 +241,15 @@ const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Universo',[['uni','�
 // segreteria: persone, classi, messaggi e registro (il server le nega il resto)
 const SEGR_TABS=['dash','utenti','nacc','classi','enti','isc','doc','att','msg','log'];
 // v0.172.1 (scelta dell'autore): le battute di DEX solo per il super amministratore (anche sul server: private.solo_superadmin)
-const SUPER_TABS=['dex'];
+// v0.207.0 (scelta dell'autore del 16/12/2026): anche Struttura, Universo e Pacchetti solo nel menu del super amministratore
+const SUPER_TABS=['dex','str','uni','pk'];
 const ridotto=()=>(V.teacher||!!V.enteStaff)&&!V.segrOrAdmin;
-const navList=()=>ridotto()?[[V.teacher?'Docente':'Ente',[...(V.teacher?[['classi','🏫','Le mie classi']]:[]),...(V.enteStaff?[['enti','🏢',V.enteStaff.length===1?'Il mio ente':'I miei enti']]:[])]]]:V.segr?NAV.map(([g,it])=>[g,it.filter(x=>SEGR_TABS.includes(x[0]))]).filter(g=>g[1].length):V.super?NAV:NAV.map(([g,it])=>[g,it.filter(x=>!SUPER_TABS.includes(x[0]))]);
+// v0.207.0: chi lavora nell'ente ha nel menu i suoi enti (se più d'uno) e le sezioni di quello aperto ('eo:<id>', 'es:<sezione>')
+function enteNav(){
+ const M=enteMenu();if(!M)return [['Ente',[['enti','🏢',V.enteStaff.length===1?'Il mio ente':'I miei enti']]]];
+ return [...(M.list.length>1?[['I miei enti',M.list.map(x=>['eo:'+x.id,'🏢',x.nome])]]:[]),...(M.open&&M.items.length?[[M.nome||'Ente',M.items.map(([k,ic,t])=>['es:'+k,ic,t])]]:[])];
+}
+const navList=()=>ridotto()?[...(V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:[]),...(V.enteStaff?enteNav():[])]:V.segr?NAV.map(([g,it])=>[g,it.filter(x=>SEGR_TABS.includes(x[0]))]).filter(g=>g[1].length):V.super?NAV:NAV.map(([g,it])=>[g,it.filter(x=>!SUPER_TABS.includes(x[0]))]);
 const TNAME=Object.fromEntries(NAV.flatMap(g=>g[1].map(([k,ic,t])=>[k,ic+' '+t])));
 function navExtra(k){
  const c=V.conta||{},n=(c.errori||0)+(c.gruppi||0);
@@ -290,7 +296,7 @@ const GUIDA=[
 const SEGR_UTENTI='Cerca e filtra le persone (anche per nome, cognome, telefono o matricola), esporta il CSV con email e anagrafica e importa l\'anagrafica da un CSV. Nella scheda di una persona: anagrafica, accesso (conferma dell\'email, nuova password, scollega), accessi ai contenuti e messaggio.';
 const GUIDA_DOC=[
  {ic:'🏫',t:'Le tue classi',k:'classi',x:'Qui trovi le classi in cui sei docente: apri una classe per vedere l\'avanzamento degli studenti (satelliti accesi, XP, ultima attività) e scaricare il CSV.'},
- {ic:'🏢',t:'Il tuo ente',k:'enti',x:'Qui trovi l\'ente di cui fai parte: membri con nome utente e nome e cognome (mai l\'email), posti usati, classi e iscrizioni. Il referente toglie un membro e cambia il codice; il link d\'ingresso con il QR porta le persone dritte nella loro galassia.'},
+ {ic:'🏢',t:'Il tuo ente',k:'enti',el:'#nav [data-a=esub],#nav [data-a=eopen],#nav button[data-v="enti"]',x:'Nel menu trovi le sezioni del tuo ente, solo quelle del tuo ruolo: per esempio Studenti, Classi, Casate, Badge, Incassi. Se lavori in più enti, prima scegli l\'ente. Gli studenti li vedi con nome utente e nome e cognome; l\'email solo il referente e l\'amministrazione dell\'ente.'},
  {ic:'✅',t:'Fatto!',el:'#nav [data-a=guida]',x:'Per rivedere questa spiegazione tocca <b>❓ Guida</b>.'}
 ];
 const guidaKey=()=>ridotto()?'dextera-guida-docente':V.segr?'dextera-guida-segreteria':'dextera-guida-admin';
@@ -298,7 +304,7 @@ function guidaVista(){try{const v=JSON.parse(localStorage.getItem(guidaKey())||'
 function runGuida(come){
  if(tourOpen()||!V.user)return;
  const menu0=V.menu,openMenu=()=>{if(innerWidth<900&&!V.menu){V.menu=true;render();}};
- const steps=(ridotto()?GUIDA_DOC.filter(s=>!s.k||navList()[0][1].some(x=>x[0]===s.k)):V.segr?GUIDA.filter(s=>!s.k||SEGR_TABS.includes(s.k)).map(s=>s.k==='utenti'?{...s,x:SEGR_UTENTI}:s.k==='nacc'?{...s,x:'Crea gli account di studenti e docenti delle classi, uno alla volta o da un elenco CSV, con una password temporanea da consegnare. Puoi metterli subito in una classe e iscriverli a un\'offerta.'}:s):V.super?GUIDA:GUIDA.filter(s=>!SUPER_TABS.includes(s.k))).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
+ const steps=(ridotto()?GUIDA_DOC.filter(s=>!s.k||(s.k==='enti'?!!V.enteStaff:s.k==='classi'&&!!V.teacher)):V.segr?GUIDA.filter(s=>!s.k||SEGR_TABS.includes(s.k)).map(s=>s.k==='utenti'?{...s,x:SEGR_UTENTI}:s.k==='nacc'?{...s,x:'Crea gli account di studenti e docenti delle classi, uno alla volta o da un elenco CSV, con una password temporanea da consegnare. Puoi metterli subito in una classe e iscriverli a un\'offerta.'}:s):V.super?GUIDA:GUIDA.filter(s=>!SUPER_TABS.includes(s.k))).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
  startTour({steps,label:'Guida del gestionale',fallback:()=>[...document.querySelectorAll('#nav [data-a=guida],[data-a=menu]')].find(e=>e.getClientRects().length),onEnd:why=>{
   try{localStorage.setItem(guidaKey(),JSON.stringify({v:GUIDA_V,t:new Date().toISOString(),come:come==='prima'?why:come}));}catch(e){}
   if(V.menu!==menu0){V.menu=menu0;render();}
@@ -351,11 +357,13 @@ function autoGuida(){
 const backBar=()=>{const b=(V.back||[]).at(-1);return b&&b.tab!==V.tab?`<div class="row backbar"><button type="button" class="btn" data-a="back">← Torna a ${esc((TNAME[b.tab]||b.tab).replace(/^\S+ /,''))}</button></div>`:'';};
 function draw(){
  const nav=navList();
- const cur=ridotto()?(V.tab==='enti'?'🏢 '+(V.enteStaff?.length===1?'Il mio ente':'I miei enti'):'🏫 Le mie classi'):TNAME[V.tab]||'';
+ const em=ridotto()&&V.tab==='enti'?enteMenu():null,es=em?.open?em.items.find(x=>x[0]===em.sub):null;
+ const cur=ridotto()?(V.tab==='enti'?(es?es[1]+' '+(em.nome?em.nome+' · ':'')+es[2]:'🏢 '+(V.enteStaff?.length===1?'Il mio ente':'I miei enti')):'🏫 Le mie classi'):TNAME[V.tab]||'';
  const body=ridotto()?(V.tab==='enti'?entiHtml():classiHtml()):V.tab==='enti'?entiHtml():V.tab==='uni'?universoHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
   :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():V.tab==='arc'?archivioHtml():segHtml();
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
-  <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>`<li><button data-a="tab" data-v="${k}" aria-pressed="${V.tab===k}"${V.tab===k?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`).join('')}</ul>`).join('')}
+  <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>{const M=k.slice(0,3),x=k.slice(3),on=M==='es:'?V.tab==='enti'&&V.en?.sub===x:M==='eo:'?V.tab==='enti'&&V.en?.open===x:V.tab===k;
+   return `<li><button ${M==='es:'?`data-a="esub" data-v="${esc(x)}"`:M==='eo:'?`data-a="eopen" data-id="${esc(x)}"`:`data-a="tab" data-v="${k}"`} aria-pressed="${on}"${on?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`;}).join('')}</ul>`).join('')}
    <button type="button" class="btn nguide" data-a="guida">❓ Guida</button><button type="button" class="btn nguide" data-a="glossario">📖 Glossario</button>
    <p class="nacc small mut">${esc(V.user&&V.user.email||'')}${V.super?'<br>⭐ Super amministratore':V.segr?'<br>Segreteria':ridotto()?'':'<br>Amministratore'}</p><button class="btn nout" data-a="out">Esci (anche dall'app in questo browser)</button>
    <p class="nver small mut">${V.aver?'Dextera alpha v'+esc(V.aver):''}</p></nav>
@@ -1032,6 +1040,7 @@ document.addEventListener('click',async e=>{
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
  if(a.startsWith('is')){e.preventDefault();await iscrClick(a,b);return;}
+ if((a==='esub'||a==='eopen')&&b.closest('#nav')){V.menu=false;if(V.tab!=='enti'){V.tab='enti';V.back=[];savePref();if(a==='esub')render();}} // v0.207.0: sezioni dell'ente nel menu
  if(/^e[a-z]/.test(a)&&await entiClick(a,b)){e.preventDefault();return;}
  if(a.startsWith('dc')){e.preventDefault();await docClick(a,b);return;}
  if(a.startsWith('sg')){e.preventDefault();if(await segrClick(a)===true&&V.g2)loadUtenti();return;}
@@ -1064,6 +1073,7 @@ document.addEventListener('click',async e=>{
 // cambio di sezione (menu, e dall'Universo verso enti, struttura e DEX con o: {ente, sub, nuovo, scope})
 // v0.194.0: chi passa da una sezione all'altra con un link (non dal menu) trova «← Torna a …» (V.back: sezione, scorrimento, pulsante da cui era partito)
 async function goTab(t,o={}){
+ if(!V.super&&SUPER_TABS.includes(t)){status('Questa sezione la vede solo il super amministratore.',true);return;} // v0.207.0
  if(o.link){const fe=o.from&&document.querySelector(o.from);(V.back||(V.back=[])).push({tab:V.tab,y:scrollY,from:o.from||null,ft:fe?Math.round(fe.getBoundingClientRect().top):null});if(V.back.length>10)V.back.shift();}
  else if(!o.indietro)V.back=[];
  V.tab=t;V.chosen=true;V.menu=false;savePref();

@@ -51,7 +51,7 @@ function avanz(nodi,g){
 /* ---------- 📋 Studenti ---------- */
 export function studentiHtml(d,ref){
  const s=S();
- if(!ref)return '<div class="box"><h3>📋 Studenti</h3><p class="mut">Il riepilogo degli studenti lo vedono il referente e gli amministratori.</p></div>';
+ if(!ref)return '<div class="box"><h3>📋 Studenti</h3><p class="mut">Il riepilogo degli studenti lo vedono il referente, l\'amministrazione e il collaboratore dell\'ente e gli amministratori.</p></div>';
  if(s.ente!==d.id||!s.rie)return '<div class="box"><h3>📋 Studenti</h3><p class="mut">Carico…</p></div>';
  if(s.rie.err)return `<div class="box"><h3>📋 Studenti</h3><p class="msg err">${e_(s.rie.err)}</p></div>`;
  if(s.open)return schedaHtml(d);

@@ -25,7 +25,8 @@ const FUNZ={offerta:'Offerta delle galassie (🌐 Cosa si vede)',casate:'Casate 
 const LIM={amministrazione:'Amministrazione',ldm:'LDM',docente:'Docenti',collaboratore:'Collaboratori',classi:'Classi non archiviate'};
 const DELEGA=['amministrazione','ldm','docente','collaboratore'];
 const FRASE={referente:'referente',amministrazione:'nell\'amministrazione',ldm:'learning development manager',docente:'docente',collaboratore:'collaboratore'};
-const PERM={amministrazione:['vedi','studenti','pagamenti'],ldm:['vedi','contenuti','offerta','casate','badge','classi'],collaboratore:['vedi']};
+// v0.207.0: leggi_studenti = elenco e scheda degli studenti (il collaboratore in sola lettura, senza email né anagrafica)
+const PERM={amministrazione:['vedi','studenti','leggi_studenti','pagamenti'],ldm:['vedi','contenuti','offerta','casate','badge','classi'],collaboratore:['vedi','leggi_studenti']};
 const FPERM={offerta:'offerta',casate:'casate',badge:'badge',classi:'classi',pagamenti:'incassi'};
 export const funz=(d,f)=>d?.contratto?.funzioni?.[f]!==false;
 export function puo(d,p){

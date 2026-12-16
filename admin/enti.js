@@ -83,19 +83,36 @@ export async function entiStaffMiei(sb){
 
 /* ---------- disegno ---------- */
 const solo=()=>!!H.V.enteStaff&&!H.V.segrOrAdmin;
+/* v0.207.0 (scelte dell'autore del 16/12/2026): un solo elenco delle sezioni dell'ente, per ruolo e funzioni del contratto. Per chi lavora
+   nell'ente le sezioni sono le voci del menu a sinistra (enteMenu); per amministratori e segreteria le linguette della scheda.
+   Referente: tutto tranne il marchio; amministrazione: persone, studenti, privacy, incassi; LDM: classi, casate, badge, archivio, cosa si vede;
+   collaboratore: panoramica e studenti in sola lettura. Il server controlla comunque ogni funzione (private.ente_puo). */
+export function sezioniEnte(d){
+ const adm=d?.mio_ruolo==='admin',ref=adm||d?.mio_ruolo==='referente',P=p=>puo(d,p);
+ return [['gen',solo()?'📊':'🏢',solo()?'Panoramica':'Ente e contratto'],...(ref||P('studenti')?[['pers','👥','Persone e staff']]:[]),
+  ...(P('leggi_studenti')?[['stud','📋','Studenti']]:[]),...(P('classi')?[['cls','🏫','Classi']]:[]),...(P('casate')?[['cas','✨','Casate']]:[]),
+  ...(P('badge')?[['badge','🏅','Badge']]:[]),...(ref||P('studenti')?[['priv','🔒','Privacy']]:[]),...(P('contenuti')?[['arc','🗄','Archivio']]:[]),
+  ...(ref||P('offerta')?[['vista','🌐','Cosa si vede']]:[]),...(adm?[['marchio','🎨','Marchio e app']]:[]),...(adm||d?.incassa&&P('pagamenti')?[['soldi','🧾','Incassi']]:[])];
+}
+// menu di chi lavora nell'ente: i suoi enti e le sezioni di quello aperto (null finché l'elenco non c'è)
+export function enteMenu(){
+ const en=H.V.en;if(!en||!en.list)return null;
+ const d=en.det&&!en.det.err&&en.det.id===en.open?en.det:null,items=d?sezioniEnte(d):[];
+ return {list:en.list,open:en.open,nome:d?.nome||en.list.find(x=>x.id===en.open)?.nome||'',items,sub:items.some(x=>x[0]===en.sub)?en.sub:'gen'};
+}
 export function entiHtml(){
  const V=H.V,en=E();
  const titolo=solo()?(en.list?.length===1?'Il mio ente':'I miei enti'):'Enti';
  if(en.list==null)return `<div class="box"><h2>${titolo}</h2><p class="mut">Carico…</p></div>`;
  if(en.missing)return `<div class="box"><h2>${titolo}</h2><p class="msg err">${e_(en.err)}</p></div>`;
- const one=solo()&&en.list.length===1;
+ const one=solo(); // v0.207.0: chi lavora nell'ente sceglie l'ente e la sezione dal menu
  return `<div class="cols">${one?'':`<div class="box"><h2>${titolo}</h2>
   ${en.err?`<p class="msg err">${e_(en.err)}</p>`:''}
   ${solo()?'<p class="small mut">Gli enti di cui fai parte nel gestionale.</p>':`<p class="small mut">Un ente è un cliente (scuola, accademia, azienda) che compra una o più galassie. Le persone entrano nell'ente con il suo codice dalle impostazioni dell'app (⚙️ → Enti) o dal link d'ingresso; ognuna occupa un posto. Per offrire una galassia solo a loro, segnala «riservata» in 🌌 Universo.</p>
   <div class="row"><button class="btn acc" data-a="enew">＋ Nuovo ente</button></div>`}
   ${en.edit&&!solo()?enteForm(en.edit):''}
   ${en.list.length?`<ul class="list">${en.list.filter(x=>!inCestino('ente',x.id)).map(x=>`<li><button data-a="eopen" data-id="${e_(x.id)}" aria-current="${en.open===x.id}"><span><b>${e_(x.nome)}</b>${x.archiviato?' · archiviato':x.valido===false?' · contratto non attivo':''}<br><span class="small mut">${x.ruolo?e_(x.ruolo==='referente'?'Referente':'Collaboratore'):(x.percorsi||[]).map(p=>e_(pn(p))).join(', ')||'Nessuna galassia'}</span></span>${x.usati!=null?`<span class="small mut num">${H.N(x.usati)}${x.posti?' / '+H.N(x.posti):''} posti</span>`:''}</button></li>`).join('')}</ul>`:`<p class="mut">${solo()?'Non sei nello staff di nessun ente.':'Nessun ente.'}</p>`}
- </div>`}<div id="endet">${en.open?enteDet():''}</div></div>`;
+ </div>`}<div id="endet">${en.open?enteDet():solo()?'<div class="box"><h2>I miei enti</h2><p class="mut">Scegli l\'ente nel menu.</p></div>':''}</div></div>`;
 }
 function enteForm(x){
  const V=H.V,sel=new Set(x.percorsi||[]);
@@ -144,19 +161,19 @@ function enteDet(){
    ${find.res?find.res.length?`<ul class="mlist">${find.res.map(p=>`<li class="row sp"><span><b>${e_(p.nome||'(senza nome)')}</b> <span class="small mut">${e_(p.email||'')}</span></span><span class="row"><button class="btn" data-a="emembro" data-id="${e_(p.id)}">Membro</button><button class="btn" data-a="estaff" data-r="referente" data-id="${e_(p.id)}">Referente</button><button class="btn" data-a="estaff" data-r="collaboratore" data-id="${e_(p.id)}">Collaboratore</button></span></li>`).join('')}</ul>`:'<p class="mut">Nessuno trovato.</p>':''}
    <p class="small mut">Membro: occupa un posto (qui si può superare il numero di posti). Referente e collaboratore: entrano nel gestionale con la sola voce «Il mio ente» (il referente toglie membri e cambia il codice).</p></div>`:''}`;
  // v0.193.0: la scheda è divisa in schede (scelta dell'autore del 16/12/2026: prima era un'unica pagina lunghissima)
- const SUB=[['gen','Ente e contratto'],['pers','Persone e staff'],...(P('studenti')?[['stud','📋 Studenti']]:[]),...(adm||funz(d,'classi')?[['cls','🏫 Classi']]:[]),...(P('casate')?[['cas','✨ Casate']]:[]),...(adm||funz(d,'badge')?[['badge','🏅 Badge']]:[]),['priv','🔒 Privacy'],...(P('contenuti')?[['arc','🗄 Archivio']]:[]),['vista','🌐 Cosa si vede'],...(adm?[['marchio','🎨 Marchio e app']]:[]),...(adm||d.incassa&&d.mio_ruolo!=='ldm'?[['soldi','🧾 Incassi']]:[])];
+ const SUB=sezioniEnte(d).map(([k,ic,t])=>[k,ic+' '+t]);
  const sub=SUB.some(x=>x[0]===en.sub)?en.sub:'gen';
  const pers=personeHtml(d,P('studenti'),adm,m);
  const isc=(d.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte dell'ente</h3><div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Stato</th><th scope="col">Aggiornata</th></tr></thead>
   <tbody>${d.iscrizioni.map(i=>`<tr><th scope="row">${e_(i.nome||'—')}</th><td>${e_(i.offerta)}</td><td>${e_(i.stato)}</td><td>${e_(H.dt(i.il))}</td></tr>`).join('')}</tbody></table></div></div>`:'';
  const soldi=`${adm?intestHtml(d):''}${d.incassa&&(d.rate||[]).length?rateHtml(d,P('pagamenti')):d.incassa?'<div class="box"><h3>💶 Pagamenti</h3><p class="mut">Nessuna rata: collega un\'offerta all\'ente e conferma le iscrizioni.</p></div>':''}`;
  return `${top}
-  <div class="seg tabs" role="group" aria-label="Parti della scheda dell'ente">${SUB.map(([k,t])=>`<button type="button" data-a="esub" data-v="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div></div>
+  ${solo()?'':`<div class="seg tabs" role="group" aria-label="Parti della scheda dell'ente">${SUB.map(([k,t])=>`<button type="button" data-a="esub" data-v="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div>`}</div>
  ${sub==='gen'?`<div class="box">${kv}${qrH}${modH}</div>`+contrattoHtml(d):''}
  ${sub==='pers'?`<div class="box"><h3>Staff dell'ente nel gestionale</h3>${d.contratto||!adm?staffHtml(d):staffH}${findH}</div>`+pers+isc:''}
  ${sub==='cls'?classiHtml(d):''}
  ${sub==='cas'?enteCasateHtml(d.id,P('casate')):''}
- ${sub==='stud'?studentiHtml(d,P('studenti')):''}${sub==='badge'?badgeHtml(d,P('badge')):''}${sub==='priv'?privacyHtml(d,ref):''}${sub==='arc'?archivioHtml(d.id):''}
+ ${sub==='stud'?studentiHtml(d,P('leggi_studenti')):''}${sub==='badge'?badgeHtml(d,P('badge')):''}${sub==='priv'?privacyHtml(d,ref):''}${sub==='arc'?archivioHtml(d.id):''}
  ${sub==='vista'?(offertaManca(d.id)&&adm?vistaHtml(d):`<div class="box" aria-labelledby="eo-t"><h3 id="eo-t">🌐 Cosa si vede</h3><p class="small mut">Le galassie dell'ente e a chi si offrono sul suo dominio e a chi ne fa parte: lo stesso menu dell'app madre. Valgono subito.${P('offerta')?'':funz(d,'offerta')?' Le cambia il referente, l\'LDM o l\'amministrazione di Dextera.':' Spenta nel contratto: la cambia l\'amministrazione di Dextera.'}</p>${offertaHtml(d.id,{puo:P('offerta'),dove:'ente'})}</div>`):''}${sub==='marchio'?marchioHtml(d)+appHtml(d):''}${sub==='soldi'?soldi:''}`;
 }
 function personeHtml(d,ref,adm,m){

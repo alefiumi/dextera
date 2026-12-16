@@ -3,7 +3,7 @@
    - «📋 Studenti»: riepilogo di tutti gli studenti con tutti i dati (email compresa), esportabile in CSV, e scheda completa di ognuno
      (dati personali, XP per galassia, satelliti ed esami, partite, giorni di studio, casata, badge, classi, iscrizioni); «Togli dall'ente».
      Solo referente, amministratori e segreteria.
-   - «🏅 Badge»: badge dell'ente, con tipo e soglia (si prendono nell'app, contati nelle galassie dell'ente) o a mano (li dà il referente).
+   - «🏅 Badge»: badge dell'ente (v0.201.0: filtro tutti / globali / per galassia; dall'Universo ci porta «🏅 Badge dell'ente» di ogni galassia), con tipo e soglia (si prendono nell'app, contati nelle galassie dell'ente) o a mano (li dà il referente).
      Li creano, modificano e cancellano referente, amministratori e segreteria; i collaboratori li vedono.
    - «🔒 Privacy»: informativa dell'ente (testo libero del referente); chi è nell'ente la legge nell'app e dichiara di averla letta.
    - «Aggiungi con l'email»: il referente mette nell'ente una persona che ha già l'account. */
@@ -11,7 +11,7 @@ import {TIPI_NOMI} from '../js/badge-dati.js';
 import {percorsoInfo} from './lms.js';
 let H=null;
 export function initStudenti(h){H=h;}
-const S=()=>H.V.sd||(H.V.sd={ente:null,rie:null,stud:null,open:null,q:'',ord:'nome',bad:null,bedit:null,bgive:null,err:'',info:{}});
+const S=()=>H.V.sd||(H.V.sd={ente:null,rie:null,stud:null,open:null,q:'',ord:'nome',bad:null,bedit:null,bgive:null,bfil:'',err:'',info:{}});
 const e_=s=>H.esc(s);
 const SQL='supabase/migrations/20270121090000_dextera_ente_c2.sql';
 const missing=e=>/PGRST202|Could not find the function|does not exist/i.test(((e&&e.code)||'')+' '+((e&&e.message)||''));
@@ -28,7 +28,9 @@ const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 
 /* ---------- caricamento ---------- */
 export async function loadSub(ente,sub){
- const s=S();if(s.ente!==ente){Object.assign(s,{ente,rie:null,stud:null,open:null,bad:null,bedit:null,bgive:null,err:''});}
+ const s=S();if(s.ente!==ente){Object.assign(s,{ente,rie:null,stud:null,open:null,bad:null,bedit:null,bgive:null,bfil:'',err:''});}
+ // v0.201.0: dall'Universo («🏅 Badge dell'ente» su una galassia) si arriva con il filtro già sulla galassia
+ if(sub==='badge'&&H.V.sdFil!=null){s.bfil=H.V.sdFil;H.V.sdFil=null;}
  if(sub==='stud'){s.rie=null;H.render();
   const {data,error}=await H.V.sb.rpc('dextera_ente_riepilogo',{p_ente:ente});if(s.ente!==ente)return;
   if(error){s.rie={err:err(error)};H.render();return;}
@@ -113,7 +115,11 @@ export function badgeHtml(d,ref){
  const s=S();
  if(s.ente!==d.id||!s.bad)return '<div class="box"><h3>🏅 Badge</h3><p class="mut">Carico…</p></div>';
  if(s.bad.err)return `<div class="box"><h3>🏅 Badge</h3><p class="msg err">${e_(s.bad.err)}</p></div>`;
- const L=s.bad.badge||[],G=s.bad.galassie||[];
+ const T=s.bad.badge||[],G=[...new Set([...(s.bad.galassie||[]),...T.map(b=>b.percorso).filter(Boolean),...(s.bfil&&s.bfil!=='*'?[s.bfil]:[])])];
+ // v0.201.0: filtro della vista: tutti, globali (valgono in tutte le galassie dell'ente) oppure i soli badge di una galassia
+ const L=T.filter(b=>!s.bfil?true:s.bfil==='*'?!b.percorso:b.percorso===s.bfil);
+ const nG=g=>T.filter(b=>b.percorso===g).length;
+ const fil=`<label class="f">Mostra<select id="sdbfil">${[['','Tutti i badge ('+T.length+')'],['*','Globali: tutte le galassie dell\'ente ('+T.filter(b=>!b.percorso).length+')'],...G.map(g=>[g,'Galassia '+pn(g)+' ('+nG(g)+')'])].map(([k,t])=>`<option value="${e_(k)}"${s.bfil===k?' selected':''}>${e_(t)}</option>`).join('')}</select></label>`;
  const card=b=>`<li class="item"><div class="row sp"><span><span aria-hidden="true">${e_(b.icona)}</span> <b>${e_(b.nome)}</b>${b.attivo?'':' <span class="pill">spento</span>'}<br>
    <span class="small">${e_(b.desc)}</span><br><span class="small mut">${b.tipo?`${e_(TIPI_NOMI[b.tipo]||b.tipo)} ≥ ${H.N(b.soglia)} (si prende da solo nell'app)`:'A mano: lo dà il referente'}${b.percorso?' · solo '+e_(pn(b.percorso)):''}${b.titolo?' · titolo «'+e_(b.titolo)+'»':''} · ${H.N((b.persone||[]).length)} ${(b.persone||[]).length===1?'persona':'persone'}</span></span>
    ${ref?`<span class="row">${b.tipo?'':`<button class="btn mini" data-a="sdbgive" data-id="${e_(b.id)}">🎁 Dai o togli</button>`}<button class="btn mini" data-a="sdbedit" data-id="${e_(b.id)}">✏️ Modifica</button><button class="btn mini" data-a="sdbdel" data-id="${e_(b.id)}" data-n="${e_(b.nome)}">🗑 Cancella</button></span>`:''}</div>
@@ -121,7 +127,8 @@ export function badgeHtml(d,ref){
    ${s.bgive===b.id?giveHtml(b):''}</li>`;
  return `<div class="box" aria-labelledby="sdb-t"><h3 id="sdb-t">🏅 Badge dell'ente</h3>
   <p class="small mut">Si vedono solo nell'ente (nell'app, nel profilo degli studenti). Con «che cosa conta» e una soglia si prendono da soli: gli XP contano solo nelle galassie dell'ente (o nella galassia scelta); partite, serie, risposte giuste e maestria sono quelle di tutto lo studio. Senza, sono «a mano»: li dai tu a chi vuoi (per esempio «Miglior tutor del mese») e la persona riceve una notifica.</p>
-  ${L.length?`<ul class="mlist">${L.map(card).join('')}</ul>`:'<p class="mut">L\'ente non ha ancora badge suoi.</p>'}
+  ${T.length?fil:''}
+  ${L.length?`<ul class="mlist">${L.map(card).join('')}</ul>`:`<p class="mut">${T.length?'Nessun badge con questo filtro.':'L\'ente non ha ancora badge suoi.'}</p>`}
   ${ref?(s.bedit?formHtml(d,G):'<div class="row"><button class="btn" data-a="sdbnew">＋ Nuovo badge</button></div>'):''}</div>`;
 }
 function formHtml(d,G){
@@ -174,7 +181,7 @@ export async function studClick(a,b){
   case 'sdback':{const id=s.open;s.open=null;s.stud=null;H.render();document.querySelector(`[data-a=sdopen][data-id="${CSS.escape(id||'')}"]`)?.focus();}return true;
   case 'sdcsv':csv();return true;
   case 'sdload':await loadSub(ente,'stud');return true;
-  case 'sdbnew':s.bedit={nuovo:true,attivo:true};H.render();H.$('sdbform')?.nome?.focus();return true;
+  case 'sdbnew':s.bedit={nuovo:true,attivo:true,percorso:s.bfil&&s.bfil!=='*'?s.bfil:null};H.render();H.$('sdbform')?.nome?.focus();return true;
   case 'sdbedit':{const x=(s.bad?.badge||[]).find(y=>y.id===b.dataset.id);if(x){s.bedit={...x,nuovo:false};H.render();H.$('sdbform')?.nome?.focus();}}return true;
   case 'sdbcancel':s.bedit=null;H.render();return true;
   case 'sdbgive':s.bgive=b.dataset.id||null;H.render();return true;
@@ -211,5 +218,6 @@ export function studChange(el){
  const s=S();
  if(el.id==='sdq'){s.q=el.value;H.render();H.$('sdq')?.focus();return true;}
  if(el.id==='sdord'){s.ord=el.value;H.render();H.$('sdord')?.focus();return true;}
+ if(el.id==='sdbfil'){s.bfil=el.value;s.bgive=null;H.render();H.$('sdbfil')?.focus();return true;}
  return false;
 }

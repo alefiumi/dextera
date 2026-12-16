@@ -54,7 +54,7 @@ function enteBox(e){
   const chi=[c?'ai membri dell\'ente (e a referenti e collaboratori)':'',f?(ospGr?'sul dominio dell\'ente a tutti, anche senza account':'sul dominio dell\'ente a chi ha l\'account')+'; a chi è nell\'ente anche in Dextera':''].filter(Boolean).join('; ');
   const vet=vt.has(g)?('a chi non la apre, con il lucchetto'+(v.vetrina_ospiti?' (anche senza account)':' (solo con account)')):'no';
   return galassiaCard(g,tags,[['Si apre',esc(chi)],['Vetrina',esc(vet)]],
-   `<button class="btn" data-a="ugvista" data-id="${esc(e.id)}">🌐 Cosa si vede…</button><button class="btn" data-a="ugstr" data-id="${esc(g)}">🧭 Contenuti in Struttura →</button>`);};
+   `<button class="btn" data-a="ugvista" data-id="${esc(e.id)}">🌐 Cosa si vede…</button><button class="btn" data-a="ugbadge" data-id="${esc(e.id)}" data-v="${esc(g)}">🏅 Badge dell'ente →</button><button class="btn" data-a="ugstr" data-id="${esc(g)}">🧭 Contenuti in Struttura →</button>`);};
  const ospiti=!v?'':v.gratis_ospiti===false?'Senza account non si vede nessuna galassia.':gr.size?'Senza account si vedono le gratuite.':'Senza account: solo l\'invito ad accedere.';
  return `<div class="box" data-ente="${esc(e.id)}" aria-labelledby="uve-${esc(e.id)}"><h2 id="uve-${esc(e.id)}">🏢 ${esc(e.nome)}</h2>
   <p class="small mut">${esc(e.id)}${e.dominio?' · <code>'+esc(e.dominio)+'</code>':''}${e.usati!=null?' · '+H.N(e.usati)+(e.posti?' / '+H.N(e.posti):'')+' posti':''}${v?' · '+esc(ospiti):''}</p>
@@ -133,6 +133,8 @@ export async function universoClick(a,b){
  const from=pre+`[data-a="${a}"]`+(id?`[data-id="${CSS.escape(id)}"]`:'')+(b.dataset.v?`[data-v="${CSS.escape(b.dataset.v)}"]`:''),L={link:true,from};
  if(a==='ugo'){const q=`[data-gal="${CSS.escape(id)}"],[data-egal="${CSS.escape(id)}"]`;await H.go('uni',{link:true,from:`[data-a=ugo][data-id="${CSS.escape(id)}"]`,dove:q});document.querySelector(q)?.querySelector('button')?.focus();return;}
  if(a==='ugente'||a==='ugvista'){await H.go('enti',{...L,ente:id,sub:a==='ugvista'?'vista':'gen'});return;}
+ // v0.201.0: badge dell'ente filtrati sulla galassia
+ if(a==='ugbadge'){V.sdFil=b.dataset.v||'';await H.go('enti',{...L,ente:id,sub:'badge'});return;}
  if(a==='ugnew'){await H.go('enti',{...L,nuovo:true});return;}
  if(a==='uggal'){if(V.sx&&!V.sx.err){V.sx.sel='uni';V.sx.edit=null;}const q=`[data-sgal="${CSS.escape(id)}"]`;await H.go('str',{...L,dove:q});document.querySelector(q)?.querySelector('button')?.focus();return;}
  if(a==='ugstr'){if(V.sx&&!V.sx.err){V.sx.sel=id;V.sx.edit=null;}await H.go('str',{...L,dove:'#pan .tabs'});return;}

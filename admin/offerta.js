@@ -43,7 +43,7 @@ export function offertaHtml(ente,o){
   const righe=[['Si apre',esc(chi)],['Vetrina',esc(vet)],...(x.descrizione?[['Descrizione',esc(x.descrizione)]]:[])];
   const bt=`${o.puo?`<button class="btn" data-a="eoedit" data-e="${esc(ente)}" data-g="${esc(g)}">A chi si offre…</button>`:''}
    ${o.puo&&!x.comprata?`<button class="btn bad" data-a="eotogli" data-e="${esc(ente)}" data-g="${esc(g)}">Togli dall'ente</button>`:''}
-   ${o.dove==='uni'?`<button class="btn" data-a="ugstr" data-id="${esc(g)}">🧭 Contenuti in Struttura →</button>${mia?`<button class="btn" data-a="uggal" data-id="${esc(g)}">🌀 Galassia in Struttura →</button>`:''}${mia&&!H.V.segr?`<button class="btn" data-a="sxcedit" data-dove="uni" data-id="${esc(g)}">In Dextera…</button>`:''}`:''}`;
+   ${o.dove==='uni'?`<button class="btn" data-a="ugbadge" data-id="${esc(ente)}" data-v="${esc(g)}">🏅 Badge dell'ente →</button><button class="btn" data-a="ugstr" data-id="${esc(g)}">🧭 Contenuti in Struttura →</button>${mia?`<button class="btn" data-a="uggal" data-id="${esc(g)}">🌀 Galassia in Struttura →</button>`:''}${mia&&!H.V.segr?`<button class="btn" data-a="sxcedit" data-dove="uni" data-id="${esc(g)}">In Dextera…</button>`:''}`:''}`;
   const form=ED&&ED.ente===ente&&ED.gal===g?formHtml(ente,g,x):'';
   const html=sxPronta()?galassiaCard(g,tags,righe,bt):`<li class="ugal" data-egal="${esc(g)}"><div class="uhead"><span class="ulv"><span class="uic" aria-hidden="true">🌀</span><span class="unm"><b>${esc(gnome(g))}</b><span class="small mut">${esc(g)}</span></span></span> ${tags.join(' ')}</div>
    <dl class="kv small">${righe.map(([t,v])=>`<dt>${esc(t)}</dt><dd>${v}</dd>`).join('')}</dl><div class="row">${bt}</div></li>`;

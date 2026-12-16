@@ -4,6 +4,7 @@
    offline (js/struttura.js). Si può tornare a una versione di prima ed esportare una versione per riportarla nei file
    (atlante/build/importa_struttura.py). Domande e casi clinici (seconda parte) sono in admin/domande.js. */
 import {applica,indice,RISERVATI} from '../js/struttura.js';
+import {scambioHtml,scambioChange,scambioSubmit,leggiFile} from './scambio.js';
 import {dcHtml,dqFormHtml,dqControlli,dqClick,dqChange,dqToggle,dqSubmit,dqLeggi,casiDi,nomeRiga,quizFiles,casiFiles} from './domande.js';
 
 export const SQL6='supabase/migrations/20261205090000_dextera_struttura.sql',SQL7='supabase/migrations/20261206090000_dextera_domande.sql',SQL8='supabase/migrations/20270103090000_dextera_catalogo.sql';
@@ -76,9 +77,10 @@ function vista(righe=rowsOf()){
 }
 // nome di un percorso: bozza, poi file, poi id
 const catNome=(pid,W)=>(W||vista()).cat.find(x=>x.id===pid)?.nome||F.catAll.find(x=>x.id===pid)?.nome||pid;
-const rawNodi=pid=>F.perc[pid]?.nodi||[];
+export const rawNodi=pid=>F.perc[pid]?.nodi||[];
+export const vistaSx=r=>vista(r),RISERVATI_ID=RISERVATI;
 const corsoDi=(I,id)=>{let x=I.get(id);while(x&&x.par)x=I.get(x.par.id);return x?x.n:null;};
-const rawI=()=>F._ri||(F._ri=indice(F.mappa));
+export const rawI=()=>F._ri||(F._ri=indice(F.mappa));
 
 /* ---------- caricamento ---------- */
 export async function loadStruttura(){
@@ -167,10 +169,12 @@ export function strutturaHtml(){
   <p>${D.length?`<b>${D.length} ${D.length===1?'modifica':'modifiche'}</b> nella bozza non ancora ${D.length===1?'pubblicata':'pubblicate'}.`:'La bozza è uguale alla versione in uso.'}</p>
   ${C.E.length?`<div class="msg err" role="alert"><b>Da correggere prima di pubblicare</b><ul>${C.E.slice(0,30).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
   ${C.A.length?`<div class="msg"><b>Da controllare</b><ul>${C.A.slice(0,30).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
-  <div class="row"><button class="btn acc" data-a="sxpub"${D.length&&!C.E.length?'':' disabled'}>Pubblica…</button>${U?'<button class="btn" data-a="sxexp">Esporta per i file (JSON)</button>':''}</div></div>
+  <div class="row"><button class="btn acc" data-a="sxpub"${D.length&&!C.E.length?'':' disabled'}>Pubblica…</button><button class="btn" data-a="sxxexp">⬇ Esporta galassie…</button><button class="btn" data-a="sximp">⬆ Importa galassie…</button>
+   <input type="file" id="sximpfile" accept=".json,application/json" hidden></div></div>
+ ${scambioHtml()}
  ${X.edit?formHtml(X.edit):''}
  <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
-  <div class="seg tabs" role="group" aria-label="Galassie, mappa, percorso o domande"><button data-a="sxsel" data-v="uni" aria-pressed="${X.sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${X.sel==='mappa'}">Mappa dei corsi</button>${W0.cat.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${X.sel===p.id}">${esc(p.nome)}${p.nascosto?' 🙈':''}</button>`).join('')}<button data-a="sxsel" data-v="dc" aria-pressed="${X.sel==='dc'}">Domande e casi</button></div>
+  <div class="seg tabs" role="group" aria-label="Galassie, mappa, percorso o domande"><button data-a="sxsel" data-v="uni" aria-pressed="${X.sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${X.sel==='mappa'}">Mappa dei corsi</button>${W0.cat.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${X.sel===p.id}">${esc(p.nome)}${p.nascosto?' 🙈':''}</button>`).join('')}<button data-a="sxsel" data-v="dc" aria-pressed="${X.sel==='dc'}">Domande e casi</button><button data-a="sxcnew2" title="Crea una galassia nuova">＋ Nuova galassia</button></div>
   <p class="small mut">${X.sel==='uni'?'Le galassie (i percorsi) e che cosa contengono, fino alle attività, alle domande, ai testi e ai video. A chi si offrono si decide in 🌌 Universo.':X.sel==='mappa'?'La mappa dice che cosa c\'è in ogni corso: pianeti, satelliti, passi e le strutture di ogni passo. I percorsi scelgono che cosa includere.':X.sel==='dc'?'Domande e casi clinici si pubblicano insieme alla struttura.':'Il percorso sceglie quali corsi, pianeti, satelliti e passi della mappa includere, in che ordine e con quale caso clinico.'}</p>
   ${!['uni','mappa','dc'].includes(X.sel)?'<div class="row"><button class="btn" data-a="sxsel" data-v="uni">← Torna alle galassie</button></div>':''}
   ${X.sel==='uni'?uniHtml(W0):X.sel==='mappa'?mappaHtml():X.sel==='dc'?dcHtml():percHtml(X.sel)}</div>
@@ -344,6 +348,8 @@ export function strutturaInput(t){
  if(t.name==='id')delete t.dataset.auto;
 }
 export function strutturaChange(t){
+ if(t.id==='sximpfile'){if(t.files?.[0])leggiFile(t.files[0]);return;}
+ if(scambioChange(t))return;
  const X=S();if(!X)return;
  if(t.matches&&t.matches('details.sxc')){return;}
  if(dqChange(t))return;
@@ -381,16 +387,21 @@ export async function strutturaClick(a,b){
   else{const del=[E.id,...discendenti(E.id)].filter(i=>rowOf('mappa',i));for(const i of del){({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:i}));if(error)break;}}
   if(error){H.status(errS(error),true);return;}
   X.edit=null;await loadStruttura();H.say(vero?'Tolto dalla mappa nella bozza.':'Eliminato dalla bozza.');return;}
+ if(a==='sxcnew2'){X.sel='uni';X.edit={amb:'catalogo',tipo:'percorso',nuovo:true,id:'',f:{...catF(null),bozza:true}};redraw(true);return;}
  if(a.startsWith('sxc')&&a!=='sxcancel'){catClick(a,b);return;}
  if(a==='sxsave'){/* il modulo si invia da solo (evento submit) */return;}
  if(a==='sxpub'){pubDialog();return;}
  if(a==='sxexp'){esporta();return;}
+ if(a==='sxxexp'){X.xch={modo:'exp'};H.render();document.getElementById('sxx-t')?.focus();return;}
+ if(a==='sximp'){const i=document.getElementById('sximpfile');if(i){i.value='';i.click();}return;}
+ if(a==='sxxchiudi'){X.xch=null;H.render();document.querySelector('[data-a=sxxexp]')?.focus();return;}
  if(a==='sxrip'){ripristina(Number(b.dataset.v));return;}
 }
 const $f=()=>document.getElementById('sxform');
 function discendenti(id){const x=vista().I.get(id);if(!x)return [];const out=[];const go=n=>{for(const k of ['pianeti','satelliti','passi'])for(const c of n[k]||[]){out.push(c.id);go(c);}};go(x.n);return out;}
 const bad=(form,name,msg)=>{const i=form.elements[name];if(i){i.setAttribute('aria-invalid','true');i.focus();}H.status(msg,true);return false;};
 export async function strutturaSubmit(form){
+ if(scambioSubmit(form))return;
  const X=S(),V=H.V,E=X.edit;if(!E)return;
  if(E.kind)return dqSubmit(form);
  if(E.amb==='catalogo')return catSubmit(form);
@@ -671,7 +682,8 @@ export function catalogoHtml(ctx){
    <div class="row">${x.id==='base'?'':`<button class="btn" data-a="sxcvis" data-id="${esc(x.id)}">${x.nascosto?'👁 Mostra':'🙈 Nascondi'}</button>`}
     <button class="btn" data-a="sxcedit" data-dove="uni" data-id="${esc(x.id)}">A chi si offre…</button>
     <button class="btn" data-a="ugstr" data-id="${esc(x.id)}">🧭 Contenuti in Struttura →</button>
-    ${ctx.dex?`<button class="btn" data-a="ugdex" data-v="g:${esc(x.id)}">🪐 Battute di DEX →</button>`:''}</div></li>`;};
+    ${ctx.dai&&x.id!=='base'?`<button class="btn" data-a="ugdai" data-id="${esc(x.id)}">🏢 Dai agli enti…</button>`:''}
+    ${ctx.dex?`<button class="btn" data-a="ugdex" data-v="g:${esc(x.id)}">🪐 Battute di DEX →</button>`:''}</div>${ctx.extra?ctx.extra(x):''}</li>`;};
  return `<ul class="ugals">${W.cat.filter(x=>!(ctx.senza&&ctx.senza(x))).map(card).join('')}</ul>`;
 }
 

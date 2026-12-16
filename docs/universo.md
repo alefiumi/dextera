@@ -233,3 +233,16 @@ referente** (il collaboratore la vede soltanto).
   l'ente, una classe o un'iscrizione) e al massimo si mostrano in vetrina: «In Dextera…» ha solo «In vetrina su Dextera». «A chi si offre…»
   dell'ente ha le spunte come l'app madre (nascosta, riservata, vetrina) più le due «senza account» dell'ente; dal riquadro dell'ente
   «🌀 Galassia in Struttura →» porta alla sua scheda in Struttura.
+
+## 9. Esporta e importa galassie, una galassia a più enti (v0.198.0, richiesta dell'autore del 16/12/2026)
+
+- **Esporta** (Struttura → «⬇ Esporta galassie…»): si scelgono una o più galassie; il file ha tutto (scheda del catalogo, percorso,
+  materie con pianeti, satelliti e attività, quesiti, casi clinici dei moduli delle materie) come lo vede il gestionale, bozza compresa.
+  Serve come copia di riserva, per passare una galassia a un ente o farne una variante, e per riportarla nei file del codice (il file ha
+  anche le righe della bozza che la riguardano, nel formato di `atlante/build/importa_struttura.py`).
+- **Importa** (Struttura → «⬆ Importa galassie…»): per ogni galassia del file che c'è già si sceglie «Sostituisci» o «Galassia nuova» con
+  un altro id (scelta dell'autore: chiedere ogni volta). Va nella bozza e vale dopo «Pubblica»; si scrivono solo le differenze. Materie,
+  quesiti e casi sono comuni a tutte le galassie che li usano: si importano solo con la casella accesa.
+- **Dai agli enti** (Universo, galassia di Dextera → «🏢 Dai agli enti…»): la stessa galassia, fatta da Dextera, comprata da più enti in un
+  colpo (corsi fatti ad hoc). A pagamento: prezzo e «Acquista» arrivano con il rilascio B.
+

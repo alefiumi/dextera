@@ -18,8 +18,9 @@ import {initLms,LMS_HINT,probeG2,dashHtml,loadDash,utentiListHtml,utentiSubmit,l
 import {initSegr,SEGR_HINT,loadAnag,anagHtml,anagSubmit,impHtml,segrChange,segrClick} from './segreteria.js';
 import {initDoc,loadDoc,loadAtt,docHtml,attHtml,docClick,docSubmit,docInput,loadUserDoc,userDocHtml} from './documenti.js';
 import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange} from './enti.js';
-import {initUniverso,loadUniverso,universoHtml,universoClick} from './universo.js';
+import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit} from './universo.js';
 import {initOfferta} from './offerta.js';
+import {initScambio} from './scambio.js';
 import {installa as installaVai,arriva,dissolvi} from './vai.js';
 installaVai(); // v0.197.0: spostamenti dolci, lo schermo sulla sezione (admin/vai.js)
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
@@ -992,7 +993,8 @@ document.addEventListener('submit',async e=>{
  if(['stform','stprod','sblform'].includes(f.id)){e.preventDefault();studiaSubmit(f);return;}
  if(f.getAttribute('id')==='msgform'){e.preventDefault();messaggiSubmit(f);return;}
  if(f.getAttribute('id')==='naform'){e.preventDefault();accountSubmit(f);return;}
- if(f.getAttribute('id')==='sxform'){e.preventDefault();strutturaSubmit(f);return;}
+ if(['sxform','sxexpf','sximpf'].includes(f.getAttribute('id'))){e.preventDefault();strutturaSubmit(f);return;}
+ if(f.getAttribute('id')==='ugdaif'){e.preventDefault();universoSubmit(f);return;}
  if(V.tab==='pk'&&pacchettiSubmit(f)){e.preventDefault();return;}
  if(V.tab==='dex'&&dexSubmit(f)){e.preventDefault();return;}
  if(f.dataset.f){e.preventDefault();saveReport(f);}
@@ -1073,6 +1075,7 @@ initOfferta({V,esc,render:()=>render(),status,say,errText});
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
 initLms({V,$,esc,day,dt,N,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
 initStruttura({V,$,esc,day,status,say,errText,render:()=>render()});
+initScambio({V,$,esc,day,status,say,errText,render:()=>render()});
 initPacchetti({V,$,esc,day,status,say,errText,render:()=>render()});
 initDex({V,$,esc,day,status,say,errText,render:()=>render()});
 initSegr({V,$,esc,day,dt,status,say,errText,render:()=>render()});

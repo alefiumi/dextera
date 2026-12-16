@@ -21,7 +21,7 @@ export async function quizFiles(){
  F.Q=Q;F.QD=QD;
 }
 export async function casiFiles(){await Promise.all(['corpo','cuore','polmoni'].map(m=>modulo(m)));}
-const fileCasi=k=>k==='neuro'?(F.lez.casi_neuro||[]):(F.mod[k==='corpo'?'corpo':k]?.full||[]);
+export const fileCasi=k=>k==='neuro'?(F.lez.casi_neuro||[]):(F.mod[k==='corpo'?'corpo':k]?.full||[]);
 // mappa con i passi dei corsi a quiz, quesiti e casi come li vedrà l'app (file + bozza)
 export function vistaDQ(){
  const m=clone(F.mappa),p=clone(F.perc),Q=clone({...(F.Q||{}),...(F.QD||{})});

@@ -74,6 +74,33 @@ function enteBoxOfferta(e){
   <div class="row"><button class="btn" data-a="ugente" data-id="${esc(e.id)}">Scheda dell'ente →</button>
    ${H.V.super?`<button class="btn" data-a="ugdex" data-v="e:${esc(e.id)}">🪐 Battute di DEX →</button>`:''}</div></div>`;
 }
+/* v0.198.0: «Dai agli enti…»: la stessa galassia di Dextera a più enti in un colpo (diventa comprata da ognuno: i membri la aprono; a chi si
+   offre nell'ente si sceglie nel suo riquadro). Prezzo e «Acquista» arrivano con le galassie a pagamento (rilascio B). */
+function daiHtml(x){
+ const esc=H.esc,L=(U().enti||[]).filter(e=>!e.archiviato);
+ return `<form class="box inset" id="ugdaif" data-g="${esc(x.id)}" aria-labelledby="ugdai-t"><h3 id="ugdai-t" tabindex="-1">Dai «${esc(x.nome)}» agli enti</h3>
+  <p class="small mut">Spunta gli enti che la comprano: per loro diventa una galassia comprata, che i loro membri aprono. Togliendo la spunta l'ente non la ha più (i progressi restano).
+   A chi si offre nell'ente (riservata, vetrina, posizione) si sceglie poi nel suo riquadro. Il prezzo e «Acquista» arriveranno con le galassie a pagamento.</p>
+  <fieldset class="f"><legend>Enti</legend>${L.map(e=>`<label class="ck"><input type="checkbox" name="e" value="${esc(e.id)}"${(e.percorsi||[]).includes(x.id)?' checked':''}> ${esc(e.nome)} <span class="small mut">${esc(e.id)}</span></label>`).join('')||'<p class="mut">Nessun ente.</p>'}</fieldset>
+  <div class="row"><button class="btn acc">Salva</button><button type="button" class="btn" data-a="ugdaichiudi">Annulla</button></div></form>`;
+}
+export async function universoSubmit(f){
+ if(f.id!=='ugdaif')return false;
+ const V=H.V,g=f.dataset.g,on=new Set([...f.querySelectorAll('[name=e]:checked')].map(i=>i.value));
+ const cambia=(U().enti||[]).filter(e=>!e.archiviato&&on.has(e.id)!==(e.percorsi||[]).includes(g));
+ if(!cambia.length){U().dai=null;H.render();H.say('Niente da cambiare.');return true;}
+ H.say('Salvo…');let n=0;
+ for(const e of cambia){
+  const sc=await V.sb.rpc('dextera_ente_scheda',{p_ente:e.id});if(sc.error){H.status(e.nome+': '+H.errText(sc.error),true);break;}
+  const d=sc.data,P=new Set(d.percorsi||[]);if(on.has(e.id))P.add(g);else P.delete(g);
+  const r=await V.sb.rpc('dextera_admin_ente_salva',{p:{id:e.id,nome:d.nome,posti:d.posti??null,dal:d.dal||null,al:d.al||null,nota:d.nota||null,archiviato:!!d.archiviato,percorsi:[...P],nuovo:false}});
+  if(r.error){H.status(e.nome+': '+H.errText(r.error),true);break;}n++;
+ }
+ U().dai=null;await loadUniverso();H.render();
+ if(n===cambia.length)H.say(`Fatto: ${cambia.map(e=>(on.has(e.id)?'data a ':'tolta a ')+e.nome).join(', ')}. Vale subito.`);
+ document.querySelector(`[data-gal="${CSS.escape(g)}"] [data-a=ugdai]`)?.focus();
+ return true;
+}
 export function universoHtml(){
  const V=H.V,u=U(),esc=H.esc;
  const T='<h2 id="uv-t">🌌 Universo</h2>';
@@ -88,7 +115,7 @@ export function universoHtml(){
  ${catEditHtml()}
  <div class="box" aria-labelledby="uvd-t"><h2 id="uvd-t">🪐 Dextera · app madre</h2>
   <p class="small mut">Chi apre Dextera (alefiumi.github.io/dextera) vede in «Cosa studi?» le galassie visibili a tutti, quelle riservate se ne fa parte, e la vetrina. Valgono dopo «Pubblica».</p>
-  ${catalogoHtml({enti:entiPer(),dex:!!V.super,senza:x=>!!x.ente})}
+  ${catalogoHtml({enti:entiPer(),dex:!!V.super,senza:x=>!!x.ente,dai:(u.enti||[]).length>0,extra:x=>u.dai===x.id?daiHtml(x):''})}
   ${galassie().some(x=>x.ente)?`<p class="small mut">Le galassie degli enti (${galassie().filter(x=>x.ente).map(x=>esc(x.nome)).join(', ')}) sono nei riquadri dei loro enti, qui sotto; «In Dextera…» decide se e come si offrono anche nell'app madre.</p>`:''}</div>
  <div class="box" aria-labelledby="uve-t"><h2 id="uve-t">🏢 Enti</h2>
   <p class="small mut">Sotto, un riquadro per ente con le galassie che offre: sul suo dominio e a chi ne fa parte si vedono le comprate e le gratuite, più la sua vetrina. Le scelte valgono subito.${(u.enti||[]).length?' Enti: '+u.enti.map(e=>`<a href="#uve-${esc(e.id)}">${esc(e.nome)}</a>`).join(', ')+'.':''}</p>
@@ -109,5 +136,7 @@ export async function universoClick(a,b){
  if(a==='ugnew'){await H.go('enti',{...L,nuovo:true});return;}
  if(a==='uggal'){if(V.sx&&!V.sx.err){V.sx.sel='uni';V.sx.edit=null;}const q=`[data-sgal="${CSS.escape(id)}"]`;await H.go('str',{...L,dove:q});document.querySelector(q)?.querySelector('button')?.focus();return;}
  if(a==='ugstr'){if(V.sx&&!V.sx.err){V.sx.sel=id;V.sx.edit=null;}await H.go('str',{...L,dove:'#pan .tabs'});return;}
+ if(a==='ugdai'){U().dai=U().dai===id?null:id;H.render();document.getElementById('ugdai-t')?.focus();return;}
+ if(a==='ugdaichiudi'){const g=U().dai;U().dai=null;H.render();document.querySelector(`[data-gal="${CSS.escape(g||'')}"] [data-a=ugdai]`)?.focus();return;}
  if(a==='ugdex'){await H.go('dex',{...L,scope:b.dataset.v});return;}
 }

@@ -81,7 +81,7 @@ function rigaHtml(D,k,r,i){
   <p class="small${e?' dxerr':' mut'}" id="${esc(id)}-e">${e?'⚠️ '+esc(e):parole(r.t)+' parole'}</p>
   <div class="row">
    ${o.tipo==='dialogo'?`<label class="f dxp">Posa<select id="${esc(id)}-p" data-dx="p">${POSE.map(p=>`<option value="${p}"${p===r.p?' selected':''}>${NPOSA[p]||p}</option>`).join('')}</select></label>`:''}
-   ${k==='presentazione'?`<label class="ck"><input type="checkbox" id="${esc(id)}-f" data-dx="f"${r.f?' checked':''}> Cambia forma mentre parla</label>`:''}
+   ${k==='presentazione'?`<label class="ck"><input type="checkbox" id="${esc(id)}-f" data-dx="f"${r.f?' checked':''}> Cambia forma mentre parla <span class="small mut">(le forme: Animazioni di DEX → Giro del mutaforma)</span></label>`:''}
    <label class="ck"><input type="checkbox" id="${esc(id)}-ok" data-dx="ok"${r.ok?' checked':''}> ✔ Verificata</label>
    ${o.tipo==='dialogo'?`<button type="button" class="btn mini" data-a="dxsu" aria-label="Sposta su la battuta ${i+1}"${i?'':' disabled'}>↑</button><button type="button" class="btn mini" data-a="dxgiu" aria-label="Sposta giù la battuta ${i+1}"${i<D.B[k].righe.length-1?'':' disabled'}>↓</button>`:''}
    <button type="button" class="btn mini" data-a="dxdel" aria-label="Togli la battuta ${i+1}"${D.B[k].righe.length>1?'':' disabled title="Ogni momento ha almeno una battuta"'}>Togli</button>

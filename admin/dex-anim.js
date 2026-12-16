@@ -2,7 +2,7 @@
    Riquadro «Animazioni di DEX» nella sezione 🪐 DEX (solo super amministratore): libreria di animazioni caricate (sequenza di immagini,
    file animato WebP/GIF/APNG, Lottie), scelta di quale usare in ogni momento per tutte le galassie o per una galassia, battute dell'ingresso
    nella galassia. Si salva e si pubblica con battute e diramazioni (p_anim). Controlli uguali all'app: erroreAnim() in js/dex-anim.js. */
-import {TIPI,MOMENTI,nomeMomento,erroreAnim,erroreVoce,erroreIngresso,fileDi,MAX_INGR,MAX_LIB,vuota} from '../js/dex-anim.js';
+import {TIPI,MOMENTI,nomeMomento,erroreAnim,erroreVoce,erroreIngresso,fileDi,MAX_INGR,MAX_LIB,vuota,FORME_BASE,MAX_GIRO} from '../js/dex-anim.js';
 import {urlPubblico,sha256,visHtml,registraLottie,lottieDi,MAX_FILE} from '../js/dex-immagini.js';
 import {POSE} from '../js/dex-battute.js';
 import {ASSET} from '../js/dex-dialoghi.js';
@@ -21,7 +21,9 @@ export function animPulita(A){
  const usa={},ingresso={};
  for(const [g,m] of Object.entries(A.usa||{})){const k=Object.entries(m||{}).filter(([,v])=>v);if(k.length)usa[g]=Object.fromEntries(k);}
  for(const [g,rs] of Object.entries(A.ingresso||{}))if(Array.isArray(rs)&&rs.length)ingresso[g]=rs.map(x=>({t:String(x.t||'').trim(),p:x.p,...(x.a?{a:x.a}:{})}));
- return {lib:(A.lib||[]).map(a=>{const y={id:a.id,nome:String(a.nome||'').trim(),tipo:a.tipo,f:[...a.f]};if(a.tipo==='seq')y.ms=a.ms;if(a.tipo!=='file')y.giri=a.giri;if(a.fermo)y.fermo=a.fermo;return y;}),usa,ingresso};
+ const x={lib:(A.lib||[]).map(a=>{const y={id:a.id,nome:String(a.nome||'').trim(),tipo:a.tipo,f:[...a.f]};if(a.tipo==='seq')y.ms=a.ms;if(a.tipo!=='file')y.giri=a.giri;if(a.fermo)y.fermo=a.fermo;return y;}),usa,ingresso};
+ if(Array.isArray(A.giro))x.giro=A.giro.filter(g=>FORME_BASE.includes(g)||(A.lib||[]).some(a=>a.id===g)); // v0.189.0
+ return x;
 }
 export const erroriAnim=D=>D.A&&erroreAnim(animPulita(D.A),true)?1:0;
 
@@ -44,6 +46,14 @@ const posaImg=(p,px=40)=>ASSET[p]?`<img class="dxa" src="../img/dex/${ASSET[p]}"
 const quanteVolte=(A,id)=>{let n=0;for(const m of Object.values(A.usa||{}))for(const v of Object.values(m||{}))if(v===id)n++;for(const rs of Object.values(A.ingresso||{}))for(const x of rs||[])if(x.a===id)n++;return n;};
 
 /* ---------- disegno ---------- */
+const NFORMA={'forma-osso':'Osso','forma-cuore':'Cuore','forma-encefalo':'Encefalo','forma-neurone':'Neurone','forma-polmoni':'Polmoni'};
+// v0.189.0: elenco da spuntare (forme di sempre, poi la libreria); senza scelta salvata sono spuntate le cinque di sempre
+function giroH(A){
+ const esc=H.esc,on=new Set(Array.isArray(A.giro)?A.giro:FORME_BASE),n=[...on].filter(g=>FORME_BASE.includes(g)||A.lib.some(a=>a.id===g)).length;
+ const voce=(id,img,nome)=>`<li><label class="ck dxgiro"><input type="checkbox" data-an="giro" data-g="${esc(id)}"${on.has(id)?' checked':''}${!on.has(id)&&n>=MAX_GIRO?' disabled':''}> <span class="dxvp">${img}</span> ${esc(nome)}</label></li>`;
+ return `<ul class="dxgl">${FORME_BASE.map(f=>voce(f,posaImg(f,40),NFORMA[f]+' (di sempre)')).join('')}${A.lib.map(a=>voce(a.id,ante(a,40),a.nome||'Senza nome')).join('')}</ul>
+  <p class="small mut">${n?`${n} ${n===1?'forma':'forme'} nel giro.`:'Nessuna forma: DEX resta com\'è.'}</p>`;
+}
 export function animHtml(D,MAPPA){
  const esc=H.esc,A=D.A,gal=D.agal||'*',gals=(MAPPA&&MAPPA.gal)||[];
  if(!D.animOk)return `<div class="box" aria-labelledby="dx-an"><h2 id="dx-an">Animazioni di DEX</h2><p class="msg err">Sul server manca il file ${esc(SQL_ANIM)}: le animazioni non si salvano finché l'autore non lo applica dallo SQL Editor di Supabase.</p></div>`;
@@ -90,6 +100,9 @@ export function animHtml(D,MAPPA){
   <label class="f">Galassia<select id="dxan-gal" data-an="gal"><option value="*"${gal==='*'?' selected':''}>Tutte le galassie (predefinita)</option>${gals.map(g=>{const n=Object.keys(A.usa[g.id]||{}).length+(A.ingresso[g.id]?1:0);return `<option value="${esc(g.id)}"${gal===g.id?' selected':''}>${esc(g.nome)}${n?` · ${n} ${n===1?'scelta':'scelte'}`:''}</option>`;}).join('')}</select></label>
   <p class="small mut">Scelte per ${gnome}.${gal!=='*'?' Dove lasci «Come in tutte le galassie» vale la scelta predefinita.':''} Di notte (0–6) la riga «DEX ti accompagna» mostra DEX assonnato.</p>
   <ul class="dxus">${righe}</ul>
+  <h3>Giro del mutaforma</h3>
+  <p class="small mut">Nella presentazione del tour, la battuta con «Cambia forma mentre parla» fa passare DEX per le forme spuntate, nell'ordine dell'elenco, poi torna alla sua posa. Vale per tutte le galassie. Se a quella battuta scegli un'animazione qui sopra, il giro non parte.</p>
+  ${giroH(A)}
   <h3>Ingresso nella galassia</h3>
   <p class="small mut">La prima volta che si entra nella galassia (anche cambiandola) DEX la presenta, sopra la mappa, con queste battute al posto del saluto del giorno. Una sola volta per galassia. <code>{galassia}</code> = il nome della galassia.</p>
   ${ingH}</div>`;
@@ -117,6 +130,9 @@ export function animChange(t){
  const D=H.V.dx,f=t.dataset.an;if(!D||!f)return false;
  if(f==='nome'||f==='ms'||f==='giri'||f==='it')return true; // già fatto in animInput: niente ridisegno (il fuoco resta)
  if(f==='file'){carica(D,[...t.files]);t.value='';return true;}
+ if(f==='giro'){const on=new Set(Array.isArray(D.A.giro)?D.A.giro:FORME_BASE),g=t.dataset.g;if(t.checked)on.add(g);else on.delete(g);
+  const ordine=[...FORME_BASE,...D.A.lib.map(a=>a.id)];D.A.giro=ordine.filter(x=>on.has(x)).slice(0,MAX_GIRO);
+  sporca(D);H.render();document.querySelector(`[data-an=giro][data-g="${CSS.escape(g)}"]`)?.focus();return true;}
  if(f==='gal'){D.agal=t.value;H.render();document.getElementById('dxan-gal')?.focus();return true;}
  const g=D.agal||'*';
  if(f==='usa'){const m=t.dataset.m,u=D.A.usa[g]||(D.A.usa[g]={});if(t.value)u[m]=t.value;else delete u[m];if(!Object.keys(u).length)delete D.A.usa[g];

@@ -10,7 +10,8 @@ import {app} from './state.js';
 import {startTour,tourOpen} from './guida.js';
 import {NOMI} from './nomi.js';
 import {dexImg,ASSET,animMomento} from './dex.js';
-import {visHtml} from './dex-immagini.js';
+import {visHtml,visVoce} from './dex-immagini.js';
+import {giroPubblicato} from './dex-anim.js';
 import {DIALOGHI,TOUR} from './dex-dialoghi.js';
 import {parla} from './dex-voce.js';
 
@@ -46,22 +47,26 @@ function conDex(s){
  const passi=L.map((b,i)=>{const v=pres&&animMomento('pres.'+i);return {ic:v?visHtml(v,44):dexImg(b.posa,44),x:escT(b.testo),on:b.forme&&!v?el=>giroForme(el,b.posa):null};});
  return {...s,t:TITOLI_DEX[s.k]||s.t,ic:passi[0].ic,x:passi[0].x,passi};
 }
-/* v0.168.0 (chiesto dall'autore): «Sono un mutaforma…» — mentre DEX lo dice passa per tutte le sue forme (osso, cuore, encefalo,
-   neurone, polmoni) e torna alla sua posa. Dissolvenza breve; con «riduci movimento» le forme cambiano senza dissolvenza.
-   Si ferma da sola se si passa a un'altra battuta (l'icona non c'è più). */
-const FORME=['forma-osso','forma-cuore','forma-encefalo','forma-neurone','forma-polmoni'];
+/* v0.168.0 (chiesto dall'autore): «Sono un mutaforma…» — mentre DEX lo dice passa per le sue forme e torna alla sua posa.
+   v0.189.0: le forme sono quelle scelte nel gestionale (Animazioni di DEX → Giro del mutaforma), anche le animazioni caricate in libreria;
+   senza scelta le cinque di sempre (osso, cuore, encefalo, neurone, polmoni). Dissolvenza breve; con «riduci movimento» senza dissolvenza.
+   Una voce il cui file non è ancora sul telefono si salta. Si ferma da sola se si passa a un'altra battuta (l'icona non c'è più). */
 function giroForme(el,posa){
- const img=el.querySelector('img');if(!img||img.classList.contains('dxcus'))return; // v0.180.0: niente giro sopra un'animazione caricata
- const src=f=>'img/dex/'+ASSET[f],fermo=matchMedia('(prefers-reduced-motion: reduce)').matches;
- [...FORME,posa].forEach(f=>{if(ASSET[f]){const i=new Image();i.src=src(f);}}); // già pronte prima di mostrarle
- img.style.transition=fermo?'':'opacity .22s ease';
- const tappe=[...FORME.filter(f=>ASSET[f]),posa];let k=0;
+ const cur=()=>el.querySelector('img,.dxlot'),c0=cur();if(!c0||c0.classList.contains('dxcus'))return; // v0.180.0: niente giro sopra un'animazione caricata
+ const px=+c0.getAttribute('width')||44,orig=c0.outerHTML,fermo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const tappe=giroPubblicato().map(t=>{
+  if(t.base){if(!ASSET[t.base])return null;const i=new Image();i.src='img/dex/'+ASSET[t.base];return {h:`<img class="dex" src="img/dex/${ASSET[t.base]}" width="${px}" height="${px}" alt="" aria-hidden="true">`,ms:850};}
+  const v=visVoce(t.voce);return v?{h:visHtml(v,px),ms:1600}:null; // le animazioni caricate restano di più: si devono vedere muovere
+ }).filter(Boolean);
+ if(!tappe.length)return;
+ tappe.push({h:orig,ms:0});let k=0;
+ const metti=h=>{const o=cur();if(!o)return null;o.insertAdjacentHTML('afterend',h);o.remove();return cur();};
  const passo=()=>{
-  if(!img.isConnected||k>=tappe.length)return;
-  const f=tappe[k++];
-  if(fermo){img.src=src(f);setTimeout(passo,1000);return;}
-  img.style.opacity='0';
-  setTimeout(()=>{if(!img.isConnected)return;img.src=src(f);img.style.opacity='1';setTimeout(passo,850);},230);
+  if(!el.isConnected||k>=tappe.length)return;
+  const t=tappe[k++];
+  if(fermo){metti(t.h);setTimeout(passo,t.ms+150);return;}
+  const o=cur();if(!o)return;o.style.transition='opacity .22s ease';o.style.opacity='0';
+  setTimeout(()=>{if(!el.isConnected)return;const n=metti(t.h);if(n){n.style.opacity='0';n.style.transition='opacity .22s ease';requestAnimationFrame(()=>{n.style.opacity='1';});}setTimeout(passo,t.ms);},230);
  };
  setTimeout(passo,500);
 }

@@ -1499,6 +1499,11 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   è il nome della galassia (`galNome()`). «Universo» resta solo per l'insieme delle galassie («Benvenuto nell'universo», «compagno di viaggio in
   questo universo», «lo stesso universo visto con lenti diverse»). Nel codice il livello si chiama ancora `universo` (`ui.lvl`, chiavi di DEX e del tour).
   Tasto 🪐 (`.phome`) sul telefono dal pianeta e dal satellite: torna subito alla mappa della galassia.
+- **Giro del mutaforma con le forme scelte** (v0.189.0, 16/12/2026, l'autore non riusciva a far usare a DEX le animazioni caricate): la battuta della
+  presentazione con «Cambia forma mentre parla» passava solo per le cinque forme fisse. Ora nel gestionale, Animazioni di DEX → «Giro del mutaforma»,
+  si spuntano le forme (le cinque di sempre e le voci della libreria), nell'ordine dell'elenco; salvate in `anim.giro` (chiave in più, il server la
+  accetta senza SQL nuovo), lette da `giroPubblicato()` in `js/dex-anim.js`, giro in `giroForme()` di `js/tour.js` (le animazioni restano 1,6 s, le
+  forme 0,85 s). Senza scelta: le cinque di sempre. Se alla battuta è assegnata un'animazione (momento `pres.N`), il giro non parte.
 
 ## Notifiche (v0.106.0, file SQL `20261209090000_dextera_notifiche.sql`)
 Scelte dell'autore (01/12/2026): campanella in alto; per ora solo dentro l'app (niente notifiche push del telefono); ogni tipo di notifica,

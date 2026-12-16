@@ -96,7 +96,7 @@ function casOpts(v){
  const c=H.V.cas;if(!c||!c.ambiti)return '';
  return c.ambiti.map(a=>`<optgroup label="${e_(pn(a.ambito))}">${a.casate.map(k=>`<option value="${e_(k.id)}"${k.id===v?' selected':''}>${e_((k.simbolo||'')+' '+k.nome)}</option>`).join('')}<option value="senza:${e_(a.ambito)}"${v==='senza:'+a.ambito?' selected':''}>Senza casata</option></optgroup>`).join('');
 }
-const casName=id=>{for(const a of H.V.cas?.ambiti||[])for(const k of a.casate)if(k.id===id)return (k.simbolo||'')+' '+k.nome;return id;};
+const casName=id=>{for(const a of [...(H.V.cas?.ambiti||[]),...(H.V.cas?.enti||[]).map(e=>e.a)])for(const k of a.casate||[])if(k.id===id)return (k.simbolo||'')+' '+k.nome;return id;};
 export function utentiListHtml(){
  const V=H.V,u=UL(),f=u.f,cl=V.cls?.list||[];
  const pOpts=Object.entries(V.percorsi).map(([k,t])=>`<option value="${e_(k)}"${k===f.percorso?' selected':''}>${e_(t)}</option>`).join('');
@@ -162,7 +162,19 @@ async function csvUtenti(){
 export async function loadCasate(quiet){
  const V=H.V;if(!quiet){V.cas=null;H.render();}
  const {data,error}=await rpc('dextera_admin_casate');
- if(error||!data){V.cas={err:error?errT(error):''};if(!error)V.g2=false;}else V.cas=data;
+ if(error||!data){V.cas={err:error?errT(error):''};if(!error)V.g2=false;}else{const prima=V.cas?.enti;V.cas=data;if(prima)V.cas.enti=prima;}
+ H.render();
+ if(data&&!error)loadCasateEnti();
+}
+/* v0.202.0 (chiesto dall'autore): sotto le casate di Dextera quelle di ogni ente, un riquadro per ente come nell'Universo.
+   Stesse funzioni della scheda «✨ Casate» dell'ente (dextera_ente_casate: amministratori, segreteria e referente). */
+async function loadCasateEnti(){
+ const V=H.V,{data,error}=await rpc('dextera_admin_enti');
+ if(error||!data||!V.cas||V.cas.err)return;
+ const L=(data.enti||[]).filter(e=>!e.archiviato).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','it'));
+ const R=await Promise.all(L.map(e=>rpc('dextera_ente_casate',{p_ente:e.id})));
+ if(!V.cas||V.cas.err)return;
+ V.cas.enti=L.map((e,i)=>({id:e.id,nome:e.nome,valido:e.valido!==false,a:R[i].error?null:(R[i].data?.ambito||{ambito:'ente-'+e.id,casate:[],senza:0}),err:R[i].error?errT(R[i].error):''}));
  H.render();
 }
 export function casateHtml(){
@@ -181,7 +193,25 @@ export function casateHtml(){
     <p class="small"><span class="num">${H.N(k.membri)}</span> membri · <span class="num">${H.N(k.punti)}</span> punti${k.bloccati?` · 🔒 ${H.N(k.bloccati)}`:''}</p>
     <button type="button" class="btn" data-a="g2membri" data-v="${e_(k.id)}" aria-expanded="${m.id===k.id}">${m.id===k.id?'Chiudi i membri':'Membri'}</button>${cardBtns(a.ambito,k)}</div>`).join('')}</div>
    ${casateEditHtml(a)}
-   ${(a.casate||[]).some(k=>k.id===m.id)?membriHtml(a.ambito):''}</section>`).join('')}`;
+   ${(a.casate||[]).some(k=>k.id===m.id)?membriHtml(a.ambito):''}</section>`).join('')}
+  ${enteCasHtml()}`;
+}
+function enteCasHtml(){
+ const V=H.V,E=V.cas?.enti,m=V.casM||{};
+ if(!E)return '<div class="box"><h2>Casate degli enti</h2><p class="mut">Carico…</p></div>';
+ if(!E.length)return '';
+ const card=(a,k)=>`<div class="ccard" style="--kc:${/^#[0-9a-f]{3,8}$/i.test(k.colore||'')?k.colore:'var(--acc)'}">
+    <p class="cnm"><span aria-hidden="true">${e_(k.simbolo||'')}</span> <b>${e_(k.nome)}</b></p>
+    <p class="small"><span class="num">${H.N(k.membri)}</span> ${k.membri===1?'membro':'membri'} · <span class="num">${H.N(k.punti)}</span> punti</p>
+    <button type="button" class="btn" data-a="g2membri" data-v="${e_(k.id)}" aria-expanded="${m.id===k.id}">${m.id===k.id?'Chiudi i membri':'Membri'}</button>${cardBtns(a.ambito,k)}</div>`;
+ return `<div class="box"><h2>Casate degli enti</h2><p class="small mut">Ogni ente ha le sue casate, che valgono per tutte le sue galassie: chi studia nell'ente gareggia solo con le persone dell'ente. Le stesse cose si fanno dalla scheda «✨ Casate» di ogni ente, dove si spostano anche le singole persone.</p></div>
+  ${E.map(e=>{const a=e.a;return `<section class="box" data-ente="${e_(e.id)}" aria-labelledby="cae-${e_(e.id)}"><div class="row sp"><h3 id="cae-${e_(e.id)}">🏢 ${e_(e.nome)}</h3>
+   ${a&&(a.casate||[]).length?`<button type="button" class="btn" data-a="kssenza" data-amb="${e_(a.ambito)}"${a.senza?'':' disabled'}>🎲 Smista i ${H.N(a.senza)} senza casata</button>`:''}</div>
+   ${e.valido?'':'<p class="msg">Contratto non attivo oggi.</p>'}
+   ${e.err?`<p class="msg err">${e_(e.err)}</p>`:(a.casate||[]).length?`<div class="ccards">${a.casate.map(k=>card(a,k)).join('')}</div>`:'<p class="msg">L\'ente non ha ancora casate: di solito ne bastano 3.</p>'}
+   ${a?casateEditHtml(a):''}
+   ${a&&(a.casate||[]).some(k=>k.id===m.id)?membriHtml(a.ambito):''}
+   <div class="row"><button type="button" class="btn" data-a="ugente" data-id="${e_(e.id)}">Scheda dell'ente →</button></div></section>`;}).join('')}`;
 }
 function membriHtml(amb){
  const m=H.V.casM;

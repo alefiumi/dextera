@@ -171,6 +171,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.173.0: diramazioni di DEX (evento + condizioni → battute con le pose, pulsante, frequenza) nel gestionale e nell'app (`js/dex-rami.js`, agganci in `path.js` e `lezione.js`). SQL `20270101090000_dextera_dex_rami.sql` da applicare dopo la pubblicazione. Immagini caricate e animazioni nel rilascio 3.
   v0.174.0: immagini e animazioni caricate dal gestionale per le battute delle diramazioni (`js/dex-immagini.js`, archivio pubblico `dextera-dex`, nome = sha256, copia offline `dextera-dex-img`). SQL `20270102090000_dextera_dex_immagini.sql` da applicare dopo la pubblicazione.
   v0.179.1: con il marchio i testi dell'app non prendono il colore dell'ente (`--acc-t` = colore del testo, richiesta dell'autore: niente scritte blu o celesti); testo sopra il colore bianco o nero secondo il contrasto (`--on-acc`, `--on-m`); riquadro del marchio nel gestionale riordinato (nome, colori, loghi).
+  v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
+  «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle
   galassie dei riquadri degli enti nell'Universo (`ugbadge`, filtro già sulla galassia; il badge nuovo prende la galassia del filtro).
   v0.200.0 (rilascio C2, SQL `20270121090000_dextera_ente_c2.sql`, da applicare dopo la pubblicazione): ambito dei badge (`nelMondo()` in

@@ -62,8 +62,10 @@ export function casateEditHtml(a){
    <label class="f">Ordine<input type="number" name="ordine" min="0" max="99" value="${E.ordine??1}"></label></div>
   <div class="row"><button class="btn acc">Salva</button><button type="button" class="btn" data-a="kscancel">Annulla</button></div></form>`;
 }
-const casateDi=amb=>amb.startsWith('ente-')?(K().dati?.ambito?.casate||[]):((H.V.cas?.ambiti||[]).find(x=>x.ambito===amb)?.casate||[]);
-const reload=async amb=>{if(amb.startsWith('ente-'))await loadEnteCasate(amb.slice(5));else await reloadDextera();};
+// v0.202.0: nella sezione Casate le casate degli enti stanno in V.cas.enti, nella scheda dell'ente in K().dati
+const casateDi=amb=>amb.startsWith('ente-')?(H.V.tab==='cas'?(H.V.cas?.enti||[]).find(e=>e.a?.ambito===amb)?.a?.casate:K().dati?.ambito?.casate)||[]:((H.V.cas?.ambiti||[]).find(x=>x.ambito===amb)?.casate||[]);
+// v0.202.0: le casate degli enti si cambiano anche dalla sezione Casate: lì si ricarica la sezione
+const reload=async amb=>{if(amb.startsWith('ente-')&&H.V.tab!=='cas')await loadEnteCasate(amb.slice(5));else await reloadDextera();};
 // id proposto dal nome: lettere minuscole senza accenti, con il prefisso dell'ente se c'è posto
 const slug=(amb,n)=>{const b=(n||'').normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase();const p=amb.startsWith('ente-')?amb.slice(5).replace(/[^a-z]/g,''):'';return ((p&&(p+b).length<=20?p:'')+b).slice(0,20);};
 

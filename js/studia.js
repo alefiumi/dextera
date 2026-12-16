@@ -18,9 +18,10 @@ export const setStudiaChange=f=>{changed=f;};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(C));}catch(e){}};
 const uid=()=>account.user?.id||null;
 // la scheda si vede: accesa per tutti, oppure anteprima per amministratori e docenti
-export const visible=()=>!!(C.acceso||C.staff)&&C.uid===uid();
-export const preview=()=>visible()&&!C.acceso;
-export const studiaItems=()=>visible()?C.items:[];
+// v0.212.0: i contenuti di un ente (i.ente, i.percorso) valgono anche con la scheda spenta, e solo dentro la loro galassia
+export const visible=()=>!!(C.acceso||C.staff||C.items.some(i=>i.ente))&&C.uid===uid();
+export const preview=()=>visible()&&!C.acceso&&C.staff;
+export const studiaItems=()=>visible()?C.items.filter(i=>!i.percorso||i.percorso===P.percorsoId()):[];
 export const itemById=id=>studiaItems().find(i=>String(i.id)===String(id));
 export const itemsFor=nodi=>{const s=new Set(nodi);return studiaItems().filter(i=>s.has(i.nodo)).sort((a,b)=>a.ordine-b.ordine||a.id-b.id);};
 
@@ -100,7 +101,7 @@ export function studiaCard(nodi,titolo='Testi e video'){
  const lab=new Map(nodi),L=itemsFor(nodi.map(x=>x[0]));
  if(!L.length)return '';
  return `<div class="card info stud"><div class="kick">Studia</div><h2>${esc(titolo)}</h2>
-  ${preview()?'<p class="stnote">👁 Anteprima per docenti e amministratori: gli studenti non vedono ancora la scheda Studia.</p>':''}
+  ${preview()&&L.some(i=>!i.ente)?'<p class="stnote">👁 Anteprima per docenti e amministratori: gli studenti non vedono ancora la scheda Studia.</p>':''}
   <ul class="stl">${L.map(i=>`<li><button class="sti" data-p="studia" data-id="${esc(i.id)}"><span class="stic" aria-hidden="true">${i.tipo==='video'?'🎬':'📄'}</span><span class="stx"><b>${esc(i.titolo)}</b><small>${esc(meta(i,lab.get(i.nodo)))}</small></span><span class="cg" aria-hidden="true">›</span></button></li>`).join('')}</ul></div>`;
 }
 

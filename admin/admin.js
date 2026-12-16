@@ -204,7 +204,7 @@ async function checkStaff(){
  if(V.tab==='rev')loadRev();else loadRconta();
  if(V.tab==='utenti')loadStaff();
  if(V.tab==='reg')loadReg();
- if(V.tab==='studia')loadStudia();
+ if(V.tab==='studia'){V.stEnte=null;loadStudia();}
  if(V.tab==='str')loadStruttura();
  if(V.tab==='uni')loadUniverso();
  if(V.tab==='pk')loadPacchetti();
@@ -1001,9 +1001,9 @@ document.addEventListener('change',e=>{
  const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
 });
 
-document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaChange(e.target);});
+document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaChange(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='dex'&&e.target.matches){dexToggle(e.target);return;}if((V.tab==='str'||V.tab==='enti'&&V.sx?.ente)&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
-document.addEventListener('input',e=>{if(archivioInput(e.target))return;if(accountInput(e.target))return;if(iscrInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia')studiaInput(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaInput(e.target);});
+document.addEventListener('input',e=>{if(archivioInput(e.target))return;if(accountInput(e.target))return;if(iscrInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaInput(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaInput(e.target);});
 
 /* ---------- eventi (delegati: la pagina si ridisegna spesso) ---------- */
 document.addEventListener('submit',async e=>{
@@ -1094,7 +1094,7 @@ async function goTab(t,o={}){
  if(t==='enti'&&o.nuovo){if(!V.en)V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false,sub:'gen'};V.en.edit={};}
  render();
   if(V.tab==='dash')loadDash();if(V.tab==='utenti')openUtenti();if(V.tab==='nacc')loadAccount();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi'&&(!V.cls||V.cls.list==null))loadClassi();if(V.tab==='enti'&&(!V.en||V.en.list==null))loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();
-  if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
+  if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&(!V.st||V.st.ente)){V.stEnte=null;loadStudia();}if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
  if(t==='uni'){if(V.uv)V.uv.enti=null;await loadUniverso();}
  if(t==='arc')loadArchivio();
  if(t==='enti'&&o.ente)await openEnte(o.ente,o.sub);

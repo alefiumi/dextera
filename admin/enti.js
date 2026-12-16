@@ -18,6 +18,7 @@ import {scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 import {inCestino,archivioHtml,loadArchivio} from './archivio.js'; // v0.204.0: le voci nel cestino non si elencano
 import {initCruscotto,loadCruscotto,cruscottoHtml} from './ente-cruscotto.js'; // v0.210.0
 import {loadStruttura,strutturaHtml} from './struttura.js'; // v0.211.0: Struttura delle galassie dell'ente
+import {loadStudia,studiaHtml} from './studia.js'; // v0.212.0: Studia delle galassie dell'ente
 import {nascosteDi} from './permessi.js'; // v0.208.0: voci tolte dal super amministratore
 import {initRuoli,puo,funz,contrattoHtml,staffHtml,classiHtml,loadClassiEnte,ruoliClick,ruoliChange,ruoliSubmit,RUOLI} from './enti-ruoli.js'; // v0.205.0: rilascio D
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
@@ -73,6 +74,7 @@ export async function openEnte(id,sub){
  if(en.sub==='cls'&&!error)loadClassiEnte(id); // v0.205.0
  if(en.sub==='gen'&&!error)loadCruscotto(id); // v0.210.0
  if(en.sub==='str'&&!error)loadStrEnte(id); // v0.211.0
+ if(en.sub==='stu'&&!error)loadStuEnte(id); // v0.212.0
  if(en.sub==='vista'&&!error&&solo()&&puo(data,'contenuti'))loadStrEnte(id); // v0.211.1: l'Universo sa quali galassie sono dell'ente
  // v0.192.0: galassie gratuite e vetrina
  en.vista=vi.error?{err:missing(vi.error)?'Sul server manca il file '+SQL_VETRINA+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.192.0).':errT(vi.error)}:(vi.data||{});
@@ -94,13 +96,15 @@ const solo=()=>!!H.V.enteStaff&&!H.V.segrOrAdmin;
    Referente: tutto tranne il marchio; amministrazione: persone, studenti, privacy, incassi; LDM: classi, casate, badge, archivio, cosa si vede;
    collaboratore: panoramica e studenti in sola lettura. Il server controlla comunque ogni funzione (private.ente_puo). */
 // v0.211.1: sel = galassia da aprire in Struttura (dai pulsanti dell'Universo dell'ente)
+// v0.212.0: Studia dell'ente (con la Struttura dell'ente per i nomi e le materie delle galassie)
+function loadStuEnte(id){const V=H.V;if(V.stEnte!==id){V.stEnte=id;V.st=null;}loadStudia();if(V.sxEnte!==id||!V.sx)loadStrEnte(id);}
 function loadStrEnte(id,sel){const V=H.V;if(V.sxEnte!==id){V.sxEnte=id;V.sx=null;}if(sel){V.sxSel=sel;if(V.sx&&!V.sx.err){V.sx.sel=sel;V.sx.edit=null;}}loadStruttura();}
 export function sezioniEnte(d){
  const adm=d?.mio_ruolo==='admin',ref=adm||d?.mio_ruolo==='referente',P=p=>puo(d,p),N=solo()?nascosteDi(H.V,d?.mio_ruolo):[];
   // v0.210.0: «gen» è il cruscotto (Panoramica); i dati dell'ente (codice, link, contratto) sono «dati»
  // v0.211.0: per lo staff dell'ente, subito dopo la Panoramica, 🌌 Universo (a chi si offrono le galassie) e 🧭 Struttura (le galassie dell'ente)
  const S1=solo();
- return [...(S1?[]:[['dati','🏢','Ente e contratto']]),['gen','📊',S1?'Panoramica':'Cruscotto'],...(S1&&(ref||P('offerta'))?[['vista','🌌','Universo']]:[]),...(S1&&P('contenuti')?[['str','🧭','Struttura']]:[]),
+ return [...(S1?[]:[['dati','🏢','Ente e contratto']]),['gen','📊',S1?'Panoramica':'Cruscotto'],...(S1&&(ref||P('offerta'))?[['vista','🌌','Universo']]:[]),...(S1&&P('contenuti')?[['str','🧭','Struttura'],['stu','📚','Studia']]:[]),
   ...(ref||P('studenti')?[['pers','👥','Persone e staff']]:[]),
   ...(P('leggi_studenti')?[['stud','📋','Studenti']]:[]),...(P('classi')?[['cls','🏫','Classi']]:[]),...(P('casate')?[['cas','✨','Casate']]:[]),
   ...(P('badge')?[['badge','🏅','Badge']]:[]),...(ref||P('studenti')?[['priv','🔒','Privacy']]:[]),...(P('contenuti')?[['arc','🗄','Archivio']]:[]),
@@ -185,6 +189,7 @@ function enteDet(){
  ${sub==='dati'?`<div class="box">${kv}${qrH}${modH}</div>`+contrattoHtml(d):''}
  ${sub==='gen'?cruscottoHtml(d):''}
  ${sub==='str'?strutturaHtml():''}
+ ${sub==='stu'?studiaHtml():''}
  ${sub==='pers'?`<div class="box"><h3>Staff dell'ente nel gestionale</h3>${d.contratto||!adm?staffHtml(d):staffH}${findH}</div>`+pers+isc:''}
  ${sub==='cls'?classiHtml(d):''}
  ${sub==='cas'?enteCasateHtml(d.id,P('casate')):''}
@@ -545,7 +550,7 @@ export async function entiClick(a,b){
   case 'eopen':await openEnte(b.dataset.id);H.$('en-t')?.focus?.();break;
   case 'ecru':loadCruscotto(en.open,+b.dataset.v);break;
   case 'estr':en.sub='str';loadStrEnte(en.open,b.dataset.v);H.render();scrollTo({top:0,behavior:'auto'});document.querySelector('#sx-t')?.focus();break; // v0.211.1
-  case 'esub':en.sub=b.dataset.v;if(en.sub==='gen')loadCruscotto(en.open);if(en.sub==='str')loadStrEnte(en.open);if(en.sub==='vista'&&solo()&&puo(en.det,'contenuti'))loadStrEnte(en.open);if(en.sub==='cas')loadEnteCasate(en.open);if(en.sub==='arc')loadArchivio(en.open);if(en.sub==='cls')loadClassiEnte(en.open);if(en.sub==='stud'||en.sub==='badge'){if(H.V.sd)H.V.sd.open=null;loadSub(en.open,en.sub);if(en.sub==='stud')loadEnteCasate(en.open);}H.render();document.querySelector(`[data-a=esub][data-v=${en.sub}]`)?.focus();break;
+  case 'esub':en.sub=b.dataset.v;if(en.sub==='gen')loadCruscotto(en.open);if(en.sub==='str')loadStrEnte(en.open);if(en.sub==='stu')loadStuEnte(en.open);if(en.sub==='vista'&&solo()&&puo(en.det,'contenuti'))loadStrEnte(en.open);if(en.sub==='cas')loadEnteCasate(en.open);if(en.sub==='arc')loadArchivio(en.open);if(en.sub==='cls')loadClassiEnte(en.open);if(en.sub==='stud'||en.sub==='badge'){if(H.V.sd)H.V.sd.open=null;loadSub(en.open,en.sub);if(en.sub==='stud')loadEnteCasate(en.open);}H.render();document.querySelector(`[data-a=esub][data-v=${en.sub}]`)?.focus();break;
   case 'ecopy':try{await navigator.clipboard.writeText(b.dataset.v);H.say('Copiato.');}catch(e){H.say(b.dataset.v);}break;
   case 'ecode':if(!confirm('Fare un codice nuovo? Il codice e il link d\'ingresso di adesso smettono di valere; chi è già nell\'ente resta.'))break;
    {const {data,error}=await V.sb.rpc('dextera_admin_ente_codice',{p_ente:b.dataset.id});if(error){H.status(errT(error),true);break;}await openEnte(b.dataset.id);H.say('Codice nuovo: '+data+'.');}break;

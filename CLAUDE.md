@@ -245,6 +245,11 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.211.1 (chiesto dall'autore dopo la prova): nell'Universo dell'ente i pulsanti verso la Struttura: «🧭 Apri la Struttura →», e per ogni galassia
   dell'ente «🧭 Contenuti in Struttura →» e «🌀 Galassia in Struttura →», per le comprate «📄 Fai una copia in Struttura →» (azione `estr`; l'Universo
   carica la Struttura dell'ente per sapere quali galassie sono sue).
+  v0.212.0 (rilascio 3 delle scelte del 16/12/2026): **Studia dell'ente** (voce «📚 Studia» dopo Struttura, per chi ha il permesso dei contenuti):
+  testi e video sulle galassie dell'ente con la stessa sezione di Dextera (`admin/studia.js` con `V.stEnte`, funzioni `dextera_ente_studia*`), senza
+  pagamento né interruttore; acceso, un contenuto prende il segno «visto» di chi lo salva. `study_items.ente` e `.percorso`: nell'app (`js/studia.js`)
+  si vedono anche con la scheda Studia di Dextera spenta e solo dentro la loro galassia; li ricevono membri e staff dell'ente, chi vede la galassia
+  e tutti se l'ente la offre aperta. File `20270130090000_dextera_ente_studia.sql`. Prossimo: materie, domande e casi propri dell'ente.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

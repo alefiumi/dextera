@@ -229,6 +229,25 @@ Scelte dell'autore (16/12/2026): ordine **A, poi C, poi B**; vetrina **sul domin
   cambia); si rilegge da Impostazioni → Enti.
 Restano per il rilascio **D**: ruoli sotto il referente (amministrazione, docenti / learning development manager) e configurazioni del contratto.
 
+**Decisioni dell'autore del 16/12/2026 sul rilascio D**:
+- **Amministrazione** = segreteria dell'ente: studenti (scheda completa con email, aggiungi, togli), iscrizioni, rate e ricevute. Niente offerta,
+  marchio, badge, casate, privacy né staff.
+- **Docente** e **learning development manager** sono due ruoli: il docente vede solo le sue classi; l'LDM anche i contenuti dell'ente (offerta,
+  badge, casate), ma non studenti e pagamenti.
+- **Configurazioni del contratto** (amministratori e super amministratore di Dextera): funzioni accese o spente, limiti numerici, ruoli che il
+  referente nomina da sé.
+- Il **collaboratore** resta com'è (sola lettura).
+
+**Fatto D (v0.205.0)**, file SQL `20270123090000_dextera_ente_ruoli.sql`:
+- Ruoli dello staff: referente, amministrazione, ldm, docente, collaboratore; permessi sul server in `private.ente_puo()` (le funzioni già
+  scritte sono riscritte con il permesso giusto). L'LDM, oltre ai contenuti, crea le classi dell'ente e ne vede l'avanzamento (come il referente).
+- Contratto (`dextera_enti.contratto_conf`, scheda dell'ente → «Ente e contratto»): funzioni offerta, casate, badge, classi, incassi; limiti di
+  amministrazione, LDM, docenti, collaboratori e classi non archiviate; delega. Spenta = lo staff dell'ente non la usa, anche sul server;
+  Dextera fa sempre tutto. I limiti di galassie non ci sono: le galassie di un ente le dà Dextera.
+- «Persone e staff»: il referente aggiunge con l'email e cambia i ruoli della delega, dentro i limiti; i referenti li nomina Dextera.
+- «🏫 Classi»: LDM e referente creano le classi nelle galassie dell'ente, danno docenti (staff docente, LDM, referente) e studenti (membri);
+  il docente le trova in «Le mie classi» del gestionale (avanzamento senza email) e non vede la scheda dell'ente.
+
 ### Rilascio B: galassie a pagamento
 - Una galassia «a pagamento» si apre con un'iscrizione attiva a una delle sue **offerte** (le tabelle di iscrizioni, rate e Stripe ci sono già);
   più offerte = più **versioni** (annuale, con tutor…) con prezzi diversi.

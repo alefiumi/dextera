@@ -178,8 +178,10 @@ async function checkStaff(){
  if(!data||!['admin','segreteria'].includes(data.ruolo)){
   // un docente di una classe (anche senza ruolo nel gestionale) vede solo «Le mie classi»
   // v0.176.0: anche una persona dello staff di un ente (referente o collaboratore) vede solo «Il mio ente» (admin/enti.js)
-  const [dc,es]=await Promise.all([V.sb.rpc('dextera_classi_docente'),entiStaffMiei(V.sb)]);
-  const doc=!dc.error&&Array.isArray(dc.data)&&dc.data.length;
+  const [dc,es0]=await Promise.all([V.sb.rpc('dextera_classi_docente'),entiStaffMiei(V.sb)]);
+  // v0.205.0 (rilascio D): il docente di un ente vede solo «Le mie classi» (anche vuota), non la scheda dell'ente
+  const es=es0.filter(x=>x.ruolo!=='docente'),docEnte=es0.some(x=>x.ruolo==='docente');
+  const doc=!dc.error&&Array.isArray(dc.data)&&(dc.data.length||docEnte);
   if(doc||es.length){V.teacher=!!doc;V.enteStaff=es.length?es:null;V.tab=doc&&V.tab!=='enti'||!es.length?'classi':'enti';if(!doc)V.tab='enti';
    if(doc)V.cls={list:dc.data,open:null,det:null,edit:null,find:null,err:''};say('');
    nomiPercorsi().then(()=>render()).catch(()=>{});

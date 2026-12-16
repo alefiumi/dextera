@@ -20,6 +20,8 @@ import {initDoc,loadDoc,loadAtt,docHtml,attHtml,docClick,docSubmit,docInput,load
 import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange} from './enti.js';
 import {initUniverso,loadUniverso,universoHtml,universoClick} from './universo.js';
 import {initOfferta} from './offerta.js';
+import {installa as installaVai,arriva,dissolvi} from './vai.js';
+installaVai(); // v0.197.0: spostamenti dolci, lo schermo sulla sezione (admin/vai.js)
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
 import {initPacchetti,PK_HINT,loadPacchetti,pacchettiHtml,pacchettiChange,pacchettiSubmit,pacchettiClick} from './pacchetti.js';
 import {initDex,DEX_HINT,loadDex,dexHtml,dexInput,dexChange,dexToggle,dexSubmit,dexClick,dexDirty} from './dex.js';
@@ -488,7 +490,7 @@ async function loadUser(id,keep){
  const {data,error}=await V.sb.rpc('dextera_admin_utente',{p_id:id});
  if(error){status(errText(error),true);return;}
  V.det=data;render();
- if(!keep){const t=$('det-t');if(t){t.tabIndex=-1;t.focus();t.scrollIntoView({block:'start'});}}
+ if(!keep){const t=$('det-t');if(t){t.tabIndex=-1;t.focus();}}
 }
 async function loadConta(){
  const {data,error}=await V.sb.rpc('dextera_admin_segnalazioni',{p_stato:'aperta'});
@@ -1037,7 +1039,7 @@ document.addEventListener('click',async e=>{
 // cambio di sezione (menu, e dall'Universo verso enti, struttura e DEX con o: {ente, sub, nuovo, scope})
 // v0.194.0: chi passa da una sezione all'altra con un link (non dal menu) trova «← Torna a …» (V.back: sezione, scorrimento, pulsante da cui era partito)
 async function goTab(t,o={}){
- if(o.link){(V.back||(V.back=[])).push({tab:V.tab,y:scrollY,from:o.from||null});if(V.back.length>10)V.back.shift();}
+ if(o.link){const fe=o.from&&document.querySelector(o.from);(V.back||(V.back=[])).push({tab:V.tab,y:scrollY,from:o.from||null,ft:fe?Math.round(fe.getBoundingClientRect().top):null});if(V.back.length>10)V.back.shift();}
  else if(!o.indietro)V.back=[];
  V.tab=t;V.chosen=true;V.menu=false;savePref();
  if(t==='dex'&&o.scope){if(V.dx)V.dx.scope=o.scope;else V.dxScope0=o.scope;}
@@ -1047,12 +1049,23 @@ async function goTab(t,o={}){
   if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
  if(t==='uni'){if(V.uv)V.uv.enti=null;await loadUniverso();}
  if(t==='enti'&&o.ente)await openEnte(o.ente,o.sub);
+ // v0.197.0: lo schermo va sulla sezione (o sul punto indicato da o.dove, anche se arriva dopo il caricamento), senza scorrimenti bruschi
+ if(!o.indietro){
+  let tgt=t==='enti'&&o.ente?$('en-t'):t==='enti'&&o.nuovo?$('eform'):null;
+  arriva(tgt||$('pan'));
+  if(o.dove){for(let i=0;i<50&&!(tgt=document.querySelector(o.dove));i++)await new Promise(r=>setTimeout(r,100));if(tgt&&V.tab===t)arriva(tgt);}
+ }
  if(t==='enti'&&o.nuovo)$('eform')?.nome?.focus();
 }
 async function indietro(){
  const b=(V.back||[]).pop();if(!b)return;
  await goTab(b.tab,{indietro:true});
- scrollTo(0,b.y||0);const el=b.from&&document.querySelector(b.from);if(el){el.focus();}else document.getElementById('pan')?.querySelector('h2')?.focus();
+ // v0.197.0: si torna con il pulsante di partenza nello stesso punto dello schermo (le sezioni si riempiono anche dopo il caricamento)
+ let el=null;for(let i=0;i<40&&b.from&&!(el=document.querySelector(b.from));i++)await new Promise(r=>setTimeout(r,100));
+ if(el&&b.ft!=null){for(let i=0;i<30&&document.documentElement.scrollHeight<scrollY+el.getBoundingClientRect().top-b.ft+innerHeight;i++)await new Promise(r=>setTimeout(r,100));
+  scrollTo({top:Math.max(0,scrollY+el.getBoundingClientRect().top-b.ft),behavior:'auto'});}
+ else scrollTo({top:b.y||0,behavior:'auto'});
+ dissolvi();if(el)el.focus();else document.getElementById('pan')?.querySelector('h2')?.focus({preventScroll:true});
  say('Di nuovo in '+(TNAME[b.tab]||b.tab).replace(/^\S+ /,'')+'.');
 }
 initUniverso({V,esc,render:()=>render(),status,say,errText,go:goTab,N:x=>Number(x||0).toLocaleString('it-IT')});

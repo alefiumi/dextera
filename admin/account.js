@@ -213,6 +213,6 @@ export async function accountSubmit(f){
  s.busy=false;s.prog='';s.res=out;
  if(out.some(x=>x.ok)){s.f={email:'',nome:'',cognome:'',telefono:''};s.testo='';s.righe=null;}
  H.render();
- const t=H.$('nares-t');if(t){t.focus();t.scrollIntoView({block:'start'});}
+ const t=H.$('nares-t');if(t)t.focus();
  H.say(`${out.filter(x=>x.ok).length} su ${out.length} account pronti.`);
 }

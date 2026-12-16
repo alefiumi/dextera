@@ -66,7 +66,7 @@ async function openDet(id,focus=true){
  const {data,error}=await H.V.sb.rpc('dextera_admin_iscrizione',{p_id:id});
  if(s.sel!==id)return;
  s.det=error?{err:err(error)}:data;H.render();
- if(focus){const t=H.$('isd-t');if(t){t.tabIndex=-1;t.focus();t.scrollIntoView({block:'start'});}}
+ if(focus){const t=H.$('isd-t');if(t){t.tabIndex=-1;t.focus();}}
 }
 async function loadExtra(){
  const s=I(),V=H.V;

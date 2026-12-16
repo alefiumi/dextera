@@ -306,7 +306,7 @@ function fromTempl(E,mod){const t=templ(mod,E.f.tipo);E.f.nome=E.f.nome&&E.f.nom
  E.f.aspetto=t?.aspetto;E.f.domande=clone(t?.domande||[]);E.f.giochi=clone(t?.giochi||[]);E.f.strutture=E.f.tipo==='progetto'?'tutte':(Array.isArray(E.f.strutture)?E.f.strutture:[]);if(E.f.tipo==='progetto'&&mod!=='corpo')E.f.casi=E.f.casi||[];}
 export function redraw(focus){
  const sc=scrollY;H.render();
- if(focus){const h=document.getElementById('sxf-t');if(h){h.focus();h.scrollIntoView({block:'start'});}}else scrollTo(0,sc);
+ if(focus){const h=document.getElementById('sxf-t');if(h)h.focus();}else scrollTo({top:sc,behavior:'auto'});
 }
 const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
 // legge i campi del modulo in E.f (senza ridisegnare)

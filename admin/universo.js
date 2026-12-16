@@ -4,7 +4,7 @@
    - 🏢 Enti: per ogni ente le galassie comprate, quelle gratuite e la vetrina (dati di 20270118090000_dextera_enti_vetrina.sql); le scelte
      si fanno nella scheda dell'ente (🏢 Enti), che si apre da qui. Valgono subito.
    Struttura (🧭) resta il laboratorio: si creano galassie, sistemi, pianeti, satelliti e attività. Solo per gli amministratori. */
-import {loadStruttura,sxPronta,sxErr,bozzaCat,catEditHtml,catalogoHtml,galassie} from './struttura.js';
+import {loadStruttura,sxPronta,sxErr,bozzaCat,catEditHtml,catalogoHtml,galassie,galassiaCard} from './struttura.js';
 let H=null; // {V, esc, render, status, say, go(tab), N}
 export const initUniverso=h=>{H=h;};
 const U=()=>H.V.uv||(H.V.uv={enti:null,err:''});
@@ -39,18 +39,25 @@ function entiPer(){
 }
 const gn=id=>galassie().find(x=>x.id===id)?.nome||H.V.percorsi?.[id]||id;
 
-function enteCard(e){
- const esc=H.esc,v=e.vista,tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`;
- const vt=v&&v.vetrina?new Set(v.vetrina_percorsi||[]):new Set();
- const comp=(e.percorsi||[]).map(g=>`${esc(gn(g))}${vt.has(g)?' 🛍':''}`).join(', ')||'<span class="mut">Nessuna</span>';
- const grat=v?((v.gratis||[]).map(g=>esc(gn(g))).join(', ')||'<span class="mut">Nessuna</span>'):'';
- const ospiti=!v?'':v.gratis_ospiti===false?'Senza account non si vede nessuna galassia':(v.gratis||[]).length?'Le gratuite si vedono anche senza account':'Senza account: solo l\'invito ad accedere';
- return `<li class="ugal" data-ente="${esc(e.id)}"><div class="uhead"><span class="ulv"><span class="uic" aria-hidden="true">🏢</span><span class="unm"><b>${esc(e.nome)}</b><span class="small mut">${esc(e.id)}${e.dominio?' · '+esc(e.dominio):''}${e.usati!=null?' · '+H.N(e.usati)+(e.posti?' / '+H.N(e.posti):'')+' posti':''}</span></span></span>
-   ${e.archiviato?tag('Archiviato','scartata'):e.valido===false?tag('Contratto non attivo','scartata'):''}</div>
-  <dl class="kv small"><dt>Comprate</dt><dd>${comp}</dd>
-   ${v?`<dt>Gratuite</dt><dd>${grat}</dd><dt>Vetrina</dt><dd>${v.vetrina?(v.vetrina_percorsi||[]).length?(v.vetrina_percorsi.map(g=>esc(gn(g))).join(', ')+(v.vetrina_ospiti?' · anche senza account':' · solo con account')):'accesa, nessuna galassia scelta':'spenta'}</dd><dt>Senza account</dt><dd>${esc(ospiti)}</dd>`:''}</dl>
+// v0.194.0 (chiesto dall'autore): ogni ente ha il suo riquadro con le galassie che offre, come l'app madre
+function enteBox(e){
+ const esc=H.esc,v=e.vista,tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`,comp=e.percorsi||[];
+ const vt=v&&v.vetrina?new Set(v.vetrina_percorsi||[]):new Set(),gr=new Set(v?.gratis||[]),ospGr=v?.gratis_ospiti!==false;
+ const ids=[...new Set([...comp,...gr])];
+ const card=g=>{const c=comp.includes(g),f=gr.has(g),x=galassie().find(y=>y.id===g);
+  const tags=[c?tag('🏢 Comprata','aperta'):'',f?tag('🎁 Gratuita','risolta'):'',vt.has(g)?tag('🛍 In vetrina','risolta'):'',x?.riservato?tag('🔒 Riservata in Dextera','aperta'):'',!x?tag('Non più nel catalogo','scartata'):''];
+  const chi=[c?'ai membri dell\'ente (e a referenti e collaboratori)':'',f?(ospGr?'sul dominio dell\'ente a tutti, anche senza account':'sul dominio dell\'ente a chi ha l\'account')+'; a chi è nell\'ente anche in Dextera':''].filter(Boolean).join('; ');
+  const vet=vt.has(g)?('a chi non la apre, con il lucchetto'+(v.vetrina_ospiti?' (anche senza account)':' (solo con account)')):'no';
+  return galassiaCard(g,tags,[['Si apre',esc(chi)],['Vetrina',esc(vet)]],
+   `<button class="btn" data-a="ugvista" data-id="${esc(e.id)}">🌐 Cosa si vede…</button><button class="btn" data-a="ugstr" data-id="${esc(g)}">🧭 Contenuti in Struttura →</button>`);};
+ const ospiti=!v?'':v.gratis_ospiti===false?'Senza account non si vede nessuna galassia.':gr.size?'Senza account si vedono le gratuite.':'Senza account: solo l\'invito ad accedere.';
+ return `<div class="box" data-ente="${esc(e.id)}" aria-labelledby="uve-${esc(e.id)}"><h2 id="uve-${esc(e.id)}">🏢 ${esc(e.nome)}</h2>
+  <p class="small mut">${esc(e.id)}${e.dominio?' · <code>'+esc(e.dominio)+'</code>':''}${e.usati!=null?' · '+H.N(e.usati)+(e.posti?' / '+H.N(e.posti):'')+' posti':''}${v?' · '+esc(ospiti):''}</p>
+  ${e.archiviato?'<p class="msg err">Archiviato: il codice non vale e le sue galassie non si offrono.</p>':e.valido===false?'<p class="msg err">Contratto non attivo oggi: le galassie comprate non si offrono ai membri.</p>':''}
+  ${v&&v.vetrina&&!(v.vetrina_percorsi||[]).length?'<p class="msg">Vetrina accesa senza galassie scelte.</p>':''}
+  ${ids.length?`<ul class="ugals">${ids.map(card).join('')}</ul>`:'<p class="mut">Nessuna galassia: scegline in «Modifica» (comprate) o in «Cosa si vede» (gratuite).</p>'}
   <div class="row"><button class="btn" data-a="ugvista" data-id="${esc(e.id)}">🌐 Cosa si vede…</button><button class="btn" data-a="ugente" data-id="${esc(e.id)}">Scheda dell'ente →</button>
-   ${H.V.super?`<button class="btn" data-a="ugdex" data-v="e:${esc(e.id)}">🪐 Battute di DEX →</button>`:''}</div></li>`;
+   ${H.V.super?`<button class="btn" data-a="ugdex" data-v="e:${esc(e.id)}">🪐 Battute di DEX →</button>`:''}</div></div>`;
 }
 
 export function universoHtml(){
@@ -69,17 +76,20 @@ export function universoHtml(){
   <p class="small mut">Chi apre Dextera (alefiumi.github.io/dextera) vede in «Cosa studi?» le galassie visibili a tutti, quelle riservate se ne fa parte, e la vetrina. Valgono dopo «Pubblica».</p>
   ${catalogoHtml({enti:entiPer(),dex:!!V.super})}</div>
  <div class="box" aria-labelledby="uve-t"><h2 id="uve-t">🏢 Enti</h2>
-  <p class="small mut">Sul dominio dell'ente e per chi ne fa parte si vedono le sue galassie (comprate e gratuite) e la sua vetrina. Valgono subito.</p>
+  <p class="small mut">Sotto, un riquadro per ente con le galassie che offre: sul suo dominio e a chi ne fa parte si vedono le comprate e le gratuite, più la sua vetrina. Le scelte valgono subito.${(u.enti||[]).length?' Enti: '+u.enti.map(e=>`<a href="#uve-${esc(e.id)}">${esc(e.nome)}</a>`).join(', ')+'.':''}</p>
   ${u.err?`<p class="msg err">${esc(u.err)}</p>`:''}${u.senzaVista?'<p class="msg">Sul server manca il file 20270118090000_dextera_enti_vetrina.sql: si vedono solo le galassie comprate.</p>':''}
   <div class="row"><button class="btn" data-a="ugnew">＋ Nuovo ente</button></div>
-  ${(u.enti||[]).length?`<ul class="ugals">${u.enti.map(enteCard).join('')}</ul>`:'<p class="mut">Nessun ente.</p>'}</div>`;
+  ${(u.enti||[]).length?'':'<p class="mut">Nessun ente.</p>'}</div>
+ ${(u.enti||[]).map(enteBox).join('')}`;
 }
 
 export async function universoClick(a,b){
  const V=H.V,id=b.dataset.id;
- if(a==='ugo'){await H.go('uni');const el=document.querySelector(`[data-gal="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'start'});el.querySelector('button')?.focus();}return;}
- if(a==='ugente'||a==='ugvista'){await H.go('enti',{ente:id,sub:a==='ugvista'?'vista':'gen'});return;}
- if(a==='ugnew'){await H.go('enti',{nuovo:true});return;}
- if(a==='ugstr'){if(V.sx&&!V.sx.err){V.sx.sel=id;V.sx.edit=null;}await H.go('str');return;}
- if(a==='ugdex'){await H.go('dex',{scope:b.dataset.v});return;}
+ // pulsante da cui si parte: «← Torna a Universo» ci rimette il focus (v0.194.0)
+ const from=`[data-a="${a}"]`+(id?`[data-id="${CSS.escape(id)}"]`:'')+(b.dataset.v?`[data-v="${CSS.escape(b.dataset.v)}"]`:''),L={link:true,from};
+ if(a==='ugo'){await H.go('uni',{link:true,from:`[data-a=ugo][data-id="${CSS.escape(id)}"]`});const el=document.querySelector(`[data-gal="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'start'});el.querySelector('button')?.focus();}return;}
+ if(a==='ugente'||a==='ugvista'){await H.go('enti',{...L,ente:id,sub:a==='ugvista'?'vista':'gen'});return;}
+ if(a==='ugnew'){await H.go('enti',{...L,nuovo:true});return;}
+ if(a==='ugstr'){if(V.sx&&!V.sx.err){V.sx.sel=id;V.sx.edit=null;}await H.go('str',L);return;}
+ if(a==='ugdex'){await H.go('dex',{...L,scope:b.dataset.v});return;}
 }

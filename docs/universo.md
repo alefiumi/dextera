@@ -205,4 +205,5 @@ Struttura per creare galassie, sistemi e il resto. Fatto così:
 - **🧭 Struttura**: il laboratorio. Sotto-scheda «🌀 Galassie» (prima «🌌 Universo»): crea, elimina, nome e descrizione, che cosa contiene.
 - **Scheda dell'ente** in schede: Ente e contratto · Persone e classi · 🌐 Cosa si vede · 🎨 Marchio e app · 🧾 Incassi.
 - Dove andranno i rilasci successivi: badge della galassia (C) e prezzo e «Acquista» (B) nella scheda della galassia dell'Universo.
-
+- v0.194.0 (chiesto dall'autore): «← Torna a …» quando si arriva in una sezione da un link (dall'Universo alla scheda dell'ente, ai contenuti, a DEX),
+  «← Torna alle galassie» in Struttura; nell'Universo ogni ente ha il suo riquadro con le galassie che offre, come l'app madre.

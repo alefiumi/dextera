@@ -336,6 +336,7 @@ function autoGuida(){
  setTimeout(()=>{if(!guidaVista()&&V.user&&$('nav')&&!document.querySelector('dialog[open]'))runGuida('prima');},700);
 }
 
+const backBar=()=>{const b=(V.back||[]).at(-1);return b&&b.tab!==V.tab?`<div class="row backbar"><button type="button" class="btn" data-a="back">← Torna a ${esc((TNAME[b.tab]||b.tab).replace(/^\S+ /,''))}</button></div>`:'';};
 function draw(){
  const nav=navList();
  const cur=ridotto()?(V.tab==='enti'?'🏢 '+(V.enteStaff?.length===1?'Il mio ente':'I miei enti'):'🏫 Le mie classi'):TNAME[V.tab]||'';
@@ -346,7 +347,7 @@ function draw(){
    <button type="button" class="btn nguide" data-a="guida">❓ Guida</button><button type="button" class="btn nguide" data-a="glossario">📖 Glossario</button>
    <p class="nacc small mut">${esc(V.user&&V.user.email||'')}${V.super?'<br>⭐ Super amministratore':V.segr?'<br>Segreteria':ridotto()?'':'<br>Amministratore'}</p><button class="btn nout" data-a="out">Esci (anche dall'app in questo browser)</button>
    <p class="nver small mut">${V.aver?'Dextera alpha v'+esc(V.aver):''}</p></nav>
-  <div id="pan">${body}</div></div>`;
+  <div id="pan">${backBar()}${body}</div></div>`;
 }
 function openUtenti(){
  if(!V.g2)return;
@@ -998,6 +999,7 @@ document.addEventListener('click',async e=>{
  const a=b.dataset.a;
  if(a==='guida'){runGuida('rivista');return;}
  if(a==='glossario'){glossario(b);return;}
+ if(a==='back'){e.preventDefault();await indietro();return;}
  if(a==='menu'){V.menu=!V.menu;render();document.querySelector('[data-a=menu]')?.focus();if(V.menu)document.querySelector('#nav [aria-pressed=true]')?.focus();return;}
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
@@ -1032,7 +1034,10 @@ document.addEventListener('click',async e=>{
 });
 
 // cambio di sezione (menu, e dall'Universo verso enti, struttura e DEX con o: {ente, sub, nuovo, scope})
+// v0.194.0: chi passa da una sezione all'altra con un link (non dal menu) trova «← Torna a …» (V.back: sezione, scorrimento, pulsante da cui era partito)
 async function goTab(t,o={}){
+ if(o.link){(V.back||(V.back=[])).push({tab:V.tab,y:scrollY,from:o.from||null});if(V.back.length>10)V.back.shift();}
+ else if(!o.indietro)V.back=[];
  V.tab=t;V.chosen=true;V.menu=false;savePref();
  if(t==='dex'&&o.scope){if(V.dx)V.dx.scope=o.scope;else V.dxScope0=o.scope;}
  if(t==='enti'&&o.nuovo){if(!V.en)V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false,sub:'gen'};V.en.edit={};}
@@ -1042,6 +1047,12 @@ async function goTab(t,o={}){
  if(t==='uni'){if(V.uv)V.uv.enti=null;await loadUniverso();}
  if(t==='enti'&&o.ente)await openEnte(o.ente,o.sub);
  if(t==='enti'&&o.nuovo)$('eform')?.nome?.focus();
+}
+async function indietro(){
+ const b=(V.back||[]).pop();if(!b)return;
+ await goTab(b.tab,{indietro:true});
+ scrollTo(0,b.y||0);const el=b.from&&document.querySelector(b.from);if(el){el.focus();}else document.getElementById('pan')?.querySelector('h2')?.focus();
+ say('Di nuovo in '+(TNAME[b.tab]||b.tab).replace(/^\S+ /,'')+'.');
 }
 initUniverso({V,esc,render:()=>render(),status,say,errText,go:goTab,N:x=>Number(x||0).toLocaleString('it-IT')});
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});

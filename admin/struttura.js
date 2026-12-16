@@ -171,6 +171,7 @@ export function strutturaHtml(){
  <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
   <div class="seg tabs" role="group" aria-label="Galassie, mappa, percorso o domande"><button data-a="sxsel" data-v="uni" aria-pressed="${X.sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${X.sel==='mappa'}">Mappa dei corsi</button>${W0.cat.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${X.sel===p.id}">${esc(p.nome)}${p.nascosto?' 🙈':''}</button>`).join('')}<button data-a="sxsel" data-v="dc" aria-pressed="${X.sel==='dc'}">Domande e casi</button></div>
   <p class="small mut">${X.sel==='uni'?'Le galassie (i percorsi) e che cosa contengono, fino alle attività, alle domande, ai testi e ai video. A chi si offrono si decide in 🌌 Universo.':X.sel==='mappa'?'La mappa dice che cosa c\'è in ogni corso: pianeti, satelliti, passi e le strutture di ogni passo. I percorsi scelgono che cosa includere.':X.sel==='dc'?'Domande e casi clinici si pubblicano insieme alla struttura.':'Il percorso sceglie quali corsi, pianeti, satelliti e passi della mappa includere, in che ordine e con quale caso clinico.'}</p>
+  ${!['uni','mappa','dc'].includes(X.sel)?'<div class="row"><button class="btn" data-a="sxsel" data-v="uni">← Torna alle galassie</button></div>':''}
   ${X.sel==='uni'?uniHtml(W0):X.sel==='mappa'?mappaHtml():X.sel==='dc'?dcHtml():percHtml(X.sel)}</div>
  ${versioniHtml()}`;
 }
@@ -604,6 +605,13 @@ export function bozzaCat(){
 export const catEditHtml=()=>{const E=S()?.edit;return E&&E.amb==='catalogo'&&E.dove==='uni'?catForm(E,vista()):'';};
 export const galassie=()=>vista().cat;
 // ctx: {enti: {galassia: [{id, nome, come}]}, dex: true se si possono aprire le battute di DEX}
+// scheda di una galassia per un ente (v0.194.0): righe [[titolo, html]] e pulsanti già pronti
+export function galassiaCard(id,tags,righe,bottoni){
+ const W=vista(),x=W.cat.find(c=>c.id===id)||{id,nome:id},SP=studiaPer(),T=albero(id,W),k=conta(T,SP),esc=H.esc;
+ return `<li class="ugal" data-egal="${esc(id)}"><div class="uhead">${lvHead('percorso',x.nome,id,' '+tags.join(' '))}</div>
+  <dl class="kv small">${righe.map(([t,v])=>`<dt>${esc(t)}</dt><dd>${v}</dd>`).join('')}<dt>Contenuto</dt><dd>${T.length?esc(numeri(k)):'Nessuna materia.'}</dd></dl>
+  <div class="row">${bottoni}</div></li>`;
+}
 export function catalogoHtml(ctx){
  const W=vista(),esc=H.esc,SP=studiaPer();
  const card=x=>{const T=albero(x.id,W),k=conta(T,SP),vuoto=!T.length,en=ctx.enti[x.id]||[];

@@ -22,14 +22,14 @@ export const RUOLI={referente:'Referente',amministrazione:'Amministrazione',ldm:
 const RUOLO_X={referente:'amministra l\'ente dentro il contratto e nomina lo staff',amministrazione:'studenti (con email), iscrizioni, rate e ricevute',
  ldm:'offerta, badge, casate e classi dell\'ente',docente:'solo le sue classi, in «Le mie classi»',collaboratore:'vede la scheda senza cambiare nulla'};
 const FUNZ={offerta:'Offerta delle galassie (🌐 Cosa si vede)',casate:'Casate dell\'ente',badge:'Badge dell\'ente',classi:'Classi dell\'ente',incassi:'Incassi dell\'ente (registra i pagamenti)'};
-const LIM={amministrazione:'Amministrazione',ldm:'LDM',docente:'Docenti',collaboratore:'Collaboratori',classi:'Classi non archiviate'};
+const LIM={amministrazione:'Amministrazione',ldm:'LDM',docente:'Docenti',collaboratore:'Collaboratori',classi:'Classi non archiviate',galassie:'Galassie proprie'};
 const DELEGA=['amministrazione','ldm','docente','collaboratore'];
 const FRASE={referente:'referente',amministrazione:'nell\'amministrazione',ldm:'learning development manager',docente:'docente',collaboratore:'collaboratore'};
 // v0.207.0: leggi_studenti = elenco e scheda degli studenti (il collaboratore in sola lettura, senza email né anagrafica)
 const PERM={amministrazione:['vedi','studenti','leggi_studenti','pagamenti'],ldm:['vedi','contenuti','offerta','casate','badge','classi'],collaboratore:['vedi','leggi_studenti']};
 // v0.209.0: ruoli dell'ente creati dal super amministratore (dextera_gestionale_conf().ruoli, tipo 'ente'): nome e permessi dalla tabella
 export const PERM_X={studenti:'gestisce gli studenti (con email e anagrafica)',leggi_studenti:'legge gli studenti (senza dati personali)',pagamenti:'incassi',
- contenuti:'archivio dei contenuti',offerta:'cosa si vede (offerta)',casate:'casate',badge:'badge',classi:'classi'};
+ contenuti:'galassie dell\'ente e archivio',offerta:'cosa si vede (offerta)',casate:'casate',badge:'badge',classi:'classi'};
 const BASE_R=Object.keys(RUOLI);
 export function setRuoliPersonali(list){
  for(const k of Object.keys(RUOLI))if(!BASE_R.includes(k)){delete RUOLI[k];delete RUOLO_X[k];delete PERM[k];delete FRASE[k];}
@@ -52,7 +52,7 @@ export function contrattoHtml(d){
  const conta=r=>(d.staff||[]).filter(s=>s.ruolo===r).length;
  if(!adm)return `<div class="box inset"><h3>⚙️ Che cosa permette il contratto</h3>
   <ul class="small">${Object.entries(FUNZ).map(([k,t])=>`<li>${c.funzioni[k]?'✅':'⛔'} ${e_(t)}</li>`).join('')}</ul>
-  ${Object.entries(LIM).some(([k])=>c.limiti[k]!=null)?`<p class="small">Limiti: ${Object.entries(LIM).filter(([k])=>c.limiti[k]!=null).map(([k,t])=>`${e_(t)} ${k==='classi'?'':H.N(conta(k))+' su '}${H.N(c.limiti[k])}`).join(' · ')}</p>`:''}
+  ${Object.entries(LIM).some(([k])=>c.limiti[k]!=null)?`<p class="small">Limiti: ${Object.entries(LIM).filter(([k])=>c.limiti[k]!=null).map(([k,t])=>`${e_(t)} ${k==='classi'||k==='galassie'?'':H.N(conta(k))+' su '}${H.N(c.limiti[k])}`).join(' · ')}</p>`:''}
   <p class="small mut">Per cambiarlo scrivi a Dextera.</p></div>`;
  return `<form class="box inset" id="excf" aria-labelledby="excf-t"><h3 id="excf-t">⚙️ Configurazione del contratto</h3>
   <p class="small mut">Vale per lo staff dell'ente (referente compreso). Amministratori e segreteria di Dextera fanno sempre tutto.</p>

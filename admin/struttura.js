@@ -11,6 +11,7 @@ import {copiaStruttura} from './archivio.js'; // v0.204.0: ciò che si elimina v
 export const SQL6='supabase/migrations/20261205090000_dextera_struttura.sql',SQL7='supabase/migrations/20261206090000_dextera_domande.sql',SQL8='supabase/migrations/20270103090000_dextera_catalogo.sql';
 let H=null; // {V, $, esc, day, status, say, errText, render}
 export const initStruttura=h=>{H=h;};
+const SQL_ENTE='supabase/migrations/20270129090000_dextera_ente_galassie.sql';
 export const hh=()=>H;
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 // senza il file della seconda parte il server rifiuta le righe di domande e casi con i controlli della prima
@@ -26,7 +27,10 @@ export const STRUTTURA_HINT={dextera_nodo:'Dati del nodo non validi.',dextera_no
  dextera_nodo_troppi:'La bozza ha già 3000 nodi: pubblica o togli qualcosa.',dextera_versione_struttura:'Questa versione non esiste.',
  dextera_domanda_id:'Id della domanda non valido.',dextera_domanda:'Domanda incompleta: servono passo, domanda, da 2 a 6 opzioni diverse e la spiegazione.',
  dextera_caso_id:'Id del caso non valido.',dextera_percorso_id:'Id del percorso non valido: lettere minuscole, numeri e trattini (massimo 30), non un nome riservato.',
- dextera_percorso_base:'Il percorso completo non si toglie né si nasconde: è quello di partenza di tutti.',dextera_caso:'Caso incompleto: servono almeno un indizio, la risposta (tra le opzioni), opzioni diverse e la spiegazione.'};
+ dextera_percorso_base:'Il percorso completo non si toglie né si nasconde: è quello di partenza di tutti.',dextera_caso:'Caso incompleto: servono almeno un indizio, la risposta (tra le opzioni), opzioni diverse e la spiegazione.',
+ dextera_ente_contenuti:'Non puoi cambiare i contenuti di questo ente: serve il permesso dei contenuti (referente, LDM).',dextera_ente_galassia:'Questa galassia non è dell\'ente: si cambiano solo le galassie dell\'ente.',
+ dextera_ente_solo_galassie:'Materie, domande e casi clinici sono di Dextera: l\'ente sceglie che cosa includere ma non li cambia.',dextera_ente_galassia_id:'Id non valido: comincia con l\'id dell\'ente e un trattino, poi lettere minuscole, numeri e trattini (massimo 30).',
+ dextera_percorso_esiste:'Questo id è già usato da un\'altra galassia: scegline un altro.'};
 
 /* ---------- file del repository (letti solo qui) ---------- */
 const J=f=>fetch('../content/'+f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.json();});
@@ -67,6 +71,9 @@ const tutteNomi=mod=>{const M=F.mod[mod];return M?{...M.st,...M.mu,...M.re,...M.
 
 /* ---------- bozza applicata ai file ---------- */
 export const S=()=>H.V.sx;
+// v0.211.0: Struttura dello staff dell'ente (S().ente): le stesse chiamate vanno alle funzioni dell'ente, che controllano che la galassia sia sua
+const rpcN=(n,a)=>{const e=S()?.ente;return H.V.sb.rpc(e?n.replace('dextera_admin_','dextera_ente_'):n,e?{p_ente:e,...a}:a);};
+export const enteSx=()=>S()?.ente||null;
 export const rowsOf=()=>S()?.bozza||[];
 export const rowOf=(amb,id)=>rowsOf().find(r=>r.ambito===amb&&r.id===id);
 // struttura come la vedrà l'app: file + bozza (oppure + una versione)
@@ -86,10 +93,13 @@ export const rawI=()=>F._ri||(F._ri=indice(F.mappa));
 /* ---------- caricamento ---------- */
 export async function loadStruttura(){
  const V=H.V;
- try{await files();}catch(e){V.sx={err:'Non riesco a leggere i file dei contenuti: '+e.message};if(V.tab==='str'||V.tab==='uni')H.render();return;}
- const {data,error}=await V.sb.rpc('dextera_admin_struttura');
- const o=V.sx||{};
- V.sx=error?{err:errS(error)}:{err:null,bozza:data.bozza||[],versioni:data.versioni||[],ultima:data.ultima||null,sel:o.sel||'uni',edit:o.edit||null,open:o.open||{},dq:o.dq||null,studia:o.studia,enti:o.enti};
+ try{await files();}catch(e){V.sx={err:'Non riesco a leggere i file dei contenuti: '+e.message,ente:V.sxEnte||null};if(V.tab==='str'||V.tab==='uni'||V.tab==='enti')H.render();return;}
+ const ente=V.sxEnte||null; // v0.211.0: galassie di un ente (V.sxEnte lo mette la scheda dell'ente)
+ const {data,error}=ente?await V.sb.rpc('dextera_ente_struttura',{p_ente:ente}):await V.sb.rpc('dextera_admin_struttura');
+ const o=V.sx&&(V.sx.ente||null)===ente?V.sx:{};
+ V.sx=error?{err:ente&&missing(error)?'Sul server manca il file '+SQL_ENTE+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.211.0).':errS(error),ente}
+  :{err:null,bozza:data.bozza||[],versioni:data.versioni||[],ultima:data.ultima||null,sel:o.sel||'uni',edit:o.edit||null,open:o.open||{},dq:o.dq||null,studia:ente?null:o.studia,enti:ente?[{id:ente,nome:data.nome,percorsi:[]}]:o.enti,
+   ente,en:ente?{nome:data.nome,mie:data.mie||[],comprate:data.comprate||[],limite:data.limite??null,admin:!!data.admin}:null};
  if(!error&&!['uni','mappa','dc'].includes(V.sx.sel)&&!vista().p[V.sx.sel])V.sx.sel='uni';
  // contenuti di Studia (testi e video) per l'albero dell'Universo: una volta sola (senza il loro file l'albero li salta)
  if(!error&&V.sx.enti===undefined){const r=await V.sb.rpc('dextera_admin_enti');V.sx.enti=r.error?[]:(r.data?.enti||[]).filter(e=>!e.archiviato).map(e=>({id:e.id,nome:e.nome,percorsi:e.percorsi||[]}));}
@@ -101,20 +111,25 @@ export async function loadStruttura(){
   await Promise.all([...mods].map(m=>modulo(m).catch(()=>{})));
   // domande e casi nella bozza (o la vista aperta): servono quesiti dei corsi a quiz e casi completi per i controlli
   if(V.sx.sel==='dc'||rowsOf().some(r=>r.ambito==='domande'||r.ambito==='casi'))await Promise.all([quizFiles(),casiFiles()]).catch(()=>{});}
- if(V.tab==='str'||V.tab==='uni')H.render();
+ if(V.tab==='str'||V.tab==='uni'||ente&&V.tab==='enti')H.render();
 }
 
 /* ---------- differenze e controlli ---------- */
 const key=r=>r.ambito+'\u0000'+r.id;
 export const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
 const sig=r=>canon([r.tipo,r.dati||{},!!r.nuovo,!!r.tolto]);
-function diff(){
- const A=new Map((S().ultima?.struttura||[]).map(r=>[key(r),r])),B=new Map(rowsOf().map(r=>[key(r),r])),L=[],W=vista();
+// v0.211.0: di chi è una riga (null = Dextera): voce del catalogo con «ente», righe di una galassia dell'ente
+function ownerOf(r,W,Wu){if(r.ambito==='mappa'||r.ambito==='domande'||r.ambito==='casi')return null;const id=r.ambito==='catalogo'?r.id:r.ambito;
+ return W.cat.find(c=>c.id===id)?.ente||(r.ambito==='catalogo'?r.dati?.ente:null)||Wu().cat.find(c=>c.id===id)?.ente||null;}
+// modifiche non pubblicate: in Struttura di Dextera solo le sue (perEnte: {ente: n} di quelle degli enti), nella Struttura dell'ente le sue
+function diff(perEnte){
+ const A=new Map((S().ultima?.struttura||[]).map(r=>[key(r),r])),B=new Map(rowsOf().map(r=>[key(r),r])),L=[],W=vista();let wu=null;const Wu=()=>wu||(wu=vista(S().ultima?.struttura||[])),mio=r=>{const o=ownerOf(r,W,Wu);
+  if(S().ente)return o===S().ente;if(o){if(perEnte)perEnte[o]=(perEnte[o]||0)+1;return false;}return true;};
  const nome=r=>{if(r.ambito==='domande'||r.ambito==='casi')return nomeRiga(r);if(r.ambito==='catalogo')return catNome(r.id,W);return W.I.get(r.id)?.n.nome||rawI().get(r.id)?.n.nome||r.id;};
  const dove=r=>r.ambito==='mappa'?'Mappa':r.ambito==='domande'?'Domande':r.ambito==='casi'?'Casi clinici':r.ambito==='catalogo'?'Galassie':'Percorso '+catNome(r.ambito,W);
- for(const [k,r] of B){const a=A.get(k);if(a&&sig(a)===sig(r))continue;
+ for(const [k,r] of B){const a=A.get(k);if(a&&sig(a)===sig(r))continue;if(!mio(r))continue;
   L.push(`${dove(r)} · ${r.tipo} «${nome(r)}»: ${r.tolto?'tolto':r.nuovo?'nuovo':a?'cambiato di nuovo':'cambiato'}`);}
- for(const [k,a] of A)if(!B.has(k))L.push(`${dove(a)} · ${a.tipo} «${nome(a)}»: di nuovo come nei file`);
+ for(const [k,a] of A)if(!B.has(k)&&mio(a))L.push(`${dove(a)} · ${a.tipo} «${nome(a)}»: di nuovo come nei file`);
  return L;
 }
 function controlli(){
@@ -163,7 +178,8 @@ export function strutturaHtml(){
  const V=H.V,X=V.sx,esc=H.esc;
  if(X==null)return '<div class="box"><h2>Struttura</h2><p class="mut">Carico…</p></div>';
  if(X.err)return `<div class="box"><h2>Struttura</h2><p class="msg err">${esc(X.err)}</p></div>`;
- const D=diff(),C=controlli(),U=X.versioni[0],W0=vista();
+ if(X.ente)return strutturaEnteHtml(X);
+ const PE={},D=diff(PE),C=controlli(),U=X.versioni[0],W0=vista(),enN=id=>(X.enti||[]).find(e=>e.id===id)?.nome||id;
  return `<div class="box" aria-labelledby="sx-t"><h2 id="sx-t">Struttura dei corsi e dei percorsi</h2>
   <p>${U?`In uso nell'app: <b>versione ${U.numero}</b> del ${H.day(U.il)} (${U.n} nodi diversi dai file).`:'Nessuna versione pubblicata: l\'app usa i file del repository.'}</p>
   <p class="small mut">Le modifiche vanno in una bozza; «Pubblica» crea una versione che l'app scarica alla prossima apertura con la rete e tiene anche offline. Se un dato cambia nei file e qui, vince il gestionale.</p>
@@ -171,7 +187,9 @@ export function strutturaHtml(){
   ${C.E.length?`<div class="msg err" role="alert"><b>Da correggere prima di pubblicare</b><ul>${C.E.slice(0,30).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
   ${C.A.length?`<div class="msg"><b>Da controllare</b><ul>${C.A.slice(0,30).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
   <div class="row"><button class="btn acc" data-a="sxpub"${D.length&&!C.E.length?'':' disabled'}>Pubblica…</button><button class="btn" data-a="sxxexp">⬇ Esporta galassie…</button><button class="btn" data-a="sximp">⬆ Importa galassie…</button>
-   <input type="file" id="sximpfile" accept=".json,application/json" hidden></div></div>
+   <input type="file" id="sximpfile" accept=".json,application/json" hidden></div>
+  ${Object.keys(PE).length?`<div class="inset"><h3>Galassie degli enti con modifiche da pubblicare</h3><p class="small mut">Le galassie degli enti si pubblicano a parte (le pubblica anche lo staff dell'ente con il permesso dei contenuti): «Pubblica» qui sopra non le porta nell'app.</p>
+   <ul class="list">${Object.entries(PE).map(([e,n])=>`<li class="item"><span><b>${esc(enN(e))}</b> <span class="small mut">${n} ${n===1?'modifica':'modifiche'}</span></span><div class="row"><button class="btn" data-a="sxpubente" data-v="${esc(e)}">Pubblica le galassie di ${esc(enN(e))}</button></div></li>`).join('')}</ul></div>`:''}</div>
  ${scambioHtml()}
  ${X.edit?formHtml(X.edit):''}
  <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
@@ -180,6 +198,36 @@ export function strutturaHtml(){
   ${!['uni','mappa','dc'].includes(X.sel)?'<div class="row"><button class="btn" data-a="sxsel" data-v="uni">← Torna alle galassie</button></div>':''}
   ${X.sel==='uni'?uniHtml(W0):X.sel==='mappa'?mappaHtml():X.sel==='dc'?dcHtml():percHtml(X.sel)}</div>
  ${versioniHtml()}`;
+}
+// v0.211.0: Struttura dello staff dell'ente: solo le sue galassie (nome, descrizione, che cosa contengono) e «Pubblica» delle sue galassie
+function strutturaEnteHtml(X){
+ const esc=H.esc,D=diff(),W0=vista(),mie=W0.cat.filter(x=>x.ente===X.ente),sel=mie.some(x=>x.id===X.sel)?X.sel:'uni';
+ return `<div class="box" aria-labelledby="sx-t"><h2 id="sx-t">Galassie di ${esc(X.en.nome)}</h2>
+  <p class="small mut">Qui cambi le galassie dell'ente: nome, descrizione e che cosa contengono (quali materie, unità e argomenti della mappa di Dextera, in che ordine, quali attività). Le modifiche vanno in una bozza; «Pubblica» le porta nell'app alla prossima apertura con la rete. Materie, domande e regole dell'app sono di Dextera: per cambiarle scrivi a Dextera.</p>
+  <p>${D.length?`<b>${D.length} ${D.length===1?'modifica':'modifiche'}</b> non ancora ${D.length===1?'pubblicata':'pubblicate'}.`:'Le galassie dell\'ente nell\'app sono uguali alla bozza.'}</p>
+  <div class="row"><button class="btn acc" data-a="sxpub"${D.length?'':' disabled'}>Pubblica…</button></div></div>
+ ${X.edit?formHtml(X.edit):''}
+ <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
+  <div class="seg tabs" role="group" aria-label="Galassie dell'ente"><button data-a="sxsel" data-v="uni" aria-pressed="${sel==='uni'}">🌀 Galassie</button>${mie.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${sel===p.id}">${esc(p.nome)}</button>`).join('')}</div>
+  <p class="small mut">${sel==='uni'?'Le galassie dell\'ente e quelle comprate da Dextera (di queste puoi farti una copia da cambiare). A chi si offrono si decide in 🌌 Universo.':'La galassia sceglie quali materie, unità e argomenti della mappa includere, in che ordine e con quali attività.'}</p>
+  ${sel!=='uni'?'<div class="row"><button class="btn" data-a="sxsel" data-v="uni">← Torna alle galassie</button></div>':''}
+  ${sel==='uni'?uniEnteHtml(W0,mie):percHtml(sel)}</div>`;
+}
+function uniEnteHtml(W,mie){
+ const X=S(),esc=H.esc,SP=studiaPer(),en=X.en,pieno=en.limite!=null&&!en.admin&&mie.length>=en.limite;
+ const card=x=>{const T=albero(x.id,W),k=conta(T,SP),vuoto=!T.length;
+  return `<li class="ugal" data-sgal="${esc(x.id)}"><div class="uhead">${lvHead('percorso',x.nome,x.id,' '+[x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',stato('catalogo',x.id)].join(' '))}</div>
+   ${x.descrizione?`<p class="small">${esc(x.descrizione)}</p>`:''}
+   <p class="small mut">${vuoto?'Nessuna materia: aprila con «Contenuti →» e scegli le materie.':numeri(k)}</p>
+   <div class="row"><button class="btn" data-a="sxcedit" data-id="${esc(x.id)}">Modifica</button><button class="btn" data-a="sxsel" data-v="${esc(x.id)}">Contenuti →</button>
+    <button class="btn" data-a="esub" data-v="vista">🌌 A chi si offre →</button><button class="btn bad" data-a="sxcdel" data-id="${esc(x.id)}">Elimina…</button></div>
+   ${vuoto?'':det('u:'+x.id,'ul0',`Che cosa contiene <span class="small mut">(${plur(k.corsi,'materia','materie')})</span>`,()=>alberoHtml(x.id,W))}</li>`;};
+ const nomeDi=id=>W.cat.find(c=>c.id===id)?.nome||F.catAll.find(c=>c.id===id)?.nome||id;
+ return `<div class="uuni"><div class="row"><button class="btn acc" data-a="sxcnew"${pieno?' disabled':''}>+ Nuova galassia</button>
+   <span class="small mut">${en.limite!=null?`${mie.length} di ${en.limite} galassie del contratto${pieno?': per altre chiedi a Dextera':''}`:'Il contratto non mette un limite alle galassie.'}</span></div>
+  ${mie.length?`<ul class="ugals">${mie.map(card).join('')}</ul>`:'<p class="mut">L\'ente non ha ancora galassie sue: creane una o fai una copia di una comprata.</p>'}
+  ${en.comprate.length?`<h3>Comprate da Dextera</h3><p class="small mut">Le cura Dextera e non si cambiano. Con la copia nasce una galassia dell'ente con le stesse materie, unità e argomenti, da cambiare a parte (XP e badge della copia ripartono).</p>
+   <ul class="list">${en.comprate.map(id=>`<li class="item"><span><b>${esc(nomeDi(id))}</b> <span class="small mut">${esc(id)}</span></span><div class="row"><button class="btn" data-a="sxccopia" data-id="${esc(id)}"${pieno?' disabled':''}>📄 Fai una copia…</button></div></li>`).join('')}</ul>`:''}</div>`;
 }
 function versioniHtml(){
  const X=S(),esc=H.esc;
@@ -379,7 +427,7 @@ export async function strutturaClick(a,b){
   if(!id){H.status('Struttura non trovata: scegli un nome dall\'elenco.',true);document.getElementById('sxadd')?.focus();return;}
   if(!Array.isArray(E.f.strutture))E.f.strutture=[];if(!E.f.strutture.includes(id))E.f.strutture.push(id);
   redraw();document.getElementById('sxadd')?.focus();H.say('Aggiunta «'+cand[id]+'» (salva per tenerla).');return;}
- if(a==='sxdef'){const amb=b.dataset.amb,id=b.dataset.id;const {error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:amb,p_id:id});
+ if(a==='sxdef'){const amb=b.dataset.amb,id=b.dataset.id;const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:amb,p_id:id});
   if(error){H.status(errS(error),true);return;}X.edit=null;await loadStruttura();H.say('Di nuovo com\'è nei file (nella bozza).');return;}
  if(a==='sxdel'){const E=X.edit,vero=!!rawI().get(E.id),x=vista().I.get(E.id);
   if(!confirm(vero?`Togliere «${x?.n.nome}» dalla mappa? Spariscono anche i suoi figli e chi l'ha già studiato non lo vede più (i progressi restano sul server). Di solito basta toglierlo da un percorso.`:`Eliminare «${x?.n.nome||E.f.nome}» e i suoi figli nuovi dalla bozza?`))return;
@@ -387,14 +435,15 @@ export async function strutturaClick(a,b){
   // v0.204.0: prima una copia nel cestino (si ripristina da Archivio e cestino)
   const del=vero?[]:[E.id,...discendenti(E.id)].filter(i=>rowOf('mappa',i));
   if(!await copiaStruttura(x?.n.nome||E.f.nome||E.id,{corso:'corso',pianeta:'pianeta',satellite:'satellite',passo:'passo'}[E.tipo]||E.tipo,(vero?[E.id]:del).map(i=>['mappa',i])))return;
-  if(vero)({error}=await V.sb.rpc('dextera_admin_nodo_salva',{p_ambito:'mappa',p_id:E.id,p_tipo:E.tipo,p_dati:{},p_nuovo:false,p_tolto:true}));
-  else{for(const i of del){({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:i}));if(error)break;}}
+  if(vero)({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'mappa',p_id:E.id,p_tipo:E.tipo,p_dati:{},p_nuovo:false,p_tolto:true}));
+  else{for(const i of del){({error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:i}));if(error)break;}}
   if(error){H.status(errS(error),true);return;}
   X.edit=null;await loadStruttura();H.say((vero?'Tolto dalla mappa nella bozza.':'Eliminato dalla bozza.')+' Si ripristina da 🗄 Archivio e cestino.');return;}
  if(a==='sxcnew2'){X.sel='uni';X.edit={amb:'catalogo',tipo:'percorso',nuovo:true,id:'',f:{...catF(null),bozza:true}};redraw(true);return;}
  if(a.startsWith('sxc')&&a!=='sxcancel'){catClick(a,b);return;}
  if(a==='sxsave'){/* il modulo si invia da solo (evento submit) */return;}
  if(a==='sxpub'){pubDialog();return;}
+ if(a==='sxpubente'){pubDialog(b.dataset.v);return;} // v0.211.0: Dextera pubblica le galassie di un ente
  if(a==='sxexp'){esporta();return;}
  if(a==='sxxexp'){X.xch={modo:'exp'};H.render();document.getElementById('sxx-t')?.focus();return;}
  if(a==='sximp'){const i=document.getElementById('sximpfile');if(i){i.value='';i.click();}return;}
@@ -432,7 +481,7 @@ export async function strutturaSubmit(form){
    if((E.tipo==='pianeta'||E.tipo==='satellite')&&f.genitore&&f.genitore!==rx.par?.id)dati.genitore=f.genitore;
   }
   if(raw&&!Object.keys(dati).length){
-   if(rowOf('mappa',id)){const {error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:id});if(error){H.status(errS(error),true);return;}}
+   if(rowOf('mappa',id)){const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:id});if(error){H.status(errS(error),true);return;}}
    X.edit=null;await loadStruttura();H.say('Nessuna differenza dai file: niente nella bozza.');return;
   }
   row={p_ambito:'mappa',p_id:id,p_tipo:E.tipo,p_dati:dati,p_nuovo:!!E.nuovo&&!raw,p_tolto:false};
@@ -441,7 +490,7 @@ export async function strutturaSubmit(form){
   if(f.ordine!=null&&(!Number.isInteger(f.ordine)||f.ordine<0))return bad(form,'ordine','L\'ordine è un numero intero.');
   if(!f.incl){
    if(raw)row={p_ambito:pid,p_id:E.id,p_tipo:E.tipo,p_dati:{},p_nuovo:false,p_tolto:true};
-   else{if(rowOf(pid,E.id)){const {error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:pid,p_id:E.id});if(error){H.status(errS(error),true);return;}}
+   else{if(rowOf(pid,E.id)){const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:pid,p_id:E.id});if(error){H.status(errS(error),true);return;}}
     X.edit=null;await loadStruttura();H.say('Non incluso nel percorso.');return;}
   }else{
    const n={},q=isQuiz(corsoDi(W.I,E.id)),fr=W.p[pid].nodi.filter(k=>k.tipo===E.tipo&&k.genitore===(f.ospite_di||x.par?.id||null));
@@ -452,13 +501,13 @@ export async function strutturaSubmit(form){
     if(f.caso||(raw&&'caso' in raw)||!q)n.caso=f.caso||null;if(f.ospite_di)n.ospite_di=f.ospite_di;}
    if(E.tipo==='satellite'&&(x.n.passi||[]).length&&!(n.passi||[]).length)return bad(form,'ordine','Scegli almeno un passo, oppure togli il satellite dal percorso.');
    const same=raw&&canon(Object.fromEntries(Object.entries(raw).filter(([k])=>k!=='id'&&k!=='tipo')))===canon(n);
-   if(same){if(rowOf(pid,E.id)){const {error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:pid,p_id:E.id});if(error){H.status(errS(error),true);return;}}
+   if(same){if(rowOf(pid,E.id)){const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:pid,p_id:E.id});if(error){H.status(errS(error),true);return;}}
     X.edit=null;await loadStruttura();H.say('Uguale ai file: niente nella bozza.');return;}
    row={p_ambito:pid,p_id:E.id,p_tipo:E.tipo,p_dati:n,p_nuovo:false,p_tolto:false};
   }
  }
  H.say('Salvo…');
- const {error}=await V.sb.rpc('dextera_admin_nodo_salva',row);
+ const {error}=await rpcN('dextera_admin_nodo_salva',row);
  if(error){H.status(errS(error),true);return;}
  const id=row.p_id;X.edit=null;await loadStruttura();
  H.say('Salvato nella bozza: ricordati di pubblicare.');
@@ -551,7 +600,41 @@ function copiaCampi(E,W){
   <label class="f">Id (non si cambia più; di solito ente-galassia)<input type="text" name="id" maxlength="30" pattern="[a-z0-9-]{1,30}" required value="${esc(f.id||'')}" autocomplete="off"></label>
   <p class="small mut">La copia diventa una galassia dell'ente (comprata da lui, nel suo riquadro dell'Universo), non si offre nell'app madre («Non mostrare in Dextera») e va pubblicata. I progressi delle materie sono comuni; XP e badge della galassia ripartono.</p>`;
 }
+// v0.211.0: per lo staff dell'ente solo nome, id (con il prefisso dell'ente), descrizione ed etichetta «bozza»
+function catFormEnte(E,W){
+ const esc=H.esc,f=E.f,X=S(),pre=X.ente+'-',src=E.copia?(W.cat.find(c=>c.id===E.src)?.nome||F.catAll.find(c=>c.id===E.src)?.nome||E.src):'';
+ return `<form class="box" id="sxform" aria-labelledby="sxf-t" novalidate><h2 id="sxf-t" tabindex="-1">${E.copia?'Copia di «'+esc(src)+'»':E.nuovo?'Nuova galassia':'Galassia «'+esc(f.nome||E.id)+'»'}</h2>
+  <p class="small mut">${E.copia?`Nasce una galassia di ${esc(X.en.nome)} con le stesse materie, unità e argomenti; quella comprata resta com'è. Da qui in poi la cambi a parte; XP, classifiche e badge della copia ripartono.`:E.nuovo?'Nasce vuota: dopo averla salvata scegli le materie (Contenuti →), decidi a chi offrirla in 🌌 Universo e pubblica.':'Id '+esc(E.id)}</p>
+  <label class="f">Nome<input type="text" name="nome" maxlength="80" required value="${esc(f.nome||'')}" autocomplete="off"></label>
+  ${E.nuovo?`<label class="f">Id (non si cambia più: comincia con «${esc(pre)}», poi lettere minuscole, numeri e trattini; al massimo 30)<input type="text" name="id" maxlength="30" pattern="[a-z0-9-]{1,30}" required value="${esc(f.id||pre)}" autocomplete="off"></label>`:''}
+  ${E.copia?'':`<label class="f">Descrizione (facoltativa, si legge in «Cosa studi?»)<textarea name="descrizione" maxlength="300">${esc(f.descrizione||'')}</textarea></label>
+  ${ck('bozza','Etichetta «bozza» (galassia in prova)',f.bozza)}`}
+  <div class="row"><button class="btn acc" data-a="sxsave">${E.copia?'Fai la copia':E.nuovo?'Crea la galassia':'Salva nella bozza'}</button><button type="button" class="btn" data-a="sxcancel">Annulla</button></div></form>`;
+}
+async function catSubmitEnte(form,E,W){
+ const X=S(),V=H.V,f=E.f,pre=X.ente+'-',nome=String(f.nome||'').trim();
+ form.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
+ if(!nome)return bad(form,'nome','Scrivi il nome.');
+ if(!E.nuovo){H.say('Salvo…');
+  const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:E.id,p_tipo:'percorso',p_dati:{nome,descrizione:String(f.descrizione||'').trim()||null,bozza:f.bozza?true:null},p_nuovo:false,p_tolto:false});
+  if(error){H.status(errS(error),true);return;}
+  X.edit=null;await loadStruttura();H.say('Salvato nella bozza: ricordati di pubblicare.');document.querySelector(`[data-a=sxcedit][data-id="${CSS.escape(E.id)}"]`)?.focus();return;}
+ const id=String(f.id||'').trim();
+ if(!/^[a-z0-9-]{1,30}$/.test(id)||!id.startsWith(pre)||id===pre)return bad(form,'id',`L'id comincia con «${pre}» e ha solo lettere minuscole, numeri e trattini (massimo 30).`);
+ if(W.cat.some(x=>x.id===id)||F.catAll.some(x=>x.id===id)||rowOf('catalogo',id))return bad(form,'id',`La galassia «${id}» c'è già: scegli un altro id.`);
+ const src=E.copia?(W.cat.find(x=>x.id===E.src)||F.catAll.find(x=>x.id===E.src)):null,nodi=E.copia?(W.p[E.src]?.nodi||[]):[],K=['genitore','ordine','passi','caso','esame','ospite_di'];
+ H.say(E.copia?'Copio…':'Creo…');
+ let {error}=await V.sb.rpc('dextera_ente_galassia_nuova',{p_ente:X.ente,p_id:id,p_nome:nome,p_descrizione:E.copia?(src?.descrizione||null):(String(f.descrizione||'').trim()||null)});
+ if(!error&&!E.copia&&f.bozza)({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:id,p_tipo:'percorso',p_dati:{bozza:true},p_nuovo:false,p_tolto:false}));
+ for(const n of nodi){if(error)break;const d={};for(const k of K)if(n[k]!==undefined)d[k]=n[k];
+  ({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:id,p_id:n.id,p_tipo:n.tipo,p_dati:d,p_nuovo:false,p_tolto:false}));}
+ if(error){H.status(errS(error),true);await loadStruttura();return;}
+ X.edit=null;X.sel='uni';await loadStruttura();
+ H.say(E.copia?`Copiata: «${nome}» (${nodi.length} nodi) è dell'ente. Pubblica perché arrivi nell'app.`:`Galassia «${nome}» creata: ora scegli le materie (Contenuti →) e pubblica.`);
+ document.querySelector(`[data-a=sxcedit][data-id="${CSS.escape(id)}"]`)?.focus();
+}
 function catForm(E,W){
+ if(S().ente)return catFormEnte(E,W);
  const esc=H.esc,f=E.f,DX=W.cat.filter(x=>!x.ente),i=DX.findIndex(x=>x.id===E.id),R=rowOf('catalogo',E.id),uni=E.dove==='uni';
  const desc=`<label class="f">Descrizione (facoltativa, si legge in «Cosa studi?» e nella vetrina)<textarea name="descrizione" maxlength="300">${esc(f.descrizione||'')}</textarea></label>`;
  const campi=uni&&f.ente?`${desc}
@@ -589,13 +672,14 @@ function catDati(id,f){
 }
 async function catSave(id,f,msg){
  const V=H.V,{raw,d}=catDati(id,f);let error;
- if(raw&&!Object.keys(d).length){if(rowOf('catalogo',id))({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'catalogo',p_id:id}));}
- else ({error}=await V.sb.rpc('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:id,p_tipo:'percorso',p_dati:d,p_nuovo:!raw,p_tolto:false}));
+ if(raw&&!Object.keys(d).length){if(rowOf('catalogo',id))({error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'catalogo',p_id:id}));}
+ else ({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:id,p_tipo:'percorso',p_dati:d,p_nuovo:!raw,p_tolto:false}));
  if(error){H.status(errS(error),true);return false;}
  S().edit=null;await loadStruttura();H.say(msg||'Salvato nella bozza: ricordati di pubblicare.');return true;
 }
 async function catSubmit(form){
  const E=S().edit,W=vista();leggi(form);
+ if(S().ente)return catSubmitEnte(form,E,W);
  if(E.f.ente){E.f.solo_enti=true;E.f.nascosto=false;E.f.riservato=false;} // una galassia di un ente non si offre in Dextera: al massimo vetrina
  if(E.copia)return copiaSubmit(form,E,W);form.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
  const f=E.f;if(!String(f.nome||'').trim())return bad(form,'nome','Scrivi il nome.');
@@ -618,9 +702,9 @@ async function copiaSubmit(form,E,W){
  if(W.cat.some(x=>x.id===id)||F.catAll.some(x=>x.id===id)||rowOf('catalogo',id))return bad(form,'id',`La galassia «${id}» c'è già: scegli un altro id.`);
  const src=W.cat.find(x=>x.id===E.src),nodi=W.p[E.src]?.nodi||[],K=['genitore','ordine','passi','caso','esame','ospite_di'];
  H.say('Copio…');
- let {error}=await V.sb.rpc('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:id,p_tipo:'percorso',p_dati:{nome:f.nome.trim(),ente,solo_enti:true,...(src?.descrizione?{descrizione:src.descrizione}:{})},p_nuovo:true,p_tolto:false});
+ let {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:id,p_tipo:'percorso',p_dati:{nome:f.nome.trim(),ente,solo_enti:true,...(src?.descrizione?{descrizione:src.descrizione}:{})},p_nuovo:true,p_tolto:false});
  for(const n of nodi){if(error)break;const d={};for(const k of K)if(n[k]!==undefined)d[k]=n[k];
-  ({error}=await V.sb.rpc('dextera_admin_nodo_salva',{p_ambito:id,p_id:n.id,p_tipo:n.tipo,p_dati:d,p_nuovo:false,p_tolto:false}));}
+  ({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:id,p_id:n.id,p_tipo:n.tipo,p_dati:d,p_nuovo:false,p_tolto:false}));}
  if(error){H.status(errS(error),true);await loadStruttura();return;}
  // la copia è dell'ente: tra le sue galassie (comprate o proprie)
  const sc=await V.sb.rpc('dextera_ente_scheda',{p_ente:ente});
@@ -633,6 +717,12 @@ async function copiaSubmit(form,E,W){
 }
 async function catClick(a,b){
  const X=S(),V=H.V,W=vista(),id=b.dataset.id,x=W.cat.find(c=>c.id===id);
+ if(X.ente&&(a==='sxccopia'||a==='sxcnew')){const pre=X.ente+'-',src=a==='sxccopia'?(x||F.catAll.find(c=>c.id===id)):null;if(a==='sxccopia'&&!src)return;
+  X.edit={amb:'catalogo',tipo:'percorso',nuovo:true,copia:a==='sxccopia',src:id,id:'',f:{...catF(null),nome:src?src.nome+' ('+X.en.nome+')':'',id:src?(pre+id).slice(0,30):pre}};redraw(true);return;}
+ if(X.ente&&a==='sxcdel'){if(!x)return;const pub=(X.ultima?.struttura||[]).some(r=>r.ambito==='catalogo'&&r.id===id);
+  if(!confirm(`Eliminare «${x.nome}» con tutto il suo contenuto? ${pub?'Sparisce dall\'app con la prossima «Pubblica»: chi la studiava non la trova più (i progressi restano sul server).':'Non è mai stata pubblicata: sparisce subito.'}`))return;
+  H.say('Elimino…');const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'catalogo',p_id:id});if(error){H.status(errS(error),true);return;}
+  if(X.sel===id)X.sel='uni';X.edit=null;await loadStruttura();H.say(pub?`«${x.nome}» eliminata nella bozza: ricordati di pubblicare.`:`«${x.nome}» eliminata.`);document.querySelector('[data-a=sxcnew]')?.focus();return;}
  if(a==='sxccopia'){if(!x)return;const e0=(S().enti||[])[0];X.edit={amb:'catalogo',tipo:'percorso',nuovo:true,copia:true,src:id,id:'',f:{...catF(null),nome:x.nome,ente:e0?.id||'',id:e0?(e0.id+'-'+id).slice(0,30):''}};redraw(true);return;}
  if(a==='sxcnew'){X.edit={amb:'catalogo',tipo:'percorso',nuovo:true,id:'',f:{...catF(null),bozza:true}};redraw(true);return;}
  if(a==='sxcedit'){if(!x)return;X.edit={amb:'catalogo',tipo:'percorso',nuovo:!F.catAll.some(c=>c.id===id),id,f:catF(x),dove:b.dataset.dove||'str'};
@@ -640,16 +730,16 @@ async function catClick(a,b){
  if(a==='sxcvis'){if(!x||id==='base')return;H.say('Salvo…');
   if(await catSave(id,{...catF(x),nascosto:!x.nascosto},x.nascosto?`«${x.nome}» di nuovo visibile nella bozza: ricordati di pubblicare.`:`«${x.nome}» nascosto nella bozza: ricordati di pubblicare.`))
    document.querySelector(`[data-a=sxcvis][data-id="${CSS.escape(id)}"]`)?.focus();return;}
- if(a==='sxcundo'){const {error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'catalogo',p_id:id});if(error){H.status(errS(error),true);return;}
+ if(a==='sxcundo'){const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'catalogo',p_id:id});if(error){H.status(errS(error),true);return;}
   await loadStruttura();H.say('Di nuovo com\'è nei file (nella bozza).');return;}
  if(a==='sxcdel'){if(!x||id==='base')return;const file=F.catAll.some(c=>c.id===id),righe=rowsOf().filter(r=>r.ambito===id);
   if(!confirm(file?`Eliminare «${x.nome}» dal catalogo? Sparisce da «Cosa studi?»; chi lo studiava torna al percorso completo (i progressi restano sul server). Per non mostrarlo basta «Nascondi». Vale dopo «Pubblica».`
    :`Eliminare il percorso nuovo «${x.nome}» e le sue ${righe.length} scelte dalla bozza? Va nel cestino: si ripristina da 🗄 Archivio e cestino.`))return;
   H.say('Elimino…');let error;
   if(!await copiaStruttura(x.nome||id,'galassia',[['catalogo',id],...(file?[]:righe.map(r=>[id,r.id]))]))return; // v0.204.0
-  if(file)({error}=await V.sb.rpc('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:id,p_tipo:'percorso',p_dati:{},p_nuovo:false,p_tolto:true}));
-  else{for(const r of righe){({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:id,p_id:r.id}));if(error)break;}
-   if(!error)({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'catalogo',p_id:id}));}
+  if(file)({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:id,p_tipo:'percorso',p_dati:{},p_nuovo:false,p_tolto:true}));
+  else{for(const r of righe){({error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:id,p_id:r.id}));if(error)break;}
+   if(!error)({error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'catalogo',p_id:id}));}
   if(error){H.status(errS(error),true);return;}
   if(X.sel===id)X.sel='uni';X.edit=null;await loadStruttura();H.say(file?`«${x.nome}» eliminato nella bozza: ricordati di pubblicare.`:`«${x.nome}» eliminato dalla bozza.`);document.querySelector('[data-a=sxcnew]')?.focus();return;}
 }
@@ -693,8 +783,19 @@ export function catalogoHtml(ctx){
 }
 
 /* ---------- pubblicazione, versioni, esportazione ---------- */
-function pubDialog(){
- const L=diff(),esc=H.esc,dlg=H.$('conferma');
+function pubDialog(ente){
+ const X=S(),L=ente?[]:diff(),esc=H.esc,dlg=H.$('conferma'),nomeE=ente?((X.enti||[]).find(e=>e.id===ente)?.nome||ente):X.ente?X.en.nome:'';
+ if(ente||X.ente){dlg.innerHTML=`<form method="dialog"><h2>Pubblicare le galassie di ${esc(nomeE)}?</h2>
+  ${L.length?`<p>Cambia rispetto alla versione in uso:</p><ul>${L.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}${L.length>40?`<li>… e altre ${L.length-40}</li>`:''}</ul>`:''}
+  <p class="small mut">Si pubblicano solo le galassie dell'ente: il resto dell'app resta com'è. Chi le studia le vede dalla prossima apertura con la rete.</p>
+  <label class="f">Nota (facoltativa)<input type="text" id="sxpub-nota" maxlength="300" autocomplete="off"></label>
+  <div class="row"><button class="btn" value="no" formnovalidate>Annulla</button><button class="btn acc" value="si">Pubblica</button></div></form>`;
+  dlg.onclose=async()=>{const back=ente?`[data-a=sxpubente][data-v="${CSS.escape(ente)}"]`:'[data-a=sxpub]';if(dlg.returnValue!=='si'){document.querySelector(back)?.focus();return;}
+   const nota=H.$('sxpub-nota').value;H.say('Pubblico…');
+   const {data,error}=ente?await H.V.sb.rpc('dextera_ente_struttura_pubblica',{p_ente:ente,p_nota:nota}):await rpcN('dextera_admin_struttura_pubblica',{p_nota:nota});
+   if(error){H.status(errS(error),true);return;}
+   await loadStruttura();H.say('Pubblicate le galassie di '+nomeE+' (versione '+data+'): l\'app le usa dalla prossima apertura con la rete.');document.querySelector('[data-a=sxpub]')?.focus();};
+  dlg.returnValue='';dlg.showModal();dlg.querySelector('button[value=no]').focus();return;}
  dlg.innerHTML=`<form method="dialog"><h2>Pubblicare la bozza della struttura?</h2>
   <p>Cambia rispetto alla versione in uso:</p><ul>${L.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}${L.length>40?`<li>… e altre ${L.length-40}</li>`:''}</ul>
   <p class="small mut">L'app la usa dalla prossima apertura con la rete e la tiene anche offline. Puoi sempre tornare a una versione di prima.</p>
@@ -702,7 +803,7 @@ function pubDialog(){
   <div class="row"><button class="btn" value="no" formnovalidate>Annulla</button><button class="btn acc" value="si">Pubblica</button></div></form>`;
  dlg.onclose=async()=>{if(dlg.returnValue!=='si'){document.querySelector('[data-a=sxpub]')?.focus();return;}
   const nota=H.$('sxpub-nota').value;H.say('Pubblico…');
-  const {data,error}=await H.V.sb.rpc('dextera_admin_struttura_pubblica',{p_nota:nota});
+  const {data,error}=await rpcN('dextera_admin_struttura_pubblica',{p_nota:nota});
   if(error){H.status(errS(error),true);return;}
   await loadStruttura();H.say('Pubblicata la versione '+data+': l\'app la usa dalla prossima apertura con la rete.');document.querySelector('[data-a=sxpub]')?.focus();};
  dlg.returnValue='';dlg.showModal();dlg.querySelector('button[value=no]').focus();

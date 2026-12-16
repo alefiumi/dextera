@@ -232,7 +232,16 @@ Dove questo file e la specifica differiscono, vale la specifica.
   applicare dopo l'app): membri, attivi, XP del giorno (`fleet_days.xp_tutto`) e persone attive per 7, 30 o 90 giorni; XP e andamento per classe; i primi
   20 per XP (solo a chi legge gli studenti); galassie dell'ente (persone con progressi, satelliti, passi, XP); «Da ripassare» (strutture e domande con
   `review_items.intervallo = 0` tra i membri: non c'è un registro delle risposte, è il segnale più vicino); iscrizioni alle offerte; incassi (solo con
-  'pagamenti'). Conta solo i membri e le galassie dell'ente. Prossimo: galassie dell'ente modificabili dallo staff (Universo, Struttura, Studia).
+  'pagamenti'). Conta solo i membri e le galassie dell'ente.
+  v0.211.0: galassie dell'ente cambiate e pubblicate dallo staff (scelte dell'autore del 16/12/2026: anche copie delle comprate, pubblica da sé, nuove
+  entro il contratto). Menu dello staff: Panoramica, 🌌 Universo (prima «Cosa si vede»), 🧭 Struttura (chi ha 'contenuti': referente, LDM). La Struttura
+  è quella di Dextera in modalità ente (`V.sxEnte`, `S().ente` in `admin/struttura.js`; `rpcN` manda le stesse chiamate a `dextera_ente_*`): solo le
+  galassie dell'ente (nome, descrizione, «bozza», che cosa contengono), «+ Nuova galassia» con id «<ente>-…», «📄 Fai una copia» delle comprate,
+  Elimina, «Pubblica» delle sue galassie; niente mappa, domande, casi, versioni, esporta. File `20270129090000_dextera_ente_galassie.sql`: è dell'ente la
+  voce del catalogo con `ente` e le righe con ambito = sua galassia (`private.con_ente`); materie, domande e casi restano di Dextera. «Pubblica»
+  dell'ente = ultima versione con le righe dell'ente prese dalla bozza; «Pubblica» di Dextera non porta più le bozze degli enti (in Struttura il
+  riquadro «Galassie degli enti con modifiche da pubblicare» con «Pubblica le galassie di …»); «Torna a questa versione» non tocca le galassie degli
+  enti. Limite «galassie proprie» nel contratto. Prossimo: Studia per le galassie dell'ente, e materie e domande proprie dell'ente.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

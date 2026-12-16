@@ -49,10 +49,11 @@ const APPROVATE=k=>k==='presentazione'||k==='saluto_notte'||k.startsWith('tour.'
 const NPOSA={naturale:'naturale',curioso:'curioso',felice:'felice',assonnato:'assonnato',pensieroso:'pensieroso',sorpreso:'sorpreso',determinato:'determinato',sornione:'sornione'};
 
 /* ---------- stato ---------- */
-const pulisci=r=>{const x={t:String(r.t||'').trim()};if(r.p)x.p=r.p;if(r.f)x.f=true;if(r.ok)x.ok=true;return x;};
+const pulisci=r=>{const x={t:String(r.t||'').trim()};if(r.p)x.p=r.p;if(r.f)x.f=true;if(r.f&&FA.test(r.fa||''))x.fa=r.fa;if(r.ok)x.ok=true;return x;};
+const FA=/^[sa]:[a-z0-9][a-z0-9-]{0,39}$/; // v0.203.0: che cosa fa DEX nella battuta che cambia forma (set di giri o animazione della libreria)
 const daCodice=(C,k)=>({...(C[k].tipo==='frasi'?{posa:C[k].posa}:{}),righe:C[k].righe.map(r=>({...r,ok:APPROVATE(k)}))});
 // confronto senza lo stato «verificata»
-const testi=m=>JSON.stringify({posa:m.posa||null,righe:(m.righe||[]).map(r=>[String(r.t||'').trim(),r.p||null,!!r.f])});
+const testi=m=>JSON.stringify({posa:m.posa||null,righe:(m.righe||[]).map(r=>[String(r.t||'').trim(),r.p||null,!!r.f,r.f&&r.fa||''])});
 const uguale=(C,k,m)=>testi(m)===testi(daCodice(C,k));
 function completa(C,B){
  const out={};
@@ -81,6 +82,18 @@ export async function loadDex(){
 
 /* ---------- disegno ---------- */
 const img=(p,cls='')=>ASSET[p]?`<img class="dxa${cls}" src="../img/dex/${ASSET[p]}" alt="" width="44" height="44">`:'';
+/* v0.203.0 (chiesto dall'autore il 16/12/2026): con «Cambia forma mentre parla» si sceglie che cosa fa DEX: il set di giri dell'ente o della
+   galassia (scelto in Animazioni di DEX), un set preciso o un'animazione della libreria (GIF, WebP, Lottie, sequenza). */
+function faSel(D,r,id){
+ const esc=H.esc,A=D.A||{},giri=Array.isArray(A.giri)?A.giri:[],lib=Array.isArray(A.lib)?A.lib:[],v=r.fa||'';
+ const manca=v&&!(v[0]==='s'?giri.some(g=>'s:'+g.id===v):lib.some(a=>'a:'+a.id===v));
+ return `<label class="f dxp">Che forma prende<select id="${esc(id)}-fa" data-dx="fa">
+  <option value="">Il set di giri della galassia o dell'ente</option>
+  ${giri.length?`<optgroup label="Set di giri">${giri.map(g=>`<option value="s:${esc(g.id)}"${v==='s:'+g.id?' selected':''}>🔄 ${esc(g.nome||g.id)}</option>`).join('')}</optgroup>`:''}
+  ${lib.length?`<optgroup label="Animazioni della libreria">${lib.map(a=>`<option value="a:${esc(a.id)}"${v==='a:'+a.id?' selected':''}>🎞 ${esc(a.nome||a.id)} (${esc({seq:'sequenza',file:'GIF o WebP',lottie:'Lottie'}[a.tipo]||a.tipo)})</option>`).join('')}</optgroup>`:''}
+  ${manca?`<option value="${esc(v)}" selected>⚠️ non più in Animazioni di DEX: vale il set della galassia o dell'ente</option>`:''}
+ </select><span class="small mut">Set e animazioni si caricano in Animazioni di DEX.</span></label>`;
+}
 function rigaHtml(D,k,r,i){
  const esc=H.esc,o=D.C[k],e=erroreRiga(k,r,true),id=`dx-${k}-${i}`,posa=o.tipo==='dialogo'?r.p:MB(D)[k].posa;
  return `<li class="dxr${r.ok?' ok':''}" data-k="${esc(k)}" data-i="${i}">
@@ -88,7 +101,7 @@ function rigaHtml(D,k,r,i){
   <p class="small${e?' dxerr':' mut'}" id="${esc(id)}-e">${e?'⚠️ '+esc(e):parole(r.t)+' parole'}</p>
   <div class="row">
    ${o.tipo==='dialogo'?`<label class="f dxp">Posa<select id="${esc(id)}-p" data-dx="p">${POSE.map(p=>`<option value="${p}"${p===r.p?' selected':''}>${NPOSA[p]||p}</option>`).join('')}</select></label>`:''}
-   ${k==='presentazione'?`<label class="ck"><input type="checkbox" id="${esc(id)}-f" data-dx="f"${r.f?' checked':''}> Cambia forma mentre parla <span class="small mut">(le forme: Animazioni di DEX → Giro del mutaforma)</span></label>`:''}
+   ${k==='presentazione'?`<label class="ck"><input type="checkbox" id="${esc(id)}-f" data-dx="f"${r.f?' checked':''}> Cambia forma mentre parla</label>${r.f?faSel(D,r,id):''}`:''}
    <label class="ck"><input type="checkbox" id="${esc(id)}-ok" data-dx="ok"${r.ok?' checked':''}> ✔ Verificata</label>
    ${o.tipo==='dialogo'?`<button type="button" class="btn mini" data-a="dxsu" aria-label="Sposta su la battuta ${i+1}"${i?'':' disabled'}>↑</button><button type="button" class="btn mini" data-a="dxgiu" aria-label="Sposta giù la battuta ${i+1}"${i<MB(D)[k].righe.length-1?'':' disabled'}>↓</button>`:''}
    <button type="button" class="btn mini" data-a="dxdel" aria-label="Togli la battuta ${i+1}"${MB(D)[k].righe.length>1?'':' disabled title="Ogni momento ha almeno una battuta"'}>Togli</button>
@@ -171,7 +184,7 @@ export function dexChange(t){
  const m=t.closest('.dxm');if(!m)return false;const k=m.dataset.k;D.open=k;
  if(t.dataset.dx==='posa'){MB(D)[k].posa=t.value;D.dirty=true;H.render();return true;}
  const x=riga(t);if(!x)return false;const r=MB(D)[k].righe[x.i];
- if(t.dataset.dx==='p')r.p=t.value;else if(t.dataset.dx==='f')r.f=t.checked;else if(t.dataset.dx==='ok')r.ok=t.checked;
+ if(t.dataset.dx==='p')r.p=t.value;else if(t.dataset.dx==='f')r.f=t.checked;else if(t.dataset.dx==='fa'){if(t.value)r.fa=t.value;else delete r.fa;}else if(t.dataset.dx==='ok')r.ok=t.checked;
  D.dirty=true;H.render();return true;
 }
 export function dexToggle(d){const D=H.V.dx;if(D&&d.matches('details.dxramo')){const i=+d.dataset.r;if(d.open)D.openR=i;else if(D.openR===i)D.openR=null;return;}if(D&&d.matches('details.dxm')){if(d.open)D.open=d.dataset.k;else if(D.open===d.dataset.k)D.open=null;}}

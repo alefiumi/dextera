@@ -120,7 +120,20 @@ export function formeGiro(c={}){
  for(const k of [c.ente&&'e:'+c.ente,c.gal&&'g:'+c.gal,'*']){const g=k&&S.get(u[k]);if(g&&Array.isArray(g.forme))return g.forme;}
  return Array.isArray(A.giro)?A.giro:FORME_BASE;
 }
-export const giroPubblicato=(c)=>formeGiro(c).map(x=>FORME_BASE.includes(x)?{base:x}:LIB.get(x)?{voce:LIB.get(x)}:null).filter(Boolean);
+export const giroPubblicato=(c)=>formeGiro(c).map(tappa).filter(Boolean);
+const tappa=x=>FORME_BASE.includes(x)?{base:x}:LIB.get(x)?{voce:LIB.get(x)}:null;
+/* v0.203.0 (chiesto dall'autore il 16/12/2026): la battuta con «Cambia forma mentre parla» può scegliere che cosa fare (campo `fa` della battuta):
+   '' = il set di giri dell'ente o della galassia (come prima), 's:<set>' = quel set, 'a:<voce>' = quell'animazione della libreria (GIF, WebP,
+   Lottie, sequenza), poi DEX torna alla sua posa. Un set o un'animazione tolti dalla libreria: vale il set dell'ente o della galassia. */
+export const FA_RE=/^[sa]:[a-z0-9][a-z0-9-]{0,39}$/;
+export function giroBattuta(fa,c){
+ if(typeof fa==='string'&&FA_RE.test(fa)){
+  const id=fa.slice(2);
+  if(fa[0]==='a'){const v=LIB.get(id);if(v)return [{voce:v,solo:true}];}
+  else{const g=(Array.isArray(A.giri)?A.giri:[]).find(x=>x.id===id);if(g&&Array.isArray(g.forme)){const t=g.forme.map(tappa).filter(Boolean);if(t.length)return t;}}
+ }
+ return giroPubblicato(c);
+}
 // battute dell'ingresso nella galassia (o quelle per tutte le galassie), null se non ce ne sono
 export function ingressoDi(gal){const g=A.ingresso||{};const r=Array.isArray(g[gal])?g[gal]:Array.isArray(g['*'])?g['*']:null;return r&&r.length?r:null;}
 

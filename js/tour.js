@@ -11,7 +11,7 @@ import {startTour,tourOpen} from './guida.js';
 import {NOMI} from './nomi.js';
 import {dexImg,ASSET,animMomento} from './dex.js';
 import {visHtml,visVoce} from './dex-immagini.js';
-import {giroPubblicato} from './dex-anim.js';
+import {giroBattuta} from './dex-anim.js';
 import {aggiornaContestoBattute,contesto} from './dex-battute.js';
 import {DIALOGHI,TOUR} from './dex-dialoghi.js';
 import {parla} from './dex-voce.js';
@@ -45,19 +45,22 @@ function conDex(s){
  if(!L||!L.length)return s;
  // v0.180.0: nella presentazione ogni battuta può avere l'animazione scelta nel gestionale per la galassia (momenti pres.0, pres.1…)
  const pres=s.k==='benvenuto';
- const passi=L.map((b,i)=>{const v=pres&&animMomento('pres.'+i);return {ic:v?visHtml(v,44):dexImg(b.posa,44),x:escT(b.testo),on:b.forme&&!v?el=>giroForme(el,b.posa):null};});
+ const passi=L.map((b,i)=>{const v=pres&&animMomento('pres.'+i);return {ic:v?visHtml(v,44):dexImg(b.posa,44),x:escT(b.testo),on:b.forme&&!v?el=>giroForme(el,b.posa,b.forme):null};});
  return {...s,t:TITOLI_DEX[s.k]||s.t,ic:passi[0].ic,x:passi[0].x,passi};
 }
 /* v0.168.0 (chiesto dall'autore): «Sono un mutaforma…» — mentre DEX lo dice passa per le sue forme e torna alla sua posa.
    v0.189.0: le forme sono quelle scelte nel gestionale (Animazioni di DEX → Giro del mutaforma), anche le animazioni caricate in libreria;
    senza scelta le cinque di sempre (osso, cuore, encefalo, neurone, polmoni). Dissolvenza breve; con «riduci movimento» senza dissolvenza.
    Una voce il cui file non è ancora sul telefono si salta. Si ferma da sola se si passa a un'altra battuta (l'icona non c'è più). */
-function giroForme(el,posa){
+function giroForme(el,posa,fa){
  const cur=()=>el.querySelector('img,.dxlot'),c0=cur();if(!c0||c0.classList.contains('dxcus'))return; // v0.180.0: niente giro sopra un'animazione caricata
  const px=+c0.getAttribute('width')||44,orig=c0.outerHTML,fermo=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const tappe=giroPubblicato(contesto()).map(t=>{ // v0.191.0: il set di giri dell'ente o della galassia
+ const tappe=giroBattuta(fa,contesto()).map(t=>{ // v0.191.0: il set di giri dell'ente o della galassia; v0.203.0: o il set o l'animazione scelti nella battuta
   if(t.base){if(!ASSET[t.base])return null;const i=new Image();i.src='img/dex/'+ASSET[t.base];return {h:`<img class="dex" src="img/dex/${ASSET[t.base]}" width="${px}" height="${px}" alt="" aria-hidden="true">`,ms:850};}
-  const v=visVoce(t.voce);return v?{h:visHtml(v,px),ms:1600}:null; // le animazioni caricate restano di più: si devono vedere muovere
+  const v=visVoce(t.voce);if(!v)return null;
+  // v0.203.0: un'animazione scelta da sola nella battuta resta finché gira (una sequenza: le sue immagini per le ripetizioni, al massimo 6 s)
+  const a=t.voce,ms=!t.solo?1600:a.tipo==='seq'?Math.min(6000,Math.max(1600,(a.ms||150)*(a.f||[]).length*Math.max(1,a.giri|0))):3200;
+  return {h:visHtml(v,px),ms}; // le animazioni caricate restano di più: si devono vedere muovere
  }).filter(Boolean);
  if(!tappe.length)return;
  tappe.push({h:orig,ms:0});let k=0;

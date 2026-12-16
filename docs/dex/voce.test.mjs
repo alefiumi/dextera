@@ -260,3 +260,17 @@ test('v0.180.0: animazioni di DEX per galassia (libreria, scelte, ripiego, ingre
  X.impostaAnim({lib:[{id:'x'}]});assert.equal(X.voceDi('guida','luiss'),null);
  X.impostaAnim(null);assert.equal(X.voceDi('guida','base'),null);
 });
+
+// v0.203.0: la battuta che cambia forma sceglie set di giri o animazione della libreria
+test('giro della battuta: set, animazione o ripiego sul set del contesto',async()=>{
+ const AN=await import('../../js/dex-anim.js');
+ const h='img/'+'a'.repeat(64);
+ AN.impostaAnim({lib:[{id:'gif1',nome:'Gif',tipo:'file',f:[h+'.gif']}],usa:{},ingresso:{},
+  giri:[{id:'ana',nome:'Anatomia',forme:['forma-osso','forma-cuore']},{id:'tutti',nome:'Tutti',forme:['forma-polmoni']}],giro_usa:{'*':'tutti'}});
+ assert.deepEqual(AN.giroBattuta(true,{}).map(t=>t.base),['forma-polmoni'],'senza scelta: set del contesto');
+ assert.deepEqual(AN.giroBattuta('s:ana',{}).map(t=>t.base),['forma-osso','forma-cuore'],'set scelto');
+ const a=AN.giroBattuta('a:gif1',{});assert.equal(a.length,1);assert.equal(a[0].voce.id,'gif1');assert.ok(a[0].solo,'animazione scelta da sola');
+ assert.deepEqual(AN.giroBattuta('a:tolta',{}).map(t=>t.base),['forma-polmoni'],'animazione tolta: set del contesto');
+ assert.deepEqual(AN.giroBattuta('s:tolto',{}).map(t=>t.base),['forma-polmoni'],'set tolto: set del contesto');
+ AN.impostaAnim(null);
+});

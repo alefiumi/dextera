@@ -66,7 +66,7 @@ export function applicaBattute(B,V){
   const usa=rs.length?rs:o.righe;if(rs.length)n++;
   if(o.tour){const a=TOUR[k.slice(5)];a.splice(0,a.length,...usa.map(r=>({posa:r.p,testo:r.t.trim()})));continue;}
   const d=DIALOGHI[k]||CONSIGLI[k];
-  if(o.tipo==='dialogo')d.passi.splice(0,d.passi.length,...usa.map(r=>({posa:r.p,testo:r.t.trim(),...(r.f?{forme:true}:{})})));
+  if(o.tipo==='dialogo')d.passi.splice(0,d.passi.length,...usa.map(r=>({posa:r.p,testo:r.t.trim(),...(r.f?{forme:typeof r.fa==='string'&&/^[sa]:[a-z0-9][a-z0-9-]{0,39}$/.test(r.fa)?r.fa:true}:{})})));
   else d.frasi.splice(0,d.frasi.length,...usa.map(r=>r.t.trim()));
   d.posa=rs.length&&POSE.includes(v.posa)?v.posa:o.posa;
  }

@@ -14,8 +14,13 @@ let H=null;
 export const initDex=h=>{H=h;initAnim(h);};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 export const DEX_HINT={dextera_dex:'Battute non valide: ricarica la pagina e riprova.',dextera_dex_riga:'Una battuta non è valida (vuota, troppo lunga o con < >).',
- dextera_versione_dex:'Questa versione non esiste più: ricarica la pagina.',dextera_dex_ramo:'Una diramazione non è valida: controlla quelle segnate con ⚠️.',dextera_dex_anim:'Le animazioni non sono valide: controlla il riquadro «Animazioni di DEX».'};
-export const SQL_IMG='supabase/migrations/20270102090000_dextera_dex_immagini.sql';
+ dextera_versione_dex:'Questa versione non esiste più: ricarica la pagina.',dextera_dex_varianti:'Le battute per galassia o ente non sono valide: ricarica la pagina e riprova.',dextera_dex_ramo:'Una diramazione non è valida: controlla quelle segnate con ⚠️.',dextera_dex_anim:'Le animazioni non sono valide: controlla il riquadro «Animazioni di DEX».'};
+export const SQL_IMG='supabase/migrations/20270102090000_dextera_dex_immagini.sql',SQL_VAR='supabase/migrations/20270117090000_dextera_dex_varianti.sql';
+/* v0.190.0 (chiesto dall'autore il 16/12/2026): battute per galassia o per ente. D.scope '*' = predefinite (D.B), 'g:<galassia>' o 'e:<ente>' =
+   variante (D.VAR[scope], solo i momenti personalizzati). Nell'app vince l'ente, poi la galassia, poi le predefinite. */
+const MB=D=>D.scope&&D.scope!=='*'?(D.VAR[D.scope]||(D.VAR[D.scope]={})):D.B;
+const tutteLeMappe=D=>[D.B,...Object.values(D.VAR||{})];
+const nomeScope=(D,s)=>s==='*'?'tutti (predefinite)':s.startsWith('g:')?'la galassia «'+((MAPPA?.gal||[]).find(g=>g.id===s.slice(2))?.nome||s.slice(2))+'»':'l\'ente «'+((D.enti||[]).find(e=>e.id===s.slice(2))?.nome||s.slice(2))+'»';
 const errD=e=>missing(e)?'Sul server manca il file '+SQL_DEX+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
 
 /* ---------- quando compare ogni momento (testi per chi usa il gestionale) ---------- */
@@ -55,8 +60,8 @@ function completa(C,B){
  return out;
 }
 export const dexDirty=()=>!!(H&&H.V.dx&&H.V.dx.dirty);
-const errori=D=>{let n=erroriAnim(D);for(const [k,m] of Object.entries(D.B))for(const r of m.righe)if(erroreRiga(k,r,true))n++;for(const r of D.R||[])if(erroreRamo(r,true))n++;return n;};
-const daVer=D=>{let n=0;for(const m of Object.values(D.B))for(const r of m.righe)if(!r.ok)n++;return n;};
+const errori=D=>{let n=erroriAnim(D);for(const B of tutteLeMappe(D))for(const [k,m] of Object.entries(B))for(const r of m.righe)if(erroreRiga(k,r,true))n++;for(const r of D.R||[])if(erroreRamo(r,true))n++;return n;};
+const daVer=D=>{let n=0;for(const B of tutteLeMappe(D))for(const m of Object.values(B))for(const r of m.righe)if(!r.ok)n++;return n;};
 
 export async function loadDex(){
  const V=H.V;
@@ -68,14 +73,16 @@ export async function loadDex(){
  const an=data?.bozza?data.bozza.anim:data?.pubblicata?.anim;anteprimeAnim(an||{});
  V.dx={err:null,C,B:completa(C,src),bozza:data?.bozza||null,pub:data?.pubblicata||null,versioni:data?.versioni||[],dirty:false,R:JSON.parse(JSON.stringify(Array.isArray(rs)?rs:[])),ramiOk:!!data?.rami,imgOk:!!data?.img,openR:V.dx?.openR??null,
   filt:V.dx?.filt||'tutte',open:V.dx?.open||null,nuova:!data?.bozza,
-  A:animDa(an),animOk:!!data?.anim,agal:V.dx?.agal||'*'};
+  A:animDa(an),animOk:!!data?.anim,agal:V.dx?.agal||'*',
+  VAR:JSON.parse(JSON.stringify((data?.bozza?data.bozza.varianti:data?.pubblicata?.varianti)||{})),varOk:!!data?.varianti,enti:data?.enti||[],scope:V.dx?.scope||'*'};
+ if(!V.dx.varOk)V.dx.scope='*';
  if(V.tab==='dex')H.render();
 }
 
 /* ---------- disegno ---------- */
 const img=(p,cls='')=>ASSET[p]?`<img class="dxa${cls}" src="../img/dex/${ASSET[p]}" alt="" width="44" height="44">`:'';
 function rigaHtml(D,k,r,i){
- const esc=H.esc,o=D.C[k],e=erroreRiga(k,r,true),id=`dx-${k}-${i}`,posa=o.tipo==='dialogo'?r.p:D.B[k].posa;
+ const esc=H.esc,o=D.C[k],e=erroreRiga(k,r,true),id=`dx-${k}-${i}`,posa=o.tipo==='dialogo'?r.p:MB(D)[k].posa;
  return `<li class="dxr${r.ok?' ok':''}" data-k="${esc(k)}" data-i="${i}">
   <div class="dxb">${img(posa)}<label class="f"><span class="sr">Battuta ${i+1}</span><textarea id="${esc(id)}-t" data-dx="t" rows="2" maxlength="200"${e?' aria-invalid="true"':''} aria-describedby="${esc(id)}-e">${esc(r.t)}</textarea></label></div>
   <p class="small${e?' dxerr':' mut'}" id="${esc(id)}-e">${e?'⚠️ '+esc(e):parole(r.t)+' parole'}</p>
@@ -83,23 +90,40 @@ function rigaHtml(D,k,r,i){
    ${o.tipo==='dialogo'?`<label class="f dxp">Posa<select id="${esc(id)}-p" data-dx="p">${POSE.map(p=>`<option value="${p}"${p===r.p?' selected':''}>${NPOSA[p]||p}</option>`).join('')}</select></label>`:''}
    ${k==='presentazione'?`<label class="ck"><input type="checkbox" id="${esc(id)}-f" data-dx="f"${r.f?' checked':''}> Cambia forma mentre parla <span class="small mut">(le forme: Animazioni di DEX → Giro del mutaforma)</span></label>`:''}
    <label class="ck"><input type="checkbox" id="${esc(id)}-ok" data-dx="ok"${r.ok?' checked':''}> ✔ Verificata</label>
-   ${o.tipo==='dialogo'?`<button type="button" class="btn mini" data-a="dxsu" aria-label="Sposta su la battuta ${i+1}"${i?'':' disabled'}>↑</button><button type="button" class="btn mini" data-a="dxgiu" aria-label="Sposta giù la battuta ${i+1}"${i<D.B[k].righe.length-1?'':' disabled'}>↓</button>`:''}
-   <button type="button" class="btn mini" data-a="dxdel" aria-label="Togli la battuta ${i+1}"${D.B[k].righe.length>1?'':' disabled title="Ogni momento ha almeno una battuta"'}>Togli</button>
+   ${o.tipo==='dialogo'?`<button type="button" class="btn mini" data-a="dxsu" aria-label="Sposta su la battuta ${i+1}"${i?'':' disabled'}>↑</button><button type="button" class="btn mini" data-a="dxgiu" aria-label="Sposta giù la battuta ${i+1}"${i<MB(D)[k].righe.length-1?'':' disabled'}>↓</button>`:''}
+   <button type="button" class="btn mini" data-a="dxdel" aria-label="Togli la battuta ${i+1}"${MB(D)[k].righe.length>1?'':' disabled title="Ogni momento ha almeno una battuta"'}>Togli</button>
   </div></li>`;
 }
 function momentoHtml(D,k,q){
- const esc=H.esc,m=D.B[k],o=D.C[k],nv=m.righe.filter(r=>!r.ok).length,ne=m.righe.filter(r=>erroreRiga(k,r,true)).length,mod=!uguale(D.C,k,m);
+ const esc=H.esc,var_=D.scope!=='*',m=MB(D)[k],o=D.C[k];
+ if(var_&&!m){ // non personalizzato per questa galassia o ente: valgono le predefinite
+  if(D.filt!=='tutte')return '';
+  return `<details class="dxm dxnv" data-k="${esc(k)}"${D.open===k?' open':''}><summary><b>${esc(q)}</b> <code>${esc(k)}</code> <span class="tag">come le predefinite</span></summary>
+   <ol class="dxl">${D.B[k].righe.map(r=>`<li class="mut">${esc(r.t)}</li>`).join('')}</ol>
+   <div class="row"><button type="button" class="btn" data-a="dxpers">✏️ Personalizza per ${esc(nomeScope(D,D.scope))}</button></div></details>`;
+ }
+ const nv=m.righe.filter(r=>!r.ok).length,ne=m.righe.filter(r=>erroreRiga(k,r,true)).length,mod=var_?true:!uguale(D.C,k,m);
  if(D.filt==='da'&&!nv)return '';if(D.filt==='ok'&&nv)return '';if(D.filt==='mod'&&!mod)return '';
  return `<details class="dxm" data-k="${esc(k)}"${D.open===k?' open':''}><summary><b>${esc(q)}</b> <code>${esc(k)}</code>
    <span class="tag">${m.righe.length} ${m.righe.length===1?'battuta':'battute'}</span>
-   ${nv?`<span class="tag aperta">${nv} da verificare</span>`:'<span class="tag risolta">✔ verificate</span>'}${mod?'<span class="tag">modificato</span>':''}${ne?`<span class="tag dxerr">⚠️ ${ne}</span>`:''}</summary>
+   ${nv?`<span class="tag aperta">${nv} da verificare</span>`:'<span class="tag risolta">✔ verificate</span>'}${var_?'<span class="tag">personalizzato</span>':mod?'<span class="tag">modificato</span>':''}${ne?`<span class="tag dxerr">⚠️ ${ne}</span>`:''}</summary>
   <p class="small mut">${o.tipo==='dialogo'?'Dialogo: le battute si leggono una dopo l\'altra, ognuna con la sua posa.':'DEX dice una di queste battute, a caso, senza ripetere quella di prima.'}
    Segnaposto: ${o.vars.length?o.vars.map(v=>'<code>{'+v+'}</code>').join(' '):'nessuno'}.</p>
   ${o.tipo==='frasi'?`<label class="f dxp">Posa di DEX<select id="dx-${esc(k)}-posa" data-dx="posa">${POSE.map(p=>`<option value="${p}"${p===m.posa?' selected':''}>${NPOSA[p]||p}</option>`).join('')}</select></label>`:''}
   <ol class="dxl">${m.righe.map((r,i)=>rigaHtml(D,k,r,i)).join('')}</ol>
   <div class="row"><button type="button" class="btn" data-a="dxadd">＋ Aggiungi battuta</button>
    ${nv?'<button type="button" class="btn" data-a="dxokall">✔ Segna tutte verificate</button>':''}
-   ${mod?'<button type="button" class="btn" data-a="dxcod">Torna come nel codice</button>':''}</div></details>`;
+   ${var_?'<button type="button" class="btn" data-a="dxvardel">Togli la personalizzazione</button>':mod?'<button type="button" class="btn" data-a="dxcod">Torna come nel codice</button>':''}</div></details>`;
+}
+function scopeHtml(D){
+ const esc=H.esc;
+ if(!D.varOk)return `<p class="small mut">Per scrivere battute e tour diversi per una galassia o un ente serve il file ${esc(SQL_VAR)} sul server.</p>`;
+ const n=s=>Object.keys(D.VAR[s]||{}).length,opt=(v,t)=>`<option value="${esc(v)}"${D.scope===v?' selected':''}>${esc(t)}${v!=='*'&&n(v)?` · ${n(v)} ${n(v)===1?'momento':'momenti'}`:''}</option>`;
+ return `<label class="f">Battute per<select id="dx-scope" data-dx="scope">${opt('*','Tutti (predefinite)')}
+   <optgroup label="Galassia">${(MAPPA?.gal||[]).map(g=>opt('g:'+g.id,g.nome)).join('')}</optgroup>
+   ${(D.enti||[]).length?`<optgroup label="Ente">${D.enti.map(e=>opt('e:'+e.id,e.nome)).join('')}</optgroup>`:''}</select></label>
+  <p class="small mut">${D.scope==='*'?'Stai modificando le battute che valgono per tutti. Scegli una galassia o un ente per cambiare solo alcuni momenti (anche il tour) per chi la studia o ne fa parte.'
+   :`Stai modificando le battute per ${esc(nomeScope(D,D.scope))}: personalizza solo i momenti che vuoi diversi, gli altri restano come le predefinite. Nell'app vince l'ente, poi la galassia, poi le predefinite. Le battute si leggono anche senza account: niente dati riservati.`}</p>`;
 }
 export function dexHtml(){
  const V=H.V,D=V.dx,esc=H.esc;
@@ -113,6 +137,7 @@ export function dexHtml(){
   <p class="small mut">Ogni battuta: 4–16 parole, italiano neutro rispetto al genere, nessuna colpa per gli errori, nessuna pressione sulla serie. Tra { } i valori che l'app riempie da sola.</p>
   <p><b>${tot}</b> battute in ${Object.keys(D.B).length} momenti · <b>${nv}</b> da verificare · ${nm} momenti modificati rispetto al codice${ne?` · <b class="dxerr">${ne} da correggere</b>`:''}</p>
   <p class="small mut">${D.bozza?`Bozza salvata ${H.day(D.bozza.il)}${D.bozza.da?' da '+esc(D.bozza.da):''}.`:'Nessuna bozza salvata: parti dalle battute del codice.'} ${pubV?`In uso nell'app: versione ${pubV}.`:'Nell\'app valgono le battute del codice (nessuna versione pubblicata).'}</p>
+  ${scopeHtml(D)}
   <div class="row"><button type="button" class="btn acc" data-a="dxsave"${D.dirty?'':' disabled'}>💾 Salva la bozza</button>${D.dirty?'<span class="small" role="status">Modifiche non salvate</span>':''}</div>
   <form class="row dxpub" id="dxpub"><label class="f">Nota della versione<input name="nota" maxlength="300" placeholder="facoltativa, es. «battute della lezione riviste»"></label>
    <button class="btn acc" type="submit"${D.dirty||ne||!D.bozza?' disabled':''}>Pubblica</button></form>
@@ -133,7 +158,7 @@ const segna=()=>{const D=H.V.dx;if(!D.dirty){D.dirty=true;H.render();}};
 export function dexInput(t){
  const D=H.V.dx;if(D&&t.dataset.an)return animInput(t);if(D&&t.dataset.rx)return ramoInput(t);if(!D||t.dataset.dx!=='t')return false;
  const x=riga(t);if(!x)return false;
- const r=D.B[x.k].righe[x.i];r.t=t.value;
+ const r=MB(D)[x.k].righe[x.i];r.t=t.value;
  const e=erroreRiga(x.k,r,true),p=x.li.querySelector('[id$="-e"]');
  if(p){p.className='small'+(e?' dxerr':' mut');p.textContent=e?'⚠️ '+e:parole(r.t)+' parole';}
  if(e)t.setAttribute('aria-invalid','true');else t.removeAttribute('aria-invalid');
@@ -142,9 +167,10 @@ export function dexInput(t){
 }
 export function dexChange(t){
  const D=H.V.dx;if(D&&t.dataset&&t.dataset.an)return animChange(t);if(D&&t.dataset&&t.dataset.rx)return ramoChange(t);if(!D||!t.dataset||!t.dataset.dx||t.dataset.dx==='t')return false;
+ if(t.dataset.dx==='scope'){D.scope=t.value;D.open=null;H.render();document.getElementById('dx-scope')?.focus();return true;}
  const m=t.closest('.dxm');if(!m)return false;const k=m.dataset.k;D.open=k;
- if(t.dataset.dx==='posa'){D.B[k].posa=t.value;D.dirty=true;H.render();return true;}
- const x=riga(t);if(!x)return false;const r=D.B[k].righe[x.i];
+ if(t.dataset.dx==='posa'){MB(D)[k].posa=t.value;D.dirty=true;H.render();return true;}
+ const x=riga(t);if(!x)return false;const r=MB(D)[k].righe[x.i];
  if(t.dataset.dx==='p')r.p=t.value;else if(t.dataset.dx==='f')r.f=t.checked;else if(t.dataset.dx==='ok')r.ok=t.checked;
  D.dirty=true;H.render();return true;
 }
@@ -157,6 +183,7 @@ async function salva(){
  H.say('Salvo la bozza…');
  const R=(D.R||[]).map(r=>{const x={id:r.id,nome:r.nome.trim(),attivo:r.attivo!==false,evento:r.evento,freq:r.freq,cond:r.cond||{},righe:r.righe.map(x=>{const y=pulisci(x);if(x.img)y.img={f:[...x.img.f],ms:x.img.ms,giri:x.img.giri};return y;})};if(r.azione)x.azione=r.azione;return x;});
  const args=D.ramiOk?{p_battute:B,p_rami:R}:{p_battute:B};if(D.animOk)args.p_anim=animPulita(D.A); // v0.180.0
+ if(D.varOk){const VA={};for(const [sc,ms] of Object.entries(D.VAR||{})){const o={};for(const [k,m] of Object.entries(ms||{}))if(m&&m.righe&&m.righe.length)o[k]={...(m.posa?{posa:m.posa}:{}),righe:m.righe.map(pulisci)};if(Object.keys(o).length)VA[sc]=o;}args.p_varianti=VA;} // v0.190.0
  const {error}=await V.sb.rpc('dextera_admin_dex_salva',args);
  if(error){H.status(errD(error),true);return;}
  await loadDex();H.status('Bozza salvata. Nell\'app non cambia niente finché non pubblichi.');
@@ -184,7 +211,10 @@ export async function dexClick(a,b){
   const {data,error}=await V.sb.rpc('dextera_admin_dex_ripristina',{p_versione:Number(b.dataset.v),p_nota:null});
   if(error){H.status(errD(error),true);return;}
   await loadDex();H.status('Ora è in uso la versione '+data+' (uguale alla '+b.dataset.v+').');return;}
- const m=b.closest('.dxm');if(!m)return;const k=m.dataset.k,M=D.B[k];D.open=k;
+ const m=b.closest('.dxm');if(!m)return;const k=m.dataset.k;D.open=k;
+ if(a==='dxpers'){MB(D)[k]=JSON.parse(JSON.stringify(D.B[k]));for(const r of MB(D)[k].righe)r.ok=false;D.dirty=true;H.render();document.getElementById(`dx-${k}-0-t`)?.focus();H.say('Momento personalizzato: cambia le battute e ricordati di salvare.');return;}
+ if(a==='dxvardel'){if(!confirm('Togliere la personalizzazione di questo momento? Tornano le battute predefinite.'))return;delete MB(D)[k];if(!Object.keys(D.VAR[D.scope]||{}).length)delete D.VAR[D.scope];D.dirty=true;H.render();H.say('Personalizzazione tolta: ricordati di salvare.');return;}
+ const M=MB(D)[k];if(!M)return;
  const x=riga(b);
  if(a==='dxadd'){const o=D.C[k];M.righe.push(o.tipo==='dialogo'?{t:'',p:M.righe[M.righe.length-1]?.p||o.righe[0].p,ok:false}:{t:'',ok:false});D.dirty=true;H.render();
   document.getElementById(`dx-${k}-${M.righe.length-1}-t`)?.focus();return;}

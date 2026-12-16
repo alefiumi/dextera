@@ -40,11 +40,28 @@ export function erroreRiga(k,r,misura=false){
 }
 export const rigaValida=(k,r)=>!erroreRiga(k,r);
 
+/* v0.190.0 (chiesto dall'autore il 16/12/2026): varianti per galassia («g:<id>») e per ente («e:<id>»), con solo i momenti cambiati.
+   Vince la più specifica, momento per momento: ente, poi galassia, poi le predefinite. Il contesto (galassia aperta, ente attivo) lo dà
+   chi chiama setContestoBattute (main.js); aggiornaContestoBattute() riapplica solo se è cambiato. */
+let BASE=null,VAR={},CTX=()=>({gal:'',ente:''}),CK='';
+export const setContestoBattute=f=>{CTX=f;};
+const VK=/^[ge]:[a-z0-9][a-z0-9_-]{0,39}$/;
+function varianti(x){const o={};if(x&&typeof x==='object'&&!Array.isArray(x))for(const [k,v] of Object.entries(x))if(VK.test(k)&&v&&typeof v==='object'&&!Array.isArray(v))o[k]=v;return o;}
+function contesto(){let c={};try{c=CTX()||{};}catch(e){}return {gal:String(c.gal||''),ente:String(c.ente||'')};}
+// il momento k da usare: variante dell'ente, poi della galassia, poi le predefinite (una variante con righe non valide non conta)
+function scegli(k,c){
+ for(const s of [c.ente&&'e:'+c.ente,c.gal&&'g:'+c.gal]){if(!s)continue;const v=VAR[s]&&VAR[s][k];
+  if(v&&Array.isArray(v.righe)&&v.righe.some(r=>rigaValida(k,r)))return v;}
+ return BASE&&typeof BASE==='object'?BASE[k]:null;
+}
+export function aggiornaContestoBattute(){const c=contesto(),k=c.gal+'|'+c.ente;if(k===CK)return false;applicaBattute(BASE,VAR);return true;}
 // mette le battute pubblicate al posto di quelle del codice (B vuoto o null: tutto come nel codice); restituisce i momenti cambiati
-export function applicaBattute(B){
+export function applicaBattute(B,V){
+ BASE=B&&typeof B==='object'?B:null;if(V!==undefined)VAR=varianti(V);
+ const c=contesto();CK=c.gal+'|'+c.ente;
  let n=0;
  for(const [k,o] of Object.entries(ORIG)){
-  const v=B&&typeof B==='object'?B[k]:null;
+  const v=scegli(k,c);
   const rs=v&&Array.isArray(v.righe)?v.righe.filter(r=>rigaValida(k,r)).slice(0,20):[];
   const usa=rs.length?rs:o.righe;if(rs.length)n++;
   if(o.tour){const a=TOUR[k.slice(5)];a.splice(0,a.length,...usa.map(r=>({posa:r.p,testo:r.t.trim()})));continue;}
@@ -57,7 +74,7 @@ export function applicaBattute(B){
 }
 
 let ver=0,RAMI=[];
-try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.battute){applicaBattute(c.battute);ver=c.versione||0;RAMI=Array.isArray(c.rami)?c.rami:[];impostaAnim(c.anim);}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.battute){applicaBattute(c.battute,c.varianti||{});ver=c.versione||0;RAMI=Array.isArray(c.rami)?c.rami:[];impostaAnim(c.anim);}}catch(e){}
 export const versioneBattute=()=>ver;
 // v0.173.0: diramazioni pubblicate insieme alle battute (js/dex-rami.js le controlla e le sceglie)
 export const ramiPubblicati=()=>RAMI;
@@ -78,12 +95,12 @@ export async function refreshDexBattute(ms=1500){
    headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:'{}'});
   if(!r.ok)return false;   // senza il file SQL (404) resta la copia di prima
   const c=await r.json();
-  if(c===null){if(ver){try{localStorage.removeItem(KEY);}catch(e){}applicaBattute(null);impostaAnim(null);ver=0;RAMI=[];return true;}return false;}
+  if(c===null){if(ver){try{localStorage.removeItem(KEY);}catch(e){}applicaBattute(null,{});impostaAnim(null);ver=0;RAMI=[];return true;}return false;}
   if(!c||typeof c!=='object'||!c.battute)return false;
   if((c.versione||0)===ver){prepara(true);return false;}   // file non ancora scaricati (prima volta senza rete)
-  const rami=Array.isArray(c.rami)?c.rami:[],anim=c.anim&&typeof c.anim==='object'?c.anim:null;
-  try{localStorage.setItem(KEY,JSON.stringify({versione:c.versione||0,battute:c.battute,rami,anim,t:Date.now()}));}catch(e){}
-  applicaBattute(c.battute);ver=c.versione||0;RAMI=rami;impostaAnim(anim);
+  const rami=Array.isArray(c.rami)?c.rami:[],anim=c.anim&&typeof c.anim==='object'?c.anim:null,vari=varianti(c.varianti);
+  try{localStorage.setItem(KEY,JSON.stringify({versione:c.versione||0,battute:c.battute,rami,anim,varianti:vari,t:Date.now()}));}catch(e){}
+  applicaBattute(c.battute,vari);ver=c.versione||0;RAMI=rami;impostaAnim(anim);
   prepara(true);return true;
  }catch(e){return false;}
  finally{clearTimeout(tm);}

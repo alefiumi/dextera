@@ -5,7 +5,7 @@
 import {dexImg,NOMI,dexGuida,morphGuida,stopMorph,FORMA_PIANETA,dexBolla,dexPosa,dexDialogo,dexRamo,dexIngresso} from './dex.js';
 import {ingressoVisto,segnaIngresso} from './dex-anim.js';
 import {trovaRamo,segnaRamo} from './dex-rami.js';
-import {ramiPubblicati} from './dex-battute.js';
+import {ramiPubblicati,aggiornaContestoBattute} from './dex-battute.js';
 import {tourOpen} from './guida.js';
 import * as V from './dex-voce.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
@@ -166,6 +166,7 @@ export function renderPath(){
  const rw=P.checkProgress();if(rw.length){save();head();toast(rwText(rw));}
  // il corso aperto segue il satellite (aperto dalla Palestra, dal ripasso o da un altro corso)
  const sat0=ui.lvl==='satellite'&&ui.s&&P.satById(ui.s);if(sat0&&P.corsoNav(sat0)!==P.corso()){ui.c=P.corsoNav(sat0).id;P.setCorso(ui.c);keep();}
+ aggiornaContestoBattute(); // v0.190.0: galassia o ente cambiati → le battute della loro variante
  const g=P.guide(),C=P.corso();
  const sat=ui.s&&P.satById(ui.s),pl=ui.p&&P.pianeti().find(p=>p.id===ui.p);
  if(ui.lvl==='satellite'&&!sat)ui.lvl='sistema';if(ui.lvl==='pianeta'&&!pl)ui.lvl='sistema';

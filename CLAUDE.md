@@ -1504,6 +1504,13 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   si spuntano le forme (le cinque di sempre e le voci della libreria), nell'ordine dell'elenco; salvate in `anim.giro` (chiave in più, il server la
   accetta senza SQL nuovo), lette da `giroPubblicato()` in `js/dex-anim.js`, giro in `giroForme()` di `js/tour.js` (le animazioni restano 1,6 s, le
   forme 0,85 s). Senza scelta: le cinque di sempre. Se alla battuta è assegnata un'animazione (momento `pres.N`), il giro non parte.
+- **Battute e tour per galassia e per ente** (v0.190.0, 16/12/2026, chiesto dall'autore). Nel gestionale, Battute di DEX → «Battute per»: tutti
+  (predefinite), una galassia o un ente; per una galassia o un ente si personalizzano solo i momenti voluti («✏️ Personalizza per…», «Togli la
+  personalizzazione»), tour compreso. Colonna `varianti` ({"g:<galassia>"|"e:<ente>": {<momento>: {posa, righe}}}) in bozza e versioni, file
+  `supabase/migrations/20270117090000_dextera_dex_varianti.sql` (provato in rollback sul database: salva, pubblica, rifiuta chiavi e HTML, anon
+  bloccato). Nell'app (`scegli()` in `js/dex-battute.js`) vince l'ente, poi la galassia, poi le predefinite, momento per momento; contesto da
+  `setContestoBattute` (main.js: galassia aperta ed `enteAttivo()` di `js/enti.js`: ente del dominio o dell'iscritto a cui appartiene la galassia),
+  riapplicato in `renderPath()` e all'avvio del tour (`aggiornaContestoBattute()`). Le varianti si leggono anche senza account (come le battute).
 
 ## Notifiche (v0.106.0, file SQL `20261209090000_dextera_notifiche.sql`)
 Scelte dell'autore (01/12/2026): campanella in alto; per ora solo dentro l'app (niente notifiche push del telefono); ogni tipo di notifica,

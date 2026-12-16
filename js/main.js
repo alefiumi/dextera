@@ -12,7 +12,8 @@ import {boot,wireGate,openLogin} from './gate.js';
 import {wireSet,refreshSet,setSetHooks} from './impostazioni.js';
 import {checkBadges} from './badges.js';
 import {applyStudio,setStudio,repairTor,legacyFlush,legacyText,percorsoId} from './percorso.js';
-import {startEnti} from './enti.js';
+import {startEnti,enteAttivo} from './enti.js';
+import {setContestoBattute} from './dex-battute.js';
 import {wireSocial,socialAccountChanged,renderSocial} from './social.js';
 import {wireGruppi,setGruppiHooks} from './gruppi.js';
 import {wireTabellone,setTabelloneHooks} from './tabellone.js';
@@ -106,6 +107,8 @@ try{
   if(await refreshPacchetti(6000)&&app.MAPPA){applyPacchetti(app.UCBM,new Set(app.MAPPA.corsi.map(x=>x.id)));fillPacchetti();}
   setTab('play');toast(`🔓 «${String(s.t||'').slice(0,80)}» è tuo: lo trovi qui nella Palestra.`,8000);});
  // enti (v0.176.0, enti.js): percorsi riservati visibili e link d'ingresso ?ente=<codice>. Entrando in un ente con una sola galassia la si apre
+ // v0.190.0: battute di DEX per galassia ed ente (le varianti valgono dopo che enti e galassia sono noti)
+ setContestoBattute(()=>({gal:S.studio?.percorso?percorsoId():'',ente:enteAttivo()}));
  const link=startEnti({percorso:()=>S.studio?.percorso?percorsoId():null,cambiato:()=>{applyStudio();if(app.tab==='path'&&!app.L)renderPath();},
   entrato:d=>{const ps=(d.percorsi||[]).filter(p=>app.PERCORSI?.[p]?.nodi?.length),nome=String(d.nome||'').slice(0,80);
    if(ps.length===1){setStudio(ps[0],[]);save();head();const g=app.PCAT?.find(x=>x.id===ps[0])?.nome||ps[0];toast(`🏢 Sei in «${nome}»: ti apro la galassia «${g}».`,8000);setTab('path');}

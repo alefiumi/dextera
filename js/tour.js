@@ -12,6 +12,7 @@ import {NOMI} from './nomi.js';
 import {dexImg,ASSET,animMomento} from './dex.js';
 import {visHtml,visVoce} from './dex-immagini.js';
 import {giroPubblicato} from './dex-anim.js';
+import {aggiornaContestoBattute} from './dex-battute.js';
 import {DIALOGHI,TOUR} from './dex-dialoghi.js';
 import {parla} from './dex-voce.js';
 
@@ -87,6 +88,7 @@ function free(){
 }
 
 export function runTour(come='rivisto'){
+ aggiornaContestoBattute(); // v0.190.0: le battute del tour della galassia o dell'ente aperti
  // «primo» con una versione già vista: solo i passi più nuovi (Novità); altrimenti il tour intero
  const dex=parla(),old=come==='primo'?stored():0;
  let steps=old?STEPS.filter(s=>nuovoIn(s,dex)>old).map(s=>dex?s:{...s,t:s.nt||s.t,x:s.nx||s.x}):STEPS;

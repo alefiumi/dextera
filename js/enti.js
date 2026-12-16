@@ -61,6 +61,13 @@ export function marchio(){
  if(e)return e.marchio;
  return EN.pend&&EN.info?.marchio||null;
 }
+/* v0.190.0: l'ente per le battute di DEX (varianti per ente): quello del dominio su cui si apre l'app; sull'indirizzo generale l'ente
+   valido dell'iscritto a cui appartiene la galassia aperta (come il marchio). '' = nessuno. */
+export function enteAttivo(){
+ if(EN.dom?.id)return EN.dom.id;
+ const p=H.percorso();if(!p||!uid()||EN.uid!==uid())return '';
+ const e=EN.enti.find(x=>x&&x.valido!==false&&(x.percorsi||[]).includes(p));return e?String(e.id||''):'';
+}
 export function aggiornaMarchio(){try{window.dexMarchio?.(marchio());}catch(e){}}
 // dominio proprio dell'ente: tutto ciò che non è github.io, locale o un indirizzo IP
 const HOST=location.hostname.toLowerCase();

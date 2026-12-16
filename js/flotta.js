@@ -137,7 +137,15 @@ export function fleetContrib(pls){
  for(const p of pls){wk.pl[p]=(wk.pl[p]||0)+1;any=true;}
  if(any)wk.u=1;
 }
-export const myContrib=pl=>week().pl[pl]||0;
+export const myContrib=pl=>pl==='tutti'?Object.values(week().pl).reduce((a,b)=>a+b,0):week().pl[pl]||0;
+// v0.206.0: casate delle galassie spente per ora (interruttore degli amministratori) ed equipaggi di tutta Dextera (file 20270124090000)
+export const galOff=()=>F().galOff===true;
+export const crewsApp=()=>F().confOk===true;
+export async function loadConf(sb){
+ const r=await sb.rpc('dextera_flotta_conf');
+ const f=F();if(r.error||!r.data){f.confOk=false;f.galOff=false;}else{f.confOk=true;f.galOff=r.data.casate_galassie===false;}
+ keep();return f.galOff;
+}
 // riepiloghi locali: punti di oggi e della stagione, XP di progresso della settimana
 // p = percorso (senza: tutti i percorsi, come le casate di oggi)
 export const todayPoints=p=>dayPoints(F().days[isoToday()],p);
@@ -184,7 +192,7 @@ export async function probeCx(sb,force){
 // casata grande e casata del percorso aperto (se non è il percorso completo): se mancano le assegna il server
 export async function ensureCasate(sb,uid){
  if(!await probeCx(sb))return null;
- const want=['app',...(pid()!=='base'?[pid()]:[])];
+ const want=['app',...(pid()!=='base'&&!galOff()?[pid()]:[])]; // casate delle galassie spente: solo la grande
  const get=()=>sb.from('dextera_casate').select('ambito,constellation_id,cambiata_il'+(COLS2?',scelta_il,bloccata_fino':'')).eq('user_id',uid);
  let {data,error}=await get();
  if(error&&COLS2&&colMissing(error)){COLS2=false;({data,error}=await get());}
@@ -202,6 +210,7 @@ export async function ensureCasate(sb,uid){
 // invio: casata (all'accesso), giorni, contributi della settimana sugli equipaggi, risposte alle sfide
 export async function syncFlotta(sb,uid,full){
  const f=F();
+ if(full||f.confOk==null)await loadConf(sb).catch(()=>{});
  if(full||!f.casata)await ensureCasata(sb,uid);
  if(full||!f.casate?.app)await ensureCasate(sb,uid).catch(()=>{}); // casate su due livelli: se il file manca non blocca l'invio
  const from=back(FR().invio_giorni),days=Object.entries(f.days).filter(([d,x])=>x.u&&d>=from),px=await probePx(sb);
@@ -218,7 +227,9 @@ export async function syncFlotta(sb,uid,full){
  week();
  const wks=[f.wk,f.wkp].filter(w=>w&&w.u&&w.w),crews=Object.entries(f.crewPl).filter(([,p])=>p);
  if(wks.length&&crews.length){
-  const rows=[];for(const w of wks)for(const [crew_id,pianeta] of crews)if(w.pl[pianeta])rows.push({crew_id,user_id:uid,settimana:w.w,pianeta,contributi:Math.min(1000,w.pl[pianeta])});
+  // 'tutti' = equipaggio con l'obiettivo su tutto ciò che si studia (v0.206.0): la somma della settimana
+  const nOf=(w,p)=>p==='tutti'?Object.values(w.pl).reduce((a,b)=>a+b,0):w.pl[p]||0;
+  const rows=[];for(const w of wks)for(const [crew_id,pianeta] of crews)if(nOf(w,pianeta))rows.push({crew_id,user_id:uid,settimana:w.w,pianeta,contributi:Math.min(1000,nOf(w,pianeta))});
   const snap=wks.map(w=>[w,JSON.stringify(w.pl)]);
   if(rows.length){const {error}=await sb.from('crew_weeks').upsert(rows,{onConflict:'crew_id,user_id,settimana,pianeta'});if(error&&!/dextera_settimana|row-level/i.test(error.message||''))throw error;}
   for(const [w,s] of snap)if(JSON.stringify(w.pl)===s)delete w.u;

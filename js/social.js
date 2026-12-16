@@ -87,6 +87,7 @@ async function loadFleet(sb,uid){
  let mondo=null;
  {const r=await sb.rpc('dextera_mio_mondo',{p_percorso:FL.pid()});if(!r.error&&r.data)mondo={...r.data,pid:FL.pid()};}
  const ente=!!(mondo&&/^ente-/.test(mondo.mondo||''));
+ await FL.loadConf(sb).catch(()=>{}); // v0.206.0: casate delle galassie accese o spente
  if(!ente)await FL.ensureCasata(sb,uid);
  const sg=!!(await FL.loadSeason(sb).catch(()=>FL.STG.d)); // v0.118.0: stagione con le date decise (senza il file: il mese)
  const px=await FL.probePx(sb).catch(()=>false); // con il file dei percorsi: punti delle casate ed equipaggi per percorso
@@ -97,7 +98,7 @@ async function loadFleet(sb,uid){
   sb.from('season_scores').select(px?'constellation_id,punti,membri_attivi,percorso':'constellation_id,punti,membri_attivi').eq('stagione',FL.season()),
   sb.from('seasons').select('stagione,vincitore,classifica'+(cx?',percorsi':'')+(sg?',nome,inizio,fine':'')).order('stagione',{ascending:false}).limit(6),
   sb.from('dextera_classifica_settimana').select('id,username,avatar,xp').order('xp',{ascending:false}).limit(200),
-  sb.from('crews').select('id,nome,codice,capo,vice,pianeta,membri_ids,settimana,contributi,creato_il'+(px?',percorso':'')).order('creato_il')]);
+  sb.from('crews').select('id,nome,codice,capo,vice,pianeta,membri_ids,settimana,contributi,creato_il'+(px?',percorso':'')+(FL.crewsApp()?',obiettivo,meta_tipo,meta_id,meta_nome,meta_percorso,meta_sat':'')).order('creato_il')]);
  for(const r of [k,sc,ss,wk,cr])if(r.error)throw r.error;
  const crews=cr.data||[],ids=[...new Set(crews.flatMap(c=>c.membri_ids||[]))];
  const since=new Date(Date.now()-FL.FR().sfida.giorni*864e5).toISOString();
@@ -106,12 +107,14 @@ async function loadFleet(sb,uid){
   crews.length?sb.from('crew_challenges').select('id,crew_id,autore,pianeta,strutture,creata_il').in('crew_id',crews.map(c=>c.id)).gte('creata_il',since).order('creata_il',{ascending:false}).limit(60):{data:[]}]);
  for(const r of [pp,ch])if(r.error)throw r.error;
  const chs=ch.data||[];
+ // v0.206.0: traguardi degli equipaggi (quanti satelliti del traguardo ha acceso ogni membro)
+ const trg={};await Promise.all(crews.filter(c=>c.obiettivo==='traguardo').map(async c=>{const r=await sb.rpc('dextera_crew_traguardo',{p_crew:c.id});if(!r.error&&r.data)trg[c.id]=r.data;}));
  const an=chs.length?await sb.from('crew_challenge_answers').select('challenge_id,user_id,giuste').in('challenge_id',chs.map(c=>c.id)):{data:[]};
  if(an.error)throw an.error;
- SO.fleet={uid,cx,mondo,k:k.data||[],sc:sc.data||[],ss:ss.data||[],week:wk.data||[],crews,prof:Object.fromEntries((pp.data||[]).map(p=>[p.id,p])),ch:chs,ans:an.data||[],at:Date.now()};
+ SO.fleet={uid,cx,mondo,k:k.data||[],sc:sc.data||[],ss:ss.data||[],week:wk.data||[],crews,trg,prof:Object.fromEntries((pp.data||[]).map(p=>[p.id,p])),ch:chs,ans:an.data||[],at:Date.now()};
  for(const a of SO.fleet.ans)if(a.user_id===uid)delete SO.done[a.challenge_id]; // già sul server
  // pianeti degli equipaggi: i contributi della settimana si mandano per ogni equipaggio; se ne cambia uno si rimandano
- const f=FL.F(),pl=Object.fromEntries(crews.map(c=>[c.id,c.pianeta||null]));
+ const f=FL.F(),pl=Object.fromEntries(crews.map(c=>[c.id,c.obiettivo==='libero'?'tutti':c.obiettivo==='traguardo'?null:c.pianeta||null]));
  if(JSON.stringify(pl)!==JSON.stringify(f.crewPl)){f.crewPl=pl;if(Object.keys(f.wk.pl||{}).length)f.wk.u=1;save();}
  rewards(crews);
  // badge «Vincitore di stagione»: stagioni chiuse in cui si sono portati punti alla casata vincitrice
@@ -123,7 +126,7 @@ function rewards(crews){
  const w=FL.monday(),f=FL.F(),E=FL.FR().equipaggio;let got=0;
  for(const c of crews){
   const n=(c.membri_ids||[]).length,goal=n*E.per_membro,k=c.id+':'+w;
-  if(n>=E.min&&c.pianeta&&c.settimana===w&&c.contributi>=goal&&!f.premi[k]){f.premi[k]=1;S.xp+=E.xp;got++;toast(`🏅 ${c.nome}: obiettivo della settimana raggiunto! +${E.xp} XP`);notify({tipo:'premio',gruppo:'gruppi',titolo:`${c.nome}: obiettivo della settimana raggiunto`,testo:`+${E.xp} XP per ogni membro.`,link:{tab:'soc',fleet:'equipaggi'},chiave:'premio:'+String(k).replace(/[^A-Za-z0-9:._-]/g,'-').slice(0,100)});}
+  if(n>=E.min&&(c.pianeta||c.obiettivo==='libero')&&c.obiettivo!=='traguardo'&&c.settimana===w&&c.contributi>=goal&&!f.premi[k]){f.premi[k]=1;S.xp+=E.xp;got++;toast(`🏅 ${c.nome}: obiettivo della settimana raggiunto! +${E.xp} XP`);notify({tipo:'premio',gruppo:'gruppi',titolo:`${c.nome}: obiettivo della settimana raggiunto`,testo:`+${E.xp} XP per ogni membro.`,link:{tab:'soc',fleet:'equipaggi'},chiave:'premio:'+String(k).replace(/[^A-Za-z0-9:._-]/g,'-').slice(0,100)});}
  }
  const ks=Object.keys(f.premi);if(ks.length>40)for(const k of ks.slice(0,ks.length-40))delete f.premi[k];
  if(got){save();head();}
@@ -240,16 +243,34 @@ function resHtml(){
 const pname=id=>P.nomeGalassia(id);
 function scTot(fl){const m={};for(const r of fl.sc){const x=m[r.constellation_id]||(m[r.constellation_id]={constellation_id:r.constellation_id,punti:0,membri_attivi:0});x.punti+=+r.punti||0;x.membri_attivi=Math.max(x.membri_attivi,r.membri_attivi||0);}return Object.values(m);}
 const scOf=(fl,p)=>fl.sc.filter(r=>(r.percorso||'base')===p);
-const myCrews=fl=>fl.crews.filter(c=>(c.percorso||'base')===FL.pid());
+const inEnte=fl=>!!(fl.mondo&&/^ente-/.test(fl.mondo.mondo||''));
+const myCrews=fl=>fl.crews.filter(c=>(c.percorso||'base')===FL.pid()||(c.percorso==='app'&&!inEnte(fl)));
 
 /* ---------- Casate ---------- */
 const allPlanets=()=>P.ready()?P.corsi().flatMap(c=>P.pianeti(c).map(p=>({p,c}))):[];
-const planetById=id=>allPlanets().find(x=>x.p.id===id)?.p||null;
+// v0.206.0: un equipaggio di tutta Dextera può avere il pianeta in un'altra galassia: lo si cerca anche nella mappa intera
+const planetById=id=>id?(allPlanets().find(x=>x.p.id===id)?.p||(app.MAPPA?.corsi||[]).flatMap(c=>c.pianeti||[]).find(p=>p.id===id)||null):null;
 function planetOptions(sel,none){
  const L=allPlanets();if(!L.length)return '';
  const by=new Map();for(const {p,c} of L){if(!by.has(c))by.set(c,[]);by.get(c).push(p);}
  return `<option value="">${esc(none)}</option>`+[...by].map(([c,ps])=>`<optgroup label="${esc(c.nome)}">${ps.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.nome)}</option>`).join('')}</optgroup>`).join('');
 }
+// v0.206.0: traguardi di un equipaggio nella galassia aperta (tutta la galassia, un sistema o un pianeta) e i loro satelliti
+function goalTargets(){
+ if(!P.ready())return [];const pid=FL.pid(),out=[],cs=P.corsi();
+ const sats=(c,p)=>P.satelliti(p,c).map(x=>x.id);
+ const all=cs.flatMap(c=>sats(c,null));if(all.length)out.push({v:'g:'+pid,tipo:'galassia',id:pid,nome:pname(pid),sat:all});
+ for(const c of cs){const a=sats(c,null);if(a.length)out.push({v:'s:'+c.id,tipo:'sistema',id:c.id,nome:c.nome,sat:a});
+  for(const pl of P.pianeti(c)){const b=sats(c,pl);if(b.length)out.push({v:'p:'+pl.id,tipo:'pianeta',id:pl.id,nome:pl.nome,sat:b,c:c.nome});}}
+ return out.filter(x=>/^[a-z0-9-]{1,40}$/.test(x.id)&&x.sat.length<=3000);
+}
+function targetOptions(){
+ const L=goalTargets();if(!L.length)return '';
+ const g=L.filter(x=>x.tipo==='galassia'),sy=L.filter(x=>x.tipo==='sistema'),pl=L.filter(x=>x.tipo==='pianeta');
+ const o=x=>`<option value="${esc(x.v)}">${esc(x.nome)} (${x.sat.length} satelliti)</option>`;
+ return `<option value="">Scegli il traguardo</option>${g.length?`<optgroup label="Galassia">${g.map(o).join('')}</optgroup>`:''}${sy.length?`<optgroup label="Sistemi">${sy.map(o).join('')}</optgroup>`:''}${pl.length?`<optgroup label="Pianeti">${pl.map(o).join('')}</optgroup>`:''}`;
+}
+const OBI={settimana:'Studiare insieme un pianeta',traguardo:'Superare insieme un traguardo',libero:'Studiare, ognuno quello che vuole'};
 // casate di un ambito ('base' = percorso completo, 'app' = casate grandi, altrimenti l'id del percorso)
 const ofAmb=(fl,a)=>fl.k.filter(k=>(k.ambito||'base')===a);
 function housesHtml(fl){
@@ -310,10 +331,11 @@ function houses2Html(fl){
   ${changeHtml(M,my,'app',nextTxt)}</div>`;
  const rows=rankOf(M,scOf(fl,'app')),top=Math.max(1,...rows.map(r=>r.p)),hr=hrowOf(my.id);
  const season=card(esc(seasonTitle()),'',`<p class="mut">Finisce il ${esc(lastTxt)}: vince la casata grande con più punti. Ogni XP di progresso di un membro vale un punto, al massimo ${Rf.tetto_giorno} al giorno a testa in ogni galassia.</p>`+
-  rows.map((r,i)=>hr(r,i,top)).join('')+'<p class="note">Ogni punto vale due volte: per la tua casata grande e per la casata della galassia in cui lo fai.</p>');
+  rows.map((r,i)=>hr(r,i,top)).join('')+(FL.galOff()?'<p class="note">Per ora ci sono solo le casate grandi: ogni punto, in qualunque galassia, va alla tua casata grande.</p>':'<p class="note">Ogni punto vale due volte: per la tua casata grande e per la casata della galassia in cui lo fai.</p>'));
  // casata del percorso aperto
  const PK=ofAmb(fl,pid),pm=PK.find(k=>k.id===FL.myCasata(pid));let camp='';
- if(!PK.length)camp=card('Casata della galassia','',`<p class="mut">La galassia ${esc(pname(pid))} non ha ancora casate sue: i punti che fai qui vanno alla tua casata grande.</p>`);
+ if(FL.galOff())camp=''; // v0.206.0: per ora solo le casate grandi
+ else if(!PK.length)camp=card('Casata della galassia','',`<p class="mut">La galassia ${esc(pname(pid))} non ha ancora casate sue: i punti che fai qui vanno alla tua casata grande.</p>`);
  else if(!pm)camp=card('Casata della galassia','',`<p class="mut">Casata della galassia ${esc(pname(pid))} non ancora assegnata: serve la connessione.</p>`);
  else{const pr=rankOf(PK,scOf(fl,pid)),pt=Math.max(1,...pr.map(r=>r.p)),hp=hrowOf(pm.id);
   camp=`<div class="card house" style="--c:${esc(pm.colore)}"><div class="hhead"><span class="hsym" aria-hidden="true">${esc(pm.simbolo)}</span><div><div class="kick">Casata della galassia · ${esc(pname(pid))}</div><h3>${esc(pm.nome)}</h3><p class="mut">${fmt(pm.membri)} ${pm.membri===1?'membro':'membri'}</p></div></div>${G.houseTop(pm)}${tabelloneHtml(pm.id)}
@@ -341,11 +363,14 @@ export function fleetCard(){
  if(!fl||!my)return `<div class="card pfl">${kick}<h2>Casata ed equipaggi</h2><p class="mut">${A.fleetMissing?'Casate ed equipaggi arrivano quando sul server c\'è il file della Flotta. Intanto i tuoi punti si contano su questo telefono.':'Apri la scheda Flotta con la connessione per vedere la tua casata.'}</p><div class="chips">${open('houses','🚀 Apri la Flotta')}</div></div>`;
  const sc=(fl.cx?scOf(fl,'app'):scTot(fl)).map(r=>({id:r.constellation_id,p:+r.punti||0})).sort((a,b)=>b.p-a.p),pos=sc.findIndex(r=>r.id===my.id),mp=sc.find(r=>r.id===my.id)?.p||0;
  // casata del percorso aperto (v0.93.0) e la sua posizione nel campionato del percorso
- const pid=FL.pid(),pm=fl.cx?fl.k.find(k=>k.id===FL.myCasata(pid)&&k.ambito===pid):null;
+ const pid=FL.pid(),pm=fl.cx&&!FL.galOff()?fl.k.find(k=>k.id===FL.myCasata(pid)&&k.ambito===pid):null;
  const ps=pm?scOf(fl,pid).filter(r=>ofAmb(fl,pid).some(k=>k.id===r.constellation_id)).map(r=>({id:r.constellation_id,p:+r.punti||0})).sort((a,b)=>b.p-a.p):[],ppos=pm?ps.findIndex(r=>r.id===pm.id):-1;
  const pline=pm?`<p class="pfpcas" style="--c:${esc(pm.colore)}"><span aria-hidden="true">${esc(pm.simbolo)}</span> Casata della galassia ${esc(pname(pid))}: <b>${esc(pm.nome)}</b>${ppos>=0&&ps[ppos].p?` · ${ppos+1}ª`:''}</p>`:'';
  const E=FL.FR().equipaggio,w=FL.monday();
  const crews=myCrews(fl).map(c=>{const n=(c.membri_ids||[]).length,goal=n*E.per_membro,tot=c.settimana===w?c.contributi:0,pl=planetById(c.pianeta),role=c.capo===A.user.id?' · 👑 capo':c.vice===A.user.id?' · ⭐ vice':'';
+  const ob=c.obiettivo||'settimana',T=SO.fleet?.trg?.[c.id],mine=T?.membri?.find(m=>m.user_id===A.user.id);
+  if(ob==='traguardo')return `<li><b>${esc(c.nome)}</b> <small class="mut">${n} ${n===1?'membro':'membri'}${role}</small><small class="mut">Traguardo ${esc(c.meta_nome||'')}${mine?`: ${mine.accesi}/${T.tot} satelliti accesi`:''}</small></li>`;
+  if(ob==='libero')return `<li><b>${esc(c.nome)}</b> <small class="mut">${n} ${n===1?'membro':'membri'}${role}</small><small class="mut">${n>=E.min?`${tot}/${goal} contributi su tutto · il tuo: ${FL.myContrib('tutti')}`:'Serve almeno un altro membro'}</small></li>`;
   const g=pl&&n>=E.min?`<div class="gbar" role="progressbar" aria-label="Obiettivo di ${esc(c.nome)}" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(tot,goal)}"><i style="width:${(Math.min(1,tot/goal)*100).toFixed(1)}%"></i></div><small class="mut">${tot}/${goal} contributi su ${esc(pl.nome)}${tot>=goal?' · 🏅 obiettivo raggiunto':''} · il tuo: ${FL.myContrib(c.pianeta)}</small>`
    :`<small class="mut">${pl?'Serve almeno un altro membro':'Pianeta dell\'obiettivo da scegliere'}</small>`;
   return `<li><b>${esc(c.nome)}</b> <small class="mut">${n} ${n===1?'membro':'membri'}${role}</small>${g}</li>`;}).join('');
@@ -376,12 +401,15 @@ function chKeys(pl){
 function crewsHtml(fl){
  const E=FL.FR().equipaggio,full=fl.crews.length>=E.max_per_persona,off=online()?'':' disabled';
  const mc=myCrews(fl),oth=fl.crews.length-mc.length;
- const list=mc.map(c=>crewHtml(fl,c)).join(''),onote=oth?`<p class="note">Altri ${oth===1?'1 equipaggio':oth+' equipaggi'} in altre galassie: li vedi aprendo quella galassia.</p>`:'';
+ const list=mc.map(c=>crewHtml(fl,c)).join(''),onote=oth?`<p class="note">Altri ${oth===1?'1 equipaggio':oth+' equipaggi'} in altre galassie: li vedi aprendo quella galassia.</p>`:FL.crewsApp()&&!inEnte(fl)?'<p class="note">Gli equipaggi sono di tutta Dextera: ci entra chiunque abbia il codice, in qualunque galassia studi.</p>':'';
  const mk=full?'':card('Nuovo equipaggio','Crea un equipaggio',`<form data-so="mk" class="sofm"><label class="fl" for="sonm">Nome</label><input id="sonm" name="nome" class="soq" minlength="3" maxlength="30" required autocomplete="off" placeholder="Per esempio: Ossa rotte">
-  <label class="fl" for="sompl">Pianeta dell'obiettivo</label><select id="sompl" name="pianeta" class="soq">${planetOptions('','Lo scegliete dopo')}</select>
+  ${FL.crewsApp()?`<label class="fl" for="soob">Obiettivo</label><select id="soob" name="obiettivo" class="soq">${Object.entries(OBI).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select>
+  <label class="fl" for="sotg">Traguardo (solo per «superare insieme un traguardo»)</label><select id="sotg" name="traguardo" class="soq">${targetOptions()}</select>
+  <p class="mut">Il traguardo si sceglie nella galassia aperta: per un traguardo di un'altra galassia apri prima quella.</p>`:''}
+  <label class="fl" for="sompl">${FL.crewsApp()?'Pianeta (obiettivo della settimana e sfide)':'Pianeta dell\'obiettivo'}</label><select id="sompl" name="pianeta" class="soq">${planetOptions('','Lo scegliete dopo')}</select>
   <button class="btn"${off}>Crea</button></form><p class="mut">Da ${E.min} a ${E.max} persone: dopo averlo creato condividi il codice d'invito.</p>`);
  const join=full?`<p class="note">Sei già in ${E.max_per_persona} equipaggi: è il massimo. Per entrare in un altro esci da uno.</p>`:card('Hai un codice?','Entra in un equipaggio',`<form data-so="join" class="sofm"><label class="fl" for="socd">Codice d'invito (6 caratteri)</label><input id="socd" name="codice" class="soq code" maxlength="6" minlength="6" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"><button class="btn"${off}>Entra</button></form>`);
- return (list||card('Equipaggi','','<p class="mut">Non sei ancora in un equipaggio. Un equipaggio è un piccolo gruppo di amici con un obiettivo della settimana su un pianeta: ognuno contribuisce con le strutture che porta a maestria 2 o che ripassa in tempo.</p>'))+onote+mk+join;
+ return (list||card('Equipaggi','',`<p class="mut">Non sei ancora in un equipaggio. ${FL.crewsApp()?'Un equipaggio è un piccolo gruppo di amici con un obiettivo: studiare insieme un pianeta ogni settimana, superare insieme un pianeta, un sistema o una galassia, oppure studiare ognuno quello che vuole contando tutto.':'Un equipaggio è un piccolo gruppo di amici con un obiettivo della settimana su un pianeta: ognuno contribuisce con le strutture che porta a maestria 2 o che ripassa in tempo.'}</p>`))+onote+mk+join;
 }
 function crewHtml(fl,c){
  const me=A.user.id,capo=c.capo===me,vice=c.vice===me,ids=c.membri_ids||[],n=ids.length,E=FL.FR().equipaggio,goal=n*E.per_membro,w=FL.monday();
@@ -391,8 +419,16 @@ function crewHtml(fl,c){
   const acts=capo&&id!==me?(n>=3?`<button class="chip" data-so="vice" data-id="${esc(c.id)}" data-u="${esc(id===c.vice?'':id)}">${id===c.vice?'Togli vice':'Fai vice'}</button>`:'')+`<button class="chip" data-so="kick" data-id="${esc(c.id)}" data-u="${esc(id)}" data-n="${esc(p.username||'')}">Togli</button>`:'';
   return `<div class="lb">${av(p.avatar,p.username)}<span class="nm">${esc(p.username||'(senza nome)')}${id===me?' <small>(tu)</small>':''}</span>${tag}<span class="pb">${acts}</span></div>`;}).join('');
  const canPl=capo||vice,plSel=canPl?`<label class="fl" for="cpl-${esc(c.id)}">Pianeta dell'obiettivo</label><select id="cpl-${esc(c.id)}" class="soq" data-so="cpl" data-id="${esc(c.id)}">${planetOptions(c.pianeta||'',c.pianeta?'Nessuno':'Scegli un pianeta')}</select>`:'';
- let goalH;
- if(!pl)goalH=`<p class="mut">${canPl?'Scegli il pianeta dell\'obiettivo della settimana.':'Il capo o il vice scelgono il pianeta dell\'obiettivo.'}</p>`;
+ const obSel=canPl&&FL.crewsApp()&&(c.obiettivo||'settimana')!=='traguardo'?`<label class="fl" for="cob-${esc(c.id)}">Obiettivo</label><select id="cob-${esc(c.id)}" class="soq" data-so="cob" data-id="${esc(c.id)}">${['settimana','libero'].map(k=>`<option value="${k}"${(c.obiettivo||'settimana')===k?' selected':''}>${esc(OBI[k])}</option>`).join('')}</select>`:'';
+ let goalH;const ob=c.obiettivo||'settimana',T=fl.trg?.[c.id];
+ if(ob==='traguardo'){const tot2=T?.tot||(c.meta_sat||[]).length,M=T?.membri||[],all=M.length&&tot2&&M.every(m=>m.accesi>=tot2);
+  goalH=`<div class="goal"><p>Traguardo: superare insieme ${c.meta_tipo==='galassia'?'la galassia':c.meta_tipo==='sistema'?'il sistema':'il pianeta'} <b>${esc(c.meta_nome||c.meta_id||'')}</b>${c.meta_percorso&&c.meta_percorso!==FL.pid()?` <small class="mut">(galassia ${esc(pname(c.meta_percorso))})</small>`:''}</p>
+   ${M.map(m=>`<div class="lb"><span class="nm">${esc(who(fl,m.user_id))}${m.user_id===me?' <small>(tu)</small>':''}</span><span class="pb"><small>${m.accesi}/${tot2} satelliti accesi</small></span></div><div class="gbar" role="progressbar" aria-label="Traguardo di ${esc(who(fl,m.user_id))}" aria-valuemin="0" aria-valuemax="${tot2}" aria-valuenow="${m.accesi}"><i style="width:${(tot2?Math.min(1,m.accesi/tot2)*100:0).toFixed(1)}%"></i></div>`).join('')||'<p class="mut">Avanzamento non disponibile senza connessione.</p>'}
+   ${all?'<p class="party">🏁 Traguardo superato da tutto l\'equipaggio!</p>':'<p class="mut">Un satellite conta quando lo accendi (tutti i suoi passi fatti). Il traguardo è superato quando ognuno ha acceso tutti i satelliti.</p>'}</div>`;}
+ else if(ob==='libero'){const pct=goal?Math.min(1,tot/goal):0;
+  goalH=n<E.min?`<p class="mut">Serve almeno un altro membro: condividi il codice d'invito. Obiettivo su tutto ciò che studiate.</p>`:`<div class="goal"><p><b>${tot}/${goal}</b> contributi questa settimana, su tutto ciò che studiate</p><div class="gbar" role="progressbar" aria-label="Obiettivo dell'equipaggio" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(tot,goal)}"><i style="width:${(pct*100).toFixed(1)}%"></i></div>
+   ${tot>=goal?`<p class="party">🏅 Obiettivo raggiunto: +${E.xp} XP a testa.</p>`:''}<p class="mut">${E.per_membro} contributi per membro. Il tuo contributo: <b>${FL.myContrib('tutti')}</b> (lo vedi solo tu). Un contributo è una struttura, di qualunque galassia, che porti a maestria 2 o che ripassi in tempo. Si azzera lunedì.</p></div>`;}
+ else if(!pl)goalH=`<p class="mut">${canPl?'Scegli il pianeta dell\'obiettivo della settimana.':'Il capo o il vice scelgono il pianeta dell\'obiettivo.'}</p>`;
  else if(n<E.min)goalH=`<p class="mut">Serve almeno un altro membro: condividi il codice d'invito. Obiettivo su <b>${esc(pl.nome)}</b>.</p>`;
  else{const pct=Math.min(1,tot/goal),done=tot>=goal;
   goalH=`<div class="goal"><p><b>${tot}/${goal}</b> contributi su <b>${esc(pl.nome)}</b> questa settimana</p><div class="gbar" role="progressbar" aria-label="Obiettivo dell'equipaggio" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${Math.min(tot,goal)}"><i style="width:${(pct*100).toFixed(1)}%"></i></div>
@@ -400,7 +436,7 @@ function crewHtml(fl,c){
  const share=typeof navigator!=='undefined'&&navigator.share?`<button class="chip" data-so="share" data-c="${esc(c.codice)}" data-n="${esc(c.nome)}">Condividi</button>`:'';
  const code=`<div class="ccode"><span class="mut">Codice d'invito</span><b class="code" aria-label="Codice d'invito: ${esc(c.codice.split('').join(' '))}">${esc(c.codice)}</b><button class="chip" data-so="copy" data-c="${esc(c.codice)}">Copia</button>${share}</div>`;
  return `<div class="card crew"><div class="kick">Equipaggio · ${n} ${n===1?'membro':'membri'}</div><h3>${esc(c.nome)}</h3>${G.crewTop(c)}${tabelloneHtml(null,c.id)}${code}
-  <div class="sub sgoal">Obiettivo della settimana</div>${goalH}${plSel}
+  <div class="sub sgoal">${ob==='traguardo'?'Traguardo':'Obiettivo della settimana'}</div>${goalH}${ob==='settimana'?plSel:''}${obSel}${ob!=='settimana'?plSel.replace('Pianeta dell\'obiettivo','Pianeta delle sfide'):''}
   <div class="sub ssfi">Sfide</div>${SO.pk===c.id?pickerHtml(c,pl):challengesHtml(fl,c,pl,n)}
   <div class="sub smem">Membri</div>${members}
   <div class="chips cfoot"><button class="chip" data-so="leave" data-id="${esc(c.id)}" data-n="${esc(c.nome)}">Esci dall'equipaggio</button></div></div>`;
@@ -513,6 +549,7 @@ export function wireSocial(panel){
   if(app.tab!=='soc'||!A.user)return;const t=e.target,k=t.dataset&&t.dataset.so;
   if(k==='pl'){const v=PLID.test(t.value)?t.value:null;S.set={...(S.set||{}),pianeta:v,t:Date.now(),u:1};save();toast(v?`Da ora i punti di ${planetById(v)?.nome||v} valgono doppio.`:'Nessun pianeta scelto.');}
   else if(k==='cpl'){const v=PLID.test(t.value)?t.value:null;if(!UUID.test(t.dataset.id||''))return;act(()=>A.sb.from('crews').update({pianeta:v}).eq('id',t.dataset.id),'Pianeta dell\'obiettivo cambiato.');}
+  else if(k==='cob'){const v=['settimana','libero'].includes(t.value)?t.value:null;if(!v||!UUID.test(t.dataset.id||''))return;act(()=>A.sb.from('crews').update({obiettivo:v}).eq('id',t.dataset.id),'Obiettivo dell\'equipaggio cambiato.');}
   else if(k==='ck'){
    const N=FL.FR().sfida.strutture;SO.sel=SO.sel.filter(x=>x!==t.value);if(t.checked&&SO.sel.length<N)SO.sel.push(t.value);else t.checked=SO.sel.includes(t.value);
    const full=SO.sel.length>=N;panel.querySelectorAll('input[data-so="ck"]').forEach(c=>{c.disabled=full&&!c.checked;});
@@ -523,7 +560,12 @@ export function wireSocial(panel){
   if(app.tab!=='soc'||!A.user)return;const f=e.target.closest('form[data-so]');if(!f)return;e.preventDefault();
   if(f.dataset.so==='mk'){const nome=f.elements.nome.value.trim(),pl=PLID.test(f.elements.pianeta.value)?f.elements.pianeta.value:null;
    if(nome.length<3||nome.length>30){toast('Il nome va da 3 a 30 caratteri.');return;}
-   act(()=>A.sb.from('crews').insert({nome,pianeta:pl,...(FL.PX.ok?{percorso:FL.pid()}:{})}),'Equipaggio creato: condividi il codice d\'invito.').then(ok=>{if(ok){SO.tab='crews';keep();}});}
+   let extra=FL.PX.ok?{percorso:FL.pid()}:{};
+   if(FL.crewsApp()){const ob=Object.keys(OBI).includes(f.elements.obiettivo?.value)?f.elements.obiettivo.value:'settimana';extra={percorso:'app',obiettivo:ob};
+    if(ob==='traguardo'){const tg=goalTargets().find(x=>x.v===f.elements.traguardo.value);if(!tg){toast('Scegli il traguardo da superare insieme.');return;}
+     extra={...extra,meta_tipo:tg.tipo,meta_id:tg.id,meta_nome:tg.nome.slice(0,100),meta_percorso:FL.pid(),meta_sat:tg.sat};}
+    if(ob==='settimana'&&!pl){toast('Scegli il pianeta da studiare insieme.');return;}}
+   act(()=>A.sb.from('crews').insert({nome,pianeta:pl,...extra}),'Equipaggio creato: condividi il codice d\'invito.').then(ok=>{if(ok){SO.tab='crews';keep();}});}
   else if(f.dataset.so==='join'){const c=f.elements.codice.value.trim().toUpperCase();
    if(!/^[A-HJ-NP-Z2-9]{6}$/.test(c)){toast('Il codice ha 6 caratteri: lettere e numeri (senza 0, 1, I, O).');return;}
    act(()=>A.sb.from('crew_members').insert({user_id:A.user.id,codice:c}),'Ora fai parte dell\'equipaggio!');}

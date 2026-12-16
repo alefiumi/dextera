@@ -78,6 +78,11 @@ export async function casateClick(a,b){
   case 'ksdel':{if(!confirm(`Archiviare la casata «${b.dataset.n}»? I suoi membri passano alle altre casate (a caso, in modo equilibrato) e ricevono una notifica. I punti già fatti restano nello storico. La casata resta in 🗄 Archivio e cestino, da dove si rimette in uso.`))return true;
    const {error}=await H.V.sb.rpc('dextera_admin_casata_togli',{p_id:b.dataset.id});if(error){H.status(err(error),true);return true;}
    await reload(amb);H.say('Casata archiviata.');return true;}
+  case 'ksgal':{const on=b.dataset.v==='1';
+   if(!confirm(on?'Riaccendere le casate delle galassie? Da oggi ogni punto conta anche per la casata della galassia in cui si studia.':'Spegnere le casate delle galassie? Da oggi ogni punto va solo alla casata grande. Chi è già in una casata di galassia la ritrova quando le riaccendi.'))return true;
+   const {data,error}=await H.V.sb.rpc('dextera_admin_flotta_conf_salva',{p_casate_galassie:on});
+   if(error){H.status(missing(error)?'Sul server manca il file supabase/migrations/20270124090000_dextera_flotta_dextera.sql: l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.206.0).':H.errText(error),true);return true;}
+   H.V.fconf=data;H.render();H.say(on?'Casate delle galassie riaccese.':'Casate delle galassie spente: ora ci sono solo le casate grandi.');H.$('ksgalbox')?.querySelector('button')?.focus();return true;}
   case 'kssenza':{if(!confirm('Mettere in una casata, a caso e in modo equilibrato, tutte le persone che non ne hanno una?'))return true;
    const {data,error}=await H.V.sb.rpc('dextera_admin_casata_assegna',{p_ids:null,p_ambito:amb,p_casata:null,p_blocca:false,p_senza:true});
    if(error){H.status(err(error),true);return true;}await reload(amb);H.say(`Fatto: ${H.N(data?.persone||0)} ${data?.persone===1?'persona smistata':'persone smistate'}.`);return true;}

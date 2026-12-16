@@ -162,7 +162,8 @@ async function csvUtenti(){
 /* ---------- casate ---------- */
 export async function loadCasate(quiet){
  const V=H.V;if(!quiet){V.cas=null;H.render();}
- const {data,error}=await rpc('dextera_admin_casate');
+ const [{data,error},fc]=await Promise.all([rpc('dextera_admin_casate'),rpc('dextera_flotta_conf')]);
+ V.fconf=fc.error||!fc.data?null:fc.data; // v0.206.0: interruttore delle casate delle galassie (null = file non ancora applicato)
  if(error||!data){V.cas={err:error?errT(error):''};if(!error)V.g2=false;}else{const prima=V.cas?.enti;V.cas=data;if(prima)V.cas.enti=prima;}
  H.render();
  if(data&&!error)loadCasateEnti();
@@ -187,7 +188,8 @@ export function casateHtml(){
  return `<div class="box"><h2>Casate</h2>
   <p class="small mut">Stagione in corso: <b>${e_(st.nome||st.id||'')}</b>${st.fine?' (fino al '+e_(H.day(st.fine))+')':''}. Puoi mettere le persone in una casata scelta o a caso, in modo che le casate restino equilibrate. Con «Blocca il cambio» la persona non può cambiare casata fino alla fine della stagione.</p>
   <p class="small mut">Per scegliere le persone vai in <button type="button" class="lnk" data-a="tab" data-v="utenti">Utenti</button>, filtra, selezionale e scegli «Assegna casata…».</p></div>
-  ${(c.ambiti||[]).map(a=>`<section class="box" aria-labelledby="ca-${e_(a.ambito)}"><div class="row sp"><h3 id="ca-${e_(a.ambito)}">${e_(pn(a.ambito))}</h3>
+  ${galSwitchHtml()}
+  ${(c.ambiti||[]).map(a=>`<section class="box" aria-labelledby="ca-${e_(a.ambito)}"><div class="row sp"><h3 id="ca-${e_(a.ambito)}">${e_(pn(a.ambito))}${a.ambito!=='app'&&V.fconf?.casate_galassie===false?' <span class="tag">spente</span>':''}</h3>
    <button type="button" class="btn" data-a="g2senza" data-v="${e_(a.ambito)}"${a.senza?'':' disabled'}>🎲 Assegna i ${H.N(a.senza)} senza casata…</button></div>
    <div class="ccards">${(a.casate||[]).map(k=>`<div class="ccard" style="--kc:${/^#[0-9a-f]{3,8}$/i.test(k.colore||'')?k.colore:'var(--acc)'}">
     <p class="cnm"><span aria-hidden="true">${e_(k.simbolo||'')}</span> <b>${e_(k.nome)}</b></p>
@@ -196,6 +198,16 @@ export function casateHtml(){
    ${casateEditHtml(a)}
    ${(a.casate||[]).some(k=>k.id===m.id)?membriHtml(a.ambito):''}</section>`).join('')}
   ${enteCasHtml()}`;
+}
+// v0.206.0 (chiesto dall'autore, 16/12/2026): casate delle galassie di Dextera accese o spente. Spente: ogni punto va alla casata grande;
+// chi è già in una casata di galassia la ritrova quando si riaccendono. Le casate degli enti non cambiano.
+function galSwitchHtml(){
+ const f=H.V.fconf;
+ if(!f)return `<div class="box"><h3>Casate delle galassie</h3><p class="small mut">Per spegnerle per un po' serve sul server il file supabase/migrations/20270124090000_dextera_flotta_dextera.sql (dopo aver pubblicato l'app 0.206.0).</p></div>`;
+ const on=f.casate_galassie!==false;
+ return `<div class="box" id="ksgalbox"><h3>Casate delle galassie in Dextera: ${on?'accese':'spente'}</h3>
+  <p class="small mut">${on?'Ogni punto vale due volte: per la casata grande (Nova, Pulsar, Quasar, Nebula) e per la casata della galassia in cui si studia.':'Ci sono solo le casate grandi: ogni punto, in qualunque galassia, va alla casata grande. Chi era già in una casata di galassia la ritrova quando le riaccendi. I punti delle stagioni passate restano.'} Le casate degli enti non cambiano.</p>
+  <button type="button" class="btn" data-a="ksgal" data-v="${on?'0':'1'}">${on?'Spegni le casate delle galassie':'Riaccendi le casate delle galassie'}</button></div>`;
 }
 function enteCasHtml(){
  const V=H.V,E=V.cas?.enti,m=V.casM||{};

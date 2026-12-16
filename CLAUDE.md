@@ -189,6 +189,15 @@ Dove questo file e la specifica differiscono, vale la specifica.
   limiti e delega (solo amministratori). SQL `20270123090000_dextera_ente_ruoli.sql` da applicare dopo la pubblicazione: riscrive il controllo
   dei permessi delle funzioni dell'ente già esistenti leggendone la definizione (si ferma se una non è quella attesa).
   Prove: `ruoli_rls.mjs` (PGlite) e `gestionale_ruoli.mjs` nelle note.
+  v0.206.0 (chiesto dall'autore il 16/12/2026, «ci sono ancora pochi utenti»): casate delle galassie di Dextera spente per ora ed equipaggi
+  di tutta Dextera. Interruttore `dextera_flotta_conf.casate_galassie` (gestionale → Casate, solo amministratori; il file SQL le spegne):
+  spente, `private.flotta_giorno()` lascia vuota la casata della galassia e i punti vanno solo alla casata grande; nessuna casata di galassia
+  assegnata (`ensureCasate` chiede solo `app`), chi ne aveva una la ritrova riaccendendo; enti invariati. Equipaggi con `percorso='app'`
+  (di tutta Dextera, ci entra chiunque abbia il codice ed è nel mondo di Dextera; quelli di prima passano ad `app`, quelli degli enti restano
+  nella galassia). Obiettivo scelto da chi crea (`crews.obiettivo`): `settimana` (pianeta, come prima), `traguardo` (pianeta, sistema o
+  galassia della galassia aperta: satelliti in `meta_sat`, avanzamento per membro con `dextera_crew_traguardo`, solo conteggi dei satelliti
+  accesi, solo ai membri), `libero` (contributi su tutto: righe `crew_weeks` con pianeta `tutti`). SQL `20270124090000_dextera_flotta_dextera.sql`
+  da applicare dopo la pubblicazione. Prove: `flotta_dextera_rls.mjs` (PGlite) e `flotta_dextera.mjs` (browser) nelle note.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

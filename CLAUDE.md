@@ -226,6 +226,13 @@ Dove questo file e la specifica differiscono, vale la specifica.
   dell'ente con l'offerta facoltativa, referente, amministrazione, LDM, docente, collaboratore e i ruoli nuovi). L'account si crea come studente e poi entra nell'ente.
   v0.209.3: vista dello staff dell'ente: le voci del menu dell'ente hanno lo stile delle altre (`.side li>button`, prima erano pulsanti grigi), la scheda
   usa tutta la larghezza (`.cols.uno`) e il titolo dice la sezione («ABA2020 · Persone e staff»).
+  v0.210.0: cruscotto dell'ente (scelta dell'autore del 16/12/2026): per lo staff dell'ente la «Panoramica» è la dashboard dei corsi, i dati dell'ente
+  (codice, link, contratto) sono la voce «Dati dell'ente» in fondo; per amministratori e segreteria la scheda dell'ente si apre su «Ente e contratto» e ha
+  la scheda «Cruscotto». `admin/ente-cruscotto.js` con `dextera_ente_cruscotto(p_ente, p_giorni)` (file `20270128090000_dextera_ente_cruscotto.sql`, da
+  applicare dopo l'app): membri, attivi, XP del giorno (`fleet_days.xp_tutto`) e persone attive per 7, 30 o 90 giorni; XP e andamento per classe; i primi
+  20 per XP (solo a chi legge gli studenti); galassie dell'ente (persone con progressi, satelliti, passi, XP); «Da ripassare» (strutture e domande con
+  `review_items.intervallo = 0` tra i membri: non c'è un registro delle risposte, è il segnale più vicino); iscrizioni alle offerte; incassi (solo con
+  'pagamenti'). Conta solo i membri e le galassie dell'ente. Prossimo: galassie dell'ente modificabili dallo staff (Universo, Struttura, Studia).
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

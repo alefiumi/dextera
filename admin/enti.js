@@ -16,6 +16,7 @@ import {qr} from '../js/qr.js';
 import {loadOfferta,offertaHtml,offertaManca,offertaClick,offertaSubmit} from './offerta.js';
 import {scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 import {inCestino,archivioHtml,loadArchivio} from './archivio.js'; // v0.204.0: le voci nel cestino non si elencano
+import {initCruscotto,loadCruscotto,cruscottoHtml} from './ente-cruscotto.js'; // v0.210.0
 import {nascosteDi} from './permessi.js'; // v0.208.0: voci tolte dal super amministratore
 import {initRuoli,puo,funz,contrattoHtml,staffHtml,classiHtml,loadClassiEnte,ruoliClick,ruoliChange,ruoliSubmit,RUOLI} from './enti-ruoli.js'; // v0.205.0: rilascio D
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
@@ -25,7 +26,7 @@ export const SQL_AVVIO='supabase/migrations/20270116090000_dextera_enti_avvio.sq
 export const SQL_ACCESSO='supabase/migrations/20270115090000_dextera_enti_accesso.sql';
 export const SQL_VETRINA='supabase/migrations/20270118090000_dextera_enti_vetrina.sql';
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, N, loadUser}
-export const initEnti=h=>{H=h;initRuoli(h,{E,pn,errT});};
+export const initEnti=h=>{H=h;initRuoli(h,{E,pn,errT});initCruscotto(h,{pn});};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 const HINT={dextera_ente_id:'Id non valido: da 2 a 30 caratteri tra lettere minuscole, numeri e trattini (per esempio «atm» o «aba2020»).',
  dextera_ente_doppio:'Esiste già un ente con questo id.',
@@ -58,7 +59,7 @@ export async function loadEnti(){
  H.render();
 }
 export async function openEnte(id,sub){
- const en=E();if(sub||en.open!==id)en.sub=sub||'gen';en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;en.app=null;en.ad=null;en.vista=null;H.render();
+ const en=E();if(sub||en.open!==id)en.sub=sub||(solo()?'gen':'dati');en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;en.app=null;en.ad=null;en.vista=null;H.render();
  H.V.eofEdit=null;
  const [{data,error},,ap,vi]=await Promise.all([H.V.sb.rpc('dextera_ente_scheda',{p_ente:id}),loadOfferta(id),
   H.V.segrOrAdmin?H.V.sb.rpc('dextera_admin_ente_app',{p_ente:id}):Promise.resolve({data:null,error:null}),
@@ -69,6 +70,7 @@ export async function openEnte(id,sub){
  if((en.sub==='stud'||en.sub==='badge')&&!error){loadSub(id,en.sub);if(en.sub==='stud')loadEnteCasate(id);}
  if(en.sub==='arc'&&!error)loadArchivio(id); // v0.204.0
  if(en.sub==='cls'&&!error)loadClassiEnte(id); // v0.205.0
+ if(en.sub==='gen'&&!error)loadCruscotto(id); // v0.210.0
  // v0.192.0: galassie gratuite e vetrina
  en.vista=vi.error?{err:missing(vi.error)?'Sul server manca il file '+SQL_VETRINA+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.192.0).':errT(vi.error)}:(vi.data||{});
  en.app=ap.error?{err:missing(ap.error)?'Sul server manca il file '+SQL_APP+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.184.0).':errT(ap.error)}:(ap.data||{});
@@ -90,10 +92,11 @@ const solo=()=>!!H.V.enteStaff&&!H.V.segrOrAdmin;
    collaboratore: panoramica e studenti in sola lettura. Il server controlla comunque ogni funzione (private.ente_puo). */
 export function sezioniEnte(d){
  const adm=d?.mio_ruolo==='admin',ref=adm||d?.mio_ruolo==='referente',P=p=>puo(d,p),N=solo()?nascosteDi(H.V,d?.mio_ruolo):[];
- return [['gen',solo()?'📊':'🏢',solo()?'Panoramica':'Ente e contratto'],...(ref||P('studenti')?[['pers','👥','Persone e staff']]:[]),
+  // v0.210.0: «gen» è il cruscotto (Panoramica); i dati dell'ente (codice, link, contratto) sono «dati»
+ return [...(solo()?[]:[['dati','🏢','Ente e contratto']]),['gen','📊',solo()?'Panoramica':'Cruscotto'],...(ref||P('studenti')?[['pers','👥','Persone e staff']]:[]),
   ...(P('leggi_studenti')?[['stud','📋','Studenti']]:[]),...(P('classi')?[['cls','🏫','Classi']]:[]),...(P('casate')?[['cas','✨','Casate']]:[]),
   ...(P('badge')?[['badge','🏅','Badge']]:[]),...(ref||P('studenti')?[['priv','🔒','Privacy']]:[]),...(P('contenuti')?[['arc','🗄','Archivio']]:[]),
-  ...(ref||P('offerta')?[['vista','🌐','Cosa si vede']]:[]),...(adm?[['marchio','🎨','Marchio e app']]:[]),...(adm||d?.incassa&&P('pagamenti')?[['soldi','🧾','Incassi']]:[])].filter(x=>x[0]==='gen'||!N.includes(x[0]));
+  ...(ref||P('offerta')?[['vista','🌐','Cosa si vede']]:[]),...(adm?[['marchio','🎨','Marchio e app']]:[]),...(adm||d?.incassa&&P('pagamenti')?[['soldi','🧾','Incassi']]:[]),...(solo()?[['dati','🏢','Dati dell\'ente']]:[])].filter(x=>x[0]==='gen'||x[0]==='dati'||!N.includes(x[0]));
 }
 // menu di chi lavora nell'ente: i suoi enti e le sezioni di quello aperto (null finché l'elenco non c'è)
 export function enteMenu(){
@@ -171,7 +174,8 @@ function enteDet(){
  const soldi=`${adm?intestHtml(d):''}${d.incassa&&(d.rate||[]).length?rateHtml(d,P('pagamenti')):d.incassa?'<div class="box"><h3>💶 Pagamenti</h3><p class="mut">Nessuna rata: collega un\'offerta all\'ente e conferma le iscrizioni.</p></div>':''}`;
  return `${top}
   ${solo()?'':`<div class="seg tabs" role="group" aria-label="Parti della scheda dell'ente">${SUB.map(([k,t])=>`<button type="button" data-a="esub" data-v="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div>`}</div>
- ${sub==='gen'?`<div class="box">${kv}${qrH}${modH}</div>`+contrattoHtml(d):''}
+ ${sub==='dati'?`<div class="box">${kv}${qrH}${modH}</div>`+contrattoHtml(d):''}
+ ${sub==='gen'?cruscottoHtml(d):''}
  ${sub==='pers'?`<div class="box"><h3>Staff dell'ente nel gestionale</h3>${d.contratto||!adm?staffHtml(d):staffH}${findH}</div>`+pers+isc:''}
  ${sub==='cls'?classiHtml(d):''}
  ${sub==='cas'?enteCasateHtml(d.id,P('casate')):''}
@@ -530,7 +534,8 @@ export async function entiClick(a,b){
   case 'eedit':en.edit=en.list.find(x=>x.id===b.dataset.id)||{...en.det};H.render();H.$('eform')?.nome?.focus();break;
   case 'ecancel':en.edit=null;H.render();break;
   case 'eopen':await openEnte(b.dataset.id);H.$('en-t')?.focus?.();break;
-  case 'esub':en.sub=b.dataset.v;if(en.sub==='cas')loadEnteCasate(en.open);if(en.sub==='arc')loadArchivio(en.open);if(en.sub==='cls')loadClassiEnte(en.open);if(en.sub==='stud'||en.sub==='badge'){if(H.V.sd)H.V.sd.open=null;loadSub(en.open,en.sub);if(en.sub==='stud')loadEnteCasate(en.open);}H.render();document.querySelector(`[data-a=esub][data-v=${en.sub}]`)?.focus();break;
+  case 'ecru':loadCruscotto(en.open,+b.dataset.v);break;
+  case 'esub':en.sub=b.dataset.v;if(en.sub==='gen')loadCruscotto(en.open);if(en.sub==='cas')loadEnteCasate(en.open);if(en.sub==='arc')loadArchivio(en.open);if(en.sub==='cls')loadClassiEnte(en.open);if(en.sub==='stud'||en.sub==='badge'){if(H.V.sd)H.V.sd.open=null;loadSub(en.open,en.sub);if(en.sub==='stud')loadEnteCasate(en.open);}H.render();document.querySelector(`[data-a=esub][data-v=${en.sub}]`)?.focus();break;
   case 'ecopy':try{await navigator.clipboard.writeText(b.dataset.v);H.say('Copiato.');}catch(e){H.say(b.dataset.v);}break;
   case 'ecode':if(!confirm('Fare un codice nuovo? Il codice e il link d\'ingresso di adesso smettono di valere; chi è già nell\'ente resta.'))break;
    {const {data,error}=await V.sb.rpc('dextera_admin_ente_codice',{p_ente:b.dataset.id});if(error){H.status(errT(error),true);break;}await openEnte(b.dataset.id);H.say('Codice nuovo: '+data+'.');}break;

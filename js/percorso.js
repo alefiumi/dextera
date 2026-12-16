@@ -53,7 +53,7 @@ const fuoriEnte=id=>{const V=vistaEnte();return !!V&&!apre(V,catDi(id));};
 // v0.192.0: nell'app madre (nessun ente) le galassie «solo_enti» non si offrono (salvo a chi le vede: staff, classi, iscrizioni)
 // v0.195.0 (docs/universo.md sezione 8): sul dominio di un ente e per chi ne fa parte decide l'offerta dell'ente (stesso menu dell'app
 // madre, galassia per galassia): una galassia nascosta o riservata in Dextera si apre se l'ente la apre
-const offerta=x=>{const V=vistaEnte();if(V)return apre(V,x);return !x.nascosto&&(!x.riservato||vedoRiservato(x.id))&&(!x.solo_enti||vedoRiservato(x.id));};
+const offerta=x=>{const V=vistaEnte();if(V)return apre(V,x);return !x.nascosto&&(!x.riservato||vedoRiservato(x.id))&&(!x.solo_enti&&!x.ente||vedoRiservato(x.id));}; // galassia di un ente: in Dextera solo a chi la vede (o in vetrina)
 export function galassiaIniziale(){if(!fuoriEnte('base'))return 'base';return (app.PCAT||[]).find(x=>offerta(x)&&pieno(x.id))?.id||'base';}
 export function applyStudio(){let id=S.studio?.percorso;if(fuoriEnte(id||'base'))id=galassiaIniziale();app.PERCORSO=(id&&app.PERCORSI?.[id]?.nodi?.length&&!vietato(id)&&app.PERCORSI[id])||app.PBASE||app.PERCORSO;corsoEv();aggiornaMarchio();}
 export function setStudio(percorso,ids){S.studio={percorso:percorso||'base',corsi:[...new Set(ids||[])],t:Date.now(),u:1};applyStudio();}

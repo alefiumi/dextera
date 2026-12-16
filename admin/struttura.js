@@ -505,11 +505,12 @@ function alberoHtml(pid,W){
       (ps.domande||[]).length?'❓ '+ps.domande.join(', '):'',(ps.giochi||[]).length?'🎮 '+ps.giochi.join(', '):'',(ps.casi||[]).length?'🩺 '+ps.casi.join(', '):'']))}
       ${studiaList(SP,ps.id)}</div></li>`;}).join('')||'<li class="small mut">Nessuna attività (i quesiti arrivano dai file).</li>'}</ul>`)}</li>`).join('')}</ul>`)}</li>`).join('')}</ul>`)}</li>`).join('')}</ul>`;
 }
+const enteNome=id=>(S().enti||[]).find(e=>e.id===id)?.nome||id;
 function uniHtml(W){
  const X=S(),esc=H.esc,SP=studiaPer(),tolti=rowsOf().filter(r=>r.ambito==='catalogo'&&r.tolto);
  const card=(x,i)=>{const T=albero(x.id,W),k=conta(T,SP),vuoto=!T.length,r=rowOf('catalogo',x.id);
-  return `<li class="ugal${x.nascosto?' unasc':''}"><div class="uhead">${lvHead('percorso',x.nome,x.id+' · '+(i+1)+'° nel catalogo',' '+[
-    x.nascosto?tag('🙈 Nascosto','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.solo_enti?tag('🏢 Solo enti','aperta'):'',x.vetrina?tag('🛍 In vetrina','risolta'):'',x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',stato('catalogo',x.id)].join(' '))}</div>
+  return `<li class="ugal${x.nascosto&&!x.ente?' unasc':''}" data-sgal="${esc(x.id)}"><div class="uhead">${lvHead('percorso',x.nome,x.id+' · '+(x.ente?'di '+enteNome(x.ente):(i+1)+'° nel catalogo di Dextera'),' '+(x.ente?[tag('🏢 Dell\'ente','aperta'),x.vetrina?tag('🛍 In vetrina su Dextera','risolta'):'']:[
+    x.nascosto?tag('🙈 Nascosto','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.solo_enti?tag('🏢 Solo enti','aperta'):'',x.vetrina?tag('🛍 In vetrina','risolta'):'']).concat([x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',stato('catalogo',x.id)]).join(' '))}</div>
    ${x.descrizione?`<p class="small">${esc(x.descrizione)}</p>`:''}
    <p class="small mut">${vuoto?'Nessuna materia.':numeri(k)}</p>
    <div class="row"><button class="btn" data-a="sxcedit" data-id="${esc(x.id)}">Modifica</button><button class="btn" data-a="sxsel" data-v="${esc(x.id)}">Contenuti →</button>
@@ -521,7 +522,9 @@ function uniHtml(W){
  return `<div class="uuni"><div class="uhead">${'<span class="ulv"><span class="uic" aria-hidden="true">✨</span><span class="unm"><b>Galassie</b><span class="small mut">'+plur(W.cat.length,'galassia','galassie')+' · contenuti</span></span></span>'}</div>
   <div class="row"><button class="btn acc" data-a="sxcnew">+ Nuova galassia</button></div>
   <p class="small mut">Qui si creano le galassie e se ne cambia il contenuto; a chi si offrono (nascoste, riservate, vetrina, enti) si decide in 🌌 Universo. «Elimina» toglie la galassia dal catalogo (chi la studiava torna al percorso completo, i progressi restano). Vale dopo «Pubblica».</p>
-  <ul class="ugals">${W.cat.map(card).join('')}</ul>
+  <ul class="ugals">${W.cat.filter(x=>!x.ente).map(card).join('')}</ul>
+  ${W.cat.some(x=>x.ente)?`<h3>Galassie degli enti</h3><p class="small mut">Non sono nel catalogo di Dextera: si offrono dal loro ente (riquadro dell'ente in 🌌 Universo); in Dextera al massimo in vetrina.</p>
+   <ul class="ugals">${W.cat.filter(x=>x.ente).map(card).join('')}</ul>`:''}
   ${tolti.length?`<h3>Eliminati nella bozza</h3><ul class="list">${tolti.map(r=>`<li class="item"><span>Percorso «${esc(catNome(r.id,W))}» (${esc(r.id)})</span><div class="row"><button class="btn" data-a="sxcundo" data-id="${esc(r.id)}">Rimetti nel catalogo</button></div></li>`).join('')}</ul>`:''}</div>`;
 }
 // v0.193.0: due moduli per la stessa voce del catalogo. In 🌌 Universo (E.dove==='uni') l'offerta: a chi si mostra, vetrina, posizione e
@@ -534,15 +537,20 @@ function copiaCampi(E,W){
   <p class="small mut">La copia diventa una galassia dell'ente (comprata da lui, nel suo riquadro dell'Universo), non si offre nell'app madre («Non mostrare in Dextera») e va pubblicata. I progressi delle materie sono comuni; XP e badge della galassia ripartono.</p>`;
 }
 function catForm(E,W){
- const esc=H.esc,f=E.f,i=W.cat.findIndex(x=>x.id===E.id),R=rowOf('catalogo',E.id),uni=E.dove==='uni';
+ const esc=H.esc,f=E.f,DX=W.cat.filter(x=>!x.ente),i=DX.findIndex(x=>x.id===E.id),R=rowOf('catalogo',E.id),uni=E.dove==='uni';
  const desc=`<label class="f">Descrizione (facoltativa, si legge in «Cosa studi?» e nella vetrina)<textarea name="descrizione" maxlength="300">${esc(f.descrizione||'')}</textarea></label>`;
- const campi=uni?`${desc}
+ const campi=uni&&f.ente?`${desc}
+  <fieldset class="f"><legend>Nell'app di Dextera</legend>
+   <p class="small mut">È una galassia di ${esc(enteNome(f.ente))}: non è nel catalogo di Dextera e si offre dal suo ente. Se è un corso a pagamento, in Dextera si può mostrare in vetrina.</p>
+   ${ck('vetrina','In vetrina su Dextera 🔒 (a chi non la può aprire si mostra con il lucchetto e «Chiedi l\'iscrizione»)',f.vetrina)}</fieldset>
+  <p class="small mut">A chi si offre nell'ente (nascosta, riservata, vetrina sul suo dominio, posizione) si sceglie con «A chi si offre…» nel riquadro dell'ente.</p>`
+ :uni?`${desc}
   ${E.id==='base'?'<p class="small mut">Il percorso completo è sempre visibile: è quello di partenza.</p>':`<fieldset class="f"><legend>A chi si offre nell'app di Dextera</legend>
    ${ck('nascosto','Nascosta (non si offre a nessuno in «Cosa studi?»; chi l\'ha già scelta la tiene)',f.nascosto)}
    ${ck('riservato','Riservata 🔒 (si offre solo a chi la vede: membri degli enti che l\'hanno comprata, classi e iscrizioni di questa galassia)',f.riservato)}
    ${ck('solo_enti','Non mostrare in Dextera (si offre solo dagli enti che la hanno)',f.solo_enti)}
    ${ck('vetrina','In vetrina su Dextera 🔒 (a chi non la può aprire si mostra con il lucchetto e «Chiedi l\'iscrizione»)',f.vetrina)}</fieldset>`}
-  <label class="f">Posizione in «Cosa studi?» (facoltativa; ora ${i>=0?i+1:W.cat.length+1}°)<input type="number" name="ordine" min="1" max="99" step="1" value="${esc(f.ordine??'')}" inputmode="numeric"></label>
+  <label class="f">Posizione in «Cosa studi?» (facoltativa; ora ${i>=0?i+1:DX.length+1}°)<input type="number" name="ordine" min="1" max="99" step="1" value="${esc(f.ordine??'')}" inputmode="numeric"></label>
   <p class="small mut">Le galassie degli enti (comprate, gratuite, in vetrina sul loro dominio) si scelgono nella scheda dell'ente, «🌐 Cosa si vede».</p>`
  :E.copia?copiaCampi(E,W)
  :`<label class="f">Nome<input type="text" name="nome" maxlength="80" required value="${esc(f.nome||'')}" autocomplete="off"></label>
@@ -573,6 +581,7 @@ async function catSave(id,f,msg){
 }
 async function catSubmit(form){
  const E=S().edit,W=vista();leggi(form);
+ if(E.f.ente){E.f.solo_enti=true;E.f.nascosto=false;E.f.riservato=false;} // una galassia di un ente non si offre in Dextera: al massimo vetrina
  if(E.copia)return copiaSubmit(form,E,W);form.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
  const f=E.f;if(!String(f.nome||'').trim())return bad(form,'nome','Scrivi il nome.');
  if(f.ordine!=null&&(!Number.isInteger(f.ordine)||f.ordine<1||f.ordine>99))return bad(form,'ordine','La posizione è un numero da 1 a 99.');

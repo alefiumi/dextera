@@ -228,4 +228,8 @@ referente** (il collaboratore la vede soltanto).
   classifiche e badge della galassia.
 - Il server dà ancora le chiavi della v0.192.0 (`gratis`, `vetrina_percorsi`…) più `come_dextera`, `nascosti` e `testi`: le versioni
   precedenti dell'app continuano a funzionare.
-
+- v0.196.0 (richiesta dell'autore dopo le prime prove): le galassie di un ente **non sono nel catalogo di Dextera**. In Struttura → Galassie
+  stanno sotto «Galassie degli enti» con «di ABA2020» al posto del posto nel catalogo; nell'app madre non si offrono (solo a chi le vede per
+  l'ente, una classe o un'iscrizione) e al massimo si mostrano in vetrina: «In Dextera…» ha solo «In vetrina su Dextera». «A chi si offre…»
+  dell'ente ha le spunte come l'app madre (nascosta, riservata, vetrina) più le due «senza account» dell'ente; dal riquadro dell'ente
+  «🌀 Galassia in Struttura →» porta alla sua scheda in Struttura.

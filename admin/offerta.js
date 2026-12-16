@@ -33,37 +33,38 @@ export function offertaHtml(ente,o){
  const tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`,ED=H.V.eofEdit;
  const card=g=>{const x=OF[g],c=gcat(g),mia=c?.ente===ente;
   const tags=[mia?tag('🏠 Dell\'ente','risolta'):x.comprata?tag('🏢 Comprata','aperta'):tag('➕ Dal catalogo','risolta'),
-   x.nascosto?tag('🙈 Nascosta','scartata'):tag('👁 Visibile','risolta'),!x.nascosto?(x.riservato===null?tag('↔ Come in Dextera'+(c?.riservato?' (riservata)':' (aperta)'),'aperta'):x.riservato?tag('🔒 Solo ai membri','aperta'):tag('🌍 Aperta a tutti','risolta')):'',
-   x.vetrina&&x.riservato!==false&&!x.nascosto?tag('🛍 In vetrina','risolta'):'',x.ordine?tag(x.ordine+'° in «Cosa studi?»'):''];
-  const ris=x.riservato===null?!!c?.riservato:x.riservato;
-  const chi=x.nascosto?'Non si offre a nessuno (neanche ai membri)':ris?(x.comprata?'Ai membri dell\'ente, a referenti e collaboratori':'A nessuno: non è comprata, quindi non ci sono membri che la aprono')
+   x.nascosto?tag('🙈 Nascosta','scartata'):tag('👁 Visibile','risolta'),!x.nascosto?(ris(x,c)?tag('🔒 Riservata','aperta'):tag('🌍 Aperta a tutti','risolta')):'',
+   x.vetrina&&ris(x,c)&&!x.nascosto?tag('🛍 In vetrina','risolta'):'',x.ordine?tag(x.ordine+'° in «Cosa studi?»'):'',
+   mia&&c?.vetrina?tag('🛍 In vetrina su Dextera','risolta'):''];
+  const R=ris(x,c);
+  const chi=x.nascosto?'Non si offre a nessuno (neanche ai membri)':R?(x.comprata?'Ai membri dell\'ente, a referenti e collaboratori':'A nessuno: non è comprata, quindi non ci sono membri che la aprono')
    :'A tutti sul dominio dell\'ente'+(d.gratis_ospiti===false?' (con l\'account)':', anche senza account')+' e a chi è nell\'ente';
-  const vet=x.vetrina&&ris&&!x.nascosto?'A chi non la apre, con il lucchetto'+(d.vetrina_ospiti?' (anche senza account)':' (solo con account)'):'No';
+  const vet=x.vetrina&&R&&!x.nascosto?'A chi non la apre, con il lucchetto'+(d.vetrina_ospiti?' (anche senza account)':' (solo con account)'):'No';
   const righe=[['Si apre',esc(chi)],['Vetrina',esc(vet)],...(x.descrizione?[['Descrizione',esc(x.descrizione)]]:[])];
   const bt=`${o.puo?`<button class="btn" data-a="eoedit" data-e="${esc(ente)}" data-g="${esc(g)}">A chi si offre…</button>`:''}
    ${o.puo&&!x.comprata?`<button class="btn bad" data-a="eotogli" data-e="${esc(ente)}" data-g="${esc(g)}">Togli dall'ente</button>`:''}
-   ${o.dove==='uni'?`<button class="btn" data-a="ugstr" data-id="${esc(g)}">🧭 Contenuti in Struttura →</button>${mia&&!H.V.segr?`<button class="btn" data-a="sxcedit" data-dove="uni" data-id="${esc(g)}">In Dextera…</button>`:''}`:''}`;
+   ${o.dove==='uni'?`<button class="btn" data-a="ugstr" data-id="${esc(g)}">🧭 Contenuti in Struttura →</button>${mia?`<button class="btn" data-a="uggal" data-id="${esc(g)}">🌀 Galassia in Struttura →</button>`:''}${mia&&!H.V.segr?`<button class="btn" data-a="sxcedit" data-dove="uni" data-id="${esc(g)}">In Dextera…</button>`:''}`:''}`;
   const form=ED&&ED.ente===ente&&ED.gal===g?formHtml(ente,g,x):'';
   const html=sxPronta()?galassiaCard(g,tags,righe,bt):`<li class="ugal" data-egal="${esc(g)}"><div class="uhead"><span class="ulv"><span class="uic" aria-hidden="true">🌀</span><span class="unm"><b>${esc(gnome(g))}</b><span class="small mut">${esc(g)}</span></span></span> ${tags.join(' ')}</div>
    <dl class="kv small">${righe.map(([t,v])=>`<dt>${esc(t)}</dt><dd>${v}</dd>`).join('')}</dl><div class="row">${bt}</div></li>`;
   return form?html.replace(/<\/li>$/,form+'</li>'):html;};
  const fuori=Object.entries(H.V.percorsi||{}).filter(([k])=>k!=='tutto'&&!OF[k]);
- return `${o.puo?`<form class="row eoosp" data-e="${esc(ente)}" id="eoosp-${esc(ente)}" aria-label="Senza account">
-   <label class="ck"><input type="checkbox" name="gratis_ospiti"${d.gratis_ospiti!==false?' checked':''}> Le galassie aperte a tutti si vedono anche senza account</label>
-   <label class="ck"><input type="checkbox" name="vetrina_ospiti"${d.vetrina_ospiti?' checked':''}> Vetrina anche senza account</label>
-   <button class="btn">Salva</button></form>`:`<p class="small mut">${d.gratis_ospiti===false?'Senza account non si vede nessuna galassia.':'Le galassie aperte a tutti si vedono anche senza account.'} ${d.vetrina_ospiti?'Vetrina anche senza account.':''}</p>`}
+ return `<p class="small mut">Senza account: ${d.gratis_ospiti===false?'non si vede nessuna galassia':'si vedono le galassie aperte a tutti'}; vetrina ${d.vetrina_ospiti?'anche senza account':'solo con l\'account'}.${o.puo?' Si cambia in «A chi si offre…».':''}</p>
   ${ids.length?`<ul class="ugals">${ids.map(card).join('')}</ul>`:'<p class="mut">Nessuna galassia.</p>'}
   ${o.puo&&fuori.length?`<form class="row eoadd" data-e="${esc(ente)}" id="eoadd-${esc(ente)}"><label class="f">Aggiungi una galassia del catalogo (aperta a tutti sul dominio dell'ente)<select name="g">${fuori.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select></label><button class="btn">Aggiungi</button></form>`:''}`;
 }
+const ris=(x,c)=>x.riservato===null||x.riservato===undefined?!!c?.riservato:!!x.riservato;
 function formHtml(ente,g,x){
- const esc=H.esc,ck=(n,l,on)=>`<label class="ck"><input type="checkbox" name="${n}"${on?' checked':''}> ${esc(l)}</label>`;
- return `<form class="box inset eoform" id="eoform" data-e="${esc(ente)}" data-g="${esc(g)}" aria-labelledby="eof-t"><h3 id="eof-t" tabindex="-1">A chi si offre «${esc(gnome(g))}» nell'ente</h3>
-  <label class="f">Descrizione nell'ente (facoltativa; vuota = quella di Dextera)<textarea name="descrizione" maxlength="300">${esc(x.descrizione||'')}</textarea></label>
-  <fieldset class="f"><legend>A chi si offre sul dominio dell'ente e a chi ne fa parte</legend>
-   ${ck('nascosto','Nascosta (non si offre a nessuno, neanche ai membri)',x.nascosto)}
-   <label class="f">Si apre<select name="riservato">${x.comprata?`<option value=""${x.riservato===null?' selected':''}>Come in Dextera (${gcat(g)?.riservato?'riservata: solo ai membri':'aperta a tutti'})</option>
-    <option value="si"${x.riservato===true?' selected':''}>Riservata 🔒: solo ai membri dell'ente</option>`:''}<option value="no"${x.riservato===false?' selected':''}>Aperta a tutti sul dominio dell'ente</option></select></label>
+ const esc=H.esc,d=C()[ente],c=gcat(g),ck=(n,l,on)=>`<label class="ck"><input type="checkbox" name="${n}"${on?' checked':''}> ${esc(l)}</label>`;
+ return `<form class="box inset eoform" id="eoform" data-e="${esc(ente)}" data-g="${esc(g)}" aria-labelledby="eof-t"><h3 id="eof-t" tabindex="-1">Offerta di «${esc(gnome(g))}» nell'ente</h3>
+  <label class="f">Descrizione (facoltativa, si legge in «Cosa studi?» e nella vetrina; vuota = quella di Dextera)<textarea name="descrizione" maxlength="300">${esc(x.descrizione||'')}</textarea></label>
+  <fieldset class="f"><legend>A chi si offre nell'app dell'ente (sul suo dominio e a chi ne fa parte)</legend>
+   ${ck('nascosto','Nascosta (non si offre a nessuno in «Cosa studi?», neanche ai membri; chi l\'ha già scelta la tiene)',x.nascosto)}
+   ${ck('riservato','Riservata 🔒 (si offre solo a chi fa parte dell\'ente: membri, referenti e collaboratori; spenta = aperta a tutti sul dominio dell\'ente)'+(x.comprata?'':' — non comprata: riservata non si offre a nessuno'),ris(x,c))}
    ${ck('vetrina','In vetrina 🔒 (a chi non la può aprire si mostra con il lucchetto e «Chiedi l\'iscrizione»)',x.vetrina)}</fieldset>
+  <fieldset class="f"><legend>Senza account (valgono per tutte le galassie dell'ente)</legend>
+   ${ck('gratis_ospiti','Le galassie aperte a tutti si vedono anche senza account',d?.gratis_ospiti!==false)}
+   ${ck('vetrina_ospiti','Vetrina anche senza account (spenta = solo a chi ha l\'account)',!!d?.vetrina_ospiti)}</fieldset>
   <label class="f">Posizione in «Cosa studi?» (facoltativa)<input type="number" name="ordine" min="1" max="99" step="1" value="${x.ordine??''}" inputmode="numeric"></label>
   <div class="row"><button class="btn acc">Salva</button><button type="button" class="btn" data-a="eocancel">Annulla</button></div></form>`;
 }
@@ -83,7 +84,10 @@ export async function offertaClick(a,b){
 export function offertaSubmit(f){
  if(f.id==='eoform'){const F=f.elements,ord=F.ordine.value;
   if(ord!==''&&!(Number.isInteger(+ord)&&+ord>=1&&+ord<=99)){H.status('La posizione è un numero da 1 a 99.',true);F.ordine.focus();return true;}
-  salva(f.dataset.e,f.dataset.g,{nascosto:F.nascosto.checked,riservato:F.riservato.value==='si'?true:F.riservato.value==='no'?false:null,vetrina:F.vetrina.checked,ordine:ord===''?null:+ord,descrizione:F.descrizione.value.trim()||null});return true;}
+  const e=f.dataset.e,d=C()[e]||{},osp={gratis_ospiti:F.gratis_ospiti.checked,vetrina_ospiti:F.vetrina_ospiti.checked};
+  (async()=>{if(osp.gratis_ospiti!==(d.gratis_ospiti!==false)||osp.vetrina_ospiti!==!!d.vetrina_ospiti){
+    const {data,error}=await H.V.sb.rpc('dextera_ente_offerta_salva',{p_ente:e,p_gal:null,p:osp});if(error){H.status(errO(error),true);return;}C()[e]=data||{};}
+   salva(e,f.dataset.g,{nascosto:F.nascosto.checked,riservato:F.riservato.checked,vetrina:F.vetrina.checked,ordine:ord===''?null:+ord,descrizione:F.descrizione.value.trim()||null});})();return true;}
  if(f.classList.contains('eoosp')){salva(f.dataset.e,null,{gratis_ospiti:f.elements.gratis_ospiti.checked,vetrina_ospiti:f.elements.vetrina_ospiti.checked});return true;}
  if(f.classList.contains('eoadd')){const g=f.elements.g.value;if(g)salva(f.dataset.e,g,{riservato:false},'Aggiunta: aperta a tutti sul dominio dell\'ente.');return true;}
  return false;

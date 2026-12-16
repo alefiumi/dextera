@@ -102,9 +102,11 @@ export async function universoClick(a,b){
  const V=H.V,id=b.dataset.id;
  // pulsante da cui si parte: «← Torna a Universo» ci rimette il focus (v0.194.0)
  const from=`[data-a="${a}"]`+(id?`[data-id="${CSS.escape(id)}"]`:'')+(b.dataset.v?`[data-v="${CSS.escape(b.dataset.v)}"]`:''),L={link:true,from};
- if(a==='ugo'){await H.go('uni',{link:true,from:`[data-a=ugo][data-id="${CSS.escape(id)}"]`});const el=document.querySelector(`[data-gal="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'start'});el.querySelector('button')?.focus();}return;}
+ if(a==='ugo'){await H.go('uni',{link:true,from:`[data-a=ugo][data-id="${CSS.escape(id)}"]`});const el=document.querySelector(`[data-gal="${CSS.escape(id)}"]`)||document.querySelector(`[data-egal="${CSS.escape(id)}"]`);if(el){el.scrollIntoView({block:'start'});el.querySelector('button')?.focus();}return;}
  if(a==='ugente'||a==='ugvista'){await H.go('enti',{...L,ente:id,sub:a==='ugvista'?'vista':'gen'});return;}
  if(a==='ugnew'){await H.go('enti',{...L,nuovo:true});return;}
+ if(a==='uggal'){if(V.sx&&!V.sx.err){V.sx.sel='uni';V.sx.edit=null;}await H.go('str',L);for(let t=0;t<40&&!document.querySelector(`[data-sgal="${CSS.escape(id)}"]`);t++)await new Promise(r=>setTimeout(r,100));
+  const c=document.querySelector(`[data-sgal="${CSS.escape(id)}"]`);if(c){c.scrollIntoView({block:'start'});c.querySelector('button')?.focus();}return;}
  if(a==='ugstr'){if(V.sx&&!V.sx.err){V.sx.sel=id;V.sx.edit=null;}await H.go('str',L);return;}
  if(a==='ugdex'){await H.go('dex',{...L,scope:b.dataset.v});return;}
 }

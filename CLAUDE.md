@@ -204,7 +204,7 @@ Dove questo file e la specifica differiscono, vale la specifica.
   dell'ente (`sezioniEnte()`/`enteMenu()` in `admin/enti.js`, voci `esub`/`eopen`), niente linguette nella scheda; con più enti li sceglie
   nel menu. Referente: tutto tranne il marchio; amministrazione: persone, studenti, privacy, incassi; LDM: classi, casate, badge, archivio,
   cosa si vede; collaboratore: panoramica e studenti in sola lettura; docente: solo «Le mie classi». SQL
-  `20270125090000_dextera_gestionale_ruoli.sql` da applicare dopo la pubblicazione: permesso `leggi_studenti` (referente, amministrazione,
+  `20270125090000_dextera_gestionale_ruoli.sql` (applicato il 16/12/2026): permesso `leggi_studenti` (referente, amministrazione,
   collaboratore) per elenco e scheda degli studenti; email, matricola e anagrafica solo a referente e amministrazione dell'ente
   (`private.ente_dati_personali`). Prove: `gestionale_ruoli_rls.mjs` (PGlite) e `gestionale_menu.mjs` nelle note.
   v0.208.0: «🔐 Ruoli e permessi» (gruppo Impostazioni, `admin/permessi.js`, solo super amministratore): per amministratore, segreteria,
@@ -212,14 +212,14 @@ Dove questo file e la specifica differiscono, vale la specifica.
   ruolo in `private.gestionale_voci()`; cruscotto e panoramica dell'ente non si tolgono; il super vede sempre tutto). Solo il menu: i permessi
   del server restano quelli del ruolo. Di serie all'amministratore mancano Struttura, Universo, Pacchetti (come la v0.207.0, anche senza il file).
   `vede()` in `admin/admin.js` e `sezioniEnte()` in `admin/enti.js` leggono `V.gconf`. SQL `20270126090000_dextera_gestionale_permessi.sql`
-  da applicare dopo la pubblicazione. Prove: `permessi_rls.mjs` (PGlite) e `gestionale_menu.mjs` nelle note.
+  applicato il 16/12/2026. Prove: `permessi_rls.mjs` (PGlite) e `gestionale_menu.mjs` nelle note.
   v0.209.0 (chiesto dall'autore il 16/12/2026): «Ruoli nuovi» in «Ruoli e permessi», solo il super (tabella `dextera_ruoli`, id `p_xxxxxxxx`).
   Ruolo dell'ente: nome e permessi (studenti, leggi_studenti, classi, casate, badge, offerta, contenuti, pagamenti; mai `staff`), validi sul server:
   `private.ente_ruolo_puo` legge la tabella; classi, dati personali e scelta dei docenti controllano i permessi invece dei nomi; lo danno amministratori
   e segreteria (il referente no). Ruolo di Dextera: nome e base (amministratore o segreteria): sul server vale la base, `staff_role.profilo`
   (lo dà solo il super, `dextera_admin_profilo`; si toglie da solo se cambia la base), voci nel menu come gli altri ruoli (chiave = id). Un ruolo in uso
   non si cancella. «Nuovi account» e «Iscrizioni» (singola e da Utenti) mettono anche in un ente con il ruolo nell'ente (studente = membro, o staff,
-  anche i ruoli nuovi): `mettiNellEnte()` in `admin/account.js`. SQL `20270127090000_dextera_ruoli_personali.sql` (dopo 20270125… e 20270126…;
+  anche i ruoli nuovi): `mettiNellEnte()` in `admin/account.js`. SQL `20270127090000_dextera_ruoli_personali.sql` (applicato il 16/12/2026; dopo 20270125… e 20270126…;
   se si riesegue 20270125… va rieseguito anche questo). Prove: `ruoli_personali_rls.mjs` (PGlite) e `ruoli_nuovi.mjs` nelle note.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).

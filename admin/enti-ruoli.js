@@ -27,6 +27,15 @@ const DELEGA=['amministrazione','ldm','docente','collaboratore'];
 const FRASE={referente:'referente',amministrazione:'nell\'amministrazione',ldm:'learning development manager',docente:'docente',collaboratore:'collaboratore'};
 // v0.207.0: leggi_studenti = elenco e scheda degli studenti (il collaboratore in sola lettura, senza email né anagrafica)
 const PERM={amministrazione:['vedi','studenti','leggi_studenti','pagamenti'],ldm:['vedi','contenuti','offerta','casate','badge','classi'],collaboratore:['vedi','leggi_studenti']};
+// v0.209.0: ruoli dell'ente creati dal super amministratore (dextera_gestionale_conf().ruoli, tipo 'ente'): nome e permessi dalla tabella
+export const PERM_X={studenti:'gestisce gli studenti (con email e anagrafica)',leggi_studenti:'legge gli studenti (senza dati personali)',pagamenti:'incassi',
+ contenuti:'archivio dei contenuti',offerta:'cosa si vede (offerta)',casate:'casate',badge:'badge',classi:'classi'};
+const BASE_R=Object.keys(RUOLI);
+export function setRuoliPersonali(list){
+ for(const k of Object.keys(RUOLI))if(!BASE_R.includes(k)){delete RUOLI[k];delete RUOLO_X[k];delete PERM[k];delete FRASE[k];}
+ for(const r of list||[])if(r.tipo==='ente'){RUOLI[r.id]=r.nome;FRASE[r.id]=r.nome;PERM[r.id]=r.permessi||[];
+  RUOLO_X[r.id]=(r.permessi||[]).filter(p=>PERM_X[p]&&!(p==='leggi_studenti'&&r.permessi.includes('studenti'))).map(p=>PERM_X[p]).join(', ')||'vede la scheda senza cambiare nulla';}
+}
 const FPERM={offerta:'offerta',casate:'casate',badge:'badge',classi:'classi',pagamenti:'incassi'};
 export const funz=(d,f)=>d?.contratto?.funzioni?.[f]!==false;
 export function puo(d,p){

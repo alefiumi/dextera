@@ -9,6 +9,7 @@
    Importi in centesimi sul server, in euro nella pagina. Tutto il testo passa da esc(). */
 import {ricevutaPdf,scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 import {inCestino} from './archivio.js'; // v0.204.0
+import {ruoliEnte,mettiNellEnte} from './account.js'; // v0.209.0: iscrivendo, la persona entra anche in un ente con un ruolo
 export const SQL_ISCR='supabase/migrations/20261215090000_dextera_iscrizioni.sql';
 export const SQL_STRIPE='supabase/migrations/20261217090000_dextera_stripe.sql';
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, loadUser}
@@ -107,6 +108,19 @@ function listHtml(){
 }
 const offAperte=()=>(I().off?.offerte||[]).filter(x=>!x.archiviata);
 const offOpts=()=>offAperte().map(x=>`<option value="${e_(x.id)}">${e_(x.nome+(x.anno?' '+x.anno:''))} · ${euro(x.prezzo_cent)}${x.rate&&x.rate.length>1?' in '+x.rate.length+' rate':''}</option>`).join('');
+// v0.209.0 (chiesto dall'autore il 16/12/2026): «Metti anche nell'ente», con il ruolo nell'ente (studente o staff, anche i ruoli nuovi)
+function entiLista(){
+ const s=I();
+ if(s.enti===undefined){s.enti=null;H.V.sb.rpc('dextera_admin_enti').then(r=>{s.enti=r.error?[]:((r.data&&r.data.enti)||[]).filter(x=>!x.archiviato);H.render();});}
+ return s.enti||[];
+}
+function enteCampi(){
+ const L=entiLista();if(!L.length)return '';
+ return `<fieldset class="f"><legend class="small">Metti anche nell'ente (facoltativo)</legend>
+  <label class="f">Ente<select name="ente"><option value="">Nessuno</option>${L.map(x=>`<option value="${e_(x.id)}">${e_(x.nome)}</option>`).join('')}</select></label>
+  <label class="f">Ruolo nell'ente<select name="eruolo">${ruoliEnte().map(([k,t])=>`<option value="${e_(k)}">${e_(t)}</option>`).join('')}</select></label>
+  <p class="small mut">Lo studente dell'ente occupa un posto del contratto; con un ruolo dello staff vede il gestionale dell'ente.</p></fieldset>`;
+}
 // iscrivi uno studente dalla vista Iscrizioni: cerca la persona, poi sceglie l'offerta
 function nuovoHtml(){
  const n=I().nuovo;
@@ -120,6 +134,7 @@ function nuovoHtml(){
   ${n.p?`<form id="isnform" aria-labelledby="isnf-t"><h3 id="isnf-t">Iscrivere ${e_(n.p.nome||n.p.email||'')}</h3>
    <label class="f">Offerta<select name="offerta">${offOpts()}</select></label>
    <label class="f">Nota della segreteria (facoltativa, non la vede lo studente)<input type="text" name="nota" maxlength="500" autocomplete="off"></label>
+   ${enteCampi()}
    <p class="small mut">L'iscrizione è subito attiva con le rate del piano dell'offerta (poi le puoi cambiare). Se l'offerta ha una classe, lo studente ci entra; riceve una notifica.</p>
    <div class="row"><button class="btn acc">🎓 Iscrivi</button><button type="button" class="btn" data-a="isnuovo">Annulla</button></div></form>`
    :`<div class="row"><button type="button" class="btn" data-a="isnuovo">Annulla</button></div>`}</div>`;
@@ -129,20 +144,23 @@ export async function iscriviTanti(ids){
  const s=I(),V=H.V;
  if(!s.off){const {data,error}=await V.sb.rpc('dextera_admin_offerte');if(error){H.status(err(error),true);return;}s.off=data;}
  if(!offAperte().length){H.status('Non ci sono offerte: creane una in Iscrizioni → Offerte.',true);return;}
+ if(s.enti===undefined||s.enti===null){const r=await V.sb.rpc('dextera_admin_enti');s.enti=r.error?[]:((r.data&&r.data.enti)||[]).filter(x=>!x.archiviato);}
  const dlg=H.$('conferma');
  dlg.innerHTML=`<form method="dialog" id="isbulkf"><h2 id="conf-t">Iscrivere ${ids.length} ${ids.length===1?'persona':'persone'} a un'offerta?</h2>
   <label class="f">Offerta<select name="offerta">${offOpts()}</select></label>
+  ${enteCampi()}
   <p class="small mut">Le iscrizioni sono subito attive, con le rate del piano dell'offerta; chi è già iscritto a quell'offerta si salta. Ognuno riceve una notifica.</p>
   <div class="row"><button class="btn" value="no" formnovalidate>Annulla</button><button class="btn acc" value="si">🎓 Iscrivi</button></div></form>`;
  const f=H.$('isbulkf');
  dlg.onclose=async()=>{if(dlg.returnValue!=='si')return;
-  const off=f.offerta.value,o=offAperte().find(x=>x.id===off);let fatti=0,gia=0;const errori=[];
+  const off=f.offerta.value,o=offAperte().find(x=>x.id===off),en=f.ente?f.ente.value:'',er=f.eruolo?f.eruolo.value:'';let fatti=0,gia=0,nell=0;const errori=[];
   H.say('Iscrivo '+ids.length+(ids.length===1?' persona…':' persone…'));
   for(const id of ids){
    const {error}=await V.sb.rpc('dextera_admin_iscrivi',{p_user:id,p_offerta:off});
    if(!error)fatti++;else if(error.hint==='dextera_iscritto')gia++;else errori.push(err(error));
+   if(en&&(!error||error.hint==='dextera_iscritto')){const n=await mettiNellEnte(V.sb,id,en,er);if(/^nell/.test(n))nell++;else errori.push(n);}
   }
-  const msg=`«${o?o.nome+(o.anno?' '+o.anno:''):''}»: ${fatti} ${fatti===1?'iscritta':'iscritte'}`+(gia?`, ${gia} già ${gia===1?'iscritta':'iscritte'}`:'')+(errori.length?`, ${errori.length} non ${errori.length===1?'riuscita':'riuscite'} (${errori[0]})`:'')+'.';
+  const msg=`«${o?o.nome+(o.anno?' '+o.anno:''):''}»: ${fatti} ${fatti===1?'iscritta':'iscritte'}`+(gia?`, ${gia} già ${gia===1?'iscritta':'iscritte'}`:'')+(en?`, ${nell} nell'ente`:'')+(errori.length?`, ${errori.length} non ${errori.length===1?'riuscita':'riuscite'} (${errori[0]})`:'')+'.';
   if(errori.length)H.status(msg,true);else H.say(msg);
   s.list=null;loadOff();
  };
@@ -422,11 +440,13 @@ export function iscrSubmit(f){
    s.nuovo.res=data||[];H.render();H.say(s.nuovo.res.length?s.nuovo.res.length+(s.nuovo.res.length===1?' persona trovata.':' persone trovate.'):'Nessuno trovato.');
    focusEl(s.nuovo.res.length?'[data-a=isnpick]':'#isncerca input');return;}
   if(id==='isnform'){
-   const n=s.nuovo,o=offAperte().find(x=>x.id===f.offerta.value);
+   const n=s.nuovo,o=offAperte().find(x=>x.id===f.offerta.value),en=f.ente?f.ente.value:'',er=f.eruolo?f.eruolo.value:'';
    const {data,error}=await V.sb.rpc('dextera_admin_iscrivi',{p_user:n.p.id,p_offerta:f.offerta.value,p_nota:f.nota.value.trim()||null});
    if(error){H.status(err(error),true);return;}
+   const ne=en?await mettiNellEnte(V.sb,n.p.id,en,er):'';
    s.nuovo=null;loadOff();await loadList();await openDet(data.id);
-   H.say('Iscrizione fatta: '+(n.p.nome||n.p.email||'studente')+' a «'+(o?o.nome+(o.anno?' '+o.anno:''):'')+'».');return;}
+   const msg='Iscrizione fatta: '+(n.p.nome||n.p.email||'studente')+' a «'+(o?o.nome+(o.anno?' '+o.anno:''):'')+'»'+(ne?'; '+ne:'')+'.';
+   if(ne&&!/^nell/.test(ne))H.status(msg,true);else H.say(msg);return;}
   if(id==='isonl'){
    const modo=(f.querySelector('input[name=modo]:checked')||{}).value;if(!modo)return;
    if(modo==='vero'&&s.onl.modo!=='vero'&&!confirm('Accendere i pagamenti VERI? Gli studenti pagheranno davvero con carta. Sulle Edge Functions deve esserci la chiave «live» di Stripe (sk_live_…), altrimenti il pagamento viene rifiutato.'))return;

@@ -17,6 +17,7 @@ import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,mess
 import {initLms,LMS_HINT,probeG2,dashHtml,loadDash,utentiListHtml,utentiSubmit,loadUtenti,casateHtml,loadCasate,stagioniHtml,loadStagioni,classiHtml,loadClassi,registroHtml,loadRegistro,lmsSubmit,lmsChange,lmsClick} from './lms.js';
 import {initSegr,SEGR_HINT,loadAnag,anagHtml,anagSubmit,impHtml,segrChange,segrClick} from './segreteria.js';
 import {initDoc,loadDoc,loadAtt,docHtml,attHtml,docClick,docSubmit,docInput,loadUserDoc,userDocHtml} from './documenti.js';
+import {setRuoliPersonali} from './enti-ruoli.js'; // v0.209.0
 import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange,enteMenu} from './enti.js';
 import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit} from './universo.js';
 import {initOfferta} from './offerta.js';
@@ -174,7 +175,8 @@ async function checkStaff(){
  const {data,error}=await V.sb.rpc('dextera_staff');
  if(error){showNo(errText(error));return;}
  V.segr=!!data&&data.ruolo==='segreteria';V.super=!!data&&data.ruolo==='admin'&&data.super===true;V.segrOrAdmin=!!data&&['admin','segreteria'].includes(data.ruolo);
- {const g=await V.sb.rpc('dextera_gestionale_conf');V.gconf=g.error||!g.data?null:g.data;} // v0.208.0: voci del menu per ruolo
+ {const g=await V.sb.rpc('dextera_gestionale_conf');V.gconf=g.error||!g.data?null:g.data;setRuoliPersonali(V.gconf?.ruoli);} // v0.208.0: voci del menu per ruolo; v0.209.0: ruoli nuovi
+ V.profilo=data&&data.profilo||null;
  if(V.segrOrAdmin&&!vede(V.tab))V.tab='dash';
  if(!data||!['admin','segreteria'].includes(data.ruolo)){
   // un docente di una classe (anche senza ruolo nel gestionale) vede solo «Le mie classi»
@@ -246,7 +248,7 @@ const SEGR_TABS=['dash','utenti','nacc','classi','enti','isc','doc','att','msg',
 // v0.207.0 (scelta dell'autore del 16/12/2026): Struttura, Universo e Pacchetti fuori dal menu dell'amministratore; dalla v0.208.0 lo decide
 // il super amministratore in «🔐 Ruoli e permessi» (dextera_gestionale_conf: voci nascoste per ruolo; senza il file valgono quelle della v0.207.0)
 const SUPER_TABS=['dex','perm'];
-const ruoloDx=()=>V.super?null:V.segr?'segreteria':V.segrOrAdmin?'admin':null;
+const ruoloDx=()=>V.super?null:V.profilo||(V.segr?'segreteria':V.segrOrAdmin?'admin':null); // v0.209.0: ruolo di Dextera nuovo (staff_role.profilo)
 const vede=k=>V.super||(!SUPER_TABS.includes(k)&&(!V.segr||SEGR_TABS.includes(k))&&(k==='dash'||!nascosteDi(V,ruoloDx()).includes(k)));
 const ridotto=()=>(V.teacher||!!V.enteStaff)&&!V.segrOrAdmin;
 // v0.207.0: chi lavora nell'ente ha nel menu i suoi enti (se più d'uno) e le sezioni di quello aperto ('eo:<id>', 'es:<sezione>')
@@ -557,16 +559,17 @@ function staffHtml(){
  return `<div class="box"><h2>Docenti e amministratori</h2>
   <p class="small mut">Per dare un ruolo cerca la persona qui sopra, aprila e scegli il ruolo in fondo alla scheda.</p>
   <ul class="list">${st.map(x=>`<li><button data-a="user" data-id="${esc(x.id)}" aria-current="${V.sel===x.id}">
-   <span><b>${esc(x.nome||x.username||x.email)}</b> · ${esc(RUOLI[x.ruolo]||x.ruolo)}<br><span class="small mut">${x.ruolo==='admin'?'Tutti i dati':x.ruolo==='segreteria'?'Persone, classi, anagrafica e messaggi':(x.aree||[]).length?x.aree.map(t=>esc(NOMI_T[t]||t)).join(', '):'Nessuna area'}</span></span>
+   <span><b>${esc(x.nome||x.username||x.email)}</b> · ${esc(ruoliDxNuovi().find(r=>r.id===x.profilo)?.nome||RUOLI[x.ruolo]||x.ruolo)}<br><span class="small mut">${x.ruolo==='admin'?'Tutti i dati':x.ruolo==='segreteria'?'Persone, classi, anagrafica e messaggi':(x.aree||[]).length?x.aree.map(t=>esc(NOMI_T[t]||t)).join(', '):'Nessuna area'}</span></span>
    <span class="small mut num">${x.aperte?N(x.aperte)+' in attesa':''}</span></button></li>`).join('')}</ul></div>`;
 }
+const ruoliDxNuovi=()=>(V.gconf?.ruoli||[]).filter(r=>r.tipo==='dextera');
 function ruoloHtml(p){
  if(V.staff&&V.staff.err)return '';
  const cur=(V.staff||[]).find(x=>x.id===p.id)||{},lock=cur.ruolo==='admin'&&!V.super,me=V.user&&p.id===V.user.id||lock;
  return `<form class="box" id="ruolo" data-id="${esc(p.id)}" aria-labelledby="ru-t" style="padding:12px;background:var(--bg)">
   <h3 id="ru-t">Ruolo nel gestionale</h3>
   ${lock?'<p class="small mut">È un amministratore: il suo ruolo lo cambia solo il super amministratore.</p>':me?'<p class="small mut">È il tuo account: il ruolo lo può cambiare solo un altro amministratore.</p>':''}
-  <label class="f">Ruolo<select name="ruolo"${me?' disabled':''}><option value="">Nessuno (utente normale)</option>${Object.entries(RUOLI).filter(([k])=>k!=='admin'||V.super||cur.ruolo==='admin').map(([k,t])=>`<option value="${k}"${cur.ruolo===k?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label class="f">Ruolo<select name="ruolo"${me?' disabled':''}><option value="">Nessuno (utente normale)</option>${Object.entries(RUOLI).filter(([k])=>k!=='admin'||V.super||cur.ruolo==='admin').map(([k,t])=>`<option value="${k}"${cur.ruolo===k&&!cur.profilo?' selected':''}>${t}</option>`).join('')}${ruoliDxNuovi().filter(r=>V.super||cur.profilo===r.id).map(r=>`<option value="p:${esc(r.id)}"${cur.profilo===r.id?' selected':''}>${esc(r.nome)} (come ${r.base==='admin'?'amministratore':'segreteria'})</option>`).join('')}</select></label>
   <label class="f">Nome che vedono gli altri amministratori (es. Prof.ssa Rossi)<input type="text" name="nome" maxlength="80" value="${esc(cur.nome||'')}"${me?' disabled':''}></label>
   <label class="f">Descrizione dell'area (facoltativa)<input type="text" name="area" maxlength="200" value="${esc(cur.area||'')}"${me?' disabled':''}></label>
   <fieldset style="border:1px solid var(--line);border-radius:10px;padding:8px 12px"${me?' disabled':''}><legend class="small">Aree che può segnare (solo per il docente revisore; l'amministratore le ha tutte, la segreteria nessuna)</legend>
@@ -579,15 +582,18 @@ async function loadStaff(){
  if(V.tab==='utenti')render();
 }
 async function saveRuolo(f){
- const ruolo=f.ruolo.value||null,aree=[...f.querySelectorAll('[name=aree]:checked')].map(x=>x.value);
+ const pv=f.ruolo.value||'',pr=pv.startsWith('p:')?ruoliDxNuovi().find(r=>r.id===pv.slice(2)):null; // v0.209.0
+ const ruolo=pr?pr.base:pv||null,aree=[...f.querySelectorAll('[name=aree]:checked')].map(x=>x.value);
  if(ruolo==='revisore'&&!aree.length&&!confirm('Nessuna area scelta: il docente potrà solo leggere. Salvare lo stesso?'))return;
  if(ruolo==='segreteria'&&!confirm('La segreteria vede tutti gli utenti con email e anagrafica, gestisce classi, accessi e messaggi; non cambia corsi, regole né ruoli. Al primo accesso al gestionale attiva la verifica in due passaggi. Confermi?'))return;
  if(ruolo==='admin'&&!confirm('Un amministratore vede tutti gli utenti, può azzerare i progressi e accettare le correzioni. Confermi?'))return;
  say('Salvo il ruolo…');
  const {error}=await V.sb.rpc('dextera_admin_ruolo',{p_user:f.dataset.id,p_ruolo:ruolo,p_nome:f.nome.value,p_area:f.area.value,p_aree:aree});
  if(error){status(errText(error),true);return;}
+ if(V.super&&(ruolo==='admin'||ruolo==='segreteria')){const r=await V.sb.rpc('dextera_admin_profilo',{p_user:f.dataset.id,p_profilo:pr?pr.id:null});
+  if(r.error&&(pr||!/PGRST202|Could not find|schema cache/i.test(r.error.message||''))){status(errText(r.error),true);await loadStaff();return;}}
  await loadStaff();await loadUser(f.dataset.id,true);
- say(ruolo?'Ruolo salvato: '+RUOLI[ruolo].toLowerCase()+'.':'Ruolo tolto.');
+ say(pr?'Ruolo salvato: '+pr.nome+'.':ruolo?'Ruolo salvato: '+RUOLI[ruolo].toLowerCase()+'.':'Ruolo tolto.');
 }
 
 
@@ -1010,7 +1016,7 @@ document.addEventListener('submit',async e=>{
   V.user=data.user;await gate();return;}
  if(f.getAttribute('id')==='ksform'){e.preventDefault();casateSubmit(f);return;}
  if(f.getAttribute('id')==='czgiorni'){e.preventDefault();archivioSubmit(f);return;}
- if(f.getAttribute('id')==='pmform'){e.preventDefault();permessiSubmit(f);return;}
+ if(f.getAttribute('id')==='pmform'||f.getAttribute('id')==='pmrform'){e.preventDefault();permessiSubmit(f);return;}
  if(/^sd(bform|pform|addf)$/.test(f.getAttribute('id')||'')){e.preventDefault();studSubmit(f);return;}
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(iscrSubmit(f)){e.preventDefault();return;}

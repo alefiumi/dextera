@@ -213,6 +213,14 @@ Dove questo file e la specifica differiscono, vale la specifica.
   del server restano quelli del ruolo. Di serie all'amministratore mancano Struttura, Universo, Pacchetti (come la v0.207.0, anche senza il file).
   `vede()` in `admin/admin.js` e `sezioniEnte()` in `admin/enti.js` leggono `V.gconf`. SQL `20270126090000_dextera_gestionale_permessi.sql`
   da applicare dopo la pubblicazione. Prove: `permessi_rls.mjs` (PGlite) e `gestionale_menu.mjs` nelle note.
+  v0.209.0 (chiesto dall'autore il 16/12/2026): «Ruoli nuovi» in «Ruoli e permessi», solo il super (tabella `dextera_ruoli`, id `p_xxxxxxxx`).
+  Ruolo dell'ente: nome e permessi (studenti, leggi_studenti, classi, casate, badge, offerta, contenuti, pagamenti; mai `staff`), validi sul server:
+  `private.ente_ruolo_puo` legge la tabella; classi, dati personali e scelta dei docenti controllano i permessi invece dei nomi; lo danno amministratori
+  e segreteria (il referente no). Ruolo di Dextera: nome e base (amministratore o segreteria): sul server vale la base, `staff_role.profilo`
+  (lo dà solo il super, `dextera_admin_profilo`; si toglie da solo se cambia la base), voci nel menu come gli altri ruoli (chiave = id). Un ruolo in uso
+  non si cancella. «Nuovi account» e «Iscrizioni» (singola e da Utenti) mettono anche in un ente con il ruolo nell'ente (studente = membro, o staff,
+  anche i ruoli nuovi): `mettiNellEnte()` in `admin/account.js`. SQL `20270127090000_dextera_ruoli_personali.sql` (dopo 20270125… e 20270126…;
+  se si riesegue 20270125… va rieseguito anche questo). Prove: `ruoli_personali_rls.mjs` (PGlite) e `ruoli_nuovi.mjs` nelle note.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

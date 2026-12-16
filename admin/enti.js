@@ -15,6 +15,7 @@ import {loadSub,studentiHtml,badgeHtml,privacyHtml,aggiungiHtml} from './student
 import {qr} from '../js/qr.js';
 import {loadOfferta,offertaHtml,offertaManca,offertaClick,offertaSubmit} from './offerta.js';
 import {scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
+import {inCestino,archivioHtml,loadArchivio} from './archivio.js'; // v0.204.0: le voci nel cestino non si elencano
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
 export const SQL_ENTI='supabase/migrations/20270104090000_dextera_enti.sql';
 export const SQL_APP='supabase/migrations/20270114090000_dextera_enti_app.sql';
@@ -64,6 +65,7 @@ export async function openEnte(id,sub){
  en.det=error?{err:errT(error)}:data;
  if(en.sub==='cas'&&!error)loadEnteCasate(id);
  if((en.sub==='stud'||en.sub==='badge')&&!error){loadSub(id,en.sub);if(en.sub==='stud')loadEnteCasate(id);}
+ if(en.sub==='arc'&&!error)loadArchivio(id); // v0.204.0
  // v0.192.0: galassie gratuite e vetrina
  en.vista=vi.error?{err:missing(vi.error)?'Sul server manca il file '+SQL_VETRINA+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.192.0).':errT(vi.error)}:(vi.data||{});
  en.app=ap.error?{err:missing(ap.error)?'Sul server manca il file '+SQL_APP+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.184.0).':errT(ap.error)}:(ap.data||{});
@@ -90,7 +92,7 @@ export function entiHtml(){
   ${solo()?'<p class="small mut">Gli enti di cui fai parte nel gestionale.</p>':`<p class="small mut">Un ente è un cliente (scuola, accademia, azienda) che compra una o più galassie. Le persone entrano nell'ente con il suo codice dalle impostazioni dell'app (⚙️ → Enti) o dal link d'ingresso; ognuna occupa un posto. Per offrire una galassia solo a loro, segnala «riservata» in 🌌 Universo.</p>
   <div class="row"><button class="btn acc" data-a="enew">＋ Nuovo ente</button></div>`}
   ${en.edit&&!solo()?enteForm(en.edit):''}
-  ${en.list.length?`<ul class="list">${en.list.map(x=>`<li><button data-a="eopen" data-id="${e_(x.id)}" aria-current="${en.open===x.id}"><span><b>${e_(x.nome)}</b>${x.archiviato?' · archiviato':x.valido===false?' · contratto non attivo':''}<br><span class="small mut">${x.ruolo?e_(x.ruolo==='referente'?'Referente':'Collaboratore'):(x.percorsi||[]).map(p=>e_(pn(p))).join(', ')||'Nessuna galassia'}</span></span>${x.usati!=null?`<span class="small mut num">${H.N(x.usati)}${x.posti?' / '+H.N(x.posti):''} posti</span>`:''}</button></li>`).join('')}</ul>`:`<p class="mut">${solo()?'Non sei nello staff di nessun ente.':'Nessun ente.'}</p>`}
+  ${en.list.length?`<ul class="list">${en.list.filter(x=>!inCestino('ente',x.id)).map(x=>`<li><button data-a="eopen" data-id="${e_(x.id)}" aria-current="${en.open===x.id}"><span><b>${e_(x.nome)}</b>${x.archiviato?' · archiviato':x.valido===false?' · contratto non attivo':''}<br><span class="small mut">${x.ruolo?e_(x.ruolo==='referente'?'Referente':'Collaboratore'):(x.percorsi||[]).map(p=>e_(pn(p))).join(', ')||'Nessuna galassia'}</span></span>${x.usati!=null?`<span class="small mut num">${H.N(x.usati)}${x.posti?' / '+H.N(x.posti):''} posti</span>`:''}</button></li>`).join('')}</ul>`:`<p class="mut">${solo()?'Non sei nello staff di nessun ente.':'Nessun ente.'}</p>`}
  </div>`}<div id="endet">${en.open?enteDet():''}</div></div>`;
 }
 function enteForm(x){
@@ -138,7 +140,7 @@ function enteDet(){
    ${find.res?find.res.length?`<ul class="mlist">${find.res.map(p=>`<li class="row sp"><span><b>${e_(p.nome||'(senza nome)')}</b> <span class="small mut">${e_(p.email||'')}</span></span><span class="row"><button class="btn" data-a="emembro" data-id="${e_(p.id)}">Membro</button><button class="btn" data-a="estaff" data-r="referente" data-id="${e_(p.id)}">Referente</button><button class="btn" data-a="estaff" data-r="collaboratore" data-id="${e_(p.id)}">Collaboratore</button></span></li>`).join('')}</ul>`:'<p class="mut">Nessuno trovato.</p>':''}
    <p class="small mut">Membro: occupa un posto (qui si può superare il numero di posti). Referente e collaboratore: entrano nel gestionale con la sola voce «Il mio ente» (il referente toglie membri e cambia il codice).</p></div>`:''}`;
  // v0.193.0: la scheda è divisa in schede (scelta dell'autore del 16/12/2026: prima era un'unica pagina lunghissima)
- const SUB=[['gen','Ente e contratto'],['pers','Persone e classi'],...(ref?[['stud','📋 Studenti']]:[]),['cas','✨ Casate'],['badge','🏅 Badge'],['priv','🔒 Privacy'],['vista','🌐 Cosa si vede'],...(adm?[['marchio','🎨 Marchio e app']]:[]),...(adm||d.incassa?[['soldi','🧾 Incassi']]:[])];
+ const SUB=[['gen','Ente e contratto'],['pers','Persone e classi'],...(ref?[['stud','📋 Studenti']]:[]),['cas','✨ Casate'],['badge','🏅 Badge'],['priv','🔒 Privacy'],...(ref?[['arc','🗄 Archivio']]:[]),['vista','🌐 Cosa si vede'],...(adm?[['marchio','🎨 Marchio e app']]:[]),...(adm||d.incassa?[['soldi','🧾 Incassi']]:[])];
  const sub=SUB.some(x=>x[0]===en.sub)?en.sub:'gen';
  const pers=personeHtml(d,ref,adm,m);
  const isc=(d.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte dell'ente</h3><div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Stato</th><th scope="col">Aggiornata</th></tr></thead>
@@ -149,7 +151,7 @@ function enteDet(){
  ${sub==='gen'?`<div class="box">${kv}${qrH}${modH}</div>`:''}
  ${sub==='pers'?`<div class="box"><h3>Persone dell'ente nel gestionale</h3>${staffH||'<p class="small mut">Referenti e collaboratori li aggiunge l\'amministrazione.</p>'}${findH}</div>`+pers+isc:''}
  ${sub==='cas'?enteCasateHtml(d.id,ref):''}
- ${sub==='stud'?studentiHtml(d,ref):''}${sub==='badge'?badgeHtml(d,ref):''}${sub==='priv'?privacyHtml(d,ref):''}
+ ${sub==='stud'?studentiHtml(d,ref):''}${sub==='badge'?badgeHtml(d,ref):''}${sub==='priv'?privacyHtml(d,ref):''}${sub==='arc'?archivioHtml(d.id):''}
  ${sub==='vista'?(offertaManca(d.id)&&adm?vistaHtml(d):`<div class="box" aria-labelledby="eo-t"><h3 id="eo-t">🌐 Cosa si vede</h3><p class="small mut">Le galassie dell'ente e a chi si offrono sul suo dominio e a chi ne fa parte: lo stesso menu dell'app madre. Valgono subito.${ref?'':' Le cambia il referente o l\'amministrazione.'}</p>${offertaHtml(d.id,{puo:ref,dove:'ente'})}</div>`):''}${sub==='marchio'?marchioHtml(d)+appHtml(d):''}${sub==='soldi'?soldi:''}`;
 }
 function personeHtml(d,ref,adm,m){
@@ -501,7 +503,7 @@ export async function entiClick(a,b){
   case 'eedit':en.edit=en.list.find(x=>x.id===b.dataset.id)||{...en.det};H.render();H.$('eform')?.nome?.focus();break;
   case 'ecancel':en.edit=null;H.render();break;
   case 'eopen':await openEnte(b.dataset.id);H.$('en-t')?.focus?.();break;
-  case 'esub':en.sub=b.dataset.v;if(en.sub==='cas')loadEnteCasate(en.open);if(en.sub==='stud'||en.sub==='badge'){if(H.V.sd)H.V.sd.open=null;loadSub(en.open,en.sub);if(en.sub==='stud')loadEnteCasate(en.open);}H.render();document.querySelector(`[data-a=esub][data-v=${en.sub}]`)?.focus();break;
+  case 'esub':en.sub=b.dataset.v;if(en.sub==='cas')loadEnteCasate(en.open);if(en.sub==='arc')loadArchivio(en.open);if(en.sub==='stud'||en.sub==='badge'){if(H.V.sd)H.V.sd.open=null;loadSub(en.open,en.sub);if(en.sub==='stud')loadEnteCasate(en.open);}H.render();document.querySelector(`[data-a=esub][data-v=${en.sub}]`)?.focus();break;
   case 'ecopy':try{await navigator.clipboard.writeText(b.dataset.v);H.say('Copiato.');}catch(e){H.say(b.dataset.v);}break;
   case 'ecode':if(!confirm('Fare un codice nuovo? Il codice e il link d\'ingresso di adesso smettono di valere; chi è già nell\'ente resta.'))break;
    {const {data,error}=await V.sb.rpc('dextera_admin_ente_codice',{p_ente:b.dataset.id});if(error){H.status(errT(error),true);break;}await openEnte(b.dataset.id);H.say('Codice nuovo: '+data+'.');}break;

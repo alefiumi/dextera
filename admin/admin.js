@@ -23,6 +23,7 @@ import {initOfferta} from './offerta.js';
 import {initScambio} from './scambio.js';
 import {initCasate,casateClick,casateSubmit,casateChange,setReloadDextera} from './casate.js';
 import {initStudenti,studClick,studSubmit,studChange} from './studenti.js';
+import {initArchivio,archivioHtml,loadArchivio,loadCestino,archivioClick,archivioChange,archivioInput,archivioSubmit} from './archivio.js';
 import {installa as installaVai,arriva,dissolvi} from './vai.js';
 installaVai(); // v0.197.0: spostamenti dolci, lo schermo sulla sezione (admin/vai.js)
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
@@ -43,7 +44,7 @@ const PK='dextera-admin';
 const pref=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){return {};}})();
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V.filt,rf:V.rf}));}catch(e){}};
 
-const TABS=['dash','uni','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','dex','reg','msg','log'];
+const TABS=['dash','uni','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','dex','reg','msg','log','arc'];
 const V={sb:null,user:null,tab:TABS.includes(pref.tab)?pref.tab:'dash',chosen:TABS.includes(pref.tab),g2:null,teacher:false,menu:false,filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
  q:'',res:null,sel:null,det:null,seg:null,conta:null,percorsi:{},busy:false,
  rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null,rg:null,st:null,sbl:null};
@@ -193,6 +194,7 @@ async function checkStaff(){
  probeG2().then(ok=>{if(!ok&&!V.chosen&&V.tab==='dash')V.tab='utenti';if(V.tab==='utenti'&&ok)openUtenti();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi')loadClassi();if(V.tab==='enti')loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();if(V.tab==='nacc')loadAccount();render();});
  if(V.tab==='msg')loadMessaggi();
  if(V.segr)return; // la segreteria non vede segnalazioni, revisioni, ruoli, regole, Studia, struttura
+ if(V.tab==='arc')loadArchivio();else loadCestino(); // v0.204.0: le voci nel cestino spariscono dagli elenchi
  if(V.tab==='segn')loadSeg();else loadConta();
  if(V.tab==='rev')loadRev();else loadRconta();
  if(V.tab==='utenti')loadStaff();
@@ -232,7 +234,8 @@ function render(){
 const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Universo',[['uni','🌌','Universo'],['enti','🏢','Enti'],['isc','🎓','Iscrizioni'],['pk','📦','Pacchetti']]],
  ['Contenuti',[['str','🧭','Struttura'],['studia','📚','Studia'],['rev','✍️','Revisioni'],['segn','🚩','Segnalazioni'],['dex','🪐','DEX'],['reg','⚙️','Regole e badge']]],
  ['Persone',[['utenti','👥','Utenti'],['nacc','➕','Nuovi account'],['classi','🏫','Classi'],['doc','📄','Documenti'],['att','🏅','Attestati'],['cas','🏠','Casate'],['stag','📅','Stagioni']]],
- ['Comunicazione',[['msg','✉️','Messaggi'],['log','📜','Registro']]]];
+ ['Comunicazione',[['msg','✉️','Messaggi'],['log','📜','Registro']]],
+ ['Archivio',[['arc','🗄','Archivio e cestino']]]]; // v0.204.0
 // segreteria: persone, classi, messaggi e registro (il server le nega il resto)
 const SEGR_TABS=['dash','utenti','nacc','classi','enti','isc','doc','att','msg','log'];
 // v0.172.1 (scelta dell'autore): le battute di DEX solo per il super amministratore (anche sul server: private.solo_superadmin)
@@ -279,6 +282,7 @@ const GUIDA=[
  {ic:'📅',t:'Stagioni',k:'stag',x:'Decidi inizio, fine e giorni del voto di capo e vice. Nei giorni senza una stagione decisa vale il mese.'},
  {ic:'✉️',t:'Messaggi',k:'msg',x:'Un messaggio a tutti gli iscritti o a una persona: arriva nella campanella 🔔 dell\'app.'},
  {ic:'📜',t:'Registro',k:'log',x:'Chi ha fatto cosa e quando: casate, stagioni, classi, azzeramenti, regole, struttura, messaggi, revisioni.'},
+ {ic:'🗄',t:'Archivio e cestino',k:'arc',x:'Ciò che è archiviato (enti, classi, corsi, tipi di documento, casate) si rimette in uso o va nel cestino. Nel cestino finisce anche ciò che elimini in Struttura e i badge degli enti: si ripristina finché non si cancella da solo.'},
  {ic:'✅',t:'Fatto!',el:'#nav [data-a=guida]',x:'Questa è la guida: toccala quando vuoi rivedere i passi. Buon lavoro!'}
 ];
 const SEGR_UTENTI='Cerca e filtra le persone (anche per nome, cognome, telefono o matricola), esporta il CSV con email e anagrafica e importa l\'anagrafica da un CSV. Nella scheda di una persona: anagrafica, accesso (conferma dell\'email, nuova password, scollega), accessi ai contenuti e messaggio.';
@@ -347,7 +351,7 @@ function draw(){
  const nav=navList();
  const cur=ridotto()?(V.tab==='enti'?'🏢 '+(V.enteStaff?.length===1?'Il mio ente':'I miei enti'):'🏫 Le mie classi'):TNAME[V.tab]||'';
  const body=ridotto()?(V.tab==='enti'?entiHtml():classiHtml()):V.tab==='enti'?entiHtml():V.tab==='uni'?universoHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
-  :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():segHtml();
+  :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():V.tab==='arc'?archivioHtml():segHtml();
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
   <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>`<li><button data-a="tab" data-v="${k}" aria-pressed="${V.tab===k}"${V.tab===k?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`).join('')}</ul>`).join('')}
    <button type="button" class="btn nguide" data-a="guida">❓ Guida</button><button type="button" class="btn nguide" data-a="glossario">📖 Glossario</button>
@@ -976,9 +980,9 @@ document.addEventListener('change',e=>{
  const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
 });
 
-document.addEventListener('change',e=>{if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
+document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='dex'&&e.target.matches){dexToggle(e.target);return;}if(V.tab==='str'&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
-document.addEventListener('input',e=>{if(accountInput(e.target))return;if(iscrInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia')studiaInput(e.target);if(V.tab==='str')strutturaInput(e.target);});
+document.addEventListener('input',e=>{if(archivioInput(e.target))return;if(accountInput(e.target))return;if(iscrInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia')studiaInput(e.target);if(V.tab==='str')strutturaInput(e.target);});
 
 /* ---------- eventi (delegati: la pagina si ridisegna spesso) ---------- */
 document.addEventListener('submit',async e=>{
@@ -990,6 +994,7 @@ document.addEventListener('submit',async e=>{
   if(error){showLogin(errText(error));say('');return;}
   V.user=data.user;await gate();return;}
  if(f.getAttribute('id')==='ksform'){e.preventDefault();casateSubmit(f);return;}
+ if(f.getAttribute('id')==='czgiorni'){e.preventDefault();archivioSubmit(f);return;}
  if(/^sd(bform|pform|addf)$/.test(f.getAttribute('id')||'')){e.preventDefault();studSubmit(f);return;}
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(iscrSubmit(f)){e.preventDefault();return;}
@@ -1020,6 +1025,7 @@ document.addEventListener('click',async e=>{
  if(a==='back'){e.preventDefault();await indietro();return;}
  if(a==='menu'){V.menu=!V.menu;render();document.querySelector('[data-a=menu]')?.focus();if(V.menu)document.querySelector('#nav [aria-pressed=true]')?.focus();return;}
  if(a.startsWith('ks')){e.preventDefault();await casateClick(a,b);return;}
+ if(a.startsWith('cz')){e.preventDefault();await archivioClick(a,b);return;}
  if(a.startsWith('sd')){e.preventDefault();await studClick(a,b);return;}
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
@@ -1065,6 +1071,7 @@ async function goTab(t,o={}){
   if(V.tab==='dash')loadDash();if(V.tab==='utenti')openUtenti();if(V.tab==='nacc')loadAccount();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi'&&(!V.cls||V.cls.list==null))loadClassi();if(V.tab==='enti'&&(!V.en||V.en.list==null))loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();
   if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&!V.st)loadStudia();if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
  if(t==='uni'){if(V.uv)V.uv.enti=null;await loadUniverso();}
+ if(t==='arc')loadArchivio();
  if(t==='enti'&&o.ente)await openEnte(o.ente,o.sub);
  // v0.197.0: lo schermo va sulla sezione (o sul punto indicato da o.dove, anche se arriva dopo il caricamento), senza scorrimenti bruschi
  if(!o.indietro){
@@ -1093,6 +1100,7 @@ initStruttura({V,$,esc,day,status,say,errText,render:()=>render()});
 initScambio({V,$,esc,day,status,say,errText,render:()=>render()});
 initCasate({V,$,esc,day,status,say,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});setReloadDextera(()=>loadCasate(true));
 initStudenti({V,$,esc,day,status,say,errText,render:()=>render(),openEnte:(id)=>openEnte(id),N:x=>Number(x||0).toLocaleString('it-IT')});
+initArchivio({V,$,esc,day,status,say,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});
 initPacchetti({V,$,esc,day,status,say,errText,render:()=>render()});
 initDex({V,$,esc,day,status,say,errText,render:()=>render()});
 initSegr({V,$,esc,day,dt,status,say,errText,render:()=>render()});

@@ -6,6 +6,7 @@
 export const SQL_G2='supabase/migrations/20261210090000_dextera_gestionale2.sql';
 import {casateEditHtml,cardBtns} from './casate.js';
 import {ANAG_COLS,anagCells} from './segreteria.js';
+import {inCestino} from './archivio.js'; // v0.204.0
 let H=null; // {V, $, esc, day, dt, N, status, say, errText, render, loadUser}
 export const initLms=h=>{H=h;};
 export const LMS_HINT={dextera_filtro:'Filtro non valido.',dextera_senza_casate:'Questo percorso non ha casate.',dextera_troppe:'Troppe persone in una volta.',
@@ -335,7 +336,7 @@ export function classiHtml(){
   ${c.err?`<p class="msg err">${e_(c.err)}</p>`:''}
   ${V.teacher?'<p class="small mut">Vedi nome utente, XP, serie, ultima attività e satelliti accesi degli studenti delle tue classi. Le email non si vedono.</p>':'<p class="small mut">Lo studente entra con il codice dalle impostazioni dell\'app (⚙️ → Classi), oppure lo aggiungi tu. I docenti della classe vedono i progressi degli studenti, senza le email.</p><div class="row"><button class="btn acc" data-a="g2cnew">＋ Nuova classe</button></div>'}
   ${c.edit&&!V.teacher?classeForm(c.edit):''}
-  ${c.list.length?`<ul class="list">${c.list.map(x=>`<li><button data-a="g2copen" data-id="${e_(x.id)}" aria-current="${c.open===x.id}"><span><b>${e_(x.nome)}</b>${x.archiviata?' · archiviata':''}<br><span class="small mut">${e_(pn(x.percorso))}${x.docenti?.length?' · '+x.docenti.map(d=>e_(d.nome||'?')).join(', '):''}</span></span><span class="small mut num">${H.N(x.studenti)} studenti</span></button></li>`).join('')}</ul>`:'<p class="mut">Nessuna classe.</p>'}
+  ${c.list.length?`<ul class="list">${c.list.filter(x=>!inCestino('classe',x.id)).map(x=>`<li><button data-a="g2copen" data-id="${e_(x.id)}" aria-current="${c.open===x.id}"><span><b>${e_(x.nome)}</b>${x.archiviata?' · archiviata':''}<br><span class="small mut">${e_(pn(x.percorso))}${x.docenti?.length?' · '+x.docenti.map(d=>e_(d.nome||'?')).join(', '):''}</span></span><span class="small mut num">${H.N(x.studenti)} studenti</span></button></li>`).join('')}</ul>`:'<p class="mut">Nessuna classe.</p>'}
  </div><div id="cldet">${c.open?classeDet():''}</div></div>`;
 }
 function classeForm(x){

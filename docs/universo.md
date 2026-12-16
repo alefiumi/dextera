@@ -292,4 +292,7 @@ referente** (il collaboratore la vede soltanto).
   quesiti e casi sono comuni a tutte le galassie che li usano: si importano solo con la casella accesa.
 - **Dai agli enti** (Universo, galassia di Dextera → «🏢 Dai agli enti…»): la stessa galassia, fatta da Dextera, comprata da più enti in un
   colpo (corsi fatti ad hoc). A pagamento: prezzo e «Acquista» arrivano con il rilascio B.
-
+- **Archivio e cestino** (v0.204.0, gestionale → «🗄 Archivio e cestino»; referente: scheda «🗄 Archivio» dell'ente): ciò che si archivia
+  (enti, classi, corsi, tipi di documento, casate) resta in archivio e si rimette in uso; da lì va nel cestino. Nel cestino finiscono anche i
+  badge dell'ente cancellati e ciò che si elimina in Struttura (galassie, corsi, pianeti, satelliti: si ripristina com'era nella bozza).
+  Dopo 30 giorni (li cambia il super amministratore) si cancella da solo; una voce con storico non si cancella e resta in archivio.

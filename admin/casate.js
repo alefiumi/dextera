@@ -75,7 +75,7 @@ export async function casateClick(a,b){
   case 'ksnew':k.edit={amb,nuova:true,ordine:casateDi(amb).length+1};H.render();H.$('ksform')?.nome?.focus();return true;
   case 'ksedit':{const c=casateDi(amb).find(x=>x.id===b.dataset.id);if(!c)return true;k.edit={amb,nuova:false,...c};H.render();H.$('ksform')?.nome?.focus();return true;}
   case 'kscancel':{const amb0=k.edit?.amb;k.edit=null;H.render();document.querySelector(`[data-a=ksnew][data-amb="${CSS.escape(amb0||'')}"]`)?.focus();return true;}
-  case 'ksdel':{if(!confirm(`Archiviare la casata «${b.dataset.n}»? I suoi membri passano alle altre casate (a caso, in modo equilibrato) e ricevono una notifica. I punti già fatti restano nello storico.`))return true;
+  case 'ksdel':{if(!confirm(`Archiviare la casata «${b.dataset.n}»? I suoi membri passano alle altre casate (a caso, in modo equilibrato) e ricevono una notifica. I punti già fatti restano nello storico. La casata resta in 🗄 Archivio e cestino, da dove si rimette in uso.`))return true;
    const {error}=await H.V.sb.rpc('dextera_admin_casata_togli',{p_id:b.dataset.id});if(error){H.status(err(error),true);return true;}
    await reload(amb);H.say('Casata archiviata.');return true;}
   case 'kssenza':{if(!confirm('Mettere in una casata, a caso e in modo equilibrato, tutte le persone che non ne hanno una?'))return true;

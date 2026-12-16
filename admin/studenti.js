@@ -185,9 +185,9 @@ export async function studClick(a,b){
   case 'sdbedit':{const x=(s.bad?.badge||[]).find(y=>y.id===b.dataset.id);if(x){s.bedit={...x,nuovo:false};H.render();H.$('sdbform')?.nome?.focus();}}return true;
   case 'sdbcancel':s.bedit=null;H.render();return true;
   case 'sdbgive':s.bgive=b.dataset.id||null;H.render();return true;
-  case 'sdbdel':{if(!confirm(`Cancellare il badge «${b.dataset.n}»? Chi l'ha lo perde. Non si può annullare (per non darlo più basta spegnerlo).`))return true;
+  case 'sdbdel':{if(!confirm(`Cancellare il badge «${b.dataset.n}»? Chi l'ha lo perde. Va nel cestino (🗄 Archivio dell'ente): da lì si ripristina, con chi l'aveva, finché non si cancella da solo. Per non darlo più basta spegnerlo.`))return true;
    const {data,error}=await H.V.sb.rpc('dextera_ente_badge_togli',{p_ente:ente,p_id:b.dataset.id});if(error){H.status(err(error),true);return true;}
-   s.bad=data;H.render();H.say('Badge cancellato.');}return true;
+   s.bad=data;H.render();H.say('Badge cancellato: è nel cestino.');}return true;
   case 'sdbsave':{const ul=H.$('sdgive'),x=(s.bad?.badge||[]).find(y=>y.id===b.dataset.id);if(!ul||!x)return true;
    const ha=new Set((x.persone||[]).map(p=>p.id)),on=[...ul.querySelectorAll('input:checked')].map(i=>i.value),dai=on.filter(u=>!ha.has(u)),togli=[...ha].filter(u=>!on.includes(u));
    let r=null;

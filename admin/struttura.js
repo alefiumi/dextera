@@ -6,6 +6,7 @@
 import {applica,indice,RISERVATI} from '../js/struttura.js';
 import {scambioHtml,scambioChange,scambioSubmit,leggiFile} from './scambio.js';
 import {dcHtml,dqFormHtml,dqControlli,dqClick,dqChange,dqToggle,dqSubmit,dqLeggi,casiDi,nomeRiga,quizFiles,casiFiles} from './domande.js';
+import {copiaStruttura} from './archivio.js'; // v0.204.0: ciò che si elimina va nel cestino
 
 export const SQL6='supabase/migrations/20261205090000_dextera_struttura.sql',SQL7='supabase/migrations/20261206090000_dextera_domande.sql',SQL8='supabase/migrations/20270103090000_dextera_catalogo.sql';
 let H=null; // {V, $, esc, day, status, say, errText, render}
@@ -383,10 +384,13 @@ export async function strutturaClick(a,b){
  if(a==='sxdel'){const E=X.edit,vero=!!rawI().get(E.id),x=vista().I.get(E.id);
   if(!confirm(vero?`Togliere «${x?.n.nome}» dalla mappa? Spariscono anche i suoi figli e chi l'ha già studiato non lo vede più (i progressi restano sul server). Di solito basta toglierlo da un percorso.`:`Eliminare «${x?.n.nome||E.f.nome}» e i suoi figli nuovi dalla bozza?`))return;
   let error;
+  // v0.204.0: prima una copia nel cestino (si ripristina da Archivio e cestino)
+  const del=vero?[]:[E.id,...discendenti(E.id)].filter(i=>rowOf('mappa',i));
+  if(!await copiaStruttura(x?.n.nome||E.f.nome||E.id,{corso:'corso',pianeta:'pianeta',satellite:'satellite',passo:'passo'}[E.tipo]||E.tipo,(vero?[E.id]:del).map(i=>['mappa',i])))return;
   if(vero)({error}=await V.sb.rpc('dextera_admin_nodo_salva',{p_ambito:'mappa',p_id:E.id,p_tipo:E.tipo,p_dati:{},p_nuovo:false,p_tolto:true}));
-  else{const del=[E.id,...discendenti(E.id)].filter(i=>rowOf('mappa',i));for(const i of del){({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:i}));if(error)break;}}
+  else{for(const i of del){({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:i}));if(error)break;}}
   if(error){H.status(errS(error),true);return;}
-  X.edit=null;await loadStruttura();H.say(vero?'Tolto dalla mappa nella bozza.':'Eliminato dalla bozza.');return;}
+  X.edit=null;await loadStruttura();H.say((vero?'Tolto dalla mappa nella bozza.':'Eliminato dalla bozza.')+' Si ripristina da 🗄 Archivio e cestino.');return;}
  if(a==='sxcnew2'){X.sel='uni';X.edit={amb:'catalogo',tipo:'percorso',nuovo:true,id:'',f:{...catF(null),bozza:true}};redraw(true);return;}
  if(a.startsWith('sxc')&&a!=='sxcancel'){catClick(a,b);return;}
  if(a==='sxsave'){/* il modulo si invia da solo (evento submit) */return;}
@@ -640,8 +644,9 @@ async function catClick(a,b){
   await loadStruttura();H.say('Di nuovo com\'è nei file (nella bozza).');return;}
  if(a==='sxcdel'){if(!x||id==='base')return;const file=F.catAll.some(c=>c.id===id),righe=rowsOf().filter(r=>r.ambito===id);
   if(!confirm(file?`Eliminare «${x.nome}» dal catalogo? Sparisce da «Cosa studi?»; chi lo studiava torna al percorso completo (i progressi restano sul server). Per non mostrarlo basta «Nascondi». Vale dopo «Pubblica».`
-   :`Eliminare il percorso nuovo «${x.nome}» e le sue ${righe.length} scelte dalla bozza? Non si può annullare.`))return;
+   :`Eliminare il percorso nuovo «${x.nome}» e le sue ${righe.length} scelte dalla bozza? Va nel cestino: si ripristina da 🗄 Archivio e cestino.`))return;
   H.say('Elimino…');let error;
+  if(!await copiaStruttura(x.nome||id,'galassia',[['catalogo',id],...(file?[]:righe.map(r=>[id,r.id]))]))return; // v0.204.0
   if(file)({error}=await V.sb.rpc('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:id,p_tipo:'percorso',p_dati:{},p_nuovo:false,p_tolto:true}));
   else{for(const r of righe){({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:id,p_id:r.id}));if(error)break;}
    if(!error)({error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:'catalogo',p_id:id}));}

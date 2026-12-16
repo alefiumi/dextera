@@ -174,6 +174,15 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.203.0: battuta della presentazione con «Cambia forma mentre parla»: «Che forma prende» (campo `fa` della battuta: '' set di giri
   dell'ente o della galassia, `s:<set>` un set, `a:<voce>` un'animazione della libreria; `giroBattuta()` in `js/dex-anim.js`, `faSel()` in
   `admin/dex.js`; niente SQL: il server accetta campi in più nelle battute). Prove: `docs/dex/voce.test.mjs`, `anim_fa.mjs` nelle note.
+  v0.204.0: «🗄 Archivio e cestino» nel gestionale (`admin/archivio.js`, gruppo Archivio del menu; scheda «🗄 Archivio» dell'ente per il
+  referente, solo casate e badge del suo ente). Archivio: enti, classi, corsi, tipi di documento, casate archiviati (Ripristina / Sposta nel
+  cestino, spento con il perché se c'è storico: corso con iscrizioni, ente con ricevute, casata con punti o membri). Cestino: colonna
+  `cestino_il` per quei cinque tipi, copie in `dextera_cestino` per badge dell'ente (con chi li aveva) e ciò che si elimina in Struttura
+  (`dextera_cestino_struttura` prima di cancellare i nodi della bozza); filtro per tipo e ricerca; dopo N giorni (`dextera_cestino_conf`,
+  30, li cambia solo il super amministratore) la pulizia notturna (pg_cron 03:25) cancella; ciò che non si può cancellare torna in archivio.
+  Le voci nel cestino spariscono dagli elenchi di Enti, Classi, Iscrizioni e Documenti (`inCestino()`). Esclusi: pacchetti e documenti
+  (file nello storage), regole e badge di Dextera, battute, stagioni. SQL `20270122090000_dextera_archivio_cestino.sql` da applicare
+  dopo la pubblicazione. Prove: `archivio_rls.mjs` (PGlite) e `gestionale_archivio.mjs` nelle note.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

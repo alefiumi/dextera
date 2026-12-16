@@ -9,6 +9,7 @@
    chi ha la regola (segreteria e amministratori con la verifica in due passaggi). Tutto il testo passa da esc(). */
 import {scaricaAttestato,verificaUrl} from '../js/attestato.js';
 import {scarica} from '../js/ricevuta.js';
+import {inCestino} from './archivio.js'; // v0.204.0
 export const SQL_DOC='supabase/migrations/20261216090000_dextera_documenti.sql';
 const BUCKET='dextera-documenti',MAXB=5*1024*1024,EXT={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, loadUser}
@@ -111,7 +112,7 @@ function tipiHtml(){
  const s=D(),l=s.home.tipi;
  return `<div class="cols"><div class="box"><h3>Tipi di documento</h3><p class="small mut">Per esempio «Certificato medico» (valido 12 mesi) per l'offerta MCB: chi è iscritto lo vede tra i documenti da consegnare.</p>
   <div class="row"><button class="btn acc" data-a="dctnew">＋ Nuovo tipo</button></div>
-  ${l.length?`<ul class="list">${l.map(t=>`<li><button data-a="dctedit" data-id="${e_(t.id)}" aria-current="${!!(s.tipo&&s.tipo.id===t.id)}"><span><b>${e_(t.nome)}</b>${t.archiviato?' · archiviato':''}<br>
+  ${l.length?`<ul class="list">${l.filter(t=>!inCestino('doc_tipo',t.id)).map(t=>`<li><button data-a="dctedit" data-id="${e_(t.id)}" aria-current="${!!(s.tipo&&s.tipo.id===t.id)}"><span><b>${e_(t.nome)}</b>${t.archiviato?' · archiviato':''}<br>
    <span class="small mut">${t.validita_mesi?'Valido '+t.validita_mesi+' mesi':'Senza scadenza'} · ${t.offerte_nomi.length?e_(t.offerte_nomi.join(', ')):'nessuna offerta'}</span></span></button></li>`).join('')}</ul>`:'<p class="mut">Nessun tipo.</p>'}
  </div><div>${s.tipo?tipoForm(s.tipo):''}</div></div>`;
 }

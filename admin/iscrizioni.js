@@ -8,6 +8,7 @@
    l'elenco dei pagamenti online (doppi e da controllare in evidenza, link alla dashboard di Stripe per i rimborsi).
    Importi in centesimi sul server, in euro nella pagina. Tutto il testo passa da esc(). */
 import {ricevutaPdf,scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
+import {inCestino} from './archivio.js'; // v0.204.0
 export const SQL_ISCR='supabase/migrations/20261215090000_dextera_iscrizioni.sql';
 export const SQL_STRIPE='supabase/migrations/20261217090000_dextera_stripe.sql';
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, loadUser}
@@ -203,7 +204,7 @@ function offHtml(){
  return `<div class="cols"><div class="box"><h3>Offerte</h3>
   <p class="small mut">Un'offerta è un corso o un percorso con anno e prezzo (per esempio «MCB 2026/27»). Con una classe l'iscritto ci entra da solo; con un prodotto, dalla prima rata pagata vede i contenuti a pagamento.</p>
   <div class="row"><button class="btn acc" data-a="isnew">＋ Nuova offerta</button></div>
-  ${o.offerte.length?`<ul class="list">${o.offerte.map(x=>`<li><button data-a="isoedit" data-id="${e_(x.id)}" aria-current="${s.edit&&s.edit.id===x.id}"><span><b>${e_(x.nome)}${x.anno?' '+e_(x.anno):''}</b>${x.archiviata?' · archiviata':x.aperta?' · 📨 aperta alle richieste':''}${x.immediato?' · 🛒 acquisto immediato':''}<br>
+  ${o.offerte.length?`<ul class="list">${o.offerte.filter(x=>!inCestino('offerta',x.id)).map(x=>`<li><button data-a="isoedit" data-id="${e_(x.id)}" aria-current="${s.edit&&s.edit.id===x.id}"><span><b>${e_(x.nome)}${x.anno?' '+e_(x.anno):''}</b>${x.archiviata?' · archiviata':x.aperta?' · 📨 aperta alle richieste':''}${x.immediato?' · 🛒 acquisto immediato':''}<br>
    <span class="small mut">${euro(x.prezzo_cent)}${x.rate.length>1?' in '+x.rate.length+' rate':''} · ${x.attive} ${x.attive===1?'iscritto':'iscritti'}${x.richieste?' · '+x.richieste+' da confermare':''} · incassato ${euro(x.incassato_cent)}${x.da_incassare_cent?' · da incassare '+euro(x.da_incassare_cent):''}</span></span></button></li>`).join('')}</ul>`:'<p class="mut">Nessuna offerta.</p>'}
  </div><div>${s.edit?offForm(s.edit):''}</div></div>`;
 }

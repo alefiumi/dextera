@@ -120,7 +120,7 @@ details.sxc.ul2{border-left-color:var(--ind)}details.sxc.ul3{border-left-color:v
 fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0;min-width:0}
 legend{font-size:.875rem;color:var(--mut);padding:0 4px}
 input[type=number]{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);width:100%;color:var(--ink)}
-@media(min-width:900px){.cols{display:grid;grid-template-columns:minmax(16rem,22rem) 1fr;gap:14px;align-items:start}}
+@media(min-width:900px){.cols{display:grid;grid-template-columns:minmax(16rem,22rem) 1fr;gap:14px;align-items:start}.cols.uno{display:block}}
 /* ===== v0.118.0: aspetto dell'app, menu laterale e sezioni nuove ===== */
 body{font-size:15.5px}
 .top{align-items:center;padding:4px 0}
@@ -144,8 +144,8 @@ input[type=date]{min-height:44px;padding:8px 10px;border:1px solid var(--edge);w
 .side ul{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:2px}
 .side .ng{margin:10px 10px 4px;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
 .side .ng:first-child{margin-top:4px}
-.side button[data-a=tab]{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;border:0;border-radius:12px;background:none;padding:8px 10px;text-align:left;font-weight:600;color:var(--ink)}
-.side button[data-a=tab]:hover{background:var(--chip)}
+.side li>button{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;border:0;border-radius:12px;background:none;padding:8px 10px;text-align:left;font-weight:600;color:var(--ink)}
+.side li>button:hover{background:var(--chip)}
 .side button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--ink);box-shadow:inset 3px 0 var(--acc)}
 .side .nic{width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--chip);font-size:15px}
 .side .nt{flex:1}

@@ -107,7 +107,7 @@ export function entiHtml(){
  if(en.list==null)return `<div class="box"><h2>${titolo}</h2><p class="mut">Carico…</p></div>`;
  if(en.missing)return `<div class="box"><h2>${titolo}</h2><p class="msg err">${e_(en.err)}</p></div>`;
  const one=solo(); // v0.207.0: chi lavora nell'ente sceglie l'ente e la sezione dal menu
- return `<div class="cols">${one?'':`<div class="box"><h2>${titolo}</h2>
+ return `<div class="cols${one?' uno':''}">${one?'':`<div class="box"><h2>${titolo}</h2>
   ${en.err?`<p class="msg err">${e_(en.err)}</p>`:''}
   ${solo()?'<p class="small mut">Gli enti di cui fai parte nel gestionale.</p>':`<p class="small mut">Un ente è un cliente (scuola, accademia, azienda) che compra una o più galassie. Le persone entrano nell'ente con il suo codice dalle impostazioni dell'app (⚙️ → Enti) o dal link d'ingresso; ognuna occupa un posto. Per offrire una galassia solo a loro, segnala «riservata» in 🌌 Universo.</p>
   <div class="row"><button class="btn acc" data-a="enew">＋ Nuovo ente</button></div>`}
@@ -141,7 +141,8 @@ function enteDet(){
  const pieni=d.posti&&d.usati>=d.posti;
  const link=d.codice?linkEnte(d.codice):'';
  let qrc='';try{qrc=link?qrSvg(link):'';}catch(e){}
- const top=`<div class="box"><h2 id="en-t">${e_(d.nome)}</h2>
+ const sezT=solo()?(sezioniEnte(d).find(x=>x[0]===en.sub)||[])[2]:null; // v0.209.3: nel menu dello staff il titolo dice anche la sezione
+ const top=`<div class="box"><h2 id="en-t">${e_(d.nome)}${sezT?` <span class="mut">· ${e_(sezT)}</span>`:''}</h2>
   ${d.archiviato?'<p class="msg err">Archiviato: il codice non vale e le galassie riservate non si vedono.</p>':d.valido===false?'<p class="msg err">Contratto non attivo oggi (fuori dalle date): il codice non vale e le galassie riservate non si vedono.</p>':''}
 `;
  const kv=`<dl class="kv"><dt>Galassie</dt><dd>${(d.percorsi||[]).map(p=>e_(pn(p))).join(', ')||'Nessuna'}</dd>

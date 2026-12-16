@@ -138,6 +138,7 @@ window.addEventListener('dextera-corso',()=>{if(app.tab==='atlas')setTab('atlas'
 /* Schede: Percorso (path), Palestra (play, l'ex Gioca), Atlante (atlas: 2D o 3D, DexAtlante), Flotta (soc, l'ex Amici).
    Il Profilo (prog) non ha una scheda: si apre toccando la foto in alto (#me). */
 export function setTab(t){
+ if((t==='play'||t==='atlas')&&P.nessunaGalassia())t='path'; // v0.192.0: l'ente non apre nessuna galassia: resta l'invito ad accedere e la vetrina
  stopMorph();lesson3d({on:false});lavagna(null);
  if(t!=='play'&&app.L?.tab==='play')leaveZone(); // allenamento della Palestra lasciato a metà: si chiude (torna la lezione messa da parte)
  if(t!=='atlas')atlForce=false;

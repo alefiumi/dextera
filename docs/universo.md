@@ -149,3 +149,46 @@ galassia scelta non è dell'ente, l'app apre la prima galassia dell'ente; la sce
 scaduto non filtra più (le sue galassie riservate si chiudono come prima). Ordine: pubblicare l'app 0.181.0, poi applicare il file SQL; finché non è
 applicato la lista viene dagli enti di cui si è membri (referenti e collaboratori non ancora filtrati).
 
+
+## 6. Enti, rilascio 3: accesso libero, vetrina, galassie a pagamento, gamification per ente (piano, 16/12/2026)
+Richiesta dell'autore (16/12/2026, video e screenshot di un iscritto ABA nel corso LUISS). Cosa non va oggi:
+- su `edu.aba2020.it` chi entra senza account vede il **percorso completo**: ABA ha solo LUISS, riservata; non c'è nessuna galassia da offrire e
+  l'app ripiega su quella già aperta (`percorsiCat()`, v0.181.0);
+- non c'è una **vetrina** dei corsi a pagamento: le riservate o si vedono aperte o non si vedono;
+- l'app madre di Dextera e gli enti mostrano lo stesso catalogo: non si sceglie cosa mostrare in Dextera;
+- profilo, badge, titoli, notifiche e maestria sono **mescolati**: un iscritto ABA in LUISS vede i badge di anatomia (Esploratore 3D, Occhio
+  clinico, Giramondo…) e la «Maestria 0 su 121 strutture» di Corpo/Cervello/Cuore/Polmoni sotto «Account e impostazioni».
+
+Scelte dell'autore (16/12/2026): ordine **A, poi C, poi B**; vetrina **sul dominio dell'ente e in Dextera, a scelta**; nel profilo dell'ente
+**badge generali più quelli delle sue galassie**; accesso senza account **deciso dall'ente** (sotto). Tutto si gestisce dal gestionale.
+
+### Rilascio A: cosa si vede (accesso libero, vetrina, catalogo di Dextera) — fatto nella v0.192.0, SQL `20270118090000_dextera_enti_vetrina.sql`
+- **Galassie gratuite dell'ente**: nella scheda dell'ente si scelgono una o più galassie del catalogo da offrire gratis (anche non dell'ente, per
+  esempio una demo). Spunta «Mostra le galassie gratuite anche senza account» (accesa di serie); spenta = chi non è registrato non vede nulla e
+  l'app chiede di registrarsi o di entrare.
+- **Vetrina dell'ente**: interruttore per ente; le galassie riservate dell'ente compaiono con il lucchetto e una scheda (descrizione, prezzo,
+  «Acquista» o «Chiedi l'iscrizione alla segreteria», a seconda di come incassa l'ente). Spunta «Vetrina anche senza account». Per ogni galassia
+  dell'ente: in vetrina o nascosta.
+- **Catalogo di Dextera**: nel Gestionale → Universo ogni galassia ha «Mostra in Dextera» (aperta) e «In vetrina su Dextera» (con il lucchetto).
+  L'app madre mostra solo quelle; sul dominio dell'ente valgono le scelte dell'ente.
+- Membri dell'ente: le galassie dell'ente più quelle gratuite dell'ente (resta la regola della v0.181.0: niente altro del catalogo).
+- Server: colonne nuove di `dextera_enti` (galassie gratuite, senza account, vetrina, vetrina senza account, galassie in vetrina), lette da
+  `dextera_ente_dominio` (anche senza account) e `dextera_miei_percorsi`; campi nuovi del catalogo. Le scelte si ricordano sul telefono (offline).
+
+### Rilascio C: gamification separata per galassia e per ente
+- Badge e titoli con un **ambito**: generale, di galassia, di corso (gestionale → Regole e badge). Nel profilo dell'ente: badge generali e quelli
+  delle sue galassie; niente badge di corsi che l'ente non ha. Notifiche dei badge non visibili: non si mostrano.
+- **Profilo per ente**: radar, sagoma e maestria solo dei corsi delle galassie dell'ente; il riquadro «Maestria» di anatomia (Corpo/Cervello/
+  Cuore/Polmoni) solo dove la galassia ha quei corsi.
+- **Casate e classifiche** dell'ente solo con le sue persone; gli **equipaggi** restano dentro ogni corso, come ora.
+
+### Rilascio B: galassie a pagamento
+- Una galassia «a pagamento» si apre con un'iscrizione attiva a una delle sue **offerte** (le tabelle di iscrizioni, rate e Stripe ci sono già);
+  più offerte = più **versioni** (annuale, con tutor…) con prezzi diversi.
+- Dextera incassa in app con Stripe; l'ente sceglie Stripe o «incassa l'ente» (richiesta alla segreteria, il referente registra il pagamento).
+- Nessuna credenziale nel codice: le chiavi di Stripe restano nei segreti delle Edge Functions di Supabase.
+
+Fatto nel rilascio A (v0.192.0): la vetrina per ora porta a Impostazioni → Iscrizioni e pagamenti (con l'account) o all'accesso; prezzo e
+«Acquista» per galassia arrivano con il rilascio B (offerte legate alla galassia). Chi non ha nessuna galassia da aprire vede «Accedi per
+iniziare» (senza account) o «Nessun corso aperto per te» con la vetrina; Palestra e DexAtlante riportano lì.
+

@@ -9,6 +9,7 @@ import {ramiPubblicati,aggiornaContestoBattute} from './dex-battute.js';
 import {tourOpen} from './guida.js';
 import * as V from './dex-voce.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
+import {account} from './account.js';
 import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
 import {startLesson,startReview,startExam,renderLesson,lessonClick,lessonSubmit,setLessonExit,nomeStruttura} from './lezione.js';
@@ -162,6 +163,7 @@ function rwText(rw){
 export function renderPath(){
  if(!P.ready()){$('panel').innerHTML=`<div class="path"><div class="h">La tua galassia</div><p class="mut">I contenuti della galassia non sono ancora su questo telefono: apri l'app una volta con la connessione.</p></div>`;return;}
  if(app.L){renderLesson();return;} // renderLesson cambia figura se la domanda è di un altro corso
+ if(P.nessunaGalassia())return vuotoScreen(); // v0.192.0: niente da aprire (ente senza galassie gratuite per chi non ha accesso)
  if(!S.studio)return studioScreen(); // «Cosa studi?» alla prima apertura (fase 6)
  const rw=P.checkProgress();if(rw.length){save();head();toast(rwText(rw));}
  // il corso aperto segue il satellite (aperto dalla Palestra, dal ripasso o da un altro corso)
@@ -351,13 +353,28 @@ function moons(x,y,ss,rr,a0,g){
    Scelta del percorso (catalogo di index.json: quelli senza file sono «in arrivo») e dei corsi. Alla prima apertura del Percorso a tutto
    schermo (studioScreen), poi nel riquadro dell'universo, dove ogni modifica vale subito. Salvata in S.studio → tabella dextera_studio. */
 let draft=null; // scelta in corso nella schermata della prima apertura {percorso, corsi}
+/* v0.192.0: vetrina (docs/universo.md sezione 6): galassie a pagamento o su iscrizione, con il lucchetto. Con l'account «Chiedi l'iscrizione»
+   apre Impostazioni → Iscrizioni e pagamenti; senza, «Accedi o registrati». */
+function vetrinaHtml(){
+ const L=P.vetrinaCat();if(!L.length)return '';const acc=!!account.user;
+ return `<fieldset class="pstudio vetr"><legend class="kick">🔒 In vetrina</legend><p class="mut">Corsi a pagamento o su iscrizione. ${acc?'Tocca un corso per chiedere l\'iscrizione.':'Accedi o registrati per chiedere l\'iscrizione.'}</p>
+  ${L.map(x=>`<details class="mat vcard"><summary><span>🔒 <b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}</span></summary>${x.descrizione?`<p class="mut">${esc(x.descrizione)}</p>`:''}
+   <button class="btn" data-p="${acc?'viscr':'vlogin'}" data-id="${esc(x.id)}">${acc?'🎓 Chiedi l\'iscrizione':'Accedi o registrati'}</button></details>`).join('')}</fieldset>`;
+}
+// v0.192.0: l'ente non offre nessuna galassia da aprire (sul suo dominio senza account, se l'ente non mostra nulla senza registrazione)
+function vuotoScreen(){
+ const acc=!!account.user,nome=window.dexMarchioAttivo?.()?.nome||'';
+ $('panel').innerHTML=`<div class="path pv-studio"><div class="card info studio"><div class="dxhd">${dexImg('curioso',64)}<div><div class="kick">${esc(nome||'Galassia')}</div><h2 id="sth" tabindex="-1">${acc?'Nessun corso aperto per te':'Accedi per iniziare'}</h2></div></div>
+  <p class="mut">${acc?'Qui non ci sono ancora corsi aperti per il tuo account. Se hai un codice dell\'ente, inseriscilo nelle Impostazioni (sezione Enti).':'Per vedere i corsi accedi con il tuo account o registrati.'}</p>
+  ${acc?'':'<button class="btn" data-p="vlogin">Accedi o registrati</button>'}${vetrinaHtml()}</div></div>`;
+}
 function studioForm(pid,sel,first){
  const cat=P.percorsiCat(),cs=P.corsiDi(pid),on=c=>!sel.length||sel.includes(c.id);
  // percorso: menu a scomparsa (v0.107.0) con il percorso scelto in vista; dentro le scelte (radio). Scegliendo si richiude
  const cur=cat.find(x=>x.id===pid)||cat[0];
  return `<details class="pmenu"><summary><span class="kick">Galassia</span><span class="pmcur"><b>${esc(cur?.nome||'')}</b>${cur?.bozza?' <small class="tag">bozza</small>':''}</span><span class="pmarr" aria-hidden="true">▾</span></summary>
   <fieldset class="pstudio"><legend class="sr">Scegli la galassia (il percorso di studio)</legend>${cat.map(x=>`<label class="popt${x.ok?'':' off'}"><input type="radio" name="spercorso" data-p="spercorso" value="${esc(x.id)}"${x.id===pid?' checked':''}${x.ok?'':' disabled'}>
-   <span><b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}${x.riservato?' <small class="tag">🔒 riservata</small>':''}${x.ok?'':' <small class="mut">in arrivo</small>'}${x.descrizione?`<br><small class="mut">${esc(x.descrizione)}</small>`:''}</span></label>`).join('')}</fieldset></details>
+   <span><b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}${x.riservato?' <small class="tag">🔒 riservata</small>':''}${x.ok?'':' <small class="mut">in arrivo</small>'}${x.descrizione?`<br><small class="mut">${esc(x.descrizione)}</small>`:''}</span></label>`).join('')}</fieldset></details>${vetrinaHtml()}
   ${materieHtml(pid)}<fieldset class="pstudio"><legend class="kick">I tuoi sistemi (materie)</legend>${testDi(pid).some(c=>c.id==='ucbm')?'<p class="mut">L\'anatomia che il test chiede è dentro Biologia, nell\'argomento «Anatomia e fisiologia»: si studia sulle figure dei sistemi di anatomia.</p>':''}${cs.map(c=>`<label class="popt"><input type="checkbox" data-p="scorso" value="${esc(c.id)}"${on(c)?' checked':''}>
    <span>${icoOf(c)} <b>${esc(c.nome)}</b> <small class="mut">${P.withPercorso(pid,()=>P.pianeti(c).length)||c.pianeti.length} pianeti</small></span></label>`).join('')}
 </fieldset>`;
@@ -653,6 +670,8 @@ export function pathClick(e){
  else if(a==='corso'){ui.c=b.dataset.id;P.setCorso(ui.c);ui.lvl='sistema';ui.arr='';}
  else if(a==='arrivo'){ui.arr=ui.arr===b.dataset.id?'':b.dataset.id;}
  else if(a==='arrx'){ui.arr='';}
+ else if(a==='vlogin'){dispatchEvent(new CustomEvent('dextera-login'));return;}
+ else if(a==='viscr'){dispatchEvent(new CustomEvent('dextera-iscrizioni',{detail:{percorso:b.dataset.id||''}}));return;}
  else if(a==='sgo'||a==='sskip'){const d=draft||{percorso:P.galassiaIniziale(),corsi:[]};P.setStudio(a==='sgo'?d.percorso:P.galassiaIniziale(),a==='sgo'?d.corsi:[]);draft=null;ui.lvl='universo';ui.c='';P.setCorso('');save();keep();renderPath();return;}
  else if(a==='sat'){ui.lvl='satellite';ui.s=b.dataset.id;P.setLast(ui.s);save();}
  else if(a==='cont'){const g=P.guide();ui.lvl='satellite';ui.s=g.sat.id;keep();if(P.stepOpen(g.sat,g.ps)&&(g.ps.tipo!=='progetto'||P.passi(g.sat).slice(0,-1).every(P.stepDone)))return go(g.sat,g.ps,g.ps.tipo==='progetto'?(P.casoOf(g.sat)?'caso':'quiz'):'lezione');}

@@ -17,6 +17,7 @@ export const SQL_ENTI='supabase/migrations/20270104090000_dextera_enti.sql';
 export const SQL_APP='supabase/migrations/20270114090000_dextera_enti_app.sql';
 export const SQL_AVVIO='supabase/migrations/20270116090000_dextera_enti_avvio.sql';
 export const SQL_ACCESSO='supabase/migrations/20270115090000_dextera_enti_accesso.sql';
+export const SQL_VETRINA='supabase/migrations/20270118090000_dextera_enti_vetrina.sql';
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, N, loadUser}
 export const initEnti=h=>{H=h;};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
@@ -51,11 +52,14 @@ export async function loadEnti(){
  H.render();
 }
 export async function openEnte(id){
- const en=E();en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;en.app=null;en.ad=null;H.render();
- const [{data,error},ap]=await Promise.all([H.V.sb.rpc('dextera_ente_scheda',{p_ente:id}),
-  H.V.segrOrAdmin?H.V.sb.rpc('dextera_admin_ente_app',{p_ente:id}):Promise.resolve({data:null,error:null})]);
+ const en=E();en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;en.app=null;en.ad=null;en.vista=null;H.render();
+ const [{data,error},ap,vi]=await Promise.all([H.V.sb.rpc('dextera_ente_scheda',{p_ente:id}),
+  H.V.segrOrAdmin?H.V.sb.rpc('dextera_admin_ente_app',{p_ente:id}):Promise.resolve({data:null,error:null}),
+  H.V.segrOrAdmin?H.V.sb.rpc('dextera_admin_ente_vista',{p_ente:id}):Promise.resolve({data:null,error:null})]);
  if(en.open!==id)return;
  en.det=error?{err:errT(error)}:data;
+ // v0.192.0: galassie gratuite e vetrina
+ en.vista=vi.error?{err:missing(vi.error)?'Sul server manca il file '+SQL_VETRINA+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.192.0).':errT(vi.error)}:(vi.data||{});
  en.app=ap.error?{err:missing(ap.error)?'Sul server manca il file '+SQL_APP+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.184.0).':errT(ap.error)}:(ap.data||{});
  // l'elenco si legge una volta: i posti usati e lo stato li aggiorna la scheda appena letta (qualcuno può essere entrato dall'app)
  const x=!error&&data&&en.list?.find(e=>e.id===id);if(x&&x.usati!=null)Object.assign(x,{usati:data.usati,posti:data.posti,valido:data.valido,archiviato:data.archiviato});
@@ -131,7 +135,7 @@ function enteDet(){
   ${(d.offerte||[]).length?`<ul class="mlist">${d.offerte.map(o=>`<li class="row sp"><span>🎓 <b>${e_(o.nome)}${o.anno?' '+e_(o.anno):''}</b> <span class="small mut">${o.percorso?e_(pn(o.percorso))+' · ':''}${H.N(o.iscritti)} iscritti attivi${o.archiviata?' · archiviata':''}</span></span>${adm?`<button class="btn mini" data-a="ecoll" data-t="offerta" data-id="${e_(o.id)}" data-e="" aria-label="Scollega l'offerta ${e_(o.nome)}">Scollega</button>`:''}</li>`).join('')}</ul>`:''}
   ${!(d.classi||[]).length&&!(d.offerte||[]).length?'<p class="mut">Nessuna classe o offerta collegata.</p>':''}
   ${adm?collegaHtml(d):''}</div>
- ${adm?marchioHtml(d)+appHtml(d)+intestHtml(d):''}
+ ${adm?vistaHtml(d)+marchioHtml(d)+appHtml(d)+intestHtml(d):''}
  ${d.incassa&&(d.rate||[]).length?rateHtml(d,ref):d.incassa?'<div class="box"><h3>💶 Pagamenti</h3><p class="mut">Nessuna rata: collega un\'offerta all\'ente e conferma le iscrizioni.</p></div>':''}
  ${(d.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte dell'ente</h3><div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Stato</th><th scope="col">Aggiornata</th></tr></thead>
   <tbody>${d.iscrizioni.map(i=>`<tr><th scope="row">${e_(i.nome||'—')}</th><td>${e_(i.offerta)}</td><td>${e_(i.stato)}</td><td>${e_(H.dt(i.il))}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
@@ -293,6 +297,34 @@ async function salvaApp(f){
  if(p.avvio_neutro!==undefined&&data&&!('avvio_neutro' in data)){H.status('Salvato, tranne «Nascondi Dextera nel caricamento»: sul server manca il file '+SQL_AVVIO+'.',true);return;}
  H.say('App e accesso salvati: chi apre il dominio dell\'ente vede nome e icona nuovi (chi l\'ha già installata quando il browser ricontrolla).');
 }
+/* ---------- cosa si vede: galassie gratuite e vetrina (v0.192.0, docs/universo.md sezione 6) ---------- */
+function vistaHtml(d){
+ const v=E().vista,T='🌐 Cosa si vede';
+ if(!v)return `<div class="box"><h3>${T}</h3><p class="mut">Carico…</p></div>`;
+ if(v.err)return `<div class="box"><h3>${T}</h3><p class="mut">${e_(v.err)}</p></div>`;
+ const tutte=Object.entries(H.V.percorsi||{}).filter(([k])=>k!=='tutto'),mie=d.percorsi||v.percorsi||[],gr=new Set(v.gratis||[]),vt=new Set(v.vetrina_percorsi||[]);
+ const ck=(n,val,on,t)=>`<label class="ck"><input type="checkbox" name="${n}" value="${e_(val)}"${on?' checked':''}> ${t}</label>`;
+ const fs=(leg,body)=>`<fieldset class="f" style="border:1px solid var(--line);border-radius:10px;padding:8px 12px"><legend class="small">${leg}</legend>${body}</fieldset>`;
+ return `<div class="box" aria-labelledby="ev-t"><h3 id="ev-t">${T}</h3>
+  <p class="small mut">Cosa vede chi apre l'app sul dominio dell'ente${d.dominio?` (<code>${e_(d.dominio)}</code>)`:''} e chi è nell'ente. Le galassie comprate dall'ente si aprono ai suoi membri; quelle riservate solo a loro.</p>
+  <form id="evistaf">
+   ${fs('Galassie gratuite dell\'ente (si aprono a tutti, anche non dell\'ente)',tutte.map(([k,t])=>ck('gratis',k,gr.has(k),e_(t))).join(''))}
+   ${ck('gratis_ospiti','1',v.gratis_ospiti!==false,'Mostra le galassie gratuite anche senza account (spenta: senza registrazione non si vede nessuna galassia)')}
+   ${ck('vetrina','1',!!v.vetrina,'Vetrina accesa: le galassie scelte qui sotto si mostrano con il lucchetto e «Chiedi l\'iscrizione» a chi non le può aprire')}
+   ${mie.length?fs('Galassie dell\'ente in vetrina',mie.map(k=>ck('vetr',k,vt.has(k),e_(H.V.percorsi?.[k]||k))).join('')):'<p class="small mut">L\'ente non ha galassie comprate da mettere in vetrina.</p>'}
+   ${ck('vetrina_ospiti','1',!!v.vetrina_ospiti,'Vetrina anche senza account')}
+   <div class="row"><button class="btn acc">Salva cosa si vede</button></div>
+  </form></div>`;
+}
+async function salvaVista(f){
+ const en=E(),F=f.elements,val=n=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(i=>i.value);
+ const p={gratis:val('gratis'),gratis_ospiti:F.gratis_ospiti.checked,vetrina:F.vetrina.checked,vetrina_ospiti:F.vetrina_ospiti.checked,vetrina_percorsi:val('vetr')};
+ if(p.vetrina&&!p.vetrina_percorsi.length&&!confirm('Vetrina accesa senza galassie scelte: non si vedrà nulla. Salvare lo stesso?'))return;
+ H.say('Salvo…');
+ const {data,error}=await H.V.sb.rpc('dextera_admin_ente_vista_salva',{p_ente:en.open,p});
+ if(error){H.status(missing(error)?'Sul server manca il file '+SQL_VETRINA+'.':error.hint==='dextera_ente_vista'?'Dati non validi.':errT(error),true);return;}
+ en.vista=data||{};H.render();H.say('Salvato: chi apre l\'app la vede così alla prossima apertura con la rete.');
+}
 function intestHtml(d){
  const i=d.intestazione||{};
  return `<div class="box" aria-labelledby="ei-t"><h3 id="ei-t">🧾 Intestazione e incassi</h3>
@@ -419,6 +451,7 @@ export function entiSubmit(f){
   salvaDati(p,'Intestazione salvata.');return true;}
  if(id==='epagaf'){paga(f);return true;}
  if(id==='eappf'){salvaApp(f);return true;}
+ if(id==='evistaf'){salvaVista(f);return true;}
  return false;
 }
 async function paga(f){

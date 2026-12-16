@@ -311,7 +311,7 @@ const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 function leggi(form){
  const E=S().edit,f=E.f,el=form.elements;
  if(E.kind){dqLeggi(form);return;}
- if(E.amb==='catalogo'){f.nome=el.nome.value;f.descrizione=el.descrizione.value;f.bozza=el.bozza.checked;if(el.nascosto)f.nascosto=el.nascosto.checked;if(el.riservato)f.riservato=el.riservato.checked;
+ if(E.amb==='catalogo'){f.nome=el.nome.value;f.descrizione=el.descrizione.value;f.bozza=el.bozza.checked;if(el.nascosto)f.nascosto=el.nascosto.checked;if(el.riservato)f.riservato=el.riservato.checked;if(el.solo_enti)f.solo_enti=el.solo_enti.checked;if(el.vetrina)f.vetrina=el.vetrina.checked;
   if(el.id){f.id=el.id.value.trim();}f.ordine=el.ordine.value===''?null:Number(el.ordine.value);return;}
  if(E.amb!=='mappa'){
   f.incl=el.incl.checked;f.ordine=el.ordine.value===''?null:Number(el.ordine.value);
@@ -507,7 +507,7 @@ function uniHtml(W){
  const X=S(),esc=H.esc,SP=studiaPer(),tolti=rowsOf().filter(r=>r.ambito==='catalogo'&&r.tolto);
  const card=(x,i)=>{const T=albero(x.id,W),k=conta(T,SP),vuoto=!T.length,r=rowOf('catalogo',x.id);
   return `<li class="ugal${x.nascosto?' unasc':''}"><div class="uhead">${lvHead('percorso',x.nome,x.id+' · '+(i+1)+'° nel catalogo',' '+[
-    x.nascosto?tag('🙈 Nascosto','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',stato('catalogo',x.id)].join(' '))}</div>
+    x.nascosto?tag('🙈 Nascosto','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.solo_enti?tag('🏢 Solo enti','aperta'):'',x.vetrina?tag('🛍 In vetrina','risolta'):'',x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',stato('catalogo',x.id)].join(' '))}</div>
    ${x.descrizione?`<p class="small">${esc(x.descrizione)}</p>`:''}
    <p class="small mut">${vuoto?'Nessuna materia.':numeri(k)}</p>
    <div class="row">${x.id==='base'?'':`<button class="btn" data-a="sxcvis" data-id="${esc(x.id)}">${x.nascosto?'👁 Mostra':'🙈 Nascondi'}</button>`}
@@ -528,16 +528,16 @@ function catForm(E,W){
   <label class="f">Nome<input type="text" name="nome" maxlength="80" required value="${esc(f.nome||'')}" autocomplete="off"></label>
   ${E.nuovo?`<label class="f">Id (non si cambia più: lettere minuscole, numeri e trattini, al massimo 30)<input type="text" name="id" maxlength="30" pattern="[a-z0-9-]{1,30}" required value="${esc(f.id||'')}" autocomplete="off" aria-describedby="sxid-d"></label><span class="small mut" id="sxid-d">Lega progressi, XP e badge del percorso: sceglilo bene.</span>`:''}
   <label class="f">Descrizione (facoltativa, si legge in «Cosa studi?»)<textarea name="descrizione" maxlength="300">${esc(f.descrizione||'')}</textarea></label>
-  ${E.id==='base'?'<p class="small mut">Il percorso completo è sempre visibile: è quello di partenza.</p>':ck('nascosto','Nascosto (non si offre in «Cosa studi?»)',f.nascosto)+ck('riservato','Riservata 🔒 (si offre solo a chi la vede: membri degli enti che l\'hanno comprata, classi e iscrizioni di questo percorso; sezione 🏢 Enti)',f.riservato)}
+  ${E.id==='base'?'<p class="small mut">Il percorso completo è sempre visibile: è quello di partenza.</p>':ck('nascosto','Nascosto (non si offre in «Cosa studi?»)',f.nascosto)+ck('riservato','Riservata 🔒 (si offre solo a chi la vede: membri degli enti che l\'hanno comprata, classi e iscrizioni di questo percorso; sezione 🏢 Enti)',f.riservato)+ck('solo_enti','Non mostrare in Dextera (si offre solo dagli enti che la hanno)',f.solo_enti)+ck('vetrina','In vetrina su Dextera 🔒 (a chi non la può aprire si mostra con il lucchetto e «Chiedi l\'iscrizione»)',f.vetrina)}
   ${ck('bozza','Etichetta «bozza» (percorso in prova)',f.bozza)}
   <label class="f">Posizione nel catalogo (facoltativa; ora ${i>=0?i+1:W.cat.length+1}°)<input type="number" name="ordine" min="1" max="99" step="1" value="${esc(f.ordine??'')}" inputmode="numeric"></label>
   <div class="row"><button class="btn acc" data-a="sxsave">Salva nella bozza</button><button type="button" class="btn" data-a="sxcancel">Annulla</button></div></form>`;
 }
-const catF=x=>({nome:x?.nome||'',descrizione:x?.descrizione||'',nascosto:!!x?.nascosto,riservato:!!x?.riservato,bozza:!!x?.bozza,ordine:x?.ordine??null});
+const catF=x=>({nome:x?.nome||'',descrizione:x?.descrizione||'',nascosto:!!x?.nascosto,riservato:!!x?.riservato,solo_enti:!!x?.solo_enti,vetrina:!!x?.vetrina,bozza:!!x?.bozza,ordine:x?.ordine??null});
 // differenza dalla voce dei file: solo i campi cambiati (null = tolto); un percorso nuovo ha tutti i campi
 function catDati(id,f){
  const raw=F.catAll.find(x=>x.id===id),norm=(k,v)=>{if(typeof v==='string')v=v.trim();if(v===''||v==null||v===false)return undefined;return v;},d={};
- for(const k of ['nome','descrizione','nascosto','riservato','bozza','ordine']){const v=norm(k,f[k]);if(raw){const r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))d[k]=v===undefined?null:v;}else if(v!==undefined)d[k]=v;}
+ for(const k of ['nome','descrizione','nascosto','riservato','solo_enti','vetrina','bozza','ordine']){const v=norm(k,f[k]);if(raw){const r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))d[k]=v===undefined?null:v;}else if(v!==undefined)d[k]=v;}
  return {raw,d};
 }
 async function catSave(id,f,msg){

@@ -12,7 +12,7 @@
 import {app,S,onBeforeSave,onBump,ymd} from './state.js';
 import {fleetGain,fleetContrib,fleetXp} from './flotta.js';
 import {flaggedIds} from './segnala.js';
-import {vedoRiservato,riservatoNo,aggiornaMarchio,galassieEnte} from './enti.js';
+import {vedoRiservato,riservatoNo,aggiornaMarchio,galassieEnte,vistaEnte} from './enti.js';
 
 export const R=()=>app.REGOLE;
 export const ready=()=>!!(app.MAPPA&&app.REGOLE&&app.PERCORSO&&app.LEZ&&app.MODS.corpo);
@@ -47,7 +47,8 @@ const vietato=id=>!!app.PCAT?.find(x=>x.id===id)?.riservato&&riservatoNo(id);
 // v0.181.0: chi è in un ente studia solo le galassie dell'ente (galassieEnte in enti.js): se la galassia scelta è un'altra (anche il percorso
 // completo) si apre la prima dell'ente che c'è sul telefono. La scelta salvata (S.studio) non cambia: uscendo dall'ente torna quella.
 const fuoriEnte=id=>{const G=galassieEnte();return !!G&&!G.includes(id);};
-const offerta=x=>!x.nascosto&&(!x.riservato||vedoRiservato(x.id))&&!fuoriEnte(x.id);
+// v0.192.0: nell'app madre (nessun ente) le galassie «solo_enti» non si offrono (salvo a chi le vede: staff, classi, iscrizioni)
+const offerta=x=>!x.nascosto&&(!x.riservato||vedoRiservato(x.id))&&!fuoriEnte(x.id)&&(!x.solo_enti||!!vistaEnte()||vedoRiservato(x.id));
 export function galassiaIniziale(){if(!fuoriEnte('base'))return 'base';return (app.PCAT||[]).find(x=>offerta(x)&&pieno(x.id))?.id||'base';}
 export function applyStudio(){let id=S.studio?.percorso;if(fuoriEnte(id||'base'))id=galassiaIniziale();app.PERCORSO=(id&&app.PERCORSI?.[id]?.nodi?.length&&!vietato(id)&&app.PERCORSI[id])||app.PBASE||app.PERCORSO;corsoEv();aggiornaMarchio();}
 export function setStudio(percorso,ids){S.studio={percorso:percorso||'base',corsi:[...new Set(ids||[])],t:Date.now(),u:1};applyStudio();}
@@ -58,8 +59,15 @@ export const isMine=c=>!S.studio?.corsi?.length||S.studio.corsi.includes(c.id);
 const pieno=id=>!!app.PERCORSI?.[id]?.nodi?.length;
 // v0.176.0: un percorso riservato si offre solo a chi lo vede (enti, classi e iscrizioni di quel percorso, staff: vedoRiservato in enti.js)
 // v0.181.0: e per chi è in un ente solo le galassie dell'ente (offerta); quella aperta resta se è dell'ente o se non ce n'è nessun'altra
+// v0.192.0: con un ente (vistaEnte) la galassia aperta resta solo se si offre: l'ente può non offrire nulla (nessunaGalassia)
 export const percorsiCat=()=>{const C=app.PCAT||[{id:'base',nome:'Percorso completo'}],L=C.filter(offerta),cur=percorsoId();
- return (L.some(x=>x.id===cur)?L:C.filter(x=>L.includes(x)||x.id===cur&&(!L.length||!fuoriEnte(cur)))).map(x=>({...x,ok:pieno(x.id)}));};
+ return (L.some(x=>x.id===cur)||vistaEnte()?L:C.filter(x=>L.includes(x)||x.id===cur)).map(x=>({...x,ok:pieno(x.id)}));};
+/* v0.192.0: vetrina (docs/universo.md sezione 6): galassie da mostrare con il lucchetto a chi non le può aprire. Con un ente quelle della sua
+   vetrina, nell'app madre quelle del catalogo con «vetrina» (in vetrina su Dextera). */
+export const vetrinaCat=()=>{const C=app.PCAT||[],V=vistaEnte(),ids=V?V.vetrina:C.filter(x=>x.vetrina).map(x=>x.id),L=percorsiCat();
+ return C.filter(x=>ids.includes(x.id)&&!x.nascosto&&!L.some(y=>y.id===x.id)).map(x=>({...x,ok:pieno(x.id)}));};
+// l'ente non offre nessuna galassia da aprire (es. sul suo dominio senza account): l'Universo mostra solo la vetrina e l'invito ad accedere
+export const nessunaGalassia=()=>!!vistaEnte()&&!percorsiCat().some(x=>x.ok);
 // nome di una galassia anche se non si offre (classifiche, badge)
 export const nomeGalassia=id=>app.PCAT?.find(x=>x.id===id)?.nome||(id==='base'?'Percorso completo':id);
 // corsi giocabili di un percorso qualsiasi (per la scelta, prima di aprirlo)

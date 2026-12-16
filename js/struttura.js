@@ -37,7 +37,7 @@ const put=(n,d)=>{for(const [k,v] of Object.entries(d||{})){if(k==='genitore')co
    aveva torna al percorso completo; il percorso completo non si toglie né si nasconde). Un percorso nuovo nasce vuoto ({id, nome, nodi: []}) e i
    suoi nodi sono righe con ambito = id del percorso, come per quelli dei file. Ogni voce del catalogo senza file riceve un percorso vuoto, così
    anche Fisioterapia e Medicina si riempiono dal gestionale. Si applica prima dei nodi dei percorsi. */
-export const CAT_CAMPI=['nome','descrizione','nascosto','bozza','ordine','riservato']; // riservato: v0.176.0, enti.js
+export const CAT_CAMPI=['nome','descrizione','nascosto','bozza','ordine','riservato','solo_enti','vetrina']; // riservato: v0.176.0, enti.js; solo_enti e vetrina: v0.192.0 (percorso.js)
 export const RISERVATI=new Set(['app','mappa','catalogo','domande','casi','tutto']);
 export function applicaCatalogo(cat,PERC,righe){
  const err=[];if(!Array.isArray(cat))return err;
@@ -48,7 +48,7 @@ export function applicaCatalogo(cat,PERC,righe){
   if(r.tolto){if(r.id==='base'){err.push('base: il percorso completo non si toglie');continue;}if(i>=0)cat.splice(i,1);if(PERC)delete PERC[r.id];continue;}
   const d=r.dati||{};
   if(i<0){if(RISERVATI.has(r.id)){err.push(`${r.id}: id riservato`);continue;}const x={id:r.id,gest:true};put(x,d);if(!x.nome)x.nome=r.id;cat.push(x);pos.set(r.id,cat.length);continue;}
-  const x=cat[i];put(x,d);if(x.id==='base'){delete x.nascosto;delete x.riservato;}
+  const x=cat[i];put(x,d);if(x.id==='base'){delete x.nascosto;delete x.riservato;delete x.solo_enti;}
  }
  // posizione: «ordine» se c'è, altrimenti quella nel file (i nuovi in fondo); a parità vince chi l'ha scelta
  const k=x=>x.ordine!=null?x.ordine-0.5:pos.get(x.id);

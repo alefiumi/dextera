@@ -3,7 +3,7 @@ import {$,toast,notify} from './util.js';
 import {app,S,head,save,onSave} from './state.js';
 import {loadContent} from './content.js';
 import {useMod,setTab} from './ui.js';
-import {pagamentoRitorno,setOnPagato} from './iscrizioni.js';
+import {pagamentoRitorno,setOnPagato,loadIscr,iscrVisible} from './iscrizioni.js';
 import {setAcqRedraw,SEGNO as ACQ_SEGNO} from './acquisti.js';
 import {isStandalone,offlineReady,offlineState,refreshOfflineBadge} from './install.js';
 import {addAccountListener,wireAccount,account} from './account.js';
@@ -76,6 +76,13 @@ onSave(()=>{head();const f=checkBadges();if(f.length){save();toast('🏅 Nuovo b
 // l'app si prepara sotto la schermata di avvio, che intanto controlla aggiornamenti, sincronizzazione e accesso
 wireGate();wireAccount($('panel'),()=>openLogin('',true));wireProfile($('panel'));addAccountListener(refreshProg);addAccountListener(head);
 wireSet($('panel'));setSetHooks({openLogin:()=>openLogin('',true)});addAccountListener(refreshSet);
+// v0.192.0: vetrina dell'Universo (path.js): accesso e richiesta d'iscrizione (Impostazioni → Iscrizioni e pagamenti)
+addEventListener('dextera-login',()=>openLogin('',true));
+addEventListener('dextera-iscrizioni',async()=>{
+ setTab('set');await loadIscr(true);setTab('set');
+ const sec=document.querySelector('.set-iscr');
+ if(sec&&iscrVisible())sec.scrollIntoView({block:'start'});else toast('🎓 Per iscriverti a questo corso chiedi alla segreteria dell\'ente.',8000);
+});
 wireSocial($('panel'));addAccountListener(socialAccountChanged);
 // voto, annunci, banner e controllo dei contenuti (gruppi.js): si ridisegna la scheda aperta (Flotta o Profilo)
 wireGruppi($('panel'));setGruppiHooks({redraw:()=>{if(app.tab==='soc')renderSocial();else if(app.tab==='prog')refreshProg();else if(app.tab==='set')refreshSet();}});

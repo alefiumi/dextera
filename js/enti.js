@@ -54,18 +54,26 @@ const vistaDi=e=>e&&typeof e.vista==='object'&&e.vista?e.vista:{};
 export function vistaEnte(){
  const mio=!!uid()&&EN.uid===uid();
  if(mio&&EN.tutti)return null;
- if(EN.dom){const v=vistaDi(EN.dom),ospite=!uid();
-  const aperte=ospite&&v.gratis_ospiti===false?[]:[...new Set([...(EN.dom.percorsi||[]),...(v.gratis||[])])];
+/* v0.195.0 (docs/universo.md sezione 8): offerta dell'ente galassia per galassia. «aperte» si aprono di sicuro; «come» si aprono come nel
+   catalogo di Dextera (a tutti se non è riservata, altrimenti a chi la vede): sono le comprate su cui l'ente non ha scelto. Sul dominio le
+   galassie dell'ente si aprono a chi ne fa parte (EN.solo dal server) o le vede per una classe o un'iscrizione (EN.perc). Col server di prima
+   (senza «nascosti») tutte le galassie dell'ente vanno in «come», come nella v0.192.0. */
+ if(EN.dom){const v=vistaDi(EN.dom),ospite=!uid(),nuovo=Array.isArray(v.nascosti),niente=ospite&&v.gratis_ospiti===false,dp=EN.dom.percorsi||[];
+  const miei=mio?new Set([...(Array.isArray(EN.solo)?EN.solo:[]),...EN.perc]):new Set();
+  const aperte=niente?[]:[...new Set([...(v.gratis||[]),...(nuovo?dp.filter(g=>miei.has(g)):[])])];
+  const come=niente?[]:nuovo?(v.come_dextera||[]):dp;
   const vetrina=v.vetrina&&(!ospite||v.vetrina_ospiti)?(v.vetrina_percorsi||[]):[];
-  return {aperte,vetrina};}
+  return {aperte,come,vetrina,testi:v.testi&&typeof v.testi==='object'?v.testi:{}};}
  if(!mio)return null;
  const val=EN.enti.filter(e=>e.valido!==false);
  const aperte=Array.isArray(EN.solo)?EN.solo:[...new Set(val.flatMap(e=>[...(e.percorsi||[]),...(vistaDi(e).gratis||[])]))];
  const vetrina=EN.vetr.length?EN.vetr:[...new Set(val.flatMap(e=>vistaDi(e).vetrina_percorsi||[]))];
- return aperte.length||vetrina.length?{aperte,vetrina}:null;
+ // v0.195.0: posizione e descrizione decise dall'ente (con più enti vince il primo che ne dà una)
+ const testi={};for(const e of val)for(const [g,t] of Object.entries(vistaDi(e).testi||{}))if(!testi[g])testi[g]=t;
+ return aperte.length||vetrina.length?{aperte,come:[],vetrina,testi}:null;
 }
 // galassie da offrire (null = nessun filtro): quelle aperte della vista dell'ente
-export const galassieEnte=()=>vistaEnte()?.aperte??null;
+export const galassieEnte=()=>{const V=vistaEnte();return V?[...V.aperte,...V.come]:null;};
 
 let H={cambiato:()=>{},entrato:()=>{},redraw:()=>{},percorso:()=>null};
 // marchio da mostrare (vedi in testa); lo disegna js/marchio.js

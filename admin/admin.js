@@ -19,6 +19,7 @@ import {initSegr,SEGR_HINT,loadAnag,anagHtml,anagSubmit,impHtml,segrChange,segrC
 import {initDoc,loadDoc,loadAtt,docHtml,attHtml,docClick,docSubmit,docInput,loadUserDoc,userDocHtml} from './documenti.js';
 import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange} from './enti.js';
 import {initUniverso,loadUniverso,universoHtml,universoClick} from './universo.js';
+import {initOfferta} from './offerta.js';
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
 import {initPacchetti,PK_HINT,loadPacchetti,pacchettiHtml,pacchettiChange,pacchettiSubmit,pacchettiClick} from './pacchetti.js';
 import {initDex,DEX_HINT,loadDex,dexHtml,dexInput,dexChange,dexToggle,dexSubmit,dexClick,dexDirty} from './dex.js';
@@ -1030,7 +1031,7 @@ document.addEventListener('click',async e=>{
  else if(a.startsWith('pk')){e.preventDefault();await pacchettiClick(a,b);}
  else if(a.startsWith('dx')){e.preventDefault();await dexClick(a,b);}
  else if(a.startsWith('st')||a==='sbldel'){e.preventDefault();studiaClick(a,b);}
- else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.pk=V.dx=V.msg=V.dash=V.ul=V.cas=V.casM=V.stg=V.stgE=V.cls=V.log=V.anag=V.imp=V.isc=V.iscU=V.doc=V.att=V.docU=V.nacc=V.uv=null;V.g2=null;V.teacher=V.segr=V.super=V.segrOrAdmin=false;V.enteStaff=V.en=null;showLogin();}
+ else if(a==='out'){await V.sb.auth.signOut({scope:'local'}).catch(()=>{});V.user=null;V.res=V.det=V.seg=V.rev=V.staff=V.acc=V.rg=V.st=V.sbl=V.sx=V.pk=V.dx=V.msg=V.dash=V.ul=V.cas=V.casM=V.stg=V.stgE=V.cls=V.log=V.anag=V.imp=V.isc=V.iscU=V.doc=V.att=V.docU=V.nacc=V.uv=V.eof=V.eofEdit=null;V.g2=null;V.teacher=V.segr=V.super=V.segrOrAdmin=false;V.enteStaff=V.en=null;showLogin();}
 });
 
 // cambio di sezione (menu, e dall'Universo verso enti, struttura e DEX con o: {ente, sub, nuovo, scope})
@@ -1055,6 +1056,7 @@ async function indietro(){
  say('Di nuovo in '+(TNAME[b.tab]||b.tab).replace(/^\S+ /,'')+'.');
 }
 initUniverso({V,esc,render:()=>render(),status,say,errText,go:goTab,N:x=>Number(x||0).toLocaleString('it-IT')});
+initOfferta({V,esc,render:()=>render(),status,say,errText});
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
 initLms({V,$,esc,day,dt,N,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
 initStruttura({V,$,esc,day,status,say,errText,render:()=>render()});

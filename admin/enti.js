@@ -11,6 +11,7 @@
    sigla della numerazione, «incassa l'ente»); se l'ente incassa, «💶 Pagamenti» con le rate delle sue offerte: il referente registra i
    pagamenti e scarica le ricevute. */
 import {qr} from '../js/qr.js';
+import {loadOfferta,offertaHtml,offertaManca,offertaClick,offertaSubmit} from './offerta.js';
 import {scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
 export const SQL_ENTI='supabase/migrations/20270104090000_dextera_enti.sql';
@@ -53,7 +54,8 @@ export async function loadEnti(){
 }
 export async function openEnte(id,sub){
  const en=E();if(sub||en.open!==id)en.sub=sub||'gen';en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;en.app=null;en.ad=null;en.vista=null;H.render();
- const [{data,error},ap,vi]=await Promise.all([H.V.sb.rpc('dextera_ente_scheda',{p_ente:id}),
+ H.V.eofEdit=null;
+ const [{data,error},,ap,vi]=await Promise.all([H.V.sb.rpc('dextera_ente_scheda',{p_ente:id}),loadOfferta(id),
   H.V.segrOrAdmin?H.V.sb.rpc('dextera_admin_ente_app',{p_ente:id}):Promise.resolve({data:null,error:null}),
   H.V.segrOrAdmin?H.V.sb.rpc('dextera_admin_ente_vista',{p_ente:id}):Promise.resolve({data:null,error:null})]);
  if(en.open!==id)return;
@@ -90,6 +92,8 @@ export function entiHtml(){
 function enteForm(x){
  const V=H.V,sel=new Set(x.percorsi||[]);
  const perc=Object.entries(V.percorsi||{}).filter(([k])=>k!=='tutto');
+ // galassie dell'ente non ancora nel catalogo pubblicato (es. una copia appena fatta in Struttura): restano scelte
+ for(const k of sel)if(!perc.some(([j])=>j===k))perc.push([k,k+' (non ancora pubblicata)']);
  return `<form class="box inset" id="eform" aria-labelledby="ef-t"><h3 id="ef-t">${x.id?'Modifica l\'ente':'Nuovo ente'}</h3>
   <label class="f">Nome<input type="text" name="nome" maxlength="100" required value="${e_(x.nome||'')}" placeholder="Per esempio: Accademia delle Terapie Manuali"></label>
   ${x.id?`<p class="small mut">Id: <code>${e_(x.id)}</code> (non si cambia)</p>`:`<label class="f">Id (lettere minuscole, numeri e trattini; non si cambia)<input type="text" name="id" required minlength="2" maxlength="30" pattern="[a-z0-9-]{2,30}" placeholder="atm" autocomplete="off"></label>`}
@@ -130,7 +134,7 @@ function enteDet(){
    ${find.res?find.res.length?`<ul class="mlist">${find.res.map(p=>`<li class="row sp"><span><b>${e_(p.nome||'(senza nome)')}</b> <span class="small mut">${e_(p.email||'')}</span></span><span class="row"><button class="btn" data-a="emembro" data-id="${e_(p.id)}">Membro</button><button class="btn" data-a="estaff" data-r="referente" data-id="${e_(p.id)}">Referente</button><button class="btn" data-a="estaff" data-r="collaboratore" data-id="${e_(p.id)}">Collaboratore</button></span></li>`).join('')}</ul>`:'<p class="mut">Nessuno trovato.</p>':''}
    <p class="small mut">Membro: occupa un posto (qui si può superare il numero di posti). Referente e collaboratore: entrano nel gestionale con la sola voce «Il mio ente» (il referente toglie membri e cambia il codice).</p></div>`:''}`;
  // v0.193.0: la scheda è divisa in schede (scelta dell'autore del 16/12/2026: prima era un'unica pagina lunghissima)
- const SUB=[['gen','Ente e contratto'],['pers','Persone e classi'],...(adm?[['vista','🌐 Cosa si vede'],['marchio','🎨 Marchio e app']]:[]),...(adm||d.incassa?[['soldi','🧾 Incassi']]:[])];
+ const SUB=[['gen','Ente e contratto'],['pers','Persone e classi'],['vista','🌐 Cosa si vede'],...(adm?[['marchio','🎨 Marchio e app']]:[]),...(adm||d.incassa?[['soldi','🧾 Incassi']]:[])];
  const sub=SUB.some(x=>x[0]===en.sub)?en.sub:'gen';
  const pers=personeHtml(d,ref,adm,m);
  const isc=(d.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte dell'ente</h3><div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Stato</th><th scope="col">Aggiornata</th></tr></thead>
@@ -140,7 +144,7 @@ function enteDet(){
   <div class="seg tabs" role="group" aria-label="Parti della scheda dell'ente">${SUB.map(([k,t])=>`<button type="button" data-a="esub" data-v="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div></div>
  ${sub==='gen'?`<div class="box">${kv}${qrH}${modH}</div>`:''}
  ${sub==='pers'?`<div class="box"><h3>Persone dell'ente nel gestionale</h3>${staffH||'<p class="small mut">Referenti e collaboratori li aggiunge l\'amministrazione.</p>'}${findH}</div>`+pers+isc:''}
- ${sub==='vista'?vistaHtml(d):''}${sub==='marchio'?marchioHtml(d)+appHtml(d):''}${sub==='soldi'?soldi:''}`;
+ ${sub==='vista'?(offertaManca(d.id)&&adm?vistaHtml(d):`<div class="box" aria-labelledby="eo-t"><h3 id="eo-t">🌐 Cosa si vede</h3><p class="small mut">Le galassie dell'ente e a chi si offrono sul suo dominio e a chi ne fa parte: lo stesso menu dell'app madre. Valgono subito.${ref?'':' Le cambia il referente o l\'amministrazione.'}</p>${offertaHtml(d.id,{puo:ref,dove:'ente'})}</div>`):''}${sub==='marchio'?marchioHtml(d)+appHtml(d):''}${sub==='soldi'?soldi:''}`;
 }
 function personeHtml(d,ref,adm,m){
  return `<div class="box"><h3>Membri <span class="pill">${m.length}</span></h3>
@@ -448,6 +452,7 @@ function csv(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'}));a.download=`ente-${d.id}-membri.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 export function entiSubmit(f){
+ if(offertaSubmit(f))return true;
  const id=f.getAttribute('id');
  if(id==='eform'){salva(f);return true;}
  if(id==='efindf'){const q=f.q.value.trim();if(q.length<2){H.status('Scrivi almeno 2 caratteri.',true);return true;}
@@ -483,6 +488,7 @@ async function coll(t,x,ente){
 }
 export async function entiClick(a,b){
  const en=E(),V=H.V;
+ if(/^eo(edit|cancel|togli)$/.test(a))return offertaClick(a,b);
  switch(a){
   case 'enew':en.edit={};H.render();H.$('eform')?.nome?.focus();break;
   case 'eedit':en.edit=en.list.find(x=>x.id===b.dataset.id)||{...en.det};H.render();H.$('eform')?.nome?.focus();break;

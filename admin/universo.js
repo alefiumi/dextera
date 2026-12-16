@@ -5,6 +5,7 @@
      si fanno nella scheda dell'ente (🏢 Enti), che si apre da qui. Valgono subito.
    Struttura (🧭) resta il laboratorio: si creano galassie, sistemi, pianeti, satelliti e attività. Solo per gli amministratori. */
 import {loadStruttura,sxPronta,sxErr,bozzaCat,catEditHtml,catalogoHtml,galassie,galassiaCard} from './struttura.js';
+import {loadOfferta,offertaDi,offertaHtml} from './offerta.js';
 let H=null; // {V, esc, render, status, say, go(tab), N}
 export const initUniverso=h=>{H=h;};
 const U=()=>H.V.uv||(H.V.uv={enti:null,err:''});
@@ -17,9 +18,10 @@ export async function loadUniverso(){
  if(error){u.enti=[];u.err=missing(error)?'Sul server mancano gli enti (file 20270104090000_dextera_enti.sql).':H.errText?.(error)||'Errore';}
  else{
   const L=data?.enti||[];
-  // galassie gratuite e vetrina di ogni ente (senza il file della v0.192.0 restano solo le comprate)
-  const vs=await Promise.all(L.map(e=>V.sb.rpc('dextera_admin_ente_vista',{p_ente:e.id})));
-  u.err='';u.senzaVista=vs.some(r=>r.error&&missing(r.error));
+  // v0.195.0: offerta di ogni ente (20270119090000); senza quel file, galassie gratuite e vetrina della v0.192.0
+  const of=await Promise.all(L.map(e=>loadOfferta(e.id)));
+  const vs=await Promise.all(L.map((e,i)=>of[i].missing?V.sb.rpc('dextera_admin_ente_vista',{p_ente:e.id}):Promise.resolve({data:null,error:null})));
+  u.err='';u.senzaVista=vs.some(r=>r.error&&missing(r.error));u.senzaOfferta=of.some(x=>x.missing);
   u.enti=L.map((e,i)=>({...e,vista:vs[i].error?null:(vs[i].data||{})}));
  }
  await st;
@@ -31,6 +33,8 @@ function entiPer(){
  const M={};
  for(const e of U().enti||[]){
   if(e.archiviato)continue;
+  const O=offertaDi(e.id)?.offerta;
+  if(O){for(const [g,x] of Object.entries(O))(M[g]||(M[g]=[])).push({id:e.id,nome:e.nome,come:(galassie().find(c=>c.id===g)?.ente===e.id?'sua':x.comprata?'comprata':'aggiunta')+(x.nascosto?', nascosta':x.riservato?', ai membri':', a tutti')+(x.vetrina&&x.riservato&&!x.nascosto?', in vetrina':'')});continue;}
   const v=e.vista||{},vt=v.vetrina?new Set(v.vetrina_percorsi||[]):new Set(),add=(g,c)=>(M[g]||(M[g]=[])).push({id:e.id,nome:e.nome,come:c});
   for(const g of e.percorsi||[])add(g,'comprata'+(vt.has(g)?', in vetrina':''));
   for(const g of v.gratis||[])if(!(e.percorsi||[]).includes(g))add(g,'gratuita'+(v.gratis_ospiti===false?', con account':''));
@@ -41,6 +45,7 @@ const gn=id=>galassie().find(x=>x.id===id)?.nome||H.V.percorsi?.[id]||id;
 
 // v0.194.0 (chiesto dall'autore): ogni ente ha il suo riquadro con le galassie che offre, come l'app madre
 function enteBox(e){
+ if(offertaDi(e.id)&&!offertaDi(e.id).missing)return enteBoxOfferta(e);
  const esc=H.esc,v=e.vista,tag=(t,c='')=>`<span class="tag ${c}">${t}</span>`,comp=e.percorsi||[];
  const vt=v&&v.vetrina?new Set(v.vetrina_percorsi||[]):new Set(),gr=new Set(v?.gratis||[]),ospGr=v?.gratis_ospiti!==false;
  const ids=[...new Set([...comp,...gr])];
@@ -60,6 +65,15 @@ function enteBox(e){
    ${H.V.super?`<button class="btn" data-a="ugdex" data-v="e:${esc(e.id)}">🪐 Battute di DEX →</button>`:''}</div></div>`;
 }
 
+function enteBoxOfferta(e){
+ const esc=H.esc,mie=galassie().filter(x=>x.ente===e.id);
+ return `<div class="box" data-ente="${esc(e.id)}" aria-labelledby="uve-${esc(e.id)}"><h2 id="uve-${esc(e.id)}">🏢 ${esc(e.nome)}</h2>
+  <p class="small mut">${esc(e.id)}${e.dominio?' · <code>'+esc(e.dominio)+'</code>':''}${e.usati!=null?' · '+H.N(e.usati)+(e.posti?' / '+H.N(e.posti):'')+' posti':''}${mie.length?' · galassie sue: '+mie.map(x=>esc(x.nome)).join(', '):''}</p>
+  ${e.archiviato?'<p class="msg err">Archiviato: il codice non vale e le sue galassie non si offrono.</p>':e.valido===false?'<p class="msg err">Contratto non attivo oggi: le galassie comprate non si offrono ai membri.</p>':''}
+  ${offertaHtml(e.id,{puo:true,dove:'uni'})}
+  <div class="row"><button class="btn" data-a="ugente" data-id="${esc(e.id)}">Scheda dell'ente →</button>
+   ${H.V.super?`<button class="btn" data-a="ugdex" data-v="e:${esc(e.id)}">🪐 Battute di DEX →</button>`:''}</div></div>`;
+}
 export function universoHtml(){
  const V=H.V,u=U(),esc=H.esc;
  const T='<h2 id="uv-t">🌌 Universo</h2>';
@@ -74,10 +88,11 @@ export function universoHtml(){
  ${catEditHtml()}
  <div class="box" aria-labelledby="uvd-t"><h2 id="uvd-t">🪐 Dextera · app madre</h2>
   <p class="small mut">Chi apre Dextera (alefiumi.github.io/dextera) vede in «Cosa studi?» le galassie visibili a tutti, quelle riservate se ne fa parte, e la vetrina. Valgono dopo «Pubblica».</p>
-  ${catalogoHtml({enti:entiPer(),dex:!!V.super})}</div>
+  ${catalogoHtml({enti:entiPer(),dex:!!V.super,senza:x=>!!x.ente})}
+  ${galassie().some(x=>x.ente)?`<p class="small mut">Le galassie degli enti (${galassie().filter(x=>x.ente).map(x=>esc(x.nome)).join(', ')}) sono nei riquadri dei loro enti, qui sotto; «In Dextera…» decide se e come si offrono anche nell'app madre.</p>`:''}</div>
  <div class="box" aria-labelledby="uve-t"><h2 id="uve-t">🏢 Enti</h2>
   <p class="small mut">Sotto, un riquadro per ente con le galassie che offre: sul suo dominio e a chi ne fa parte si vedono le comprate e le gratuite, più la sua vetrina. Le scelte valgono subito.${(u.enti||[]).length?' Enti: '+u.enti.map(e=>`<a href="#uve-${esc(e.id)}">${esc(e.nome)}</a>`).join(', ')+'.':''}</p>
-  ${u.err?`<p class="msg err">${esc(u.err)}</p>`:''}${u.senzaVista?'<p class="msg">Sul server manca il file 20270118090000_dextera_enti_vetrina.sql: si vedono solo le galassie comprate.</p>':''}
+  ${u.err?`<p class="msg err">${esc(u.err)}</p>`:''}${u.senzaOfferta?'<p class="msg">Sul server manca il file 20270119090000_dextera_enti_offerta.sql: il menu «A chi si offre» delle galassie degli enti arriva dopo averlo applicato.</p>':''}${u.senzaVista?'<p class="msg">Sul server manca il file 20270118090000_dextera_enti_vetrina.sql: si vedono solo le galassie comprate.</p>':''}
   <div class="row"><button class="btn" data-a="ugnew">＋ Nuovo ente</button></div>
   ${(u.enti||[]).length?'':'<p class="mut">Nessun ente.</p>'}</div>
  ${(u.enti||[]).map(enteBox).join('')}`;

@@ -207,3 +207,25 @@ Struttura per creare galassie, sistemi e il resto. Fatto così:
 - Dove andranno i rilasci successivi: badge della galassia (C) e prezzo e «Acquista» (B) nella scheda della galassia dell'Universo.
 - v0.194.0 (chiesto dall'autore): «← Torna a …» quando si arriva in una sezione da un link (dall'Universo alla scheda dell'ente, ai contenuti, a DEX),
   «← Torna alle galassie» in Struttura; nell'Universo ogni ente ha il suo riquadro con le galassie che offre, come l'app madre.
+
+## 8. Offerta dell'ente con il menu dell'app madre (v0.195.0, scelte dell'autore del 16/12/2026; SQL `20270119090000_dextera_enti_offerta.sql`)
+
+L'autore: le galassie di un ente, sia quelle che si è creato da solo (UCBM per ABA) sia quelle fatte da Dextera e vendute all'ente, devono avere
+«il menu modificabile come per Dextera app madre, tutto quanto identico». Il test LUISS si divide in due: quello di Dextera e una copia di ABA.
+Risposte dell'autore: LUISS per ABA = **copia propria di ABA** (stesso contenuto di partenza, poi cambia a parte); galassie create da un ente =
+**di proprietà dell'ente**, e se e come si offrono anche in Dextera lo decide il suo menu del catalogo; l'offerta dell'ente la cambia **anche il
+referente** (il collaboratore la vede soltanto).
+- **Proprietà**: campo `ente` della voce del catalogo («Di chi è» in Struttura → Galassie). Il percorso completo non può essere di un ente.
+  Nell'Universo una galassia di un ente sta nel riquadro del suo ente; «In Dextera…» apre il solito menu del catalogo (nascosta, riservata,
+  solo enti, vetrina).
+- **Offerta dell'ente** (`dextera_enti.offerta`, galassia per galassia): nascosta; si apre «come in Dextera» (di serie per le comprate: aperta a
+  tutti se nel catalogo non è riservata, altrimenti ai membri), «solo ai membri» o «a tutti sul dominio dell'ente»; vetrina; posizione e
+  descrizione in «Cosa studi?». Restano a livello dell'ente: «anche senza account» e «vetrina anche senza account». Valgono subito, senza
+  pubblicare. Le gratuite della v0.192.0 diventano galassie aggiunte «aperte a tutti».
+- **Copia per un ente** (Struttura → Galassie → «📄 Copia per un ente…»): nasce una galassia nuova dell'ente (di solito `ente-galassia`, es.
+  `aba-luiss`), non offerta in Dextera, con gli stessi nodi del percorso nella bozza; va pubblicata. Le materie (corsi, unità, domande) restano
+  quelle della mappa, comuni alle due galassie: cambiare una domanda la cambia in tutte e due. Si separano la scelta e l'ordine dei nodi, XP,
+  classifiche e badge della galassia.
+- Il server dà ancora le chiavi della v0.192.0 (`gratis`, `vetrina_percorsi`…) più `come_dextera`, `nascosti` e `testi`: le versioni
+  precedenti dell'app continuano a funzionare.
+

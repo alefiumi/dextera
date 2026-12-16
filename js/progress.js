@@ -1,9 +1,10 @@
 /* Scheda Profilo: foto, nome, ruolo e presentazione (modificabili), titolo scelto, statistiche, sagoma e radar delle competenze
    (fase 5, js/competenze.js), obiettivo del giorno e date d'esame (studyHtml), casata ed equipaggi (fleetCard in social.js), badge, account, maestria. */
 import {$,toast} from './util.js';
-import {app,S,save,level,levelOf,items} from './state.js';
+import {app,S,save,level,levelOf,items,xpMondo} from './state.js';
 import {account as A,accountHtml,saveProfile,NAME_RE,NAME_RULE,esc,myData,deleteAccount,CONTATTO,online} from './account.js';
-import {badgeList} from './badges.js';
+import {badgeList,hasBadge,badgeDate,nelMondo} from './badges.js';
+import {enteAttivo,EN} from './enti.js';
 import {fillVersion} from './install.js';
 import * as P from './percorso.js';
 import {openSat} from './path.js';
@@ -36,19 +37,19 @@ const day=iso=>new Date(iso).toLocaleDateString('it',{day:'numeric',month:'short
 export function renderProg(){
  SHOW_MAX=vetrinaMax();
  const p=S.prof,{L,title}=level(),tot=S.ok+S.ko,st=S.stats||{};
- const name=p.name||(A.user?'':'Ospite'),BADGES=badgeList(),got=BADGES.filter(b=>S.badges[b.id]);
- const lo=30*(L-1)**2,hi=30*L**2,pct=Math.round((S.xp-lo)/(hi-lo)*100);
+ const name=p.name||(A.user?'':'Ospite'),BADGES=badgeList(),got=BADGES.filter(hasBadge),X=xpMondo(),ente=enteAttivo();
+ const lo=30*(L-1)**2,hi=30*L**2,pct=Math.round((X-lo)/(hi-lo)*100);
  const hero=editing?`<div class="card pfhero edit">${banner({...p,banner:draft.banner,show:draft.show,bimg:draft.bimg},got)}<div class="kick">Modifica profilo</div>${editHtml(got)}</div>`:
   `<div class="card pfhero">${banner(p,got)}<div class="pf">${avatar(p.avatar,name)}<div class="pfi"><div class="kick">Profilo</div><h2>${esc(name)||'<span class="mut">Senza nome</span>'}</h2>
    <div class="ptit"><span aria-hidden="true">🎖️</span> ${esc(titolo())}</div><div class="mut">${p.role?esc(p.role):A.user?'':'Senza account: i progressi restano su questo dispositivo'}</div></div></div>${p.bio?`<p class="bio">${esc(p.bio)}</p>`:''}
-   <div class="pflv"><b>Liv. ${L} · ${title}</b><span>${S.xp-lo}/${hi-lo} XP al livello ${L+1}</span></div>
+   <div class="pflv"><b>Liv. ${L} · ${title}</b><span>${X-lo}/${hi-lo} XP al livello ${L+1}</span></div>
    <div class="pbar" role="progressbar" aria-label="Avanzamento del livello" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
    <button class="btn alt wide" data-pf="edit">✏️ Modifica profilo</button></div>`;
  const stat=(i,v,l)=>`<div class="card"><i aria-hidden="true">${i}</i><b>${v}</b><span>${l}</span></div>`;
- const stats=`<div class="stats">${stat('⚡',S.xp,'XP')}${stat('🔥',S.streak,'giorni di fila')}${stat('🎯',tot?Math.round(S.ok/tot*100)+'%':'–','precisione')}${stat('🎮',st.games||0,'partite')}</div>`;
+ const stats=`<div class="stats">${stat('⚡',X,ente?'XP nell\'ente':'XP')}${stat('🔥',S.streak,'giorni di fila')}${stat('🎯',tot?Math.round(S.ok/tot*100)+'%':'–','precisione')}${stat('🎮',st.games||0,'partite')}</div>`;
  const badges=`<div class="card pfb"><div class="kick">Badge e traguardi</div><h2>${got.length} su ${BADGES.length}</h2>${A.badgeMissing?`<p class="note">⚠️ ${esc(A.badgeMissing)}</p>`:''}
-  <div class="pbar" aria-hidden="true"><i style="width:${Math.round(got.length/BADGES.length*100)}%"></i></div><div class="bdg">`+
-  [...BADGES].sort((x,y)=>(S.badges[y.id]?1:0)-(S.badges[x.id]?1:0)).map(b=>{const d=S.badges[b.id];return `<div class="b${d?'':' lock'}" title="${esc(b.desc)}"><i>${b.icon}</i><b>${esc(b.name)}</b><small>${d?day(d):esc(b.desc)}</small>${d?'':'<span class="blk" aria-hidden="true">🔒</span>'}</div>`;}).join('')+'</div></div>';
+  <div class="pbar" aria-hidden="true"><i style="width:${BADGES.length?Math.round(got.length/BADGES.length*100):0}%"></i></div><div class="bdg">`+
+  [...BADGES].sort((x,y)=>(hasBadge(y)?1:0)-(hasBadge(x)?1:0)).map(b=>{const d=badgeDate(b);return `<div class="b${d?'':' lock'}" title="${esc(b.desc)}${b.ente?' · badge di '+esc(b.enteNome||'')+(b.mano?', lo assegna il referente':''):''}"><i>${b.icon}</i><b>${esc(b.name)}</b><small>${d?day(d):esc(b.desc)}</small>${d?'':'<span class="blk" aria-hidden="true">🔒</span>'}</div>`;}).join('')+'</div></div>';
  // maestria del modulo scelto qui (all'inizio quello aperto), singole o gruppi come nella figura
  const M=app.MODS[pmod]||app.MOD;pmod=M.id;
  const IL=(app.grp?M.GR:M.B).filter(b=>!b.area),mastered=IL.filter(b=>(S.mastery[b.id]||0)>=3).length;
@@ -60,7 +61,7 @@ export function renderProg(){
   <div class="pbar" aria-hidden="true"><i style="width:${IL.length?Math.round(mastered/IL.length*100):0}%"></i></div>${seg}<div class="mrows">${rows}</div></div>`;
  // due colonne sul computer; sul telefono una sola nell'ordine profilo, numeri, badge, account e privacy, maestria (order in style.css)
  const [sag,comp]=compHtml();
- $('panel').innerHTML=`<div class="prof"><div class="pcol">${hero}${sag}${badges}</div><div class="pcol">${stats}${pathsHtml()}${studyHtml()}${fleetCard()}${comp}<div class="pfside"><div class="acc pfset"><div class="sub">Account e impostazioni</div><p class="mut">${A.user?'Account collegato: '+esc(A.user.email||''):'Senza account: i progressi restano su questo dispositivo.'} Account, sfondo, musica, privacy e aiuto sono nelle impostazioni.</p><button class="btn alt wide" data-pf="set">⚙️ Apri impostazioni e aiuto</button></div></div>${mast}</div></div>`;
+ $('panel').innerHTML=`<div class="prof"><div class="pcol">${hero}${sag}${badges}</div><div class="pcol">${stats}${pathsHtml()}${studyHtml()}${fleetCard()}${comp}<div class="pfside"><div class="acc pfset"><div class="sub">Account e impostazioni</div><p class="mut">${A.user?'Account collegato: '+esc(A.user.email||''):'Senza account: i progressi restano su questo dispositivo.'} Account, sfondo, musica, privacy e aiuto sono nelle impostazioni.</p><button class="btn alt wide" data-pf="set">⚙️ Apri impostazioni e aiuto</button></div></div>${nelMondo({ambito:'anatomia'})?mast:''}</div></div>`;
  fillVersion($('panel'));
  refreshFleet(()=>{if(app.tab==='prog'&&!editing)renderProg();});
 }
@@ -76,7 +77,7 @@ function pathsHtml(){
    <div class="pbar" role="progressbar" aria-label="Completamento di ${esc(x.nome)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
    <small class="mut">${pct}% completato · ${c.lit} su ${c.n} satelliti accesi${c.pianeti?` · ${c.esami} su ${c.pianeti} esami`:''}</small></li>`;}).join('');
  const {L:T}=level();
- return `<div class="card pfpc"><div class="kick">Galassie</div><h2>Livello totale ${T}</h2><p class="mut">${S.xp.toLocaleString('it')} XP in tutto. Ogni galassia (percorso di studio) ha il suo livello con gli XP guadagnati lì; maestria, ripasso e passi fatti valgono in tutti.</p><ul class="pfpl">${rows}</ul></div>`;
+ return `<div class="card pfpc"><div class="kick">Galassie</div><h2>Livello ${enteAttivo()?'nell\'ente':'totale'} ${T}</h2><p class="mut">${xpMondo().toLocaleString('it')} XP ${enteAttivo()?'nelle galassie dell\'ente':'in tutto'}. Ogni galassia (percorso di studio) ha il suo livello con gli XP guadagnati lì; maestria, ripasso e passi fatti valgono in tutti.</p><ul class="pfpl">${rows}</ul></div>`;
 }
 
 // Studio: obiettivo del giorno (anello come nel Percorso, scelta 30/60/120 XP), serie con gli scudi, date d'esame dei pianeti

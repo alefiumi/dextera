@@ -3,6 +3,8 @@
    Gli id e i testi coincidono con le righe di badge_classes (i primi 20 sono in comune con BodyMania: quelle righe non si toccano).
    I tipi coincidono con private.badge_tipi() del file supabase/migrations/20261203090000_dextera_regole.sql. */
 export const TIPI_NOMI={"partite": "Partite finite", "perfetti": "Round perfetti", "serie": "Giorni di serie", "xp": "XP totali", "livello": "Livello", "giuste": "Risposte giuste", "maestria": "Strutture alla maestria piena", "sfide3d": "Sfide diverse sul modello 3D", "casi": "Casi clinici finiti (Palestra)", "moduli": "Moduli giocati (corpo, cervello, 3D)", "satelliti": "Satelliti accesi", "pianeti": "Esami dei pianeti superati", "corsi": "Corsi completati", "sistemi": "Pianeti con tutti i satelliti brillanti", "ripassi": "Ripassi del giorno finiti", "prove": "Prove «Lo so già» superate", "stagioni": "Stagioni vinte con la casata", "equipaggio": "Obiettivi d'equipaggio raggiunti"};
+// v0.200.0: badge del codice che di serie si vedono solo dove una galassia ha corsi di anatomia (ambito 'anatomia'); gli altri sono 'generale'
+export const AMBITO_ANATOMIA=['m10','m50','m150','d3','d3tutti','casi5','moduli'];
 export const BADGE_DATI=[
  ['primo','🎬','Primo passo','Finisci la prima partita','partite',1],
  ['g10','🎮','Allenamento','Finisci 10 partite','partite',10],

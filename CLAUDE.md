@@ -171,6 +171,13 @@ Dove questo file e la specifica differiscono, vale la specifica.
   v0.173.0: diramazioni di DEX (evento + condizioni → battute con le pose, pulsante, frequenza) nel gestionale e nell'app (`js/dex-rami.js`, agganci in `path.js` e `lezione.js`). SQL `20270101090000_dextera_dex_rami.sql` da applicare dopo la pubblicazione. Immagini caricate e animazioni nel rilascio 3.
   v0.174.0: immagini e animazioni caricate dal gestionale per le battute delle diramazioni (`js/dex-immagini.js`, archivio pubblico `dextera-dex`, nome = sha256, copia offline `dextera-dex-img`). SQL `20270102090000_dextera_dex_immagini.sql` da applicare dopo la pubblicazione.
   v0.179.1: con il marchio i testi dell'app non prendono il colore dell'ente (`--acc-t` = colore del testo, richiesta dell'autore: niente scritte blu o celesti); testo sopra il colore bianco o nero secondo il contrasto (`--on-acc`, `--on-m`); riquadro del marchio nel gestionale riordinato (nome, colori, loghi).
+  v0.200.0 (rilascio C2, SQL `20270121090000_dextera_ente_c2.sql`, da applicare dopo la pubblicazione): ambito dei badge (`nelMondo()` in
+  `js/badges.js`: generale, anatomia, galassia:<id>, corso:<id>; campo «ambito» delle regole, «Dove si vede» in Regole e badge); badge dell'ente
+  (`EN.badge` da `dextera_miei_badge_ente`, presi in `S.ebadges` e inviati con `dextera_ente_badge_prendi`; a mano solo dal referente); livello e
+  XP del mondo (`xpMondo()`/`setXpMondo` in `state.js`: nell'ente la somma delle sue galassie); informativa dell'ente (`apriPrivacy()` in
+  `js/enti.js`, evento `dextera-ebadge` per i badge: `enti.js` e `badges.js` si importano a vicenda tramite `account.js`, niente chiamate al
+  caricamento). Gestionale (`admin/studenti.js`): schede dell'ente «📋 Studenti» (riepilogo, CSV, scheda), «🏅 Badge», «🔒 Privacy», «Aggiungi
+  con l'email»; il referente vede le email. Prove: `c2_rls.mjs` (PGlite, 47), `c2_app.mjs`, `gestionale_c2.mjs`.
   v0.199.0 (rilascio C1, SQL `20270120090000_dextera_mondi.sql`, da applicare dopo la pubblicazione): mondi separati. Il mondo di una
   giornata di gioco si decide dalla galassia (`private.mondo(u, galassia)`: 'ente-<id>' se l'ente di cui si è membri la offre, altrimenti
   'dextera'); `interno.si_vedono(a, b)` nella regola di lettura di `profiles` (eccezione approvata per BodyMania: classifiche e ricerca di

@@ -3,11 +3,13 @@
    Gli id e i testi devono restare uguali a quelli in supabase/migrations/*_profilo_badge.sql (badge_classes); gli 8 della fase 5
    (f5: true) in supabase/migrations/20261124090000_dextera_badge.sql: finché quel file non è applicato restano sul telefono.
    title: il badge dà anche un titolo da scegliere nel profilo (vedi titoli() in progress.js). */
-import {S,levelOf} from './state.js';
+import {S,levelOf,setXpMondo} from './state.js';
 import * as P from './percorso.js';
 import {regoleCfg,regoleStamp} from './regole.js';
-import {BADGE_DATI,TIPI_NOMI} from './badge-dati.js';
+import {BADGE_DATI,TIPI_NOMI,AMBITO_ANATOMIA} from './badge-dati.js';
 import {fleetBadge} from './flotta.js';
+import {EN,enteAttivo} from './enti.js';
+import {account as A,online} from './account.js';
 
 const mastered=()=>Object.values(S.mastery).filter(v=>v>=3).length;
 const st=()=>S.stats||{};
@@ -39,7 +41,12 @@ export const TIPI={
  equipaggio:{f:()=>Object.keys(S.fleet?.premi||{}).length}
 };
 for(const [k,n] of Object.entries(TIPI_NOMI))if(TIPI[k])TIPI[k].n=n;
-const mk=([id,icon,name,desc,tipo,soglia,title,pp,f5])=>({id,icon,name,desc,tipo,soglia,title:title||undefined,pp:!!pp,f5:!!f5,test(){return TIPI[this.tipo].f()>=this.soglia;}});
+/* v0.200.0 (rilascio C2): ambito di ogni badge, per mostrarlo solo nel «mondo» giusto (Dextera o l'ente, docs/universo.md sezione 6):
+   'generale' (di serie), 'anatomia' (solo dove una galassia ha corsi di anatomia: maestria, 3D, casi clinici, Giramondo), 'galassia:<id>',
+   'corso:<id>'. Il gestionale lo cambia (campo «ambito» delle regole). Le varianti per percorso valgono nella loro galassia. */
+const AMB_ANATOMIA=new Set(AMBITO_ANATOMIA);
+const AMB_RE=/^(generale|anatomia|galassia:[a-z0-9-]{1,40}|corso:[a-z0-9-]{1,40})$/;
+const mk=([id,icon,name,desc,tipo,soglia,title,pp,f5])=>({id,icon,name,desc,tipo,soglia,title:title||undefined,pp:!!pp,f5:!!f5,ambito:AMB_ANATOMIA.has(id)?'anatomia':'generale',test(){return TIPI[this.tipo].f()>=this.soglia;}});
 const BASE=BADGE_DATI.filter(x=>!x[8]).map(mk),BASE5=BADGE_DATI.filter(x=>x[8]).map(mk);
 /* Elenco in uso: i badge del codice con le modifiche pubblicate dal gestionale (nome, descrizione, icona, soglia, titolo, attivo) più i
    badge nuovi («dx-…», tipo e soglia scelti nel gestionale). Un badge spento non si assegna più (chi l'ha preso lo tiene e lo vede).
@@ -52,17 +59,17 @@ function build(){
  const cfg=regoleCfg().badge||{};
  const fix=(b,o)=>{if(!o||typeof o!=='object')return b;const c={...b};
   for(const f of ['name','desc','icon','title'])if(typeof o[f]==='string'&&o[f].trim())c[f]=o[f].trim();
-  if(Number.isInteger(o.soglia)&&o.soglia>0)c.soglia=o.soglia;if(o.attivo===false)c.off=true;return c;};
+  if(Number.isInteger(o.soglia)&&o.soglia>0)c.soglia=o.soglia;if(o.attivo===false)c.off=true;if(AMB_RE.test(o.ambito||''))c.ambito=o.ambito;return c;};
  const base=BASE.map(b=>fix(b,cfg[b.id])),b5=BASE5.map(b=>fix(b,cfg[b.id]));
  // badge nuovi del gestionale: partono a parte (come quelli della fase 5), con la loro riga in badge_classes scritta da «Pubblica»
  const dx=Object.entries(cfg).filter(([id,o])=>/^dx-[a-z0-9-]{1,37}$/.test(id)&&o&&TIPI[o.tipo]&&Number.isInteger(o.soglia)&&o.soglia>0&&o.name&&o.icon)
-  .map(([id,o])=>({...mk([id,String(o.icon).trim(),String(o.name).trim(),String(o.desc||'').trim(),o.tipo,o.soglia,o.title&&String(o.title).trim()]),dx:true,off:o.attivo===false}));
+  .map(([id,o])=>({...mk([id,String(o.icon).trim(),String(o.name).trim(),String(o.desc||'').trim(),o.tipo,o.soglia,o.title&&String(o.title).trim()]),dx:true,off:o.attivo===false,ambito:AMB_RE.test(o.ambito||'')?o.ambito:'generale'}));
  BADGES.length=0;BADGES5.length=0;BADGES.push(...base,...b5,...dx);BADGES5.push(...b5);
  NEW_BADGES.clear();[...b5,...dx].forEach(b=>NEW_BADGES.add(b.id));
 }
 build();
 // il conto di un tipo (per la scheda del badge e il gestionale)
-export function progress(b){try{return Math.min(b.soglia,TIPI[b.tipo]?.f()||0);}catch(e){return 0;}}
+export function progress(b){try{return Math.min(b.soglia,b.ente?enteConto(b):TIPI[b.tipo]?.f()||0);}catch(e){return 0;}}
 
 /* Più percorsi (v0.92.0): i badge di contenuto (pp: primo satellite, primo pianeta, primo corso, sistema completo) si guadagnano una
    volta in ogni percorso. Nel percorso completo l'id resta quello di sempre; negli altri è '<id>-<percorso>' (es. 'sat1-ucbm'), con la
@@ -72,11 +79,57 @@ const PSEP='-';
 export const ppBadgeId=(id,pid)=>pid&&pid!=='base'?id+PSEP+pid:id;
 export const isPpVariant=id=>{build();return BADGES5.some(b=>b.pp&&id.startsWith(b.id+PSEP));};
 const pName=pid=>P.nomeGalassia(pid);
-function variant(b,pid){return {...b,id:ppBadgeId(b.id,pid),name:b.name+' · '+pName(pid),desc:b.desc+' nella galassia '+pName(pid),pid};}
+function variant(b,pid){return {...b,id:ppBadgeId(b.id,pid),name:b.name+' · '+pName(pid),desc:b.desc+' nella galassia '+pName(pid),pid,ambito:'galassia:'+pid};}
+
+/* ---------- v0.200.0: mondo, ambito e badge dell'ente ---------- */
+// galassie del mondo in cui si è (quelle offerte: dell'ente sul suo dominio o per i suoi membri, altrimenti il catalogo di Dextera)
+function galassieMondo(){const s=new Set();try{for(const x of P.percorsiCat())s.add(x.id);s.add(P.percorsoId());}catch(e){}return s;}
+const haAnatomia=pid=>{try{const cs=P.corsiDi(pid);return cs.length?cs.some(c=>!P.senzaCorpo(c)):pid==='base';}catch(e){return pid==='base';}};
+export function nelMondo(b){
+ if(b.ente)return b.ente===enteAttivo();
+ const a=b.ambito||'generale';if(a==='generale')return true;
+ const G=galassieMondo();
+ if(a==='anatomia')return [...G].some(haAnatomia);
+ if(a.startsWith('galassia:'))return G.has(a.slice(9));
+ if(a.startsWith('corso:')){const c=a.slice(6);return [...G].some(pid=>{try{return P.corsiDi(pid).some(x=>x.id===c);}catch(e){return false;}});}
+ return true;
+}
+// badge dell'ente aperto (dal server, copia in dextera-enti): {id, icon, name, desc, tipo|null (a mano), soglia, pid, title, ente, off}
+function enteBadges(){
+ const e=enteAttivo();if(!e||EN.uid!==(A.user?.id||null))return [];
+ const r=(EN.badge||[]).find(x=>x&&x.ente===e);if(!r)return [];
+ return (r.badge||[]).filter(b=>b&&/^en-[a-z0-9-]{3,70}$/.test(b.id)).map(b=>({id:b.id,icon:String(b.icona||'🏅'),name:String(b.nome||''),desc:String(b.desc||''),tipo:b.tipo||null,
+  soglia:+b.soglia||0,pid:b.percorso||null,title:b.titolo||undefined,ente:e,enteNome:r.nome,off:b.attivo===false,mano:!b.tipo}));
+}
+// badge dell'ente presi: quelli del server più quelli presi qui e non ancora inviati (S.ebadges)
+const ebGot=()=>{const g={...(S.ebadges||{})};for(const r of EN.badge||[])for(const [k,v] of Object.entries(r?.miei||{}))if(!g[k]||g[k]>v)g[k]=v;return g;};
+export const hasBadge=b=>b.ente?!!ebGot()[b.id]:!!S.badges?.[b.id];
+export const badgeDate=b=>b.ente?ebGot()[b.id]||null:S.badges?.[b.id]||null;
+// conto di un badge dell'ente: XP delle sole galassie dell'ente (o della sua galassia); gli altri tipi come per i badge di Dextera
+function enteConto(b){
+ if(b.tipo==='xp'||b.tipo==='livello'){const xp=b.pid?P.xpOf(b.pid):xpEnte();return b.tipo==='xp'?xp:levelOf(xp);}
+ if(b.pid&&['satelliti','pianeti','corsi','sistemi'].includes(b.tipo)&&P.percorsoId()!==b.pid)return 0;
+ return TIPI[b.tipo]?.f()||0;
+}
+// invio dei badge dell'ente presi qui (si riprova al prossimo controllo se non riesce)
+let inviando=false;
+async function inviaEnte(){
+ if(inviando||!A.sb||!A.user||!online())return;inviando=true;
+ try{const srv=new Set((EN.badge||[]).flatMap(r=>Object.keys(r?.miei||{})));
+  for(const id of Object.keys(S.ebadges||{}))if(!srv.has(id)){const {error}=await A.sb.rpc('dextera_ente_badge_prendi',{p_id:id});
+   if(!error){for(const r of EN.badge||[])if((r.badge||[]).some(x=>x.id===id))(r.miei||(r.miei={}))[id]=S.ebadges[id];}}
+ }catch(e){}finally{inviando=false;}
+}
+// arrivati i badge degli enti (enti.js manda l'evento: niente chiamate tra i moduli mentre si caricano, che si importano a vicenda)
+addEventListener('dextera-ebadge',()=>{try{checkBadges();inviaEnte();}catch(e){}});
+// XP del mondo: nell'ente la somma delle sue galassie, su Dextera il totale
+export const xpEnte=()=>[...galassieMondo()].reduce((a,p)=>a+(P.xpOf(p)||0),0);
+queueMicrotask(()=>setXpMondo(()=>enteAttivo()&&P.ready()?xpEnte():S.xp));
 // un badge dal suo id (anche le varianti per percorso), per profilo, vetrina e titoli
 export function badgeById(id){
  build();
  const b=BADGES.find(x=>x.id===id);if(b)return b;
+ if(id.startsWith('en-'))return enteBadges().find(x=>x.id===id)||null;
  const base=BADGES5.find(x=>x.pp&&id.startsWith(x.id+PSEP));return base?variant(base,id.slice(base.id.length+1)):null;
 }
 // badge da mostrare: tutti quelli unici e del percorso completo, più le varianti dei percorsi aperti o già giocati
@@ -87,7 +140,8 @@ export function badgeList(){
  for(const id of Object.keys(S.badges||{})){const b=badgeById(id);if(b?.pid)pids.add(b.pid);}
  const out=BADGES.filter(b=>!b.off||S.badges?.[b.id]);
  for(const pid of pids)if(/^[a-z0-9-]{1,40}$/.test(pid))for(const b of BADGES5)if(b.pp&&(!b.off||S.badges?.[ppBadgeId(b.id,pid)]))out.push(variant(b,pid));
- return out;
+ // v0.200.0: solo i badge del mondo in cui si è, più quelli dell'ente aperto (spenti: solo se presi)
+ return [...out.filter(nelMondo),...enteBadges().filter(b=>!b.off||hasBadge(b))];
 }
 
 // assegna i badge nuovi; restituisce quelli appena guadagnati
@@ -97,5 +151,11 @@ export function checkBadges(){
  // i badge di contenuto valgono per il percorso aperto (si controllano lì)
  const pid=P.percorsoId();
  for(const b0 of BADGES){if(b0.off)continue;const b=b0.pp?(pid==='base'?b0:variant(b0,pid)):b0;if(!got[b.id]){let ok=false;try{ok=b.test();}catch(e){}if(ok){got[b.id]=now;fresh.push(b);fleetBadge(b.id);}}}
- return fresh;
+ // v0.200.0: badge dell'ente aperto con tipo e soglia (quelli a mano li dà il referente); si inviano al server
+ const eg=ebGot();let nuoviEnte=false;
+ for(const b of enteBadges())if(!b.off&&!b.mano&&TIPI[b.tipo]&&!eg[b.id]){let ok=false;try{ok=enteConto(b)>=b.soglia;}catch(e){}
+  if(ok){(S.ebadges||(S.ebadges={}))[b.id]=now;fresh.push(b);nuoviEnte=true;}}
+ if(nuoviEnte)setTimeout(inviaEnte,0);
+ // l'avviso «Nuovo badge» solo per quelli che si vedono qui (gli altri si prendono lo stesso: lo studio è in comune)
+ return fresh.filter(b=>b.ente||nelMondo(b));
 }

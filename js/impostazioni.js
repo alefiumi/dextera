@@ -11,7 +11,7 @@ import {openMus,musState} from './musica.js';
 import {reports} from './segnala.js';
 import {app} from './state.js';
 import {classiHtml,joinClasse,esciClasse,setClassiRedraw,CL} from './classi.js';
-import {entiHtml,entraEnte,esciEnte,setEntiRedraw,entiVisible} from './enti.js';
+import {entiHtml,entraEnte,esciEnte,setEntiRedraw,entiVisible,apriPrivacy} from './enti.js';
 import {usoOn,setUso} from './uso.js';
 import {runTour} from './tour.js';
 import {anagHtml,anagVisible,saveAnag,delAnag,loadAnag,setAnagRedraw,anagInput} from './anagrafica.js';
@@ -203,6 +203,7 @@ export function wireSet(panel){
   else if(k==='is-ric')iscrRicevuta(b.dataset.v);
   else if(k==='is-open'){iscrOpen(b.dataset.id);if(b.dataset.id)setTimeout(()=>document.querySelector('form[data-set="is-form"] input')?.focus(),0);}
   else if(k==='is-ann'){if(confirm('Annullare la richiesta di iscrizione?'))iscrAnnulla(b.dataset.id);}
+  else if(k==='en-priv')apriPrivacy(b.dataset.id,false);
   else if(k==='en-esci'){if(confirm('Uscire dall\'ente? Liberi il tuo posto e le sue galassie riservate non si vedono più. Per tornare serve di nuovo il codice.'))esciEnte(b.dataset.id);}
   else if(k==='cl-esci'){if(confirm('Uscire dalla classe? I docenti non vedranno più i tuoi progressi. Per tornare serve di nuovo il codice.'))esciClasse(b.dataset.id);}
  });

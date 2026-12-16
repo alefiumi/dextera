@@ -269,7 +269,7 @@ async function saveStagione(f){
 
 /* ---------- classi ---------- */
 const PFILE={};
-async function percorsoInfo(pid){
+export async function percorsoInfo(pid){
  if(PFILE[pid])return PFILE[pid];
  PFILE[pid]=(async()=>{
   try{
@@ -277,8 +277,9 @@ async function percorsoInfo(pid){
    const [pf,mp]=await Promise.all([p&&p.file?fetch('../content/'+p.file,{cache:'no-cache'}).then(r=>r.json()):null,fetch('../content/mappa.json',{cache:'no-cache'}).then(r=>r.json())]);
    const nomi={};(function walk(o){if(Array.isArray(o))o.forEach(walk);else if(o&&typeof o==='object'){if(o.id&&o.nome&&!nomi[o.id])nomi[o.id]=o.nome;Object.values(o).forEach(walk);}})(mp);
    const sats=(pf?.nodi||[]).filter(n=>n.tipo==='satellite').map(n=>({id:n.id,nome:nomi[n.id]||n.id}));
-   return {sats,nomi};
-  }catch(e){return {sats:[],nomi:{}};}
+   const pianeti=(pf?.nodi||[]).filter(n=>n.tipo==='pianeta').map(n=>({id:n.id,nome:nomi[n.id]||n.id})); // v0.200.0: riepilogo dell'ente
+   return {sats,nomi,pianeti};
+  }catch(e){return {sats:[],nomi:{},pianeti:[]};}
  })();
  return PFILE[pid];
 }

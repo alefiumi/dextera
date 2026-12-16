@@ -11,7 +11,9 @@
    Marchio mostrato: quello del dominio, altrimenti quello dell'ente della galassia che si studia, altrimenti quello del link d'ingresso in
    attesa; se la galassia non è ancora scelta, quello del primo ente. Nelle altre galassie (anche il percorso completo) l'app resta Dextera (v0.177.1, richiesta dell'autore).
    v0.181.0: chi è in un ente vede solo le galassie dell'ente (galassieEnte, regola dell'autore del 15/12/2026; docs/universo.md).
-   v0.192.0: galassie gratuite e vetrina dell'ente (vistaEnte, scelte dell'autore del 16/12/2026; docs/universo.md sezione 6). */
+   v0.192.0: galassie gratuite e vetrina dell'ente (vistaEnte, scelte dell'autore del 16/12/2026; docs/universo.md sezione 6).
+   v0.200.0 (rilascio C2): informativa privacy dell'ente (scritta dal referente; si mostra a chi è nell'ente finché non la dichiara letta, e di
+   nuovo quando cambia) e badge degli enti (dextera_miei_badge_ente, li usa badges.js). Tutto in «dextera-enti» per l'offline. */
 import {account as A,online,addAccountListener,configured,lastAccount,hasSession} from './account.js';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 
@@ -20,11 +22,12 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const missing=e=>e&&(e.code==='PGRST202'||e.code==='42883'||/could not find the function/i.test(e.message||''));
 // uid: di chi sono i dati; t: quando sono arrivati dal server (0 = mai); pend: codice del link in attesa dell'accesso; info: {nome, percorsi} del link
-export const EN={uid:null,perc:[],tutti:false,solo:null,vetr:[],enti:[],t:0,pend:null,info:null,dom:null,missing:false,err:'',msg:'',busy:false};
+export const EN={uid:null,perc:[],tutti:false,solo:null,vetr:[],enti:[],t:0,pend:null,info:null,dom:null,missing:false,err:'',msg:'',busy:false,badge:[],priv:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
  EN.uid=o.uid||null;EN.perc=Array.isArray(o.perc)?o.perc:[];EN.tutti=!!o.tutti;EN.solo=Array.isArray(o.solo)?o.solo:null;EN.vetr=Array.isArray(o.vetr)?o.vetr:[];EN.enti=Array.isArray(o.enti)?o.enti:[];EN.t=+o.t||0;
- EN.pend=/^[A-Z0-9]{8}$/.test(o.pend||'')?o.pend:null;EN.info=o.info&&typeof o.info==='object'?o.info:null;EN.dom=o.dom&&typeof o.dom==='object'?o.dom:null;}}catch(e){}
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:EN.uid,perc:EN.perc,tutti:EN.tutti,solo:EN.solo,vetr:EN.vetr,enti:EN.enti,t:EN.t,pend:EN.pend,info:EN.info,dom:EN.dom}));}catch(e){}};
+ EN.pend=/^[A-Z0-9]{8}$/.test(o.pend||'')?o.pend:null;EN.info=o.info&&typeof o.info==='object'?o.info:null;EN.dom=o.dom&&typeof o.dom==='object'?o.dom:null;
+ EN.badge=Array.isArray(o.badge)?o.badge:[];EN.priv=o.priv&&typeof o.priv==='object'?o.priv:{};}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:EN.uid,perc:EN.perc,tutti:EN.tutti,solo:EN.solo,vetr:EN.vetr,enti:EN.enti,t:EN.t,pend:EN.pend,info:EN.info,dom:EN.dom,badge:EN.badge,priv:EN.priv}));}catch(e){}};
 // link d'ingresso: ?ente=<codice>. Si legge una volta all'avvio e si toglie dall'indirizzo.
 {
  const q=new URLSearchParams(location.search),c=norm(q.get('ente'));
@@ -117,18 +120,58 @@ export async function loadEnti(force){
  if(!configured)return;
  const u=uid(),prima=sig();
  // senza utente si svuota solo se non c'è un account in attesa: all'avvio l'accesso può arrivare dopo (il marchio non deve sparire per un attimo)
- if(!u){if(!lastAccount()&&!hasSession()&&(EN.uid!==null||EN.perc.length||EN.enti.length)){EN.uid=null;EN.perc=[];EN.tutti=false;EN.solo=null;EN.vetr=[];EN.enti=[];EN.t=0;store();}}
+ if(!u){if(!lastAccount()&&!hasSession()&&(EN.uid!==null||EN.perc.length||EN.enti.length)){EN.uid=null;EN.perc=[];EN.tutti=false;EN.solo=null;EN.vetr=[];EN.enti=[];EN.t=0;EN.badge=[];EN.priv={};store();}}
  else if(online()&&A.sb&&(force||EN.uid!==u||Date.now()-EN.t>600000)){
   const {data,error}=await A.sb.rpc('dextera_miei_percorsi');
   if(uid()!==u)return;
-  if(error){EN.missing=missing(error);if(EN.uid!==u){EN.uid=u;EN.perc=[];EN.tutti=false;EN.solo=null;EN.vetr=[];EN.enti=[];EN.t=0;}}
+  if(error){EN.missing=missing(error);if(EN.uid!==u){EN.uid=u;EN.perc=[];EN.tutti=false;EN.solo=null;EN.vetr=[];EN.enti=[];EN.t=0;EN.badge=[];EN.priv={};}}
   else{EN.missing=false;EN.uid=u;EN.perc=Array.isArray(data?.percorsi)?data.percorsi:[];EN.tutti=!!data?.tutti;EN.solo=Array.isArray(data?.solo)?data.solo:null;EN.vetr=Array.isArray(data?.vetrina)?data.vetrina:[];EN.enti=Array.isArray(data?.enti)?data.enti:[];EN.t=Date.now();}
   store();
+  extra(u);
  }
  if(sig()!==prima)H.cambiato();else avvisa();ult=eff();
  aggiornaMarchio();
  H.redraw();
 }
+/* ---------- v0.200.0: badge degli enti e informativa dell'ente ---------- */
+// non blocca l'avvio: badge degli enti (per il profilo) e informative da leggere; col server di prima non fa nulla
+async function extra(u){
+ if(!A.sb||!online())return;
+ try{const {data,error}=await A.sb.rpc('dextera_miei_badge_ente');
+  if(uid()!==u)return;
+  if(!error){EN.badge=Array.isArray(data)?data:[];store();H.redraw();try{dispatchEvent(new Event('dextera-ebadge'));}catch(e){}}}catch(e){}
+ const val=EN.enti.filter(e=>e&&e.valido!==false),priv={};
+ for(const e of val){try{const {data,error}=await A.sb.rpc('dextera_ente_privacy',{p_ente:e.id});if(error){if(missing(error))return;continue;}
+  if(data)priv[e.id]={nome:String(data.nome||e.nome||''),testo:data.testo||'',il:data.il||null,letta:data.letta_il||null};}catch(e){}}
+ if(uid()!==u)return;
+ EN.priv=priv;store();H.redraw();
+ const da=val.find(e=>daLeggere(e.id));if(da)apriPrivacy(da.id,true);
+}
+// l'informativa dell'ente va letta (c'è un testo e non è stata letta dopo l'ultima modifica)?
+export const daLeggere=id=>{const p=EN.priv[id];return !!(p&&p.testo&&(!p.letta||(p.il&&p.letta<p.il)));};
+let pdlg=null,popener=null;const vista=new Set();
+export function apriPrivacy(id,obbligo){
+ const p=EN.priv[id];if(!p||!p.testo)return;
+ if(obbligo){const k=id+'|'+p.il;if(vista.has(k))return;vista.add(k);}
+ if(!pdlg){pdlg=document.createElement('dialog');pdlg.className='acqdlg';pdlg.setAttribute('aria-labelledby','epv-t');document.body.appendChild(pdlg);
+  pdlg.addEventListener('close',()=>{try{popener&&popener.focus();}catch(e){}});
+  pdlg.addEventListener('click',async e=>{const b=e.target.closest('[data-epv]');if(!b)return;
+   if(b.dataset.epv==='no'){pdlg.close();return;}
+   const er=pdlg.querySelector('.acqerr');b.disabled=true;
+   try{const {data,error}=await A.sb.rpc('dextera_ente_privacy_letta',{p_ente:b.dataset.id});
+    if(error)throw error;const q=EN.priv[b.dataset.id];if(q){q.letta=data||new Date().toISOString();store();}pdlg.close();H.redraw();}
+   catch(x){b.disabled=false;er.textContent=online()?'Non riuscito: riprova tra poco.':'Serve la connessione.';er.hidden=false;}});}
+ popener=document.activeElement;
+ const leggi=daLeggere(id);
+ pdlg.innerHTML=`<div class="acqbox"><h2 id="epv-t">🔒 Informativa privacy · ${esc(p.nome)}</h2>
+  ${leggi?`<p class="small">${esc(p.nome)} è il titolare dei dati che tratta come tuo ente di formazione. Leggi la sua informativa.</p>`:''}
+  <div class="eprivt" tabindex="0">${esc(p.testo)}</div>
+  <p class="small mut">${p.il?'Aggiornata il '+new Date(p.il).toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'})+'. ':''}${p.letta&&!leggi?'L\'hai letta il '+new Date(p.letta).toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'})+'.':''}</p>
+  <p class="acqerr" role="alert" hidden></p>
+  <div class="acqrow">${leggi&&A.sb?`<button class="btn acc" data-epv="si" data-id="${esc(id)}">Ho letto l'informativa</button><button class="btn alt" data-epv="no">Più tardi</button>`:'<button class="btn alt" data-epv="no">Chiudi</button>'}</div></div>`;
+ pdlg.showModal();
+}
+
 // nome dell'ente del link, anche senza account (per dire «accedi per entrare in …»)
 async function infoLink(){
  if(!EN.pend||EN.info||!configured||!online())return;
@@ -179,8 +222,8 @@ export function entiHtml(){
  }
  if(EN.missing)return '<p class="mut">Gli enti non sono ancora attivi sul server.</p>';
  const rows=EN.enti.map(e=>`<li class="clrow"><div><b>${esc(e.nome)}</b><small class="mut">${e.valido?'':'Contratto non attivo · '}${(e.percorsi||[]).length} ${(e.percorsi||[]).length===1?'galassia':'galassie'}</small></div>
-  <button type="button" class="chip" data-set="en-esci" data-id="${esc(e.id)}" aria-label="Esci dall'ente ${esc(e.nome)}">Esci</button></li>`).join('');
- return `<p class="mut">Con il codice del tuo ente trovi in «Cosa studi?» le galassie che ha preparato per te. Le persone dell'ente che lo gestiscono vedono il tuo nome utente, il nome e cognome dei dati personali (se li hai messi), XP e ultima attività. Non vedono la tua email.</p>
+  <span>${EN.priv[e.id]?.testo?`<button type="button" class="chip" data-set="en-priv" data-id="${esc(e.id)}" aria-label="Informativa privacy di ${esc(e.nome)}">${daLeggere(e.id)?'🔴 ':''}Informativa</button> `:''}<button type="button" class="chip" data-set="en-esci" data-id="${esc(e.id)}" aria-label="Esci dall'ente ${esc(e.nome)}">Esci</button></span></li>`).join('');
+ return `<p class="mut">Con il codice del tuo ente trovi in «Cosa studi?» le galassie che ha preparato per te. Sei uno studente dell'ente: il suo referente vede la tua scheda (nome utente, email, dati personali se li hai messi, XP, progressi, partite e badge) e può toglierti dall'ente; gli altri collaboratori dell'ente vedono nome utente, XP e ultima attività. Ogni ente ha la sua informativa privacy.</p>
   ${rows?`<ul class="cllist">${rows}</ul>`:'<p class="mut">Non sei in nessun ente.</p>'}
   <form class="clform" data-set="en-form"><label for="en-cod">Codice dell'ente</label><div class="clin"><input id="en-cod" name="cod" autocomplete="off" autocapitalize="characters" maxlength="10" inputmode="text" placeholder="ES. K7QW3MZP" value="${esc(EN.pend||'')}"><button type="submit" class="btn"${EN.busy?' disabled':''}>Entra</button></div></form>
   <p class="mut" role="status" aria-live="polite">${EN.err?'⚠️ '+esc(EN.err):EN.msg?'✅ '+esc(EN.msg):''}</p>`;

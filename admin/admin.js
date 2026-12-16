@@ -10,7 +10,7 @@ import {captcha} from '../js/captcha.js';
 import {qr} from '../js/qr.js';
 import {NOMI} from '../js/nomi.js';
 import {startTour,tourOpen} from '../js/guida.js';
-import {BADGE_DATI,TIPI_NOMI} from '../js/badge-dati.js';
+import {BADGE_DATI,TIPI_NOMI,AMBITO_ANATOMIA} from '../js/badge-dati.js';
 import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick} from './studia.js';
 import {initAccount,loadAccount,accountHtml,accountSubmit,accountInput,accountChange,accountClick} from './account.js';
 import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,messaggiClick,messaggioA} from './messaggi.js';
@@ -22,6 +22,7 @@ import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit} fro
 import {initOfferta} from './offerta.js';
 import {initScambio} from './scambio.js';
 import {initCasate,casateClick,casateSubmit,casateChange,setReloadDextera} from './casate.js';
+import {initStudenti,studClick,studSubmit,studChange} from './studenti.js';
 import {installa as installaVai,arriva,dissolvi} from './vai.js';
 installaVai(); // v0.197.0: spostamenti dolci, lo schermo sulla sezione (admin/vai.js)
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
@@ -863,6 +864,13 @@ function regHtml(){
      <div class="row"><button class="btn acc">Aggiungi alla bozza</button></div></form></details></section>
   <section class="box" aria-labelledby="rg-v"><h2 id="rg-v">Versioni pubblicate</h2>${vHtml}</section>`;
 }
+// v0.200.0: dove si vede il badge (Dextera o un ente, secondo le galassie di quel mondo)
+function ambSel(v){
+ const G=Object.entries(V.percorsi||{}),o=[['generale','Ovunque (generale)'],['anatomia','Solo dove ci sono corsi di anatomia'],...G.map(([id,n])=>['galassia:'+id,'Solo nella galassia '+n])];
+ if(v&&!o.some(x=>x[0]===v))o.push([v,v]);
+ return `<label class="f">Dove si vede<select name="ambito">${o.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+   <p class="small mut">Nell'app di Dextera e in ogni ente si vedono solo i badge delle galassie di quel mondo (nei profili e negli avvisi).</p>`;
+}
 function badgeItem(id,pb){
  const R=V.rg,d=BDEF[id],o=R.badge[id]||{},dx=!d,b={...(d||{}),...o},pubHas=id in pb,mod=dx?!same(o,pb[id]||null):Object.keys(o).length>0;
  const off=b.attivo===false,f=(n,label,extra='')=>`<label class="f">${label}<input type="text" name="${n}" value="${esc(b[n]??'')}" ${extra}></label>`;
@@ -873,6 +881,7 @@ function badgeItem(id,pb){
    ${f('icon','Icona','maxlength="16"')}${f('name','Nome','maxlength="60"')}${f('desc','Descrizione','maxlength="200"')}
    ${dx?`<label class="f">Che cosa conta<select name="tipo">${Object.entries(TIPI_NOMI).map(([k,t])=>`<option value="${k}"${b.tipo===k?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`:''}
    ${f('soglia','Soglia','inputmode="numeric"')}${f('title','Titolo per il profilo (facoltativo)','maxlength="60"')}
+   ${ambSel(b.ambito||(d&&AMBITO_ANATOMIA.includes(id)?'anatomia':'generale'))}
    <label class="ck"><input type="checkbox" name="attivo"${off?'':' checked'}> Attivo (si può ancora guadagnare)</label>
    <div class="row">${d&&Object.keys(o).length?'<button type="button" class="btn" data-a="rgbdef">Rimetti come nel codice</button>':''}${dx&&!pubHas?'<button type="button" class="btn bad" data-a="rgbdel">Togli dalla bozza</button>':''}</div>
    ${dx&&pubHas?'<p class="small mut">È già pubblicato: per non darlo più spegnilo (chi l\'ha preso lo tiene).</p>':''}</form></details>`;
@@ -901,11 +910,12 @@ function badgeForm(form,changed){
  let desc=val('desc');
  // soglia cambiata e descrizione con il numero di prima: si aggiorna anche il numero nel testo
  if(changed==='soglia'&&prev.soglia!==soglia&&desc===prev.desc&&new RegExp('\\b'+prev.soglia+'\\b').test(desc))desc=desc.replace(new RegExp('\\b'+prev.soglia+'\\b'),String(soglia));
- const cur={icon:val('icon'),name:val('name'),desc,soglia,title:val('title')||'',attivo:form.attivo.checked};
+ const cur={icon:val('icon'),name:val('name'),desc,soglia,title:val('title')||'',attivo:form.attivo.checked,ambito:val('ambito')||'generale'};
+ const amb0=d&&AMBITO_ANATOMIA.includes(id)?'anatomia':'generale';
  if(!cur.icon||!cur.name||!cur.desc){status('Icona, nome e descrizione non possono restare vuoti.',true);return;}
- if(d){const o={};for(const k of ['icon','name','desc','soglia','title'])if(cur[k]!==(d[k]??''))o[k]=cur[k];if(!cur.attivo)o.attivo=false;
+ if(d){const o={};for(const k of ['icon','name','desc','soglia','title'])if(cur[k]!==(d[k]??''))o[k]=cur[k];if(!cur.attivo)o.attivo=false;if(cur.ambito!==amb0)o.ambito=cur.ambito;
   if(Object.keys(o).length)R.badge[id]=o;else delete R.badge[id];}
- else{const o={tipo:form.tipo.value,soglia,name:cur.name,desc:cur.desc,icon:cur.icon};if(cur.title)o.title=cur.title;if(!cur.attivo)o.attivo=false;R.badge[id]=o;}
+ else{const o={tipo:form.tipo.value,soglia,name:cur.name,desc:cur.desc,icon:cur.icon};if(cur.title)o.title=cur.title;if(!cur.attivo)o.attivo=false;if(cur.ambito!=='generale')o.ambito=cur.ambito;R.badge[id]=o;}
  R.openB=id;dirty();const fo=document.activeElement?.name;render();
  const nf=document.querySelector(`.bform[data-bid="${CSS.escape(id)}"]`);nf?.[fo]?.focus();
  say('Badge «'+cur.name+'» cambiato'+(desc!==val('desc')?' (descrizione aggiornata con la nuova soglia)':'')+': ricordati di salvare la bozza.');
@@ -966,7 +976,7 @@ document.addEventListener('change',e=>{
  const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
 });
 
-document.addEventListener('change',e=>{if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
+document.addEventListener('change',e=>{if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia')studiaChange(e.target);if(V.tab==='str')strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='dex'&&e.target.matches){dexToggle(e.target);return;}if(V.tab==='str'&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
 document.addEventListener('input',e=>{if(accountInput(e.target))return;if(iscrInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia')studiaInput(e.target);if(V.tab==='str')strutturaInput(e.target);});
 
@@ -980,6 +990,7 @@ document.addEventListener('submit',async e=>{
   if(error){showLogin(errText(error));say('');return;}
   V.user=data.user;await gate();return;}
  if(f.getAttribute('id')==='ksform'){e.preventDefault();casateSubmit(f);return;}
+ if(/^sd(bform|pform|addf)$/.test(f.getAttribute('id')||'')){e.preventDefault();studSubmit(f);return;}
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(iscrSubmit(f)){e.preventDefault();return;}
  if(entiSubmit(f)){e.preventDefault();return;}
@@ -1009,6 +1020,7 @@ document.addEventListener('click',async e=>{
  if(a==='back'){e.preventDefault();await indietro();return;}
  if(a==='menu'){V.menu=!V.menu;render();document.querySelector('[data-a=menu]')?.focus();if(V.menu)document.querySelector('#nav [aria-pressed=true]')?.focus();return;}
  if(a.startsWith('ks')){e.preventDefault();await casateClick(a,b);return;}
+ if(a.startsWith('sd')){e.preventDefault();await studClick(a,b);return;}
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
  if(a.startsWith('is')){e.preventDefault();await iscrClick(a,b);return;}
@@ -1080,6 +1092,7 @@ initLms({V,$,esc,day,dt,N,status,say,errText,render:()=>render(),loadUser:id=>lo
 initStruttura({V,$,esc,day,status,say,errText,render:()=>render()});
 initScambio({V,$,esc,day,status,say,errText,render:()=>render()});
 initCasate({V,$,esc,day,status,say,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});setReloadDextera(()=>loadCasate(true));
+initStudenti({V,$,esc,day,status,say,errText,render:()=>render(),openEnte:(id)=>openEnte(id),N:x=>Number(x||0).toLocaleString('it-IT')});
 initPacchetti({V,$,esc,day,status,say,errText,render:()=>render()});
 initDex({V,$,esc,day,status,say,errText,render:()=>render()});
 initSegr({V,$,esc,day,dt,status,say,errText,render:()=>render()});

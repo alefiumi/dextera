@@ -207,6 +207,28 @@ Scelte dell'autore (16/12/2026): ordine **A, poi C, poi B**; vetrina **sul domin
 **Fatto C1 (v0.199.0)**: mondi separati sul server, casate dell'ente con gestione e smistamento, classifiche e amicizie per mondo (file SQL
 `20270120090000_dextera_mondi.sql`). Resta **C2**: badge con ambito, profilo per ente, riepilogo degli studenti per il referente.
 
+**Decisioni dell'autore del 16/12/2026 su C2**:
+- Badge dell'ente: con tipo e soglia (contati nelle galassie dell'ente) **e anche a mano** (il referente o un amministratore li assegna a persone
+  scelte, es. «Miglior tutor del mese»).
+- Nel profilo dentro un ente livello e XP sono quelli delle **sole galassie dell'ente**; su Dextera resta il totale.
+- Il **referente è l'amministratore dell'ente** nella gestione ordinaria e straordinaria, dentro ciò che amministratori e super amministratore di
+  Dextera impostano (configurazioni del contratto). Gli studenti sono dell'ente: il referente vede la loro **scheda completa, email compresa**,
+  e li iscrive e disiscrive. Ogni ente ha una sua **parte privacy dedicata e personalizzabile** (è un ente di formazione, titolare dei dati dei
+  suoi studenti). Più avanti il referente avrà utenti dell'**amministrazione** e **docenti / learning development manager**.
+
+**Fatto C2 (v0.200.0)**, file SQL `20270121090000_dextera_ente_c2.sql`:
+- **Ambito dei badge** di Dextera (generale, anatomia, galassia): nel profilo e negli avvisi solo quelli delle galassie del mondo in cui si è; quelli di
+  anatomia (maestria, 3D, casi clinici, Giramondo) solo dove una galassia ha corsi di anatomia. Si cambia in Regole e badge («Dove si vede»).
+- **Badge dell'ente** (scheda dell'ente → «🏅 Badge»): con tipo e soglia (si prendono nell'app; XP contati nelle galassie dell'ente) o a mano (il
+  referente li dà e li toglie, con notifica). Tabelle proprie (`dextera_ente_badge`, `dextera_ente_badge_assegnati`), non quelle in comune con BodyMania.
+- **Profilo nell'ente**: livello e XP delle sole galassie dell'ente (anche nell'intestazione), badge del mondo e dell'ente, niente Maestria di
+  anatomia dove l'ente non ha anatomia.
+- **Referente amministratore dell'ente**: vede le email (membri e staff), aggiunge persone con l'email del loro account, «📋 Studenti» con il
+  riepilogo di tutti i dati (CSV) e la scheda completa di ogni studente, «Togli dall'ente».
+- **Informativa dell'ente** («🔒 Privacy»): testo del referente; l'app la mostra a chi è nell'ente finché non la dichiara letta (e di nuovo quando
+  cambia); si rilegge da Impostazioni → Enti.
+Restano per il rilascio **D**: ruoli sotto il referente (amministrazione, docenti / learning development manager) e configurazioni del contratto.
+
 ### Rilascio B: galassie a pagamento
 - Una galassia «a pagamento» si apre con un'iscrizione attiva a una delle sue **offerte** (le tabelle di iscrizioni, rate e Stripe ci sono già);
   più offerte = più **versioni** (annuale, con tutor…) con prezzi diversi.

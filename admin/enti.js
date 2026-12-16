@@ -16,6 +16,7 @@ import {qr} from '../js/qr.js';
 import {loadOfferta,offertaHtml,offertaManca,offertaClick,offertaSubmit} from './offerta.js';
 import {scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 import {inCestino,archivioHtml,loadArchivio} from './archivio.js'; // v0.204.0: le voci nel cestino non si elencano
+import {nascosteDi} from './permessi.js'; // v0.208.0: voci tolte dal super amministratore
 import {initRuoli,puo,funz,contrattoHtml,staffHtml,classiHtml,loadClassiEnte,ruoliClick,ruoliChange,ruoliSubmit,RUOLI} from './enti-ruoli.js'; // v0.205.0: rilascio D
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
 export const SQL_ENTI='supabase/migrations/20270104090000_dextera_enti.sql';
@@ -88,11 +89,11 @@ const solo=()=>!!H.V.enteStaff&&!H.V.segrOrAdmin;
    Referente: tutto tranne il marchio; amministrazione: persone, studenti, privacy, incassi; LDM: classi, casate, badge, archivio, cosa si vede;
    collaboratore: panoramica e studenti in sola lettura. Il server controlla comunque ogni funzione (private.ente_puo). */
 export function sezioniEnte(d){
- const adm=d?.mio_ruolo==='admin',ref=adm||d?.mio_ruolo==='referente',P=p=>puo(d,p);
+ const adm=d?.mio_ruolo==='admin',ref=adm||d?.mio_ruolo==='referente',P=p=>puo(d,p),N=solo()?nascosteDi(H.V,d?.mio_ruolo):[];
  return [['gen',solo()?'📊':'🏢',solo()?'Panoramica':'Ente e contratto'],...(ref||P('studenti')?[['pers','👥','Persone e staff']]:[]),
   ...(P('leggi_studenti')?[['stud','📋','Studenti']]:[]),...(P('classi')?[['cls','🏫','Classi']]:[]),...(P('casate')?[['cas','✨','Casate']]:[]),
   ...(P('badge')?[['badge','🏅','Badge']]:[]),...(ref||P('studenti')?[['priv','🔒','Privacy']]:[]),...(P('contenuti')?[['arc','🗄','Archivio']]:[]),
-  ...(ref||P('offerta')?[['vista','🌐','Cosa si vede']]:[]),...(adm?[['marchio','🎨','Marchio e app']]:[]),...(adm||d?.incassa&&P('pagamenti')?[['soldi','🧾','Incassi']]:[])];
+  ...(ref||P('offerta')?[['vista','🌐','Cosa si vede']]:[]),...(adm?[['marchio','🎨','Marchio e app']]:[]),...(adm||d?.incassa&&P('pagamenti')?[['soldi','🧾','Incassi']]:[])].filter(x=>x[0]==='gen'||!N.includes(x[0]));
 }
 // menu di chi lavora nell'ente: i suoi enti e le sezioni di quello aperto (null finché l'elenco non c'è)
 export function enteMenu(){

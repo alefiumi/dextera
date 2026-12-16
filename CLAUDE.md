@@ -207,6 +207,12 @@ Dove questo file e la specifica differiscono, vale la specifica.
   `20270125090000_dextera_gestionale_ruoli.sql` da applicare dopo la pubblicazione: permesso `leggi_studenti` (referente, amministrazione,
   collaboratore) per elenco e scheda degli studenti; email, matricola e anagrafica solo a referente e amministrazione dell'ente
   (`private.ente_dati_personali`). Prove: `gestionale_ruoli_rls.mjs` (PGlite) e `gestionale_menu.mjs` nelle note.
+  v0.208.0: «🔐 Ruoli e permessi» (gruppo Impostazioni, `admin/permessi.js`, solo super amministratore): per amministratore, segreteria,
+  referente, amministrazione, LDM e collaboratore si tolgono voci del menu (tabella `dextera_gestionale_conf.nascoste`, voci possibili per
+  ruolo in `private.gestionale_voci()`; cruscotto e panoramica dell'ente non si tolgono; il super vede sempre tutto). Solo il menu: i permessi
+  del server restano quelli del ruolo. Di serie all'amministratore mancano Struttura, Universo, Pacchetti (come la v0.207.0, anche senza il file).
+  `vede()` in `admin/admin.js` e `sezioniEnte()` in `admin/enti.js` leggono `V.gconf`. SQL `20270126090000_dextera_gestionale_permessi.sql`
+  da applicare dopo la pubblicazione. Prove: `permessi_rls.mjs` (PGlite) e `gestionale_menu.mjs` nelle note.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

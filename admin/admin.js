@@ -23,6 +23,7 @@ import {initOfferta} from './offerta.js';
 import {initScambio} from './scambio.js';
 import {initCasate,casateClick,casateSubmit,casateChange,setReloadDextera} from './casate.js';
 import {initStudenti,studClick,studSubmit,studChange} from './studenti.js';
+import {initPermessi,permessiHtml,permessiClick,permessiSubmit,nascosteDi} from './permessi.js'; // v0.208.0
 import {initArchivio,archivioHtml,loadArchivio,loadCestino,archivioClick,archivioChange,archivioInput,archivioSubmit} from './archivio.js';
 import {installa as installaVai,arriva,dissolvi} from './vai.js';
 installaVai(); // v0.197.0: spostamenti dolci, lo schermo sulla sezione (admin/vai.js)
@@ -44,7 +45,7 @@ const PK='dextera-admin';
 const pref=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){return {};}})();
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V.filt,rf:V.rf}));}catch(e){}};
 
-const TABS=['dash','uni','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','dex','reg','msg','log','arc'];
+const TABS=['perm','dash','uni','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','dex','reg','msg','log','arc'];
 const V={sb:null,user:null,tab:TABS.includes(pref.tab)?pref.tab:'dash',chosen:TABS.includes(pref.tab),g2:null,teacher:false,menu:false,filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
  q:'',res:null,sel:null,det:null,seg:null,conta:null,percorsi:{},busy:false,
  rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null,rg:null,st:null,sbl:null};
@@ -173,8 +174,8 @@ async function checkStaff(){
  const {data,error}=await V.sb.rpc('dextera_staff');
  if(error){showNo(errText(error));return;}
  V.segr=!!data&&data.ruolo==='segreteria';V.super=!!data&&data.ruolo==='admin'&&data.super===true;V.segrOrAdmin=!!data&&['admin','segreteria'].includes(data.ruolo);
- if(V.segr&&!SEGR_TABS.includes(V.tab))V.tab='dash';
- if(!V.super&&SUPER_TABS.includes(V.tab))V.tab='dash';
+ {const g=await V.sb.rpc('dextera_gestionale_conf');V.gconf=g.error||!g.data?null:g.data;} // v0.208.0: voci del menu per ruolo
+ if(V.segrOrAdmin&&!vede(V.tab))V.tab='dash';
  if(!data||!['admin','segreteria'].includes(data.ruolo)){
   // un docente di una classe (anche senza ruolo nel gestionale) vede solo «Le mie classi»
   // v0.176.0: anche una persona dello staff di un ente (referente o collaboratore) vede solo «Il mio ente» (admin/enti.js)
@@ -237,19 +238,23 @@ const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Universo',[['uni','�
  ['Contenuti',[['str','🧭','Struttura'],['studia','📚','Studia'],['rev','✍️','Revisioni'],['segn','🚩','Segnalazioni'],['dex','🪐','DEX'],['reg','⚙️','Regole e badge']]],
  ['Persone',[['utenti','👥','Utenti'],['nacc','➕','Nuovi account'],['classi','🏫','Classi'],['doc','📄','Documenti'],['att','🏅','Attestati'],['cas','🏠','Casate'],['stag','📅','Stagioni']]],
  ['Comunicazione',[['msg','✉️','Messaggi'],['log','📜','Registro']]],
- ['Archivio',[['arc','🗄','Archivio e cestino']]]]; // v0.204.0
+ ['Archivio',[['arc','🗄','Archivio e cestino']]],
+ ['Impostazioni',[['perm','🔐','Ruoli e permessi']]]]; // v0.204.0; v0.208.0: Ruoli e permessi
 // segreteria: persone, classi, messaggi e registro (il server le nega il resto)
 const SEGR_TABS=['dash','utenti','nacc','classi','enti','isc','doc','att','msg','log'];
 // v0.172.1 (scelta dell'autore): le battute di DEX solo per il super amministratore (anche sul server: private.solo_superadmin)
-// v0.207.0 (scelta dell'autore del 16/12/2026): anche Struttura, Universo e Pacchetti solo nel menu del super amministratore
-const SUPER_TABS=['dex','str','uni','pk'];
+// v0.207.0 (scelta dell'autore del 16/12/2026): Struttura, Universo e Pacchetti fuori dal menu dell'amministratore; dalla v0.208.0 lo decide
+// il super amministratore in «🔐 Ruoli e permessi» (dextera_gestionale_conf: voci nascoste per ruolo; senza il file valgono quelle della v0.207.0)
+const SUPER_TABS=['dex','perm'];
+const ruoloDx=()=>V.super?null:V.segr?'segreteria':V.segrOrAdmin?'admin':null;
+const vede=k=>V.super||(!SUPER_TABS.includes(k)&&(!V.segr||SEGR_TABS.includes(k))&&(k==='dash'||!nascosteDi(V,ruoloDx()).includes(k)));
 const ridotto=()=>(V.teacher||!!V.enteStaff)&&!V.segrOrAdmin;
 // v0.207.0: chi lavora nell'ente ha nel menu i suoi enti (se più d'uno) e le sezioni di quello aperto ('eo:<id>', 'es:<sezione>')
 function enteNav(){
  const M=enteMenu();if(!M)return [['Ente',[['enti','🏢',V.enteStaff.length===1?'Il mio ente':'I miei enti']]]];
  return [...(M.list.length>1?[['I miei enti',M.list.map(x=>['eo:'+x.id,'🏢',x.nome])]]:[]),...(M.open&&M.items.length?[[M.nome||'Ente',M.items.map(([k,ic,t])=>['es:'+k,ic,t])]]:[])];
 }
-const navList=()=>ridotto()?[...(V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:[]),...(V.enteStaff?enteNav():[])]:V.segr?NAV.map(([g,it])=>[g,it.filter(x=>SEGR_TABS.includes(x[0]))]).filter(g=>g[1].length):V.super?NAV:NAV.map(([g,it])=>[g,it.filter(x=>!SUPER_TABS.includes(x[0]))]);
+const navList=()=>ridotto()?[...(V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:[]),...(V.enteStaff?enteNav():[])]:NAV.map(([g,it])=>[g,it.filter(x=>vede(x[0]))]).filter(g=>g[1].length);
 const TNAME=Object.fromEntries(NAV.flatMap(g=>g[1].map(([k,ic,t])=>[k,ic+' '+t])));
 function navExtra(k){
  const c=V.conta||{},n=(c.errori||0)+(c.gruppi||0);
@@ -304,7 +309,7 @@ function guidaVista(){try{const v=JSON.parse(localStorage.getItem(guidaKey())||'
 function runGuida(come){
  if(tourOpen()||!V.user)return;
  const menu0=V.menu,openMenu=()=>{if(innerWidth<900&&!V.menu){V.menu=true;render();}};
- const steps=(ridotto()?GUIDA_DOC.filter(s=>!s.k||(s.k==='enti'?!!V.enteStaff:s.k==='classi'&&!!V.teacher)):V.segr?GUIDA.filter(s=>!s.k||SEGR_TABS.includes(s.k)).map(s=>s.k==='utenti'?{...s,x:SEGR_UTENTI}:s.k==='nacc'?{...s,x:'Crea gli account di studenti e docenti delle classi, uno alla volta o da un elenco CSV, con una password temporanea da consegnare. Puoi metterli subito in una classe e iscriverli a un\'offerta.'}:s):V.super?GUIDA:GUIDA.filter(s=>!SUPER_TABS.includes(s.k))).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
+ const steps=(ridotto()?GUIDA_DOC.filter(s=>!s.k||(s.k==='enti'?!!V.enteStaff:s.k==='classi'&&!!V.teacher)):V.segr?GUIDA.filter(s=>!s.k||vede(s.k)).map(s=>s.k==='utenti'?{...s,x:SEGR_UTENTI}:s.k==='nacc'?{...s,x:'Crea gli account di studenti e docenti delle classi, uno alla volta o da un elenco CSV, con una password temporanea da consegnare. Puoi metterli subito in una classe e iscriverli a un\'offerta.'}:s):GUIDA.filter(s=>!s.k||vede(s.k))).map(s=>({...s,el:s.el||(s.k?navSel(s.k):null),before:s.k||s.el?openMenu:null}));
  startTour({steps,label:'Guida del gestionale',fallback:()=>[...document.querySelectorAll('#nav [data-a=guida],[data-a=menu]')].find(e=>e.getClientRects().length),onEnd:why=>{
   try{localStorage.setItem(guidaKey(),JSON.stringify({v:GUIDA_V,t:new Date().toISOString(),come:come==='prima'?why:come}));}catch(e){}
   if(V.menu!==menu0){V.menu=menu0;render();}
@@ -360,7 +365,7 @@ function draw(){
  const em=ridotto()&&V.tab==='enti'?enteMenu():null,es=em?.open?em.items.find(x=>x[0]===em.sub):null;
  const cur=ridotto()?(V.tab==='enti'?(es?es[1]+' '+(em.nome?em.nome+' · ':'')+es[2]:'🏢 '+(V.enteStaff?.length===1?'Il mio ente':'I miei enti')):'🏫 Le mie classi'):TNAME[V.tab]||'';
  const body=ridotto()?(V.tab==='enti'?entiHtml():classiHtml()):V.tab==='enti'?entiHtml():V.tab==='uni'?universoHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
-  :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():V.tab==='arc'?archivioHtml():segHtml();
+  :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():V.tab==='arc'?archivioHtml():V.tab==='perm'?permessiHtml(TNAME):segHtml();
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
   <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>{const M=k.slice(0,3),x=k.slice(3),on=M==='es:'?V.tab==='enti'&&V.en?.sub===x:M==='eo:'?V.tab==='enti'&&V.en?.open===x:V.tab===k;
    return `<li><button ${M==='es:'?`data-a="esub" data-v="${esc(x)}"`:M==='eo:'?`data-a="eopen" data-id="${esc(x)}"`:`data-a="tab" data-v="${k}"`} aria-pressed="${on}"${on?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`;}).join('')}</ul>`).join('')}
@@ -1005,6 +1010,7 @@ document.addEventListener('submit',async e=>{
   V.user=data.user;await gate();return;}
  if(f.getAttribute('id')==='ksform'){e.preventDefault();casateSubmit(f);return;}
  if(f.getAttribute('id')==='czgiorni'){e.preventDefault();archivioSubmit(f);return;}
+ if(f.getAttribute('id')==='pmform'){e.preventDefault();permessiSubmit(f);return;}
  if(/^sd(bform|pform|addf)$/.test(f.getAttribute('id')||'')){e.preventDefault();studSubmit(f);return;}
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(iscrSubmit(f)){e.preventDefault();return;}
@@ -1036,6 +1042,7 @@ document.addEventListener('click',async e=>{
  if(a==='menu'){V.menu=!V.menu;render();document.querySelector('[data-a=menu]')?.focus();if(V.menu)document.querySelector('#nav [aria-pressed=true]')?.focus();return;}
  if(a.startsWith('ks')){e.preventDefault();await casateClick(a,b);return;}
  if(a.startsWith('cz')){e.preventDefault();await archivioClick(a,b);return;}
+ if(a.startsWith('pm')){e.preventDefault();await permessiClick(a,b);return;}
  if(a.startsWith('sd')){e.preventDefault();await studClick(a,b);return;}
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
@@ -1073,7 +1080,7 @@ document.addEventListener('click',async e=>{
 // cambio di sezione (menu, e dall'Universo verso enti, struttura e DEX con o: {ente, sub, nuovo, scope})
 // v0.194.0: chi passa da una sezione all'altra con un link (non dal menu) trova «← Torna a …» (V.back: sezione, scorrimento, pulsante da cui era partito)
 async function goTab(t,o={}){
- if(!V.super&&SUPER_TABS.includes(t)){status('Questa sezione la vede solo il super amministratore.',true);return;} // v0.207.0
+ if(V.segrOrAdmin&&!vede(t)){status(SUPER_TABS.includes(t)?'Questa sezione la vede solo il super amministratore.':'Questa sezione non è tra quelle del tuo ruolo: la sceglie il super amministratore in «Ruoli e permessi».',true);return;} // v0.207.0, v0.208.0
  if(o.link){const fe=o.from&&document.querySelector(o.from);(V.back||(V.back=[])).push({tab:V.tab,y:scrollY,from:o.from||null,ft:fe?Math.round(fe.getBoundingClientRect().top):null});if(V.back.length>10)V.back.shift();}
  else if(!o.indietro)V.back=[];
  V.tab=t;V.chosen=true;V.menu=false;savePref();
@@ -1113,6 +1120,7 @@ initScambio({V,$,esc,day,status,say,errText,render:()=>render()});
 initCasate({V,$,esc,day,status,say,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});setReloadDextera(()=>loadCasate(true));
 initStudenti({V,$,esc,day,status,say,errText,render:()=>render(),openEnte:(id)=>openEnte(id),N:x=>Number(x||0).toLocaleString('it-IT')});
 initArchivio({V,$,esc,day,status,say,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});
+initPermessi({V,esc,status,say,errText,render:()=>render()});
 initPacchetti({V,$,esc,day,status,say,errText,render:()=>render()});
 initDex({V,$,esc,day,status,say,errText,render:()=>render()});
 initSegr({V,$,esc,day,dt,status,say,errText,render:()=>render()});

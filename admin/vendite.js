@@ -15,7 +15,12 @@ const HINT={...HINT_PREZZI,dextera_offerta_galassia:'Questa galassia non è dell
  dextera_prezzo:'Prezzo non valido.',dextera_offerta:'Dati non validi.',dextera_rate_somma:'La somma delle rate deve essere uguale al prezzo.',dextera_rata:'Una rata non è valida.',
  dextera_rate_troppe:'Al massimo 24 rate.',dextera_immediato:'L\'acquisto immediato vuole un prodotto e un prezzo.',dextera_trovata:'Non esiste più: ricarica.',
  dextera_stato:'Questo cambio di stato non è ammesso.',dextera_iban:'IBAN non valido (per il bonifico serve l\'IBAN, per esempio IT60X0542811101000000123456).',
- dextera_metodo_ente:'Un metodo scelto per l\'offerta è spento nei metodi di pagamento dell\'ente.',dextera_immediato_carta:'L\'acquisto immediato si paga con la carta: lascia acceso «Carta e online (Stripe)».',dextera_contratto_funzione:'Gli incassi sono spenti nel contratto dell\'ente.'};
+ dextera_metodo_ente:'Un metodo scelto per l\'offerta è spento nei metodi di pagamento dell\'ente.',dextera_paypal_dati:'Client ID o Secret non validi: copiali da developer.paypal.com → Apps & Credentials (solo lettere, numeri, - e _).',
+ dextera_paypal_credenziali:'PayPal non accetta queste credenziali: controlla Client ID, Secret e la modalità (Sandbox o Live).',
+ dextera_paypal_webhook:'PayPal non ha creato l\'avviso dei pagamenti: riprova fra poco.',dextera_paypal_troppi_webhook:'L\'app PayPal ha già 10 avvisi (webhook): togline uno da developer.paypal.com e riprova.',
+ dextera_paypal_chiave:'Sul server manca il segreto PAYPAL_CHIAVE delle Edge Functions: chiedi a Dextera.',dextera_paypal_non_incassa:'L\'ente non incassa da sé: chiedi a Dextera di attivare gli incassi.',
+ dextera_paypal_scollegato:'PayPal non è collegato.',dextera_permesso:'Non hai il permesso dei pagamenti di questo ente.',
+ dextera_immediato_carta:'L\'acquisto immediato si paga con la carta: lascia acceso «Carta e online (Stripe)».',dextera_contratto_funzione:'Gli incassi sono spenti nel contratto dell\'ente.'};
 const err=e=>HINT[e?.hint]||(missing(e)?'Sul server manca il file '+SQL+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.217.0).':H.errText(e));
 const eur=c=>(Number(c||0)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const euro=c=>eur(c)+' €';
@@ -62,7 +67,35 @@ export function venditeHtml(d,puo){
  </div><div class="vdcol">${x.edit&&puo?formHtml(d.id,x.edit,D,x.pag):''}</div></div>`;
 }
 // v0.218.0: metodi di pagamento dell'ente (permesso dei pagamenti): quali si usano e i dati del bonifico
-const PRONTO={stripe:p=>p.pronti?.stripe?'collegato':'da collegare in 🧾 Incassi',paypal:()=>'in arrivo: il collegamento con il conto PayPal dell\'ente è il prossimo passo',satispay:()=>'in arrivo: il collegamento con Satispay Business è il prossimo passo',bonifico:()=>'lo studente vede IBAN e causale; il pagamento lo registri tu in 🧾 Incassi'};
+const PRONTO={stripe:p=>p.pronti?.stripe?'collegato':'da collegare in 🧾 Incassi',paypal:p=>p.paypal?.collegato?(p.pronti?.paypal?'collegato':'collegato, ma in un\'altra modalità: non si usa'):'da collegare qui sotto',satispay:()=>'in arrivo: il collegamento con Satispay Business è il prossimo passo',bonifico:()=>'lo studente vede IBAN e causale; il pagamento lo registri tu in 🧾 Incassi'};
+// v0.219.0 (20270207090000_dextera_paypal.sql, Edge Function dextera-paypal-connect): conto PayPal Business dell'ente
+const MODO_PP={prova:'«prova»',vero:'«vero»',spento:'spento'};
+function paypalHtml(ente,x,puo){
+ const esc=H.esc,p=x.pag,pp=p.paypal;
+ if(!pp||!p.metodi?.paypal&&!pp.collegato)return '';
+ if(pp.collegato)return `<div class="ppbox"><h4>PayPal</h4><p>✅ Collegato · <b>${pp.live?'Live (pagamenti veri)':'Sandbox (prova)'}</b> · Client ID <code>${esc(pp.client)}</code>${pp.collegato_il?' · dal '+esc(H.day(String(pp.collegato_il).slice(0,10))):''}</p>
+  ${pp.modo_ok?'':`<p class="small bad">Non si usa: il pagamento online di Dextera è ${esc(MODO_PP[pp.modo]||pp.modo)}, servono credenziali ${pp.modo==='vero'?'Live':'Sandbox'} (oppure chiedi a Dextera di cambiare modalità).</p>`}
+  ${p.metodi?.paypal?'':'<p class="small mut">PayPal è spento nei metodi: gli studenti non lo vedono.</p>'}
+  <p class="small mut">I pagamenti vanno sul conto PayPal dell'ente; rimborsi e contestazioni si fanno da PayPal: un rimborso completo annulla da solo la rata e la ricevuta in Dextera.</p>
+  ${puo?`<div class="row"><button class="btn bad" data-a="vdppno" data-id="${esc(ente)}">Scollega PayPal</button></div>`:''}</div>`;
+ if(!puo)return '<div class="ppbox"><h4>PayPal</h4><p class="small mut">Non ancora collegato.</p></div>';
+ if(!x.ppEdit)return `<div class="ppbox"><h4>PayPal</h4><p class="small">Per incassare con PayPal collega il conto PayPal Business dell'ente.</p><div class="row"><button class="btn" data-a="vdpp">Collega PayPal</button></div></div>`;
+ const live=pp.modo==='vero';
+ return `<form class="ppbox" id="vdppf" data-ente="${esc(ente)}" aria-labelledby="vdpp-t" novalidate><h4 id="vdpp-t" tabindex="-1">Collega PayPal</h4>
+  <ol class="small"><li>Entra su <a href="https://developer.paypal.com/dashboard/applications" target="_blank" rel="noopener noreferrer">developer.paypal.com ↗</a> con il conto PayPal Business dell'ente.</li>
+   <li>In «Apps &amp; Credentials» scegli <b>Sandbox</b> per le prove o <b>Live</b> per i pagamenti veri e crea un'app (tipo «Merchant»).</li>
+   <li>Copia qui Client ID e Secret dell'app.</li></ol>
+  <fieldset><legend>Modalità</legend><label class="ck"><input type="radio" name="live" value="0"${live?'':' checked'}> Sandbox (prova)</label><label class="ck"><input type="radio" name="live" value="1"${live?' checked':''}> Live (pagamenti veri)</label></fieldset>
+  <div class="fgrid"><label class="f">Client ID<input type="text" name="client_id" maxlength="128" autocomplete="off" spellcheck="false" required></label>
+   <label class="f">Secret<input type="password" name="secret" maxlength="128" autocomplete="new-password" spellcheck="false" required></label></div>
+  <p class="small mut">Dextera controlla le credenziali con PayPal e crea sul conto l'avviso dei pagamenti. Il Secret si salva cifrato e non si mostra più.</p>
+  <div class="row"><button class="btn acc">Collega</button><button type="button" class="btn" data-a="vdppann">Annulla</button></div></form>`;
+}
+async function ppInvoca(body){
+ const {data,error}=await H.V.sb.functions.invoke('dextera-paypal-connect',{body});
+ if(error){let b=null;try{b=await error.context?.json?.();}catch(e){}return {err:b?.errore?(HINT[b.errore]||b.errore):H.errText(error)};}
+ return {data};
+}
 function metodiHtml(ente,x,puo){
  const esc=H.esc,p=x.pag;
  if(!p)return x.pagMissing?`<div class="box"><h3>💳 Metodi di pagamento</h3><p class="small mut">Sul server manca il file ${esc(SQL_M)}: l'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l'app 0.218.0).</p></div>`:'';
@@ -72,7 +105,7 @@ function metodiHtml(ente,x,puo){
   <p>${on.length?on.map(k=>`<b>${esc(METODI_PAG[k])}</b> <span class="small mut">(${esc(PRONTO[k](p))})</span>`).join(' · '):'Nessun metodo acceso: nessuno può pagare le offerte dell\'ente.'}</p>
   ${p.metodi?.bonifico&&b.iban?`<p class="small mut">Bonifico a ${esc(b.intestatario||'')} · IBAN ${esc(b.iban)}${b.banca?' · '+esc(b.banca):''}${b.causale?' · causale «'+esc(b.causale)+'»':''}</p>`:''}
   <p class="small mut">Valgono per tutte le offerte dell'ente; in ogni offerta scegli quali usare e, nei prezzi speciali, uno sconto per un metodo (per esempio bonifico −10%).</p>
-  ${puo?'<div class="row"><button class="btn" data-a="vdpag">Modifica i metodi</button></div>':''}</div>`;
+  ${puo?'<div class="row"><button class="btn" data-a="vdpag">Modifica i metodi</button></div>':''}${paypalHtml(ente,x,puo)}</div>`;
  return `<form class="box" id="vdpagf" data-ente="${esc(ente)}" aria-labelledby="vdm-t" novalidate><h3 id="vdm-t" tabindex="-1">💳 Metodi di pagamento dell'ente</h3>
   <fieldset><legend>Metodi accesi</legend>${Object.keys(METODI_PAG).map(k=>`<label class="ck"><input type="checkbox" name="m_${k}"${p.metodi?.[k]?' checked':''}> ${esc(METODI_PAG[k])} <span class="small mut">· ${esc(PRONTO[k](p))}</span></label>`).join('')}</fieldset>
   <fieldset><legend>🏦 Dati per il bonifico</legend><div class="fgrid">
@@ -125,6 +158,10 @@ export async function venditeClick(a,b){
   x.edit={id:o.id,nome:o.nome,anno:o.anno,percorso:o.percorso,prodotto:o.prodotto,accesso_fino:o.accesso_fino,descrizione:o.descrizione,istruzioni:o.istruzioni,
    metodi:o.metodi||null,prezzo:eur(o.prezzo_cent),nrate:o.rate.length||1,prima:o.rate[0]?.scadenza||oggi(),aperta:o.aperta,immediato:o.immediato,archiviata:o.archiviata,pz:prezziRighe(o.prezzi)};
   H.render();focusEl('#vdf-t');return true;}
+ if(a==='vdpp'||a==='vdppann'){x.ppEdit=a==='vdpp';H.render();focusEl(a==='vdpp'?'#vdpp-t':'[data-a=vdpp]');return true;}
+ if(a==='vdppno'){if(!confirm('Scollegare il conto PayPal dell\'ente? Gli studenti non potranno più pagare con PayPal.'))return true;
+  H.status('Scollego PayPal…');const r=await ppInvoca({ente:b.dataset.id,scollega:true});if(r.err){H.status(r.err,true);return true;}
+  x.pag=r.data;H.render();H.say('PayPal scollegato.');focusEl('[data-a=vdpag]');return true;}
  if(a==='vdpag'||a==='vdpagno'){x.pagEdit=a==='vdpag';H.render();focusEl(a==='vdpag'?'#vdm-t':'[data-a=vdpag]');return true;}
  if(a==='vdcancel'){x.edit=null;H.render();focusEl('[data-a=vdnew]');return true;}
  if(a==='vdpzadd'&&x.edit){keep();x.edit.pz.push(prezzoNuovo());H.render();const ins=document.querySelectorAll('#vd-pz input[data-pzk=nome]');ins[ins.length-1]?.focus();return true;}
@@ -140,6 +177,15 @@ export async function venditeClick(a,b){
  return false;
 }
 export async function venditeSubmit(f){
+ if(f.id==='vdppf'){
+  const en=f.dataset.ente,x=VD()[en];if(!x)return true;
+  const id=f.elements.client_id.value.trim(),sec=f.elements.secret.value.trim();
+  if(!/^[A-Za-z0-9_-]{20,128}$/.test(id)){H.status(HINT.dextera_paypal_dati,true);f.elements.client_id.focus();return true;}
+  if(!/^[A-Za-z0-9_-]{20,128}$/.test(sec)){H.status(HINT.dextera_paypal_dati,true);f.elements.secret.focus();return true;}
+  H.status('Controllo le credenziali con PayPal…');
+  const r=await ppInvoca({ente:en,client_id:id,secret:sec,live:f.querySelector('[name=live]:checked')?.value==='1'});
+  if(r.err){H.status(r.err,true);f.elements.secret.value='';f.elements.secret.focus();return true;}
+  x.pag=r.data;x.ppEdit=false;H.render();H.say('PayPal collegato.');focusEl('[data-a=vdppno]');return true;}
  if(f.id==='vdpagf'){
   const en=f.dataset.ente,x=VD()[en];if(!x)return true;
   const metodi=Object.fromEntries(Object.keys(METODI_PAG).map(k=>[k,f.elements['m_'+k].checked]));

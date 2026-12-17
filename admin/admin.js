@@ -1024,7 +1024,7 @@ document.addEventListener('submit',async e=>{
  if(/^sd(bform|pform|addf)$/.test(f.getAttribute('id')||'')){e.preventDefault();studSubmit(f);return;}
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(iscrSubmit(f)){e.preventDefault();return;}
- if(f.id==='vdform'||f.id==='vdpagf'){e.preventDefault();await venditeSubmit(f);return;} // v0.217.0, v0.218.0
+ if(f.id==='vdform'||f.id==='vdpagf'||f.id==='vdppf'){e.preventDefault();await venditeSubmit(f);return;} // v0.217.0, v0.218.0, v0.219.0
  if(['epform','escomm'].includes(f.id)){e.preventDefault();await prodottiSubmit(f);return;} // v0.215.0
  if(entiSubmit(f)){e.preventDefault();return;}
  if(docSubmit(f)){e.preventDefault();return;}

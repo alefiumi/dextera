@@ -198,6 +198,7 @@ export function wireSet(panel){
   else if(k==='an-retry')loadAnag(true);
   else if(k==='is-retry')loadIscr(true);
   else if(k==='is-pay')iscrPaga(b.dataset.v);
+  else if(k==='is-pp')iscrPaga(b.dataset.v,true); // v0.219.0: PayPal
   else if(k==='dc-retry')loadDocs(true);
   else if(k==='dc-pdf')docPdf(b.dataset.v);
   else if(k==='is-ric')iscrRicevuta(b.dataset.v);

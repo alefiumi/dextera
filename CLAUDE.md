@@ -10,6 +10,18 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 (https://claude.ai/artifact/1Zvq6SfQgEcVYbm3P7N5wC); motivazioni: https://claude.ai/artifact/8Jq6iojKUaU2JxDw6Hp57x.
 Dove questo file e la specifica differiscono, vale la specifica.
 
+## Prove da fare (ricordarle all'autore all'inizio di ogni lavoro sui pagamenti)
+- **PayPal degli enti (v0.219.0, 17/12/2026): mai provato con PayPal vero.** L'autore ha scelto di non provarlo subito: va ricordato.
+  Prima della prova: pubblicare le Edge Functions `dextera-paypal-connect`, `dextera-paypal-checkout` e `dextera-paypal-webhook`
+  (quest'ultima senza il controllo del token), mettere fra i segreti delle Edge Functions `PAYPAL_CHIAVE` (32 byte in base64, per esempio
+  `openssl rand -base64 32`; se cambia, ogni ente deve ricollegare PayPal) e applicare `20270207090000_dextera_paypal.sql`.
+  Prova in Sandbox con il pagamento online di Dextera in «prova»: su developer.paypal.com (conto dell'ente o di prova) creare un'app
+  Sandbox; nel gestionale, ente → 🎓 Offerte → 💳 Metodi di pagamento: accendere PayPal e «Collega PayPal» con Client ID e Secret;
+  un'offerta con PayPal; dall'app chiedere l'iscrizione scegliendo PayPal, farla confermare, «Paga con PayPal» con un conto personale
+  Sandbox; controllare rata pagata e ricevuta; poi rimborso completo dal conto Sandbox dell'ente (la rata torna da pagare); poi chiudere
+  la pagina di PayPal dopo l'approvazione senza tornare nell'app (deve pagare lo stesso con l'avviso CHECKOUT.ORDER.APPROVED); infine
+  «Scollega PayPal». Provato solo con PayPal e Supabase finti (`supabase/functions/_shared/paypal.test.ts`) e con PGlite.
+
 ## Decisioni prese
 - **Frontend**: web app statica su GitHub Pages, repo `alefiumi/dextera` (indirizzo `alefiumi.github.io/dextera`).
   Niente framework finché non serve.
@@ -331,6 +343,16 @@ Dove questo file e la specifica differiscono, vale la specifica.
   `admin/prezzi.js`): lo studente sceglie «Come paghi?» nella richiesta (`p_metodo`, `dextera_iscrizioni.metodo`) e tiene il prezzo del
   metodo; con il bonifico vede IBAN (da copiare) e causale e non paga con la carta (`dextera_rata_online`). Vetrina: «🏦 Con il bonifico»
   e, con l'acquisto immediato, anche «Iscriviti con il bonifico».
+  v0.219.0 (chiesto dall'autore il 17/12/2026, file `20270207090000_dextera_paypal.sql`, **da provare**: vedi «Prove da fare» in cima):
+  PayPal con il conto PayPal Business dell'ente (non da Stripe; Dextera non trattiene commissioni su PayPal). Il referente con il permesso
+  dei pagamenti collega l'app REST dell'ente (Client ID e Secret, Sandbox o Live) nel riquadro «💳 Metodi di pagamento» (`paypalHtml()` in
+  `admin/vendite.js`); la Edge Function `dextera-paypal-connect` controlla le credenziali, crea sul conto l'avviso dei pagamenti
+  (`dextera-paypal-webhook?ente=<id>`) e salva il Secret cifrato (AES-GCM con `PAYPAL_CHIAVE`, legato all'id dell'ente) in
+  `private.dextera_ente_paypal` (non leggibile dall'API). PayPal si usa se l'ente incassa, ha PayPal acceso e collegato nella modalità del
+  pagamento online di Dextera (Sandbox = «prova», Live = «vero»; `private.ente_paypal_ok`). Nell'app «Paga con PayPal» sulle rate
+  (`dextera-paypal-checkout`: ordine sul conto dell'ente, ritorno `?pagamento=paypal&rata=…&token=<ordine>`, cattura). Gli ordini stanno in
+  `dextera_pagamenti_online` (id `paypal_<ordine>`, `fornitore` calcolato) e rata pagata, ricevuta, doppio e rimborso passano da
+  `dextera_stripe_evento` come per Stripe (nel registro la voce dice ancora «pagamento online (Stripe)»). Satispay resta «in arrivo».
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

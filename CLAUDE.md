@@ -10,6 +10,41 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 (https://claude.ai/artifact/1Zvq6SfQgEcVYbm3P7N5wC); motivazioni: https://claude.ai/artifact/8Jq6iojKUaU2JxDw6Hp57x.
 Dove questo file e la specifica differiscono, vale la specifica.
 
+## Dove eravamo rimasti (aggiornato il 17/12/2026; ricordarlo all'autore quando si riprende il lavoro)
+Stato al 17/12/2026: online v0.220.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
+
+**Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
+- Pagamenti:
+  1. Satispay in Sandbox: chiedere il codice di prova a Satispay, poi «Collega Satispay» e «Paga con Satispay» (passi sotto).
+  2. PayPal in Sandbox: tutto pronto, manca solo la prova (passi sotto).
+  3. Stripe dell'ente (v0.215.0): scheda ente → Incassi → «Collega Stripe» in prova, pagamento di un'offerta dell'ente dall'app (soldi
+     sull'account dell'ente, con la commissione), «Aggiorna», poi «Scollega». Servono Connect attivo sull'account Stripe e i segreti
+     `STRIPE_CONNECT_CLIENT_ID` e `STRIPE_CONNECT_WEBHOOK_SECRET` con l'endpoint del webhook Connect (l'AI non li può controllare).
+  4. 🏷 Prodotti, sia di Dextera sia dell'ente.
+- Contenuti dell'ente:
+  5. 📚 Studia dell'ente (v0.212.0): un testo su LUISS per ABA lo vede un membro di ABA solo dentro quella galassia.
+  6. Materie a quiz dell'ente (v0.213.0, v0.214.0): una materia con una domanda, la lezione nell'app, «Opzioni per domanda» e nel
+     cruscotto «Domande più sbagliate».
+  7. Quiz privati: «✏️ Scrivi un quiz» su una galassia riservata; lo vede un membro dell'ente e non un altro utente; «✏️ Modifica» → versione 1.1.0.
+  8. Animazioni di DEX (v0.180.0) assegnate alla galassia LUISS («DEX ti accompagna»).
+- Marchio, ricevute e attestati dell'ente:
+  9. Il logo resta della dimensione scelta (anche nella schermata d'avvio), il colore funziona nel tema scuro, il marchio si vede solo
+     nella galassia dell'ente (v0.177.1–v0.180.0).
+  10. Intestazione e «Ricevuta di prova» in PDF; un pagamento registrato dal referente dà la ricevuta SIGLA-anno-0001; il collaboratore
+      vede ma non registra.
+  11. Attestato di un'offerta dell'ente con intestazione e firmatario dell'ente.
+  12. Un referente o collaboratore vede in «Cosa studi?» solo le galassie del suo ente (v0.181.0).
+
+**Lavori chiesti dall'autore il 15/12/2026 e non ancora iniziati** (dettagli in «Da fare» in fondo a questo file)
+- **Da verificare per primo**: ai nuovi utenti di Dextera forse non viene chiesto di accettare informativa e termini (privacy, non funzionalità).
+- Giochi del percorso LUISS da completare (la priorità indicata dall'autore).
+- Giochi su computer con la disposizione delle domande di anatomia (cosa guardare a sinistra, domanda e opzioni a destra).
+- Informativa e regolamento per ogni ente.
+- Centro di gestione dal fumetto di DEX, con il selettore a ruota.
+- Un branch per ogni ente: prima valutare pro e contro.
+- Solo se un ente lo chiede: dominio proprio (es. dextera.atm.it).
+
 ## Prove da fare (ricordarle all'autore all'inizio di ogni lavoro sui pagamenti)
 - **PayPal degli enti (v0.219.0, 17/12/2026): mai provato con PayPal vero.** L'autore ha scelto di non provarlo subito: va ricordato.
   Prima della prova: pubblicare le Edge Functions `dextera-paypal-connect`, `dextera-paypal-checkout` e `dextera-paypal-webhook`

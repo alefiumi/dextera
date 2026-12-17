@@ -249,7 +249,13 @@ Dove questo file e la specifica differiscono, vale la specifica.
   testi e video sulle galassie dell'ente con la stessa sezione di Dextera (`admin/studia.js` con `V.stEnte`, funzioni `dextera_ente_studia*`), senza
   pagamento né interruttore; acceso, un contenuto prende il segno «visto» di chi lo salva. `study_items.ente` e `.percorso`: nell'app (`js/studia.js`)
   si vedono anche con la scheda Studia di Dextera spenta e solo dentro la loro galassia; li ricevono membri e staff dell'ente, chi vede la galassia
-  e tutti se l'ente la offre aperta. File `20270130090000_dextera_ente_studia.sql`. Prossimo: materie, domande e casi propri dell'ente.
+  e tutti se l'ente la offre aperta. File `20270130090000_dextera_ente_studia.sql`.
+  v0.213.0 (rilascio 4): **materie, domande e casi dell'ente** nella Struttura dell'ente (schede «📚 Materie dell'ente» e «❓ Domande e casi»):
+  materia = corso nuovo con `dati.ente` e id `<ente>-…` (anche unità, argomenti, attività: di chi è la materia seguendo il genitore); le materie a quiz
+  dell'ente hanno le attività nella mappa (tipi concetti, applicazione, quesiti del test); domande `q.dx.<ente>-…` solo nelle attività dell'ente; casi
+  `<modulo>.<ente>-…` con `dati.ente`, che nell'app (`casesOf` in `js/percorso.js`, Palestra e atlante in `js/ui.js`) non entrano nelle scelte automatiche.
+  Si pubblicano con «Pubblica» dell'ente (`private.con_ente`, `private.mappa_enti`). File `20270131090000_dextera_ente_materie.sql`.
+  Attenzione: `atlante/build/importa_struttura.py` riporterebbe nei file del repository anche materie, domande e casi degli enti (non li filtra).
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

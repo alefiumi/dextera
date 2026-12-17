@@ -34,7 +34,7 @@ const pressChip=t=>{for(const b of document.querySelectorAll('#panel .mc[aria-pr
 
 export function useMod(id){
  const MOD=app.MODS[id];if(!MOD)return;
- app.MOD=MOD;app.B=MOD.B;app.GR=MOD.GR;app.M=MOD.M;app.CASES=MOD.CASES;app.VB={x:0,y:0,w:MOD.W,h:MOD.H};app.G=null;app.sel=null;
+ app.MOD=MOD;app.B=MOD.B;app.GR=MOD.GR;app.M=MOD.M;app.CASES=(MOD.CASES||[]).filter(x=>!x.ente);app.VB={x:0,y:0,w:MOD.W,h:MOD.H};app.G=null;app.sel=null;
  buildFig();setTab(app.tab);
 }
 // Scheda Atlante: atlante 2D (figura e scheda, l'ex Esplora) o atlante 3D, scelti con i due pulsanti in alto (#asw).
@@ -54,7 +54,7 @@ const atlasWin=()=>$('atlas').querySelector('iframe')?.contentWindow;
 // casi clinici e nervi cranici stanno nei contenuti dell'app: viaggiano con il messaggio
 // neurologia: le voci da toccare (tutto il corso o i satelliti di una zona della Palestra) viaggiano con il messaggio
 // corso del corpo: con un satellite, ossa, reperi o muscoli dei suoi passi (sel) e il nome del satellite (lab)
-const gameMsg=(set,neuro,sel,pk)=>({bm:1,type:'game',set,cases:(app.MODS.corpo&&app.MODS.corpo.CASES)||[],nc:app.NC,neuro:neuro||[],sel:sel?.items||null,lab:sel?.lab||'',pk:pk||null});
+const gameMsg=(set,neuro,sel,pk)=>({bm:1,type:'game',set,cases:((app.MODS.corpo&&app.MODS.corpo.CASES)||[]).filter(x=>!x.ente),nc:app.NC,neuro:neuro||[],sel:sel?.items||null,lab:sel?.lab||'',pk:pk||null});
 /* gioco «trova3d» di un pacchetto (js/pacchetti.js): con le serie di sempre (ossa, muscoli, reperi) l'atlante gioca solo le strutture del
    pacchetto (sel, chiavi di maestria dei giochi 3D di sempre); con «modello» le parti del modello del pacchetto, che l'atlante legge dalla
    copia dei pacchetti sul telefono. A fine partita la coda dice «pacchetto» (pk). */

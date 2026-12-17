@@ -5,7 +5,7 @@
    (id q.dx.<satellite>.<n>), dove si mescolano alle domande generate dai dati. Un caso clinico è {clues, a, opts, r, mid?, bid?} nel
    suo modulo (corpo, neuro, cuore, polmoni). L'app li applica con js/struttura.js; importa_struttura.py li riporta in testi/. */
 import {applica,indice} from '../js/struttura.js';
-import {hh,F,S,rowsOf,rowOf,modulo,clone,canon,isQuiz,quizOpt,quizOptTxt,errS,redraw,tag,loadStruttura} from './struttura.js';
+import {hh,F,S,rowsOf,rowOf,modulo,clone,canon,isQuiz,quizOpt,quizOptTxt,errS,redraw,tag,loadStruttura,rpcN} from './struttura.js'; // rpcN: v0.213.0, funzioni dell'ente nella Struttura dell'ente
 
 const J=f=>fetch('../content/'+f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+': HTTP '+r.status);return r.json();});
 export const CMODS=[['corpo','Muscolo-scheletrico (corpo)','corpo'],['neuro','Neurologia','cervello'],['cuore','Cuore e vasi','cuore'],['polmoni','Respiratorio','polmoni']];
@@ -76,14 +76,15 @@ export function dcHtml(){
  const H=hh(),X=S(),esc=H.esc;
  if(!F.Q||!F.mod.corpo)return '<p class="mut">Carico domande e casi…</p>';
  const D=X.dq||(X.dq={corso:'',cm:'corpo',open:{}}),W=vistaDQ();
- const corsi=W.m.corsi.filter(c=>!c.in_arrivo||isQuiz(c));
+ const EN=X.ente,corsi=W.m.corsi.filter(c=>(!c.in_arrivo||isQuiz(c))&&(!EN||c.ente===EN)); // v0.213.0: nell'ente solo le sue materie
  if(!D.corso||!corsi.find(c=>c.id===D.corso))D.corso=corsi[0]?.id||'';
  const c=W.m.corsi.find(k=>k.id===D.corso),q=isQuiz(c);
- const tolte=rowsOf().filter(r=>r.ambito==='domande'&&r.tolto);
- const casi=W.casi[D.cm]||[],tc=rowsOf().filter(r=>r.ambito==='casi'&&r.tolto&&r.id.startsWith(D.cm+'.'));
+ const tolte=EN?[]:rowsOf().filter(r=>r.ambito==='domande'&&r.tolto);
+ const casi=(W.casi[D.cm]||[]).filter(k=>!EN||k.ente===EN),tc=EN?[]:rowsOf().filter(r=>r.ambito==='casi'&&r.tolto&&r.id.startsWith(D.cm+'.'));
  return `<h3 id="dq-h">Domande</h3>
   <p class="small mut">${q?`In questo corso ogni domanda ha ${quizOptTxt(c)} opzioni (la prima è quella giusta): puoi correggerle, toglierle o aggiungerne.${c?.opzioni?' Tabelle, trappole e ordine fisso delle risposte stanno solo nei file (testi/): qui non si cambiano e restano quelli dei file.':''}`:'Nei corsi dell\'anatomia le domande nascono dai dati delle strutture; qui puoi aggiungere domande tue a scelta multipla o a risposta scritta, che si mescolano alle altre del passo.'}</p>
-  <label class="f">Corso<select id="dqcorso" data-dq="corso">${corsi.map(k=>`<option value="${esc(k.id)}"${k.id===D.corso?' selected':''}>${esc(k.nome)}</option>`).join('')}</select></label>
+  ${EN&&!corsi.length?'<p class="mut">L\'ente non ha ancora materie sue: creane una in «📚 Materie dell\'ente», con le sue attività; poi qui scrivi le domande.</p>':''}
+  <label class="f">${EN?'Materia':'Corso'}<select id="dqcorso" data-dq="corso">${corsi.map(k=>`<option value="${esc(k.id)}"${k.id===D.corso?' selected':''}>${esc(k.nome)}</option>`).join('')}</select></label>
   ${c?(c.pianeti||[]).map(pl=>`<h4>${esc(pl.nome)}</h4>${(pl.satelliti||[]).map(s=>satHtml(s,q,W,D)).join('')}`).join(''):''}
   ${tolte.length?`<h4>Domande tolte nella bozza</h4><ul class="list">${tolte.map(r=>`<li class="item"><span>${esc(nomeRiga(r))}</span><div class="row"><button class="btn" data-a="sxdqdef" data-amb="domande" data-id="${esc(r.id)}">Rimetti com'è nei file</button></div></li>`).join('')}</ul>`:''}
   <h3 id="dc-h">Casi clinici</h3>
@@ -155,7 +156,7 @@ function openQ(id,passo){
 function openC(key){
  const D=S().dq,W=vistaDQ(),E={kind:'caso',nuovo:!key,cm:key?key.split('.')[0]:D.cm,f:{}};
  if(key){const [k,cid]=key.split('.'),c=W.casi[k].find(x=>x.id===cid);if(!c)return;E.cid=cid;E.key=key;E.f=clone(c);delete E.f.id;E.nuovo=!!rowOf('casi',key)?.nuovo;}
- else{const ids=new Set(W.casi[E.cm].map(c=>c.id));let n=1;while(ids.has('dx'+n))n++;E.cid='dx'+n;E.key=E.cm+'.'+E.cid;}
+ else{const ids=new Set(W.casi[E.cm].map(c=>c.id)),pre=S().ente?S().ente+'-':'dx';let n=1;while(ids.has(pre+n))n++;E.cid=pre+n;E.key=E.cm+'.'+E.cid;}
  S().edit=E;redraw(true);
 }
 // legge i campi del modulo in E.f
@@ -172,7 +173,8 @@ export function dqLeggi(form){
 function newId(W,passo){
  const x=W.I.get(passo),sat=x.par,c=corsoOf(W.I,x),used=new Set([...Object.keys(W.Q),...rowsOf().filter(r=>r.ambito==='domande').map(r=>r.id)]);
  let pre;
- if(isQuiz(c)){const sib=(sat.passi||[]).flatMap(p=>Array.isArray(p.strutture)?p.strutture:[]).find(i=>/^q\..+\.\d{2}$/.test(i));
+ if(S().ente)pre='q.dx.'+sat.id+'.'; // v0.213.0: le domande dell'ente hanno l'id del suo satellite («q.dx.<ente>-…»)
+ else if(isQuiz(c)){const sib=(sat.passi||[]).flatMap(p=>Array.isArray(p.strutture)?p.strutture:[]).find(i=>/^q\..+\.\d{2}$/.test(i));
   if(sib)pre=sib.replace(/\d{2}$/,'');
   else{const any=c.pianeti.flatMap(p=>p.satelliti).flatMap(s=>(s.passi||[]).flatMap(p=>Array.isArray(p.strutture)?p.strutture:[])).find(i=>/^q\..+\.\d{2}$/.test(i));
    const suf=sat.id.split('-').pop().replace(/[^a-z0-9]/g,'').slice(0,20)||'x';pre=any?any.split('.').slice(0,-2).join('.')+'.'+suf+'.':'q.dx.'+sat.id+'.';}}
@@ -188,12 +190,12 @@ export async function dqClick(a,b){
  if(a==='sxdqedit'){openQ(b.dataset.id);return;}
  if(a==='sxdcnew'){openC('');return;}
  if(a==='sxdcedit'){openC(b.dataset.id);return;}
- if(a==='sxdqdef'){const {error}=await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:b.dataset.amb,p_id:b.dataset.id});
+ if(a==='sxdqdef'){const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:b.dataset.amb,p_id:b.dataset.id});
   if(error){H.status(errS(error),true);return;}X.edit=null;await loadStruttura();H.say('Di nuovo com\'è nei file (nella bozza).');return;}
  if(a==='sxdqdel'){const E=X.edit,caso=E.kind==='caso',amb=caso?'casi':'domande',id=caso?E.key:E.id,vero=caso?!!fileCasi(E.cm).find(c=>c.id===E.cid):inFiles(E.id);
   if(!confirm(vero?(caso?`Togliere il caso ${E.cid}? Se un passo o un percorso lo usa, la bozza lo segnala.`:'Togliere questa domanda dal suo passo? Chi l\'ha già studiata non la vede più.'):'Eliminare dalla bozza?'))return;
-  const {error}=vero?await V.sb.rpc('dextera_admin_nodo_salva',{p_ambito:amb,p_id:id,p_tipo:caso?'caso':'domanda',p_dati:{},p_nuovo:false,p_tolto:true})
-   :await V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:amb,p_id:id});
+  const {error}=vero?await rpcN('dextera_admin_nodo_salva',{p_ambito:amb,p_id:id,p_tipo:caso?'caso':'domanda',p_dati:{},p_nuovo:false,p_tolto:true})
+   :await rpcN('dextera_admin_nodo_togli',{p_ambito:amb,p_id:id});
   if(error){H.status(errS(error),true);return;}X.edit=null;await loadStruttura();H.say(vero?'Tolta nella bozza.':'Eliminata dalla bozza.');return;}
 }
 export function dqChange(t){
@@ -235,13 +237,13 @@ export async function dqSubmit(form){
   row={p_ambito:'domande',p_id:id,p_tipo:'domanda',p_dati:dati,p_nuovo:!fq,p_tolto:false};
  }
  H.say('Salvo…');
- const {error}=await V.sb.rpc('dextera_admin_nodo_salva',row);
+ const {error}=await rpcN('dextera_admin_nodo_salva',row);
  if(error){H.status(errS(error),true);return;}
  X.edit=null;await loadStruttura();H.say('Salvato nella bozza: ricordati di pubblicare.');
  document.querySelector(`[data-a="${row.p_ambito==='casi'?'sxdcedit':'sxdqedit'}"][data-id="${CSS.escape(row.p_id)}"]`)?.focus();
 }
 async function same(amb,id){
  const H=hh(),X=S();
- if(rowOf(amb,id)){const {error}=await H.V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:amb,p_id:id});if(error){H.status(errS(error),true);return;}}
+ if(rowOf(amb,id)){const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:amb,p_id:id});if(error){H.status(errS(error),true);return;}}
  X.edit=null;await loadStruttura();H.say('Nessuna differenza dai file: niente nella bozza.');
 }

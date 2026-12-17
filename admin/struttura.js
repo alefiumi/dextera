@@ -48,9 +48,9 @@ export const quizOpt=c=>Array.isArray(c?.opzioni)&&c.opzioni.length?c.opzioni:[5
 export const quizOptTxt=c=>{const n=quizOpt(c);return n.length>1?n.slice(0,-1).join(', ')+' o '+n.at(-1):String(n[0]);};
 const MODS=[['corpo','Apparato muscolo-scheletrico (figura del corpo)'],['cervello','Neurologia (figura del cervello)'],['cuore','Cuore e vasi (figura del cuore)'],['polmoni','Respiratorio (figura dei polmoni)'],['quiz','Corso a quiz (senza figura)']];
 const TIPI={corpo:['ossa','reperi','muscoli','connessioni','funzione','progetto'],cervello:['strutture','dove','funzione','lesione','connessioni','progetto'],
- cuore:['strutture','descrizione','progetto'],polmoni:['strutture','descrizione','progetto']};
+ cuore:['strutture','descrizione','progetto'],polmoni:['strutture','descrizione','progetto'],quiz:['concetti','applicazione','test']}; // quiz: v0.213.0, attività delle materie a quiz dell'ente
 const TNOME={ossa:'Ossa',reperi:'Reperi',muscoli:'Muscoli',connessioni:'Connessioni',funzione:'Funzione',progetto:'Caso clinico',strutture:'Strutture',dove:'Dove si trova',
- lesione:'Se si danneggia',descrizione:'Descrizione'};
+ lesione:'Se si danneggia',descrizione:'Descrizione',concetti:'Concetti',applicazione:'Applicazione',test:'Quesiti del test'};
 // strutture che un passo può avere, con il nome italiano: {id: nome}
 export async function modulo(mod){
  if(F.mod[mod])return F.mod[mod];
@@ -72,7 +72,7 @@ const tutteNomi=mod=>{const M=F.mod[mod];return M?{...M.st,...M.mu,...M.re,...M.
 /* ---------- bozza applicata ai file ---------- */
 export const S=()=>H.V.sx;
 // v0.211.0: Struttura dello staff dell'ente (S().ente): le stesse chiamate vanno alle funzioni dell'ente, che controllano che la galassia sia sua
-const rpcN=(n,a)=>{const e=S()?.ente;return H.V.sb.rpc(e?n.replace('dextera_admin_','dextera_ente_'):n,e?{p_ente:e,...a}:a);};
+export const rpcN=(n,a)=>{const e=S()?.ente;return H.V.sb.rpc(e?n.replace('dextera_admin_','dextera_ente_'):n,e?{p_ente:e,...a}:a);};
 export const enteSx=()=>S()?.ente||null;
 export const rowsOf=()=>S()?.bozza||[];
 export const rowOf=(amb,id)=>rowsOf().find(r=>r.ambito===amb&&r.id===id);
@@ -120,7 +120,10 @@ const key=r=>r.ambito+'\u0000'+r.id;
 export const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
 const sig=r=>canon([r.tipo,r.dati||{},!!r.nuovo,!!r.tolto]);
 // v0.211.0: di chi è una riga (null = Dextera): voce del catalogo con «ente», righe di una galassia dell'ente
-function ownerOf(r,W,Wu){if(r.ambito==='mappa'||r.ambito==='domande'||r.ambito==='casi')return null;const id=r.ambito==='catalogo'?r.id:r.ambito;
+// v0.213.0: materie (e ciò che contengono), domande dei loro passi e casi con dati.ente sono dell'ente
+const corsoEnte=(id,W,Wu)=>{const x=W.I.has(id)?W:Wu();return corsoDi(x.I,id)?.ente||null;};
+function ownerOf(r,W,Wu){if(r.ambito==='casi')return r.dati?.ente||null;if(r.ambito==='mappa')return r.tipo==='corso'&&r.dati?.ente||corsoEnte(r.id,W,Wu);
+ if(r.ambito==='domande')return r.dati?.passo?corsoEnte(r.dati.passo,W,Wu):null;const id=r.ambito==='catalogo'?r.id:r.ambito;
  return W.cat.find(c=>c.id===id)?.ente||(r.ambito==='catalogo'?r.dati?.ente:null)||Wu().cat.find(c=>c.id===id)?.ente||null;}
 // modifiche non pubblicate: in Struttura di Dextera solo le sue (perEnte: {ente: n} di quelle degli enti), nella Struttura dell'ente le sue
 function diff(perEnte){
@@ -202,17 +205,17 @@ export function strutturaHtml(){
 }
 // v0.211.0: Struttura dello staff dell'ente: solo le sue galassie (nome, descrizione, che cosa contengono) e «Pubblica» delle sue galassie
 function strutturaEnteHtml(X){
- const esc=H.esc,D=diff(),W0=vista(),mie=W0.cat.filter(x=>x.ente===X.ente),sel=mie.some(x=>x.id===X.sel)?X.sel:'uni';
+ const esc=H.esc,D=diff(),W0=vista(),mie=W0.cat.filter(x=>x.ente===X.ente),sel=mie.some(x=>x.id===X.sel)||['mappa','dc'].includes(X.sel)?X.sel:'uni';
  return `<div class="box" aria-labelledby="sx-t"><h2 id="sx-t">Galassie di ${esc(X.en.nome)}</h2>
-  <p class="small mut">Qui cambi le galassie dell'ente: nome, descrizione e che cosa contengono (quali materie, unità e argomenti della mappa di Dextera, in che ordine, quali attività). Le modifiche vanno in una bozza; «Pubblica» le porta nell'app alla prossima apertura con la rete. Materie, domande e regole dell'app sono di Dextera: per cambiarle scrivi a Dextera.</p>
+  <p class="small mut">Qui cambi ciò che è dell'ente: le sue galassie (nome, descrizione, che cosa contengono), le sue materie con unità, argomenti e attività, le sue domande e i suoi casi clinici. Le materie di Dextera si usano così come sono. Le modifiche vanno in una bozza; «Pubblica» le porta nell'app alla prossima apertura con la rete. Le regole dell'app sono di Dextera: per cambiarle scrivi a Dextera.</p>
   <p>${D.length?`<b>${D.length} ${D.length===1?'modifica':'modifiche'}</b> non ancora ${D.length===1?'pubblicata':'pubblicate'}.`:'Le galassie dell\'ente nell\'app sono uguali alla bozza.'}</p>
   <div class="row"><button class="btn acc" data-a="sxpub"${D.length?'':' disabled'}>Pubblica…</button></div></div>
  ${X.edit?formHtml(X.edit):''}
  <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
-  <div class="seg tabs" role="group" aria-label="Galassie dell'ente"><button data-a="sxsel" data-v="uni" aria-pressed="${sel==='uni'}">🌀 Galassie</button>${mie.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${sel===p.id}">${esc(p.nome)}</button>`).join('')}</div>
-  <p class="small mut">${sel==='uni'?'Le galassie dell\'ente e quelle comprate da Dextera (di queste puoi farti una copia da cambiare). A chi si offrono si decide in 🌌 Universo.':'La galassia sceglie quali materie, unità e argomenti della mappa includere, in che ordine e con quali attività.'}</p>
+  <div class="seg tabs" role="group" aria-label="Galassie, materie, domande e casi dell'ente"><button data-a="sxsel" data-v="uni" aria-pressed="${sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${sel==='mappa'}">📚 Materie dell'ente</button><button data-a="sxsel" data-v="dc" aria-pressed="${sel==='dc'}">❓ Domande e casi</button>${mie.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${sel===p.id}">${esc(p.nome)}</button>`).join('')}</div>
+  <p class="small mut">${sel==='uni'?'Le galassie dell\'ente e quelle comprate da Dextera (di queste puoi farti una copia da cambiare). A chi si offrono si decide in 🌌 Universo.':sel==='mappa'?'Le materie dell\'ente, con unità (pianeti), argomenti (satelliti) e attività (passi). Una materia nuova si vede nell\'app quando la metti in una galassia dell\'ente (Contenuti →) e pubblichi.':sel==='dc'?'Le domande delle attività delle materie dell\'ente e i casi clinici dell\'ente. I casi dell\'ente compaiono solo dove li scegli (in un passo o nell\'esame di un\'unità delle sue galassie).':'La galassia sceglie quali materie, unità e argomenti includere (di Dextera e dell\'ente), in che ordine e con quali attività.'}</p>
   ${sel!=='uni'?'<div class="row"><button class="btn" data-a="sxsel" data-v="uni">← Torna alle galassie</button></div>':''}
-  ${sel==='uni'?uniEnteHtml(W0,mie):percHtml(sel)}</div>`;
+  ${sel==='uni'?uniEnteHtml(W0,mie):sel==='mappa'?mappaHtml():sel==='dc'?dcHtml():percHtml(sel)}</div>`;
 }
 function uniEnteHtml(W,mie){
  const X=S(),esc=H.esc,SP=studiaPer(),en=X.en,pieno=en.limite!=null&&!en.admin&&mie.length>=en.limite;
@@ -240,15 +243,16 @@ function versioniHtml(){
 const btn=(a,amb,id,t,extra='')=>`<button class="btn" data-a="${a}" data-amb="${H.esc(amb)}" data-id="${H.esc(id)}"${extra}>${t}</button>`;
 function mappaHtml(){
  const X=S(),W=vista(),esc=H.esc;
- const tolti=rowsOf().filter(r=>r.ambito==='mappa'&&r.tolto);
- return `<div class="row"><button class="btn acc" data-a="sxnew" data-tipo="corso" data-par="">+ Nuovo corso</button></div>
-  ${W.m.corsi.map(c=>{const q=isQuiz(c);return `<details class="sxc"${X.open[c.id]?' open':''} data-o="${esc(c.id)}"><summary><b>${esc(c.nome)}</b> <span class="small mut">${esc(c.id)} · ${q?'a quiz':esc(c.modulo||'')}${c.in_arrivo?' · in arrivo':''}</span> ${stato('mappa',c.id)}</summary>
+ const tolti=X.ente?[]:rowsOf().filter(r=>r.ambito==='mappa'&&r.tolto),EN=X.ente,CS=EN?W.m.corsi.filter(c=>c.ente===EN):W.m.corsi;
+ return `<div class="row"><button class="btn acc" data-a="sxnew" data-tipo="corso" data-par="">${EN?'+ Nuova materia':'+ Nuovo corso'}</button></div>
+  ${EN&&!CS.length?'<p class="mut">L\'ente non ha ancora materie sue. Le galassie dell\'ente possono usare quelle di Dextera così come sono, oppure una materia dell\'ente creata qui.</p>':''}
+  ${CS.map(c=>{const q=isQuiz(c),qf=q&&!EN;return `<details class="sxc"${X.open[c.id]?' open':''} data-o="${esc(c.id)}"><summary><b>${esc(c.nome)}</b> <span class="small mut">${esc(c.id)} · ${q?'a quiz':esc(c.modulo||'')}${c.in_arrivo?' · in arrivo':''}</span> ${stato('mappa',c.id)}</summary>
    <div class="row">${btn('sxedit','mappa',c.id,'Modifica il corso')}<button class="btn" data-a="sxnew" data-tipo="pianeta" data-par="${esc(c.id)}">+ Pianeta</button></div>
    <ul class="sxt">${(c.pianeti||[]).map(p=>`<li><div class="sxn"><span><b>${esc(p.nome)}</b> <span class="small mut">pianeta · ${esc(p.id)}</span> ${stato('mappa',p.id)}</span>
      <span class="row">${btn('sxedit','mappa',p.id,'Modifica')}<button class="btn" data-a="sxnew" data-tipo="satellite" data-par="${esc(p.id)}">+ Satellite</button></span></div>
      <ul class="sxt">${(p.satelliti||[]).map(s=>`<li><div class="sxn"><span>${esc(s.nome)} <span class="small mut">satellite · ${esc(s.id)}</span> ${stato('mappa',s.id)}</span>
-       <span class="row">${btn('sxedit','mappa',s.id,'Modifica')}${q?'':`<button class="btn" data-a="sxnew" data-tipo="passo" data-par="${esc(s.id)}">+ Passo</button>`}</span></div>
-       ${q?'<p class="small mut">Passi e domande dai file dei quesiti (le domande si cambiano in «Domande e casi»).</p>':`<ul class="sxt">${(s.passi||[]).map(ps=>`<li><div class="sxn"><span>Passo ${ps.n} · ${esc(ps.nome)} <span class="small mut">${esc(TNOME[ps.tipo]||ps.tipo)} · ${Array.isArray(ps.strutture)?ps.strutture.length+' strutture':'tutte le strutture'}${ps.salta?' · da saltare':''}</span> ${stato('mappa',ps.id)}</span>
+       <span class="row">${btn('sxedit','mappa',s.id,'Modifica')}${qf?'':`<button class="btn" data-a="sxnew" data-tipo="passo" data-par="${esc(s.id)}">+ Passo</button>`}</span></div>
+       ${qf?'<p class="small mut">Passi e domande dai file dei quesiti (le domande si cambiano in «Domande e casi»).</p>':`<ul class="sxt">${(s.passi||[]).map(ps=>`<li><div class="sxn"><span>Passo ${ps.n} · ${esc(ps.nome)} <span class="small mut">${esc(TNOME[ps.tipo]||ps.tipo)} · ${Array.isArray(ps.strutture)?ps.strutture.length+' strutture':'tutte le strutture'}${ps.salta?' · da saltare':''}</span> ${stato('mappa',ps.id)}</span>
          ${btn('sxedit','mappa',ps.id,'Modifica')}</div></li>`).join('')}</ul>`}</li>`).join('')}</ul></li>`).join('')}</ul></details>`;}).join('')}
   ${tolti.length?`<h3>Tolti nella bozza</h3><ul class="list">${tolti.map(r=>`<li class="item"><span>${esc(r.tipo)} «${esc(rawI().get(r.id)?.n.nome||r.id)}» (${esc(r.id)})</span><div class="row">${btn('sxdef','mappa',r.id,'Rimetti com\'è nei file')}</div></li>`).join('')}</ul>`:''}`;
 }
@@ -256,7 +260,7 @@ function percHtml(pid){
  const X=S(),W=vista(),P=W.p[pid]||{nodi:[]},esc=H.esc,N=new Map(P.nodi.map(n=>[n.id,n]));
  const inc=(id,label)=>{const n=N.get(id);return n?tag('Nel percorso'+(n.ordine!=null?' · '+n.ordine+'°':''),'risolta'):tag(label||'Non incluso','scartata');};
  const C=W.m.corsi.filter(c=>N.has(c.id)||(c.pianeti||[]).some(p=>N.has(p.id)||(p.satelliti||[]).some(s=>N.has(s.id))));
- const altri=W.m.corsi.filter(c=>!C.includes(c));
+ const altri=W.m.corsi.filter(c=>!C.includes(c)&&!(c.ente&&c.ente!==X.ente)); // v0.213.0: le materie di un ente solo nelle galassie di quell'ente
  const corso=c=>`<details class="sxc"${X.open[pid+':'+c.id]?' open':''} data-o="${esc(pid+':'+c.id)}"><summary><b>${esc(c.nome)}</b> ${inc(c.id,'Corso non incluso')} ${stato(pid,c.id)}</summary>
    <div class="row">${btn('sxedit',pid,c.id,'Modifica')}</div>
    <ul class="sxt">${(c.pianeti||[]).map(p=>`<li><div class="sxn"><span><b>${esc(p.nome)}</b> ${inc(p.id)} ${stato(pid,p.id)}${N.get(p.id)?.esame?.caso?' <span class="small mut">caso dell\'esame '+esc(N.get(p.id).esame.caso)+'</span>':''}</span>${btn('sxedit',pid,p.id,'Modifica')}</div>
@@ -275,11 +279,11 @@ function formHtml(E){
  const esc=H.esc,W=vista(),x=W.I.get(E.id),T={corso:'corso',pianeta:'pianeta',satellite:'satellite',passo:'passo'}[E.tipo];
  if(E.amb==='catalogo')return catForm(E,W);
  if(E.amb!=='mappa')return percForm(E,W);
- const c=E.tipo==='corso'?(x?x.n:null):corsoDi(W.I,E.par||E.id),mod=E.tipo==='corso'?E.modulo:c?.modulo;
- const genOpts=E.tipo==='pianeta'?W.m.corsi.map(k=>[k.id,k.nome]):E.tipo==='satellite'?(W.m.corsi.find(k=>k.id===c?.id)?.pianeti||[]).map(p=>[p.id,p.nome]):[];
+ const c=E.tipo==='corso'?(x?x.n:null):corsoDi(W.I,E.par||E.id),mod=E.tipo==='corso'?E.modulo:(c?.modulo||(isQuiz(c)?'quiz':undefined));
+ const EN=S().ente,genOpts=E.tipo==='pianeta'?W.m.corsi.filter(k=>!EN||k.ente===EN).map(k=>[k.id,k.nome]):E.tipo==='satellite'?(W.m.corsi.find(k=>k.id===c?.id)?.pianeti||[]).map(p=>[p.id,p.nome]):[];
  const R=rowOf('mappa',E.id),f=E.f;
  let campi=`<label class="f">Nome<input type="text" name="nome" maxlength="120" required value="${esc(f.nome||'')}" autocomplete="off"></label>`;
- if(E.nuovo&&!E.id&&E.tipo!=='passo')campi+=`<label class="f">Id (non si cambia più: lettere minuscole, numeri e trattini)<input type="text" name="id" maxlength="40" pattern="[a-z0-9-]{1,40}" required value="${esc(f.id||'')}" autocomplete="off" aria-describedby="sxid-d"></label><span class="small mut" id="sxid-d">Si usa per i progressi e i ripassi di tutti: sceglilo bene.</span>`;
+ if(E.nuovo&&!E.id&&E.tipo!=='passo')campi+=`${EN?`<p class="small mut">L'id comincia sempre con «${esc(EN)}-»: lo aggiunge il gestionale.</p>`:''}<label class="f">Id (non si cambia più: lettere minuscole, numeri e trattini)<input type="text" name="id" maxlength="40" pattern="[a-z0-9-]{1,40}" required value="${esc(f.id||'')}" autocomplete="off" aria-describedby="sxid-d"></label><span class="small mut" id="sxid-d">Si usa per i progressi e i ripassi di tutti: sceglilo bene.</span>`;
  if(E.tipo==='corso'){
   campi+=E.nuovo&&!E.id?`<label class="f">Tipo di corso<select name="modulo">${MODS.map(([v,t])=>opt(v,t,f.modulo||'corpo')).join('')}</select></label>`:`<p class="small mut">Tipo: ${esc(isQuiz(x?.n)?'corso a quiz':(MODS.find(m=>m[0]===x?.n.modulo)||[,x?.n.modulo])[1])} (non si cambia).</p>`;
   campi+=ck('in_arrivo','In arrivo (si vede spento, con il programma, senza domande)',f.in_arrivo);
@@ -290,11 +294,12 @@ function formHtml(E){
   <label class="f">Numero d'ordine nella mappa<input type="number" name="ordine" min="0" max="999" step="1" value="${esc(f.ordine??'')}" inputmode="numeric"></label>
   ${isQuiz(c)?`<label class="f">Programma (facoltativo)<textarea name="programma" maxlength="2000">${esc(f.programma||'')}</textarea></label>`:''}`;}
  if(E.tipo==='passo'){
-  const tipi=TIPI[mod]||[],cand=scelta(mod,f.tipo),N=tutteNomi(mod),all=Array.isArray(f.strutture)?f.strutture:null,cur=all&&all.filter(s=>!s.startsWith('q.')),nq=all?all.length-cur.length:0;
+  const tipi=TIPI[mod]||[],cand=mod==='quiz'?{}:scelta(mod,f.tipo),N=tutteNomi(mod),all=Array.isArray(f.strutture)?f.strutture:null,cur=all&&all.filter(s=>!s.startsWith('q.')),nq=all?all.length-cur.length:0;
   campi+=E.nuovo&&!E.id?`<label class="f">Numero del passo<input type="number" name="n" min="1" max="99" step="1" required value="${esc(f.n??'')}" inputmode="numeric"></label>
    <label class="f">Tipo<select name="tipo">${tipi.map(t=>opt(t,TNOME[t]||t,f.tipo)).join('')}</select></label>`:`<p class="small mut">Passo ${esc(f.n)} · ${esc(TNOME[f.tipo]||f.tipo)} (numero e tipo non si cambiano: i progressi sono legati a loro).</p>`;
   campi+=ck('salta','Da saltare (passo vuoto)',f.salta);
-  if(f.tipo==='progetto'){
+  if(mod==='quiz')campi+=`<p class="small mut">Le domande di questa attività si scrivono in «❓ Domande e casi».${f.tipo==='test'?' Quesiti del test: solo a scelta.':''}</p>`;
+  else if(f.tipo==='progetto'){
    const casi=casiDi(mod);
    campi+=`<p class="small mut">Il caso clinico usa tutte le strutture del satellite.</p>${mod==='corpo'?'<p class="small mut">Il caso del satellite si sceglie nel percorso.</p>':`<fieldset><legend>Casi del passo</legend>${casi.map(k=>ck('caso:'+k.id,k.id+' · '+k.a,(f.casi||[]).includes(k.id))).join('')||'<p class="small mut">Nessun caso in questo modulo.</p>'}</fieldset>`}`;
   }else{
@@ -347,16 +352,18 @@ function openEdit(amb,id){
 }
 function openNew(tipo,par){
  const W=vista(),p=par?W.I.get(par):null,c=tipo==='corso'?null:corsoDi(W.I,par),E={amb:'mappa',tipo,nuovo:true,par:par||'',id:'',f:{}};
- if(tipo==='corso')E.f={modulo:'corpo'};
+ if(tipo==='corso')E.f={modulo:S().ente?'quiz':'corpo'};
  if(tipo==='pianeta'||tipo==='satellite')E.f={genitore:par};
  if(tipo==='satellite')E.f.ordine=Math.max(0,...W.I.get(par).n.satelliti.map(s=>s.ordine||0))+1;
- if(tipo==='passo'){const n=Math.max(0,...(p.n.passi||[]).map(s=>s.n||0))+1,t=(TIPI[c?.modulo]||['strutture'])[Math.min(n-1,(TIPI[c?.modulo]||[1]).length-1)];
-  E.f={genitore:par,n,tipo:t};fromTempl(E,c?.modulo);}
+ if(tipo==='passo'){const md=modDi(c),n=Math.max(0,...(p.n.passi||[]).map(s=>s.n||0))+1,t=(TIPI[md]||['strutture'])[Math.min(n-1,(TIPI[md]||[1]).length-1)];
+  E.f={genitore:par,n,tipo:t};fromTempl(E,md);}
  S().edit=E;
  if(c&&TIPI[c.modulo]&&!F.mod[c.modulo])modulo(c.modulo).then(()=>{if(S().edit===E)redraw();}).catch(()=>{});
  redraw(true);
 }
-function fromTempl(E,mod){const t=templ(mod,E.f.tipo);E.f.nome=E.f.nome&&E.f.nome!==E.f._tn?E.f.nome:(t?.nome||TNOME[E.f.tipo]||'');E.f._tn=E.f.nome;
+const modDi=c=>c?.modulo||(isQuiz(c)?'quiz':undefined);
+function fromTempl(E,mod){
+ if(mod==='quiz'){E.f.nome=E.f.nome&&E.f.nome!==E.f._tn?E.f.nome:(TNOME[E.f.tipo]||'');E.f._tn=E.f.nome;E.f.aspetto='q';E.f.domande=E.f.tipo==='test'?['scelta']:['scelta','nome'];E.f.giochi=[];E.f.strutture=Array.isArray(E.f.strutture)?E.f.strutture:[];return;}const t=templ(mod,E.f.tipo);E.f.nome=E.f.nome&&E.f.nome!==E.f._tn?E.f.nome:(t?.nome||TNOME[E.f.tipo]||'');E.f._tn=E.f.nome;
  E.f.aspetto=t?.aspetto;E.f.domande=clone(t?.domande||[]);E.f.giochi=clone(t?.giochi||[]);E.f.strutture=E.f.tipo==='progetto'?'tutte':(Array.isArray(E.f.strutture)?E.f.strutture:[]);if(E.f.tipo==='progetto'&&mod!=='corpo')E.f.casi=E.f.casi||[];}
 export function redraw(focus){
  const sc=scrollY;H.render();
@@ -385,6 +392,7 @@ function leggi(form){
  if(el.programma)f.programma=el.programma.value;
  if(el.n)f.n=el.n.value===''?undefined:Number(el.n.value);
  if(el.salta)f.salta=el.salta.checked;
+ if(el.tipo&&el.tipo.tagName==='SELECT')f.tipo=el.tipo.value; // il tipo di un passo nuovo (prima non si leggeva)
  const d=[...form.querySelectorAll('input[name^="dom:"]')],g=[...form.querySelectorAll('input[name^="gio:"]')],k=[...form.querySelectorAll('input[name^="caso:"]')];
  if(d.length)f.domande=d.filter(i=>i.checked).map(i=>i.name.slice(4));
  if(g.length)f.giochi=g.filter(i=>i.checked).map(i=>i.name.slice(4));
@@ -405,7 +413,7 @@ export function strutturaChange(t){
  if(dqChange(t))return;
  const E=X.edit;if(E&&E.kind)return;if(!E||!t.form||t.form.getAttribute('id')!=='sxform')return;
  leggi(t.form);
- if(t.name==='tipo'){const c=corsoDi(vista().I,E.par);fromTempl(E,c?.modulo);redraw();t&&document.querySelector('#sxform [name=tipo]')?.focus();}
+ if(t.name==='tipo'){const c=corsoDi(vista().I,E.par);fromTempl(E,modDi(c));redraw();t&&document.querySelector('#sxform [name=tipo]')?.focus();}
 }
 // apertura e chiusura dei corsi (details) da ricordare tra un disegno e l'altro
 export function strutturaToggle(d){const X=S();if(dqToggle(d))return;if(X&&d.dataset.o)X.open[d.dataset.o]=d.open;
@@ -466,7 +474,8 @@ export async function strutturaSubmit(form){
   let id=E.id;
   if(E.nuovo&&!E.id){
    if(E.tipo==='passo'){if(!Number.isInteger(f.n)||f.n<1||f.n>99)return bad(form,'n','Il numero del passo va da 1 a 99.');id=E.par+'.'+f.n;}
-   else{id=f.id||slug(f.nome);if(!/^[a-z0-9-]{1,40}$/.test(id))return bad(form,'id','Id non valido: lettere minuscole, numeri e trattini (massimo 40).');}
+   else{id=f.id||slug(f.nome);if(X.ente&&!id.startsWith(X.ente+'-'))id=X.ente+'-'+id; // v0.213.0: materie dell'ente con il suo prefisso
+    if(!/^[a-z0-9-]{1,40}$/.test(id))return bad(form,'id','Id non valido: lettere minuscole, numeri e trattini (massimo 40).');}
    if(W.I.has(id)||rawI().has(id))return bad(form,E.tipo==='passo'?'n':'id',`L'id «${id}» c'è già nella mappa: scegline un altro.`);
   }
   if(E.tipo==='satellite'&&f.ordine!==undefined&&(!Number.isInteger(f.ordine)||f.ordine<0))return bad(form,'ordine','L\'ordine è un numero intero.');

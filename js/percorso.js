@@ -161,9 +161,11 @@ export const torMod=sid=>String(sid)[0]==='c'?'cuore':'polmoni';
 export const tor=sid=>app.MODS[torMod(sid)]?.byId[sid]||null;
 export const neuro=sid=>app.LEZ.neuro?.[sid]||null;
 const TC={};
-const casesOf=c=>c.modulo==='corpo'?corpo().CASES:c.modulo==='cervello'?(app.LEZ.casi_neuro||[]):
+// v0.213.0: i casi di un ente (x.ente) non entrano nelle scelte automatiche: si usano solo dove li si sceglie (caseIn)
+const casesAll=c=>c.modulo==='corpo'?corpo().CASES:c.modulo==='cervello'?(app.LEZ.casi_neuro||[]):
  app.MODS[c.modulo]?(TC[c.modulo]||(TC[c.modulo]=(app.MODS[c.modulo].CASES||[]).map(x=>({...x,src:c.modulo})))):[];
-const caseIn=(c,id)=>casesOf(c).find(x=>x.id===id)||null;
+const casesOf=c=>casesAll(c).filter(x=>!x.ente);
+const caseIn=(c,id)=>casesAll(c).find(x=>x.id===id)||null;
 export const caseAns=c=>c?.mid||c?.bid||null;
 // strutture del percorso che sono la risposta del caso: il muscolo, oppure le ossa del gruppo (bid: 'rotula' → o.patella, 'carpo' → le 8 ossa)
 const caseIds=c=>{if(c?.mid)return [c.mid];if(!c?.bid)return [];const M=app.MODS[c.src&&c.src!=='neuro'?c.src:'corpo'];return M?.byId[c.bid]?.m||[c.bid];};

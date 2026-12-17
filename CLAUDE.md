@@ -431,6 +431,10 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   utente con rete che non ha accettato le versioni in vigore, e tornando in primo piano (`visibilitychange`) `refreshUser()` in
   `js/account.js` rilegge i metadati dal server. Provato in Chrome con utente e server finti (comparsa ad app aperta, nessuna ricomparsa
   dopo l'accettazione, ricomparsa al ritorno con una versione vecchia sul server).
+  v0.224.0 (17/12/2026, niente SQL): sul telefono, nella schermata di accesso, l'avviso «Continuando con Google accetti i termini…» stava
+  sotto il pulsante e fuori dallo schermo (l'autore lo vedeva solo sul computer). Ora sta sopra «Accedi con Google» (`renderLogin()` in
+  `js/gate.js`) e sotto i 900 px, con il modulo aperto, la presentazione è più corta (niente elenco delle funzioni, logo di 64 px; regola
+  in fondo a `css/style.css`). Controllato in Chrome a 375×812: avviso a 563–615 px, spunta di «Registrati» a 497 px; computer invariato.
   v0.219.0 (chiesto dall'autore il 17/12/2026, file `20270207090000_dextera_paypal.sql`, **da provare**: vedi «Prove da fare» in cima):
   PayPal con il conto PayPal Business dell'ente (non da Stripe; Dextera non trattiene commissioni su PayPal). Il referente con il permesso
   dei pagamenti collega l'app REST dell'ente (Client ID e Secret, Sandbox o Live) nel riquadro «💳 Metodi di pagamento» (`paypalHtml()` in

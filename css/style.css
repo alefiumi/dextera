@@ -1520,3 +1520,8 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 .dexattesa #gate.busy .gbox .spin,.dexneutro #gate.busy .gbox .spin{display:block;margin:0 auto}
 /* v0.186.2: marchio salvato, pagina non ancora pronta (dexpre, messo in testa da js/marchio.js): niente logo, nome e frase di Dextera */
 .dexpre #gate svg.glogo,.dexpre .gbox>.gt,.dexpre .gbox>.gtag,.dexpre .gfeat{visibility:hidden}
+
+/* v0.224.0: sul telefono, con il modulo di accesso, presentazione più corta (niente elenco delle funzioni, logo piccolo): l'avviso di
+   informativa e termini sopra «Accedi con Google» si vede senza scorrere. Durante il caricamento (#gate.busy) resta tutto. */
+@media (max-width:899px){#gate:not(.busy) .gfeat{display:none}#gate:not(.busy) .glogo{width:64px;height:64px}#gate:not(.busy) .gbox>.gt{margin-top:6px}}
+#gbody .note+.btn[data-g=google]{margin-top:8px}

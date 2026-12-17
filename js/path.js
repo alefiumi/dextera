@@ -359,13 +359,15 @@ function vetrinaHtml(){
  const L=P.vetrinaCat();if(!L.length)return '';const acc=!!account.user;
  return `<fieldset class="pstudio vetr"><legend class="kick">🔒 In vetrina</legend><p class="mut">Corsi a pagamento o su iscrizione. ${acc?'Tocca un corso per chiedere l\'iscrizione.':'Accedi o registrati per chiedere l\'iscrizione.'}</p>
   ${L.map(x=>`<details class="mat vcard"><summary><span>🔒 <b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}</span></summary>${x.descrizione?`<p class="mut">${esc(x.descrizione)}</p>`:''}${schedaHtml(x.scheda)}
-   <div class="row vlink"><button class="btn" data-p="${acc?'viscr':'vlogin'}" data-id="${esc(x.id)}">${acc?'🎓 Chiedi l\'iscrizione':'Accedi o registrati'}</button>${linkHtml(x.link_iscrizione,'✍️ Iscriviti ↗',true)}${linkHtml(x.link_info,'Scopri di più ↗')}</div></details>`).join('')}</fieldset>`;
+   <div class="row vlink"><button class="btn" data-p="${acc?'viscr':'vlogin'}" data-id="${esc(x.id)}">${acc?'🎓 Chiedi l\'iscrizione':'Accedi o registrati'}</button>${linkHtml(x.link_info,x.link_info_testo,'Scopri di più')}${linkHtml(x.link_iscrizione,x.link_iscrizione_testo,'Iscriviti')}</div></details>`).join('')}</fieldset>`;
 }
 /* v0.216.0: scheda della vetrina scritta nel gestionale (testo lungo: a capo dove va a capo, righe con «- » in elenco) e link esterni,
    solo https (stessa regola del gestionale e del server); si aprono in una scheda nuova senza dire da dove si arriva */
 const LINK_RE=/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:[0-9]{1,5})?(\/[^\s<>"'\\`]*)?$/;
-function linkHtml(u,t,acc){u=typeof u==='string'?u.trim():'';if(!u||u.length>300||!LINK_RE.test(u))return '';
- return `<a class="vbtn${acc?' pri':''}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`;}
+// v0.216.1: il testo del pulsante si sceglie nel gestionale (al massimo 40 caratteri), altrimenti quello di serie; ↗ = si apre fuori dall'app
+function linkHtml(u,t,serie){u=typeof u==='string'?u.trim():'';if(!u||u.length>300||!LINK_RE.test(u))return '';
+ t=typeof t==='string'&&t.trim()?t.trim().slice(0,40):serie;
+ return `<a class="btn vbtn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`;}
 function schedaHtml(t){if(typeof t!=='string'||!t.trim())return '';const out=[];let ul=null;
  for(const r of t.slice(0,1500).split(/\r?\n/)){const l=r.trim();
   if(/^[-•*]\s+/.test(l)){(ul||(ul=[])).push(`<li>${esc(l.replace(/^[-•*]\s+/,''))}</li>`);continue;}

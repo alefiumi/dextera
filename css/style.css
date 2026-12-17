@@ -366,8 +366,7 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#lav{grid-area:f}#pw{grid-a
 /* v0.216.0: scheda della vetrina e link del corso */
 .vcard .vscheda{margin:6px 0 10px;line-height:1.45}.vcard .vscheda p{margin:0 0 6px}.vcard .vscheda ul{margin:0 0 8px;padding-left:20px}
 .vcard .vlink{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.vcard .vlink .btn{margin:8px 0 0}
-.vcard a.vbtn{display:inline-block;margin-top:8px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
-.vcard a.vbtn.pri{background:var(--acc);color:var(--on-acc);border-color:transparent}
+.vcard a.vbtn{display:inline-block;margin:8px 0 0;padding:11px 16px;border-radius:14px;border:0;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:15px;line-height:1.2;text-align:center;text-decoration:none}
 .popt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);margin-top:6px;cursor:pointer}
 .popt input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--acc)}
 .popt span{min-width:0;overflow-wrap:anywhere}.popt small{font-weight:400}

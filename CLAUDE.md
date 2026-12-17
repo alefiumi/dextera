@@ -296,6 +296,9 @@ Dove questo file e la specifica differiscono, vale la specifica.
   1–10 unità «Unità n» e 1–10 argomenti «Argomento n.m», id `<ente>-<nome>-u<n>-a<m>`, e la galassia che la contiene), copia di una galassia
   dell'ente, di una comprata o di un modello (copia anche descrizione e scheda della vetrina). Prima la copia c'era solo per le comprate: il
   referente di ABA non poteva copiare le sue galassie (LUISS e UCBM sono di ABA).
+  v0.216.1 (chiesto dall'autore; SQL `20270204090000_dextera_vetrina_testi_link.sql`, da applicare dopo la pubblicazione): testo dei due pulsanti
+  scelto nel gestionale (`link_info_testo`, `link_iscrizione_testo`, al massimo 40 caratteri; senza, «Scopri di più» e «Iscriviti»); nell'app tutti e
+  due pulsanti pieni come «Chiedi l'iscrizione» (`a.vbtn`), nell'ordine primo e secondo pulsante, con ↗ (si aprono fuori dall'app).
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

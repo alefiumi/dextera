@@ -384,7 +384,7 @@ const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 function leggi(form){
  const E=S().edit,f=E.f,el=form.elements;
  if(E.kind){dqLeggi(form);return;}
- if(E.amb==='catalogo'){if(el.nome)f.nome=el.nome.value;if(el.descrizione)f.descrizione=el.descrizione.value;if(el.bozza)f.bozza=el.bozza.checked;if(el.nascosto)f.nascosto=el.nascosto.checked;if(el.riservato)f.riservato=el.riservato.checked;if(el.solo_enti)f.solo_enti=el.solo_enti.checked;if(el.vetrina)f.vetrina=el.vetrina.checked;if(el.scheda)f.scheda=el.scheda.value;if(el.link_info)f.link_info=el.link_info.value;if(el.link_iscrizione)f.link_iscrizione=el.link_iscrizione.value;if(el.modello)f.modello=el.modello.checked;
+ if(E.amb==='catalogo'){if(el.nome)f.nome=el.nome.value;if(el.descrizione)f.descrizione=el.descrizione.value;if(el.bozza)f.bozza=el.bozza.checked;if(el.nascosto)f.nascosto=el.nascosto.checked;if(el.riservato)f.riservato=el.riservato.checked;if(el.solo_enti)f.solo_enti=el.solo_enti.checked;if(el.vetrina)f.vetrina=el.vetrina.checked;if(el.scheda)f.scheda=el.scheda.value;if(el.link_info)f.link_info=el.link_info.value;if(el.link_iscrizione)f.link_iscrizione=el.link_iscrizione.value;if(el.link_info_testo)f.link_info_testo=el.link_info_testo.value;if(el.link_iscrizione_testo)f.link_iscrizione_testo=el.link_iscrizione_testo.value;if(el.modello)f.modello=el.modello.checked;
   if(el.part)f.part=el.part.value;if(el.s_nome)f.s_nome=el.s_nome.value;if(el.s_unita)f.s_unita=Number(el.s_unita.value);if(el.s_arg)f.s_arg=Number(el.s_arg.value);
   if(el.id){f.id=el.id.value.trim();}if(el.ente)f.ente=el.ente.value;if(el.gsrc)f.gsrc=el.gsrc.value;if(el.ordine)f.ordine=el.ordine.value===''?null:Number(el.ordine.value);return;}
  if(E.amb!=='mappa'){
@@ -646,14 +646,18 @@ function vetrinaCampi(f){const esc=H.esc;
  return `<fieldset class="f"><legend>Scheda della vetrina (facoltativa)</legend>
   <p class="small mut">Si legge nell'app aprendo la galassia in «🔒 In vetrina», sotto la descrizione: per un corso a pagamento programma, ore, docenti, date, prezzo. Va a capo dove vai a capo tu; le righe che cominciano con «- » diventano un elenco puntato.</p>
   <label class="f">Testo della scheda (al massimo 1500 caratteri)<textarea name="scheda" maxlength="1500" rows="8">${esc(f.scheda||'')}</textarea></label>
-  <label class="f">Link «Scopri di più ↗» (il sito del corso)<input type="url" name="link_info" maxlength="300" placeholder="https://" value="${esc(f.link_info||'')}" autocomplete="off"></label>
-  <label class="f">Link «Iscriviti ↗» (una pagina d'iscrizione fuori da Dextera; «Chiedi l'iscrizione» dell'app resta)<input type="url" name="link_iscrizione" maxlength="300" placeholder="https://" value="${esc(f.link_iscrizione||'')}" autocomplete="off"></label></fieldset>`;}
+  <p class="small mut">Due pulsanti facoltativi accanto a «Chiedi l'iscrizione»: ognuno con il suo indirizzo e il testo che vuoi (se lo lasci vuoto: «Scopri di più» e «Iscriviti»).</p>
+  <div class="row"><label class="f">Primo pulsante: indirizzo (il sito del corso)<input type="url" name="link_info" maxlength="300" placeholder="https://" value="${esc(f.link_info||'')}" autocomplete="off"></label>
+   <label class="f">Testo del primo pulsante (al massimo 40 caratteri)<input type="text" name="link_info_testo" maxlength="40" placeholder="Scopri di più" value="${esc(f.link_info_testo||'')}" autocomplete="off"></label></div>
+  <div class="row"><label class="f">Secondo pulsante: indirizzo (una pagina d'iscrizione fuori da Dextera)<input type="url" name="link_iscrizione" maxlength="300" placeholder="https://" value="${esc(f.link_iscrizione||'')}" autocomplete="off"></label>
+   <label class="f">Testo del secondo pulsante (al massimo 40 caratteri)<input type="text" name="link_iscrizione_testo" maxlength="40" placeholder="Iscriviti" value="${esc(f.link_iscrizione_testo||'')}" autocomplete="off"></label></div></fieldset>`;}
 function vetrinaOk(form,f){
  for(const k of ['link_info','link_iscrizione']){const v=String(f[k]||'').trim();f[k]=v;
   if(v&&(v.length>300||!LINK_RE.test(v)))return bad(form,k,'Il link comincia con https:// ed è un indirizzo completo (per esempio https://www.sito.it/corso).');}
+ for(const k of ['link_info_testo','link_iscrizione_testo']){f[k]=String(f[k]||'').replace(/\s+/g,' ').trim();if(f[k].length>40)return bad(form,k,'Il testo del pulsante è lungo al massimo 40 caratteri.');}
  f.scheda=String(f.scheda||'').replace(/\r/g,'').trim();if(f.scheda.length>1500)return bad(form,'scheda','La scheda è lunga al massimo 1500 caratteri.');
  return true;}
-const VK=['scheda','link_info','link_iscrizione'];
+const VK=['scheda','link_info','link_iscrizione','link_info_testo','link_iscrizione_testo'];
 // v0.216.0: da dove parte una galassia nuova dell'ente: vuota, struttura vuota (materia con unità e argomenti numerati), copia di una sua
 // galassia, di una comprata o di un modello di Dextera
 function partenze(W){const X=S(),mie=W.cat.filter(c=>c.ente===X.ente),nome=id=>W.cat.find(c=>c.id===id)?.nome||F.catAll.find(c=>c.id===id)?.nome||id;
@@ -757,11 +761,11 @@ function catForm(E,W){
   <div class="row"><button class="btn acc" data-a="sxsave">Salva nella bozza</button><button type="button" class="btn" data-a="sxcancel">Annulla</button></div></form>`;
 }
 const catF=x=>({ente:x?.ente||'',nome:x?.nome||'',descrizione:x?.descrizione||'',nascosto:!!x?.nascosto,riservato:!!x?.riservato,solo_enti:!!x?.solo_enti,vetrina:!!x?.vetrina,bozza:!!x?.bozza,ordine:x?.ordine??null,
- scheda:x?.scheda||'',link_info:x?.link_info||'',link_iscrizione:x?.link_iscrizione||'',modello:!!x?.modello});
+ scheda:x?.scheda||'',link_info:x?.link_info||'',link_iscrizione:x?.link_iscrizione||'',link_info_testo:x?.link_info_testo||'',link_iscrizione_testo:x?.link_iscrizione_testo||'',modello:!!x?.modello});
 // differenza dalla voce dei file: solo i campi cambiati (null = tolto); un percorso nuovo ha tutti i campi
 function catDati(id,f){
  const raw=F.catAll.find(x=>x.id===id),norm=(k,v)=>{if(typeof v==='string')v=v.trim();if(v===''||v==null||v===false)return undefined;return v;},d={};
- for(const k of ['nome','descrizione','nascosto','riservato','solo_enti','vetrina','bozza','ordine','ente','scheda','link_info','link_iscrizione','modello']){const v=norm(k,f[k]);if(raw){const r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))d[k]=v===undefined?null:v;}else if(v!==undefined)d[k]=v;}
+ for(const k of ['nome','descrizione','nascosto','riservato','solo_enti','vetrina','bozza','ordine','ente','scheda','link_info','link_iscrizione','link_info_testo','link_iscrizione_testo','modello']){const v=norm(k,f[k]);if(raw){const r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))d[k]=v===undefined?null:v;}else if(v!==undefined)d[k]=v;}
  return {raw,d};
 }
 async function catSave(id,f,msg){

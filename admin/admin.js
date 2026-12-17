@@ -11,7 +11,7 @@ import {qr} from '../js/qr.js';
 import {NOMI} from '../js/nomi.js';
 import {startTour,tourOpen} from '../js/guida.js';
 import {BADGE_DATI,TIPI_NOMI,AMBITO_ANATOMIA} from '../js/badge-dati.js';
-import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick} from './studia.js';
+import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick,prodHtml} from './studia.js';
 import {initAccount,loadAccount,accountHtml,accountSubmit,accountInput,accountChange,accountClick} from './account.js';
 import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,messaggiClick,messaggioA} from './messaggi.js';
 import {initLms,LMS_HINT,probeG2,dashHtml,loadDash,utentiListHtml,utentiSubmit,loadUtenti,casateHtml,loadCasate,stagioniHtml,loadStagioni,classiHtml,loadClassi,registroHtml,loadRegistro,lmsSubmit,lmsChange,lmsClick} from './lms.js';
@@ -21,6 +21,7 @@ import {setRuoliPersonali} from './enti-ruoli.js'; // v0.209.0
 import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange,enteMenu} from './enti.js';
 import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit} from './universo.js';
 import {initOfferta} from './offerta.js';
+import {initProdotti,loadProdotti,prodottiHtml,prodottiChange,prodottiClick,prodottiSubmit,stripeRitorno} from './prodotti.js';
 import {initScambio} from './scambio.js';
 import {initCasate,casateClick,casateSubmit,casateChange,setReloadDextera} from './casate.js';
 import {initStudenti,studClick,studSubmit,studChange} from './studenti.js';
@@ -46,7 +47,7 @@ const PK='dextera-admin';
 const pref=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){return {};}})();
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V.filt,rf:V.rf}));}catch(e){}};
 
-const TABS=['perm','dash','uni','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','dex','reg','msg','log','arc'];
+const TABS=['perm','dash','uni','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','prod','dex','reg','msg','log','arc'];
 const V={sb:null,user:null,tab:TABS.includes(pref.tab)?pref.tab:'dash',chosen:TABS.includes(pref.tab),g2:null,teacher:false,menu:false,filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
  q:'',res:null,sel:null,det:null,seg:null,conta:null,percorsi:{},busy:false,
  rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null,rg:null,st:null,sbl:null};
@@ -189,12 +190,12 @@ async function checkStaff(){
    if(doc)V.cls={list:dc.data,open:null,det:null,edit:null,find:null,err:''};say('');
    nomiPercorsi().then(()=>render()).catch(()=>{});
    if(V.tab==='enti')loadEnti();
-   render();autoGuida();return;}
+   render();autoGuida();stripeRitorno().catch(()=>{});return;}
   showNo(data&&data.ruolo==='revisore'?'Sei un docente revisore: lavori dalla pagina di revisione, dove le tue segnature arrivano all\'autore. Il gestionale è solo per gli amministratori e la segreteria.'
    :'Questa pagina è solo per gli amministratori di Dextera. Con il tuo account non puoi vedere nulla qui.');return;}
  say('');
  nomiPercorsi().then(d=>{V.cver=d.version;render();}).catch(()=>{});
- render();autoGuida();
+ render();autoGuida();stripeRitorno().catch(()=>{}); // v0.215.0: ritorno da Stripe (collegamento dell'ente)
  // file nuovo del gestionale (cruscotto, utenti con filtri, casate, stagioni, classi, registro): senza, si torna alla scheda Utenti
  probeG2().then(ok=>{if(!ok&&!V.chosen&&V.tab==='dash')V.tab='utenti';if(V.tab==='utenti'&&ok)openUtenti();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi')loadClassi();if(V.tab==='enti')loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();if(V.tab==='nacc')loadAccount();render();});
  if(V.tab==='msg')loadMessaggi();
@@ -208,6 +209,7 @@ async function checkStaff(){
  if(V.tab==='str')loadStruttura();
  if(V.tab==='uni')loadUniverso();
  if(V.tab==='pk')loadPacchetti();
+ if(V.tab==='prod')loadProdotti(loadStudia);
  if(V.tab==='dex')loadDex();
 }
 function showNo(t){
@@ -236,7 +238,7 @@ function render(){
 }
 // v0.193.0 (scelta dell'autore del 16/12/2026): «Universo» = che cosa si offre e a chi (catalogo di Dextera ed enti, iscrizioni, pacchetti);
 // «Contenuti» = come sono fatti (Struttura resta il laboratorio dove si creano galassie, sistemi, pianeti…)
-const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Universo',[['uni','🌌','Universo'],['enti','🏢','Enti'],['isc','🎓','Iscrizioni'],['pk','📦','Pacchetti']]],
+const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Universo',[['uni','🌌','Universo'],['enti','🏢','Enti'],['isc','🎓','Iscrizioni'],['pk','📦','Pacchetti'],['prod','🏷','Prodotti']]],
  ['Contenuti',[['str','🧭','Struttura'],['studia','📚','Studia'],['rev','✍️','Revisioni'],['segn','🚩','Segnalazioni'],['dex','🪐','DEX'],['reg','⚙️','Regole e badge']]],
  ['Persone',[['utenti','👥','Utenti'],['nacc','➕','Nuovi account'],['classi','🏫','Classi'],['doc','📄','Documenti'],['att','🏅','Attestati'],['cas','🏠','Casate'],['stag','📅','Stagioni']]],
  ['Comunicazione',[['msg','✉️','Messaggi'],['log','📜','Registro']]],
@@ -282,8 +284,9 @@ const GUIDA=[
  {ic:'🏢',t:'Enti',k:'enti',x:'I clienti (scuole, accademie, aziende) che comprano una o più galassie: codice e link d\'ingresso con il QR, posti, periodo del contratto, membri, referenti e collaboratori. La scheda è divisa in parti: ente e contratto, persone e classi, cosa si vede, marchio e app, incassi.'},
  {ic:'🎓',t:'Iscrizioni e pagamenti',k:'isc',x:'Offerte con prezzo e rate, iscrizioni (anche quelle chieste dall\'app), pagamenti registrati a mano con la ricevuta in PDF e insoluti, con il CSV.'},
  {ic:'📦',t:'Pacchetti',k:'pk',x:'Giochi ed esercizi nuovi per la Palestra, caricati come pacchetti (un manifesto e le immagini): la pagina li controlla, poi bozza e «Pubblica». Niente nuova versione dell\'app.'},
+ {ic:'🏷',t:'Prodotti',k:'prod',x:'Che cosa si vende o si regala e che cosa sblocca (contenuti a pagamento di Studia, pacchetti, corsi interi): i prodotti di Dextera e, con il filtro, quelli di ogni ente. Si usano nelle offerte di Iscrizioni.'},
  {ic:'🧭',t:'Struttura, domande e casi',k:'str',x:'Il laboratorio: si apre sulle <b>Galassie</b> (crea, elimina, che cosa contiene ognuna). Poi corsi, pianeti, satelliti, passi; dentro c\'è anche <b>Domande e casi</b>. Lavori su una bozza, poi «Pubblica»: arriva nell\'app alla prossima apertura con la rete.'},
- {ic:'📚',t:'Studia',k:'studia',x:'Testi e video collegati ai passi, prodotti e accessi. La scheda resta spenta per gli studenti finché non la accendi; docenti e amministratori vedono l\'anteprima.'},
+ {ic:'📚',t:'Studia',k:'studia',x:'Testi e video collegati ai passi, gratuiti o a pagamento. La scheda resta spenta per gli studenti finché non la accendi; docenti e amministratori vedono l\'anteprima.'},
  {ic:'✍️',t:'Revisioni',k:'rev',x:'Le proposte dei docenti revisori. Se accetti, la correzione vale subito nell\'app; poi esporti il CSV per fissarla nei file.'},
  {ic:'🚩',t:'Segnalazioni',k:'segn',x:'Errori nei contenuti segnalati dagli studenti e annunci o copertine segnalati nella Flotta: risolvi, scarta, rimuovi o approva. Il numero dice quante sono aperte.'},
  {ic:'🪐',t:'DEX',k:'dex',x:'Le battute di DEX: le leggi, le correggi, ne aggiungi e le segni «verificata». Bozza, poi «Pubblica»: arrivano nell\'app senza una nuova versione.'},
@@ -367,7 +370,7 @@ function draw(){
  const em=ridotto()&&V.tab==='enti'?enteMenu():null,es=em?.open?em.items.find(x=>x[0]===em.sub):null;
  const cur=ridotto()?(V.tab==='enti'?(es?es[1]+' '+(em.nome?em.nome+' · ':'')+es[2]:'🏢 '+(V.enteStaff?.length===1?'Il mio ente':'I miei enti')):'🏫 Le mie classi'):TNAME[V.tab]||'';
  const body=ridotto()?(V.tab==='enti'?entiHtml():classiHtml()):V.tab==='enti'?entiHtml():V.tab==='uni'?universoHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
-  :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():V.tab==='arc'?archivioHtml():V.tab==='perm'?permessiHtml(TNAME):segHtml();
+  :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='prod'?prodottiHtml(prodHtml):V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():V.tab==='arc'?archivioHtml():V.tab==='perm'?permessiHtml(TNAME):segHtml();
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
   <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>{const M=k.slice(0,3),x=k.slice(3),on=M==='es:'?V.tab==='enti'&&V.en?.sub===x:M==='eo:'?V.tab==='enti'&&V.en?.open===x:V.tab===k;
    return `<li><button ${M==='es:'?`data-a="esub" data-v="${esc(x)}"`:M==='eo:'?`data-a="eopen" data-id="${esc(x)}"`:`data-a="tab" data-v="${k}"`} aria-pressed="${on}"${on?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`;}).join('')}</ul>`).join('')}
@@ -1001,7 +1004,7 @@ document.addEventListener('change',e=>{
  const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
 });
 
-document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaChange(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaChange(e.target);});
+document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(V.tab==='prod'&&prodottiChange(e.target))return;if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaChange(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='dex'&&e.target.matches){dexToggle(e.target);return;}if((V.tab==='str'||V.tab==='enti'&&V.sx?.ente)&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
 document.addEventListener('input',e=>{if(archivioInput(e.target))return;if(accountInput(e.target))return;if(iscrInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaInput(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaInput(e.target);});
 
@@ -1020,6 +1023,7 @@ document.addEventListener('submit',async e=>{
  if(/^sd(bform|pform|addf)$/.test(f.getAttribute('id')||'')){e.preventDefault();studSubmit(f);return;}
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(iscrSubmit(f)){e.preventDefault();return;}
+ if(['epform','escomm'].includes(f.id)){e.preventDefault();await prodottiSubmit(f);return;} // v0.215.0
  if(entiSubmit(f)){e.preventDefault();return;}
  if(docSubmit(f)){e.preventDefault();return;}
  if(f.id==='cerca'&&V.g2){e.preventDefault();const q=f.q.value.trim();if(q.length===1){status(HINT.dextera_ricerca,true);return;}utentiSubmit(f);return;}
@@ -1054,6 +1058,7 @@ document.addEventListener('click',async e=>{
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
  if(a.startsWith('is')){e.preventDefault();await iscrClick(a,b);return;}
  if((a==='esub'||a==='eopen')&&b.closest('#nav')){V.menu=false;if(V.tab!=='enti'){V.tab='enti';V.back=[];savePref();if(a==='esub')render();}} // v0.207.0: sezioni dell'ente nel menu
+ if(['esconn','esagg','esscol','epedit','epdel','epcancel','prente'].includes(a)){e.preventDefault();await prodottiClick(a,b);return;} // v0.215.0
  if(/^e[a-z]/.test(a)&&await entiClick(a,b)){e.preventDefault();return;}
  if(a.startsWith('dc')){e.preventDefault();await docClick(a,b);return;}
  if(a.startsWith('sg')){e.preventDefault();if(await segrClick(a)===true&&V.g2)loadUtenti();return;}
@@ -1094,7 +1099,7 @@ async function goTab(t,o={}){
  if(t==='enti'&&o.nuovo){if(!V.en)V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false,sub:'gen'};V.en.edit={};}
  render();
   if(V.tab==='dash')loadDash();if(V.tab==='utenti')openUtenti();if(V.tab==='nacc')loadAccount();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi'&&(!V.cls||V.cls.list==null))loadClassi();if(V.tab==='enti'&&(!V.en||V.en.list==null))loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();
-  if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&(!V.st||V.st.ente)){V.stEnte=null;loadStudia();}if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
+  if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&(!V.st||V.st.ente)){V.stEnte=null;loadStudia();}if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='prod')loadProdotti(loadStudia);if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
  if(t==='uni'){if(V.uv)V.uv.enti=null;await loadUniverso();}
  if(t==='arc')loadArchivio();
  if(t==='enti'&&o.ente)await openEnte(o.ente,o.sub);
@@ -1119,6 +1124,7 @@ async function indietro(){
 }
 initUniverso({V,esc,render:()=>render(),status,say,errText,go:goTab,N:x=>Number(x||0).toLocaleString('it-IT')});
 initOfferta({V,esc,render:()=>render(),status,say,errText});
+initProdotti({V,esc,render:()=>render(),status,say,errText,dt:(x)=>dt(x),goTab:(t,o)=>goTab(t,o)});
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
 initLms({V,$,esc,day,dt,N,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
 initStruttura({V,$,esc,day,status,say,errText,render:()=>render()});

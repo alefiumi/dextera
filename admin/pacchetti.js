@@ -339,9 +339,9 @@ export function pacchettiSubmit(f){if(f.classList.contains('pked')){edPrepara(f)
 function prodHtml(id,pr){
  const P=H.V.pk,esc=H.esc;
  if(!P.pagOk)return `<p class="small mut">Pacchetti a pagamento: sul server manca il file ${SQL_PAG}.</p>`;
- if(!P.prodotti)return '<p class="small mut">Non riesco a leggere i prodotti di Studia.</p>';
+ if(!P.prodotti)return '<p class="small mut">Non riesco a leggere i prodotti.</p>';
  return `<form class="pkprod row" data-id="${esc(id)}"><label class="f">Accesso<select name="prodotto"><option value="">Gratuito (per tutti)</option>${P.prodotti.map(x=>`<option value="${esc(x.id)}"${x.id===pr?' selected':''}>🔒 ${esc(x.nome)}${x.corso?' · corso '+esc(x.corso):''}</option>`).join('')}</select></label>
-  <button class="btn" type="submit">Salva l'accesso</button><span class="small mut">${P.prodotti.length?'Vale per tutte le versioni. Gli accessi si danno nella scheda della persona o con le iscrizioni.':'Nessun prodotto: crealo nella scheda Studia.'}</span></form>`;
+  <button class="btn" type="submit">Salva l'accesso</button><span class="small mut">${P.prodotti.length?'Vale per tutte le versioni. Gli accessi si danno nella scheda della persona o con le iscrizioni.':'Nessun prodotto: crealo in 🏷 Prodotti.'}</span></form>`;
 }
 async function prodotto(f){
  const V=H.V,id=f.dataset.id,nuovo=f.prodotto.value||null,prima=prodDi(id);

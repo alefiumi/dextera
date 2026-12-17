@@ -42,6 +42,20 @@ export async function verifySignature(body: string, header: string | null, secre
   return sigs.some((s) => same(s, mac));
 }
 
+// firma con uno qualsiasi dei segreti dati (webhook dell'account di Dextera e webhook di Connect, eventi degli account degli enti)
+export async function verifyAny(body: string, header: string | null, secrets: (string | undefined)[], now = Date.now() / 1000): Promise<boolean> {
+  for (const s of secrets) if (s && (await verifySignature(body, header, s, now))) return true;
+  return false;
+}
+
+// id dell'utente dal token (già verificato dal database nella chiamata che lo usa): solo per il registro
+export function tokenSub(token: string): string | null {
+  try {
+    const p = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof p.sub === 'string' ? p.sub : null;
+  } catch { return null; }
+}
+
 // chiamata a una funzione del database (PostgREST /rpc) con la chiave e il token dati
 export async function rpc(env: Env, fetchFn: typeof fetch, name: string, args: unknown, token: string, key: string) {
   const r = await fetchFn(`${env('SUPABASE_URL')}/rest/v1/rpc/${name}`, {

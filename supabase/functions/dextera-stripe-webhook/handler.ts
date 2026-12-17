@@ -2,17 +2,31 @@
 // Va pubblicata senza il controllo del token (Stripe non ne ha uno): la sicurezza è la firma, verificata con STRIPE_WEBHOOK_SECRET.
 // Eventi da scegliere nel pannello di Stripe: checkout.session.completed, checkout.session.async_payment_succeeded,
 // checkout.session.async_payment_failed, checkout.session.expired, charge.refunded.
-import { rpc, verifySignature, type Env } from '../_shared/stripe.ts';
+// v0.215.0: un secondo endpoint di Stripe per gli eventi degli account collegati degli enti (Connect), con il suo segreto
+// STRIPE_CONNECT_WEBHOOK_SECRET e gli stessi eventi più account.updated e account.application.deauthorized: i pagamenti delle offerte
+// degli enti arrivano da lì (la sessione è sul loro account), lo stato dell'account aggiorna il gestionale.
+import { rpc, verifyAny, type Env } from '../_shared/stripe.ts';
 
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
   if (req.method !== 'POST') return new Response('metodo', { status: 405 });
   const body = await req.text();
-  if (!(await verifySignature(body, req.headers.get('stripe-signature'), env('STRIPE_WEBHOOK_SECRET') || ''))) {
+  if (!(await verifyAny(body, req.headers.get('stripe-signature'), [env('STRIPE_WEBHOOK_SECRET'), env('STRIPE_CONNECT_WEBHOOK_SECRET')]))) {
     return new Response('firma non valida', { status: 400 });
   }
   let ev: any;
   try { ev = JSON.parse(body); } catch { return new Response('corpo non valido', { status: 400 }); }
   const o = ev?.data?.object || {};
+  const svc = env('SUPABASE_SERVICE_ROLE_KEY') || '';
+  // account degli enti: stato (pagamenti attivi) e scollegamento fatto dall'ente su Stripe
+  const acc = ev?.type === 'account.updated' ? o.id : ev?.type === 'account.application.deauthorized' ? ev.account : null;
+  if (acc) {
+    const q = ev.type === 'account.updated'
+      ? { account: acc, pronto: !!o.charges_enabled, nome: o.settings?.dashboard?.display_name || o.business_profile?.name || null }
+      : { account: acc, tolto: true };
+    const r = await rpc(env, fetchFn, 'dextera_ente_stripe_salva', { p: q }, svc, svc);
+    if (r.error) { console.error('dextera_ente_stripe_salva:', r.error.message); return new Response('errore del database', { status: 500 }); }
+    return new Response(JSON.stringify(r.data), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }
   let p: Record<string, unknown> | null = null;
   const sessione = (tipo: string) => ({ tipo, sessione: o.id, payment_intent: typeof o.payment_intent === 'string' ? o.payment_intent : o.payment_intent?.id,
     importo_cent: o.amount_total, valuta: o.currency, live: !!ev.livemode, rata: o.metadata?.rata || o.client_reference_id || null });
@@ -30,7 +44,6 @@ export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fet
       break;
   }
   if (!p) return new Response(JSON.stringify({ ignorato: ev?.type ?? null }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-  const svc = env('SUPABASE_SERVICE_ROLE_KEY') || '';
   const r = await rpc(env, fetchFn, 'dextera_stripe_evento', { p }, svc, svc);
   if (r.error) {
     // errore: Stripe riprova più tardi

@@ -1,5 +1,7 @@
 // Crea la sessione di pagamento di Stripe Checkout per una rata (file SQL 20261217090000_dextera_stripe.sql).
-// L'app la chiama con il token dello studente: {rata, ritorno}. Risposta {url} (pagina di pagamento di Stripe) oppure {errore: hint}.
+// L'app la chiama con il token dello studente: {rata, ritorno}.
+// v0.215.0: rata di un ente collegato a Stripe (conto = acct_…): la sessione si crea sul suo account (Stripe-Account, direct charge)
+// con la commissione di Dextera (application_fee_amount); l'account deve essere della modalità della chiave. Risposta {url} (pagina di pagamento di Stripe) oppure {errore: hint}.
 // Segreti (pannello di Supabase → Edge Functions → Secrets): STRIPE_SECRET_KEY; facoltativo APP_URL (predefinito il sito pubblicato).
 // SUPABASE_URL, SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY li dà Supabase.
 import { corsHeaders, form, keyMode, rpc, type Env } from '../_shared/stripe.ts';
@@ -32,6 +34,9 @@ export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fet
   const d = r.data;
   // la modalità scelta nel gestionale deve essere quella della chiave: con la prova accesa non si incassa mai per davvero
   if (d.modo !== modoChiave) return out(409, { errore: 'dextera_stripe_modalita' });
+  const conto: string | null = typeof d.conto === 'string' && /^acct_[A-Za-z0-9]{6,60}$/.test(d.conto) ? d.conto : null;
+  if (conto && !!d.conto_live !== (modoChiave === 'vero')) return out(409, { errore: 'dextera_stripe_modalita' });
+  const fee = conto && Number.isInteger(d.commissione_cent) && d.commissione_cent > 0 && d.commissione_cent < d.importo_cent ? d.commissione_cent : 0;
   if (d.aperta?.url) return out(200, { url: d.aperta.url, riusata: true });
 
   // indirizzo di ritorno: solo il sito dell'app o il server locale delle prove
@@ -54,7 +59,8 @@ export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fet
     line_items: { 0: { quantity: 1, price_data: { currency: 'eur', unit_amount: d.importo_cent,
       product_data: { name: d.descrizione, description: d.ente ? `Iscrizione presso ${d.ente}` : undefined } } } },
     metadata: { rata: d.rata, user_id: d.user_id, iscrizione: d.iscrizione },
-    payment_intent_data: { description: d.descrizione, metadata: { rata: d.rata, user_id: d.user_id } },
+    payment_intent_data: { description: d.descrizione, metadata: { rata: d.rata, user_id: d.user_id },
+      application_fee_amount: fee || undefined },
   };
   const s = await fetchFn('https://api.stripe.com/v1/checkout/sessions', {
     method: 'POST',
@@ -62,7 +68,8 @@ export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fet
       Authorization: `Bearer ${secret}`,
       'Content-Type': 'application/x-www-form-urlencoded',
       // due tocchi nello stesso minuto non creano due sessioni
-      'Idempotency-Key': `dextera-${d.rata}-${d.importo_cent}-${Math.floor(Date.now() / 60000)}`,
+      'Idempotency-Key': `dextera-${d.rata}-${d.importo_cent}-${conto || 'dx'}-${Math.floor(Date.now() / 60000)}`,
+      ...(conto ? { 'Stripe-Account': conto } : {}),
     },
     body: form(params),
   });
@@ -74,7 +81,8 @@ export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fet
   // registrata con la chiave di servizio (se non riesce, il webhook la ricostruisce dai metadati)
   const svc = env('SUPABASE_SERVICE_ROLE_KEY') || '';
   const reg = await rpc(env, fetchFn, 'dextera_stripe_sessione',
-    { p: { id: ses.id, rata: d.rata, user_id: d.user_id, importo_cent: d.importo_cent, live: !!ses.livemode, url: ses.url, scade: ses.expires_at } }, svc, svc);
+    { p: { id: ses.id, rata: d.rata, user_id: d.user_id, importo_cent: d.importo_cent, live: !!ses.livemode, url: ses.url, scade: ses.expires_at,
+      conto, commissione_cent: conto ? fee : null } }, svc, svc);
   if (reg.error) console.error('registrazione della sessione:', reg.error.message);
   return out(200, { url: ses.url });
 }

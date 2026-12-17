@@ -18,7 +18,7 @@ const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&
 const HINT={dextera_rate_somma:'La somma delle rate deve essere uguale al prezzo.',dextera_rata:'Una rata non è valida: serve un importo maggiore di zero e la data di scadenza.',
  dextera_rate_troppe:'Al massimo 24 rate.',dextera_offerta_nome:'Scrivi il nome dell\'offerta.',dextera_prezzo:'Prezzo non valido.',dextera_offerta:'Dati non validi.',
  dextera_iscritto:'Questa persona ha già un\'iscrizione aperta a questa offerta.',dextera_stato:'Questo cambio di stato non è ammesso.',
- dextera_pagata:'La rata è già pagata.',dextera_immediato:'L\'acquisto immediato vuole un prodotto e un prezzo.',dextera_non_pagata:'La rata non risulta pagata.',dextera_metodo:'Scegli il metodo di pagamento.',
+ dextera_pagata:'La rata è già pagata.',dextera_immediato:'L\'acquisto immediato vuole un prodotto e un prezzo.',dextera_prodotto_ente:'Questo prodotto è di un ente: si usa solo nelle offerte collegate a quell\'ente.',dextera_non_pagata:'La rata non risulta pagata.',dextera_metodo:'Scegli il metodo di pagamento.',
  dextera_data:'Data del pagamento non valida (non può essere nel futuro).',dextera_motivo:'Scrivi il motivo.',dextera_filtro:'Filtro non valido.',dextera_trovata:'Non esiste più.',dextera_online_modo:'Modalità non valida.',
  dextera_admin:'Solo il super amministratore può accendere o spegnere i pagamenti veri.'};
 const err=e=>e&&HINT[e.hint]?HINT[e.hint]:missing(e)?'Sul server manca il file '+SQL_ISCR+': l\'autore deve applicarlo dallo SQL Editor di Supabase (dopo aver pubblicato l\'app).':H.errText(e);
@@ -234,7 +234,7 @@ function offForm(x){
   <label class="f">Anno (facoltativo)<input type="text" name="anno" maxlength="20" value="${e_(x.anno||'')}" placeholder="2026/27"></label>
   <label class="f">Percorso (facoltativo)${sel('percorso',Object.entries(V.percorsi||{}),x.percorso,'—')}</label>
   <label class="f">Classe in cui entra l'iscritto${s.classi?sel('classe_id',s.classi.map(c=>[c.id,c.nome]),x.classe_id,'Nessuna'):'<select name="classe_id" disabled><option>Carico…</option></select>'}</label>
-  <label class="f">Contenuti a pagamento sbloccati${s.prodotti?sel('prodotto',s.prodotti.map(p=>[p.id,p.nome]),x.prodotto,'Nessuno'):'<select name="prodotto" disabled><option>Carico…</option></select>'}</label>
+  <label class="f">Contenuti a pagamento sbloccati${s.prodotti?sel('prodotto',s.prodotti.map(p=>[p.id,p.nome+(p.ente?' · '+(p.ente_nome||p.ente):'')]),x.prodotto,'Nessuno'):'<select name="prodotto" disabled><option>Carico…</option></select>'}</label>
   <label class="f">Accesso ai contenuti fino al (facoltativo)<input type="date" name="accesso_fino" value="${e_(x.accesso_fino||'')}"></label></div>
   <label class="f">Descrizione per lo studente (facoltativa)<textarea name="descrizione" maxlength="1000" rows="2">${e_(x.descrizione||'')}</textarea></label>
   <label class="f">Come pagare (IBAN, causale, orari della segreteria…)<textarea name="istruzioni" maxlength="2000" rows="3">${e_(x.istruzioni||'')}</textarea></label>

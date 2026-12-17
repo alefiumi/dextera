@@ -66,7 +66,7 @@ export async function loadStudia(){
  V.st={...(V.st||{}),...(error?{err:errS(error)}:{err:null,acceso:data.acceso,items:data.items||[],prodotti:data.prodotti||[],galassie:data.galassie||[]}),filt:V.st?.filt||'',edit:V.st?.edit||null,ente};
  if(V.st.edit?.id){const i=V.st.items?.find(x=>x.id===V.st.edit.id);if(!i)V.st.edit=null;}
  for(const c of new Set((V.st.items||[]).map(i=>i.corso))){const co=corsoById(c);if(co&&quizFile(co))await loadCorso(co).catch(()=>{});}
- if(V.tab==='studia'||V.tab==='enti'&&ente)H.render();
+ if(V.tab==='studia'||V.tab==='prod'||V.tab==='enti'&&ente)H.render();
 }
 
 /* ---------- disegno ---------- */
@@ -90,7 +90,7 @@ export function studiaHtml(){
    <span><b>${i.tipo==='video'?'🎬':'📄'} ${esc(i.titolo)}</b><br><span class="small mut">${esc(nodeLabel(i.nodo))}</span></span>
    <span class="row" style="gap:4px">${i.attivo?tag('Attivo','risolta'):tag('Non attivo','scartata')}${i.verificato?tag('Visto','risolta'):tag('Da verificare','aperta')}${i.pagamento?tag('🔒 A pagamento'):''}${i.breve?tag('Breve'):''}</span></button></li>`).join('')}</ul>`
    :`<p class="mut">${S.items.length?'Nessun contenuto in questo corso.':'Nessun contenuto: aggiungine uno con «Nuovo contenuto».'}</p>`}</div>
- ${prodHtml()}`;
+ <div class="box"><h2>Prodotti</h2><p class="small mut">I prodotti (che cosa si vende o si regala e che cosa sblocca) hanno ora una voce a sé nel menu Universo.</p><div class="row"><button class="btn" data-a="tab" data-v="prod">🏷 Apri Prodotti →</button></div></div>`;
 }
 // v0.212.0: Studia dell'ente
 const itemLi=(i,S)=>{const esc=H.esc;return `<li><button data-a="stedit" data-id="${i.id}" aria-current="${S.edit?.id===i.id}">
@@ -160,11 +160,12 @@ function formHtml(E){
    ${E.pagamento?sel('prodotto','Prodotto che lo sblocca (oltre al prodotto del corso intero, se c\'è)',S.prodotti.map(p=>[p.id,p.nome+(p.corso?' (corso intero)':'')]),E.prodotto||'','Nessuno: solo con il corso intero'):''}`}</fieldset>
   <div class="row"><button class="btn acc" data-a="stsave">Salva</button><button type="button" class="btn" data-a="stcancel">Annulla</button>${E.id?'<button type="button" class="btn bad" data-a="stdel">Elimina…</button>':''}</div></form>`;
 }
-function prodHtml(){
- const esc=H.esc,S=H.V.st,corsi=MAPPA?.corsi||[];
- return `<div class="box" aria-labelledby="stp-t"><h2 id="stp-t">Prodotti</h2>
-  <p class="small mut">Un prodotto sblocca i contenuti a pagamento che lo indicano, oppure tutti quelli di un corso. Il pagamento non c'è ancora: gli accessi si danno a mano nella scheda della persona (Utenti).</p>
-  ${S.prodotti.length?`<ul class="small">${S.prodotti.map(p=>`<li style="margin:4px 0"><b>${esc(p.nome)}</b> <code>${esc(p.id)}</code>${p.corso?' · corso intero: '+esc(corsoById(p.corso)?.nome||p.corso):''} · ${p.contenuti} contenuti · ${p.accessi} accessi
+// v0.215.0: i prodotti di Dextera stanno nella voce 🏷 Prodotti (admin/prodotti.js); qui solo quelli scelti da ok (non degli enti)
+export function prodHtml(ok=()=>true){
+ const esc=H.esc,S=H.V.st,corsi=MAPPA?.corsi||[],L=(S.prodotti||[]).filter(ok);
+ return `<div class="box" aria-labelledby="stp-t"><h2 id="stp-t">Prodotti di Dextera</h2>
+  <p class="small mut">Sbloccano i contenuti a pagamento che li indicano, oppure tutti quelli di un corso. Gli accessi arrivano con le iscrizioni pagate (🎓 Iscrizioni) o si danno a mano nella scheda della persona (Utenti).</p>
+  ${L.length?`<ul class="small">${L.map(p=>`<li style="margin:4px 0"><b>${esc(p.nome)}</b> <code>${esc(p.id)}</code>${p.corso?' · corso intero: '+esc(corsoById(p.corso)?.nome||p.corso):''} · ${p.contenuti} contenuti · ${p.accessi} accessi
    ${H.V.super?`<button class="btn" data-a="stpdel" data-id="${esc(p.id)}" style="min-height:36px;padding:4px 10px;margin-left:6px">Togli…</button>`:''}</li>`).join('')}</ul>`:'<p class="mut small">Nessun prodotto.</p>'}
   ${H.V.super?'':'<p class="small mut">Aggiungere o togliere prodotti (i prezzi) lo può fare solo il super amministratore.</p>'}
   ${!H.V.super?'':`<form id="stprod" class="row" style="align-items:flex-end">
@@ -186,7 +187,7 @@ export function sblHtml(){
    <label class="f">Prodotto<select name="prodotto">${P.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</select></label>
    <label class="f">Fino al (facoltativo)<input type="date" name="al" min="${new Date().toISOString().slice(0,10)}"></label>
    <label class="f">Nota (facoltativa)<input type="text" name="nota" maxlength="200" autocomplete="off"></label>
-   <button class="btn acc">Dai l'accesso</button></form>`:'<p class="small mut">Per dare un accesso crea prima un prodotto nella scheda Studia.</p>'}</section>`;
+   <button class="btn acc">Dai l'accesso</button></form>`:'<p class="small mut">Per dare un accesso crea prima un prodotto in 🏷 Prodotti.</p>'}</section>`;
 }
 export async function loadSbl(id){
  const V=H.V;

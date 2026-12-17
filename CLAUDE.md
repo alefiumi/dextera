@@ -264,6 +264,27 @@ Dove questo file e la specifica differiscono, vale la specifica.
   `answer_counts` da `syncRisposte()` in `js/account.js`, numero più alto tra dispositivi, anche in «scarica i miei dati») e nel cruscotto dell'ente
   «Domande più sbagliate» (`dextera_ente_errori`, sopra «Da ripassare»). File `20270201090000_dextera_quiz_opzioni_errori.sql`.
   L'azzeramento dei progressi dal gestionale non tocca `answer_counts` (sono solo statistiche).
+  v0.214.1 (chiesto dall'autore): in Struttura → Galassie, sotto «+ Nuova galassia», filtro «🔎 Mostra» (`#sxgf`, `galFiltro()`/`gfOf()`, `X.gf`): tutte,
+  Dextera o un ente (elenco a tendina con il gruppo Enti e il numero di galassie); con un ente scelto, «+ Nuova galassia» propone già quell'ente.
+  v0.215.0 (scelte dell'autore del 17/12/2026; SQL `20270202090000_dextera_enti_stripe_prodotti.sql`, Edge Function nuova `dextera-stripe-connect`):
+  **pagamento online degli enti con il loro account Stripe** (Stripe Connect, account Standard, OAuth: Dextera salva solo `acct_…` in
+  `dextera_enti.stripe_account`, con `stripe_live`, `stripe_pronto` = charges_enabled, `stripe_nome`; richieste in `dextera_stripe_collega`, state di
+  OAuth valido 30 minuti e usato una volta). Gestionale: scheda dell'ente → 🧾 Incassi → «💳 Pagamento online con Stripe» (`stripeHtml()` in
+  `admin/prodotti.js`: «Collega Stripe» → pagina di Stripe → ritorno in `admin/?code=…&state=…` letto da `stripeRitorno()` dopo l'accesso, «Aggiorna»,
+  «Apri Stripe ↗», «Scollega…»), per chi ha il permesso dei pagamenti, amministratori e segreteria. **Commissione di Dextera per ente**
+  (`dextera_enti.commissione`, 0–50 %, solo il super amministratore, `dextera_admin_ente_commissione`): application fee sui pagamenti. Un ente che
+  incassa e ha l'account pronto nella modalità del pagamento online di Dextera (`private.ente_stripe_ok`) incassa online: `dextera_rata_online` dà
+  `conto` e `commissione_cent`, la sessione si crea sul suo account (`Stripe-Account`, direct charge), `dextera_pagamenti_online.conto`; ricevute con la
+  sua numerazione come prima; `dextera_mie_iscrizioni` dà `ente_online` invece di `ente_incassa` (l'app mostra «Paga online»). Webhook: stesso
+  endpoint con un secondo segreto `STRIPE_CONNECT_WEBHOOK_SECRET` (eventi degli account collegati: pagamenti e rimborsi delle offerte degli enti,
+  `account.updated`, `account.application.deauthorized`). **Prodotti**: voce a sé «🏷 Prodotti» nel gruppo Universo (`prodottiHtml()`, filtro
+  Tutti/Dextera/ente `#prodf`; in Studia resta un pulsante), `products.ente`, prodotti dell'ente nella sua scheda (🏷 Prodotti, `enteProdottiHtml()`:
+  id `<ente>-…`, corso intero solo fra le sue materie, `dextera_ente_prodotti`/`_salva`/`_togli`); un'offerta usa solo prodotti di Dextera o del suo
+  ente (trigger `private.offerta_prodotto_ok`). Da fare dall'autore: attivare Connect sul suo account Stripe, segreto `STRIPE_CONNECT_CLIENT_ID`
+  (ca_…, della modalità della chiave), redirect `https://alefiumi.github.io/dextera/admin/` in Connect → OAuth, endpoint del webhook per gli
+  account collegati con i suoi eventi e il segreto `STRIPE_CONNECT_WEBHOOK_SECRET`, pubblicare `dextera-stripe-connect` e ripubblicare
+  `dextera-stripe-checkout` e `dextera-stripe-webhook`. Limiti: «Apri su Stripe» della vista 💳 Online di Iscrizioni apre la dashboard di Dextera
+  anche per i pagamenti degli enti (sono sull'account dell'ente); PayPal e altri servizi più avanti.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

@@ -19,6 +19,7 @@ import {inCestino,archivioHtml,loadArchivio} from './archivio.js'; // v0.204.0: 
 import {initCruscotto,loadCruscotto,cruscottoHtml} from './ente-cruscotto.js'; // v0.210.0
 import {loadStruttura,strutturaHtml} from './struttura.js'; // v0.211.0: Struttura delle galassie dell'ente
 import {loadStudia,studiaHtml} from './studia.js'; // v0.212.0: Studia delle galassie dell'ente
+import {stripeHtml,enteProdottiHtml} from './prodotti.js'; // v0.215.0: Stripe dell'ente e prodotti dell'ente
 import {nascosteDi} from './permessi.js'; // v0.208.0: voci tolte dal super amministratore
 import {initRuoli,puo,funz,contrattoHtml,staffHtml,classiHtml,loadClassiEnte,ruoliClick,ruoliChange,ruoliSubmit,RUOLI} from './enti-ruoli.js'; // v0.205.0: rilascio D
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
@@ -108,7 +109,7 @@ export function sezioniEnte(d){
   ...(ref||P('studenti')?[['pers','👥','Persone e staff']]:[]),
   ...(P('leggi_studenti')?[['stud','📋','Studenti']]:[]),...(P('classi')?[['cls','🏫','Classi']]:[]),...(P('casate')?[['cas','✨','Casate']]:[]),
   ...(P('badge')?[['badge','🏅','Badge']]:[]),...(ref||P('studenti')?[['priv','🔒','Privacy']]:[]),...(P('contenuti')?[['arc','🗄','Archivio']]:[]),
-  ...(!S1&&(ref||P('offerta'))?[['vista','🌐','Cosa si vede']]:[]),...(adm?[['marchio','🎨','Marchio e app']]:[]),...(adm||d?.incassa&&P('pagamenti')?[['soldi','🧾','Incassi']]:[]),...(solo()?[['dati','🏢','Dati dell\'ente']]:[])].filter(x=>x[0]==='gen'||x[0]==='dati'||!N.includes(x[0]));
+  ...(!S1&&(ref||P('offerta'))?[['vista','🌐','Cosa si vede']]:[]),...(adm?[['marchio','🎨','Marchio e app']]:[]),...(adm||d?.incassa&&P('pagamenti')?[['soldi','🧾','Incassi']]:[]),...(adm||P('pagamenti')?[['prod','🏷','Prodotti']]:[]),...(solo()?[['dati','🏢','Dati dell\'ente']]:[])].filter(x=>x[0]==='gen'||x[0]==='dati'||!N.includes(x[0]));
 }
 // menu di chi lavora nell'ente: i suoi enti e le sezioni di quello aperto (null finché l'elenco non c'è)
 export function enteMenu(){
@@ -183,7 +184,7 @@ function enteDet(){
  const pers=personeHtml(d,P('studenti'),adm,m);
  const isc=(d.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte dell'ente</h3><div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Stato</th><th scope="col">Aggiornata</th></tr></thead>
   <tbody>${d.iscrizioni.map(i=>`<tr><th scope="row">${e_(i.nome||'—')}</th><td>${e_(i.offerta)}</td><td>${e_(i.stato)}</td><td>${e_(H.dt(i.il))}</td></tr>`).join('')}</tbody></table></div></div>`:'';
- const soldi=`${adm?intestHtml(d):''}${d.incassa&&(d.rate||[]).length?rateHtml(d,P('pagamenti')):d.incassa?'<div class="box"><h3>💶 Pagamenti</h3><p class="mut">Nessuna rata: collega un\'offerta all\'ente e conferma le iscrizioni.</p></div>':''}`;
+ const soldi=`${adm?intestHtml(d):''}${sub==='soldi'&&(adm||P('pagamenti'))?stripeHtml(d,true):''}${d.incassa&&(d.rate||[]).length?rateHtml(d,P('pagamenti')):d.incassa?'<div class="box"><h3>💶 Pagamenti</h3><p class="mut">Nessuna rata: collega un\'offerta all\'ente e conferma le iscrizioni.</p></div>':''}`;
  return `${top}
   ${solo()?'':`<div class="seg tabs" role="group" aria-label="Parti della scheda dell'ente">${SUB.map(([k,t])=>`<button type="button" data-a="esub" data-v="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div>`}</div>
  ${sub==='dati'?`<div class="box">${kv}${qrH}${modH}</div>`+contrattoHtml(d):''}
@@ -192,6 +193,7 @@ function enteDet(){
  ${sub==='stu'?studiaHtml():''}
  ${sub==='pers'?`<div class="box"><h3>Staff dell'ente nel gestionale</h3>${d.contratto||!adm?staffHtml(d):staffH}${findH}</div>`+pers+isc:''}
  ${sub==='cls'?classiHtml(d):''}
+ ${sub==='prod'?enteProdottiHtml(d,adm||P('pagamenti')):''}
  ${sub==='cas'?enteCasateHtml(d.id,P('casate')):''}
  ${sub==='stud'?studentiHtml(d,P('leggi_studenti')):''}${sub==='badge'?badgeHtml(d,P('badge')):''}${sub==='priv'?privacyHtml(d,ref):''}${sub==='arc'?archivioHtml(d.id):''}
  ${sub==='vista'?(offertaManca(d.id)&&adm?vistaHtml(d):`<div class="box" aria-labelledby="eo-t"><h3 id="eo-t">${solo()?'🌌 Universo':'🌐 Cosa si vede'}</h3><p class="small mut">Le galassie dell'ente e a chi si offrono sul suo dominio e a chi ne fa parte: lo stesso menu dell'app madre. Valgono subito.${solo()&&P('contenuti')?' Per crearle o cambiarne il contenuto: <button class="btn" data-a="estr" data-v="uni">🧭 Apri la Struttura →</button>':''}${P('offerta')?'':funz(d,'offerta')?' Le cambia il referente, l\'LDM o l\'amministrazione di Dextera.':' Spenta nel contratto: la cambia l\'amministrazione di Dextera.'}</p>${offertaHtml(d.id,{puo:P('offerta'),dove:'ente',str:solo()&&P('contenuti')})}</div>`):''}${sub==='marchio'?marchioHtml(d)+appHtml(d):''}${sub==='soldi'?soldi:''}`;
@@ -398,14 +400,14 @@ async function salvaVista(f){
 function intestHtml(d){
  const i=d.intestazione||{};
  return `<div class="box" aria-labelledby="ei-t"><h3 id="ei-t">🧾 Intestazione e incassi</h3>
-  <p class="small mut">L'intestazione va sugli attestati delle offerte dell'ente (con il suo firmatario). Se l'ente incassa, anche sulle ricevute delle sue offerte, con la sua numerazione (SIGLA-anno-numero): il pagamento online con Stripe è spento per quelle offerte (i soldi andrebbero al titolare di Dextera) e i pagamenti li registra il referente dell'ente, o tu e la segreteria, qui sotto in «💶 Pagamenti».</p>
+  <p class="small mut">L'intestazione va sugli attestati delle offerte dell'ente (con il suo firmatario). Se l'ente incassa, anche sulle ricevute delle sue offerte, con la sua numerazione (SIGLA-anno-numero): i soldi vanno all'ente, online se collega il suo account Stripe (qui sotto, «💳 Pagamento online con Stripe»), altrimenti i pagamenti li registra il referente dell'ente, o tu e la segreteria, in «💶 Pagamenti».</p>
   <form id="eintf"><div class="row"><label class="f">Intestazione (ragione sociale)<input name="intestazione" maxlength="120" value="${e_(i.intestazione||'')}"></label>
    <label class="f">Codice fiscale o P. IVA<input name="codice" maxlength="40" value="${e_(i.codice||'')}"></label></div>
    <label class="f">Indirizzo<input name="indirizzo" maxlength="200" value="${e_(i.indirizzo||'')}"></label>
    <div class="row"><label class="f">Email<input name="email" type="email" maxlength="120" value="${e_(i.email||'')}"></label><label class="f">Telefono<input name="telefono" maxlength="40" value="${e_(i.telefono||'')}"></label></div>
    <div class="row"><label class="f">Firmatario degli attestati<input name="firmatario" maxlength="120" value="${e_(i.firmatario||'')}"></label><label class="f">Ruolo del firmatario<input name="firmatario_ruolo" maxlength="120" value="${e_(i.firmatario_ruolo||'')}"></label></div>
    <div class="row"><label class="f">Sigla della numerazione<input name="sigla" maxlength="10" pattern="[A-Za-z0-9]{2,10}" value="${e_(d.sigla||'')}" placeholder="ATM" style="text-transform:uppercase"></label>
-    <label class="ck"><input type="checkbox" name="incassa"${d.incassa?' checked':''}> Incassa l'ente (ricevute sue, niente pagamento online)</label></div>
+    <label class="ck"><input type="checkbox" name="incassa"${d.incassa?' checked':''}> Incassa l'ente (ricevute sue; online solo con il suo account Stripe)</label></div>
    <div class="row"><button class="btn acc">Salva intestazione</button><button type="button" class="btn" data-a="eprova">📄 Ricevuta di prova</button></div></form></div>`;
 }
 // ricorda il modulo del marchio prima di ridisegnare la scheda
@@ -520,7 +522,7 @@ export function entiSubmit(f){
   salvaDati(p,'Marchio salvato: i membri lo vedono alla prossima apertura dell\'app con la rete.');return true;}
  if(id==='eintf'){const F=f.elements,p={};for(const k of ['intestazione','codice','indirizzo','email','telefono','firmatario','firmatario_ruolo','sigla'])p[k]=F[k].value.trim();
   p.sigla=p.sigla.toUpperCase();p.incassa=F.incassa.checked;
-  if(p.incassa&&!E().det?.incassa&&!confirm('L\'ente incassa: le ricevute delle sue offerte avranno la sua intestazione e la sua numerazione, e il pagamento online sarà spento per quelle offerte. Continuare?'))return true;
+  if(p.incassa&&!E().det?.incassa&&!confirm('L\'ente incassa: le ricevute delle sue offerte avranno la sua intestazione e la sua numerazione, e il pagamento online di quelle offerte andrà sul suo account Stripe, se lo collega (altrimenti si registra a mano). Continuare?'))return true;
   salvaDati(p,'Intestazione salvata.');return true;}
  if(id==='epagaf'){paga(f);return true;}
  if(id==='eappf'){salvaApp(f);return true;}

@@ -46,7 +46,8 @@ export function iscrVisible(){
  if(!A.user||IS.missing)return false;
  const d=IS.data;return !(d&&d!==false&&!d.iscrizioni.length&&!d.offerte.length);
 }
-// v0.177.0: le offerte di un ente che incassa si pagano all'ente (ente_incassa = suo nome), mai online
+// v0.177.0: le offerte di un ente che incassa si pagano all'ente (ente_incassa = suo nome), mai online;
+// v0.215.0: se l'ente incassa con il suo account Stripe il server manda ente_online invece di ente_incassa e si paga online come per Dextera
 const canPay=(i,r)=>IS.modo!=='spento'&&!r.pagata_il&&(i.stato==='attiva'||i.stato==='sospesa')&&!i.offerta?.ente_incassa;
 const rataTxt=r=>r.pagata_il?`✅ Pagata il ${day(r.pagata_il)}${r.metodo?' · '+esc(METODI[r.metodo]||r.metodo):''}`:r.scaduta?'⚠️ <b>Scaduta</b>':'⏳ Da pagare';
 function iscrHtmlOne(i){
@@ -54,6 +55,7 @@ function iscrHtmlOne(i){
  const nome=esc(o.nome)+(o.anno?' '+esc(o.anno):'');
  return `<article class="isci" aria-labelledby="isci-${esc(i.id)}"><h3 id="isci-${esc(i.id)}">${nome}</h3>
   <p class="istato st-${esc(i.stato)}">${esc(STATI[i.stato]||i.stato)}${o.classe?` · classe ${esc(o.classe)}`:''}</p>
+  ${o.ente_online&&i.stato!=='richiesta'?`<p class="mut">🏢 Organizzato da <b>${esc(o.ente_online)}</b>: paghi online qui, il pagamento va all'ente, che ti manda la ricevuta.</p>`:''}
   ${o.ente_incassa&&i.stato!=='richiesta'?`<p class="mut">🏢 Organizzato da <b>${esc(o.ente_incassa)}</b>: i pagamenti si fanno all'ente, che li registra qui e ti manda la ricevuta.</p>`:''}
   ${i.stato==='richiesta'?`<p class="mut">La segreteria la conferma e ti arriva una notifica 🔔. Poi qui trovi le rate.</p>
    <button type="button" class="chip" data-set="is-ann" data-id="${esc(i.id)}">Annulla la richiesta</button>`

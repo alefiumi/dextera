@@ -420,6 +420,7 @@ export function strutturaChange(t){
  if(t.id==='sximpfile'){if(t.files?.[0])leggiFile(t.files[0]);return;}
  if(scambioChange(t))return;
  const X=S();if(!X)return;
+ if(t.id==='sxgf'){X.gf=t.value;H.render();document.getElementById('sxgf')?.focus();return;}
  if(t.id==='sxgal'){X.sel=t.value||'uni';X.edit=null;H.render();document.getElementById('sxgal')?.focus();return;}
  if(t.matches&&t.matches('details.sxc')){return;}
  if(dqChange(t))return;
@@ -594,7 +595,7 @@ function alberoHtml(pid,W){
 }
 const enteNome=id=>(S().enti||[]).find(e=>e.id===id)?.nome||id;
 function uniHtml(W){
- const X=S(),esc=H.esc,SP=studiaPer(),tolti=rowsOf().filter(r=>r.ambito==='catalogo'&&r.tolto);
+ const X=S(),esc=H.esc,SP=studiaPer(),tolti=rowsOf().filter(r=>r.ambito==='catalogo'&&r.tolto),gf=gfOf(W),dx=W.cat.filter(x=>!x.ente);
  const card=(x,i)=>{const T=albero(x.id,W),k=conta(T,SP),vuoto=!T.length,r=rowOf('catalogo',x.id);
   return `<li class="ugal${x.nascosto&&!x.ente?' unasc':''}" data-sgal="${esc(x.id)}"><div class="uhead">${lvHead('percorso',x.nome,x.id+' · '+(x.ente?'di '+enteNome(x.ente):(i+1)+'° nel catalogo di Dextera'),' '+(x.ente?[tag('🏢 Dell\'ente','aperta'),x.vetrina?tag('🛍 In vetrina su Dextera','risolta'):'']:[
     x.nascosto?tag('🙈 Nascosto','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.solo_enti?tag('🏢 Solo enti','aperta'):'',x.vetrina?tag('🛍 In vetrina','risolta'):'']).concat([x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',stato('catalogo',x.id)]).join(' '))}</div>
@@ -608,11 +609,24 @@ function uniHtml(W){
    ${vuoto?'':det('u:'+x.id,'ul0',`Che cosa contiene <span class="small mut">(${plur(k.corsi,'materia','materie')})</span>`,()=>alberoHtml(x.id,W))}</li>`;};
  return `<div class="uuni"><div class="uhead">${'<span class="ulv"><span class="uic" aria-hidden="true">✨</span><span class="unm"><b>Galassie</b><span class="small mut">'+plur(W.cat.length,'galassia','galassie')+' · contenuti</span></span></span>'}</div>
   <div class="row"><button class="btn acc" data-a="sxcnew">+ Nuova galassia</button></div>
+  ${galFiltro(W)}
   <p class="small mut">Qui si creano le galassie e se ne cambia il contenuto; a chi si offrono (nascoste, riservate, vetrina, enti) si decide in 🌌 Universo. «Elimina» toglie la galassia dal catalogo (chi la studiava torna al percorso completo, i progressi restano). Vale dopo «Pubblica».</p>
-  <ul class="ugals">${W.cat.filter(x=>!x.ente).map(card).join('')}</ul>
-  ${W.cat.some(x=>x.ente)?`<h3>Galassie degli enti</h3><p class="small mut">Non sono nel catalogo di Dextera: si offrono dal loro ente (riquadro dell'ente in 🌌 Universo); in Dextera al massimo in vetrina.</p>
+  ${gf==='tutte'||gf==='dx'?`${gf==='tutte'?'<h3>Di Dextera</h3>':''}${dx.length?`<ul class="ugals">${dx.map(card).join('')}</ul>`:'<p class="mut">Nessuna galassia di Dextera.</p>'}`:''}
+  ${gf==='tutte'&&W.cat.some(x=>x.ente)?`<h3>Galassie degli enti</h3><p class="small mut">Non sono nel catalogo di Dextera: si offrono dal loro ente (riquadro dell'ente in 🌌 Universo); in Dextera al massimo in vetrina.</p>
    <ul class="ugals">${W.cat.filter(x=>x.ente).map(card).join('')}</ul>`:''}
+  ${gf!=='tutte'&&gf!=='dx'?`<h3>Galassie di ${esc(enteNome(gf))}</h3><p class="small mut">Non sono nel catalogo di Dextera: si offrono dal loro ente (riquadro dell'ente in 🌌 Universo); in Dextera al massimo in vetrina.</p>
+   ${W.cat.some(x=>x.ente===gf)?`<ul class="ugals">${W.cat.filter(x=>x.ente===gf).map(card).join('')}</ul>`:'<p class="mut">Questo ente non ha ancora galassie: creane una con «+ Nuova galassia» (il modulo la propone già per questo ente) o fai una copia per lui.</p>'}`:''}
   ${tolti.length?`<h3>Eliminati nella bozza</h3><ul class="list">${tolti.map(r=>`<li class="item"><span>Percorso «${esc(catNome(r.id,W))}» (${esc(r.id)})</span><div class="row"><button class="btn" data-a="sxcundo" data-id="${esc(r.id)}">Rimetti nel catalogo</button></div></li>`).join('')}</ul>`:''}</div>`;
+}
+// v0.214.1: filtro delle galassie sotto «Nuova galassia»: tutte, solo Dextera o un ente (elenco a tendina: con tanti enti resta leggibile)
+function gfOf(W){const X=S(),g=X.gf||'tutte';return g==='tutte'||g==='dx'||(X.enti||[]).some(e=>e.id===g)||W.cat.some(x=>x.ente===g)?g:'tutte';}
+function galFiltro(W){
+ const esc=H.esc,X=S(),gf=gfOf(W),n=f=>W.cat.filter(f).length,ids=[...new Set([...(X.enti||[]).map(e=>e.id),...W.cat.filter(x=>x.ente).map(x=>x.ente)])];
+ const en=ids.map(id=>[id,enteNome(id),n(x=>x.ente===id)]).sort((a,b)=>a[1].localeCompare(b[1],'it'));
+ return `<div class="row sxgf"><label class="f">🔎 Mostra<select id="sxgf">
+   <option value="tutte"${gf==='tutte'?' selected':''}>Tutte le galassie (${W.cat.length})</option>
+   <option value="dx"${gf==='dx'?' selected':''}>Dextera (${n(x=>!x.ente)})</option>
+   ${en.length?`<optgroup label="Enti">${en.map(([id,nm,k])=>`<option value="${esc(id)}"${gf===id?' selected':''}>${esc(nm)} (${k})</option>`).join('')}</optgroup>`:''}</select></label></div>`;
 }
 // v0.193.0: due moduli per la stessa voce del catalogo. In 🌌 Universo (E.dove==='uni') l'offerta: a chi si mostra, vetrina, posizione e
 // descrizione di «Cosa studi?»; in Struttura → 🌀 Galassie l'identità: nome, id, descrizione, etichetta «bozza».
@@ -747,7 +761,7 @@ async function catClick(a,b){
   H.say('Elimino…');const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'catalogo',p_id:id});if(error){H.status(errS(error),true);return;}
   if(X.sel===id)X.sel='uni';X.edit=null;await loadStruttura();H.say(pub?`«${x.nome}» eliminata nella bozza: ricordati di pubblicare.`:`«${x.nome}» eliminata.`);document.querySelector('[data-a=sxcnew]')?.focus();return;}
  if(a==='sxccopia'){if(!x)return;const e0=(S().enti||[])[0];X.edit={amb:'catalogo',tipo:'percorso',nuovo:true,copia:true,src:id,id:'',f:{...catF(null),nome:x.nome,ente:e0?.id||'',id:e0?(e0.id+'-'+id).slice(0,30):''}};redraw(true);return;}
- if(a==='sxcnew'){X.edit={amb:'catalogo',tipo:'percorso',nuovo:true,id:'',f:{...catF(null),bozza:true}};redraw(true);return;}
+ if(a==='sxcnew'){const g=gfOf(vista());X.edit={amb:'catalogo',tipo:'percorso',nuovo:true,id:'',f:{...catF(null),bozza:true,ente:g==='tutte'||g==='dx'?'':g}};redraw(true);return;}
  if(a==='sxcedit'){if(!x)return;X.edit={amb:'catalogo',tipo:'percorso',nuovo:!F.catAll.some(c=>c.id===id),id,f:catF(x),dove:b.dataset.dove||'str'};
   X.edit.nuovo=false;redraw(true);return;}
  if(a==='sxcvis'){if(!x||id==='base')return;H.say('Salvo…');

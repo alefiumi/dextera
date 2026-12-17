@@ -37,7 +37,7 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   12. Un referente o collaboratore vede in «Cosa studi?» solo le galassie del suo ente (v0.181.0).
 
 **Lavori chiesti dall'autore il 15/12/2026 e non ancora iniziati** (dettagli in «Da fare» in fondo a questo file)
-- **Da verificare per primo**: ai nuovi utenti di Dextera forse non viene chiesto di accettare informativa e termini (privacy, non funzionalità).
+- ~~Accettazione di informativa e termini~~: verificata il 17/12 e corretta nella v0.221.0 (vedi le versioni).
 - Giochi del percorso LUISS da completare (la priorità indicata dall'autore).
 - Giochi su computer con la disposizione delle domande di anatomia (cosa guardare a sinistra, domanda e opzioni a destra).
 - Informativa e regolamento per ogni ente.
@@ -402,6 +402,16 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   «Come paghi?» nella richiesta d'iscrizione era sfasato (i pallini prendevano lo stile dei campi di testo): ora una riga per metodo
   (`.ismet label.ismo` in `css/style.css`). Un'offerta ad acquisto immediato in Impostazioni → Iscrizioni ha «🛒 Acquista» (stessa finestra
   della vetrina, `acqOk()` in `js/iscrizioni.js`) e «Pago in un altro modo» per la richiesta con bonifico e altri metodi.
+  v0.221.0 (17/12/2026, niente SQL): accettazione di informativa e termini. Verifica: registrazione con email e primo accesso degli account
+  creati dal gestionale avevano già la spunta obbligatoria; con Google c'era solo l'avviso e niente restava salvato; gli account nati in
+  BodyMania entravano senza accettare quelli di Dextera; le versioni salvate non si controllavano mai. Ora dopo ogni accesso con rete, se
+  l'account non ha accettato le versioni in vigore (`needTerms()` in `js/account.js`), la schermata «Informativa e termini di Dextera»
+  (`showTerms()` in `js/gate.js`, «Aggiornamento» se ne aveva accettata una vecchia) chiede la stessa spunta; senza, si esce dall'account.
+  Si salvano nei metadati dell'utente `dx_privacy_v`, `dx_terms_v`, `dx_privacy_at` (`acceptTerms()`), non più `privacy_v`/`terms_v`, che
+  sono anche di BodyMania. `PRIVACY_V`/`TERMS_V` = le date stampate in `privacy.html` e `termini.html`: **quando si cambia una delle due
+  pagine si aggiornano la data nella pagina e la costante**, e tutti riaccettano al primo accesso. All'avvio `getUser()` aggiorna i
+  metadati (accettazione su un altro dispositivo). Informativa: aggiunti PayPal e Satispay (v0.219.0 e v0.220.0 non li elencavano),
+  versione del 17/12/2026. Provato in Chrome con utente e server finti; non provato con Google vero né sul telefono.
   v0.219.0 (chiesto dall'autore il 17/12/2026, file `20270207090000_dextera_paypal.sql`, **da provare**: vedi «Prove da fare» in cima):
   PayPal con il conto PayPal Business dell'ente (non da Stripe; Dextera non trattiene commissioni su PayPal). Il referente con il permesso
   dei pagamenti collega l'app REST dell'ente (Client ID e Secret, Sandbox o Live) nel riquadro «💳 Metodi di pagamento» (`paypalHtml()` in
@@ -2563,8 +2573,8 @@ Nell'ordine in cui le ha scritte l'autore; la priorità dichiarata è sui giochi
   da `main`, cosa può essere diverso per ente). Oggi un ente si personalizza dal gestionale (marchio, app installata, galassie) con un solo codice.
 - **Centro di gestione con il fumetto di DEX**: punto centrale dell'app, assistente a tutto tondo. Dal fumetto di DEX sulla mappa, con uno swipe
   stile selettore a ruota (come quello dei videogiochi MOBA per i segnali sulla mappa), si scelgono consigli, aiuto, chat, lezioni, notifiche ecc.
-- **Privacy e regolamento per ente**: informativa e regole specifiche per ogni ente, oltre a quelle di Dextera. **Da verificare subito**: su Dextera
-  ai nuovi utenti non viene chiesta l'accettazione (informativa e termini).
+- **Privacy e regolamento per ente**: informativa e regole specifiche per ogni ente, oltre a quelle di Dextera. (L'accettazione di quelle di
+  Dextera è stata verificata e corretta nella v0.221.0.)
 - **Giochi su computer con l'impostazione delle domande di anatomia**: nel percorso e nella Palestra alcuni giochi su computer hanno ancora la
   disposizione da telefono. Standard su computer: a sinistra quello che si deve guardare (modello 3D, immagine, grafico, formula da completare…),
   a destra la domanda con le opzioni, come nelle domande di anatomia.

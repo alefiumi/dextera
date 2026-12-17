@@ -92,7 +92,8 @@ export async function startAccount(){
  if(!A.user)return lastAccount()?'expired':'none';
  if(!online()){onChange();return 'offline';}
  // la sessione salvata può essere stata revocata (password cambiata, utente tolto): lo dice solo il server
- const {error}=await A.sb.auth.getUser();
+ const {data:gu,error}=await A.sb.auth.getUser();
+ if(!error&&gu&&gu.user)A.user=gu.user; // metadati aggiornati (informativa accettata su un altro dispositivo)
  if(error&&(error.status===401||error.status===403||/session|jwt|not found/i.test(error.message||''))){
   try{await A.sb.auth.signOut({scope:'local'});}catch(e){}A.user=null;A.profile=null;return 'expired';
  }
@@ -117,13 +118,19 @@ export const resendConfirm=email=>run(async()=>{
  A.unconfirmed=email;A.msg='Ti abbiamo rimandato l\'email di conferma a '+email+': tocca il link, poi accedi qui. Se non la trovi, guarda nello spam.';A.view='login';
 });
 // versione dell'informativa sulla privacy accettata alla registrazione (resta nei metadati dell'utente su Supabase)
-export const PRIVACY_V='2026-11-19',TERMS_V='2026-11-19'; // versioni di informativa e termini accettati
+// Chiavi con il prefisso dx_ (v0.221.0): privacy_v e terms_v nei metadati sono anche di BodyMania (stesso account), che ha la sua informativa.
+// Quando cambia privacy.html o termini.html si aggiorna qui la data: chi ha accettato una versione diversa la riaccetta all'accesso (needTerms).
+export const PRIVACY_V='2026-12-17',TERMS_V='2026-12-03'; // versioni di informativa e termini in vigore (le date stampate nelle due pagine)
+const consenso=()=>({dx_privacy_v:PRIVACY_V,dx_terms_v:TERMS_V,dx_privacy_at:new Date().toISOString()});
+// informativa e termini in vigore non ancora accettati con questo account: accesso con Google, account nati in BodyMania, versioni nuove
+export const needTerms=()=>{const m=A.user&&A.user.user_metadata||{};return !!A.user&&(m.dx_privacy_v!==PRIVACY_V||m.dx_terms_v!==TERMS_V);};
+export const acceptTerms=()=>run(async()=>{const {data,error}=await A.sb.auth.updateUser({data:consenso()});if(error)throw error;if(data&&data.user)A.user=data.user;});
 // an: nome, cognome e telefono facoltativi (anagrafica): restano nei metadati dell'account finché non c'è la sessione, poi
 // anagDaIscrizione() li porta in dextera_anagrafica e li toglie dai metadati
 export const signUp=(email,pw,an)=>run(async()=>{
  const dx=an&&(an.nome||an.cognome||an.telefono)?{nome:an.nome||null,cognome:an.cognome||null,telefono:an.telefono||null}:null;
  const {data,error}=await (await client()).auth.signUp({email,password:pw,options:{emailRedirectTo:location.origin+location.pathname,captchaToken:await captcha(),
-  data:{privacy_v:PRIVACY_V,terms_v:TERMS_V,privacy_at:new Date().toISOString(),...(dx?{dx_anag:dx}:{})}}});if(error)throw error;
+  data:{...consenso(),...(dx?{dx_anag:dx}:{})}}});if(error)throw error;
  if(!data.session){A.msg='Ti abbiamo mandato un\'email: tocca il link per confermare, poi accedi qui.';A.unconfirmed=email;}A.view=data.session?'':'login';
 });
 // prompt=select_account: Google mostra sempre l'elenco degli account invece di rientrare da solo nell'ultimo usato
@@ -161,7 +168,7 @@ async function mfaVerify(code){
 export const recoverPassword=(pw,code)=>run(async()=>{
  if(A.recMfa)await mfaVerify(code);
  // primo accesso di un account creato dal gestionale: con la password si tolgono i segni e si salvano informativa e termini accettati
- const first=A.first,attrs=first?{password:pw,data:{dx_cambia_pw:null,dx_invito:null,privacy_v:PRIVACY_V,terms_v:TERMS_V,privacy_at:new Date().toISOString()}}:{password:pw};
+ const first=A.first,attrs=first?{password:pw,data:{dx_cambia_pw:null,dx_invito:null,...consenso()}}:{password:pw};
  const {data,error}=await A.sb.auth.updateUser(attrs);
  if(error&&(error.code==='insufficient_aal'||/AAL2/i.test(error.message||''))){A.recMfa=true;throw new Error(MFA_CODE);}
  if(error)throw new Error(PWERR[error.message]||error.message);

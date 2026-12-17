@@ -6,7 +6,7 @@ import {$,toast} from './util.js';
 import {installHint,appVersion} from './install.js';
 import {S} from './state.js';
 import {drawLogo} from './logo.js';
-import {account as A,configured,startAccount,addAccountListener,lastAccount,signIn,signUp,google,resetPw,resendConfirm,setView,saveProfile,NAME_RE,NAME_RULE,esc,resolveOwner,signOut,hasPassword,importDevice,recoverPassword,recMfa,online,checkNet} from './account.js';
+import {account as A,configured,startAccount,addAccountListener,lastAccount,signIn,signUp,google,resetPw,resendConfirm,setView,saveProfile,NAME_RE,NAME_RULE,esc,resolveOwner,signOut,hasPassword,importDevice,recoverPassword,recMfa,online,checkNet,needTerms,acceptTerms} from './account.js';
 import {TEL_PATTERN} from './anagrafica.js';
 
 const GUEST='dextera-guest'; // "Continua senza account" scelto: agli avvii successivi non si chiede più
@@ -54,7 +54,7 @@ export async function boot(){
  await settle();
  if(A.recovery)showRecovery();
  else if(A.conflict)showOwner();
- else if(r==='ok'){if(needName()){A.err='';showName();}else closeGate();}
+ else if(r==='ok')after();
  else if(r==='offline'){closeGate();if(lastAccount())toast('Server non raggiungibile: si gioca in locale, sincronizzo appena possibile.');}
  else if(r==='expired')openLogin(lastAccount()?.dirty?'dirty':'expired');
  else{let g=false;try{g=!!localStorage.getItem(GUEST);}catch(e){}if(g||!configured)closeGate();else openLogin('');}
@@ -62,6 +62,8 @@ export async function boot(){
 
 /* ---------- accesso ---------- */
 const needName=()=>A.user&&A.profile&&!A.profile.username;
+// dopo l'accesso: informativa e termini in vigore (se non accettati), poi il nome utente, poi l'app
+function after(msg){if(needTerms()){A.err='';showTerms();return;}if(needName()){A.err='';showName();return;}closeGate();if(msg)toast(msg);}
 // fromApp: aperta dal profilo (pulsante "Accedi"), allora il pulsante in basso torna all'app
 export function openLogin(why='',app=false){
  reason=why;fromApp=app;mode='login';show();
@@ -137,6 +139,17 @@ function showOwner(imp){
   <button class="lnk" data-g="own-out">Esci (per entrare con email e password)</button></div>`;
 }
 
+/* ---------- informativa e termini (v0.221.0) ---------- */
+// Chi entra senza averli accettati (accesso con Google, account nato in BodyMania) o ha accettato una versione vecchia: senza la spunta
+// non si entra con l'account; si può uscire e continuare senza account.
+function showTerms(){
+ mode='terms';show();const m=A.user&&A.user.user_metadata||{},upd=!!(m.dx_privacy_v||m.dx_terms_v);
+ box().innerHTML=`<div class="gform"><div class="kick">${upd?'Aggiornamento':'Prima di entrare'}</div><h2>${upd?'Informativa e termini sono cambiati':'Informativa e termini di Dextera'}</h2>
+  ${A.err?`<p class="err">${esc(A.err)}</p>`:''}<p class="mut">${upd?'Abbiamo aggiornato l\'informativa sulla privacy o i termini di servizio. ':''}Per usare Dextera con l'account <b>${esc(A.user&&A.user.email||'')}</b> leggi e accetta l'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e i <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a> di Dextera.</p>
+  <form data-g="terms"><label class="cons"><input type="checkbox" name="ok" required><span>Accetto i <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a>, ho letto l'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e ho almeno 14 anni.</span></label>
+  <button class="btn"${A.busy?' disabled':''}>${A.busy?'Salvo…':'Continua'}</button></form>
+  <button class="btn alt wide" data-g="terms-out">Esci dall'account</button></div>`;
+}
 /* ---------- nome utente dopo la prima registrazione ---------- */
 function showName(){
  mode='name';show();
@@ -147,11 +160,12 @@ function showName(){
 
 addAccountListener(()=>{
  if(A.recovery){if(mode==='recovery')keep(showRecovery);else if(mode!=='boot')showRecovery();return;}
- if(mode==='recovery'){const m=A.msg;closeGate();if(m)toast('✅ '+m);return;}
+ if(mode==='recovery'){const m=A.msg;after(m?'✅ '+m:'');return;}
+ if(mode==='terms'){if(!A.user){openLogin('');return;}if(A.busy||needTerms())keep(showTerms);else after('✅ Grazie: puoi continuare.');return;}
  if(A.conflict&&mode!=='owner'&&mode!=='boot'){showOwner();return;}
- if(mode==='owner'){if(A.conflict){keep(()=>showOwner(ownImp));return;}if(!A.user){openLogin('');return;}if(A.profile&&!A.syncing){if(needName()){A.err='';showName();}else{closeGate();toast('✅ Accesso fatto.');}}return;}
+ if(mode==='owner'){if(A.conflict){keep(()=>showOwner(ownImp));return;}if(!A.user){openLogin('');return;}if(A.profile&&!A.syncing)after('✅ Accesso fatto.');return;}
  if(mode==='login'){
-  if(A.user&&A.profile&&!A.syncing){try{localStorage.removeItem(GUEST);}catch(e){}if(needName()){A.err='';showName();}else{closeGate();toast('✅ Accesso fatto: progressi sincronizzati.');}}
+  if(A.user&&A.profile&&!A.syncing){try{localStorage.removeItem(GUEST);}catch(e){}after('✅ Accesso fatto: progressi sincronizzati.');}
   else keep(renderLogin);
  }else if(mode==='name'){
   if(A.profile&&A.profile.username)closeGate();else keep(showName);
@@ -176,6 +190,7 @@ export function wireGate(){
   else if(k==='own-imp'){A.err='';showOwner(true);}
   else if(k==='rec-out'){A.recovery=false;A.first=false;mode='login';signOut().then(()=>{A.msg='';openLogin('');});}
   else if(k==='own-back'){A.err='';showOwner();}
+  else if(k==='terms-out'){mode='login';signOut().then(()=>{A.msg='';openLogin('');});}
   else if(k==='own-out'){A.conflict=null;mode='login';signOut().then(()=>{A.msg='';openLogin('');});}
   // esce e apre subito la scelta dell'account Google (la pagina va su Google e torna qui già dentro)
   else if(k==='own-google'){A.conflict=null;mode='login';box().innerHTML='<div class="spin"></div><p class="gst">Apro Google…</p>';signOut().then(()=>{A.msg='';google();});}
@@ -189,6 +204,7 @@ export function wireGate(){
   else if(k==='signup')signUp(v('e'),f.elements.p.value,{nome:v('an_nome'),cognome:v('an_cognome'),telefono:v('an_tel')});
   else if(k==='reset')resetPw(v('e'));
   else if(k==='name')saveProfile({...S.prof,name:v('u')});
+  else if(k==='terms')acceptTerms();
   else if(k==='recover'){if(f.elements.p.value!==f.elements.p2.value){A.err='Le due password non coincidono.';showRecovery();return;}A.err='';recoverPassword(f.elements.p.value,f.elements.code?f.elements.code.value.trim():'');}
   else if(k==='own-import'){const del=f.elements.del&&f.elements.del.checked,op=f.elements.op.value;
    if(del&&!op){A.err='Scrivi la password del vecchio account, o togli la spunta.';showOwner(true);return;}

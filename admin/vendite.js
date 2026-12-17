@@ -19,7 +19,10 @@ const HINT={...HINT_PREZZI,dextera_offerta_galassia:'Questa galassia non è dell
  dextera_paypal_credenziali:'PayPal non accetta queste credenziali: controlla Client ID, Secret e la modalità (Sandbox o Live).',
  dextera_paypal_webhook:'PayPal non ha creato l\'avviso dei pagamenti: riprova fra poco.',dextera_paypal_troppi_webhook:'L\'app PayPal ha già 10 avvisi (webhook): togline uno da developer.paypal.com e riprova.',
  dextera_paypal_chiave:'Sul server manca il segreto PAYPAL_CHIAVE delle Edge Functions: chiedi a Dextera.',dextera_paypal_non_incassa:'L\'ente non incassa da sé: chiedi a Dextera di attivare gli incassi.',
- dextera_paypal_scollegato:'PayPal non è collegato.',dextera_permesso:'Non hai il permesso dei pagamenti di questo ente.',
+ dextera_paypal_scollegato:'PayPal non è collegato.',dextera_satispay_codice:'Codice di attivazione non valido: sono 6 lettere e numeri (per esempio 6N3ECU).',
+ dextera_satispay_codice_rifiutato:'Satispay non accetta il codice: ogni codice vale una volta sola e solo nella sua modalità (Sandbox o Live). Generane uno nuovo e riprova.',
+ dextera_satispay:'Satispay non risponde: riprova fra poco.',dextera_satispay_chiave:'Sul server manca il segreto PAYPAL_CHIAVE delle Edge Functions: chiedi a Dextera.',
+ dextera_satispay_non_incassa:'L\'ente non incassa da sé: chiedi a Dextera di attivare gli incassi.',dextera_satispay_scollegato:'Satispay non è collegato.',dextera_permesso:'Non hai il permesso dei pagamenti di questo ente.',
  dextera_immediato_carta:'L\'acquisto immediato si paga con la carta: lascia acceso «Carta e online (Stripe)».',dextera_contratto_funzione:'Gli incassi sono spenti nel contratto dell\'ente.'};
 const err=e=>HINT[e?.hint]||(missing(e)?'Sul server manca il file '+SQL+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.217.0).':H.errText(e));
 const eur=c=>(Number(c||0)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -67,7 +70,7 @@ export function venditeHtml(d,puo){
  </div><div class="vdcol">${x.edit&&puo?formHtml(d.id,x.edit,D,x.pag):''}</div></div>`;
 }
 // v0.218.0: metodi di pagamento dell'ente (permesso dei pagamenti): quali si usano e i dati del bonifico
-const PRONTO={stripe:p=>p.pronti?.stripe?'collegato':'da collegare in 🧾 Incassi',paypal:p=>p.paypal?.collegato?(p.pronti?.paypal?'collegato':'collegato, ma in un\'altra modalità: non si usa'):'da collegare qui sotto',satispay:()=>'in arrivo: il collegamento con Satispay Business è il prossimo passo',bonifico:()=>'lo studente vede IBAN e causale; il pagamento lo registri tu in 🧾 Incassi'};
+const PRONTO={stripe:p=>p.pronti?.stripe?'collegato':'da collegare in 🧾 Incassi',paypal:p=>p.paypal?.collegato?(p.pronti?.paypal?'collegato':'collegato, ma in un\'altra modalità: non si usa'):'da collegare qui sotto',satispay:p=>p.satispay?.collegato?(p.pronti?.satispay?'collegato':'collegato, ma in un\'altra modalità: non si usa'):(p.satispay?'da collegare qui sotto':'in arrivo'),bonifico:()=>'lo studente vede IBAN e causale; il pagamento lo registri tu in 🧾 Incassi'};
 // v0.219.0 (20270207090000_dextera_paypal.sql, Edge Function dextera-paypal-connect): conto PayPal Business dell'ente
 const MODO_PP={prova:'«prova»',vero:'«vero»',spento:'spento'};
 function paypalHtml(ente,x,puo){
@@ -91,8 +94,30 @@ function paypalHtml(ente,x,puo){
   <p class="small mut">Dextera controlla le credenziali con PayPal e crea sul conto l'avviso dei pagamenti. Il Secret si salva cifrato e non si mostra più.</p>
   <div class="row"><button class="btn acc">Collega</button><button type="button" class="btn" data-a="vdppann">Annulla</button></div></form>`;
 }
-async function ppInvoca(body){
- const {data,error}=await H.V.sb.functions.invoke('dextera-paypal-connect',{body});
+// v0.220.0 (20270208090000_dextera_satispay.sql, Edge Function dextera-satispay-connect): conto Satispay Business dell'ente
+function satispayHtml(ente,x,puo){
+ const esc=H.esc,p=x.pag,sp=p.satispay;
+ if(!sp||!p.metodi?.satispay&&!sp.collegato)return '';
+ if(sp.collegato)return `<div class="ppbox"><h4>Satispay</h4><p>✅ Collegato · <b>${sp.live?'Live (pagamenti veri)':'Sandbox (prova)'}</b> · chiave <code>${esc(sp.chiave)}</code>${sp.collegato_il?' · dal '+esc(H.day(String(sp.collegato_il).slice(0,10))):''}</p>
+  ${sp.modo_ok?'':`<p class="small bad">Non si usa: il pagamento online di Dextera è ${esc(MODO_PP[sp.modo]||sp.modo)}, serve un collegamento ${sp.modo==='vero'?'Live':'Sandbox'} (oppure chiedi a Dextera di cambiare modalità).</p>`}
+  ${p.metodi?.satispay?'':'<p class="small mut">Satispay è spento nei metodi: gli studenti non lo vedono.</p>'}
+  <p class="small mut">I pagamenti vanno sul conto Satispay dell'ente. I rimborsi si fanno da Satispay Business e non arrivano a Dextera: dopo un rimborso annulla la rata in 🧾 Incassi.</p>
+  ${puo?`<div class="row"><button class="btn bad" data-a="vdspno" data-id="${esc(ente)}">Scollega Satispay</button></div>`:''}</div>`;
+ if(!puo)return '<div class="ppbox"><h4>Satispay</h4><p class="small mut">Non ancora collegato.</p></div>';
+ if(!x.spEdit)return `<div class="ppbox"><h4>Satispay</h4><p class="small">Per incassare con Satispay collega il conto Satispay Business dell'ente.</p><div class="row"><button class="btn" data-a="vdsp">Collega Satispay</button></div></div>`;
+ const live=sp.modo==='vero';
+ return `<form class="ppbox" id="vdspf" data-ente="${esc(ente)}" aria-labelledby="vdsp-t" novalidate><h4 id="vdsp-t" tabindex="-1">Collega Satispay</h4>
+  <ol class="small"><li><b>Live</b>: entra su <a href="https://business.satispay.com/" target="_blank" rel="noopener noreferrer">business.satispay.com ↗</a> con il conto dell'ente, crea un negozio online di tipo «Sito e-commerce» e genera il <b>codice di attivazione</b> (6 caratteri).</li>
+   <li><b>Sandbox</b> (prova): il codice lo manda Satispay dopo la richiesta dell'account di prova (<a href="https://satispay-sandbox.paperform.co/" target="_blank" rel="noopener noreferrer">modulo di Satispay ↗</a>).</li>
+   <li>Scrivi qui il codice: vale una volta sola.</li></ol>
+  <fieldset><legend>Modalità</legend><label class="ck"><input type="radio" name="live" value="0"${live?'':' checked'}> Sandbox (prova)</label><label class="ck"><input type="radio" name="live" value="1"${live?' checked':''}> Live (pagamenti veri)</label></fieldset>
+  <div class="fgrid"><label class="f">Codice di attivazione<input type="text" name="codice" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label></div>
+  <p class="small mut">Dextera crea le chiavi del collegamento e le registra su Satispay con il codice. La chiave privata si salva cifrata e non si mostra mai.</p>
+  <div class="row"><button class="btn acc">Collega</button><button type="button" class="btn" data-a="vdspann">Annulla</button></div></form>`;
+}
+async function spInvoca(body){return ppInvoca(body,'dextera-satispay-connect');}
+async function ppInvoca(body,fn='dextera-paypal-connect'){
+ const {data,error}=await H.V.sb.functions.invoke(fn,{body});
  if(error){let b=null;try{b=await error.context?.json?.();}catch(e){}return {err:b?.errore?(HINT[b.errore]||b.errore):H.errText(error)};}
  return {data};
 }
@@ -105,7 +130,7 @@ function metodiHtml(ente,x,puo){
   <p>${on.length?on.map(k=>`<b>${esc(METODI_PAG[k])}</b> <span class="small mut">(${esc(PRONTO[k](p))})</span>`).join(' · '):'Nessun metodo acceso: nessuno può pagare le offerte dell\'ente.'}</p>
   ${p.metodi?.bonifico&&b.iban?`<p class="small mut">Bonifico a ${esc(b.intestatario||'')} · IBAN ${esc(b.iban)}${b.banca?' · '+esc(b.banca):''}${b.causale?' · causale «'+esc(b.causale)+'»':''}</p>`:''}
   <p class="small mut">Valgono per tutte le offerte dell'ente; in ogni offerta scegli quali usare e, nei prezzi speciali, uno sconto per un metodo (per esempio bonifico −10%).</p>
-  ${puo?'<div class="row"><button class="btn" data-a="vdpag">Modifica i metodi</button></div>':''}${paypalHtml(ente,x,puo)}</div>`;
+  ${puo?'<div class="row"><button class="btn" data-a="vdpag">Modifica i metodi</button></div>':''}${paypalHtml(ente,x,puo)}${satispayHtml(ente,x,puo)}</div>`;
  return `<form class="box" id="vdpagf" data-ente="${esc(ente)}" aria-labelledby="vdm-t" novalidate><h3 id="vdm-t" tabindex="-1">💳 Metodi di pagamento dell'ente</h3>
   <fieldset><legend>Metodi accesi</legend>${Object.keys(METODI_PAG).map(k=>`<label class="ck"><input type="checkbox" name="m_${k}"${p.metodi?.[k]?' checked':''}> ${esc(METODI_PAG[k])} <span class="small mut">· ${esc(PRONTO[k](p))}</span></label>`).join('')}</fieldset>
   <fieldset><legend>🏦 Dati per il bonifico</legend><div class="fgrid">
@@ -162,6 +187,10 @@ export async function venditeClick(a,b){
  if(a==='vdppno'){if(!confirm('Scollegare il conto PayPal dell\'ente? Gli studenti non potranno più pagare con PayPal.'))return true;
   H.status('Scollego PayPal…');const r=await ppInvoca({ente:b.dataset.id,scollega:true});if(r.err){H.status(r.err,true);return true;}
   x.pag=r.data;H.render();H.say('PayPal scollegato.');focusEl('[data-a=vdpag]');return true;}
+ if(a==='vdsp'||a==='vdspann'){x.spEdit=a==='vdsp';H.render();focusEl(a==='vdsp'?'#vdsp-t':'[data-a=vdsp]');return true;}
+ if(a==='vdspno'){if(!confirm('Scollegare il conto Satispay dell\'ente? Gli studenti non potranno più pagare con Satispay.'))return true;
+  H.status('Scollego Satispay…');const r=await spInvoca({ente:b.dataset.id,scollega:true});if(r.err){H.status(r.err,true);return true;}
+  x.pag=r.data;H.render();H.say('Satispay scollegato. Su Satispay Business puoi anche disattivare il negozio online.');focusEl('[data-a=vdpag]');return true;}
  if(a==='vdpag'||a==='vdpagno'){x.pagEdit=a==='vdpag';H.render();focusEl(a==='vdpag'?'#vdm-t':'[data-a=vdpag]');return true;}
  if(a==='vdcancel'){x.edit=null;H.render();focusEl('[data-a=vdnew]');return true;}
  if(a==='vdpzadd'&&x.edit){keep();x.edit.pz.push(prezzoNuovo());H.render();const ins=document.querySelectorAll('#vd-pz input[data-pzk=nome]');ins[ins.length-1]?.focus();return true;}
@@ -186,6 +215,14 @@ export async function venditeSubmit(f){
   const r=await ppInvoca({ente:en,client_id:id,secret:sec,live:f.querySelector('[name=live]:checked')?.value==='1'});
   if(r.err){H.status(r.err,true);f.elements.secret.value='';f.elements.secret.focus();return true;}
   x.pag=r.data;x.ppEdit=false;H.render();H.say('PayPal collegato.');focusEl('[data-a=vdppno]');return true;}
+ if(f.id==='vdspf'){
+  const en=f.dataset.ente,x=VD()[en];if(!x)return true;
+  const codice=f.elements.codice.value.replace(/\s/g,'').toUpperCase();
+  if(!/^[A-Z0-9]{6,12}$/.test(codice)){H.status(HINT.dextera_satispay_codice,true);f.elements.codice.focus();return true;}
+  H.status('Collego Satispay…');
+  const r=await spInvoca({ente:en,codice,live:f.querySelector('[name=live]:checked')?.value==='1'});
+  if(r.err){H.status(r.err,true);f.elements.codice.focus();return true;}
+  x.pag=r.data;x.spEdit=false;H.render();H.say('Satispay collegato.');focusEl('[data-a=vdspno]');return true;}
  if(f.id==='vdpagf'){
   const en=f.dataset.ente,x=VD()[en];if(!x)return true;
   const metodi=Object.fromEntries(Object.keys(METODI_PAG).map(k=>[k,f.elements['m_'+k].checked]));

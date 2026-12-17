@@ -4,14 +4,14 @@
 // con la commissione di Dextera (application_fee_amount); l'account deve essere della modalità della chiave. Risposta {url} (pagina di pagamento di Stripe) oppure {errore: hint}.
 // Segreti (pannello di Supabase → Edge Functions → Secrets): STRIPE_SECRET_KEY; facoltativo APP_URL (predefinito il sito pubblicato).
 // SUPABASE_URL, SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY li dà Supabase.
-import { corsHeaders, form, keyMode, rpc, type Env } from '../_shared/stripe.ts';
+import { corsEnte, ritornoBase, form, keyMode, rpc, type Env } from '../_shared/stripe.ts';
 
 const APP = 'https://alefiumi.github.io/dextera/';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
   const app = env('APP_URL') || APP;
-  const cors = corsHeaders(req.headers.get('origin'), app);
+  const { cors, origine } = await corsEnte(req, env, fetchFn, app);
   const out = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -40,12 +40,7 @@ export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fet
   if (d.aperta?.url) return out(200, { url: d.aperta.url, riusata: true });
 
   // indirizzo di ritorno: solo il sito dell'app o il server locale delle prove
-  let base = app;
-  const rit = typeof body.ritorno === 'string' ? body.ritorno : '';
-  if (rit.startsWith(app) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(rit)) {
-    const u = new URL(rit);
-    base = u.origin + u.pathname;
-  }
+  const base = ritornoBase(body.ritorno, app, origine);
   const back = (esito: string) => `${base}?pagamento=${esito}&rata=${d.rata}`;
 
   const params = {

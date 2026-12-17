@@ -16,7 +16,8 @@ import {usoOn,setUso} from './uso.js';
 import {runTour} from './tour.js';
 import {anagHtml,anagVisible,saveAnag,delAnag,loadAnag,setAnagRedraw,anagInput} from './anagrafica.js';
 import {docHtml,docVisible,loadDoc as loadDocs,setDocRedraw,docPdf} from './documenti.js';
-import {iscrHtml,iscrVisible,loadIscr,setIscrRedraw,iscrRicevuta,iscrOpen,iscrRichiedi,iscrAnnulla,iscrPaga} from './iscrizioni.js';
+import {iscrHtml,iscrVisible,loadIscr,setIscrRedraw,iscrRicevuta,iscrOpen,iscrRichiedi,iscrAnnulla,iscrPaga,acqOk,IS} from './iscrizioni.js';
+import {openAcquisto} from './acquisti.js';
 import {NOMI} from './nomi.js';
 import {MODI,modo as dexModo,setModo as setDexModo} from './dex-voce.js';
 import {dexImg} from './dex.js';
@@ -199,6 +200,8 @@ export function wireSet(panel){
   else if(k==='is-retry')loadIscr(true);
   else if(k==='is-pay')iscrPaga(b.dataset.v);
   else if(k==='is-pp')iscrPaga(b.dataset.v,true); // v0.219.0: PayPal
+  else if(k==='is-sp')iscrPaga(b.dataset.v,'satispay'); // v0.220.0: Satispay
+  else if(k==='is-acq'){const o=(IS.data&&IS.data.offerte||[]).find(x=>x.id===b.dataset.id),st=acqOk(o);if(o&&st)openAcquisto(o.id,o.nome,{...o,prezzo_cent:st.cent,promo:st.nome||o.promo||null,promo_al:st.al||o.promo_al||null,vetrina:true});} // v0.220.0
   else if(k==='dc-retry')loadDocs(true);
   else if(k==='dc-pdf')docPdf(b.dataset.v);
   else if(k==='is-ric')iscrRicevuta(b.dataset.v);

@@ -385,7 +385,12 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#lav{grid-area:f}#pw{grid-a
 .vcard .vprezzo.vmet{margin-top:4px;font-size:15px}
 .isbon{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}
 .isbon p{margin:4px 0}.isiban{font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere;letter-spacing:.02em}
-.ismet{border:1px solid var(--line);border-radius:12px;padding:6px 12px 10px;margin:0}.ismet label.ck{display:flex;gap:8px;align-items:center;margin-top:6px}
+.ismet{border:1px solid var(--line);border-radius:12px;padding:6px 12px 10px;margin:0}
+/* v0.220.0: «Come paghi?» — una riga per metodo (pallino, nome, prezzo a destra); prima i pallini prendevano lo stile dei campi di testo (.anf input) */
+.ismet label.ismo{display:flex;gap:10px;align-items:center;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;min-height:44px;box-sizing:border-box}
+.ismet label.ismo:has(input:checked){border-color:var(--acc,#0b4f8a);background:color-mix(in srgb,var(--acc,#0b4f8a) 8%,transparent)}
+.ismet input[type=radio]{width:20px;height:20px;min-height:0;padding:0;margin:0;flex:none;border:0;background:none;accent-color:var(--acc,#0b4f8a)}
+.ismet .ismn{flex:1;min-width:0;font-weight:600;font-size:15px}.ismet .ismn small{display:block;font-weight:400;color:var(--mut,#666)}.ismet .ismp{flex:none;white-space:nowrap;font-size:15px}
 .vcard .vlink>a.vbtn:hover{filter:brightness(1.06)}.vcard .vlink>a.vbtn:active{transform:scale(.97)}.vcard .vlink>a.vbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .popt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);margin-top:6px;cursor:pointer}
 .popt input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--acc)}

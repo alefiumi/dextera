@@ -80,3 +80,35 @@ export function corsHeaders(origin: string | null, appUrl: string): Record<strin
     Vary: 'Origin',
   };
 }
+
+// v0.220.0: anche il dominio proprio di un ente (dextera_enti.dominio, es. edu.aba2020.it) può chiamare le funzioni di pagamento:
+// prima il browser bloccava la richiesta (CORS) e «Acquista» o «Paga» dal dominio dell'ente non aprivano il pagamento.
+// Il dominio si controlla con dextera_ente_dominio (pubblica, chiave anon). Risultato: le intestazioni CORS e l'origine ammessa
+// (l'app pubblicata, il server locale delle prove o il dominio dell'ente), che vale anche come indirizzo di ritorno dopo il pagamento.
+export async function corsEnte(req: Request, env: Env, fetchFn: typeof fetch, appUrl: string) {
+  const origin = req.headers.get('origin');
+  let ok: string | null = null;
+  if (origin) {
+    if (origin === new URL(appUrl).origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) ok = origin;
+    else {
+      const m = origin.match(/^https:\/\/(([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})$/);
+      if (m && m[1].length <= 120) {
+        const anon = env('SUPABASE_ANON_KEY') || '';
+        const d = await rpc(env, fetchFn, 'dextera_ente_dominio', { p_host: m[1] }, anon, anon).catch(() => ({ data: null, error: true }));
+        if (!d.error && d.data && typeof d.data === 'object') ok = origin;
+      }
+    }
+  }
+  const cors = corsHeaders(ok, appUrl);
+  if (ok) cors['Access-Control-Allow-Origin'] = ok;
+  return { cors, origine: ok };
+}
+
+// indirizzo di ritorno dopo il pagamento: quello mandato dall'app se è dell'app pubblicata, del server locale o dell'origine ammessa
+export function ritornoBase(rit: unknown, appUrl: string, origine: string | null): string {
+  const r = typeof rit === 'string' ? rit : '';
+  if (r.startsWith(appUrl) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(r) || (origine && r.startsWith(origine + '/'))) {
+    try { const u = new URL(r); return u.origin + u.pathname; } catch { /* sotto */ }
+  }
+  return appUrl;
+}

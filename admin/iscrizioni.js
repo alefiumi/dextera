@@ -266,8 +266,8 @@ const ONL={aperto:'⏳ Aperto (lo studente è su Stripe)',pagato:'✅ Pagato',sc
 const MODI=[['spento','Spento','Gli studenti pagano solo come dici nelle istruzioni dell\'offerta.'],
  ['prova','Prova','«Paga online» nell\'app con la chiave di prova di Stripe: nessun addebito vero (carta 4242 4242 4242 4242).'],
  ['vero','Pagamenti veri','Gli studenti pagano davvero con carta. Serve la chiave «live» di Stripe; lo accende solo il super amministratore.']];
-// v0.219.0: i pagamenti PayPal degli enti (id «paypal_…») stanno sul conto PayPal dell'ente: niente link a Stripe
-const stripeLink=x=>x.payment_intent&&!/^paypal_/.test(x.payment_intent)&&!/^paypal_/.test(x.id||'')?`https://dashboard.stripe.com/${x.live?'':'test/'}payments/${encodeURIComponent(x.payment_intent)}`:'';
+// v0.219.0, v0.220.0: i pagamenti PayPal e Satispay degli enti (id «paypal_…», «satispay_…») stanno sul conto dell'ente: niente link a Stripe
+const stripeLink=x=>x.payment_intent&&!/^(paypal|satispay)_/.test(x.payment_intent)&&!/^(paypal|satispay)_/.test(x.id||'')?`https://dashboard.stripe.com/${x.live?'':'test/'}payments/${encodeURIComponent(x.payment_intent)}`:'';
 function onlHtml(){
  const s=I(),g=s.onl;
  if(!g)return '<div class="box"><p class="mut">Carico…</p></div>';

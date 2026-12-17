@@ -21,6 +21,15 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Sandbox; controllare rata pagata e ricevuta; poi rimborso completo dal conto Sandbox dell'ente (la rata torna da pagare); poi chiudere
   la pagina di PayPal dopo l'approvazione senza tornare nell'app (deve pagare lo stesso con l'avviso CHECKOUT.ORDER.APPROVED); infine
   «Scollega PayPal». Provato solo con PayPal e Supabase finti (`supabase/functions/_shared/paypal.test.ts`) e con PGlite.
+- **Satispay degli enti (v0.220.0, 17/12/2026): mai provato con Satispay vero.** Prima della prova: pubblicare `dextera-satispay-connect`,
+  `dextera-satispay-checkout` e `dextera-satispay-webhook` (quest'ultima senza il controllo del token; usa lo stesso segreto `PAYPAL_CHIAVE`)
+  e applicare `20270208090000_dextera_satispay.sql`. Per la Sandbox il codice di attivazione lo dà Satispay (richiesta dell'account di prova
+  su satispay-sandbox.paperform.co); in Live si genera su business.satispay.com (negozio online «Sito e-commerce», 6 caratteri, vale una volta).
+  Prova: nel gestionale accendere Satispay e «Collega Satispay» con il codice; offerta con Satispay; dall'app «Paga con Satispay» (pagina di
+  Satispay: QR sul computer, app sul telefono); controllare rata pagata e ricevuta al ritorno e anche chiudendo la pagina senza tornare
+  (avviso di Satispay); annullare un pagamento (resta da pagare). I rimborsi da Satispay Business non arrivano a Dextera (la rata si annulla a
+  mano). Da controllare nella prova: che Satispay accetti la firma (intestazioni `Host`, `Date`, `Digest`) e l'indirizzo della pagina di
+  pagamento in Sandbox (ammesso `https://*.online.satispay.com/`). Provato solo con Satispay e Supabase finti (`satispay.test.ts`) e PGlite.
 
 ## Decisioni prese
 - **Frontend**: web app statica su GitHub Pages, repo `alefiumi/dextera` (indirizzo `alefiumi.github.io/dextera`).
@@ -343,6 +352,21 @@ Dove questo file e la specifica differiscono, vale la specifica.
   `admin/prezzi.js`): lo studente sceglie «Come paghi?» nella richiesta (`p_metodo`, `dextera_iscrizioni.metodo`) e tiene il prezzo del
   metodo; con il bonifico vede IBAN (da copiare) e causale e non paga con la carta (`dextera_rata_online`). Vetrina: «🏦 Con il bonifico»
   e, con l'acquisto immediato, anche «Iscriviti con il bonifico».
+  v0.220.0 (17/12/2026, file `20270208090000_dextera_satispay.sql`, **da provare**: vedi «Prove da fare»): Satispay con il conto Satispay
+  Business dell'ente, come PayPal. «Collega Satispay» (`satispayHtml()` in `admin/vendite.js`) manda il codice di attivazione a
+  `dextera-satispay-connect`, che crea una coppia di chiavi RSA (4096 bit), registra la pubblica su Satispay e salva KeyId e chiave privata
+  cifrata (AES-GCM con `PAYPAL_CHIAVE`, dati aggiuntivi `satispay:<ente>`) in `private.dextera_ente_satispay`. Le richieste a Satispay sono
+  firmate (`sp()` in `_shared/satispay.ts`). «Paga con Satispay» (`dextera-satispay-checkout`: pagamento MATCH_CODE, ritorno
+  `?pagamento=satispay&rata=…`, poi `{verifica:true}` rilegge l'ultimo pagamento della rata); l'avviso di Satispay (GET non firmato,
+  `dextera-satispay-webhook?ente=…&payment_id=…`) fa rileggere il pagamento con la chiave dell'ente. Pagamenti in `dextera_pagamenti_online`
+  (id `satispay_<uuid>`, `fornitore` rifatto). Corretto anche: la carta riusava una sessione aperta di PayPal o Satispay
+  (`dextera_rata_online` ora solo `fornitore = 'stripe'`).
+  Nello stesso rilascio, segnalati dall'autore: dal dominio dell'ente (es. `edu.aba2020.it`) «Acquista» e «Paga» davano «Non riesco ad
+  aprire il pagamento» perché le Edge Functions accettavano solo `alefiumi.github.io` (CORS): ora `corsEnte()` in `_shared/stripe.ts`
+  ammette anche i domini degli enti (`dextera_ente_dominio`) e il ritorno dopo il pagamento va sul dominio dell'ente (`ritornoBase()`).
+  «Come paghi?» nella richiesta d'iscrizione era sfasato (i pallini prendevano lo stile dei campi di testo): ora una riga per metodo
+  (`.ismet label.ismo` in `css/style.css`). Un'offerta ad acquisto immediato in Impostazioni → Iscrizioni ha «🛒 Acquista» (stessa finestra
+  della vetrina, `acqOk()` in `js/iscrizioni.js`) e «Pago in un altro modo» per la richiesta con bonifico e altri metodi.
   v0.219.0 (chiesto dall'autore il 17/12/2026, file `20270207090000_dextera_paypal.sql`, **da provare**: vedi «Prove da fare» in cima):
   PayPal con il conto PayPal Business dell'ente (non da Stripe; Dextera non trattiene commissioni su PayPal). Il referente con il permesso
   dei pagamenti collega l'app REST dell'ente (Client ID e Secret, Sandbox o Live) nel riquadro «💳 Metodi di pagamento» (`paypalHtml()` in

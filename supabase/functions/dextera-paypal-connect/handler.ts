@@ -5,14 +5,14 @@
 //   {ente, scollega: true}           → toglie l'avviso da PayPal (se si può) e le credenziali.
 // Risposta: lo stato dei metodi di pagamento dell'ente (come dextera_ente_pagamenti) oppure {errore: hint}.
 // Segreti: PAYPAL_CHIAVE (32 byte in base64); facoltativo APP_URL. SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY li dà Supabase.
-import { corsHeaders, rpc, tokenSub, type Env } from '../_shared/stripe.ts';
+import { corsEnte, ritornoBase, rpc, tokenSub, type Env } from '../_shared/stripe.ts';
 import { chiaveOk, cifra, contoToken, ENTE, EVENTI, pp, ppToken } from '../_shared/paypal.ts';
 
 const APP = 'https://alefiumi.github.io/dextera/';
 const CRED = /^[A-Za-z0-9_-]{20,128}$/;
 
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
-  const cors = corsHeaders(req.headers.get('origin'), env('APP_URL') || APP);
+  const { cors } = await corsEnte(req, env, fetchFn, env('APP_URL') || APP);
   const out = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });

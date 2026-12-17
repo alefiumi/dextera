@@ -7,6 +7,7 @@ import {account as A,online} from './account.js';
 import {iscrPaga,IS} from './iscrizioni.js';
 import {euro} from './ricevuta.js';
 import {esc} from './studia-testo.js';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 
 const AQ={list:null,uid:null,t:0,loading:false,modo:null};
 let redraw=()=>{},dlg=null,opener=null;
@@ -31,16 +32,39 @@ export async function acqLoad(force){
 export const offertaPer=prodotto=>A.user&&AQ.uid===A.user.id&&prodotto?(AQ.list||[]).find(o=>o.prodotto===prodotto)||null:null;
 export const prezzo=o=>euro(o.prezzo_cent).replace('€ ','')+' €';
 
-export function openAcquisto(offId,titolo){
- const o=(AQ.list||[]).find(x=>x.id===offId);if(!o)return;
+/* v0.217.0 (file 20270205090000_dextera_enti_offerte_prezzi.sql): prezzi della vetrina, anche senza account (con la sola chiave pubblica):
+   offerte aperte con una galassia, la meno cara per prima, con il prezzo speciale del giorno (early bird, Black Friday…) e il prezzo pieno */
+export const VP={list:null,t:0,loading:null};
+export async function vpLoad(force){
+ if(!online()||(!force&&VP.list&&Date.now()-VP.t<120000))return false;
+ if(VP.loading)return VP.loading;
+ VP.loading=(async()=>{try{
+  let d=null;
+  if(A.sb){const {data,error}=await A.sb.rpc('dextera_vetrina_prezzi');if(error)throw error;d=data;}
+  else{if(!SUPABASE_URL||!SUPABASE_KEY)return false;const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/dextera_vetrina_prezzi',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw new Error(r.status);d=await r.json();}
+  const prima=JSON.stringify(VP.list);VP.list=Array.isArray(d)?d:[];VP.t=Date.now();return JSON.stringify(VP.list)!==prima;
+ }catch(e){if(!VP.list)VP.list=[];VP.t=Date.now();return false;}finally{VP.loading=null;}})();
+ return VP.loading;
+}
+export const vpPer=pid=>(VP.list||[]).filter(o=>o.percorso===pid);
+const giorno=s=>{const d=new Date(String(s||'')+'T12:00:00');return isNaN(d)?'':d.toLocaleDateString('it-IT',{day:'numeric',month:'long'});};
+// prezzo con il prezzo speciale: pieno barrato, prezzo del giorno e fino a quando vale
+export function prezzoHtml(o){
+ if(!o)return '';const p=o.prezzo_cent?prezzo(o):'Gratuito';
+ return o.promo&&o.prezzo_pieno>o.prezzo_cent?`<s class="mut" aria-label="invece di ${esc(prezzo({prezzo_cent:o.prezzo_pieno}))}">${esc(prezzo({prezzo_cent:o.prezzo_pieno}))}</s> <b>${esc(p)}</b> <span class="vpromo">🏷 ${esc(o.promo)}${o.promo_al?' fino al '+esc(giorno(o.promo_al)):''}</span>`:`<b>${esc(p)}</b>`;
+}
+
+// o2: l'offerta della vetrina (v0.217.0), se non è fra quelle già caricate
+export function openAcquisto(offId,titolo,o2){
+ const a=(AQ.list||[]).find(x=>x.id===offId),o=o2&&o2.id===offId?{...a,...o2}:a;if(!o)return;
  if(!dlg){dlg=document.createElement('dialog');dlg.className='acqdlg';dlg.setAttribute('aria-labelledby','acq-t');document.body.appendChild(dlg);
   dlg.addEventListener('close',()=>{try{opener&&opener.focus();}catch(e){}});
   dlg.addEventListener('click',e=>{const b=e.target.closest('[data-acq]');if(!b)return;if(b.dataset.acq==='no')dlg.close();else compra(o.id===b.dataset.id?o:(AQ.list||[]).find(x=>x.id===b.dataset.id),b);});}
  opener=document.activeElement;
  dlg.innerHTML=`<div class="acqbox"><h2 id="acq-t">🛒 Acquista «${esc(o.nome)}${o.anno?' '+esc(o.anno):''}»</h2>
   <p>Sblocca <b>«${esc(titolo)}»</b>${o.descrizione?'<br><span class="mut">'+esc(o.descrizione)+'</span>':''}</p>
-  <p class="acqprezzo">${esc(prezzo(o))}</p>
-  <p class="small mut">Paghi con la carta sulla pagina sicura di Stripe; poi torni qui e il pacchetto si apre. La ricevuta la trovi in ⚙️ Impostazioni → Iscrizioni e pagamenti.${AQ.modo==='prova'?' <b>Modalità di prova: non viene addebitato niente.</b>':''}</p>
+  <p class="acqprezzo">${prezzoHtml(o)}</p>
+  <p class="small mut">Paghi con la carta sulla pagina sicura di Stripe; poi torni qui e ${o.vetrina?'il corso si apre':'il pacchetto si apre'}. La ricevuta la trovi in ⚙️ Impostazioni → Iscrizioni e pagamenti.${AQ.modo==='prova'?' <b>Modalità di prova: non viene addebitato niente.</b>':''}</p>
   <p class="acqerr" role="alert" hidden></p>
   <div class="acqrow"><button class="btn acc" data-acq="si" data-id="${esc(o.id)}">Acquista · ${esc(prezzo(o))}</button><button class="btn alt" data-acq="no">Annulla</button></div></div>`;
  dlg.showModal();
@@ -51,7 +75,7 @@ async function compra(o,b){
  b.disabled=true;say('');b.textContent='Apro il pagamento…';
  const {data,error}=await A.sb.rpc('dextera_acquista',{p_offerta:o.id});
  if(error||!data||!data.rata){b.disabled=false;b.textContent='Acquista · '+prezzo(o);say(ERR[error&&error.hint]||'Non riesco a preparare l\'acquisto: riprova tra poco.');if(error&&error.hint==='dextera_pagata')acqLoad(true);return;}
- try{localStorage.setItem(SEGNO,JSON.stringify({rata:data.rata,t:o.nome,at:Date.now()}));}catch(e){}
+ try{localStorage.setItem(SEGNO,JSON.stringify({rata:data.rata,t:o.nome,at:Date.now(),perc:o.vetrina?o.percorso:null}));}catch(e){}
  IS.err='';await iscrPaga(data.rata); // va sulla pagina di Stripe; se non ci va, IS.err dice perché
  setTimeout(()=>{if(document.visibilityState==='visible'&&IS.err){b.disabled=false;b.textContent='Acquista · '+prezzo(o);say(IS.err);}},400);
 }

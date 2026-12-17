@@ -311,6 +311,17 @@ Dove questo file e la specifica differiscono, vale la specifica.
   password solo in una sessione aal2 e rispondeva «AAL2 session is required…». Finché si sceglie la password niente sincronizzazione
   (`sync()` esce con `A.recovery`): con il link la sessione non era ancora pronta e l'invio della maestria partiva come ospite («new row
   violates row-level security policy for table mastery»); riparte dopo il salvataggio. `keep()` in `gate.js` tiene anche le spunte.
+  v0.217.0 (chiesto dall'autore il 17/12/2026, file `20270205090000_dextera_enti_offerte_prezzi.sql` da applicare dopo la pubblicazione):
+  stesso meccanismo dell'app madre per gli enti. Prodotto (🏷 Prodotti) → offerta (🎓 Offerte, nuova voce della scheda dell'ente per chi ha i
+  pagamenti, `admin/vendite.js`): galassia dell'ente (sua o comprata, `private.ente_galassie_vendibili`), prodotto dell'ente, prezzo, rate,
+  aperta, acquisto immediato; l'ente conferma o rifiuta le richieste (`dextera_ente_iscrizione_stato`, stesse regole e notifiche della
+  segreteria in `private.iscr_stato`). Prezzi speciali (`dextera_offerte.prezzi`, al massimo 10 {nome, cent, dal, al}, editor comune in
+  `admin/prezzi.js`, anche nelle offerte di Dextera in 🎓 Iscrizioni): vale il più basso fra quelli in corso (`private.offerta_prezzo`); chi
+  chiede o compra tiene il prezzo del giorno (`dextera_iscrizioni.promo`) e le rate si riducono in proporzione (`private.rate_scala`).
+  Vetrina dell'app: prezzo pieno barrato, prezzo speciale e scadenza (`dextera_vetrina_prezzi`, anche senza account con la chiave pubblica,
+  `VP`/`vpLoad()` in `js/acquisti.js`); con l'acquisto immediato «🛒 Acquista · prezzo» (pagamento sul conto Stripe dell'ente, al ritorno
+  si apre l'Universo), altrimenti «Chiedi l'iscrizione» apre la richiesta di quell'offerta. Una galassia comprata con l'acquisto immediato
+  si apre solo a rata pagata (`dextera_miei_percorsi`). `.tw` del gestionale con `position:relative` (il testo `.sr` allargava la pagina).
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

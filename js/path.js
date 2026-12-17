@@ -16,6 +16,7 @@ import {startLesson,startReview,startExam,renderLesson,lessonClick,lessonSubmit,
 import {startSim,simInfo,setSimExit} from './simulazione.js';
 import {startAmm,prove,ultima,setAmmExit,LINK_UFFICIALE} from './ammissione.js';
 import * as ST from './studia.js';
+import {VP,vpLoad,vpPer,prezzoHtml,openAcquisto,acqLoad} from './acquisti.js'; // v0.217.0: prezzi e acquisto nella vetrina
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -357,9 +358,26 @@ let draft=null; // scelta in corso nella schermata della prima apertura {percors
    apre Impostazioni → Iscrizioni e pagamenti; senza, «Accedi o registrati». */
 function vetrinaHtml(){
  const L=P.vetrinaCat();if(!L.length)return '';const acc=!!account.user;
- return `<fieldset class="pstudio vetr"><legend class="kick">🔒 In vetrina</legend><p class="mut">Corsi a pagamento o su iscrizione. ${acc?'Tocca un corso per chiedere l\'iscrizione.':'Accedi o registrati per chiedere l\'iscrizione.'}</p>
-  ${L.map(x=>`<details class="mat vcard"><summary><span>🔒 <b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}</span></summary>${x.descrizione?`<p class="mut">${esc(x.descrizione)}</p>`:''}${schedaHtml(x.scheda)}
-   <div class="vlink"><button class="btn" data-p="${acc?'viscr':'vlogin'}" data-id="${esc(x.id)}">${acc?'🎓 Chiedi l\'iscrizione':'Accedi o registrati'}</button>${linkHtml(x.link_info,x.link_info_testo,'Scopri di più')}${linkHtml(x.link_iscrizione,x.link_iscrizione_testo,'Iscriviti')}</div></details>`).join('')}</fieldset>`;
+ vetrinaPrezzi(acc);
+ return `<fieldset class="pstudio vetr"><legend class="kick">🔒 In vetrina</legend><p class="mut">Corsi a pagamento o su iscrizione. ${acc?'Tocca un corso per vederlo, acquistarlo o chiedere l\'iscrizione.':'Accedi o registrati per acquistare o chiedere l\'iscrizione.'}</p>
+  ${L.map(x=>vcardHtml(x,acc)).join('')}</fieldset>`;
+}
+// v0.217.0: l'offerta della galassia (la meno cara, con il prezzo speciale del giorno); 🛒 Acquista se è ad acquisto immediato
+function vcardHtml(x,acc){
+ const O=vpPer(x.id),o=O[0]||null,buy=acc&&o&&o.immediato;
+ const btn=!acc?`<button class="btn" data-p="vlogin" data-id="${esc(x.id)}">Accedi o registrati</button>`
+  :buy?`<button class="btn" data-p="vacq" data-id="${esc(o.id)}" data-t="${esc(x.nome)}">🛒 Acquista · ${esc(o.prezzo_cent?(o.prezzo_cent/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'Gratuito')}</button>`
+  :`<button class="btn" data-p="viscr" data-id="${esc(x.id)}"${o?` data-off="${esc(o.id)}"`:''}>🎓 Chiedi l'iscrizione</button>`;
+ const pr=o?`<p class="vprezzo">${O.length>1?'Da ':''}${prezzoHtml(o)}${o.rate>1&&!o.immediato?` <span class="mut">· in ${o.rate} rate</span>`:''}</p>`:'';
+ return `<details class="mat vcard" data-v="${esc(x.id)}"><summary><span>🔒 <b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}</span>${o&&o.promo?'<small class="tag vtag">🏷 '+esc(o.promo)+'</small>':''}</summary>${x.descrizione?`<p class="mut">${esc(x.descrizione)}</p>`:''}${schedaHtml(x.scheda)}${pr}
+   <div class="vlink">${btn}${linkHtml(x.link_info,x.link_info_testo,'Scopri di più')}${linkHtml(x.link_iscrizione,x.link_iscrizione_testo,'Iscriviti')}</div></details>`;
+}
+// i prezzi arrivano dopo il disegno: si ridisegnano le sole schede della vetrina (restano aperte quelle aperte)
+function vetrinaPrezzi(acc){
+ if(acc)acqLoad();
+ vpLoad().then(cambiati=>{if(!cambiati)return;const L=P.vetrinaCat();
+  for(const d of document.querySelectorAll('.vetr details.vcard[data-v]')){const x=L.find(y=>y.id===d.dataset.v);if(!x)continue;
+   const t=document.createElement('template');t.innerHTML=vcardHtml(x,!!account.user).trim();const n=t.content.firstElementChild;n.open=d.open;d.replaceWith(n);}});
 }
 /* v0.216.0: scheda della vetrina scritta nel gestionale (testo lungo: a capo dove va a capo, righe con «- » in elenco) e link esterni,
    solo https (stessa regola del gestionale e del server); si aprono in una scheda nuova senza dire da dove si arriva */
@@ -684,7 +702,8 @@ export function pathClick(e){
  else if(a==='arrivo'){ui.arr=ui.arr===b.dataset.id?'':b.dataset.id;}
  else if(a==='arrx'){ui.arr='';}
  else if(a==='vlogin'){dispatchEvent(new CustomEvent('dextera-login'));return;}
- else if(a==='viscr'){dispatchEvent(new CustomEvent('dextera-iscrizioni',{detail:{percorso:b.dataset.id||''}}));return;}
+ else if(a==='viscr'){dispatchEvent(new CustomEvent('dextera-iscrizioni',{detail:{percorso:b.dataset.id||'',offerta:b.dataset.off||''}}));return;}
+ else if(a==='vacq'){const o=(VP.list||[]).find(x=>x.id===b.dataset.id);if(o)openAcquisto(o.id,b.dataset.t||o.nome,{...o,vetrina:true});return;}
  else if(a==='sgo'||a==='sskip'){const d=draft||{percorso:P.galassiaIniziale(),corsi:[]};P.setStudio(a==='sgo'?d.percorso:P.galassiaIniziale(),a==='sgo'?d.corsi:[]);draft=null;ui.lvl='universo';ui.c='';P.setCorso('');save();keep();renderPath();return;}
  else if(a==='sat'){ui.lvl='satellite';ui.s=b.dataset.id;P.setLast(ui.s);save();}
  else if(a==='cont'){const g=P.guide();ui.lvl='satellite';ui.s=g.sat.id;keep();if(P.stepOpen(g.sat,g.ps)&&(g.ps.tipo!=='progetto'||P.passi(g.sat).slice(0,-1).every(P.stepDone)))return go(g.sat,g.ps,g.ps.tipo==='progetto'?(P.casoOf(g.sat)?'caso':'quiz'):'lezione');}

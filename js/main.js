@@ -3,7 +3,7 @@ import {$,toast,notify} from './util.js';
 import {app,S,head,save,onSave} from './state.js';
 import {loadContent} from './content.js';
 import {useMod,setTab} from './ui.js';
-import {pagamentoRitorno,setOnPagato,loadIscr,iscrVisible} from './iscrizioni.js';
+import {pagamentoRitorno,setOnPagato,loadIscr,iscrVisible,iscrOpen,IS} from './iscrizioni.js';
 import {setAcqRedraw,SEGNO as ACQ_SEGNO} from './acquisti.js';
 import {isStandalone,offlineReady,offlineState,refreshOfflineBadge} from './install.js';
 import {addAccountListener,wireAccount,account} from './account.js';
@@ -12,7 +12,7 @@ import {boot,wireGate,openLogin} from './gate.js';
 import {wireSet,refreshSet,setSetHooks} from './impostazioni.js';
 import {checkBadges} from './badges.js';
 import {applyStudio,setStudio,repairTor,legacyFlush,legacyText,percorsoId} from './percorso.js';
-import {startEnti,enteAttivo} from './enti.js';
+import {startEnti,enteAttivo,loadEnti} from './enti.js';
 import {setContestoBattute} from './dex-battute.js';
 import {wireSocial,socialAccountChanged,renderSocial} from './social.js';
 import {wireGruppi,setGruppiHooks} from './gruppi.js';
@@ -78,8 +78,12 @@ wireGate();wireAccount($('panel'),()=>openLogin('',true));wireProfile($('panel')
 wireSet($('panel'));setSetHooks({openLogin:()=>openLogin('',true)});addAccountListener(refreshSet);
 // v0.192.0: vetrina dell'Universo (path.js): accesso e richiesta d'iscrizione (Impostazioni → Iscrizioni e pagamenti)
 addEventListener('dextera-login',()=>openLogin('',true));
-addEventListener('dextera-iscrizioni',async()=>{
- setTab('set');await loadIscr(true);setTab('set');
+addEventListener('dextera-iscrizioni',async e=>{
+ setTab('set');await loadIscr(true);
+ for(let i=0;i<40&&IS.loading;i++)await new Promise(r=>setTimeout(r,100)); // aprendo le Impostazioni può essere già partito un caricamento
+ // v0.217.0: dalla vetrina si apre la richiesta dell'offerta della galassia
+ const off=e.detail&&e.detail.offerta;setTab('set');if(off&&(IS.data?.offerte||[]).some(o=>o.id===off))iscrOpen(off);
+ const el=off&&document.getElementById('isoff-'+off)?.closest('article');if(el&&iscrVisible()){el.scrollIntoView({block:'start'});el.querySelector('input[name=nota],button')?.focus();return;}
  const sec=document.querySelector('.set-iscr');
  if(sec&&iscrVisible())sec.scrollIntoView({block:'start'});else toast('🎓 Per iscriverti a questo corso chiedi alla segreteria dell\'ente.',8000);
 });
@@ -112,6 +116,7 @@ try{
  setOnPagato(async rata=>{let s=null;try{s=JSON.parse(localStorage.getItem(ACQ_SEGNO)||'null');}catch(e){}if(!s||s.rata!==rata)return;
   try{localStorage.removeItem(ACQ_SEGNO);}catch(e){}
   if(await refreshPacchetti(6000)&&app.MAPPA){applyPacchetti(app.UCBM,new Set(app.MAPPA.corsi.map(x=>x.id)));fillPacchetti();}
+  if(s.perc){await loadEnti(true);setTab('path');toast(`🔓 «${String(s.t||'').slice(0,80)}» è tuo: il corso si è aperto nell'Universo.`,8000);return;} // v0.217.0: galassia comprata dalla vetrina
   setTab('play');toast(`🔓 «${String(s.t||'').slice(0,80)}» è tuo: lo trovi qui nella Palestra.`,8000);});
  // enti (v0.176.0, enti.js): percorsi riservati visibili e link d'ingresso ?ente=<codice>. Entrando in un ente con una sola galassia la si apre
  // v0.190.0: battute di DEX per galassia ed ente (le varianti valgono dopo che enti e galassia sono noti)

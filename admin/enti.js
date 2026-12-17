@@ -20,6 +20,7 @@ import {initCruscotto,loadCruscotto,cruscottoHtml} from './ente-cruscotto.js'; /
 import {loadStruttura,strutturaHtml} from './struttura.js'; // v0.211.0: Struttura delle galassie dell'ente
 import {loadStudia,studiaHtml} from './studia.js'; // v0.212.0: Studia delle galassie dell'ente
 import {stripeHtml,enteProdottiHtml} from './prodotti.js'; // v0.215.0: Stripe dell'ente e prodotti dell'ente
+import {venditeHtml} from './vendite.js'; // v0.217.0: 🎓 Offerte dell'ente
 import {nascosteDi} from './permessi.js'; // v0.208.0: voci tolte dal super amministratore
 import {initRuoli,puo,funz,contrattoHtml,staffHtml,classiHtml,loadClassiEnte,ruoliClick,ruoliChange,ruoliSubmit,RUOLI} from './enti-ruoli.js'; // v0.205.0: rilascio D
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
@@ -109,7 +110,7 @@ export function sezioniEnte(d){
   ...(ref||P('studenti')?[['pers','👥','Persone e staff']]:[]),
   ...(P('leggi_studenti')?[['stud','📋','Studenti']]:[]),...(P('classi')?[['cls','🏫','Classi']]:[]),...(P('casate')?[['cas','✨','Casate']]:[]),
   ...(P('badge')?[['badge','🏅','Badge']]:[]),...(ref||P('studenti')?[['priv','🔒','Privacy']]:[]),...(P('contenuti')?[['arc','🗄','Archivio']]:[]),
-  ...(!S1&&(ref||P('offerta'))?[['vista','🌐','Cosa si vede']]:[]),...(adm?[['marchio','🎨','Marchio e app']]:[]),...(adm||d?.incassa&&P('pagamenti')?[['soldi','🧾','Incassi']]:[]),...(adm||P('pagamenti')?[['prod','🏷','Prodotti']]:[]),...(solo()?[['dati','🏢','Dati dell\'ente']]:[])].filter(x=>x[0]==='gen'||x[0]==='dati'||!N.includes(x[0]));
+  ...(!S1&&(ref||P('offerta'))?[['vista','🌐','Cosa si vede']]:[]),...(adm?[['marchio','🎨','Marchio e app']]:[]),...(adm||d?.incassa&&P('pagamenti')?[['soldi','🧾','Incassi']]:[]),...(adm||P('pagamenti')?[['prod','🏷','Prodotti'],['vend','🎓','Offerte']]:[]),...(solo()?[['dati','🏢','Dati dell\'ente']]:[])].filter(x=>x[0]==='gen'||x[0]==='dati'||!N.includes(x[0]));
 }
 // menu di chi lavora nell'ente: i suoi enti e le sezioni di quello aperto (null finché l'elenco non c'è)
 export function enteMenu(){
@@ -194,6 +195,7 @@ function enteDet(){
  ${sub==='pers'?`<div class="box"><h3>Staff dell'ente nel gestionale</h3>${d.contratto||!adm?staffHtml(d):staffH}${findH}</div>`+pers+isc:''}
  ${sub==='cls'?classiHtml(d):''}
  ${sub==='prod'?enteProdottiHtml(d,adm||P('pagamenti')):''}
+ ${sub==='vend'?venditeHtml(d,adm||P('pagamenti')):''}
  ${sub==='cas'?enteCasateHtml(d.id,P('casate')):''}
  ${sub==='stud'?studentiHtml(d,P('leggi_studenti')):''}${sub==='badge'?badgeHtml(d,P('badge')):''}${sub==='priv'?privacyHtml(d,ref):''}${sub==='arc'?archivioHtml(d.id):''}
  ${sub==='vista'?(offertaManca(d.id)&&adm?vistaHtml(d):`<div class="box" aria-labelledby="eo-t"><h3 id="eo-t">${solo()?'🌌 Universo':'🌐 Cosa si vede'}</h3><p class="small mut">Le galassie dell'ente e a chi si offrono sul suo dominio e a chi ne fa parte: lo stesso menu dell'app madre. Valgono subito.${solo()&&P('contenuti')?' Per crearle o cambiarne il contenuto: <button class="btn" data-a="estr" data-v="uni">🧭 Apri la Struttura →</button>':''}${P('offerta')?'':funz(d,'offerta')?' Le cambia il referente, l\'LDM o l\'amministrazione di Dextera.':' Spenta nel contratto: la cambia l\'amministrazione di Dextera.'}</p>${offertaHtml(d.id,{puo:P('offerta'),dove:'ente',str:solo()&&P('contenuti')})}</div>`):''}${sub==='marchio'?marchioHtml(d)+appHtml(d):''}${sub==='soldi'?soldi:''}`;

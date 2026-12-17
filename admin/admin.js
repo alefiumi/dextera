@@ -30,6 +30,7 @@ import {initArchivio,archivioHtml,loadArchivio,loadCestino,archivioClick,archivi
 import {installa as installaVai,arriva,dissolvi} from './vai.js';
 installaVai(); // v0.197.0: spostamenti dolci, lo schermo sulla sezione (admin/vai.js)
 import {initIscr,loadIscr,iscrHtml,iscrClick,iscrSubmit,iscrInput,loadUserIscr,userIscrHtml} from './iscrizioni.js';
+import {initVendite,venditeClick,venditeSubmit,venditeInput} from './vendite.js'; // v0.217.0: 🎓 Offerte dell'ente
 import {initPacchetti,PK_HINT,loadPacchetti,pacchettiHtml,pacchettiChange,pacchettiSubmit,pacchettiClick} from './pacchetti.js';
 import {initDex,DEX_HINT,loadDex,dexHtml,dexInput,dexChange,dexToggle,dexSubmit,dexClick,dexDirty} from './dex.js';
 import {applicaCatalogo} from '../js/struttura.js';
@@ -1006,7 +1007,7 @@ document.addEventListener('change',e=>{
 
 document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(V.tab==='prod'&&prodottiChange(e.target))return;if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaChange(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='dex'&&e.target.matches){dexToggle(e.target);return;}if((V.tab==='str'||V.tab==='enti'&&V.sx?.ente)&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
-document.addEventListener('input',e=>{if(archivioInput(e.target))return;if(accountInput(e.target))return;if(iscrInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaInput(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaInput(e.target);});
+document.addEventListener('input',e=>{if(archivioInput(e.target))return;if(accountInput(e.target))return;if(iscrInput(e.target))return;if(venditeInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaInput(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaInput(e.target);});
 
 /* ---------- eventi (delegati: la pagina si ridisegna spesso) ---------- */
 document.addEventListener('submit',async e=>{
@@ -1023,6 +1024,7 @@ document.addEventListener('submit',async e=>{
  if(/^sd(bform|pform|addf)$/.test(f.getAttribute('id')||'')){e.preventDefault();studSubmit(f);return;}
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(iscrSubmit(f)){e.preventDefault();return;}
+ if(f.id==='vdform'){e.preventDefault();await venditeSubmit(f);return;} // v0.217.0
  if(['epform','escomm'].includes(f.id)){e.preventDefault();await prodottiSubmit(f);return;} // v0.215.0
  if(entiSubmit(f)){e.preventDefault();return;}
  if(docSubmit(f)){e.preventDefault();return;}
@@ -1057,6 +1059,7 @@ document.addEventListener('click',async e=>{
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
  if(a.startsWith('is')){e.preventDefault();await iscrClick(a,b);return;}
+ if(a.startsWith('vd')){e.preventDefault();await venditeClick(a,b);return;} // v0.217.0
  if((a==='esub'||a==='eopen')&&b.closest('#nav')){V.menu=false;if(V.tab!=='enti'){V.tab='enti';V.back=[];savePref();if(a==='esub')render();}} // v0.207.0: sezioni dell'ente nel menu
  if(['esconn','esagg','esscol','epedit','epdel','epcancel','prente'].includes(a)){e.preventDefault();await prodottiClick(a,b);return;} // v0.215.0
  if(/^e[a-z]/.test(a)&&await entiClick(a,b)){e.preventDefault();return;}
@@ -1137,6 +1140,7 @@ initPacchetti({V,$,esc,day,status,say,errText,render:()=>render()});
 initDex({V,$,esc,day,status,say,errText,render:()=>render()});
 initSegr({V,$,esc,day,dt,status,say,errText,render:()=>render()});
 initIscr({V,$,esc,day,dt,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
+initVendite({V,esc,day,status,say,errText,render:()=>render()});
 initEnti({V,$,esc,day,dt,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id),N:x=>Number(x||0).toLocaleString('it-IT')});
 initDoc({V,$,esc,day,dt,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
 initMessaggi({V,$,esc,day,status,say,errText,render:()=>render()});

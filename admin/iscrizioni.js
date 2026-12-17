@@ -9,6 +9,7 @@
    Importi in centesimi sul server, in euro nella pagina. Tutto il testo passa da esc(). */
 import {ricevutaPdf,scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 import {inCestino} from './archivio.js'; // v0.204.0
+import {prezziHtml,prezziInput,prezziLeggi,prezziRighe,prezzoNuovo,prezziRiassunto,HINT_PREZZI} from './prezzi.js'; // v0.217.0
 import {ruoliEnte,mettiNellEnte} from './account.js'; // v0.209.0: iscrivendo, la persona entra anche in un ente con un ruolo
 export const SQL_ISCR='supabase/migrations/20261215090000_dextera_iscrizioni.sql';
 export const SQL_STRIPE='supabase/migrations/20261217090000_dextera_stripe.sql';
@@ -21,6 +22,7 @@ const HINT={dextera_rate_somma:'La somma delle rate deve essere uguale al prezzo
  dextera_pagata:'La rata è già pagata.',dextera_immediato:'L\'acquisto immediato vuole un prodotto e un prezzo.',dextera_prodotto_ente:'Questo prodotto è di un ente: si usa solo nelle offerte collegate a quell\'ente.',dextera_non_pagata:'La rata non risulta pagata.',dextera_metodo:'Scegli il metodo di pagamento.',
  dextera_data:'Data del pagamento non valida (non può essere nel futuro).',dextera_motivo:'Scrivi il motivo.',dextera_filtro:'Filtro non valido.',dextera_trovata:'Non esiste più.',dextera_online_modo:'Modalità non valida.',
  dextera_admin:'Solo il super amministratore può accendere o spegnere i pagamenti veri.'};
+Object.assign(HINT,HINT_PREZZI); // v0.217.0
 const err=e=>e&&HINT[e.hint]?HINT[e.hint]:missing(e)?'Sul server manca il file '+SQL_ISCR+': l\'autore deve applicarlo dallo SQL Editor di Supabase (dopo aver pubblicato l\'app).':H.errText(e);
 const e_=s=>H.esc(s);
 export const STATI={richiesta:'Richiesta',attiva:'Attiva',sospesa:'Sospesa',ritirata:'Ritirata',conclusa:'Conclusa',rifiutata:'Rifiutata'};
@@ -223,7 +225,7 @@ function offHtml(){
   <p class="small mut">Un'offerta è un corso o un percorso con anno e prezzo (per esempio «MCB 2026/27»). Con una classe l'iscritto ci entra da solo; con un prodotto, dalla prima rata pagata vede i contenuti a pagamento.</p>
   <div class="row"><button class="btn acc" data-a="isnew">＋ Nuova offerta</button></div>
   ${o.offerte.length?`<ul class="list">${o.offerte.filter(x=>!inCestino('offerta',x.id)).map(x=>`<li><button data-a="isoedit" data-id="${e_(x.id)}" aria-current="${s.edit&&s.edit.id===x.id}"><span><b>${e_(x.nome)}${x.anno?' '+e_(x.anno):''}</b>${x.archiviata?' · archiviata':x.aperta?' · 📨 aperta alle richieste':''}${x.immediato?' · 🛒 acquisto immediato':''}<br>
-   <span class="small mut">${euro(x.prezzo_cent)}${x.rate.length>1?' in '+x.rate.length+' rate':''} · ${x.attive} ${x.attive===1?'iscritto':'iscritti'}${x.richieste?' · '+x.richieste+' da confermare':''} · incassato ${euro(x.incassato_cent)}${x.da_incassare_cent?' · da incassare '+euro(x.da_incassare_cent):''}</span></span></button></li>`).join('')}</ul>`:'<p class="mut">Nessuna offerta.</p>'}
+   <span class="small mut">${euro(x.prezzo_cent)}${x.rate.length>1?' in '+x.rate.length+' rate':''}${prezziRiassunto(x,e_)} · ${x.attive} ${x.attive===1?'iscritto':'iscritti'}${x.richieste?' · '+x.richieste+' da confermare':''} · incassato ${euro(x.incassato_cent)}${x.da_incassare_cent?' · da incassare '+euro(x.da_incassare_cent):''}</span></span></button></li>`).join('')}</ul>`:'<p class="mut">Nessuna offerta.</p>'}
  </div><div>${s.edit?offForm(s.edit):''}</div></div>`;
 }
 function offForm(x){
@@ -243,6 +245,7 @@ function offForm(x){
   <label class="f">Prima scadenza<input type="date" name="prima" value="${e_(x.prima||oggi())}"></label></div>
   <div class="row"><button type="button" class="btn" data-a="isrcalc">🧮 Calcola le rate (una al mese)</button></div>
   ${rateEditor(x.rate||[],'iso')}
+  ${prezziHtml(x.pz||[],'iso',e_)}
   <label class="ck"><input type="checkbox" name="aperta"${x.aperta?' checked':''}> Aperta: gli studenti la vedono nell'app e possono chiedere l'iscrizione</label>
   <label class="ck"><input type="checkbox" name="immediato"${x.immediato?' checked':''}> 🛒 Acquisto immediato: nella Palestra i pacchetti con questo prodotto mostrano «Acquista»; si paga subito con Stripe, senza la conferma della segreteria (serve un prodotto; una sola rata, quella dell'acquisto)</label>
   ${x.id?`<label class="ck"><input type="checkbox" name="archiviata"${x.archiviata?' checked':''}> Archiviata (non si vede più nell'app né nei filtri)</label>`:''}
@@ -331,6 +334,7 @@ function download(name,rows){
 /* ---------- eventi ---------- */
 function readRows(pre){return pre==='iso'?I().edit.rate:I().rate;}
 export function iscrInput(t){
+ if(t.dataset&&t.dataset.pzp==='iso')return prezziInput(t,I().edit&&I().edit.pz); // v0.217.0: prezzi speciali
  if(t&&t.id==='isonlf'){I().onlFilt=t.value;loadOnline();return true;}
  if(!t.dataset||!t.dataset.rp||t.dataset.ri==null)return false;
  const rows=readRows(t.dataset.rp);if(!rows)return true;
@@ -385,9 +389,11 @@ export async function iscrClick(a,b){
   const {data,error}=await V.sb.rpc('dextera_admin_rate_salva',{p_id:s.det.id,p_rate:rate});
   if(error){H.status(err(error),true);return;}
   s.det=data;s.rate=null;H.say('Rate salvate: totale '+euro(data.prezzo_cent)+'.');H.render();loadList();focusEl('[data-a=israte]');return;}
- if(a==='isnew'){s.edit={prezzo:'',nrate:1,prima:oggi(),rate:[],aperta:false};H.render();loadExtra();focusEl('#isoform input[name=nome]');return;}
+ if(a==='isnew'){s.edit={prezzo:'',nrate:1,prima:oggi(),rate:[],aperta:false,pz:[]};H.render();loadExtra();focusEl('#isoform input[name=nome]');return;}
  if(a==='isoedit'){const x=s.off.offerte.find(o=>o.id===b.dataset.id);if(!x)return;
-  s.edit={...x,prezzo:eur(x.prezzo_cent),nrate:x.rate.length||1,prima:x.rate[0]?.scadenza||oggi(),rate:x.rate.map(r=>({imp:eur(r.importo_cent),sc:r.scadenza}))};H.render();loadExtra();focusEl('#isof-t');return;}
+  s.edit={...x,prezzo:eur(x.prezzo_cent),nrate:x.rate.length||1,prima:x.rate[0]?.scadenza||oggi(),rate:x.rate.map(r=>({imp:eur(r.importo_cent),sc:r.scadenza})),pz:prezziRighe(x.prezzi)};H.render();loadExtra();focusEl('#isof-t');return;}
+ if(a==='ispzadd'&&s.edit){keepForm();(s.edit.pz||(s.edit.pz=[])).push(prezzoNuovo());H.render();const ins=document.querySelectorAll('#iso-pz input[data-pzk=nome]');ins[ins.length-1]?.focus();return;}
+ if(a==='ispzdel'&&s.edit){keepForm();(s.edit.pz||[]).splice(+b.dataset.v,1);H.render();focusEl('#iso-pz [data-a=ispzadd]');return;}
  if(a==='isocancel'){s.edit=null;H.render();focusEl('[data-a=isnew]');return;}
  if(a==='isrcalc'){keepForm();const x=s.edit,tot=parseEuro(x.prezzo);
   if(Number.isNaN(tot)){H.status(HINT.dextera_prezzo+' Scrivi il prezzo, per esempio 900,00.',true);focusEl('#isoform input[name=prezzo]');return;}
@@ -427,8 +433,10 @@ export function iscrSubmit(f){
    if(rate.some(r=>Number.isNaN(r.importo_cent)||r.importo_cent<1||!r.scadenza)){H.status(HINT.dextera_rata,true);return;}
    const somma=rate.reduce((a,r)=>a+r.importo_cent,0);
    if(somma!==tot){H.status('La somma delle rate ('+euro(somma)+') non è il prezzo ('+euro(tot)+'): correggi una rata o premi «Calcola le rate».',true);return;}
+   const pr=prezziLeggi(x.pz,tot);
+   if(pr.err){H.status(pr.err,true);focusEl(`#iso-pz input[data-pzi="${pr.i}"][data-pzk="${pr.k}"]`);return;}
    const p={id:x.id||null,nome:x.nome,anno:x.anno,percorso:x.percorso||null,classe_id:x.classe_id||null,prodotto:x.prodotto||null,accesso_fino:x.accesso_fino||null,
-    descrizione:x.descrizione,istruzioni:x.istruzioni,prezzo_cent:tot,rate,aperta:!!x.aperta,archiviata:!!x.archiviata,immediato:!!x.immediato};
+    descrizione:x.descrizione,istruzioni:x.istruzioni,prezzo_cent:tot,rate,aperta:!!x.aperta,archiviata:!!x.archiviata,immediato:!!x.immediato,prezzi:pr.list};
    const {data,error}=await V.sb.rpc('dextera_admin_offerta_salva',{p});
    if(error){H.status(err(error),true);return;}
    s.edit=null;H.say('Offerta «'+data.nome+'» salvata.');await loadOff();focusEl(`[data-a=isoedit][data-id="${data.id}"]`);return;}

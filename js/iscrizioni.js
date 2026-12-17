@@ -57,9 +57,9 @@ function iscrHtmlOne(i){
   <p class="istato st-${esc(i.stato)}">${esc(STATI[i.stato]||i.stato)}${o.classe?` · classe ${esc(o.classe)}`:''}</p>
   ${o.ente_online&&i.stato!=='richiesta'?`<p class="mut">🏢 Organizzato da <b>${esc(o.ente_online)}</b>: paghi online qui, il pagamento va all'ente, che ti manda la ricevuta.</p>`:''}
   ${o.ente_incassa&&i.stato!=='richiesta'?`<p class="mut">🏢 Organizzato da <b>${esc(o.ente_incassa)}</b>: i pagamenti si fanno all'ente, che li registra qui e ti manda la ricevuta.</p>`:''}
-  ${i.stato==='richiesta'?`<p class="mut">La segreteria la conferma e ti arriva una notifica 🔔. Poi qui trovi le rate.</p>
+  ${i.stato==='richiesta'?`<p class="mut">La segreteria (o l'ente che organizza il corso) la conferma e ti arriva una notifica 🔔. Poi qui trovi le rate.</p>
    <button type="button" class="chip" data-set="is-ann" data-id="${esc(i.id)}">Annulla la richiesta</button>`
-  :`<p><b>${euro(i.prezzo_cent)}</b>${i.prezzo_cent?` · pagato ${euro(pag)}`:' · gratuito'}</p>
+  :`<p><b>${euro(i.prezzo_cent)}</b>${i.promo?` <span class="vpromo">🏷 ${esc(i.promo)}</span>`:''}${i.prezzo_cent?` · pagato ${euro(pag)}`:' · gratuito'}</p>
    ${rate.length?`<ul class="israte">${rate.map(r=>`<li><span>Rata ${r.n} · entro il ${day(r.scadenza)} · <b>${euro(r.importo_cent)}</b><br><small>${rataTxt(r)}</small></span>
     ${r.ricevuta?`<button type="button" class="chip" data-set="is-ric" data-v="${esc(r.ricevuta)}" aria-label="Scarica la ricevuta ${esc(r.ricevuta)} in PDF">📄 Ricevuta</button>`:''}
     ${canPay(i,r)?`<button type="button" class="btn ispaybtn" data-set="is-pay" data-v="${esc(r.id)}"${IS.paying?' disabled':''} aria-label="Paga online la rata ${r.n}, ${euro(r.importo_cent)}">${IS.paying===r.id?'Apro Stripe…':'💳 Paga online'}</button>`:''}</li>`).join('')}</ul>
@@ -73,7 +73,7 @@ function offHtml(o){
  const r=o.rate||[],aperta=IS.open===o.id;
  return `<article class="isci isoff" aria-labelledby="isoff-${esc(o.id)}"><h3 id="isoff-${esc(o.id)}">${esc(o.nome)}${o.anno?' '+esc(o.anno):''}</h3>
   ${o.descrizione?`<p class="ispre">${esc(o.descrizione)}</p>`:''}
-  <p><b>${o.prezzo_cent?euro(o.prezzo_cent):'Gratuito'}</b>${r.length>1?` in ${r.length} rate (la prima ${euro(r[0].importo_cent)} entro il ${day(r[0].scadenza)})`:r.length?` entro il ${day(r[0].scadenza)}`:''}${o.classe?` · classe ${esc(o.classe)}`:''}</p>
+  <p>${o.promo&&o.prezzo_pieno>o.prezzo_cent?`<s class="mut">${euro(o.prezzo_pieno)}</s> `:''}<b>${o.prezzo_cent?euro(o.prezzo_cent):'Gratuito'}</b>${o.promo?` <span class="vpromo">🏷 ${esc(o.promo)}${o.promo_al?' fino al '+day(o.promo_al):''}</span>`:''}${r.length>1?` in ${r.length} rate (la prima ${euro(r[0].importo_cent)} entro il ${day(r[0].scadenza)})`:r.length?` entro il ${day(r[0].scadenza)}`:''}${o.classe?` · classe ${esc(o.classe)}`:''}</p>
   ${aperta?`<form class="anform" data-set="is-form" data-id="${esc(o.id)}"><label class="anf" style="grid-column:1/-1"><span>Messaggio per la segreteria (facoltativo)</span><input type="text" name="nota" maxlength="300" autocomplete="off" placeholder="Per esempio: preferisco pagare in contanti"></label>
    <div class="anbtn"><button class="btn"${IS.busy?' disabled':''}>${IS.busy?'Invio…':'Manda la richiesta'}</button><button type="button" class="chip" data-set="is-open" data-id="">Annulla</button></div></form>`
    :`<button type="button" class="btn" data-set="is-open" data-id="${esc(o.id)}" aria-expanded="false">Chiedi l'iscrizione</button>`}
@@ -137,7 +137,7 @@ export async function iscrRichiedi(f){
  const {error}=await A.sb.rpc('dextera_iscrizione_richiedi',{p_offerta:f.dataset.id,p_nota:f.elements.nota.value.trim()||null});
  IS.busy=false;
  if(error){IS.err=errText(error);redraw();return;}
- IS.open=null;IS.msg='Richiesta mandata: la segreteria la conferma e ti arriva una notifica.';
+ IS.open=null;IS.msg='Richiesta mandata: la segreteria (o l\'ente che organizza il corso) la conferma e ti arriva una notifica.';
  await loadIscr(true);
 }
 export async function iscrAnnulla(id){

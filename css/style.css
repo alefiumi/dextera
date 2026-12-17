@@ -374,6 +374,13 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#lav{grid-area:f}#pw{grid-a
  box-shadow:0 1px 2px #0000001a,0 4px 12px color-mix(in srgb,var(--acc) 22%,transparent);cursor:pointer}
 .vcard .vlink>*{flex:1 1 0;min-width:0}
 @media(max-width:600px){.vcard .vlink{flex-direction:column}}
+/* v0.217.0: prezzo dell'offerta nella vetrina e prezzo speciale del giorno (pieno barrato) */
+.vcard .vprezzo{margin:10px 0 0;font-size:17px}
+.vcard .vprezzo s,.isoff s{font-weight:400}
+.vpromo{display:inline-block;font-size:14px;font-weight:600;color:var(--acc)}
+.vcard summary .vtag{margin-left:6px;white-space:nowrap}
+.acqprezzo s{font-size:.7em;font-weight:400}
+.acqprezzo .vpromo{display:block;font-size:15px;margin-top:4px}
 .vcard .vlink>a.vbtn:hover{filter:brightness(1.06)}.vcard .vlink>a.vbtn:active{transform:scale(.97)}.vcard .vlink>a.vbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .popt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);margin-top:6px;cursor:pointer}
 .popt input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--acc)}

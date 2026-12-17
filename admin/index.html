@@ -55,7 +55,9 @@ label.ck input{width:20px;height:20px}
 .list button[aria-current=true]{border-color:var(--acc);box-shadow:inset 3px 0 var(--acc)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
 .kv dt{color:var(--mut);font-size:.9rem}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
-.tw{overflow-x:auto}
+.tw{overflow-x:auto;position:relative} /* v0.217.0: position perché il testo per i lettori di schermo (.sr, assoluto) resti dentro e non allarghi la pagina */
+/* v0.217.0: 🎓 Offerte dell'ente e prezzi speciali (admin/vendite.js, admin/prezzi.js): sul telefono la tabella scorre dentro il riquadro */
+.vdcol{min-width:0}.pzset input[data-pzk=nome]{width:9em}.pzset input[data-pzk=prezzo]{width:6em}.pzset input[type=date]{width:9.5em}
 table{border-collapse:collapse;width:100%;font-size:.92rem}
 th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mut);font-weight:600}

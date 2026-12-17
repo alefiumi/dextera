@@ -381,6 +381,11 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#lav{grid-area:f}#pw{grid-a
 .vcard summary .vtag{margin-left:6px;white-space:nowrap}
 .acqprezzo s{font-size:.7em;font-weight:400}
 .acqprezzo .vpromo{display:block;font-size:15px;margin-top:4px}
+/* v0.218.0: metodi di pagamento (bonifico con lo sconto, IBAN da copiare, scelta del metodo nella richiesta) */
+.vcard .vprezzo.vmet{margin-top:4px;font-size:15px}
+.isbon{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card,transparent)}
+.isbon p{margin:4px 0}.isiban{font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere;letter-spacing:.02em}
+.ismet{border:1px solid var(--line);border-radius:12px;padding:6px 12px 10px;margin:0}.ismet label.ck{display:flex;gap:8px;align-items:center;margin-top:6px}
 .vcard .vlink>a.vbtn:hover{filter:brightness(1.06)}.vcard .vlink>a.vbtn:active{transform:scale(.97)}.vcard .vlink>a.vbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .popt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);margin-top:6px;cursor:pointer}
 .popt input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--acc)}

@@ -322,6 +322,15 @@ Dove questo file e la specifica differiscono, vale la specifica.
   `VP`/`vpLoad()` in `js/acquisti.js`); con l'acquisto immediato «🛒 Acquista · prezzo» (pagamento sul conto Stripe dell'ente, al ritorno
   si apre l'Universo), altrimenti «Chiedi l'iscrizione» apre la richiesta di quell'offerta. Una galassia comprata con l'acquisto immediato
   si apre solo a rata pagata (`dextera_miei_percorsi`). `.tw` del gestionale con `position:relative` (il testo `.sr` allargava la pagina).
+  v0.218.0 (chiesto dall'autore il 17/12/2026, file `20270206090000_dextera_metodi_pagamento.sql` da applicare dopo la pubblicazione):
+  metodi di pagamento. Nell'ente (🎓 Offerte, riquadro «💳 Metodi di pagamento», permesso dei pagamenti; `dextera_enti.metodi` e
+  `dextera_enti.bonifico` con IBAN, intestatario, banca, causale): carta e online con Stripe, PayPal, Satispay, bonifico. Scelta dell'autore:
+  PayPal e Satispay con integrazioni separate (conti propri dell'ente), non da Stripe: per ora si accendono ma sono «in arrivo» e non si usano
+  (`private.offerta_metodi` li salta); il loro collegamento è il prossimo lavoro. In ogni offerta i metodi fra quelli dell'ente
+  (`dextera_offerte.metodi`, null = tutti). Prezzi speciali con «Vale per» un metodo e sconto in % (`{metodo, pct}`, editor in
+  `admin/prezzi.js`): lo studente sceglie «Come paghi?» nella richiesta (`p_metodo`, `dextera_iscrizioni.metodo`) e tiene il prezzo del
+  metodo; con il bonifico vede IBAN (da copiare) e causale e non paga con la carta (`dextera_rata_online`). Vetrina: «🏦 Con il bonifico»
+  e, con l'acquisto immediato, anche «Iscriviti con il bonifico».
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

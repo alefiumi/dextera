@@ -48,13 +48,25 @@ export function iscrVisible(){
 }
 // v0.177.0: le offerte di un ente che incassa si pagano all'ente (ente_incassa = suo nome), mai online;
 // v0.215.0: se l'ente incassa con il suo account Stripe il server manda ente_online invece di ente_incassa e si paga online come per Dextera
-const canPay=(i,r)=>IS.modo!=='spento'&&!r.pagata_il&&(i.stato==='attiva'||i.stato==='sospesa')&&!i.offerta?.ente_incassa;
+// v0.218.0 (20270206090000_dextera_metodi_pagamento.sql): con la carta solo se l'offerta la prevede e non si è scelto un altro metodo (bonifico scontato)
+const canPay=(i,r)=>IS.modo!=='spento'&&!r.pagata_il&&(i.stato==='attiva'||i.stato==='sospesa')&&!i.offerta?.ente_incassa
+ &&(!i.metodo||i.metodo==='stripe')&&(!i.offerta?.metodi_ok||i.offerta.metodi_ok.includes('stripe'));
+export const MET={stripe:'💳 Carta (online)',paypal:'PayPal',satispay:'Satispay',bonifico:'🏦 Bonifico'};
+// dati del bonifico dell'ente: IBAN da copiare, intestatario, banca, causale
+function bonificoHtml(b,imp){
+ if(!b||!b.iban)return '';
+ return `<div class="isbon"><p><b>🏦 Paga con il bonifico</b>${imp?` · ${euro(imp)}`:''}</p>
+  <p>IBAN <b class="isiban">${esc(b.iban)}</b> <button type="button" class="chip" data-set="is-copia" data-v="${esc(b.iban)}" aria-label="Copia l'IBAN">📋 Copia</button></p>
+  <p class="small">Intestato a ${esc(b.intestatario||'')}${b.banca?' · '+esc(b.banca):''}${b.causale?`<br>Causale: «${esc(b.causale)}»`:''}</p>
+  <p class="note">Quando l'ente riceve il bonifico lo registra: ti arriva una notifica e qui trovi la ricevuta.</p></div>`;
+}
 const rataTxt=r=>r.pagata_il?`✅ Pagata il ${day(r.pagata_il)}${r.metodo?' · '+esc(METODI[r.metodo]||r.metodo):''}`:r.scaduta?'⚠️ <b>Scaduta</b>':'⏳ Da pagare';
 function iscrHtmlOne(i){
  const o=i.offerta||{},rate=i.rate||[],pag=rate.filter(r=>r.pagata_il).reduce((a,r)=>a+r.importo_cent,0),dapagare=rate.some(r=>!r.pagata_il);
  const nome=esc(o.nome)+(o.anno?' '+esc(o.anno):'');
  return `<article class="isci" aria-labelledby="isci-${esc(i.id)}"><h3 id="isci-${esc(i.id)}">${nome}</h3>
-  <p class="istato st-${esc(i.stato)}">${esc(STATI[i.stato]||i.stato)}${o.classe?` · classe ${esc(o.classe)}`:''}</p>
+  <p class="istato st-${esc(i.stato)}">${esc(STATI[i.stato]||i.stato)}${o.classe?` · classe ${esc(o.classe)}`:''}${i.metodo?` · ${esc(MET[i.metodo]||i.metodo)}`:''}</p>
+  ${dapagare&&i.stato!=='richiesta'&&i.stato!=='ritirata'&&(i.metodo==='bonifico'||!i.metodo&&(o.metodi_ok||[]).includes('bonifico'))?bonificoHtml(o.bonifico,(rate.find(r=>!r.pagata_il)||{}).importo_cent):''}
   ${o.ente_online&&i.stato!=='richiesta'?`<p class="mut">🏢 Organizzato da <b>${esc(o.ente_online)}</b>: paghi online qui, il pagamento va all'ente, che ti manda la ricevuta.</p>`:''}
   ${o.ente_incassa&&i.stato!=='richiesta'?`<p class="mut">🏢 Organizzato da <b>${esc(o.ente_incassa)}</b>: i pagamenti si fanno all'ente, che li registra qui e ti manda la ricevuta.</p>`:''}
   ${i.stato==='richiesta'?`<p class="mut">La segreteria (o l'ente che organizza il corso) la conferma e ti arriva una notifica 🔔. Poi qui trovi le rate.</p>
@@ -74,7 +86,8 @@ function offHtml(o){
  return `<article class="isci isoff" aria-labelledby="isoff-${esc(o.id)}"><h3 id="isoff-${esc(o.id)}">${esc(o.nome)}${o.anno?' '+esc(o.anno):''}</h3>
   ${o.descrizione?`<p class="ispre">${esc(o.descrizione)}</p>`:''}
   <p>${o.promo&&o.prezzo_pieno>o.prezzo_cent?`<s class="mut">${euro(o.prezzo_pieno)}</s> `:''}<b>${o.prezzo_cent?euro(o.prezzo_cent):'Gratuito'}</b>${o.promo?` <span class="vpromo">🏷 ${esc(o.promo)}${o.promo_al?' fino al '+day(o.promo_al):''}</span>`:''}${r.length>1?` in ${r.length} rate (la prima ${euro(r[0].importo_cent)} entro il ${day(r[0].scadenza)})`:r.length?` entro il ${day(r[0].scadenza)}`:''}${o.classe?` · classe ${esc(o.classe)}`:''}</p>
-  ${aperta?`<form class="anform" data-set="is-form" data-id="${esc(o.id)}"><label class="anf" style="grid-column:1/-1"><span>Messaggio per la segreteria (facoltativo)</span><input type="text" name="nota" maxlength="300" autocomplete="off" placeholder="Per esempio: preferisco pagare in contanti"></label>
+  ${(()=>{const M=(o.metodi||[]).filter(m=>m.cent<o.prezzo_cent);return M.length?`<p class="small">${M.map(m=>`${esc(MET[m.metodo]||m.metodo)}: <b>${euro(m.cent)}</b>${m.nome?' <span class="vpromo">🏷 '+esc(m.nome)+(m.al?' fino al '+day(m.al):'')+'</span>':''}`).join('<br>')}</p>`:'';})()}
+  ${aperta?`<form class="anform" data-set="is-form" data-id="${esc(o.id)}">${(o.metodi||[]).length>1?`<fieldset class="anf ismet" style="grid-column:1/-1"><legend>Come paghi?</legend>${o.metodi.map((m,k)=>`<label class="ck"><input type="radio" name="metodo" value="${esc(m.metodo)}" required${k===0?' checked':''}> ${esc(MET[m.metodo]||m.metodo)} · <b>${euro(m.cent)}</b>${m.nome?' <small>('+esc(m.nome)+')</small>':''}</label>`).join('')}</fieldset>`:(o.metodi||[]).length===1?`<input type="hidden" name="metodo" value="${esc(o.metodi[0].metodo)}">`:''}<label class="anf" style="grid-column:1/-1"><span>Messaggio per la segreteria (facoltativo)</span><input type="text" name="nota" maxlength="300" autocomplete="off" placeholder="Per esempio: preferisco pagare in contanti"></label>
    <div class="anbtn"><button class="btn"${IS.busy?' disabled':''}>${IS.busy?'Invio…':'Manda la richiesta'}</button><button type="button" class="chip" data-set="is-open" data-id="">Annulla</button></div></form>`
    :`<button type="button" class="btn" data-set="is-open" data-id="${esc(o.id)}" aria-expanded="false">Chiedi l'iscrizione</button>`}
  </article>`;
@@ -134,7 +147,8 @@ export function iscrOpen(id){IS.open=id||null;IS.err='';IS.msg='';redraw();}
 export async function iscrRichiedi(f){
  if(!online()){IS.err='Serve la connessione.';redraw();return;}
  IS.busy=true;IS.err='';IS.msg='';redraw();
- const {error}=await A.sb.rpc('dextera_iscrizione_richiedi',{p_offerta:f.dataset.id,p_nota:f.elements.nota.value.trim()||null});
+ const met=f.querySelector('[name=metodo]:checked,input[type=hidden][name=metodo]')?.value||null; // v0.218.0: solo se l'offerta ha i metodi (server nuovo)
+ const {error}=await A.sb.rpc('dextera_iscrizione_richiedi',{p_offerta:f.dataset.id,p_nota:f.elements.nota.value.trim()||null,...(met?{p_metodo:met}:{})});
  IS.busy=false;
  if(error){IS.err=errText(error);redraw();return;}
  IS.open=null;IS.msg='Richiesta mandata: la segreteria (o l\'ente che organizza il corso) la conferma e ti arriva una notifica.';

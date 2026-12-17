@@ -365,12 +365,15 @@ function vetrinaHtml(){
 // v0.217.0: l'offerta della galassia (la meno cara, con il prezzo speciale del giorno); 🛒 Acquista se è ad acquisto immediato
 function vcardHtml(x,acc){
  const O=vpPer(x.id),o=O[0]||null,buy=acc&&o&&o.immediato;
+ // v0.218.0: prezzo con la carta (acquisto) e, sotto, gli altri metodi più convenienti (per esempio il bonifico scontato)
+ const st=o&&(o.metodi||[]).find(m=>m.metodo==='stripe'),oc=o&&st?{...o,prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:o;
+ const altri=o?(o.metodi||[]).filter(m=>m.metodo!=='stripe'&&m.cent<(buy?oc.prezzo_cent:o.prezzo_cent)):[];
  const btn=!acc?`<button class="btn" data-p="vlogin" data-id="${esc(x.id)}">Accedi o registrati</button>`
-  :buy?`<button class="btn" data-p="vacq" data-id="${esc(o.id)}" data-t="${esc(x.nome)}">🛒 Acquista · ${esc(o.prezzo_cent?(o.prezzo_cent/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'Gratuito')}</button>`
+  :buy?`<button class="btn" data-p="vacq" data-id="${esc(o.id)}" data-t="${esc(x.nome)}">🛒 Acquista · ${esc(oc.prezzo_cent?(oc.prezzo_cent/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'Gratuito')}</button>`
   :`<button class="btn" data-p="viscr" data-id="${esc(x.id)}"${o?` data-off="${esc(o.id)}"`:''}>🎓 Chiedi l'iscrizione</button>`;
- const pr=o?`<p class="vprezzo">${O.length>1?'Da ':''}${prezzoHtml(o)}${o.rate>1&&!o.immediato?` <span class="mut">· in ${o.rate} rate</span>`:''}</p>`:'';
+ const pr=o?`<p class="vprezzo">${O.length>1?'Da ':''}${prezzoHtml(buy?oc:o)}${o.rate>1&&!o.immediato?` <span class="mut">· in ${o.rate} rate</span>`:''}</p>${altri.map(m=>`<p class="vprezzo vmet">${m.metodo==='bonifico'?'🏦 Con il bonifico':esc(m.metodo)}: ${prezzoHtml({...o,prezzo_cent:m.cent,promo:m.nome,promo_al:m.al})}</p>`).join('')}`:'';
  return `<details class="mat vcard" data-v="${esc(x.id)}"><summary><span>🔒 <b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}</span>${o&&o.promo?'<small class="tag vtag">🏷 '+esc(o.promo)+'</small>':''}</summary>${x.descrizione?`<p class="mut">${esc(x.descrizione)}</p>`:''}${schedaHtml(x.scheda)}${pr}
-   <div class="vlink">${btn}${linkHtml(x.link_info,x.link_info_testo,'Scopri di più')}${linkHtml(x.link_iscrizione,x.link_iscrizione_testo,'Iscriviti')}</div></details>`;
+   <div class="vlink">${btn}${buy&&altri.some(m=>m.metodo==='bonifico')?`<button class="btn" data-p="viscr" data-id="${esc(x.id)}" data-off="${esc(o.id)}">🏦 Iscriviti con il bonifico</button>`:''}${linkHtml(x.link_info,x.link_info_testo,'Scopri di più')}${linkHtml(x.link_iscrizione,x.link_iscrizione_testo,'Iscriviti')}</div></details>`;
 }
 // i prezzi arrivano dopo il disegno: si ridisegnano le sole schede della vetrina (restano aperte quelle aperte)
 function vetrinaPrezzi(acc){
@@ -703,7 +706,7 @@ export function pathClick(e){
  else if(a==='arrx'){ui.arr='';}
  else if(a==='vlogin'){dispatchEvent(new CustomEvent('dextera-login'));return;}
  else if(a==='viscr'){dispatchEvent(new CustomEvent('dextera-iscrizioni',{detail:{percorso:b.dataset.id||'',offerta:b.dataset.off||''}}));return;}
- else if(a==='vacq'){const o=(VP.list||[]).find(x=>x.id===b.dataset.id);if(o)openAcquisto(o.id,b.dataset.t||o.nome,{...o,vetrina:true});return;}
+ else if(a==='vacq'){const o=(VP.list||[]).find(x=>x.id===b.dataset.id);if(!o)return;const st=(o.metodi||[]).find(m=>m.metodo==='stripe');openAcquisto(o.id,b.dataset.t||o.nome,{...o,...(st?{prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:{}),vetrina:true});return;}
  else if(a==='sgo'||a==='sskip'){const d=draft||{percorso:P.galassiaIniziale(),corsi:[]};P.setStudio(a==='sgo'?d.percorso:P.galassiaIniziale(),a==='sgo'?d.corsi:[]);draft=null;ui.lvl='universo';ui.c='';P.setCorso('');save();keep();renderPath();return;}
  else if(a==='sat'){ui.lvl='satellite';ui.s=b.dataset.id;P.setLast(ui.s);save();}
  else if(a==='cont'){const g=P.guide();ui.lvl='satellite';ui.s=g.sat.id;keep();if(P.stepOpen(g.sat,g.ps)&&(g.ps.tipo!=='progetto'||P.passi(g.sat).slice(0,-1).every(P.stepDone)))return go(g.sat,g.ps,g.ps.tipo==='progetto'?(P.casoOf(g.sat)?'caso':'quiz'):'lezione');}

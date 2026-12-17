@@ -4,7 +4,8 @@
    immediato con la carta (Stripe dell'ente), prezzi speciali con le date (early bird, Black Friday, Natale…). Qui conferma o rifiuta le
    richieste d'iscrizione alle sue offerte (notifica allo studente, rate al prezzo del giorno della richiesta).
    Stato: V.enVend {ente: {data, edit, err, missing}}; data = {offerte, galassie, prodotti, richieste, incassa, online}. */
-import {prezziHtml,prezziInput,prezziLeggi,prezziRighe,prezzoNuovo,prezziRiassunto,HINT_PREZZI} from './prezzi.js';
+import {prezziHtml,prezziInput,prezziLeggi,prezziRighe,prezzoNuovo,prezziRiassunto,HINT_PREZZI,METODI_PAG} from './prezzi.js';
+const SQL_M='supabase/migrations/20270206090000_dextera_metodi_pagamento.sql';
 let H=null; // {V, esc, render, status, say, errText, day}
 export const initVendite=h=>{H=h;};
 const SQL='supabase/migrations/20270205090000_dextera_enti_offerte_prezzi.sql';
@@ -13,7 +14,8 @@ const HINT={...HINT_PREZZI,dextera_offerta_galassia:'Questa galassia non è dell
  dextera_offerta_ente:'Questa offerta non è dell\'ente.',dextera_prodotto_ente:'Questo prodotto non è dell\'ente.',dextera_offerta_nome:'Scrivi il nome dell\'offerta.',
  dextera_prezzo:'Prezzo non valido.',dextera_offerta:'Dati non validi.',dextera_rate_somma:'La somma delle rate deve essere uguale al prezzo.',dextera_rata:'Una rata non è valida.',
  dextera_rate_troppe:'Al massimo 24 rate.',dextera_immediato:'L\'acquisto immediato vuole un prodotto e un prezzo.',dextera_trovata:'Non esiste più: ricarica.',
- dextera_stato:'Questo cambio di stato non è ammesso.',dextera_contratto_funzione:'Gli incassi sono spenti nel contratto dell\'ente.'};
+ dextera_stato:'Questo cambio di stato non è ammesso.',dextera_iban:'IBAN non valido (per il bonifico serve l\'IBAN, per esempio IT60X0542811101000000123456).',
+ dextera_metodo_ente:'Un metodo scelto per l\'offerta è spento nei metodi di pagamento dell\'ente.',dextera_immediato_carta:'L\'acquisto immediato si paga con la carta: lascia acceso «Carta e online (Stripe)».',dextera_contratto_funzione:'Gli incassi sono spenti nel contratto dell\'ente.'};
 const err=e=>HINT[e?.hint]||(missing(e)?'Sul server manca il file '+SQL+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.217.0).':H.errText(e));
 const eur=c=>(Number(c||0)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
 const euro=c=>eur(c)+' €';
@@ -34,9 +36,9 @@ function rateDi(tot,n,prima){
 const VD=()=>H.V.enVend||(H.V.enVend={});
 const focusEl=sel=>{const e=document.querySelector(sel);if(e)e.focus();};
 export async function loadVendite(ente){
- const {data,error}=await H.V.sb.rpc('dextera_ente_vendite',{p_ente:ente});
+ const [{data,error},pg]=await Promise.all([H.V.sb.rpc('dextera_ente_vendite',{p_ente:ente}),H.V.sb.rpc('dextera_ente_pagamenti',{p_ente:ente})]);
  const x=VD()[ente]||{};
- VD()[ente]=error?{err:err(error),missing:missing(error)}:{data,edit:x.edit||null};
+ VD()[ente]=error?{err:err(error),missing:missing(error)}:{data,edit:x.edit||null,pag:pg.error?null:pg.data,pagMissing:!!pg.error&&missing(pg.error),pagEdit:false};
  H.render();
 }
 export function venditeHtml(d,puo){
@@ -46,7 +48,7 @@ export function venditeHtml(d,puo){
  const D=x.data,gn=id=>(D.galassie.find(g=>g.id===id)||{}).nome||id,pn=id=>(D.prodotti.find(p=>p.id===id)||{}).nome||id;
  const pag=D.online?'💳 Si paga online con la carta sul conto Stripe dell\'ente.':D.incassa?'💶 L\'ente incassa da sé: i pagamenti si registrano a mano in 🧾 Incassi (o collega Stripe per il pagamento online).':'I pagamenti di queste offerte vanno a Dextera.';
  const ric=D.richieste||[];
- return `<div class="box" aria-labelledby="vd-r-t"><h3 id="vd-r-t">📨 Richieste d'iscrizione${ric.length?' ('+ric.length+')':''}</h3>
+ return `${metodiHtml(d.id,x,puo)}<div class="box" aria-labelledby="vd-r-t"><h3 id="vd-r-t">📨 Richieste d'iscrizione${ric.length?' ('+ric.length+')':''}</h3>
   ${ric.length?`<ul class="list">${ric.map(r=>`<li class="item"><span><b>${esc(r.nome)}</b> · ${esc(r.offerta)}<br><span class="small mut">${H.day(String(r.il||'').slice(0,10))} · ${euro(r.prezzo_cent)}${r.promo?' ('+esc(r.promo)+')':''}${r.nota?' · «'+esc(r.nota)+'»':''}</span></span>
    ${puo?`<div class="row"><button class="btn acc" data-a="vdok" data-id="${esc(r.id)}">Conferma</button><button class="btn bad" data-a="vdno" data-id="${esc(r.id)}">Rifiuta…</button></div>`:''}</li>`).join('')}</ul>
    <p class="small mut">Confermando, la persona è iscritta: si apre la galassia dell'offerta, riceve una notifica e trova le rate in ⚙️ Impostazioni → Iscrizioni e pagamenti, al prezzo del giorno della richiesta.</p>`
@@ -57,9 +59,30 @@ export function venditeHtml(d,puo){
   ${D.offerte.length?`<ul class="list">${D.offerte.map(o=>`<li class="item"><span><b>${esc(o.nome)}${o.anno?' '+esc(o.anno):''}</b>${o.archiviata?' · archiviata':o.aperta?' · 📨 aperta':' · chiusa'}${o.immediato?' · 🛒 acquisto immediato':''}<br>
    <span class="small mut">${euro(o.prezzo_cent)}${o.rate.length>1?' in '+o.rate.length+' rate':''}${prezziRiassunto(o,esc)}${o.percorso?' · 🌀 '+esc(gn(o.percorso)):''}${o.prodotto?' · 🏷 '+esc(o.prodotto_nome||pn(o.prodotto)):''} · ${o.attive} ${o.attive===1?'iscritto':'iscritti'}${o.richieste?' · '+o.richieste+' da confermare':''} · incassato ${euro(o.incassato_cent)}</span></span>
    ${puo?`<div class="row"><button class="btn" data-a="vdedit" data-id="${esc(o.id)}" aria-current="${x.edit&&x.edit.id===o.id}">Modifica</button></div>`:''}</li>`).join('')}</ul>`:'<p class="mut">L\'ente non ha ancora offerte.</p>'}
- </div><div class="vdcol">${x.edit&&puo?formHtml(d.id,x.edit,D):''}</div></div>`;
+ </div><div class="vdcol">${x.edit&&puo?formHtml(d.id,x.edit,D,x.pag):''}</div></div>`;
 }
-function formHtml(ente,f,D){
+// v0.218.0: metodi di pagamento dell'ente (permesso dei pagamenti): quali si usano e i dati del bonifico
+const PRONTO={stripe:p=>p.pronti?.stripe?'collegato':'da collegare in 🧾 Incassi',paypal:()=>'in arrivo: il collegamento con il conto PayPal dell\'ente è il prossimo passo',satispay:()=>'in arrivo: il collegamento con Satispay Business è il prossimo passo',bonifico:()=>'lo studente vede IBAN e causale; il pagamento lo registri tu in 🧾 Incassi'};
+function metodiHtml(ente,x,puo){
+ const esc=H.esc,p=x.pag;
+ if(!p)return x.pagMissing?`<div class="box"><h3>💳 Metodi di pagamento</h3><p class="small mut">Sul server manca il file ${esc(SQL_M)}: l'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l'app 0.218.0).</p></div>`:'';
+ const on=Object.keys(METODI_PAG).filter(k=>p.metodi?.[k]),b=p.bonifico||{};
+ if(!p.incassa)return `<div class="box"><h3>💳 Metodi di pagamento</h3><p class="small mut">Le offerte dell'ente le incassa Dextera (carta online e bonifico): per incassare da sé, con i suoi metodi, chiedi a Dextera di attivare gli incassi dell'ente.</p></div>`;
+ if(!x.pagEdit||!puo)return `<div class="box" aria-labelledby="vdm-t"><h3 id="vdm-t">💳 Metodi di pagamento</h3>
+  <p>${on.length?on.map(k=>`<b>${esc(METODI_PAG[k])}</b> <span class="small mut">(${esc(PRONTO[k](p))})</span>`).join(' · '):'Nessun metodo acceso: nessuno può pagare le offerte dell\'ente.'}</p>
+  ${p.metodi?.bonifico&&b.iban?`<p class="small mut">Bonifico a ${esc(b.intestatario||'')} · IBAN ${esc(b.iban)}${b.banca?' · '+esc(b.banca):''}${b.causale?' · causale «'+esc(b.causale)+'»':''}</p>`:''}
+  <p class="small mut">Valgono per tutte le offerte dell'ente; in ogni offerta scegli quali usare e, nei prezzi speciali, uno sconto per un metodo (per esempio bonifico −10%).</p>
+  ${puo?'<div class="row"><button class="btn" data-a="vdpag">Modifica i metodi</button></div>':''}</div>`;
+ return `<form class="box" id="vdpagf" data-ente="${esc(ente)}" aria-labelledby="vdm-t" novalidate><h3 id="vdm-t" tabindex="-1">💳 Metodi di pagamento dell'ente</h3>
+  <fieldset><legend>Metodi accesi</legend>${Object.keys(METODI_PAG).map(k=>`<label class="ck"><input type="checkbox" name="m_${k}"${p.metodi?.[k]?' checked':''}> ${esc(METODI_PAG[k])} <span class="small mut">· ${esc(PRONTO[k](p))}</span></label>`).join('')}</fieldset>
+  <fieldset><legend>🏦 Dati per il bonifico</legend><div class="fgrid">
+   <label class="f">IBAN<input type="text" name="iban" maxlength="42" autocomplete="off" spellcheck="false" value="${esc(b.iban||'')}" placeholder="IT60X0542811101000000123456"></label>
+   <label class="f">Intestatario<input type="text" name="intestatario" maxlength="120" value="${esc(b.intestatario||'')}"></label>
+   <label class="f">Banca (facoltativa)<input type="text" name="banca" maxlength="120" value="${esc(b.banca||'')}"></label>
+   <label class="f">Causale (facoltativa)<input type="text" name="causale" maxlength="200" value="${esc(b.causale||'')}" placeholder="Iscrizione, nome e cognome, corso"></label></div></fieldset>
+  <div class="row"><button class="btn acc">Salva i metodi</button><button type="button" class="btn" data-a="vdpagno">Annulla</button></div></form>`;
+}
+function formHtml(ente,f,D,pag){
  const esc=H.esc,sel=(name,list,cur,none)=>`<select name="${name}"><option value="">${none}</option>${list.map(([k,t])=>`<option value="${esc(k)}"${k===(cur||'')?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
  const tot=parseEuro(f.prezzo),rate=Number.isNaN(tot)?[]:rateDi(tot,f.immediato?1:f.nrate,f.immediato?oggi():f.prima);
  return `<form class="box" id="vdform" data-ente="${esc(ente)}" aria-labelledby="vdf-t" novalidate><h3 id="vdf-t" tabindex="-1">${f.id?'Modifica l\'offerta':'Nuova offerta'}</h3>
@@ -75,7 +98,9 @@ function formHtml(ente,f,D){
   <label class="f">Numero di rate<select name="nrate"${f.immediato?' disabled':''}>${[1,2,3,4,5,6,8,10,12].map(n=>`<option${n===(+f.nrate||1)?' selected':''}>${n}</option>`).join('')}</select></label>
   <label class="f">Prima scadenza<input type="date" name="prima" value="${esc(f.prima||oggi())}"${f.immediato?' disabled':''}></label></div>
   <p class="small mut" id="vd-rate" aria-live="polite">${Number.isNaN(tot)?'Scrivi il prezzo, per esempio 400,00.':!rate.length?'Gratuita: nessuna rata.':rate.length===1?'Una rata da '+euro(rate[0].importo_cent)+(f.immediato?', pagata con la carta al momento dell\'acquisto.':' entro il '+H.day(rate[0].scadenza)+'.'):rate.length+' rate, una al mese: '+rate.map(r=>euro(r.importo_cent)+' entro il '+H.day(r.scadenza)).join(', ')+'.'}</p>
-  ${prezziHtml(f.pz||[],'vd',esc)}
+  ${(()=>{const on=pag&&pag.incassa?Object.keys(METODI_PAG).filter(k=>pag.metodi?.[k]):null;if(!on||!on.length)return '';
+   return `<fieldset id="vd-met"><legend>Metodi di pagamento di questa offerta</legend>${on.map(k=>`<label class="ck"><input type="checkbox" name="met" value="${k}"${!f.metodi||f.metodi.includes(k)?' checked':''}> ${esc(METODI_PAG[k])}</label>`).join('')}</fieldset>`;})()}
+  ${prezziHtml(f.pz||[],'vd',esc,pag&&pag.incassa?Object.keys(METODI_PAG).filter(k=>pag.metodi?.[k]):['stripe','bonifico'])}
   <label class="ck"><input type="checkbox" name="aperta"${f.aperta?' checked':''}> Aperta: si vede nell'app (⚙️ Impostazioni → Iscrizioni e nella vetrina della galassia) e si può chiedere l'iscrizione o comprare</label>
   <label class="ck"><input type="checkbox" name="immediato"${f.immediato?' checked':''}> 🛒 Acquisto immediato: si paga subito con la carta, senza la tua conferma, e la galassia si apre a pagamento fatto (servono un prodotto, un prezzo e il pagamento online con Stripe; una sola rata)</label>
   ${f.id?`<label class="ck"><input type="checkbox" name="archiviata"${f.archiviata?' checked':''}> Archiviata (non si vede più nell'app)</label>`:''}
@@ -85,7 +110,7 @@ function formHtml(ente,f,D){
 function keep(){
  const f=document.getElementById('vdform'),x=VD()[f?.dataset.ente];if(!f||!x||!x.edit)return null;const e=x.edit;
  for(const k of ['nome','anno','percorso','prodotto','accesso_fino','descrizione','istruzioni','prezzo','prima'])if(f.elements[k])e[k]=f.elements[k].value;
- if(!f.elements.nrate.disabled)e.nrate=+f.elements.nrate.value;e.aperta=f.elements.aperta.checked;e.immediato=f.elements.immediato.checked;if(f.elements.archiviata)e.archiviata=f.elements.archiviata.checked;
+ if(!f.elements.nrate.disabled)e.nrate=+f.elements.nrate.value;if(f.querySelector('[name=met]'))e.metodi=[...f.querySelectorAll('[name=met]:checked')].map(c=>c.value);e.aperta=f.elements.aperta.checked;e.immediato=f.elements.immediato.checked;if(f.elements.archiviata)e.archiviata=f.elements.archiviata.checked;
  return x;
 }
 export function venditeInput(t){
@@ -98,8 +123,9 @@ export async function venditeClick(a,b){
  if(a==='vdnew'){x.edit={prezzo:'',nrate:1,prima:oggi(),aperta:false,immediato:false,pz:[]};H.render();focusEl('#vdform [name=nome]');return true;}
  if(a==='vdedit'){const o=x.data.offerte.find(o=>o.id===b.dataset.id);if(!o)return true;
   x.edit={id:o.id,nome:o.nome,anno:o.anno,percorso:o.percorso,prodotto:o.prodotto,accesso_fino:o.accesso_fino,descrizione:o.descrizione,istruzioni:o.istruzioni,
-   prezzo:eur(o.prezzo_cent),nrate:o.rate.length||1,prima:o.rate[0]?.scadenza||oggi(),aperta:o.aperta,immediato:o.immediato,archiviata:o.archiviata,pz:prezziRighe(o.prezzi)};
+   metodi:o.metodi||null,prezzo:eur(o.prezzo_cent),nrate:o.rate.length||1,prima:o.rate[0]?.scadenza||oggi(),aperta:o.aperta,immediato:o.immediato,archiviata:o.archiviata,pz:prezziRighe(o.prezzi)};
   H.render();focusEl('#vdf-t');return true;}
+ if(a==='vdpag'||a==='vdpagno'){x.pagEdit=a==='vdpag';H.render();focusEl(a==='vdpag'?'#vdm-t':'[data-a=vdpag]');return true;}
  if(a==='vdcancel'){x.edit=null;H.render();focusEl('[data-a=vdnew]');return true;}
  if(a==='vdpzadd'&&x.edit){keep();x.edit.pz.push(prezzoNuovo());H.render();const ins=document.querySelectorAll('#vd-pz input[data-pzk=nome]');ins[ins.length-1]?.focus();return true;}
  if(a==='vdpzdel'&&x.edit){keep();x.edit.pz.splice(+b.dataset.v,1);H.render();focusEl('#vd-pz [data-a=vdpzadd]');return true;}
@@ -114,6 +140,14 @@ export async function venditeClick(a,b){
  return false;
 }
 export async function venditeSubmit(f){
+ if(f.id==='vdpagf'){
+  const en=f.dataset.ente,x=VD()[en];if(!x)return true;
+  const metodi=Object.fromEntries(Object.keys(METODI_PAG).map(k=>[k,f.elements['m_'+k].checked]));
+  const iban=f.elements.iban.value.replace(/\s/g,'').toUpperCase();
+  if(metodi.bonifico&&!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban)){H.status(HINT.dextera_iban,true);f.elements.iban.focus();return true;}
+  const {data,error}=await H.V.sb.rpc('dextera_ente_pagamenti_salva',{p_ente:en,p:{metodi,bonifico:{iban,intestatario:f.elements.intestatario.value,banca:f.elements.banca.value,causale:f.elements.causale.value}}});
+  if(error){H.status(err(error),true);return true;}
+  x.pag=data;x.pagEdit=false;H.render();H.say('Metodi di pagamento salvati.');focusEl('[data-a=vdpag]');return true;}
  if(f.id!=='vdform')return false;
  const en=f.dataset.ente,x=keep();if(!x)return true;const e=x.edit;
  const tot=parseEuro(e.prezzo);
@@ -125,6 +159,11 @@ export async function venditeSubmit(f){
  const p={id:e.id||null,nome:e.nome.trim(),anno:e.anno,percorso:e.percorso||null,prodotto:e.prodotto||null,accesso_fino:e.accesso_fino||null,
   descrizione:e.descrizione,istruzioni:e.istruzioni,prezzo_cent:tot,rate:rateDi(tot,e.immediato?1:e.nrate,e.immediato?oggi():e.prima),
   aperta:!!e.aperta,archiviata:!!e.archiviata,immediato:!!e.immediato,prezzi:pr.list};
+ // metodi: tutti quelli dell'ente = null (segue l'ente); nessuno non si può
+ const on=x.pag&&x.pag.incassa?Object.keys(METODI_PAG).filter(k=>x.pag.metodi?.[k]):null;
+ if(on&&e.metodi){if(!e.metodi.length){H.status('Scegli almeno un metodo di pagamento per l\'offerta.',true);f.querySelector('[name=met]')?.focus();return true;}
+  if(e.immediato&&!e.metodi.includes('stripe')){H.status(HINT.dextera_immediato_carta,true);return true;}
+  if(!on.every(k=>e.metodi.includes(k)))p.metodi=e.metodi;}
  const btn=f.querySelector('button.acc');if(btn)btn.disabled=true;
  const {data,error}=await H.V.sb.rpc('dextera_ente_vendita_salva',{p_ente:en,p});
  if(btn)btn.disabled=false;

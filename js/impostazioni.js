@@ -201,6 +201,7 @@ export function wireSet(panel){
   else if(k==='dc-retry')loadDocs(true);
   else if(k==='dc-pdf')docPdf(b.dataset.v);
   else if(k==='is-ric')iscrRicevuta(b.dataset.v);
+  else if(k==='is-copia'){const v=b.dataset.v||'';(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{b.textContent='✅ Copiato';b.setAttribute('aria-label','IBAN copiato');},()=>{b.textContent=v;});} // v0.218.0: IBAN del bonifico
   else if(k==='is-open'){iscrOpen(b.dataset.id);if(b.dataset.id)setTimeout(()=>document.querySelector('form[data-set="is-form"] input')?.focus(),0);}
   else if(k==='is-ann'){if(confirm('Annullare la richiesta di iscrizione?'))iscrAnnulla(b.dataset.id);}
   else if(k==='en-priv')apriPrivacy(b.dataset.id,false);

@@ -110,7 +110,10 @@ export function studiaCard(nodi,titolo='Testi e video'){
 let dlg=null,cur=null,opener=null;
 function body(it){
  if(!it.sbloccato)return `${it.anteprima?`<p>${esc(it.anteprima)}</p>`:''}<p class="stlock">🔒 Contenuto a pagamento: per vederlo serve un accesso. Chiedilo all'autore dell'app.</p>`;
- if(it.tipo==='video')return online()?`<div class="stv"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(it.video)}?rel=0&amp;modestbranding=1&amp;playsinline=1" title="Video: ${esc(it.titolo)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>${it.anteprima?`<p class="mut">${esc(it.anteprima)}</p>`:''}`
+ // v0.222.0: il lettore di YouTube (un altro titolare, che può salvare dati sul dispositivo) si carica solo dopo il tocco su «Guarda il
+ // video», non all'apertura della scheda: così Dextera non ha strumenti di terzi senza un'azione della persona (sezione 6 di privacy.html)
+ if(it.tipo==='video')return online()?`<div class="stv"><button type="button" class="stplay" data-s="yt"><span aria-hidden="true">▶</span>Guarda il video</button></div>
+  <p class="small mut">Il video si apre con il lettore di YouTube (Google) in modalità privacy avanzata: dopo il tocco YouTube riceve il tuo indirizzo IP e può salvare dati sul dispositivo, come spiega l'<a href="privacy.html" target="_blank" rel="noopener">informativa</a>.</p>${it.anteprima?`<p class="mut">${esc(it.anteprima)}</p>`:''}`
   :`${it.anteprima?`<p>${esc(it.anteprima)}</p>`:''}<p class="stoff">📶 Serve la connessione per guardare il video. I testi si leggono anche senza rete.</p>`;
  return `<div class="stt">${md(it.testo)}</div>`;
 }
@@ -147,6 +150,8 @@ async function onClick(e){
  const a=b.dataset.s;
  if(a==='x')dlg.close();
  else if(a==='rec'){cur.go=true;dlg.close();}
+ else if(a==='yt'){const v=b.closest('.stv');if(!v||!online())return;
+  v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(cur.it.video)}?rel=0&amp;modestbranding=1&amp;playsinline=1&amp;autoplay=1" title="Video: ${esc(cur.it.titolo)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;}
  else if(a==='visto'){
   const msg=t=>{const m=dlg.querySelector('.stmsg');if(m)m.textContent=t;};
   if(!account.sb||!online()){msg('Serve la connessione per segnarlo.');return;}

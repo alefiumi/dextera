@@ -412,6 +412,19 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   pagine si aggiornano la data nella pagina e la costante**, e tutti riaccettano al primo accesso. All'avvio `getUser()` aggiorna i
   metadati (accettazione su un altro dispositivo). Informativa: aggiunti PayPal e Satispay (v0.219.0 e v0.220.0 non li elencavano),
   versione del 17/12/2026. Provato in Chrome con utente e server finti; non provato con Google vero né sul telefono.
+  v0.222.0 (17/12/2026, niente SQL): cookie e strumenti di tracciamento. Norme controllate il 17/12/2026: valgono l'art. 122 del Codice
+  privacy (art. 5, par. 3 della direttiva ePrivacy), le Linee guida del Garante del 10/06/2021 e le linee guida EDPB 2/2023 (versione 2.0 del
+  07/10/2024: anche localStorage e simili sono «strumenti» come i cookie). Il Digital Omnibus (proposta UE di novembre 2025 che sposterebbe i
+  cookie nel GDPR, art. 88a/88b) a dicembre 2026 non è in vigore e il testo è ancora in discussione: ricontrollare quando sarà approvato.
+  Conclusione: niente banner né pagina dei cookie a parte, perché Dextera usa solo strumenti tecnici o equiparati, spiegati nel punto 6 di
+  `privacy.html` (riscritto: memoria `dextera-…`, statistiche anonime `dextera-uso` equiparate perché proprie, aggregate e spegnibili,
+  Cloudflare Turnstile, YouTube). Il punto 6 prima diceva «nessuno strumento di statistica», in contrasto con `js/uso.js`. Il lettore di
+  YouTube in 📚 Studia (`body()` in `js/studia.js`) ora si carica solo dopo il tocco su «Guarda il video» (`data-s="yt"`, `.stplay` in
+  `css/style.css`): prima si caricava all'apertura della scheda, senza un'azione della persona. L'anteprima del video nel gestionale
+  (`vprev` in `admin/studia.js`, solo staff) carica ancora il lettore subito. **Regola**: niente strumenti di terzi (script, iframe, pixel,
+  font esterni) senza un tocco esplicito e una riga nel punto 6; se un giorno servono statistiche di terzi o pubblicità, servono banner e
+  consenso. Versione dell'informativa «17 dicembre 2026, seconda revisione» = `PRIVACY_V='2026-12-17.2'` (stesso giorno: suffisso .2), punto
+  11 aggiornato (si riaccetta al primo accesso). Provato in Chrome: prima del tocco nessuna richiesta a YouTube, dopo il tocco il lettore.
   v0.219.0 (chiesto dall'autore il 17/12/2026, file `20270207090000_dextera_paypal.sql`, **da provare**: vedi «Prove da fare» in cima):
   PayPal con il conto PayPal Business dell'ente (non da Stripe; Dextera non trattiene commissioni su PayPal). Il referente con il permesso
   dei pagamenti collega l'app REST dell'ente (Client ID e Secret, Sandbox o Live) nel riquadro «💳 Metodi di pagamento» (`paypalHtml()` in

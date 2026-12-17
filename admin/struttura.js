@@ -25,7 +25,7 @@ export const STRUTTURA_HINT={dextera_nodo:'Dati del nodo non validi.',dextera_no
  dextera_nodo_campo:'Questo campo non si può cambiare dal gestionale.',dextera_nodo_nome:'Il nome va da 1 a 120 caratteri.',
  dextera_nodo_nuovo:'Nodo nuovo incompleto: servono il nome e il genitore (per un passo anche numero e tipo, per un corso il modulo).',
  dextera_nodo_troppi:'La bozza ha già 3000 nodi: pubblica o togli qualcosa.',dextera_versione_struttura:'Questa versione non esiste.',
- dextera_domanda_id:'Id della domanda non valido.',dextera_domanda:'Domanda incompleta: servono passo, domanda, da 2 a 6 opzioni diverse e la spiegazione.',
+ dextera_domanda_id:'Id della domanda non valido.',dextera_opzioni:'Numero di opzioni non valido: da 2 a 6.',dextera_domanda:'Domanda incompleta: servono passo, domanda, da 2 a 6 opzioni diverse e la spiegazione.',
  dextera_caso_id:'Id del caso non valido.',dextera_percorso_id:'Id del percorso non valido: lettere minuscole, numeri e trattini (massimo 30), non un nome riservato.',
  dextera_percorso_base:'Il percorso completo non si toglie né si nasconde: è quello di partenza di tutti.',dextera_caso:'Caso incompleto: servono almeno un indizio, la risposta (tra le opzioni), opzioni diverse e la spiegazione.',
  dextera_ente_contenuti:'Non puoi cambiare i contenuti di questo ente: serve il permesso dei contenuti (referente, LDM).',dextera_ente_galassia:'Questa galassia non è dell\'ente: si cambiano solo le galassie dell\'ente.',
@@ -46,6 +46,7 @@ export const isQuiz=c=>!!(c&&(c.quiz||c.id==='ucbm'));
 // opzioni ammesse per una domanda di un corso a quiz: 5 (Test UCBM, MCB) o quelle del corso nella mappa (galassia LUISS: 3 o 4)
 export const quizOpt=c=>Array.isArray(c?.opzioni)&&c.opzioni.length?c.opzioni:[5];
 export const quizOptTxt=c=>{const n=quizOpt(c);return n.length>1?n.slice(0,-1).join(', ')+' o '+n.at(-1):String(n[0]);};
+const OPZ=[['5','5 opzioni'],['4','4 opzioni'],['3','3 opzioni'],['3,4','3 o 4 opzioni'],['4,5','4 o 5 opzioni']];
 const MODS=[['corpo','Apparato muscolo-scheletrico (figura del corpo)'],['cervello','Neurologia (figura del cervello)'],['cuore','Cuore e vasi (figura del cuore)'],['polmoni','Respiratorio (figura dei polmoni)'],['quiz','Corso a quiz (senza figura)']];
 const TIPI={corpo:['ossa','reperi','muscoli','connessioni','funzione','progetto'],cervello:['strutture','dove','funzione','lesione','connessioni','progetto'],
  cuore:['strutture','descrizione','progetto'],polmoni:['strutture','descrizione','progetto'],quiz:['concetti','applicazione','test']}; // quiz: v0.213.0, attività delle materie a quiz dell'ente
@@ -292,6 +293,10 @@ function formHtml(E){
  if(E.tipo==='corso'){
   campi+=E.nuovo&&!E.id?`<label class="f">Tipo di corso<select name="modulo">${MODS.map(([v,t])=>opt(v,t,f.modulo||'corpo')).join('')}</select></label>`:`<p class="small mut">Tipo: ${esc(isQuiz(x?.n)?'corso a quiz':(MODS.find(m=>m[0]===x?.n.modulo)||[,x?.n.modulo])[1])} (non si cambia).</p>`;
   campi+=ck('in_arrivo','In arrivo (si vede spento, con il programma, senza domande)',f.in_arrivo);
+  // v0.214.0: quante opzioni ha ogni domanda di un corso a quiz (prima solo dai file)
+  if(E.nuovo&&!E.id||isQuiz(x?.n)){const cur=(Array.isArray(f.opzioni)&&f.opzioni.length?f.opzioni:[5]).join(',');
+   campi+=`<label class="f">Opzioni per domanda${E.nuovo&&!E.id?' (solo per i corsi a quiz)':''}<select name="opzioni">${OPZ.map(([v,t])=>opt(v,t,cur)).join('')}${OPZ.some(([v])=>v===cur)?'':opt(cur,cur.replace(',',' o '),cur)}</select></label>
+   <p class="small mut">Le domande nuove o corrette devono avere questo numero di opzioni (la prima è quella giusta); quelle già scritte restano come sono.</p>`;}
  }
  if(E.tipo==='pianeta'){campi+=`<label class="f">Corso<select name="genitore">${genOpts.map(([v,t])=>opt(v,t,f.genitore)).join('')}</select></label>
   <label class="f">Titolo dopo l'esame (facoltativo; senza: «Esperto di …» dal nome)<input type="text" name="titolo" maxlength="120" value="${esc(f.titolo||'')}" autocomplete="off"></label>`;}
@@ -344,7 +349,7 @@ function percForm(E,W){
 }
 
 /* ---------- apertura del modulo ---------- */
-const KEEP={corso:['nome','in_arrivo'],pianeta:['nome','genitore','titolo'],satellite:['nome','genitore','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi','n','tipo','aspetto']};
+const KEEP={corso:['nome','in_arrivo','opzioni'],pianeta:['nome','genitore','titolo'],satellite:['nome','genitore','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi','n','tipo','aspetto']};
 function openEdit(amb,id){
  const W=vista(),x=W.I.get(id);if(!x)return;
  const E={amb,id,tipo:x.tipo,nuovo:!!rowOf('mappa',id)?.nuovo,par:x.par?.id||'',f:{}};
@@ -391,6 +396,7 @@ function leggi(form){
  if(el.id){const was=f.id;f.id=el.id.value.trim();if(!was&&!f.id)f.id='';}
  if(el.modulo)f.modulo=el.modulo.value;
  if(el.in_arrivo)f.in_arrivo=el.in_arrivo.checked;
+ if(el.opzioni)f.opzioni=el.opzioni.value.split(',').map(Number);
  if(el.genitore)f.genitore=el.genitore.value;
  if(el.titolo)f.titolo=el.titolo.value;
  if(el.ordine)f.ordine=el.ordine.value===''?undefined:Number(el.ordine.value);
@@ -486,8 +492,9 @@ export async function strutturaSubmit(form){
   }
   if(E.tipo==='satellite'&&f.ordine!==undefined&&(!Number.isInteger(f.ordine)||f.ordine<0))return bad(form,'ordine','L\'ordine è un numero intero.');
   const rx=rawI().get(id),raw=rx?.n,dati={};
-  const norm=(k,v)=>{if(typeof v==='string')v=v.trim();if(v===''||v===undefined||v===null)return undefined;if((k==='in_arrivo'||k==='salta')&&v===false)return undefined;return v;};
-  const FL={corso:['nome','in_arrivo'],pianeta:['nome','titolo'],satellite:['nome','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi']}[E.tipo];
+  const norm=(k,v)=>{if(typeof v==='string')v=v.trim();if(v===''||v===undefined||v===null)return undefined;if((k==='in_arrivo'||k==='salta')&&v===false)return undefined;if(k==='opzioni'&&(!Array.isArray(v)||!v.length||JSON.stringify(v)==='[5]'))return undefined;return v;};
+  if(E.tipo==='corso'&&f.modulo&&f.modulo!=='quiz'&&!raw)delete f.opzioni;
+  const FL={corso:['nome','in_arrivo','opzioni'],pianeta:['nome','titolo'],satellite:['nome','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi']}[E.tipo];
   if(!raw){
    for(const k of [...FL,...(E.tipo==='passo'?['n','tipo','aspetto']:[])]){const v=norm(k,f[k]);if(v!==undefined)dati[k]=v;}
    if(E.tipo==='corso'){if(f.modulo==='quiz')dati.quiz=id+'.json';else dati.modulo=f.modulo||'corpo';}

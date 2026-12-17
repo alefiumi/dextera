@@ -258,6 +258,12 @@ Dove questo file e la specifica differiscono, vale la specifica.
   Attenzione: `atlante/build/importa_struttura.py` riporterebbe nei file del repository anche materie, domande e casi degli enti (non li filtra).
   v0.213.1 (chiesto dall'autore): in Struttura (di Dextera e dell'ente) le galassie non sono più schede: schede fisse (Galassie, Mappa o Materie,
   Domande e casi) e sotto l'elenco a tendina «📂 Contenuti di una galassia» (`galSel()`, `#sxgal`); tolto «＋ Nuova galassia» dalle schede (c'è nel pannello).
+  v0.214.0 (i quattro punti aperti dopo i rilasci per gli enti): `importa_struttura.py` salta le righe degli enti (`di_enti()`: stesse regole di
+  `private.con_ente` più il prefisso dell'id); un corso a quiz ha `opzioni` (5, 4, 3, «3 o 4», «4 o 5») scelte nel modulo del corso, controllate dal server
+  (trigger `private.opzioni_ok` su `nodes`); risposte sbagliate e giuste per voce contate dall'app (`S.ans`, `countAnswer()` in `js/percorso.js`, inviate ad
+  `answer_counts` da `syncRisposte()` in `js/account.js`, numero più alto tra dispositivi, anche in «scarica i miei dati») e nel cruscotto dell'ente
+  «Domande più sbagliate» (`dextera_ente_errori`, sopra «Da ripassare»). File `20270201090000_dextera_quiz_opzioni_errori.sql`.
+  L'azzeramento dei progressi dal gestionale non tocca `answer_counts` (sono solo statistiche).
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

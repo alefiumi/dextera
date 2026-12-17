@@ -246,12 +246,47 @@ def dump_mappa(v, ind=0):
         return '{\n' + ',\n'.join(sp + json.dumps(k, ensure_ascii=False) + ': ' + dump_mappa(x, ind + 1) for k, x in v.items()) + '\n' + ' ' * ind + '}'
     return json.dumps(v, ensure_ascii=False, separators=(', ', ': '))
 
+def di_enti(righe):
+    """righe che sono di un ente (v0.213.2): restano solo sul server, mai nei file pubblici del repository. Stesse regole di private.con_ente
+    (20270131090000_dextera_ente_materie.sql): galassie con dati.ente e il loro contenuto; corsi con dati.ente e, seguendo il genitore, ciò
+    che contengono; domande dei loro passi; casi con dati.ente."""
+    gal = {r['id'] for r in righe if r.get('ambito') == 'catalogo' and (r.get('dati') or {}).get('ente')}
+    M = {r['id']: r for r in righe if r.get('ambito') == 'mappa'}
+    def gen(r):
+        d = r.get('dati') or {}
+        return d.get('genitore') or (r['id'].split('.')[0] if r.get('tipo') == 'passo' else None)
+    own = {i for i, r in M.items() if r.get('tipo') == 'corso' and (r.get('dati') or {}).get('ente')}
+    for _ in range(4):
+        own |= {i for i, r in M.items() if r.get('tipo') != 'corso' and gen(r) in own}
+    # anche il prefisso dell'id (obbligatorio per le righe degli enti): «<ente>-», «q.<ente>-», «q.dx.<ente>-», «<modulo>.<ente>-»
+    EN = {(r.get('dati') or {}).get('ente') for r in righe} - {None, ''}
+    def pref(a, i):
+        for e in EN:
+            if a == 'mappa' and i.startswith(e + '-'): return True
+            if a == 'domande' and (i.startswith('q.' + e + '-') or i.startswith('q.dx.' + e + '-')): return True
+            if a == 'casi' and '.' in i and i.split('.', 1)[1].startswith(e + '-'): return True
+        return False
+    def ente(r):
+        a, d = r.get('ambito'), r.get('dati') or {}
+        if a in ('mappa', 'domande', 'casi') and pref(a, r['id']): return True
+        if a == 'catalogo': return r['id'] in gal
+        if a == 'mappa': return r['id'] in own
+        if a == 'domande': return d.get('passo') in own
+        if a == 'casi': return bool(d.get('ente'))
+        return a in gal
+    return [r for r in righe if ente(r)]
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     if len(args) != 1: raise SystemExit(__doc__)
     V = json.load(open(args[0], encoding='utf-8'))
     righe = V.get('struttura') if isinstance(V, dict) else None
     if not isinstance(righe, list): raise SystemExit('Il file non è una versione esportata dal gestionale (manca «struttura»).')
+    E = di_enti(righe)
+    if E:
+        ids = {(r.get('ambito'), r.get('id')) for r in E}
+        righe = [r for r in righe if (r.get('ambito'), r.get('id')) not in ids]
+        print(f'Saltate {len(E)} righe degli enti (galassie, materie, domande e casi degli enti restano solo sul server).')
     idx = json.load(open(os.path.join(C, 'index.json')))
     mappa = json.load(open(os.path.join(C, 'mappa.json')))
     idx0 = copy.deepcopy(idx)

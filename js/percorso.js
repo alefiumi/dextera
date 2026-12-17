@@ -458,7 +458,12 @@ function ensureRev(){
  for(const [k,e] of kidx().k)if(!RV()[k]&&mastery(k)>=min){const r={i:0,due:isoDay(t+nextGap(k,0))};stamp(r);RV()[k]=r;fleetContrib(e.pls);} // contributo agli equipaggi
 }
 // risposta su una struttura: true se vale come ripasso fatto (per i +2 XP del ripasso)
+// v0.214.0: risposte sbagliate e giuste per voce (S.ans {chiave: {e, g, u}}), inviate ad answer_counts: il cruscotto dell'ente
+// mostra le domande più sbagliate dai membri. Contano tutte le risposte, anche prima che la voce entri nel ripasso.
+const ANS_ID=/^[a-z]{1,2}\.[a-z0-9._-]{1,100}$/;
+function countAnswer(k,ok){if(!ANS_ID.test(k))return;const A=S.ans||(S.ans={}),a=A[k]||(A[k]={e:0,g:0});if(ok)a.g++;else a.e++;a.u=1;}
 export function reviewAnswer(k,ok,recall=true){
+ countAnswer(k,ok);
  if(!ready())return false;const r=RV()[k];if(!r)return false;const t=tdn();
  if(!ok){r.i=0;r.due=isoDay(t+1);stamp(r);return false;}
  if(!recall||dueDay(r)>t+(R().ripasso?.entro_giorni??1))return false;

@@ -220,9 +220,10 @@ export async function myData(){
   const en=await sb.from('entitlements').select('prodotto,dal,al,creato_il').eq('user_id',uid); // contenuti di studio: accessi dati a mano
   const an=await sb.from('dextera_anagrafica').select('*').eq('user_id',uid).maybeSingle(); // dati personali (anagrafica, facoltativi)
   const isc=await sb.rpc('dextera_mie_iscrizioni'); // iscrizioni, rate e ricevute (senza il file: errore, campo vuoto)
+  const ac=await sb.from('answer_counts').select('item_id,errori,giuste,aggiornato_il').eq('user_id',uid).limit(20000); // v0.214.0: risposte per voce (senza il file: errore, campo vuoto)
   const doc=await sb.rpc('dextera_miei_documenti'); // documenti richiesti e consegnati, attestati (senza il file: errore, campo vuoto)
   out.account={email:A.user.email,dati_personali:an.error?null:an.data||null,iscrizioni_e_pagamenti:isc.error?null:isc.data&&isc.data.iscrizioni||null,documenti_e_attestati:doc.error?null:doc.data?{richiesti:doc.data.richiesti,documenti:doc.data.documenti,attestati:doc.data.attestati}:null,registrato_il:A.user.created_at,ultimo_accesso:A.user.last_sign_in_at,consenso_privacy:A.user.user_metadata||{},
-   profilo:p.data,partite:g.data,maestria:m.data,badge:b.data,amicizie:f.data,percorso:pp.data,impostazioni:ds.data,segnalazioni:er.data,ripasso:rv.data,
+   profilo:p.data,partite:g.data,maestria:m.data,badge:b.data,amicizie:f.data,percorso:pp.data,impostazioni:ds.data,segnalazioni:er.data,ripasso:rv.data,risposte_per_voce:ac.error?null:ac.data,
    flotta:{casata:cm.data,casata_grande_e_altri_percorsi:dc.data,giorni:fd.data,contributi_equipaggi:cw.data,risposte_sfide:ca.data,azioni_del_tabellone:ta.error?null:ta.data},copertina_e_titolo:dp.data,foto_di_copertina:ci.error?null:ci.data?.copertina_img||null,gruppi:gr.error?null:gr.data,cosa_studi:st.data,xp_per_percorso:xp.data,azzeramenti:az.error?null:az.data,accessi_ai_contenuti:en.error?null:en.data,notifiche:nt.error?null:nt.data,classi:cl.error?null:cl.data};
  }else if(A.user)out.account={email:A.user.email,nota:'Senza connessione: qui ci sono solo i dati del dispositivo.'};
  return out;
@@ -385,6 +386,8 @@ export async function sync(full){
   // calendario del ripasso (fase 2): stessa regola, con il suo file SQL
   try{await syncRipasso(sb,uid,full);}catch(e){A.warn=/review_items|schema cache|does not exist|PGRST205|42P01/i.test((e.message||'')+(e.code||''))
    ?'Il calendario del ripasso resta su questo telefono finché sul server non c\'è il file supabase/migrations/20261122090000_dextera_ripasso.sql.':'Ripasso non sincronizzato: riprovo più tardi.';}
+  // risposte sbagliate e giuste per voce (v0.214.0): senza il file SQL restano qui, senza avvisi (servono solo al cruscotto degli enti)
+  try{await syncRisposte(sb,uid,full);}catch(e){}
   // Flotta (fase 4): casata, punti del giorno, contributi agli equipaggi e risposte alle sfide; stessa regola, con il suo file SQL
   try{await syncFlotta(sb,uid,full);A.fleetMissing=false;}catch(e){A.fleetMissing=fleetMissing(e);A.warn=A.fleetMissing
    ?'I punti della Flotta (casata ed equipaggi) restano su questo telefono finché sul server non c\'è il file '+FLEET_SQL+'.':'Flotta non sincronizzata: riprovo più tardi.';}
@@ -580,6 +583,30 @@ async function syncRipasso(sb,uid,full){
   const {error}=await sb.from('review_items').upsert(part.map(([item_id,r,t])=>({user_id:uid,item_id,intervallo:r.i||0,scadenza:r.due,ripassato_il:new Date(t||Date.now()).toISOString()})),{onConflict:'user_id,item_id'});
   if(error)throw error;
   for(const [k,r,t] of part)if(R[k]===r&&r.t===t)delete r.u; // ripassato di nuovo nel frattempo: resta da inviare
+ }
+ if(sent.length)try{localStorage.setItem('dextera-v1',JSON.stringify(S));}catch(e){}
+}
+
+// Risposte (v0.214.0): S.ans {chiave: {e, g, u}} ↔ answer_counts; tra dispositivi vale il numero più alto (anche sul server)
+async function syncRisposte(sb,uid,full){
+ const A=S.ans||(S.ans={});
+ if(full){
+  const {data,error}=await sb.from('answer_counts').select('item_id,errori,giuste').eq('user_id',uid).limit(20000);
+  if(error)throw error;
+  for(const r of data||[]){
+   const l=A[r.item_id];
+   if(!l){A[r.item_id]={e:r.errori,g:r.giuste};continue;}
+   if(l.e<r.errori||l.g<r.giuste){if(l.e>r.errori||l.g>r.giuste)l.u=1;l.e=Math.max(l.e,r.errori);l.g=Math.max(l.g,r.giuste);}
+   else if(l.e>r.errori||l.g>r.giuste)l.u=1;
+  }
+  try{localStorage.setItem('dextera-v1',JSON.stringify(S));}catch(e){}
+ }
+ const sent=Object.entries(A).filter(([k,a])=>a.u&&RV_ID.test(k));
+ for(let i=0;i<sent.length;i+=500){
+  const part=sent.slice(i,i+500).map(([k,a])=>[k,a,a.e,a.g]);
+  const {error}=await sb.from('answer_counts').upsert(part.map(([item_id,,e,g])=>({user_id:uid,item_id,errori:Math.min(e,1e6),giuste:Math.min(g,1e6)})),{onConflict:'user_id,item_id'});
+  if(error)throw error;
+  for(const [k,a,e,g] of part)if(A[k]===a&&a.e===e&&a.g===g)delete a.u;
  }
  if(sent.length)try{localStorage.setItem('dextera-v1',JSON.stringify(S));}catch(e){}
 }

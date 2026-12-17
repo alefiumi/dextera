@@ -19,8 +19,9 @@ const itemNome=k=>{const m=/^([a-z]{1,2})\.(.+)$/.exec(k||'');const T={q:'Domand
 
 export async function loadCruscotto(id,giorni){
  const en=H.V.en,g=giorni||en.cruG||30;en.cruG=g;en.cru={id,data:null};H.render();
- const {data,error}=await H.V.sb.rpc('dextera_ente_cruscotto',{p_ente:id,p_giorni:g});
+ const [{data,error},er]=await Promise.all([H.V.sb.rpc('dextera_ente_cruscotto',{p_ente:id,p_giorni:g}),H.V.sb.rpc('dextera_ente_errori',{p_ente:id})]);
  if(en.open!==id)return;
+ if(data)data.errori=er.error?null:er.data||[]; // v0.214.0: errori veri per voce (senza il file SQL: null, resta «Da ripassare»)
  en.cru={id,data:error?null:data,err:error?(/PGRST202|schema cache|Could not find/i.test((error.message||'')+(error.code||''))?'Sul server manca il file '+SQL+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.210.0).':H.errText(error)):''};
  H.render();
 }
@@ -38,6 +39,8 @@ export function cruscottoHtml(d){
    <tbody>${x.top.map(p=>`<tr><th scope="row">${e_(p.nome||'—')}</th><td class="n">${N(p.xp)}</td><td>${spark(p.serie,'var(--acc)')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Nessuno ha raccolto esperienza in questo periodo.</p>'}</div>`:'';
  const gal=`<div class="box"><h3>Galassie dell'ente</h3>${(x.galassie||[]).length?`<div class="tw"><table><thead><tr><th scope="col">Galassia</th><th scope="col" class="n">Persone con progressi</th><th scope="col" class="n">Satelliti accesi</th><th scope="col" class="n">Passi fatti</th><th scope="col" class="n">XP</th></tr></thead>
    <tbody>${x.galassie.map(g=>`<tr><th scope="row">${e_(pn(g.percorso))}</th><td class="n">${N(g.con_progressi)}</td><td class="n">${N(g.satelliti)}</td><td class="n">${N(g.passi)}</td><td class="n">${N(g.xp)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">L\'ente non ha galassie.</p>'}</div>`;
+ const err=Array.isArray(x.errori)&&x.errori.length?`<div class="box"><h3>Domande più sbagliate</h3><p class="small mut">Le domande e le strutture con più risposte sbagliate dai membri (in lezione, Palestra e prove): dove serve spiegare di nuovo.</p>
+  <ol class="small">${x.errori.map(r=>`<li>${e_(itemNome(r.item))} <span class="mut">· ${N(r.errori)} ${r.errori===1?'errore':'errori'} su ${N(r.risposte)} risposte (${Math.round(100*r.errori/Math.max(1,r.risposte))}%) · ${N(r.persone)} ${r.persone===1?'persona':'persone'}</span></li>`).join('')}</ol></div>`:'';
  const rip=`<div class="box"><h3>Da ripassare</h3><p class="small mut">Domande e strutture sbagliate di recente dai membri (tornate a un giorno nel ripasso): dove serve spiegare di nuovo.</p>
   ${(x.ripasso||[]).length?`<ol class="small">${x.ripasso.map(r=>`<li>${e_(itemNome(r.item))} <span class="mut">· ${N(r.persone)} ${r.persone===1?'persona':'persone'}</span></li>`).join('')}</ol>`:'<p class="mut">Niente da segnalare.</p>'}</div>`;
  const isc=(x.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte</h3><div class="tw"><table><thead><tr><th scope="col">Offerta</th><th scope="col" class="n">Attive</th><th scope="col" class="n">Da confermare</th><th scope="col" class="n">In tutto</th></tr></thead>
@@ -48,5 +51,5 @@ export function cruscottoHtml(d){
   <div class="tiles">${tile('👥',N(x.membri),'membri',posti)}${tile('🔥',N(x.attivi_oggi),'attivi oggi',N(x.attivi7)+' in 7 giorni · '+N(x.attivi30)+' in 30')}
    ${tile('⭐',N(x.xp_periodo),'XP in '+G+' giorni','esperienza raccolta dai membri')}${tile('🎓',N((x.iscrizioni||[]).reduce((a,i)=>a+i.attive,0)),'iscrizioni attive',N((x.iscrizioni||[]).reduce((a,i)=>a+i.richieste,0))+' da confermare')}</div>
   <div class="charts" style="margin-top:12px">${bars((x.giorni||[]).map(g=>g.attivi),gg,'Persone attive','var(--acc)','presenze')}${bars((x.giorni||[]).map(g=>g.xp),gg,'Esperienza raccolta','#d97706','XP')}</div></div>
- ${classi}${top}${gal}${rip}${isc}${soldi}`;
+ ${classi}${top}${gal}${err}${rip}${isc}${soldi}`;
 }

@@ -304,6 +304,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   dell'offerta dell'ente (Universo → «A chi si offre…», `offerta[g].descrizione`) vale solo per le galassie comprate (`conTesti` in
   `js/percorso.js` la salta se la galassia ha `ente`); per le sue il modulo dell'offerta non la mostra più, rimanda alla Struttura e salvando la
   toglie (prima ABA aveva una descrizione dell'offerta, tagliata a 300 caratteri, che copriva quella della galassia e non si trovava dove cambiarla).
+  v0.216.3 (chiesto dall'autore): sul computer i pulsanti della vetrina stanno sulla stessa riga, stessa larghezza e stessa altezza (`flex:1 1 0`,
+  `align-items:stretch`); sotto i 600 px uno sotto l'altro.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

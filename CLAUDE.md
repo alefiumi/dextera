@@ -285,6 +285,17 @@ Dove questo file e la specifica differiscono, vale la specifica.
   account collegati con i suoi eventi e il segreto `STRIPE_CONNECT_WEBHOOK_SECRET`, pubblicare `dextera-stripe-connect` e ripubblicare
   `dextera-stripe-checkout` e `dextera-stripe-webhook`. Limiti: «Apri su Stripe» della vista 💳 Online di Iscrizioni apre la dashboard di Dextera
   anche per i pagamenti degli enti (sono sull'account dell'ente); PayPal e altri servizi più avanti.
+  v0.216.0 (scelte dell'autore del 17/12/2026; SQL `20270203090000_dextera_galassie_vetrina_modelli.sql`, da applicare dopo la pubblicazione):
+  **scheda della vetrina** nelle voci del catalogo: `scheda` (testo lungo fino a 1500 caratteri: a capo, righe con «- » in elenco), `link_info`
+  («Scopri di più ↗») e `link_iscrizione` («Iscriviti ↗», accanto a «Chiedi l'iscrizione»), solo https (`LINK_RE` uguale in `admin/struttura.js`,
+  `js/path.js` e `private.nodo_valido`). Si scrivono in Struttura → Galassie → Modifica (`vetrinaCampi()`), da Dextera e dallo staff dell'ente con
+  i contenuti (`dextera_ente_nodo_salva` accetta anche questi campi); nell'app in «🔒 In vetrina» (`schedaHtml()`, `linkHtml()` in `js/path.js`,
+  testo sempre come testo, link in una scheda nuova con `noopener noreferrer`). **Modelli**: casella «📐 Modello per gli enti» sulle galassie di
+  Dextera (`modello`, mai con `ente` né sul percorso completo): non si offre nell'app né in vetrina (`offerta`/`vetrinaCat` in `js/percorso.js`).
+  **«+ Nuova galassia» dell'ente con «Parti da»** (`partenzaCampi()`, `catSubmitEnte()`): vuota, struttura vuota (materia dell'ente a domande con
+  1–10 unità «Unità n» e 1–10 argomenti «Argomento n.m», id `<ente>-<nome>-u<n>-a<m>`, e la galassia che la contiene), copia di una galassia
+  dell'ente, di una comprata o di un modello (copia anche descrizione e scheda della vetrina). Prima la copia c'era solo per le comprate: il
+  referente di ABA non poteva copiare le sue galassie (LUISS e UCBM sono di ABA).
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

@@ -53,7 +53,8 @@ const fuoriEnte=id=>{const V=vistaEnte();return !!V&&!apre(V,catDi(id));};
 // v0.192.0: nell'app madre (nessun ente) le galassie «solo_enti» non si offrono (salvo a chi le vede: staff, classi, iscrizioni)
 // v0.195.0 (docs/universo.md sezione 8): sul dominio di un ente e per chi ne fa parte decide l'offerta dell'ente (stesso menu dell'app
 // madre, galassia per galassia): una galassia nascosta o riservata in Dextera si apre se l'ente la apre
-const offerta=x=>{const V=vistaEnte();if(V)return apre(V,x);return !x.nascosto&&(!x.riservato||vedoRiservato(x.id))&&(!x.solo_enti&&!x.ente||vedoRiservato(x.id));}; // galassia di un ente: in Dextera solo a chi la vede (o in vetrina)
+// v0.216.0: un modello di Dextera (dati.modello) non si offre mai: è solo un punto di partenza per le galassie degli enti
+const offerta=x=>{if(x.modello)return false;const V=vistaEnte();if(V)return apre(V,x);return !x.nascosto&&(!x.riservato||vedoRiservato(x.id))&&(!x.solo_enti&&!x.ente||vedoRiservato(x.id));}; // galassia di un ente: in Dextera solo a chi la vede (o in vetrina)
 export function galassiaIniziale(){if(!fuoriEnte('base'))return 'base';return (app.PCAT||[]).find(x=>offerta(x)&&pieno(x.id))?.id||'base';}
 export function applyStudio(){let id=S.studio?.percorso;if(fuoriEnte(id||'base'))id=galassiaIniziale();app.PERCORSO=(id&&app.PERCORSI?.[id]?.nodi?.length&&!vietato(id)&&app.PERCORSI[id])||app.PBASE||app.PERCORSO;corsoEv();aggiornaMarchio();}
 export function setStudio(percorso,ids){S.studio={percorso:percorso||'base',corsi:[...new Set(ids||[])],t:Date.now(),u:1};applyStudio();}
@@ -72,7 +73,7 @@ export const percorsiCat=()=>{const C=app.PCAT||[{id:'base',nome:'Percorso compl
 /* v0.192.0: vetrina (docs/universo.md sezione 6): galassie da mostrare con il lucchetto a chi non le può aprire. Con un ente quelle della sua
    vetrina, nell'app madre quelle del catalogo con «vetrina» (in vetrina su Dextera). */
 export const vetrinaCat=()=>{const C=app.PCAT||[],V=vistaEnte(),ids=V?V.vetrina:C.filter(x=>x.vetrina&&!x.nascosto).map(x=>x.id),L=percorsiCat();
- return conTesti(C.filter(x=>ids.includes(x.id)&&!L.some(y=>y.id===x.id)),V).map(x=>({...x,ok:pieno(x.id)}));};
+ return conTesti(C.filter(x=>ids.includes(x.id)&&!x.modello&&!L.some(y=>y.id===x.id)),V).map(x=>({...x,ok:pieno(x.id)}));};
 // l'ente non offre nessuna galassia da aprire (es. sul suo dominio senza account): l'Universo mostra solo la vetrina e l'invito ad accedere
 export const nessunaGalassia=()=>!!vistaEnte()&&!percorsiCat().some(x=>x.ok);
 // nome di una galassia anche se non si offre (classifiche, badge)

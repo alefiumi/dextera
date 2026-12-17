@@ -216,7 +216,7 @@ function strutturaEnteHtml(X){
  <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
   <div class="seg tabs" role="group" aria-label="Galassie, materie, domande e casi dell'ente"><button data-a="sxsel" data-v="uni" aria-pressed="${sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${sel==='mappa'}">📚 Materie dell'ente</button><button data-a="sxsel" data-v="dc" aria-pressed="${sel==='dc'}">❓ Domande e casi</button></div>
   ${galSel(mie,sel)}
-  <p class="small mut">${sel==='uni'?'Le galassie dell\'ente e quelle comprate da Dextera (di queste puoi farti una copia da cambiare). A chi si offrono si decide in 🌌 Universo.':sel==='mappa'?'Le materie dell\'ente, con unità (pianeti), argomenti (satelliti) e attività (passi). Una materia nuova si vede nell\'app quando la metti in una galassia dell\'ente (Contenuti →) e pubblichi.':sel==='dc'?'Le domande delle attività delle materie dell\'ente e i casi clinici dell\'ente. I casi dell\'ente compaiono solo dove li scegli (in un passo o nell\'esame di un\'unità delle sue galassie).':'La galassia sceglie quali materie, unità e argomenti includere (di Dextera e dell\'ente), in che ordine e con quali attività.'}</p>
+  <p class="small mut">${sel==='uni'?'Le galassie dell\'ente e quelle comprate da Dextera. Con «Modifica» cambi nome, descrizione e scheda della vetrina (testo lungo e link «Scopri di più» e «Iscriviti»); con «+ Nuova galassia» parti da zero, da una struttura vuota o dalla copia di una galassia dell\'ente, di una comprata o di un modello di Dextera. A chi si offrono si decide in 🌌 Universo.':sel==='mappa'?'Le materie dell\'ente, con unità (pianeti), argomenti (satelliti) e attività (passi). Una materia nuova si vede nell\'app quando la metti in una galassia dell\'ente (Contenuti →) e pubblichi.':sel==='dc'?'Le domande delle attività delle materie dell\'ente e i casi clinici dell\'ente. I casi dell\'ente compaiono solo dove li scegli (in un passo o nell\'esame di un\'unità delle sue galassie).':'La galassia sceglie quali materie, unità e argomenti includere (di Dextera e dell\'ente), in che ordine e con quali attività.'}</p>
   ${sel!=='uni'?'<div class="row"><button class="btn" data-a="sxsel" data-v="uni">← Torna alle galassie</button></div>':''}
   ${sel==='uni'?uniEnteHtml(W0,mie):sel==='mappa'?mappaHtml():sel==='dc'?dcHtml():percHtml(sel)}</div>`;
 }
@@ -226,7 +226,7 @@ function galSel(L,sel){const esc=H.esc;if(!L.length)return '';
 function uniEnteHtml(W,mie){
  const X=S(),esc=H.esc,SP=studiaPer(),en=X.en,pieno=en.limite!=null&&!en.admin&&mie.length>=en.limite;
  const card=x=>{const T=albero(x.id,W),k=conta(T,SP),vuoto=!T.length;
-  return `<li class="ugal" data-sgal="${esc(x.id)}"><div class="uhead">${lvHead('percorso',x.nome,x.id,' '+[x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',stato('catalogo',x.id)].join(' '))}</div>
+  return `<li class="ugal" data-sgal="${esc(x.id)}"><div class="uhead">${lvHead('percorso',x.nome,x.id,' '+[x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',x.scheda||x.link_info||x.link_iscrizione?tag('🛍 Scheda della vetrina','risolta'):'',stato('catalogo',x.id)].join(' '))}</div>
    ${x.descrizione?`<p class="small">${esc(x.descrizione)}</p>`:''}
    <p class="small mut">${vuoto?'Nessuna materia: aprila con «Contenuti →» e scegli le materie.':numeri(k)}</p>
    <div class="row"><button class="btn" data-a="sxcedit" data-id="${esc(x.id)}">Modifica</button><button class="btn" data-a="sxsel" data-v="${esc(x.id)}">Contenuti →</button>
@@ -384,7 +384,8 @@ const slug=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 function leggi(form){
  const E=S().edit,f=E.f,el=form.elements;
  if(E.kind){dqLeggi(form);return;}
- if(E.amb==='catalogo'){if(el.nome)f.nome=el.nome.value;if(el.descrizione)f.descrizione=el.descrizione.value;if(el.bozza)f.bozza=el.bozza.checked;if(el.nascosto)f.nascosto=el.nascosto.checked;if(el.riservato)f.riservato=el.riservato.checked;if(el.solo_enti)f.solo_enti=el.solo_enti.checked;if(el.vetrina)f.vetrina=el.vetrina.checked;
+ if(E.amb==='catalogo'){if(el.nome)f.nome=el.nome.value;if(el.descrizione)f.descrizione=el.descrizione.value;if(el.bozza)f.bozza=el.bozza.checked;if(el.nascosto)f.nascosto=el.nascosto.checked;if(el.riservato)f.riservato=el.riservato.checked;if(el.solo_enti)f.solo_enti=el.solo_enti.checked;if(el.vetrina)f.vetrina=el.vetrina.checked;if(el.scheda)f.scheda=el.scheda.value;if(el.link_info)f.link_info=el.link_info.value;if(el.link_iscrizione)f.link_iscrizione=el.link_iscrizione.value;if(el.modello)f.modello=el.modello.checked;
+  if(el.part)f.part=el.part.value;if(el.s_nome)f.s_nome=el.s_nome.value;if(el.s_unita)f.s_unita=Number(el.s_unita.value);if(el.s_arg)f.s_arg=Number(el.s_arg.value);
   if(el.id){f.id=el.id.value.trim();}if(el.ente)f.ente=el.ente.value;if(el.gsrc)f.gsrc=el.gsrc.value;if(el.ordine)f.ordine=el.ordine.value===''?null:Number(el.ordine.value);return;}
  if(E.amb!=='mappa'){
   f.incl=el.incl.checked;f.ordine=el.ordine.value===''?null:Number(el.ordine.value);
@@ -426,6 +427,7 @@ export function strutturaChange(t){
  if(dqChange(t))return;
  const E=X.edit;if(E&&E.kind)return;if(!E||!t.form||t.form.getAttribute('id')!=='sxform')return;
  leggi(t.form);
+ if(t.name==='part'){redraw();document.querySelector('#sxform [name=part]')?.focus();return;}
  if(t.name==='tipo'){const c=corsoDi(vista().I,E.par);fromTempl(E,modDi(c));redraw();t&&document.querySelector('#sxform [name=tipo]')?.focus();}
 }
 // apertura e chiusura dei corsi (details) da ricordare tra un disegno e l'altro
@@ -598,7 +600,7 @@ function uniHtml(W){
  const X=S(),esc=H.esc,SP=studiaPer(),tolti=rowsOf().filter(r=>r.ambito==='catalogo'&&r.tolto),gf=gfOf(W),dx=W.cat.filter(x=>!x.ente);
  const card=(x,i)=>{const T=albero(x.id,W),k=conta(T,SP),vuoto=!T.length,r=rowOf('catalogo',x.id);
   return `<li class="ugal${x.nascosto&&!x.ente?' unasc':''}" data-sgal="${esc(x.id)}"><div class="uhead">${lvHead('percorso',x.nome,x.id+' · '+(x.ente?'di '+enteNome(x.ente):(i+1)+'° nel catalogo di Dextera'),' '+(x.ente?[tag('🏢 Dell\'ente','aperta'),x.vetrina?tag('🛍 In vetrina su Dextera','risolta'):'']:[
-    x.nascosto?tag('🙈 Nascosto','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.solo_enti?tag('🏢 Solo enti','aperta'):'',x.vetrina?tag('🛍 In vetrina','risolta'):'']).concat([x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',stato('catalogo',x.id)]).join(' '))}</div>
+    x.modello?tag('📐 Modello per gli enti','aperta'):x.nascosto?tag('🙈 Nascosto','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.solo_enti?tag('🏢 Solo enti','aperta'):'',x.vetrina?tag('🛍 In vetrina','risolta'):'']).concat([x.bozza?tag('bozza'):'',vuoto?tag('in arrivo (vuoto)','aperta'):'',stato('catalogo',x.id)]).join(' '))}</div>
    ${x.descrizione?`<p class="small">${esc(x.descrizione)}</p>`:''}
    <p class="small mut">${vuoto?'Nessuna materia.':numeri(k)}</p>
    <div class="row"><button class="btn" data-a="sxcedit" data-id="${esc(x.id)}">Modifica</button><button class="btn" data-a="sxsel" data-v="${esc(x.id)}">Contenuti →</button>
@@ -637,6 +639,36 @@ function copiaCampi(E,W){
   <label class="f">Id (non si cambia più; di solito ente-galassia)<input type="text" name="id" maxlength="30" pattern="[a-z0-9-]{1,30}" required value="${esc(f.id||'')}" autocomplete="off"></label>
   <p class="small mut">La copia diventa una galassia dell'ente (comprata da lui, nel suo riquadro dell'Universo), non si offre nell'app madre («Non mostrare in Dextera») e va pubblicata. I progressi delle materie sono comuni; XP e badge della galassia ripartono.</p>`;
 }
+/* v0.216.0: scheda della vetrina (testo lungo) e due link facoltativi (solo https), per Dextera e per lo staff dell'ente. Nell'app si leggono
+   aprendo la galassia in «🔒 In vetrina» (js/path.js, vetrinaHtml). Stessa regola dei link sul server (private.nodo_valido). */
+export const LINK_RE=/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:[0-9]{1,5})?(\/[^\s<>"'\\`]*)?$/;
+function vetrinaCampi(f){const esc=H.esc;
+ return `<fieldset class="f"><legend>Scheda della vetrina (facoltativa)</legend>
+  <p class="small mut">Si legge nell'app aprendo la galassia in «🔒 In vetrina», sotto la descrizione: per un corso a pagamento programma, ore, docenti, date, prezzo. Va a capo dove vai a capo tu; le righe che cominciano con «- » diventano un elenco puntato.</p>
+  <label class="f">Testo della scheda (al massimo 1500 caratteri)<textarea name="scheda" maxlength="1500" rows="8">${esc(f.scheda||'')}</textarea></label>
+  <label class="f">Link «Scopri di più ↗» (il sito del corso)<input type="url" name="link_info" maxlength="300" placeholder="https://" value="${esc(f.link_info||'')}" autocomplete="off"></label>
+  <label class="f">Link «Iscriviti ↗» (una pagina d'iscrizione fuori da Dextera; «Chiedi l'iscrizione» dell'app resta)<input type="url" name="link_iscrizione" maxlength="300" placeholder="https://" value="${esc(f.link_iscrizione||'')}" autocomplete="off"></label></fieldset>`;}
+function vetrinaOk(form,f){
+ for(const k of ['link_info','link_iscrizione']){const v=String(f[k]||'').trim();f[k]=v;
+  if(v&&(v.length>300||!LINK_RE.test(v)))return bad(form,k,'Il link comincia con https:// ed è un indirizzo completo (per esempio https://www.sito.it/corso).');}
+ f.scheda=String(f.scheda||'').replace(/\r/g,'').trim();if(f.scheda.length>1500)return bad(form,'scheda','La scheda è lunga al massimo 1500 caratteri.');
+ return true;}
+const VK=['scheda','link_info','link_iscrizione'];
+// v0.216.0: da dove parte una galassia nuova dell'ente: vuota, struttura vuota (materia con unità e argomenti numerati), copia di una sua
+// galassia, di una comprata o di un modello di Dextera
+function partenze(W){const X=S(),mie=W.cat.filter(c=>c.ente===X.ente),nome=id=>W.cat.find(c=>c.id===id)?.nome||F.catAll.find(c=>c.id===id)?.nome||id;
+ return {mie:mie.map(c=>({id:c.id,nome:c.nome})),comprate:(X.en.comprate||[]).map(id=>({id,nome:nome(id)})),modelli:W.cat.filter(c=>c.modello&&!c.ente).map(c=>({id:c.id,nome:c.nome}))};}
+function partenzaCampi(E,W){const esc=H.esc,f=E.f,P=partenze(W),v=f.part||'',o=(val,t)=>`<option value="${esc(val)}"${v===val?' selected':''}>${esc(t)}</option>`,
+  grp=(t,L)=>L.length?`<optgroup label="${esc(t)}">${L.map(x=>o('g:'+x.id,x.nome)).join('')}</optgroup>`:'';
+ return `<label class="f">Parti da<select name="part">${o('','Una galassia vuota (scegli poi le materie)')}${o('schema','Una struttura vuota: una materia nuova con unità e argomenti da riempire')}
+   ${grp('Copia di una galassia dell\'ente',P.mie)}${grp('Copia di una galassia comprata da Dextera',P.comprate)}${grp('Da un modello di Dextera',P.modelli)}</select></label>
+  ${v==='schema'?`<fieldset class="f"><legend>Struttura vuota</legend>
+   <p class="small mut">Nasce una materia dell'ente (a domande) con le unità (pianeti) «Unità 1, 2…» e in ognuna gli argomenti (satelliti) «Argomento 1.1, 1.2…». Poi in «📚 Materie dell'ente» cambi i nomi e aggiungi attività e domande; i testi e i video in «📚 Studia».</p>
+   <label class="f">Nome della materia<input type="text" name="s_nome" maxlength="80" value="${esc(f.s_nome||'')}" placeholder="per esempio: Preparazione al test" autocomplete="off"></label>
+   <div class="row"><label class="f">Unità (da 1 a 10)<input type="number" name="s_unita" min="1" max="10" step="1" value="${esc(f.s_unita||4)}" inputmode="numeric"></label>
+    <label class="f">Argomenti per unità (da 1 a 10)<input type="number" name="s_arg" min="1" max="10" step="1" value="${esc(f.s_arg||5)}" inputmode="numeric"></label></div></fieldset>`
+  :v.startsWith('g:')?'<p class="small mut">Nasce una galassia dell\'ente con le stesse materie, unità e argomenti (e la stessa descrizione e scheda della vetrina): da qui in poi la cambi a parte. XP, classifiche e badge della copia ripartono.</p>'
+  :`<p class="small mut">${P.modelli.length?'':'Dextera non ha ancora modelli. '}Le galassie comprate si copiano anche dal loro riquadro.</p>`}`;}
 // v0.211.0: per lo staff dell'ente solo nome, id (con il prefisso dell'ente), descrizione ed etichetta «bozza»
 function catFormEnte(E,W){
  const esc=H.esc,f=E.f,X=S(),pre=X.ente+'-',src=E.copia?(W.cat.find(c=>c.id===E.src)?.nome||F.catAll.find(c=>c.id===E.src)?.nome||E.src):'';
@@ -644,30 +676,52 @@ function catFormEnte(E,W){
   <p class="small mut">${E.copia?`Nasce una galassia di ${esc(X.en.nome)} con le stesse materie, unità e argomenti; quella comprata resta com'è. Da qui in poi la cambi a parte; XP, classifiche e badge della copia ripartono.`:E.nuovo?'Nasce vuota: dopo averla salvata scegli le materie (Contenuti →), decidi a chi offrirla in 🌌 Universo e pubblica.':'Id '+esc(E.id)}</p>
   <label class="f">Nome<input type="text" name="nome" maxlength="80" required value="${esc(f.nome||'')}" autocomplete="off"></label>
   ${E.nuovo?`<label class="f">Id (non si cambia più: comincia con «${esc(pre)}», poi lettere minuscole, numeri e trattini; al massimo 30)<input type="text" name="id" maxlength="30" pattern="[a-z0-9-]{1,30}" required value="${esc(f.id||pre)}" autocomplete="off"></label>`:''}
-  ${E.copia?'':`<label class="f">Descrizione (facoltativa, si legge in «Cosa studi?»)<textarea name="descrizione" maxlength="300">${esc(f.descrizione||'')}</textarea></label>
+  ${E.nuovo&&!E.copia?partenzaCampi(E,W):''}
+  ${E.copia||(f.part||'').startsWith('g:')?'':`<label class="f">Descrizione (facoltativa, si legge in «Cosa studi?» e nella vetrina)<textarea name="descrizione" maxlength="300">${esc(f.descrizione||'')}</textarea></label>
   ${ck('bozza','Etichetta «bozza» (galassia in prova)',f.bozza)}`}
+  ${E.nuovo?'':vetrinaCampi(f)}
   <div class="row"><button class="btn acc" data-a="sxsave">${E.copia?'Fai la copia':E.nuovo?'Crea la galassia':'Salva nella bozza'}</button><button type="button" class="btn" data-a="sxcancel">Annulla</button></div></form>`;
 }
 async function catSubmitEnte(form,E,W){
  const X=S(),V=H.V,f=E.f,pre=X.ente+'-',nome=String(f.nome||'').trim();
  form.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
  if(!nome)return bad(form,'nome','Scrivi il nome.');
- if(!E.nuovo){H.say('Salvo…');
-  const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:E.id,p_tipo:'percorso',p_dati:{nome,descrizione:String(f.descrizione||'').trim()||null,bozza:f.bozza?true:null},p_nuovo:false,p_tolto:false});
+ if(!E.nuovo){if(!vetrinaOk(form,f))return;H.say('Salvo…');
+  const dati={nome,descrizione:String(f.descrizione||'').trim()||null,bozza:f.bozza?true:null};for(const k of VK)dati[k]=f[k]||null;
+  const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:E.id,p_tipo:'percorso',p_dati:dati,p_nuovo:false,p_tolto:false});
   if(error){H.status(errS(error),true);return;}
   X.edit=null;await loadStruttura();H.say('Salvato nella bozza: ricordati di pubblicare.');document.querySelector(`[data-a=sxcedit][data-id="${CSS.escape(E.id)}"]`)?.focus();return;}
  const id=String(f.id||'').trim();
  if(!/^[a-z0-9-]{1,30}$/.test(id)||!id.startsWith(pre)||id===pre)return bad(form,'id',`L'id comincia con «${pre}» e ha solo lettere minuscole, numeri e trattini (massimo 30).`);
  if(W.cat.some(x=>x.id===id)||F.catAll.some(x=>x.id===id)||rowOf('catalogo',id))return bad(form,'id',`La galassia «${id}» c'è già: scegli un altro id.`);
- const src=E.copia?(W.cat.find(x=>x.id===E.src)||F.catAll.find(x=>x.id===E.src)):null,nodi=E.copia?(W.p[E.src]?.nodi||[]):[],K=['genitore','ordine','passi','caso','esame','ospite_di'];
- H.say(E.copia?'Copio…':'Creo…');
- let {error}=await V.sb.rpc('dextera_ente_galassia_nuova',{p_ente:X.ente,p_id:id,p_nome:nome,p_descrizione:E.copia?(src?.descrizione||null):(String(f.descrizione||'').trim()||null)});
- if(!error&&!E.copia&&f.bozza)({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:id,p_tipo:'percorso',p_dati:{bozza:true},p_nuovo:false,p_tolto:false}));
+ // v0.216.0: copia (di una comprata, di una galassia dell'ente o di un modello) oppure struttura vuota
+ const sid=E.copia?E.src:(f.part||'').startsWith('g:')?f.part.slice(2):null,schema=!sid&&f.part==='schema';
+ const src=sid?(W.cat.find(x=>x.id===sid)||F.catAll.find(x=>x.id===sid)):null,K=['genitore','ordine','passi','caso','esame','ospite_di'];
+ if(sid&&!src)return bad(form,'part','Galassia da copiare non trovata: ricarica la pagina.');
+ let nodi=sid?(W.p[sid]?.nodi||[]):[],mappa=[];
+ if(schema){const sn=String(f.s_nome||'').trim(),nu=f.s_unita,na=f.s_arg;
+  if(!sn)return bad(form,'s_nome','Scrivi il nome della materia.');
+  if(!Number.isInteger(nu)||nu<1||nu>10)return bad(form,'s_unita','Le unità sono da 1 a 10.');
+  if(!Number.isInteger(na)||na<1||na>10)return bad(form,'s_arg','Gli argomenti per unità sono da 1 a 10.');
+  let cid=(pre+slug(sn).replace(/^-+/,'')).slice(0,32).replace(/-+$/,''),k=2;const base=cid,usato=x=>W.I.has(x)||rawI().has(x)||rowOf('mappa',x);
+  while(usato(cid)){cid=(base.slice(0,29)+'-'+k++).slice(0,32);if(k>99)return bad(form,'s_nome','Nome della materia già usato: scegline un altro.');}
+  mappa.push({id:cid,tipo:'corso',d:{nome:sn,quiz:cid+'.json'}});nodi=[{id:cid,tipo:'corso',genitore:null,ordine:1}];
+  for(let u=1;u<=nu;u++){const pid=cid+'-u'+u;mappa.push({id:pid,tipo:'pianeta',d:{nome:'Unità '+u,genitore:cid}});nodi.push({id:pid,tipo:'pianeta',genitore:cid,ordine:u});
+   for(let a=1;a<=na;a++){const sat=pid+'-a'+a;mappa.push({id:sat,tipo:'satellite',d:{nome:`Argomento ${u}.${a}`,genitore:pid,ordine:a}});nodi.push({id:sat,tipo:'satellite',genitore:pid,ordine:a});}}}
+ else if(!sid&&!vetrinaOk(form,f))return;
+ H.say(sid?'Copio…':schema?`Creo la materia con ${mappa.length} nodi…`:'Creo…');
+ let {error}=await V.sb.rpc('dextera_ente_galassia_nuova',{p_ente:X.ente,p_id:id,p_nome:nome,p_descrizione:sid?(src?.descrizione||null):(String(f.descrizione||'').trim()||null)});
+ // la copia porta anche la scheda della vetrina; «bozza» solo se scelta
+ if(!error){const d={};if(!sid&&f.bozza)d.bozza=true;if(sid)for(const k of VK)if(src[k])d[k]=src[k];
+  if(Object.keys(d).length)({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'catalogo',p_id:id,p_tipo:'percorso',p_dati:d,p_nuovo:false,p_tolto:false}));}
+ for(const m of mappa){if(error)break;({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'mappa',p_id:m.id,p_tipo:m.tipo,p_dati:m.d,p_nuovo:true,p_tolto:false}));}
  for(const n of nodi){if(error)break;const d={};for(const k of K)if(n[k]!==undefined)d[k]=n[k];
   ({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:id,p_id:n.id,p_tipo:n.tipo,p_dati:d,p_nuovo:false,p_tolto:false}));}
  if(error){H.status(errS(error),true);await loadStruttura();return;}
  X.edit=null;X.sel='uni';await loadStruttura();
- H.say(E.copia?`Copiata: «${nome}» (${nodi.length} nodi) è dell'ente. Pubblica perché arrivi nell'app.`:`Galassia «${nome}» creata: ora scegli le materie (Contenuti →) e pubblica.`);
+ H.say(sid?`Copiata: «${nome}» (${nodi.length} nodi) è dell'ente. Pubblica perché arrivi nell'app.`
+  :schema?`Galassia «${nome}» creata con la materia «${mappa[0].d.nome}» (${f.s_unita} unità, ${f.s_unita*f.s_arg} argomenti): cambia i nomi e aggiungi le attività in «📚 Materie dell'ente», poi pubblica.`
+  :`Galassia «${nome}» creata: ora scegli le materie (Contenuti →) e pubblica.`);
  document.querySelector(`[data-a=sxcedit][data-id="${CSS.escape(id)}"]`)?.focus();
 }
 function catForm(E,W){
@@ -692,19 +746,22 @@ function catForm(E,W){
   ${E.nuovo?`<label class="f">Id (non si cambia più: lettere minuscole, numeri e trattini, al massimo 30)<input type="text" name="id" maxlength="30" pattern="[a-z0-9-]{1,30}" required value="${esc(f.id||'')}" autocomplete="off" aria-describedby="sxid-d"></label><span class="small mut" id="sxid-d">Lega progressi, XP e badge del percorso: sceglilo bene.</span>`:''}
   ${desc}
   ${ck('bozza','Etichetta «bozza» (galassia in prova)',f.bozza)}
+  ${E.id==='base'||f.ente?'':ck('modello','📐 Modello per gli enti (non si offre nell\'app né in vetrina: lo staff degli enti la copia con «+ Nuova galassia» → Da un modello)',f.modello)}
   ${E.id==='base'?'':`<label class="f">Di chi è<select name="ente">${opt('','Dextera',f.ente||'')}${(S().enti||[]).map(e=>opt(e.id,e.nome,f.ente||'')).join('')}</select></label>
    <p class="small mut">Una galassia di un ente sta nel suo riquadro dell'Universo; nell'app madre si offre come decidi in «In Dextera…».</p>`}
   ${E.nuovo?'':'<p class="small mut">A chi si offre (nascosta, riservata, vetrina) si sceglie in 🌌 Universo.</p>'}`;
  return `<form class="box" id="sxform" aria-labelledby="sxf-t" novalidate><h2 id="sxf-t" tabindex="-1">${E.copia?'Copia «'+esc(W.cat.find(c=>c.id===E.src)?.nome||E.src)+'» per un ente':E.nuovo?'Nuova galassia (percorso)':(uni?'Offerta di «':'Galassia «')+esc(f.nome||E.id)+'»'}</h2>
   <p class="small mut">${E.copia?'Nasce una galassia nuova dell\'ente, con le stesse materie, unità e argomenti; da lì in poi si cambia a parte. Le materie (corsi, domande) restano quelle della mappa, comuni alle due galassie.':E.nuovo?'Nasce vuota e nascosta a nessuno: dopo averla salvata, scegli le materie (Contenuti →), decidi a chi offrirla in 🌌 Universo e pubblica.':'Id '+esc(E.id)+(R?' · cambiata nella bozza':'')}</p>
   ${campi}
+  ${E.copia||E.id==='base'?'':vetrinaCampi(f)}
   <div class="row"><button class="btn acc" data-a="sxsave">Salva nella bozza</button><button type="button" class="btn" data-a="sxcancel">Annulla</button></div></form>`;
 }
-const catF=x=>({ente:x?.ente||'',nome:x?.nome||'',descrizione:x?.descrizione||'',nascosto:!!x?.nascosto,riservato:!!x?.riservato,solo_enti:!!x?.solo_enti,vetrina:!!x?.vetrina,bozza:!!x?.bozza,ordine:x?.ordine??null});
+const catF=x=>({ente:x?.ente||'',nome:x?.nome||'',descrizione:x?.descrizione||'',nascosto:!!x?.nascosto,riservato:!!x?.riservato,solo_enti:!!x?.solo_enti,vetrina:!!x?.vetrina,bozza:!!x?.bozza,ordine:x?.ordine??null,
+ scheda:x?.scheda||'',link_info:x?.link_info||'',link_iscrizione:x?.link_iscrizione||'',modello:!!x?.modello});
 // differenza dalla voce dei file: solo i campi cambiati (null = tolto); un percorso nuovo ha tutti i campi
 function catDati(id,f){
  const raw=F.catAll.find(x=>x.id===id),norm=(k,v)=>{if(typeof v==='string')v=v.trim();if(v===''||v==null||v===false)return undefined;return v;},d={};
- for(const k of ['nome','descrizione','nascosto','riservato','solo_enti','vetrina','bozza','ordine','ente']){const v=norm(k,f[k]);if(raw){const r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))d[k]=v===undefined?null:v;}else if(v!==undefined)d[k]=v;}
+ for(const k of ['nome','descrizione','nascosto','riservato','solo_enti','vetrina','bozza','ordine','ente','scheda','link_info','link_iscrizione','modello']){const v=norm(k,f[k]);if(raw){const r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))d[k]=v===undefined?null:v;}else if(v!==undefined)d[k]=v;}
  return {raw,d};
 }
 async function catSave(id,f,msg){
@@ -720,6 +777,7 @@ async function catSubmit(form){
  if(E.f.ente){E.f.solo_enti=true;E.f.nascosto=false;E.f.riservato=false;} // una galassia di un ente non si offre in Dextera: al massimo vetrina
  if(E.copia)return copiaSubmit(form,E,W);form.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
  const f=E.f;if(!String(f.nome||'').trim())return bad(form,'nome','Scrivi il nome.');
+ if(!vetrinaOk(form,f))return;if(f.ente)f.modello=false; // v0.216.0: un modello è sempre di Dextera
  if(f.ordine!=null&&(!Number.isInteger(f.ordine)||f.ordine<1||f.ordine>99))return bad(form,'ordine','La posizione è un numero da 1 a 99.');
  let id=E.id;
  if(E.nuovo){id=f.id||slug(f.nome).slice(0,30);if(!/^[a-z0-9-]{1,30}$/.test(id))return bad(form,'id','Id non valido: lettere minuscole, numeri e trattini (massimo 30).');
@@ -805,9 +863,9 @@ export function galassiaCard(id,tags,righe,bottoni){
 export function catalogoHtml(ctx){
  const W=vista(),esc=H.esc,SP=studiaPer();
  const card=x=>{const T=albero(x.id,W),k=conta(T,SP),vuoto=!T.length,en=ctx.enti[x.id]||[];
-  const dove=x.nascosto?'Non si offre':x.solo_enti?'Solo dagli enti':x.riservato?'Solo a chi la vede (enti, classi, iscrizioni)':'A tutti';
+  const dove=x.modello?'Non si offre: è un modello per gli enti':x.nascosto?'Non si offre':x.solo_enti?'Solo dagli enti':x.riservato?'Solo a chi la vede (enti, classi, iscrizioni)':'A tutti';
   return `<li class="ugal${x.nascosto?' unasc':''}" data-gal="${esc(x.id)}"><div class="uhead">${lvHead('percorso',x.nome,x.id,' '+[
-    x.nascosto?tag('🙈 Nascosta','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.solo_enti?tag('🏢 Solo enti','aperta'):'',x.vetrina?tag('🛍 In vetrina','risolta'):'',vuoto?tag('in arrivo (vuota)','aperta'):'',stato('catalogo',x.id)].join(' '))}</div>
+    x.modello?tag('📐 Modello per gli enti','aperta'):x.nascosto?tag('🙈 Nascosta','scartata'):tag('👁 Visibile','risolta'),x.riservato?tag('🔒 Riservata','aperta'):'',x.solo_enti?tag('🏢 Solo enti','aperta'):'',x.vetrina?tag('🛍 In vetrina','risolta'):'',vuoto?tag('in arrivo (vuota)','aperta'):'',stato('catalogo',x.id)].join(' '))}</div>
    <dl class="kv small"><dt>In Dextera</dt><dd>${esc(dove)}${x.vetrina&&!x.nascosto?' · in vetrina a chi non la apre':''}</dd>
     <dt>Enti</dt><dd>${en.length?en.map(e=>`<button class="lnk" data-a="ugente" data-id="${esc(e.id)}">${esc(e.nome)}</button> <span class="mut">(${esc(e.come)})</span>`).join(', '):'<span class="mut">Nessuno</span>'}</dd>
     <dt>Contenuto</dt><dd>${vuoto?'Nessuna materia.':esc(numeri(k))}</dd></dl>

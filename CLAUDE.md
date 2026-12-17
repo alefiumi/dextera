@@ -256,6 +256,8 @@ Dove questo file e la specifica differiscono, vale la specifica.
   `<modulo>.<ente>-…` con `dati.ente`, che nell'app (`casesOf` in `js/percorso.js`, Palestra e atlante in `js/ui.js`) non entrano nelle scelte automatiche.
   Si pubblicano con «Pubblica» dell'ente (`private.con_ente`, `private.mappa_enti`). File `20270131090000_dextera_ente_materie.sql`.
   Attenzione: `atlante/build/importa_struttura.py` riporterebbe nei file del repository anche materie, domande e casi degli enti (non li filtra).
+  v0.213.1 (chiesto dall'autore): in Struttura (di Dextera e dell'ente) le galassie non sono più schede: schede fisse (Galassie, Mappa o Materie,
+  Domande e casi) e sotto l'elenco a tendina «📂 Contenuti di una galassia» (`galSel()`, `#sxgal`); tolto «＋ Nuova galassia» dalle schede (c'è nel pannello).
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

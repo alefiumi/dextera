@@ -197,7 +197,8 @@ export function strutturaHtml(){
  ${scambioHtml()}
  ${X.edit?formHtml(X.edit):''}
  <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
-  <div class="seg tabs" role="group" aria-label="Galassie, mappa, percorso o domande"><button data-a="sxsel" data-v="uni" aria-pressed="${X.sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${X.sel==='mappa'}">Mappa dei corsi</button>${W0.cat.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${X.sel===p.id}">${esc(p.nome)}${p.nascosto?' 🙈':''}</button>`).join('')}<button data-a="sxsel" data-v="dc" aria-pressed="${X.sel==='dc'}">Domande e casi</button><button data-a="sxcnew2" title="Crea una galassia nuova">＋ Nuova galassia</button></div>
+  <div class="seg tabs" role="group" aria-label="Galassie, mappa, percorso o domande"><button data-a="sxsel" data-v="uni" aria-pressed="${X.sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${X.sel==='mappa'}">Mappa dei corsi</button><button data-a="sxsel" data-v="dc" aria-pressed="${X.sel==='dc'}">Domande e casi</button></div>
+  ${galSel(W0.cat,X.sel)}
   <p class="small mut">${X.sel==='uni'?'Le galassie (i percorsi) e che cosa contengono, fino alle attività, alle domande, ai testi e ai video. A chi si offrono si decide in 🌌 Universo.':X.sel==='mappa'?'La mappa dice che cosa c\'è in ogni corso: pianeti, satelliti, passi e le strutture di ogni passo. I percorsi scelgono che cosa includere.':X.sel==='dc'?'Domande e casi clinici si pubblicano insieme alla struttura.':'Il percorso sceglie quali corsi, pianeti, satelliti e passi della mappa includere, in che ordine e con quale caso clinico.'}</p>
   ${!['uni','mappa','dc'].includes(X.sel)?'<div class="row"><button class="btn" data-a="sxsel" data-v="uni">← Torna alle galassie</button></div>':''}
   ${X.sel==='uni'?uniHtml(W0):X.sel==='mappa'?mappaHtml():X.sel==='dc'?dcHtml():percHtml(X.sel)}</div>
@@ -212,11 +213,15 @@ function strutturaEnteHtml(X){
   <div class="row"><button class="btn acc" data-a="sxpub"${D.length?'':' disabled'}>Pubblica…</button></div></div>
  ${X.edit?formHtml(X.edit):''}
  <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
-  <div class="seg tabs" role="group" aria-label="Galassie, materie, domande e casi dell'ente"><button data-a="sxsel" data-v="uni" aria-pressed="${sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${sel==='mappa'}">📚 Materie dell'ente</button><button data-a="sxsel" data-v="dc" aria-pressed="${sel==='dc'}">❓ Domande e casi</button>${mie.map(p=>`<button data-a="sxsel" data-v="${esc(p.id)}" aria-pressed="${sel===p.id}">${esc(p.nome)}</button>`).join('')}</div>
+  <div class="seg tabs" role="group" aria-label="Galassie, materie, domande e casi dell'ente"><button data-a="sxsel" data-v="uni" aria-pressed="${sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${sel==='mappa'}">📚 Materie dell'ente</button><button data-a="sxsel" data-v="dc" aria-pressed="${sel==='dc'}">❓ Domande e casi</button></div>
+  ${galSel(mie,sel)}
   <p class="small mut">${sel==='uni'?'Le galassie dell\'ente e quelle comprate da Dextera (di queste puoi farti una copia da cambiare). A chi si offrono si decide in 🌌 Universo.':sel==='mappa'?'Le materie dell\'ente, con unità (pianeti), argomenti (satelliti) e attività (passi). Una materia nuova si vede nell\'app quando la metti in una galassia dell\'ente (Contenuti →) e pubblichi.':sel==='dc'?'Le domande delle attività delle materie dell\'ente e i casi clinici dell\'ente. I casi dell\'ente compaiono solo dove li scegli (in un passo o nell\'esame di un\'unità delle sue galassie).':'La galassia sceglie quali materie, unità e argomenti includere (di Dextera e dell\'ente), in che ordine e con quali attività.'}</p>
   ${sel!=='uni'?'<div class="row"><button class="btn" data-a="sxsel" data-v="uni">← Torna alle galassie</button></div>':''}
   ${sel==='uni'?uniEnteHtml(W0,mie):sel==='mappa'?mappaHtml():sel==='dc'?dcHtml():percHtml(sel)}</div>`;
 }
+// v0.213.1: le galassie non sono più schede (con tante galassie la riga diventava illeggibile): si aprono da un elenco sotto le schede
+function galSel(L,sel){const esc=H.esc;if(!L.length)return '';
+ return `<div class="row sxgal"><label class="f">📂 Contenuti di una galassia<select id="sxgal"><option value="">Scegli una galassia…</option>${L.map(p=>`<option value="${esc(p.id)}"${sel===p.id?' selected':''}>${esc(p.nome)}${p.nascosto?' (nascosta)':''}</option>`).join('')}</select></label></div>`;}
 function uniEnteHtml(W,mie){
  const X=S(),esc=H.esc,SP=studiaPer(),en=X.en,pieno=en.limite!=null&&!en.admin&&mie.length>=en.limite;
  const card=x=>{const T=albero(x.id,W),k=conta(T,SP),vuoto=!T.length;
@@ -409,6 +414,7 @@ export function strutturaChange(t){
  if(t.id==='sximpfile'){if(t.files?.[0])leggiFile(t.files[0]);return;}
  if(scambioChange(t))return;
  const X=S();if(!X)return;
+ if(t.id==='sxgal'){X.sel=t.value||'uni';X.edit=null;H.render();document.getElementById('sxgal')?.focus();return;}
  if(t.matches&&t.matches('details.sxc')){return;}
  if(dqChange(t))return;
  const E=X.edit;if(E&&E.kind)return;if(!E||!t.form||t.form.getAttribute('id')!=='sxform')return;

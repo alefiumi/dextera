@@ -140,11 +140,32 @@ export const signOut=()=>run(async()=>{
 // non tocca la sessione) o aggiunta per chi è entrato con Google. Dopo il cambio si chiudono le sessioni sugli altri dispositivi.
 const PWERR={'New password should be different from the old password.':'La nuova password deve essere diversa da quella di prima.'};
 async function closeOthers(){try{await A.sb.auth.signOut({scope:'others'});}catch(e){}}
-export const recoverPassword=pw=>run(async()=>{
+// Account con la verifica in due passaggi (referenti e amministratori): Supabase cambia la password solo in una sessione aal2, quindi la
+// schermata chiede il codice dell'app di autenticazione (A.recMfa) e lo verifica prima di salvare (v0.216.4).
+const MFA_CODE='Scrivi il codice di 6 cifre dell\'app di autenticazione (verifica in due passaggi).';
+export async function recMfa(){
+ const u=A.user;if(!A.sb||!u||A.recMfaU===u)return;A.recMfaU=u; // di nuovo a ogni sessione nuova (A.user cambia oggetto)
+ let need=false;try{const {data}=await A.sb.auth.mfa.getAuthenticatorAssuranceLevel();need=!!(data&&data.nextLevel==='aal2'&&data.currentLevel!=='aal2');}catch(e){}
+ if(A.recMfaU!==u)return; // nel frattempo è arrivata un'altra sessione: vale la sua risposta
+ A.recMfa=need;
+ const was=A.recMfaShown;A.recMfaShown=A.recMfa;if(was!==A.recMfa)onChange();
+}
+async function mfaVerify(code){
+ if(!/^[0-9]{6}$/.test(code||''))throw new Error(MFA_CODE);
+ const {data:fs,error:ef}=await A.sb.auth.mfa.listFactors();if(ef)throw ef;
+ const f=((fs&&fs.totp)||[]).find(x=>x.status==='verified');if(!f)throw new Error('Verifica in due passaggi non trovata: chiedi all\'amministratore di azzerarla.');
+ const {error}=await A.sb.auth.mfa.challengeAndVerify({factorId:f.id,code});
+ if(error)throw new Error(/invalid|expired|code/i.test(error.message||'')?'Il codice non è giusto o è scaduto: scrivi quello che vedi adesso nell\'app.':error.message);
+ A.recMfa=false;
+}
+export const recoverPassword=(pw,code)=>run(async()=>{
+ if(A.recMfa)await mfaVerify(code);
  // primo accesso di un account creato dal gestionale: con la password si tolgono i segni e si salvano informativa e termini accettati
  const first=A.first,attrs=first?{password:pw,data:{dx_cambia_pw:null,dx_invito:null,privacy_v:PRIVACY_V,terms_v:TERMS_V,privacy_at:new Date().toISOString()}}:{password:pw};
- const {data,error}=await A.sb.auth.updateUser(attrs);if(error)throw new Error(PWERR[error.message]||error.message);
- if(data&&data.user)A.user=data.user;await closeOthers();A.recovery=false;
+ const {data,error}=await A.sb.auth.updateUser(attrs);
+ if(error&&(error.code==='insufficient_aal'||/AAL2/i.test(error.message||''))){A.recMfa=true;throw new Error(MFA_CODE);}
+ if(error)throw new Error(PWERR[error.message]||error.message);
+ if(data&&data.user)A.user=data.user;await closeOthers();A.recovery=false;setTimeout(()=>sync(true),0);
  if(first){A.first=false;A.firstDone=A.user&&A.user.id;A.msg='Password salvata: da ora entri con la tua email e questa password.';}
  else A.msg='Password cambiata. Le sessioni aperte su altri dispositivi sono state chiuse.';
 });
@@ -291,7 +312,7 @@ async function anagDaIscrizione(sb){
  await sb.auth.updateUser({data:{dx_anag:null}}).catch(()=>{});
 }
 export async function sync(full){
- if(!A.user||A.syncing)return;
+ if(!A.user||A.syncing||A.recovery)return; // v0.216.4: durante «Scegli la password» no (sessione del link non ancora pronta)
  if(!navigator.onLine&&!await checkNet()){onChange();return;}
  A.syncing=true;onChange();
  try{

@@ -6,7 +6,7 @@ import {$,toast} from './util.js';
 import {installHint,appVersion} from './install.js';
 import {S} from './state.js';
 import {drawLogo} from './logo.js';
-import {account as A,configured,startAccount,addAccountListener,lastAccount,signIn,signUp,google,resetPw,resendConfirm,setView,saveProfile,NAME_RE,NAME_RULE,esc,resolveOwner,signOut,hasPassword,importDevice,recoverPassword,online,checkNet} from './account.js';
+import {account as A,configured,startAccount,addAccountListener,lastAccount,signIn,signUp,google,resetPw,resendConfirm,setView,saveProfile,NAME_RE,NAME_RULE,esc,resolveOwner,signOut,hasPassword,importDevice,recoverPassword,recMfa,online,checkNet} from './account.js';
 import {TEL_PATTERN} from './anagrafica.js';
 
 const GUEST='dextera-guest'; // "Continua senza account" scelto: agli avvii successivi non si chiede più
@@ -68,7 +68,8 @@ export function openLogin(why='',app=false){
  if(!['login','signup','reset'].includes(A.view))A.view='login';
  A.err='';A.msg='';renderLogin();
 }
-const keep=f=>{const v={};box().querySelectorAll('input[name]').forEach(i=>v[i.name]=i.value);f();box().querySelectorAll('input[name]').forEach(i=>{if(v[i.name])i.value=v[i.name];});};
+// v0.216.4: tiene anche le spunte (dopo un errore la spunta dei termini si toglieva)
+const keep=f=>{const v={};box().querySelectorAll('input[name]').forEach(i=>v[i.name]=i.type==='checkbox'?i.checked:i.value);f();box().querySelectorAll('input[name]').forEach(i=>{const x=v[i.name];if(i.type==='checkbox'){if(typeof x==='boolean')i.checked=x;}else if(x)i.value=x;});};
 function renderLogin(){
  const v=A.view,last=lastAccount(),dis=A.busy?' disabled':'';
  const why=reason==='dirty'?'<p class="tip">⚠️ Hai giocato senza connessione: i progressi sono salvati su questo dispositivo. Accedi per sincronizzarli con il tuo account.</p>'
@@ -98,12 +99,14 @@ function renderLogin(){
 // Stessa schermata al primo accesso di un account creato dal gestionale (A.first: password temporanea o invito per email), con i
 // termini e l'informativa da accettare come nella registrazione.
 function showRecovery(){
- mode='recovery';show();const err=A.err?`<p class="err">${esc(A.err)}</p>`:'',f=!!A.first;
+ mode='recovery';show();recMfa();const err=A.err?`<p class="err">${esc(A.err)}</p>`:'',f=!!A.first;
  box().innerHTML=`<div class="gform"><div class="kick">${f?'Benvenuto':'Password'}</div><h2>${f?'Scegli la tua password':'Scegli una nuova password'}</h2>${err}
   <p class="mut">${f?`Il tuo account <b>${esc(A.user&&A.user.email||'')}</b> è stato creato dalla scuola. Scegli la password con cui entrerai da ora in poi.`
    :`Per <b>${esc(A.user&&A.user.email||'')}</b>. Dopo il cambio si chiudono le sessioni aperte su altri dispositivi.`}</p>
   <form data-g="recover">${f?'<label class="cons"><input type="checkbox" name="ok" required><span>Accetto i <a href="termini.html" target="_blank" rel="noopener">termini di servizio</a>, ho letto l\'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a> e ho almeno 14 anni.</span></label>':''}<input name="p" type="password" placeholder="Nuova password (almeno 8 caratteri)" aria-label="Nuova password (almeno 8 caratteri)" autocomplete="new-password" minlength="8" required>
   <input name="p2" type="password" placeholder="Ripeti la nuova password" aria-label="Ripeti la nuova password" autocomplete="new-password" minlength="8" required>
+  ${A.recMfa?`<p class="mut">Il tuo account ha la verifica in due passaggi: scrivi anche il codice che vedi ora nell'app di autenticazione.</p>
+   <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Codice di 6 cifre" aria-label="Codice di 6 cifre dell'app di autenticazione" required>`:''}
   <button class="btn"${A.busy?' disabled':''}>${A.busy?'Salvo…':f?'Salva la password':'Salva la nuova password'}</button></form>
   <button class="lnk" data-g="rec-out">Annulla ed esci</button></div>`;
 }
@@ -186,7 +189,7 @@ export function wireGate(){
   else if(k==='signup')signUp(v('e'),f.elements.p.value,{nome:v('an_nome'),cognome:v('an_cognome'),telefono:v('an_tel')});
   else if(k==='reset')resetPw(v('e'));
   else if(k==='name')saveProfile({...S.prof,name:v('u')});
-  else if(k==='recover'){if(f.elements.p.value!==f.elements.p2.value){A.err='Le due password non coincidono.';showRecovery();return;}A.err='';recoverPassword(f.elements.p.value);}
+  else if(k==='recover'){if(f.elements.p.value!==f.elements.p2.value){A.err='Le due password non coincidono.';showRecovery();return;}A.err='';recoverPassword(f.elements.p.value,f.elements.code?f.elements.code.value.trim():'');}
   else if(k==='own-import'){const del=f.elements.del&&f.elements.del.checked,op=f.elements.op.value;
    if(del&&!op){A.err='Scrivi la password del vecchio account, o togli la spunta.';showOwner(true);return;}
    const c=A.conflict;importDevice({pw:f.elements.np?f.elements.np.value:'',oldEmail:c.email,oldPw:del?op:''});}

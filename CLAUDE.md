@@ -306,6 +306,11 @@ Dove questo file e la specifica differiscono, vale la specifica.
   toglie (prima ABA aveva una descrizione dell'offerta, tagliata a 300 caratteri, che copriva quella della galassia e non si trovava dove cambiarla).
   v0.216.3 (chiesto dall'autore): sul computer i pulsanti della vetrina stanno sulla stessa riga, stessa larghezza e stessa altezza (`flex:1 1 0`,
   `align-items:stretch`); sotto i 600 px uno sotto l'altro.
+  v0.216.4 (errore trovato dall'autore sul referente di ABA): «Scegli la tua password» (link di recupero o primo accesso) per un account con la
+  verifica in due passaggi chiede anche il codice dell'app di autenticazione (`recMfa()`/`mfaVerify()` in `js/account.js`): Supabase cambia la
+  password solo in una sessione aal2 e rispondeva «AAL2 session is required…». Finché si sceglie la password niente sincronizzazione
+  (`sync()` esce con `A.recovery`): con il link la sessione non era ancora pronta e l'invio della maestria partiva come ospite («new row
+  violates row-level security policy for table mastery»); riparte dopo il salvataggio. `keep()` in `gate.js` tiene anche le spunte.
   v0.202.0: sezione Casate con un riquadro per ogni ente (non archiviato) sotto le casate di Dextera: crea, modifica, archivia, membri, smista,
   «Scheda dell'ente →» (`loadCasateEnti()`/`enteCasHtml()` in `admin/lms.js`, dati in `V.cas.enti`; `casateDi` in `casate.js` li usa nella sezione).
   v0.201.0: badge dell'ente con filtro «Mostra» (tutti, globali, una galassia; `bfil` in `admin/studenti.js`) e «🏅 Badge dell'ente →» sulle

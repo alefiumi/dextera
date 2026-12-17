@@ -66,8 +66,9 @@ const pieno=id=>!!app.PERCORSI?.[id]?.nodi?.length;
 // v0.176.0: un percorso riservato si offre solo a chi lo vede (enti, classi e iscrizioni di quel percorso, staff: vedoRiservato in enti.js)
 // v0.181.0: e per chi è in un ente solo le galassie dell'ente (offerta); quella aperta resta se è dell'ente o se non ce n'è nessun'altra
 // v0.192.0: con un ente (vistaEnte) la galassia aperta resta solo se si offre: l'ente può non offrire nulla (nessunaGalassia)
+// v0.216.2: la descrizione dell'offerta dell'ente vale solo per le galassie comprate; quelle dell'ente usano la loro (Struttura → Modifica)
 const conTesti=(L,V)=>{const T=V?.testi||{};if(!Object.keys(T).length)return L;
- return L.map((x,i)=>({x:T[x.id]?.descrizione?{...x,descrizione:T[x.id].descrizione}:x,o:T[x.id]?.ordine??99,i})).sort((a,b)=>a.o-b.o||a.i-b.i).map(y=>y.x);};
+ return L.map((x,i)=>({x:T[x.id]?.descrizione&&!x.ente?{...x,descrizione:T[x.id].descrizione}:x,o:T[x.id]?.ordine??99,i})).sort((a,b)=>a.o-b.o||a.i-b.i).map(y=>y.x);};
 export const percorsiCat=()=>{const C=app.PCAT||[{id:'base',nome:'Percorso completo'}],L=C.filter(offerta),cur=percorsoId(),V=vistaEnte();
  return conTesti((L.some(x=>x.id===cur)||V?L:C.filter(x=>L.includes(x)||x.id===cur)),V).map(x=>({...x,ok:pieno(x.id)}));};
 /* v0.192.0: vetrina (docs/universo.md sezione 6): galassie da mostrare con il lucchetto a chi non le può aprire. Con un ente quelle della sua

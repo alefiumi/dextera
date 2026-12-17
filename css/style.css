@@ -364,9 +364,15 @@ header{grid-area:h}#asw{grid-area:s}#fig{grid-area:f}#lav{grid-area:f}#pw{grid-a
 @media(prefers-reduced-motion:reduce){.pmarr{transition:none}}
 .pstudio legend{padding:0;margin-bottom:4px}
 /* v0.216.0: scheda della vetrina e link del corso */
-.vcard .vscheda{margin:6px 0 10px;line-height:1.45}.vcard .vscheda p{margin:0 0 6px}.vcard .vscheda ul{margin:0 0 8px;padding-left:20px}
-.vcard .vlink{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.vcard .vlink .btn{margin:8px 0 0}
-.vcard a.vbtn{display:inline-block;margin:8px 0 0;padding:11px 16px;border-radius:14px;border:0;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:15px;line-height:1.2;text-align:center;text-decoration:none}
+/* v0.216.2: scheda della vetrina pulita: descrizione e scheda con la stessa misura del testo, pulsanti tutti uguali (stessa larghezza, altezza,
+   colore e ombra di «Chiedi l'iscrizione»), uno sotto l'altro su ogni schermo */
+.vcard>p.mut{margin:4px 0 8px;font-size:15px;line-height:1.5}
+.vcard .vscheda{margin:0 0 4px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}.vcard .vscheda p{margin:0 0 8px}.vcard .vscheda ul{margin:0 0 8px;padding-left:20px}.vcard .vscheda li{margin:2px 0}
+.vcard .vlink{display:grid;grid-template-columns:1fr;gap:10px;padding-bottom:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.vcard .vlink>.btn,.vcard .vlink>a.vbtn{box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;
+ font:inherit;font-size:15px;font-weight:700;line-height:1.25;border:0;border-radius:14px;background:var(--acc);color:var(--on-acc);text-decoration:none;
+ box-shadow:0 1px 2px #0000001a,0 4px 12px color-mix(in srgb,var(--acc) 22%,transparent);cursor:pointer}
+.vcard .vlink>a.vbtn:hover{filter:brightness(1.06)}.vcard .vlink>a.vbtn:active{transform:scale(.97)}.vcard .vlink>a.vbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .popt{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);margin-top:6px;cursor:pointer}
 .popt input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--acc)}
 .popt span{min-width:0;overflow-wrap:anywhere}.popt small{font-weight:400}

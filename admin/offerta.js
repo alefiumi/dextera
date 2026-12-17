@@ -40,7 +40,7 @@ export function offertaHtml(ente,o){
   const chi=x.nascosto?'Non si offre a nessuno (neanche ai membri)':R?(x.comprata?'Ai membri dell\'ente, a referenti e collaboratori':'A nessuno: non è comprata, quindi non ci sono membri che la aprono')
    :'A tutti sul dominio dell\'ente'+(d.gratis_ospiti===false?' (con l\'account)':', anche senza account')+' e a chi è nell\'ente';
   const vet=x.vetrina&&R&&!x.nascosto?'A chi non la apre, con il lucchetto'+(d.vetrina_ospiti?' (anche senza account)':' (solo con account)'):'No';
-  const righe=[['Si apre',esc(chi)],['Vetrina',esc(vet)],...(x.descrizione?[['Descrizione',esc(x.descrizione)]]:[])];
+  const righe=[['Si apre',esc(chi)],['Vetrina',esc(vet)],...(mia?[['Descrizione','in 🧭 Struttura → Galassie → Modifica, con la scheda della vetrina']]:x.descrizione?[['Descrizione',esc(x.descrizione)]]:[])];
   const bt=`${o.puo?`<button class="btn" data-a="eoedit" data-e="${esc(ente)}" data-g="${esc(g)}">A chi si offre…</button>`:''}
    ${o.puo&&!x.comprata?`<button class="btn bad" data-a="eotogli" data-e="${esc(ente)}" data-g="${esc(g)}">Togli dall'ente</button>`:''}
    ${o.str?(mia?`<button class="btn" data-a="estr" data-v="${esc(g)}">🧭 Contenuti in Struttura →</button><button class="btn" data-a="estr" data-v="uni">🌀 Galassia in Struttura →</button>`
@@ -57,9 +57,10 @@ export function offertaHtml(ente,o){
 }
 const ris=(x,c)=>x.riservato===null||x.riservato===undefined?!!c?.riservato:!!x.riservato;
 function formHtml(ente,g,x){
- const esc=H.esc,d=C()[ente],c=gcat(g),ck=(n,l,on)=>`<label class="ck"><input type="checkbox" name="${n}"${on?' checked':''}> ${esc(l)}</label>`;
+ const esc=H.esc,d=C()[ente],c=gcat(g),mia=c?.ente===ente,ck=(n,l,on)=>`<label class="ck"><input type="checkbox" name="${n}"${on?' checked':''}> ${esc(l)}</label>`;
  return `<form class="box inset eoform" id="eoform" data-e="${esc(ente)}" data-g="${esc(g)}" aria-labelledby="eof-t"><h3 id="eof-t" tabindex="-1">Offerta di «${esc(gnome(g))}» nell'ente</h3>
-  <label class="f">Descrizione (facoltativa, si legge in «Cosa studi?» e nella vetrina; vuota = quella di Dextera)<textarea name="descrizione" maxlength="300">${esc(x.descrizione||'')}</textarea></label>
+  ${mia?'<p class="small mut">È una galassia dell\'ente: descrizione e scheda della vetrina (testo e pulsanti) si scrivono in 🧭 Struttura → Galassie → Modifica.</p>'
+   :`<label class="f">Descrizione (facoltativa, si legge in «Cosa studi?» e nella vetrina; vuota = quella di Dextera)<textarea name="descrizione" maxlength="300">${esc(x.descrizione||'')}</textarea></label>`}
   <fieldset class="f"><legend>A chi si offre nell'app dell'ente (sul suo dominio e a chi ne fa parte)</legend>
    ${ck('nascosto','Nascosta (non si offre a nessuno in «Cosa studi?», neanche ai membri; chi l\'ha già scelta la tiene)',x.nascosto)}
    ${ck('riservato','Riservata 🔒 (si offre solo a chi fa parte dell\'ente: membri, referenti e collaboratori; spenta = aperta a tutti sul dominio dell\'ente)'+(x.comprata?'':' — non comprata: riservata non si offre a nessuno'),ris(x,c))}
@@ -89,7 +90,7 @@ export function offertaSubmit(f){
   const e=f.dataset.e,d=C()[e]||{},osp={gratis_ospiti:F.gratis_ospiti.checked,vetrina_ospiti:F.vetrina_ospiti.checked};
   (async()=>{if(osp.gratis_ospiti!==(d.gratis_ospiti!==false)||osp.vetrina_ospiti!==!!d.vetrina_ospiti){
     const {data,error}=await H.V.sb.rpc('dextera_ente_offerta_salva',{p_ente:e,p_gal:null,p:osp});if(error){H.status(errO(error),true);return;}C()[e]=data||{};}
-   salva(e,f.dataset.g,{nascosto:F.nascosto.checked,riservato:F.riservato.checked,vetrina:F.vetrina.checked,ordine:ord===''?null:+ord,descrizione:F.descrizione.value.trim()||null});})();return true;}
+   salva(e,f.dataset.g,{nascosto:F.nascosto.checked,riservato:F.riservato.checked,vetrina:F.vetrina.checked,ordine:ord===''?null:+ord,descrizione:F.descrizione?F.descrizione.value.trim()||null:null});})();return true;}
  if(f.classList.contains('eoosp')){salva(f.dataset.e,null,{gratis_ospiti:f.elements.gratis_ospiti.checked,vetrina_ospiti:f.elements.vetrina_ospiti.checked});return true;}
  if(f.classList.contains('eoadd')){const g=f.elements.g.value;if(g)salva(f.dataset.e,g,{riservato:false},'Aggiunta: aperta a tutti sul dominio dell\'ente.');return true;}
  return false;

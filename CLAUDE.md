@@ -425,6 +425,12 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   font esterni) senza un tocco esplicito e una riga nel punto 6; se un giorno servono statistiche di terzi o pubblicità, servono banner e
   consenso. Versione dell'informativa «17 dicembre 2026, seconda revisione» = `PRIVACY_V='2026-12-17.2'` (stesso giorno: suffisso .2), punto
   11 aggiornato (si riaccetta al primo accesso). Provato in Chrome: prima del tocco nessuna richiesta a YouTube, dopo il tocco il lettore.
+  v0.223.0 (17/12/2026, niente SQL): l'autore non vedeva la schermata di informativa e termini sul telefono. Causa: si controllava solo
+  all'avvio con rete, e l'app installata su iPhone resta aperta in secondo piano per giorni (al ritorno non riparte l'avvio). Ora il
+  controllo vale anche ad app aperta: con la schermata di avvio chiusa il listener di `js/gate.js` mostra `showTerms()` appena c'è un
+  utente con rete che non ha accettato le versioni in vigore, e tornando in primo piano (`visibilitychange`) `refreshUser()` in
+  `js/account.js` rilegge i metadati dal server. Provato in Chrome con utente e server finti (comparsa ad app aperta, nessuna ricomparsa
+  dopo l'accettazione, ricomparsa al ritorno con una versione vecchia sul server).
   v0.219.0 (chiesto dall'autore il 17/12/2026, file `20270207090000_dextera_paypal.sql`, **da provare**: vedi «Prove da fare» in cima):
   PayPal con il conto PayPal Business dell'ente (non da Stripe; Dextera non trattiene commissioni su PayPal). Il referente con il permesso
   dei pagamenti collega l'app REST dell'ente (Client ID e Secret, Sandbox o Live) nel riquadro «💳 Metodi di pagamento» (`paypalHtml()` in

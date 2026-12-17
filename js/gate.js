@@ -6,7 +6,7 @@ import {$,toast} from './util.js';
 import {installHint,appVersion} from './install.js';
 import {S} from './state.js';
 import {drawLogo} from './logo.js';
-import {account as A,configured,startAccount,addAccountListener,lastAccount,signIn,signUp,google,resetPw,resendConfirm,setView,saveProfile,NAME_RE,NAME_RULE,esc,resolveOwner,signOut,hasPassword,importDevice,recoverPassword,recMfa,online,checkNet,needTerms,acceptTerms} from './account.js';
+import {account as A,configured,startAccount,addAccountListener,lastAccount,signIn,signUp,google,resetPw,resendConfirm,setView,saveProfile,NAME_RE,NAME_RULE,esc,resolveOwner,signOut,hasPassword,importDevice,recoverPassword,recMfa,online,checkNet,needTerms,acceptTerms,refreshUser} from './account.js';
 import {TEL_PATTERN} from './anagrafica.js';
 
 const GUEST='dextera-guest'; // "Continua senza account" scelto: agli avvii successivi non si chiede più
@@ -163,6 +163,8 @@ addAccountListener(()=>{
  if(mode==='recovery'){const m=A.msg;after(m?'✅ '+m:'');return;}
  if(mode==='terms'){if(!A.user){openLogin('');return;}if(A.busy||needTerms())keep(showTerms);else after('✅ Grazie: puoi continuare.');return;}
  if(A.conflict&&mode!=='owner'&&mode!=='boot'){showOwner();return;}
+ // v0.223.0: app già aperta (avvio senza rete, ritorno in primo piano, informativa nuova): la schermata compare anche qui
+ if(mode==='closed'){if(A.user&&!A.busy&&!A.syncing&&online()&&needTerms()){A.err='';showTerms();}return;}
  if(mode==='owner'){if(A.conflict){keep(()=>showOwner(ownImp));return;}if(!A.user){openLogin('');return;}if(A.profile&&!A.syncing)after('✅ Accesso fatto.');return;}
  if(mode==='login'){
   if(A.user&&A.profile&&!A.syncing){try{localStorage.removeItem(GUEST);}catch(e){}after('✅ Accesso fatto: progressi sincronizzati.');}
@@ -172,6 +174,9 @@ addAccountListener(()=>{
  }
 });
 export function wireGate(){
+ // v0.223.0: tornando all'app (anche installata, che su iPhone resta aperta per giorni) si rilegge l'utente: se l'informativa in vigore
+ // non è accettata, il listener sopra mostra la schermata
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='closed')refreshUser();});
  // corsi iniziati e completati come satelliti del logo (logo.js)
  drawLogo(document.querySelector('#gate .glogo'));
  // logo animato: #gate.busy quando in #gbody c'è la rotellina (stato di caricamento); il CSS fa girare il satellite e centra il logo

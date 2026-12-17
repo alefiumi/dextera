@@ -124,6 +124,8 @@ export const PRIVACY_V='2026-12-17.2',TERMS_V='2026-12-03'; // versioni in vigor
 const consenso=()=>({dx_privacy_v:PRIVACY_V,dx_terms_v:TERMS_V,dx_privacy_at:new Date().toISOString()});
 // informativa e termini in vigore non ancora accettati con questo account: accesso con Google, account nati in BodyMania, versioni nuove
 export const needTerms=()=>{const m=A.user&&A.user.user_metadata||{};return !!A.user&&(m.dx_privacy_v!==PRIVACY_V||m.dx_terms_v!==TERMS_V);};
+// v0.223.0: rilegge l'utente dal server (metadati aggiornati, per esempio informativa accettata altrove o versione nuova) e avvisa
+export async function refreshUser(){if(!A.sb||!A.user||!online())return;try{const {data}=await A.sb.auth.getUser();if(data&&data.user){A.user=data.user;onChange();}}catch(e){}}
 export const acceptTerms=()=>run(async()=>{const {data,error}=await A.sb.auth.updateUser({data:consenso()});if(error)throw error;if(data&&data.user)A.user=data.user;});
 // an: nome, cognome e telefono facoltativi (anagrafica): restano nei metadati dell'account finché non c'è la sessione, poi
 // anagDaIscrizione() li porta in dextera_anagrafica e li toglie dai metadati

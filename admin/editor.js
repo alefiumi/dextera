@@ -65,6 +65,7 @@ export async function loadEditor(){
  else{const L=galCorso();if(L&&!L.length){V.sx={err:'Non hai galassie in cui usare l\'editor: il permesso «Editor delle galassie» vale solo nelle galassie del tuo ente o delle tue classi.'};H.render();return;}
   if(!e.gal||(L&&!L.includes(e.gal)))e.gal=L?L[0]:'base';
   V.sxEnte=null;if(V.sxCorso!==e.gal||!V.sx?.corso){V.sxCorso=e.gal;V.sx=null;}H.render();await loadStruttura();}
+ {const {data,error}=await V.sb.rpc('dextera_editor_conf');CF.ok=!error;CF.c=!error&&data?.conf?data.conf:null;CF.d=null;}
  if(S()&&!S().err){await quizFiles().catch(()=>{});if(e.modo==='dx')await casiFiles().catch(()=>{});W=null;
   const g=galassie();if(e.modo==='dx'&&(!e.gal||!g.some(x=>x[0]===e.gal)))e.gal=g.find(x=>x[0]==='base')?.[0]||g[0]?.[0]||'';}
  H.render();
@@ -183,11 +184,12 @@ export function editorHtml(){
  const g=galassie();
  return head+`<div class="row"><label class="f">Galassia<select id="gxgal">${g.map(([id,n])=>`<option value="${esc(id)}"${id===e.gal?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
    <div class="seg" role="group" aria-label="Come vedere la galassia"><button type="button" data-a="gxmode" data-v="mappa" aria-pressed="${e.mode==='mappa'}">🗺 Mappa</button><button type="button" data-a="gxmode" data-v="elenco" aria-pressed="${e.mode==='elenco'}">☰ Elenco</button></div></div></div>
+  ${confHtml()}
   ${S().lg?schedeHtml():`<div class="edcols"><section class="box edmain" aria-label="Galassia">${e.mode==='mappa'?briciole()+mappa():elenco()}</section>${pannello()}</div>`}`;
 }
 // dopo il disegno: navigazione della mappa (pizzico, rotella, pulsanti dello zoom)
 export function editorDopo(){
- const e=E();if(H.V.tab!=='ed'||e.mode!=='mappa'||!pronta())return;
+ const e=E();document.querySelector('[data-gxconf]')?.addEventListener('toggle',ev=>{e.confAperto=ev.target.open;});if(H.V.tab!=='ed'||e.mode!=='mappa'||!pronta())return;
  const m=document.querySelector('.edmap .map');if(!m)return;
  if(e.lvl==='galassia'){const r=m.getBoundingClientRect(),nb=[Math.round(r.width),Math.round(r.height)];
   if(nb[0]>50&&nb[1]>50&&(m.dataset.w!==String(nb[0]))){setUbox(nb);const t=document.createElement('div');t.innerHTML=universeSvg();const s=t.firstElementChild;s.dataset.w=String(nb[0]);m.replaceWith(s);forgetMap('ed:u');return wire(s);}}
@@ -222,6 +224,11 @@ export async function editorClick(a,b){
  else if(a==='gxtogli'){await togli(b.dataset.id);}
  else if(a==='gxbins'){const i=+b.dataset.i;e.ins=e.ins===i?null:i;H.render();document.querySelector(e.ins===i?`[data-a=gxbadd][data-i="${i}"]`:`[data-a=gxbins][data-i="${i}"]`)?.focus();}
  else if(a==='gxbadd'){await aggiungiBlocco(e.sel,b.dataset.k,+b.dataset.i);}
+ else if(a==='gxbmod'){await aggiungiModello(e.sel,b.dataset.m,+b.dataset.i);}
+ else if(a==='gxmadd'){leggiConf();CF.d.modelli.push({id:'',nome:'',sezioni:[{k:'testo'}]});e.confAperto=true;H.render();document.getElementById('gxm-nome-'+(CF.d.modelli.length-1))?.focus();}
+ else if(a==='gxmdel'){leggiConf();CF.d.modelli.splice(+b.dataset.j,1);e.confAperto=true;H.render();document.querySelector('[data-a=gxmadd]')?.focus();}
+ else if(a==='gxcsave'){await salvaConf();}
+ else if(a==='gxcdef'){if(!confirm('Rimettere le impostazioni di serie? Si salvano subito.'))return;CF.d=JSON.parse(JSON.stringify(CONF0));e.confAperto=true;H.render();await salvaConf();}
  else if(a==='gxbed'){const L=await apriBlocchi(e.sel);if(!L)return;L.i=L.pv=+b.dataset.i;H.render();document.getElementById('lgtit')?.focus();}
  else if(a==='gxbstr'){const L=await apriBlocchi(e.sel);if(!L)return;H.render();document.getElementById('lgstr')?.focus();}
  else if(a==='gxgo'){H.goTab?.(b.dataset.t,{link:true});}
@@ -237,12 +244,78 @@ export async function editorClick(a,b){
    (admin/schede.js: stessi controlli, anteprima come sul telefono, «Salva nella bozza») sulla scheda giusta. L'ordine si cambia
    trascinando un blocco o con ↑ ↓ nell'editor delle schede. Nel pannello del passo i quesiti, con «＋ Quesito» (modulo di «Domande e casi»). */
 const TAV=[['testo','📄','Testo'],['video','🎬','Video'],['scelta','❓','Domanda a scelta'],['likert','📊','Scala da 1 a 5'],['aperta','✍️','Risposta aperta']];
+/* ---------- impostazioni dell'editor (E5, v0.247.0, file 20270223090000_dextera_editor_conf.sql) ----------
+   Solo il super le cambia: blocchi accesi o spenti, per quali ruoli (nessuno scelto = tutti), testo d'aiuto della tavolozza, modelli pronti
+   (più blocchi aggiunti insieme). Senza il file SQL o senza scelte valgono quelle di serie (CONF0). Il super vede sempre tutti i blocchi. */
+const RUOLI_ED=[['admin','Amministratore'],['segreteria','Segreteria'],['referente','Referente'],['amministrazione','Amministrazione'],['ldm','LDM'],['collaboratore','Collaboratore'],['docente','Docente']];
+const CONF0={blocchi:{testo:{on:true,aiuto:'Una idea per scheda, al massimo 60 parole.'},video:{on:true,aiuto:'Video di YouTube con i sottotitoli; dopo il video si può fare una domanda.'},
+ scelta:{on:true,aiuto:'La prima risposta è la giusta; dà XP solo dopo un video.'},likert:{on:true,aiuto:'Come si sente lo studente: da 1 a 5, nessuna risposta giusta.'},
+ aperta:{on:true,aiuto:'Una risposta breve scritta dallo studente: va nel registro delle risposte.'}},
+ modelli:[{id:'spiega-verifica',nome:'Spiegazione e verifica',sezioni:[{k:'testo',titolo:'Che cos\'è'},{k:'scelta',titolo:'Verifica'}]},
+  {id:'ripasso',nome:'Ripasso con autovalutazione',sezioni:[{k:'testo',titolo:'In breve'},{k:'likert',titolo:'Quanto ti è chiaro?'}]}]};
+const CF={ok:false,c:null,d:null};
+const conf=()=>{const c=CF.c||{};return {blocchi:Object.fromEntries(TAV.map(([k])=>[k,{...CONF0.blocchi[k],...(c.blocchi?.[k]||{})}])),modelli:c.modelli||CONF0.modelli};};
+function ruoliMiei(){const V=H.V;if(V.super)return null;const r=new Set();if(V.segrOrAdmin&&!V.segr)r.add('admin');if(V.segr)r.add('segreteria');if(V.profilo)r.add(V.profilo);
+ if(V.teacher)r.add('docente');for(const x of V.enteStaff||[])r.add(x.ruolo);return r;}
+const blocOk=k=>{const b=conf().blocchi[k],m=ruoliMiei();if(!m)return true;if(!b?.on)return false;return !b.ruoli?.length||b.ruoli.some(r=>m.has(r));};
+function tavolozza(i){
+ const esc=H.esc,C=conf(),T=TAV.filter(([k])=>blocOk(k)),M=C.modelli.filter(m=>m.sezioni.every(z=>blocOk(z.k)));
+ if(!T.length)return '<p class="small mut">Nessun blocco disponibile per il tuo ruolo.</p>';
+ return `<div class="edtav" role="group" aria-label="Che blocco aggiungere">${T.map(([k,ic,t])=>`<button type="button" class="btn edtb" data-a="gxbadd" data-k="${k}" data-i="${i}" aria-describedby="edta-${k}-${i}"><span aria-hidden="true">${ic}</span> ${t}<span class="small mut edta" id="edta-${k}-${i}">${esc(C.blocchi[k].aiuto||'')}</span></button>`).join('')}
+  ${M.length?`<p class="small mut edtm">Modelli pronti</p>${M.map(m=>`<button type="button" class="btn edtb" data-a="gxbmod" data-m="${esc(m.id)}" data-i="${i}"><span aria-hidden="true">📦</span> ${esc(m.nome)}<span class="small mut edta">${m.sezioni.map(z=>esc(TAV.find(t=>t[0]===z.k)?.[2]||z.k)).join(' + ')}</span></button>`).join('')}`:''}</div>`;
+}
+async function aggiungiModello(sid,mid,i){
+ const m=conf().modelli.find(x=>x.id===mid);if(!m)return;
+ const L=await apriBlocchi(sid);if(!L)return;
+ const nuovi=[];
+ for(const z of m.sezioni){const az=z.k==='testo'?'sxlgadd':z.k==='video'?'sxlgaddv':'sxlgaddd',prima=L.sezioni.length;await schedeClick(az,{dataset:{}});
+  if(L.sezioni.length===prima){H.status('Il modello non si può aggiungere: troppe schede o video non disponibili.',true);return;}
+  const y=L.sezioni.pop();if(z.k!=='testo'&&z.k!=='video')y.domanda={k:z.k==='scelta'?'':z.k,d:'',o:z.k==='scelta'?['','','']:[],x:'',min:'',max:''};if(z.titolo)y.titolo=z.titolo;nuovi.push(y);}
+ L.sezioni.splice(i,0,...nuovi);L.i=L.pv=i;L.dirty=true;E().ins=null;H.render();document.getElementById('lgtit')?.focus();
+ H.say(`Modello «${m.nome}» aggiunto: ${nuovi.length} blocchi dal posto ${i+1}. Completa e salva nella bozza.`);
+}
+// riquadro del super amministratore
+function confHtml(){
+ const esc=H.esc;if(!H.V.super||corsoModo())return '';
+ const d=CF.d||(CF.d=JSON.parse(JSON.stringify(conf())));
+ return `<details class="box edconf" ${E().confAperto?'open':''} data-gxconf="1"><summary><b>⚙️ Impostazioni dell'editor</b> <span class="small mut">(solo il super amministratore)</span></summary>
+  ${CF.ok?'':`<p class="msg err">Sul server manca il file supabase/migrations/20270223090000_dextera_editor_conf.sql: l'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l'app 0.247.0). Intanto valgono le scelte di serie.</p>`}
+  <p class="small mut">Quali blocchi compaiono nella tavolozza «＋», per chi (nessun ruolo scelto = tutti) e con quale testo d'aiuto; più i modelli pronti. Tu vedi sempre tutti i blocchi.</p>
+  <div class="tw"><table><thead><tr><th scope="col">Blocco</th><th scope="col">Acceso</th><th scope="col">Per chi</th><th scope="col">Testo d'aiuto</th></tr></thead><tbody>
+  ${TAV.map(([k,ic,t])=>{const b=d.blocchi[k];return `<tr><th scope="row">${ic} ${t}</th><td><input type="checkbox" id="gxc-on-${k}" aria-label="${t}: acceso"${b.on?' checked':''}></td>
+   <td><fieldset class="edrl"><legend class="sr">${t}: per chi</legend>${RUOLI_ED.map(([r,rn])=>`<label class="ck"><input type="checkbox" data-gxr="${k}" value="${r}"${(b.ruoli||[]).includes(r)?' checked':''}> ${rn}</label>`).join('')}</fieldset></td>
+   <td><input type="text" id="gxc-aiuto-${k}" maxlength="200" aria-label="${t}: testo d'aiuto" value="${esc(b.aiuto||'')}"></td></tr>`;}).join('')}
+  </tbody></table></div>
+  <h4>Modelli pronti</h4>
+  ${d.modelli.map((m,j)=>`<fieldset class="edmod"><legend>Modello ${j+1}</legend><label class="f">Nome<input type="text" id="gxm-nome-${j}" maxlength="60" value="${esc(m.nome)}"></label>
+   <div class="row">${[0,1,2,3].map(n=>`<label class="f">Blocco ${n+1}<select id="gxm-k-${j}-${n}"><option value="">—</option>${TAV.map(([k,,t])=>`<option value="${k}"${m.sezioni[n]?.k===k?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')}</div>
+   <button type="button" class="btn" data-a="gxmdel" data-j="${j}">Togli il modello</button></fieldset>`).join('')}
+  <div class="row"><button type="button" class="btn" data-a="gxmadd"${d.modelli.length>=20?' disabled':''}>＋ Modello</button><button type="button" class="btn acc" data-a="gxcsave"${CF.ok?'':' disabled'}>Salva le impostazioni</button><button type="button" class="btn" data-a="gxcdef">Come di serie</button></div></details>`;
+}
+// legge il riquadro in CF.d
+function leggiConf(){
+ const d=CF.d;if(!d)return;const g=id=>document.getElementById(id);
+ for(const [k] of TAV){const b=d.blocchi[k];if(g('gxc-on-'+k))b.on=g('gxc-on-'+k).checked;if(g('gxc-aiuto-'+k))b.aiuto=g('gxc-aiuto-'+k).value.trim();
+  b.ruoli=[...document.querySelectorAll(`[data-gxr="${k}"]:checked`)].map(x=>x.value);}
+ d.modelli.forEach((m,j)=>{if(g('gxm-nome-'+j))m.nome=g('gxm-nome-'+j).value;const ks=[0,1,2,3].map(n=>g(`gxm-k-${j}-${n}`)?.value).filter(Boolean);
+  m.sezioni=ks.map((k,n)=>({k,...(m.sezioni[n]?.k===k&&m.sezioni[n].titolo?{titolo:m.sezioni[n].titolo}:{})}));});
+}
+async function salvaConf(){
+ leggiConf();const d=CF.d,esc=H.esc;
+ const bad=d.modelli.find(m=>!m.nome.trim()||!m.sezioni.length);if(bad){H.status('Ogni modello ha un nome e almeno un blocco.',true);return;}
+ const c={blocchi:Object.fromEntries(TAV.map(([k])=>{const b=d.blocchi[k],o={on:!!b.on};if(b.ruoli?.length)o.ruoli=b.ruoli;if(b.aiuto)o.aiuto=b.aiuto;return [k,o];})),
+  modelli:d.modelli.map((m,j)=>({id:(m.id&&/^[a-z0-9-]{1,30}$/.test(m.id)?m.id:'m'+(j+1)),nome:m.nome.trim(),sezioni:m.sezioni}))};
+ const ids=new Set();c.modelli.forEach((m,j)=>{while(ids.has(m.id))m.id=('m'+(j+1)+'-'+ids.size).slice(0,30);ids.add(m.id);});
+ H.say('Salvo le impostazioni…');const {data,error}=await H.V.sb.rpc('dextera_admin_editor_conf_salva',{p_conf:c});
+ if(error){H.status(error.hint==='dextera_editor_conf'?'Impostazioni non valide (niente HTML, testi corti).':errS(error),true);return;}
+ CF.c=data?.conf||c;CF.d=null;E().confAperto=true;H.render();document.querySelector('[data-a=gxcsave]')?.focus();H.say('Impostazioni dell\'editor salvate.');
+}
 const ICB=z=>z?.tipo==='video'?['🎬','Video']:z?.tipo==='domanda'?(z.domanda?.k==='likert'?['📊','Scala da 1 a 5']:z.domanda?.k==='aperta'?['✍️','Risposta aperta']:['❓','Domanda a scelta']):['📄','Testo'];
 function blocchiSat(n){
  const ok=t=>!corsoModo()||H.V.super||!!H.V.cp?.[t==='cal'?'calendario':t]?.ha;
  const esc=H.esc,e=E(),L=n.leggi?.sezioni||[],sid=n.id,pn=D.pn(sid)||{},vai=(t,txt)=>`<button type="button" class="lnk" data-a="gxgo" data-t="${t}">${txt}</button>`;
  const ins=i=>`<li class="edins"><button type="button" class="edplusb" data-a="gxbins" data-i="${i}" aria-expanded="${e.ins===i}" aria-label="Aggiungi un blocco al posto ${i+1}">＋</button>
-  ${e.ins===i?`<div class="edtav" role="group" aria-label="Che blocco aggiungere">${TAV.map(([k,ic,t])=>`<button type="button" class="btn" data-a="gxbadd" data-k="${k}" data-i="${i}"><span aria-hidden="true">${ic}</span> ${t}</button>`).join('')}</div>`:''}</li>`;
+  ${e.ins===i?tavolozza(i):''}</li>`;
  const caso=pn.caso,mod=(CMODS.find(m=>m[2]===corsoDiSat(n)?.modulo)||[])[0];
  return `<section class="edbl" aria-labelledby="edb-t"><h4 id="edb-t">Contenuti del satellite</h4>
   <p class="small mut">Leggi e guarda: ${L.length} ${L.length===1?'scheda':'schede'}. Trascina un blocco per cambiare l'ordine, oppure aprilo e usa ↑ ↓.</p>

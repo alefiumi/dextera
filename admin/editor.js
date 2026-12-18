@@ -14,6 +14,7 @@ import {wireMap,zoomBar,forgetMap} from '../js/mapnav.js';
 import {startTour,tourOpen} from '../js/guida.js';
 import {loadStudia,studiaForm,studiaNuovo,studiaDi} from './studia.js';
 import {reelPer,reelDi,reelStato,reelForm} from './reel.js';
+import {puo} from './enti-ruoli.js';
 let H=null; // {V, esc, render, status, say}
 export const initEditor=h=>{H=h;setPrimaDQ(row=>primaQC(row));};
 const E=()=>H.V.ed||(H.V.ed={gal:'',lvl:'galassia',c:'',p:'',s:'',mode:'mappa',sel:''});
@@ -54,24 +55,33 @@ export function fonte(pid){
 let D=null;
 
 /* ---------- caricamento ---------- */
-const galassie=()=>{const w=W||vistaEd(),L=corsoModo()?galCorso():null;return w.cat.filter(c=>w.p[c.id]&&(!L||L.includes(c.id))).map(c=>[c.id,c.nome+(c.ente?' · di '+c.ente:'')]);};
+const galassie=()=>{const w=W||vistaEd(),L=corsoModo()?galCorso():null;return w.cat.filter(c=>w.p[c.id]&&(!L||L.includes(c.id))&&(!enteModo()||c.ente===E().ente)).map(c=>[c.id,c.nome+(c.ente?' · di '+c.ente:'')]);};
 /* E4 (v0.246.0): due modi. «dx» = amministratori di Dextera e super: tutto l'editor sulla bozza di Dextera (funzioni degli amministratori).
    «corso» = chi ha il permesso «editor» senza essere amministratore (staff dell'ente, segreteria, docente): solo i contenuti (blocchi) dei
    satelliti delle galassie del permesso, con la Struttura in modalità corso (V.sxCorso, funzioni dextera_corso_* che accettano «editor»),
    e «Pubblica i contenuti di questa galassia». */
 const dxModo=()=>{const V=H.V;return V.super||(V.segrOrAdmin&&!V.segr);};
 const corsoModo=()=>E().modo==='corso';
+/* v0.251.0 (T3): modo «ente» per lo staff di un ente con il permesso dei contenuti (referente, LDM, ruoli nuovi con «contenuti»):
+   le galassie del suo ente, con la Struttura dell'ente (funzioni dextera_ente_*: il server controlla che galassia e materia siano sue).
+   Cambia la struttura delle sue galassie e le sue materie; i contenuti di Dextera si copiano nella sua materia («Copia nella mia materia»). */
+const enteModo=()=>E().modo==='ente';
+const entiCont=()=>(H.V.enteStaff||[]).filter(x=>puo({mio_ruolo:x.ruolo},'contenuti'));
+const radice=id=>{let I=W?.I?.get(id);while(I&&I.par)I=W.I.get(I.par.id);return I?.n||null;};
+// l'elemento della mappa si può cambiare? (in modo ente solo nelle materie dell'ente)
+const mio=id=>!enteModo()||id==='@gal'||radice(id)?.ente===E().ente;
 const galCorso=()=>{const p=H.V.cp?.editor;return p?.tutte?null:(p?.galassie||[]);};
 export async function loadEditor(){
  const V=H.V,e=E();
- e.modo=dxModo()?'dx':'corso';
- if(e.modo==='dx'){if(!V.sx||V.sx.corso||V.sx.ente)V.sx=null;V.sxEnte=null;V.sxCorso=null;H.render();await loadStruttura();}
+ e.modo=dxModo()?'dx':entiCont().length?'ente':'corso';
+ if(e.modo==='ente'){const L=entiCont();if(!L.some(x=>x.id===e.ente))e.ente=L[0].id;V.sxCorso=null;if(V.sxEnte!==e.ente||!V.sx?.ente){V.sxEnte=e.ente;V.sx=null;}H.render();await loadStruttura();}
+ else if(e.modo==='dx'){if(!V.sx||V.sx.corso||V.sx.ente)V.sx=null;V.sxEnte=null;V.sxCorso=null;H.render();await loadStruttura();}
  else{const L=galCorso();if(L&&!L.length){V.sx={err:'Non hai galassie in cui usare l\'editor: il permesso «Editor delle galassie» vale solo nelle galassie del tuo ente o delle tue classi.'};H.render();return;}
   if(!e.gal||(L&&!L.includes(e.gal)))e.gal=L?L[0]:'base';
   V.sxEnte=null;if(V.sxCorso!==e.gal||!V.sx?.corso){V.sxCorso=e.gal;V.sx=null;}H.render();await loadStruttura();}
  {const {data,error}=await V.sb.rpc('dextera_editor_conf');CF.ok=!error;CF.c=!error&&data?.conf?data.conf:null;CF.d=null;}
- if(S()&&!S().err){await quizFiles().catch(()=>{});if(e.modo==='dx')await casiFiles().catch(()=>{});W=null;
-  const g=galassie();if(e.modo==='dx'&&(!e.gal||!g.some(x=>x[0]===e.gal)))e.gal=g.find(x=>x[0]==='base')?.[0]||g[0]?.[0]||'';}
+ if(S()&&!S().err){await quizFiles().catch(()=>{});if(e.modo!=='corso')await casiFiles().catch(()=>{});W=null;
+  const g=galassie();if(e.modo!=='corso'&&(!e.gal||!g.some(x=>x[0]===e.gal)))e.gal=g.find(x=>x[0]==='base')?.[0]||g[0]?.[0]||'';}
  H.render();
  extra();
 }
@@ -140,14 +150,15 @@ const NUOVO_T={corso:'sistema',pianeta:'pianeta',satellite:'satellite',passo:'pa
 const quizDi=id=>{const I=W.I.get(id);let x=I;while(x&&x.par)x=W.I.get(x.par.id);return x&&isQuiz(x.n);};
 function azioni(t,id){
  const esc=H.esc,q=t==='galassia'?false:quizDi(id),b=(a,txt,extra='',cl='btn')=>`<button type="button" class="${cl}" data-a="${a}" data-id="${esc(id)}"${extra}>${txt}</button>`;
- if(t==='galassia')return `<div class="edplus" role="group" aria-label="Aggiungi">${b('gxadd','＋ Sistema nuovo',' data-m="dentro"')}</div>`;
- const pos=sib(id),i=pos.idx,n=pos.L.length,nt=NUOVO_T[t],ft=FIGLIO[t];
+ if(t==='galassia')return `<div class="edplus" role="group" aria-label="Aggiungi">${b('gxadd',enteModo()?'＋ Materia nuova dell\'ente':'＋ Sistema nuovo',' data-m="dentro"')}</div>`;
+ const pos=sib(id),i=pos.idx,n=pos.L.length,nt=NUOVO_T[t],ft=FIGLIO[t],par=W.I.get(id)?.par?.id,mioP=t==='corso'||mio(par),mioN=mio(id);
  const plus=[];
- if(t!=='passo'){plus.push(b('gxadd',`＋ ${cap(nt)} prima`,' data-m="prima"'),b('gxadd',`＋ ${cap(nt)} dopo`,' data-m="dopo"'));}
- if(ft&&!(ft==='passo'&&q))plus.push(b('gxadd',`＋ ${cap(NUOVO_T[ft])} dentro`,' data-m="dentro"'));
- if(t==='satellite')plus.push(b('gxadd','＋ Pianeta sopra (lo contiene)',' data-m="sopra"'));
+ if(t!=='passo'&&mioP){plus.push(b('gxadd',`＋ ${cap(nt)} prima`,' data-m="prima"'),b('gxadd',`＋ ${cap(nt)} dopo`,' data-m="dopo"'));}
+ if(ft&&!(ft==='passo'&&q)&&mioN)plus.push(b('gxadd',`＋ ${cap(NUOVO_T[ft])} dentro`,' data-m="dentro"'));
+ if(t==='satellite'&&mioN)plus.push(b('gxadd','＋ Pianeta sopra (lo contiene)',' data-m="sopra"'));
+ if(t==='satellite'&&!mioN)plus.push(b('gxcopen','📄 Copia nella mia materia…'));
  const mosse=t==='passo'?'':`<div class="row" role="group" aria-label="Ordine nella galassia">${b('gxmove','↑ Prima',` data-d="-1"${i<=0?' disabled':''}`)}${b('gxmove','↓ Dopo',` data-d="1"${i<0||i>=n-1?' disabled':''}`)}</div>`;
- return `<div class="row" role="group" aria-label="Modifica">${b('gxedit','✏️ Modifica')}${t==='passo'?'':b('gxperc','🌀 Nella galassia')}</div>${mosse}
+ return `${mioN?'':`<p class="small mut">${enteModo()?'Questo elemento è di Dextera: qui cambi solo il suo posto nella tua galassia. Per cambiarne il contenuto copialo nella tua materia.':''}</p>`}<div class="row" role="group" aria-label="Modifica">${mioN?b('gxedit','✏️ Modifica'):''}${t==='passo'?'':b('gxperc','🌀 Nella galassia')}</div>${mosse}
   <div class="edplus" role="group" aria-label="Aggiungi">${plus.join('')}</div>
   ${t==='passo'&&q?'<p class="small mut">I passi dei corsi a quiz vengono dai file dei quesiti: le domande si cambiano in «❓ Domande e casi».</p>':''}
   ${t==='passo'?'':`<div class="row">${b('gxtogli','Togli dalla galassia…','','btn bad')}</div>`}`;
@@ -176,7 +187,7 @@ function pannello(){
    ${riga('Leggi e guarda',leggi?`${leggi.length} schede`:'')}${riga('Strategia',n.strategia?'sì':'')}
    ${fig.map(([k,v])=>riga(k,v)).join('')}
    ${riga('Usato anche in',usi.length?`<ul>${usi.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:'')}</dl>
-  ${t==='satellite'?(puoSat(n.id)?blocchiSat(n):'<p class="small mut">Questo satellite non è fra quelli che puoi cambiare.</p>'):t==='passo'&&!corsoModo()?blocchiPasso(n):''}
+  ${t==='satellite'?(puoSat(n.id)&&mio(n.id)?blocchiSat(n):`<p class="small mut">${enteModo()?'I contenuti di questo satellite sono di Dextera: per cambiarli usa «📄 Copia nella mia materia…» qui sotto.':'Questo satellite non è fra quelli che puoi cambiare.'}</p>`):t==='passo'&&!corsoModo()?blocchiPasso(n):''}
   ${corsoModo()?'':azioni(t,e.sel)}
   ${t!=='passo'&&t!=='galassia'?`<button type="button" class="lnk" data-a="gxopen" data-id="${esc(e.sel)}">Apri sulla mappa</button>`:''}</div>`;
 }
@@ -189,6 +200,7 @@ export function editorHtml(){
  const head=`<div class="box" aria-labelledby="ed-t"><h2 id="ed-t">🪄 Editor delle galassie</h2>
   <p class="small mut">La galassia come la vede lo studente, con le modifiche della bozza e tutto aperto. Sotto ogni livello c'è il successivo: galassia → sistema → pianeta → satellite → passi. Le modifiche vanno nella stessa bozza della Struttura e si pubblicano con «Pubblica».</p>
   <div class="row"><button type="button" class="btn" data-a="gxguida">❓ Come funziona</button></div>
+  ${enteModo()?`<p class="small">Qui cambi le galassie di ${H.esc(S()?.en?.nome||E().ente)}: struttura e contenuti delle materie dell'ente. Gli elementi di Dextera si spostano o si tolgono dalla galassia; per cambiarne il contenuto si copiano nella tua materia.</p>${entiCont().length>1?`<label class="f">Ente<select id="gxente">${entiCont().map(x=>`<option value="${H.esc(x.id)}"${x.id===E().ente?' selected':''}>${H.esc(x.nome)}</option>`).join('')}</select></label>`:''}`:''}
   ${corsoModo()?'<p class="small">Con il tuo permesso cambi i contenuti dei satelliti (schede di «Leggi e guarda», strategia, video delle schede) delle galassie del tuo ente o delle tue classi; la struttura la cambia l\'amministratore.</p>':''}
   ${pronta()&&corsoModo()?`<div class="row"><button type="button" class="btn acc" data-a="gxpubc">Pubblica i contenuti di questa galassia…</button></div>`:''}
   ${pronta()&&!corsoModo()?`<div class="row"><span class="small mut" id="gxbz">${rowsOf().length?`Nella bozza: ${rowsOf().length} ${rowsOf().length===1?'modifica':'modifiche'} da pubblicare.`:'La bozza è uguale alla versione in uso.'}</span><button type="button" class="btn acc" data-a="sxpub"${rowsOf().length?'':' disabled'}>Pubblica…</button></div>`:''}`;
@@ -250,7 +262,8 @@ export async function editorClick(a,b){
  else if(a==='gxopen'){const id=b.dataset.id,t=tipoNodo(id),n=trovaNodo(id);
   if(t==='corso'){e.c=id;e.lvl='sistema';}else if(t==='pianeta'){e.c=D.corsoOf(n).id;e.p=id;e.lvl='pianeta';}else if(t==='satellite'){const pl=D.planetOf(n);e.c=D.corsoOf(n).id;e.p=pl?.id||'';e.s=id;e.lvl='satellite';}
   e.mode='mappa';H.render();}
- else if(a==='gxedit'){const id=b.dataset.id;openEdit('mappa',id);if(galCon(id).length)S().edit.prima=row=>condivisi(id,row);}
+ else if(a==='gxedit'){const id=b.dataset.id;openEdit('mappa',id);if(E().modo==='dx'&&galCon(id).length)S().edit.prima=row=>condivisi(id,row);}
+ else if(a==='gxcopen'){await copiaMateria(b.dataset.id);}
  else if(a==='gxperc'){openEdit(e.gal,b.dataset.id);}
  else if(a==='gxadd'){aggiungi(b.dataset.m,b.dataset.id);}
  else if(a==='gxmove'){await muovi(b.dataset.id,Number(b.dataset.d));}
@@ -369,7 +382,7 @@ function studiaSez(n){
 }
 const ICB=z=>z?.tipo==='video'?['🎬','Video']:z?.tipo==='domanda'?(z.domanda?.k==='likert'?['📊','Scala da 1 a 5']:z.domanda?.k==='aperta'?['✍️','Risposta aperta']:['❓','Domanda a scelta']):['📄','Testo'];
 function blocchiSat(n){
- const ok=t=>!corsoModo()||H.V.super||!!H.V.cp?.[t==='cal'?'calendario':t]?.ha;
+ const ok=t=>E().modo==='dx'||H.V.super||!!H.V.cp?.[t==='cal'?'calendario':t]?.ha;
  const esc=H.esc,e=E(),L=n.leggi?.sezioni||[],sid=n.id,pn=D.pn(sid)||{},vai=(t,txt)=>`<button type="button" class="lnk" data-a="gxgo" data-t="${t}">${txt}</button>`;
  const ins=i=>`<li class="edins"><button type="button" class="edplusb" data-a="gxbins" data-i="${i}" aria-expanded="${e.ins===i}" aria-label="Aggiungi un blocco al posto ${i+1}">＋</button>
   ${e.ins===i?tavolozza(i):''}</li>`;
@@ -380,12 +393,12 @@ function blocchiSat(n){
    <span class="edbt"><b>${esc(z.titolo||'(senza titolo)')}</b><span class="small mut"> · ${ty}${z.tipo==='video'&&z.domanda?' e domanda':''}</span></span>
    <button type="button" class="btn" data-a="gxbed" data-i="${i}" aria-label="Modifica il blocco ${i+1}: ${esc(z.titolo||ty)}">✏️</button></li>${ins(i+1)}`;}).join('')}
    <li class="edb"><span class="edbi" aria-hidden="true">🧭</span><span class="edbt"><b>Strategia</b><span class="small mut"> · ${n.strategia?'c\'è':'nessuna'}</span></span><button type="button" class="btn" data-a="gxbstr" aria-label="Modifica la strategia">✏️</button></li></ol>
-  ${ok('reel')?reelSez(n):''}${corsoModo()?'':studiaSez(n)}
+  ${ok('reel')?reelSez(n):''}${E().modo==='dx'?studiaSez(n):''}
   <ul class="edlink">
    <li>🎓 ${n.lezione?`Lezione dal vivo ${Number(n.lezione)} · `:'Nessuna lezione dal vivo · '}${ok('cal')?vai('cal','📅 Calendario'):''}</li>
    ${ok('reel')?`<li>🎬 ${vai('reel','Tutti i reel della galassia')}</li>`:''}
-   ${corsoModo()?'':`<li>📚 ${vai('studia','Tutti i contenuti di Studia')}</li>`}
-   ${caso&&mod&&!corsoModo()?`<li>🩺 Caso clinico ${esc(caso)} · <button type="button" class="lnk" data-a="sxdcedit" data-id="${esc(mod+'.'+caso)}">Modifica il caso</button></li>`:''}
+   ${E().modo==='dx'?`<li>📚 ${vai('studia','Tutti i contenuti di Studia')}</li>`:''}
+   ${caso&&mod&&(E().modo==='dx'||enteModo()&&String(caso).startsWith(E().ente+'-'))?`<li>🩺 Caso clinico ${esc(caso)} · <button type="button" class="lnk" data-a="sxdcedit" data-id="${esc(mod+'.'+caso)}">Modifica il caso</button></li>`:''}
   </ul></section>`;
 }
 const corsoDiSat=x=>{let I=W.I.get(x.id);while(I&&I.par)I=W.I.get(I.par.id);return I?.n||null;};
@@ -393,13 +406,13 @@ function blocchiPasso(n){
  const esc=H.esc,Q=(()=>{try{return vistaDQ().Q;}catch(e){return {};}})(),qs=(n.strutture||[]).filter(x=>/^q\./.test(x)),altri=(n.strutture||[]).length-qs.length;
  return `<section class="edbl" aria-labelledby="edq-t"><h4 id="edq-t">Quesiti del passo</h4>
   ${qs.length?`<ol class="edblist">${qs.map((q,i)=>`<li class="edb"><span class="edbi" aria-hidden="true">❓</span><span class="edbt">${esc(String(Q[q]?.d||q).slice(0,140))}</span>
-   <button type="button" class="btn" data-a="sxdqedit" data-id="${esc(q)}" aria-label="Modifica il quesito ${i+1}">✏️</button></li>`).join('')}</ol>`:'<p class="small mut">Nessun quesito scritto.</p>'}
+   ${!enteModo()||new RegExp('^q\\.(dx\\.)?'+E().ente+'-').test(q)?`<button type="button" class="btn" data-a="sxdqedit" data-id="${esc(q)}" aria-label="Modifica il quesito ${i+1}">✏️</button>`:''}</li>`).join('')}</ol>`:'<p class="small mut">Nessun quesito scritto.</p>'}
   ${altri?`<p class="small mut">E ${altri} strutture (domande fatte dall'app: si cambiano con «✏️ Modifica»).</p>`:''}
-  ${Array.isArray(n.strutture)?`<button type="button" class="btn edplusb2" data-a="sxdqnew" data-v="${esc(n.id)}">＋ Quesito</button>`:''}</section>`;
+  ${Array.isArray(n.strutture)&&mio(n.id)?`<button type="button" class="btn edplusb2" data-a="sxdqnew" data-v="${esc(n.id)}">＋ Quesito</button>`:''}</section>`;
 }
 async function apriBlocchi(sid){
  await apriSchede(sid);const L=S().lg;if(!L)return null;
- if(!corsoModo()&&galCon(sid).length)L.prima=row=>condivisi(sid,row);
+ if(E().modo==='dx'&&galCon(sid).length)L.prima=row=>condivisi(sid,row);
  return L;
 }
 async function aggiungiBlocco(sid,k,i){
@@ -593,6 +606,55 @@ export async function copia(id,dati,gals,opts={}){
  const e=E();if(gals.includes(e.gal)){for(const k of ['sel','c','p','s'])if(map.has(e[k]))e[k]=map.get(e[k]);}
  return map;
 }
+/* ---------- «Copia nella mia materia» (v0.251.0, T3, modo ente) ----------
+   Un satellite di Dextera in una galassia dell'ente diventa un satellite della materia dell'ente (id «<ente>-…», con «origine»: i progressi
+   già fatti restano validi), con schede, strategia e passi (anche quelli dei corsi a quiz); i quesiti dei passi diventano quesiti dell'ente
+   («q.dx.<satellite nuovo>.NN», modificabili). Nella galassia la copia prende il posto dell'originale, sotto il pianeta scelto (che entra
+   nella galassia, con la sua materia, se non c'era). */
+function scegliPianeta(sid){
+ const esc=H.esc,ente=E().ente,P=W.m.corsi.filter(c=>c.ente===ente).flatMap(c=>(c.pianeti||[]).map(p=>({c,p})));
+ if(!P.length){H.status('Prima crea una materia dell\'ente con almeno un pianeta (in questa galassia: «＋ Materia nuova dell\'ente», poi «＋ Pianeta dentro»).',true);return Promise.resolve(null);}
+ return new Promise(res=>{
+  const d=document.createElement('dialog');d.className='edlg';d.setAttribute('aria-labelledby','gxm-t');
+  d.innerHTML=`<h3 id="gxm-t" tabindex="-1">Copia «${esc(trovaNodo(sid)?.nome||sid)}» nella tua materia</h3>
+   <p>La copia è dell'ente: la cambi come vuoi, l'originale di Dextera resta com'è. Nella galassia la copia prende il posto dell'originale.</p>
+   <label class="f">Sotto quale pianeta<select id="gxm-p">${P.map(({c,p})=>`<option value="${esc(p.id)}">${esc(c.nome+' › '+p.nome)}</option>`).join('')}</select></label>
+   <div class="edlgb"><button type="button" class="btn acc" data-d="ok">Copia</button><button type="button" class="btn" data-d="no">Annulla</button></div>`;
+  let fatto=false;const fine=v=>{if(fatto)return;fatto=true;d.close();d.remove();res(v);};
+  d.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;fine(b.dataset.d==='ok'?d.querySelector('#gxm-p').value:null);});
+  d.addEventListener('cancel',e=>{e.preventDefault();fine(null);});
+  document.body.appendChild(d);d.showModal();d.querySelector('#gxm-t').focus();
+ });
+}
+async function copiaMateria(sid){
+ const pl=await scegliPianeta(sid);if(!pl){document.querySelector('[data-a=gxcopen]')?.focus();return;}
+ const ente=E().ente,gal=E().gal,X=W.I.get(sid);if(!X)return;const n=X.n,Q=W.Q||{};
+ const usati=new Set([...W.I.keys(),...rowsOf().map(r=>r.id)]);
+ let nid=(ente+'-'+sid).slice(0,40).replace(/-+$/,''),k=2;while(usati.has(nid))nid=(ente+'-'+sid).slice(0,37).replace(/-+$/,'')+'-'+(k++);
+ const salva=async(amb,id,tipo,d)=>{const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:amb,p_id:id,p_tipo:tipo,p_dati:d,p_nuovo:true,p_tolto:false});if(error)throw error;};
+ let q=1;const dom=[],passi=[];
+ H.say('Copio nella tua materia…');
+ try{
+  const ds={};for(const f of CAMPI.satellite)if(n[f]!=null)ds[f]=clone(n[f]);ds.genitore=pl;ds.origine=n.origine||n.id;
+  await salva('mappa',nid,'satellite',ds);
+  for(const p of n.passi||[]){const pid=nid+'.'+p.n,dp={};for(const f of CAMPI.passo)if(p[f]!=null)dp[f]=clone(p[f]);dp.genitore=nid;dp.origine=p.origine||p.id;
+   if(Array.isArray(dp.strutture))dp.strutture=dp.strutture.map(x=>{const v=Q[x];if(!/^q\./.test(x)||!v||!v.d||!Array.isArray(v.o))return x;
+    const id='q.dx.'+nid+'.'+String(q++).padStart(2,'0'),dq={passo:pid,d:v.d,o:clone(v.o),x:v.x||'—'};for(const f of ['c','s','u'])if(v[f]!=null)dq[f]=clone(v[f]);dom.push([id,dq]);return id;});
+   await salva('mappa',pid,'passo',dp);passi.push(pid);}
+  for(const [id,dq] of dom)await salva('domande',id,'domanda',dq);
+  // nella galassia: materia e pianeta se mancano, poi la copia al posto dell'originale
+  const nodi=W.p[gal]?.nodi||[],c=radice(pl),ord=t=>Math.max(0,...nodi.filter(x=>x.tipo===t).map(x=>Number(x.ordine)||0))+1;
+  if(!nodi.some(x=>x.id===c.id))await salvaP(c.id,'corso',{genitore:null,ordine:ord('corso')});
+  if(!nodi.some(x=>x.id===pl))await salvaP(pl,'pianeta',{...nodoNuovo('pianeta',c.id,isQuiz(c)),ordine:ord('pianeta')});
+  const old=nodi.find(x=>x.id===sid),o=old?nodoP(old):nodoNuovo('satellite',pl,isQuiz(c));o.genitore=pl;o.passi=Array.isArray(o.passi)?o.passi.map(x=>nid+'.'+String(x).split('.').pop()).filter(x=>passi.includes(x)):passi; // gli stessi passi scelti dalla galassia
+  await salvaP(nid,'satellite',o);
+  const raw=rawNodi(gal).find(x=>x.id===sid);
+  if(raw){const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:gal,p_id:sid,p_tipo:'satellite',p_dati:{},p_nuovo:false,p_tolto:true});if(error)throw error;}
+  else if(rowOf(gal,sid)){const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:gal,p_id:sid});if(error)throw error;}
+ }catch(err){H.status(errS(err),true);await loadStruttura();return;}
+ const e=E();e.sel=nid;if(e.s===sid)e.s=nid;e.p=pl;
+ await loadStruttura();H.say(`Copiato nella tua materia${dom.length?' con '+dom.length+' quesiti':''}: ricordati di pubblicare.`);
+}
 /* ---------- quesiti e casi clinici usati in più galassie (v0.249.0) ----------
    Un quesito sta in un passo di un satellite: se il satellite è anche in altre galassie, salvando si sceglie come in E2b. Il gruppo che
    riceve la copia ha una copia del satellite con i passi scritti per intero e, al posto del quesito, un quesito nuovo (id con il suffisso
@@ -608,7 +670,7 @@ async function gruppi(G,ch){
  return somma(U)>somma(Sg)?{C:Sg,nuovo:true}:{C:U,nuovo:false}; // l'originale resta a chi ha più studenti
 }
 async function primaQC(row){
- if(H.V.tab!=='ed'||corsoModo()||!W)return true;
+ if(H.V.tab!=='ed'||E().modo!=='dx'||!W)return true;
  const cur=E().gal,ritorna=()=>setTimeout(()=>document.querySelector('#sxform button[type=submit]')?.focus(),0),esc=x=>x;
  if(row.p_ambito==='domande'){
   const vecchio=row.prima,pv=String(vecchio.passo||''),sat=pv.replace(/\.\d+$/,'');
@@ -645,6 +707,7 @@ async function primaQC(row){
  return true;
 }
 export function editorChange(t){
+ if(t.id==='gxente'){E().ente=t.value;E().gal='';if(S())S().edit=null;loadEditor().then(()=>document.getElementById('gxente')?.focus());return true;}
  if(t.id!=='gxgal')return false;
  if(S()?.edit)S().edit=null;if(S()?.lg)S().lg=null;const e=E();e.gal=t.value;e.lvl='galassia';e.c='';e.p='';e.s='';e.sel='';
  if(corsoModo()){loadEditor().then(()=>document.getElementById('gxgal')?.focus());return true;}

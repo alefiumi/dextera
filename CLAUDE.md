@@ -2782,6 +2782,17 @@ T8 grafici, T9 chiusura. Piano in `tipi-contenuto-piano.md` nelle note della ses
   `studiaDi` in `admin/studia.js`). I dati si caricano dopo l'editor (`extra()`), anche cambiando galassia; `admin/admin.js` manda clic,
   invii, cambi e digitazione di reel e Studia ai loro moduli anche nella sezione dell'editor. Prova `t2/pannello.mjs` (Chrome, 17); rilanciate
   T1, E1–E6, schede e la prova dei reel della fase 8 (39).
+- **T3 (v0.251.0, niente SQL): editor delle galassie per lo staff dell'ente.** Modo «ente» in `admin/editor.js` per chi lavora in un ente con
+  il permesso dei contenuti (referente, LDM, ruoli nuovi con «contenuti»; `entiCont()` da `V.enteStaff` e `puo()` di `admin/enti-ruoli.js`),
+  che prima entrava in modo «solo contenuti»: le galassie del suo ente (scelta dell'ente se sono più d'uno), con la Struttura dell'ente
+  (`V.sxEnte`: `rpcN` manda alle funzioni `dextera_ente_*`, che controllano già sul server galassia, materia, quesiti e casi dell'ente).
+  Si cambia tutto delle materie dell'ente (`mio()`: la materia dell'elemento ha `ente` uguale); degli elementi di Dextera nelle sue galassie
+  solo posto, ordine e «Togli dalla galassia», più «📄 Copia nella mia materia…» sui satelliti (`copiaMateria()`): satellite
+  `<ente>-<id>` con `origine` sotto un pianeta della materia scelto nella finestra, schede, strategia e passi (anche dei corsi a quiz), quesiti
+  dei passi copiati come quesiti dell'ente `q.dx.<satellite nuovo>.NN`; nella galassia la copia prende il posto dell'originale con gli stessi
+  passi scelti, e materia e pianeta entrano se mancavano. Niente domanda delle copie (E2b, T1) in modo ente; «Pubblica…» = pubblica le
+  galassie dell'ente. Il docente delle classi e chi ha solo il permesso dell'editor restano in modo «solo contenuti». Prove `t3/ente.mjs`
+  (Chrome, 21) e `t3/ente_rls.mjs` (PGlite sulle funzioni dell'ente, 13); rilanciate T1, T2, E1–E6, menu della fase 9, schede.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

@@ -219,18 +219,22 @@ export function editorHtml(){
 /* ---------- guida a fumetti dell'editor (E6, v0.248.0, motore in ../js/guida.js) ----------
    Parte da sola la prima volta che si apre l'editor (dextera-guida-editor {v, t, come}); «❓ Come funziona» la rifà. Passi diversi per il
    modo «solo contenuti» e per il super (impostazioni). Un elemento che non si vede diventa una scheda al centro. */
-const GUIDA_ED_V=1,GKEY='dextera-guida-editor';
+const GUIDA_ED_V=2,GKEY='dextera-guida-editor'; // v0.257.0: 2 = catalogo completo e blocco «🎮 Attività» (chi ha visto la 1 vede solo le novità)
 function guidaEd(come){
  if(tourOpen())return;const c=corsoModo(),sup=H.V.super&&!c;
  const steps=[
   {ic:'🪄',t:'L\'editor delle galassie',el:'#ed-t',x:c?'Qui cambi i contenuti dei satelliti delle galassie del tuo ente o delle tue classi: schede di «Leggi e guarda», video, domande e strategia.':'Qui vedi e cambi una galassia come la vede lo studente: sistemi, pianeti, satelliti, passi e i loro contenuti. Tutto va nella stessa bozza della Struttura.'},
   {ic:'🌌',t:'La galassia',el:'#gxgal',x:'Scegli la galassia da cambiare.'},
   {ic:'🗺',t:'Mappa o elenco',el:'[data-a=gxmode][data-v=mappa]',x:'Sulla <b>mappa</b> tocchi i corpi celesti come nell\'app (pizzico e rotella per lo zoom); l\'<b>elenco</b> mostra tutto ad albero ed è comodo con la tastiera.'},
-  {ic:'🧩',t:'Tipi di contenuto',el:'[data-a=gxtipi]',x:'Il catalogo di tutto quello che puoi creare (quesiti, casi clinici, schede, video, reel, Studia…): scegli il tipo, dimmi dove va e si apre il suo editor con l\'anteprima.'},
+  {ic:'🧩',t:'Tipi di contenuto',el:'[data-a=gxtipi]',n2:1,x:'Il catalogo di tutto quello che puoi creare: quesiti (anche con tabella e trappola, vero o falso), casi clinici, schede, video, reel, Studia, giochi sulla figura e sul modello 3D, grafici. Scegli il tipo, dimmi dove va e si apre il suo editor con l\'anteprima.'},
   {ic:'📋',t:'Il pannello',el:'.edpan',x:c?'Toccando un satellite qui compaiono i suoi blocchi: <b>＋</b> fra un blocco e l\'altro aggiunge testo, video o domande, ✏️ modifica, trascinando cambi l\'ordine.':'Toccando un elemento qui compaiono i suoi dati: <b>✏️ Modifica</b>, <b>🌀 Nella galassia</b>, <b>＋</b> per aggiungere prima, dopo, dentro o sopra, ↑ ↓ per l\'ordine. Nel satellite i blocchi di contenuto; se l\'elemento è anche in altre galassie, salvando ti chiedo se fare una copia.'},
   {ic:'🚀',t:'Pubblica',el:c?'[data-a=gxpubc]':'[data-a=sxpub]',x:c?'Le modifiche restano in bozza finché non pubblichi i contenuti della galassia: poi gli studenti le vedono alla prossima apertura dell\'app.':'Le modifiche restano in bozza finché non premi «Pubblica…»: poi gli studenti le vedono alla prossima apertura dell\'app.'},
+  ...(!c?[{ic:'🎮',t:'Attività del satellite',el:'#eda-t',n2:1,x:'Nel pannello di un satellite, il blocco <b>🎮 Attività</b>: giochi facoltativi (quiz, trova sulla figura, caso clinico, giochi 3D, grafici) che lo studente gioca dal satellite e dalla Palestra, con XP e maestria. Si scrivono qui e si pubblicano in un colpo.'}]:[]),
   ...(sup?[{ic:'⚙️',t:'Impostazioni dell\'editor',el:'details.edconf summary',x:'Solo tu: quali blocchi compaiono e per chi, i testi d\'aiuto e i modelli pronti.'}]:[]),
-  {ic:'✅',t:'Fatto!',el:'[data-a=gxguida]',x:'Per rivedere questa guida tocca <b>❓ Come funziona</b>.'}];
+  {ic:'✅',t:'Fatto!',el:'[data-a=gxguida]',n2:1,x:'Per rivedere questa guida tocca <b>❓ Come funziona</b>.'}];
+ // chi aveva visto la guida 1 vede solo le novità della 2 (partenza da sola)
+ const vista=(()=>{try{return JSON.parse(localStorage.getItem(GKEY)||'null')?.v||0;}catch(e){return 0;}})();
+ if(come==='prima'&&vista===1)steps.splice(0,steps.length,...steps.filter(s=>s.n2).map((s,i,a)=>i===0?{...s,t:'Novità · '+s.t}:s));
  startTour({steps,label:'Guida dell\'editor delle galassie',fallback:()=>document.querySelector('[data-a=gxguida]'),onEnd:why=>{
   try{localStorage.setItem(GKEY,JSON.stringify({v:GUIDA_ED_V,t:new Date().toISOString(),come:come==='prima'?why:come}));}catch(e){}}});
 }

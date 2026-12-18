@@ -2754,6 +2754,27 @@ ente; (4) «cambiare l'editor stesso» = E5 (funzioni nuove vere restano codice,
   struttura delle galassie dell'ente dall'editor e copia dei contenuti di Dextera in una materia dell'ente; reel e Studia modificati
   direttamente dal pannello (oggi rimandi); domanda delle copie anche per quesiti e casi clinici.
 
+## Editor dei tipi di contenuto (dal 18/12/2026; piano T1–T9 approvato dall'autore il 18/12/2026)
+Richiesta dell'autore: creare e modificare i corsi senza scrivere codice, con un editor per ogni tipo di contenuto come in H5P («content
+types»: catalogo, modulo, anteprima), più i quattro punti rimasti fuori dall'editor delle galassie. Ordine scelto dall'autore: prima i
+quattro punti (T1 copie di quesiti e casi, T2 reel e Studia dal pannello, T3 staff dell'ente), poi T4 catalogo «🧩 Tipi di contenuto» e
+guscio modulo + anteprima, T5 quiz e domande (tabella, ordine fisso, trappola, tipo), T6 attività dei pacchetti senza zip e blocco
+facoltativo «🎮 Attività» nei satelliti (deciso dall'autore: danno XP e maestria, non servono per accendere il satellite), T7 anatomia 3D,
+T8 grafici, T9 chiusura. Piano in `tipi-contenuto-piano.md` nelle note della sessione `local_0ab77b4c-…`.
+- **T1 (v0.249.0, niente SQL): domanda delle copie per quesiti e casi clinici.** Salvando nell'editor delle galassie (modo «dx») un
+  quesito già esistente (`setPrimaDQ` in `admin/domande.js`, `primaQC()` in `admin/editor.js`) il cui satellite è anche in altre galassie,
+  o un caso clinico scelto dai nodi di più galassie (caso del satellite, caso dell'esame), si sceglie come in E2b: copia per questa
+  galassia, o modifica anche nelle altre con le caselle (il gruppo con più studenti tiene l'originale). Quesito: il gruppo che riceve la
+  copia ha una copia del satellite con i passi scritti per intero (`copia(id, dati, gals, {passi, sost})`: passi dalla vista completa, anche
+  quelli dei corsi a quiz) e, al posto del quesito, un quesito nuovo `<id>-<galassia|gruppo>` con la versione che gli spetta. Caso: un caso
+  nuovo `<caso>-<galassia|gruppo>` (al massimo 20 caratteri) nello stesso modulo, e i nodi del gruppo puntano a quello. Regola cambiata in
+  `applica()` di `js/struttura.js` e in `importa_struttura.py`: un quesito già nel passo di destinazione resta al suo posto; altrimenti esce
+  solo dai passi dei satelliti originali (le copie, con `origine`, tengono il loro elenco) ed entra in fondo. La vista dell'editor (`vistaEd`)
+  ora applica anche le domande della bozza. Limiti: la copia di un quesito LUISS/ABA perde tabella, trappola, tipo e ordine fisso (il server
+  non li accetta: arrivano con T5); `importa_struttura.py` non riporta nei file le copie dei satelliti dei corsi a quiz. Prova `t1/copie_qc.mjs`
+  (Chrome, 21); rilanciate le prove E1–E6, schede e aba (1 errore come prima). Nelle prove Chrome: un Chrome rimasto aperto da una prova
+  interrotta tiene la porta e fa fallire la prova dopo (chiudere con `pkill -f remote-debugging-port=<porta>`).
+
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo
 stava solo in `content/index.json` → `percorsi` e il gestionale lo leggeva senza poterlo cambiare (Fisioterapia e Medicina, senza file, non

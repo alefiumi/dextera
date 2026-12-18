@@ -6,14 +6,14 @@
    Dati: quelli della Struttura (V.sx, loadStruttura in admin/struttura.js: file del repository + righe della bozza) e vistaSx().
    Stato: V.ed {gal, lvl: 'galassia'|'sistema'|'pianeta'|'satellite', c, p, s, mode: 'mappa'|'elenco', sel: id dell'elemento scelto}. */
 import {F,S,loadStruttura,rowsOf,rowOf,isQuiz,clone,canon,rawNodi,rawI,vistaSx,rpcN,errS,formHtml,openEdit,openNew} from './struttura.js';
-import {quizFiles,casiFiles,vistaDQ,CMODS} from './domande.js';
+import {quizFiles,casiFiles,vistaDQ,CMODS,setPrimaDQ} from './domande.js';
 import {apriSchede,schedeHtml,schedeClick} from './schede.js';
 import {applica,indice,copiaOrigine} from '../js/struttura.js';
 import {usaFonte,universeSvg,systemSvg,planetSvg,setUbox,mapFocus} from '../js/mappa-disegno.js';
 import {wireMap,zoomBar,forgetMap} from '../js/mapnav.js';
 import {startTour,tourOpen} from '../js/guida.js';
 let H=null; // {V, esc, render, status, say}
-export const initEditor=h=>{H=h;};
+export const initEditor=h=>{H=h;setPrimaDQ(row=>primaQC(row));};
 const E=()=>H.V.ed||(H.V.ed={gal:'',lvl:'galassia',c:'',p:'',s:'',mode:'mappa',sel:''});
 
 /* ---------- fonte del disegno: la galassia scelta, dalla bozza, tutto aperto ----------
@@ -28,9 +28,10 @@ function vistaEd(){
  const m=clone(F.mappa),p=clone(F.perc),cat=clone(F.catAll);
  for(const c of m.corsi)if(isQuiz(c)){const u=F.quiz?.[c.quiz||'ucbm.json'];if(!u)continue;
   for(const pl of c.pianeti)for(const s of pl.satelliti){const ps=u.passi?.[s.id];if(ps&&ps.length)s.passi=ps;if(u.strategie?.[s.id])s.strategia=u.strategie[s.id];if(u.leggi?.[s.id])s.leggi=u.leggi[s.id];}}
- const err=applica(m,p,rowsOf().map(r=>({ambito:r.ambito,id:r.id,tipo:r.tipo,dati:r.dati,nuovo:r.nuovo,tolto:r.tolto})),{cat});
+ const Q=clone({...(F.Q||{}),...(F.QD||{})}); // v0.249.0: anche le domande della bozza nei passi (pannello del passo, copie)
+ const err=applica(m,p,rowsOf().map(r=>({ambito:r.ambito,id:r.id,tipo:r.tipo,dati:r.dati,nuovo:r.nuovo,tolto:r.tolto})),{cat,Q});
  copiaOrigine(m); // copie fatte dall'editor (E2b): passi, schede e strategia dell'originale
- return {m,p,cat,err,I:indice(m)};
+ return {m,p,cat,err,Q,I:indice(m)};
 }
 function statoBozza(id){const pid=E().gal;const r=rowsOf().find(x=>(x.ambito==='mappa'||x.ambito===pid)&&x.id===id&&!x.tolto);return r?(r.nuovo?'nuovo':'cambiato'):'';}
 export function fonte(pid){
@@ -474,12 +475,12 @@ const CAMPI={corso:['nome','modulo','quiz','in_arrivo','nota','fonte','ente','op
  satellite:['nome','ordine','programma','leggi','strategia','lezione','ossa'],passo:['nome','n','tipo','aspetto','domande','giochi','strutture','salta','senza_figura','casi','non_3d','solo_2d','solo_3d']};
 const KIDS={corso:'pianeti',pianeta:'satelliti',satellite:'passi'};
 // finestra con le due domande; risolve {modo:'copia'} | {modo:'tutte', sel:[galassie]} | null
-function chiedi(id){
- const esc=H.esc,n=trovaNodo(id),t=tipoNodo(id),G=galCon(id),cur=W.cat.find(c=>c.id===E().gal);
+function chiedi(id,o={}){
+ const esc=H.esc,n=trovaNodo(id),t=tipoNodo(id),G=o.G||galCon(id),cur=W.cat.find(c=>c.id===E().gal);
  return new Promise(res=>{
   const d=document.createElement('dialog');d.className='edlg';d.setAttribute('aria-labelledby','gxd-t');
-  const passo1=()=>`<h3 id="gxd-t" tabindex="-1">«${esc(n?.nome||id)}» è anche in altre galassie</h3>
-   <p>Questo ${esc(NOMI_T[t].toLowerCase())} si trova anche in:</p><ul>${G.map(g=>`<li>${esc(g.nome)}</li>`).join('')}</ul>
+  const passo1=()=>`<h3 id="gxd-t" tabindex="-1">${esc(o.titolo||`«${n?.nome||id}» è anche in altre galassie`)}</h3>
+   <p>${esc(o.frase||`Questo ${NOMI_T[t].toLowerCase()} si trova anche in:`)}</p><ul>${G.map(g=>`<li>${esc(g.nome)}</li>`).join('')}</ul>
    <div class="edlgb"><button type="button" class="btn acc" data-d="copia">Crea una copia per questa galassia</button>
     <button type="button" class="btn" data-d="tutte">Modifica anche nelle altre galassie…</button>
     <button type="button" class="btn" data-d="no">Annulla</button></div>
@@ -517,7 +518,9 @@ function idLibero(base,suf,usati){
  let id=taglia(base,suf),k=2;while(usati.has(id))id=taglia(base,suf+'-'+(k++));usati.add(id);return id;
 }
 // copia l'elemento (con tutto ciò che contiene) per le galassie «gals»; dati: le modifiche della riga (o null = versione di oggi)
-export async function copia(id,dati,gals){
+// opts (v0.249.0, copie per un quesito): passi = i passi del satellite copiati dalla vista completa (anche quelli dei corsi a quiz, che
+// vengono dai file), sost = {id del quesito: id nuovo | null} da cambiare nell'elenco delle strutture dei passi copiati
+export async function copia(id,dati,gals,opts={}){
  const B=vistaSx(),X=B.I.get(id);if(!X)throw new Error('Elemento non trovato nella mappa');
  const usati=new Set([...B.I.keys(),...rawI().keys(),...W.I.keys(),...rowsOf().filter(r=>r.ambito==='mappa').map(r=>r.id)]);
  const suf=(gals.length===1?gals[0]:'gruppo').slice(0,24),map=new Map(),out=[];
@@ -527,8 +530,10 @@ export async function copia(id,dati,gals){
   if(radice&&dati)for(const [k,v] of Object.entries(dati)){if(k==='genitore')continue;if(v===null)delete d[k];else d[k]=clone(v);}
   if(tipo!=='corso')d.genitore=radice?(dati?.genitore||X.par.id):map.get(par);
   d.origine=n.origine||n.id;
+  if(tipo==='passo'&&opts.sost&&Array.isArray(d.strutture))d.strutture=d.strutture.map(k=>k in opts.sost?opts.sost[k]:k).filter(Boolean);
   out.push({id:nid,tipo,d});
-  for(const k of KIDS[tipo]?(n[KIDS[tipo]]||[]):[])giro(k,tipo==='corso'?'pianeta':tipo==='pianeta'?'satellite':'passo',n.id,false);
+  const figli=tipo==='satellite'&&opts.passi?(W.I.get(n.id)?.n.passi||n.passi||[]):KIDS[tipo]?(n[KIDS[tipo]]||[]):[];
+  for(const k of figli)giro(k,tipo==='corso'?'pianeta':tipo==='pianeta'?'satellite':'passo',n.id,false);
  };
  giro(X.n,X.tipo,X.par?.id,true);
  for(const r of out){const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'mappa',p_id:r.id,p_tipo:r.tipo,p_dati:r.d,p_nuovo:true,p_tolto:false});
@@ -553,6 +558,57 @@ export async function copia(id,dati,gals){
  // se la galassia aperta ha la copia, il pannello segue la copia
  const e=E();if(gals.includes(e.gal)){for(const k of ['sel','c','p','s'])if(map.has(e[k]))e[k]=map.get(e[k]);}
  return map;
+}
+/* ---------- quesiti e casi clinici usati in più galassie (v0.249.0) ----------
+   Un quesito sta in un passo di un satellite: se il satellite è anche in altre galassie, salvando si sceglie come in E2b. Il gruppo che
+   riceve la copia ha una copia del satellite con i passi scritti per intero e, al posto del quesito, un quesito nuovo (id con il suffisso
+   della galassia o «gruppo») con la versione che gli spetta. Un caso clinico è scelto nei nodi della galassia (caso del satellite, caso
+   dell'esame del pianeta): il gruppo che riceve la copia ha un caso nuovo nello stesso modulo e i suoi nodi puntano a quello. */
+const sufDi=C=>(C.length===1?C[0]:'gruppo').slice(0,24);
+function idNuovo(base,suf,max,usati){const taglia=(b,x)=>b.slice(0,max-x.length-1).replace(/-+$/,'')+'-'+x;let id=taglia(base,suf),k=2;while(usati.has(id))id=taglia(base,suf+(k++));return id;}
+async function gruppi(G,ch){
+ const cur=E().gal;if(ch.modo==='copia')return {C:[cur],nuovo:true};
+ const Sg=[cur,...ch.sel],U=G.map(g=>g.id).filter(g=>!ch.sel.includes(g));if(!U.length)return null;
+ let n={};{const {data,error}=await rpcN('dextera_admin_galassie_studenti',{p_galassie:[...Sg,...U]});if(!error&&data)n=data;}
+ const somma=L=>L.reduce((a,g)=>a+(+n[g]||0),0);
+ return somma(U)>somma(Sg)?{C:Sg,nuovo:true}:{C:U,nuovo:false}; // l'originale resta a chi ha più studenti
+}
+async function primaQC(row){
+ if(H.V.tab!=='ed'||corsoModo()||!W)return true;
+ const cur=E().gal,ritorna=()=>setTimeout(()=>document.querySelector('#sxform button[type=submit]')?.focus(),0),esc=x=>x;
+ if(row.p_ambito==='domande'){
+  const vecchio=row.prima,pv=String(vecchio.passo||''),sat=pv.replace(/\.\d+$/,'');
+  if(!(W.p[cur]?.nodi||[]).some(n=>n.id===sat))return true;
+  const G=galCon(sat);if(!G.length)return true;
+  const ch=await chiedi(sat,{G,titolo:'Il quesito è in un satellite usato anche in altre galassie',frase:`Il satellite «${trovaNodo(sat)?.nome||sat}» di questo quesito si trova anche in:`});
+  if(!ch){ritorna();return null;}
+  const g=await gruppi(G,ch);if(!g)return true;
+  const usati=new Set([...Object.keys(vistaDQ().Q||{}),...rowsOf().filter(r=>r.ambito==='domande').map(r=>r.id)]);
+  const segs=row.p_id.split('.'),last=segs.pop(),qn=segs.concat(idNuovo(last,sufDi(g.C),40,new Set([...usati].map(k=>k.split('.').pop())))).join('.');
+  const dc=g.nuovo?row.p_dati:vecchio,nv=pv.split('.').pop(),nd=String(dc.passo).split('.').pop();
+  H.say('Creo la copia…');
+  const map=await copia(sat,null,g.C,{passi:true,sost:{[row.p_id]:nd===nv?qn:null}});
+  const {passo,...resto}=dc;
+  {const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'domande',p_id:qn,p_tipo:'domanda',p_dati:{passo:map.get(sat)+'.'+nd,...clone(resto)},p_nuovo:true,p_tolto:false});if(error)throw error;}
+  return !g.nuovo; // con la copia nuova il quesito di prima resta com'è
+ }
+ if(row.p_ambito==='casi'){
+  const [mod,cid]=row.p_id.split('.'),usa=n=>n.caso===cid||n.esame?.caso===cid;
+  if(!(W.p[cur]?.nodi||[]).some(usa))return true;
+  const G=W.cat.filter(c=>c.id!==cur&&(W.p[c.id]?.nodi||[]).some(usa));if(!G.length)return true;
+  const ch=await chiedi(row.p_id,{G,titolo:'Il caso clinico è usato anche in altre galassie',frase:'Questo caso clinico si trova anche in:'});
+  if(!ch){ritorna();return null;}
+  const g=await gruppi(G,ch);if(!g)return true;
+  const usati=new Set([...vistaDQ().casi?.[mod]?.map?.(c=>c.id)||[],...rowsOf().filter(r=>r.ambito==='casi'&&r.id.startsWith(mod+'.')).map(r=>r.id.split('.')[1])]);
+  const nid=idNuovo(cid,sufDi(g.C),20,usati);
+  H.say('Creo la copia…');
+  {const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'casi',p_id:mod+'.'+nid,p_tipo:'caso',p_dati:clone(g.nuovo?row.p_dati:row.prima),p_nuovo:true,p_tolto:false});if(error)throw error;}
+  for(const gal of g.C)for(const n of (W.p[gal]?.nodi||[]).filter(usa)){
+   const o=nodoP(n);if(o.caso===cid)o.caso=nid;if(o.esame?.caso===cid)o.esame={...o.esame,caso:nid};
+   const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:gal,p_id:n.id,p_tipo:n.tipo,p_dati:o,p_nuovo:false,p_tolto:false});if(error)throw error;}
+  return !g.nuovo;
+ }
+ return true;
 }
 export function editorChange(t){
  if(t.id!=='gxgal')return false;

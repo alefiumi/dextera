@@ -99,13 +99,16 @@ export function applica(mappa,PERC,righe,{quiz=false,Q=null,casi=null,cat=null}=
    const d=r.dati||{},st=r.tolto?null:I.get(d.passo);
    if(!r.tolto&&(!st||st.tipo!=='passo')){err.push(`${r.id}: il passo «${d.passo}» non c'è`);continue;}
    if(st&&!Array.isArray(st.n.strutture)){err.push(`${r.id}: il passo «${d.passo}» usa tutte le strutture`);continue;}
-   for(const x of steps){const i=x.n.strutture.indexOf(r.id);if(i>=0)x.n.strutture.splice(i,1);}
+   // v0.249.0: se il passo di destinazione ha già il quesito resta al suo posto; altrimenti esce dai passi dei satelliti originali (non da
+   // quelli delle copie dell'editor, che hanno «origine» e il loro elenco) ed entra in fondo al passo nuovo
+   const gia=!!st&&st.n.strutture.includes(r.id);
+   if(!gia)for(const x of steps){if(x.par?.origine&&!r.tolto)continue;const i=x.n.strutture.indexOf(r.id);if(i>=0)x.n.strutture.splice(i,1);}
    if(r.tolto){delete Q[r.id];continue;}
    const q={sat:st.par.id,p:st.n.n};for(const k of ['d','o','x','c','s','u'])if(d[k]!=null)q[k]=JSON.parse(JSON.stringify(d[k]));
    // galassia LUISS: tabella, trappola, tipo e ordine fisso stanno solo nei file (il server non li conosce): restano quelli del quesito dei file;
    // l'ordine fisso vale solo se le opzioni sono ancora quante erano
    const old=Q[r.id];if(old){for(const k of ['tb','t','ty'])if(old[k]!=null)q[k]=old[k];if(Array.isArray(old.f)&&old.f.length===(q.o||[]).length)q.f=old.f;}
-   Q[r.id]=q;st.n.strutture.push(r.id);
+   Q[r.id]=q;if(!gia)st.n.strutture.push(r.id);
   }
  }
  // casi clinici: sostituiti, aggiunti o tolti nell'elenco del loro modulo

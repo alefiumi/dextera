@@ -132,9 +132,15 @@ def applica(mappa, perc, righe):
         x = I.get(dest) if dest and dest != 'quiz' else None
         if dest and dest != 'quiz' and (not x or x[1] != 'passo' or not isinstance(x[0].get('strutture'), list)):
             err.append(f"{r['id']}: il passo «{d.get('passo')}» non c'è (o usa tutte le strutture)"); continue
-        for y in I.values():
-            if y[1] == 'passo' and isinstance(y[0].get('strutture'), list) and r['id'] in y[0]['strutture']: y[0]['strutture'].remove(r['id'])
-        if x: x[0]['strutture'].append(r['id'])
+        # come applica() in js/struttura.js (v0.249.0): già nel passo = resta al suo posto; altrimenti esce dai passi dei satelliti originali
+        # (le copie dell'editor, con «origine», tengono il loro elenco) ed entra in fondo
+        gia = bool(x) and r['id'] in x[0]['strutture']
+        if not gia:
+            for y in I.values():
+                if y[1] == 'passo' and isinstance(y[0].get('strutture'), list) and r['id'] in y[0]['strutture']:
+                    if not r.get('tolto') and (y[3] or {}).get('origine'): continue
+                    y[0]['strutture'].remove(r['id'])
+        if x and not gia: x[0]['strutture'].append(r['id'])
     for pid, P in perc.items():
         for r in righe:
             if r.get('ambito') != pid or r.get('tipo') not in LV: continue

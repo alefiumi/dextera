@@ -206,6 +206,9 @@ export function dqChange(t){
 // un <details> disegnato già aperto manda anche lui «toggle»: si ridisegna solo se cambia davvero (altrimenti il modulo aperto si svuota)
 export function dqToggle(d){const X=S();if(X?.dq&&d.dataset.dqSat){const k=d.dataset.dqSat,was=!!X.dq.open[k];X.dq.open[k]=d.open;if(d.open&&!was){if(X.edit&&document.getElementById('sxform'))dqLeggi(document.getElementById('sxform'));redraw();}return true;}return false;}
 const bad=(form,name,msg)=>{const i=form.elements[name];if(i){i.setAttribute('aria-invalid','true');i.focus();}hh().status(msg,true);return false;};
+// v0.249.0: l'editor delle galassie chiede che cosa fare di un quesito o di un caso usato in più galassie (stesso schema di E.prima in
+// struttura.js: true = salva come sempre, false = ha già salvato l'editor, null = annullato, il modulo resta)
+let primaDQ=null;export const setPrimaDQ=f=>{primaDQ=f;};
 export async function dqSubmit(form){
  const H=hh(),X=S(),V=H.V,E=X.edit;
  dqLeggi(form);form.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
@@ -221,6 +224,7 @@ export async function dqSubmit(form){
   if(fc){const o={clues:fc.clues,a:fc.a,opts:fc.opts,r:fc.r};if(fc.mid)o.mid=fc.mid;if(fc.bid)o.bid=fc.bid;
    if(canon(o)===canon(dati))return same('casi',E.key);}
   row={p_ambito:'casi',p_id:E.key,p_tipo:'caso',p_dati:dati,p_nuovo:!fc,p_tolto:false};
+  const rc=rowOf('casi',E.key);row.prima=rc&&!rc.tolto?rc.dati:fc?(({id,src,...o})=>o)(fc):null;
  }else{
   const x=W.I.get(f.passo),c=x&&corsoOf(W.I,x),q=isQuiz(c);
   if(!x)return bad(form,'passo','Scegli il passo.');
@@ -235,7 +239,11 @@ export async function dqSubmit(form){
   const fq=F.Q?.[id]||F.QD?.[id];
   if(fq){const o={passo:fq.sat+'.'+fq.p,d:fq.d,o:fq.o,x:fq.x};for(const k of ['c','s','u'])if(fq[k]!=null)o[k]=fq[k];if(canon(o)===canon(dati))return same('domande',id);}
   row={p_ambito:'domande',p_id:id,p_tipo:'domanda',p_dati:dati,p_nuovo:!fq,p_tolto:false};
+  const rq=rowOf('domande',id);row.prima=E.id?(rq&&!rq.tolto?rq.dati:fq?(()=>{const o={passo:fq.sat+'.'+fq.p,d:fq.d,o:fq.o,x:fq.x};for(const k of ['c','s','u'])if(fq[k]!=null)o[k]=fq[k];return o;})():null):null;
  }
+ if(primaDQ&&row.prima){let go;try{go=await primaDQ(row);}catch(e){H.status(errS(e),true);return;}
+  if(go===null)return;if(go===false){X.edit=null;await loadStruttura();H.say('Salvato nella bozza: ricordati di pubblicare.');return;}}
+ delete row.prima;
  H.say('Salvo…');
  const {error}=await rpcN('dextera_admin_nodo_salva',row);
  if(error){H.status(errS(error),true);return;}

@@ -1,6 +1,7 @@
 /* Cruscotto dell'ente (v0.210.0, file supabase/migrations/20270128090000_dextera_ente_cruscotto.sql; scelta dell'autore del 16/12/2026:
    la Panoramica dell'ente è la dashboard dei corsi con grafici e dati utili). Solo membri e galassie dell'ente. Nomi delle persone solo a chi
    legge gli studenti, incassi solo a chi li gestisce (lo decide il server: 'persone' e 'incassi' nella risposta). */
+import {loadStat,statHtml} from './eventi.js'; // v0.238.0: risposte per domanda dal registro
 let H=null,pn=x=>x;
 export function initCruscotto(h,o){H=h;pn=o.pn;}
 const e_=s=>H.esc(s),N=x=>H.N(x),eur=c=>(Number(c||0)/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
@@ -21,6 +22,7 @@ export async function loadCruscotto(id,giorni){
  const en=H.V.en,g=giorni||en.cruG||30;en.cruG=g;en.cru={id,data:null};H.render();
  const [{data,error},er]=await Promise.all([H.V.sb.rpc('dextera_ente_cruscotto',{p_ente:id,p_giorni:g}),H.V.sb.rpc('dextera_ente_errori',{p_ente:id})]);
  if(en.open!==id)return;
+ loadStat(id); // v0.238.0
  if(data)data.errori=er.error?null:er.data||[]; // v0.214.0: errori veri per voce (senza il file SQL: null, resta «Da ripassare»)
  en.cru={id,data:error?null:data,err:error?(/PGRST202|schema cache|Could not find/i.test((error.message||'')+(error.code||''))?'Sul server manca il file '+SQL+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.210.0).':H.errText(error)):''};
  H.render();
@@ -51,5 +53,5 @@ export function cruscottoHtml(d){
   <div class="tiles">${tile('👥',N(x.membri),'membri',posti)}${tile('🔥',N(x.attivi_oggi),'attivi oggi',N(x.attivi7)+' in 7 giorni · '+N(x.attivi30)+' in 30')}
    ${tile('⭐',N(x.xp_periodo),'XP in '+G+' giorni','esperienza raccolta dai membri')}${tile('🎓',N((x.iscrizioni||[]).reduce((a,i)=>a+i.attive,0)),'iscrizioni attive',N((x.iscrizioni||[]).reduce((a,i)=>a+i.richieste,0))+' da confermare')}</div>
   <div class="charts" style="margin-top:12px">${bars((x.giorni||[]).map(g=>g.attivi),gg,'Persone attive','var(--acc)','presenze')}${bars((x.giorni||[]).map(g=>g.xp),gg,'Esperienza raccolta','#d97706','XP')}</div></div>
- ${classi}${top}${gal}${err}${rip}${isc}${soldi}`;
+ ${classi}${top}${gal}${err}${statHtml(d.id,itemNome)}${rip}${isc}${soldi}`;
 }

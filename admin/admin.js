@@ -28,6 +28,7 @@ import {initProdotti,loadProdotti,prodottiHtml,prodottiChange,prodottiClick,prod
 import {initScambio} from './scambio.js';
 import {initCasate,casateClick,casateSubmit,casateChange,setReloadDextera} from './casate.js';
 import {initStudenti,studClick,studSubmit,studChange} from './studenti.js';
+import {initEventi,evHtml,eventiClick} from './eventi.js'; // v0.238.0: risposte e attività (registro delle risposte, fase G2)
 import {initPermessi,permessiHtml,permessiClick,permessiSubmit,nascosteDi} from './permessi.js'; // v0.208.0
 import {initArchivio,archivioHtml,loadArchivio,loadCestino,archivioClick,archivioChange,archivioInput,archivioSubmit} from './archivio.js';
 import {installa as installaVai,arriva,dissolvi} from './vai.js';
@@ -435,6 +436,7 @@ function detHtml(d){
   ${userDocHtml()}
   ${accHtml()}
   ${sblHtml()}
+  ${V.sel?evHtml(V.sel,null):''}
   <h3>Progressi per percorso</h3>
   ${pc.length?`<div class="tw"><table><thead><tr><th scope="col">Percorso</th><th scope="col" class="n">XP</th><th scope="col" class="n">Passi fatti</th><th scope="col" class="n">Satelliti accesi ed esami</th><th scope="col">Ultimo progresso</th></tr></thead>
    <tbody>${pc.map(x=>`<tr><th scope="row">${esc(pName(x.percorso))}</th><td class="n">${x.xp==null?'—':N(x.xp)}</td><td class="n">${N(x.passi_fatti)}</td><td class="n">${N(x.nodi_accesi)}</td><td>${day(x.ultimo)}</td></tr>`).join('')}</tbody></table></div>`
@@ -1074,6 +1076,7 @@ document.addEventListener('click',async e=>{
  if(a.startsWith('ks')){e.preventDefault();await casateClick(a,b);return;}
  if(a.startsWith('cz')){e.preventDefault();await archivioClick(a,b);return;}
  if(a.startsWith('pm')){e.preventDefault();await permessiClick(a,b);return;}
+ if(a.startsWith('evx')){e.preventDefault();await eventiClick(a,b);return;}
  if(a.startsWith('sd')){e.preventDefault();await studClick(a,b);return;}
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
@@ -1161,6 +1164,7 @@ initStruttura({V,$,esc,day,status,say,errText,render:()=>render()});
 initScambio({V,$,esc,day,status,say,errText,render:()=>render()});
 initCasate({V,$,esc,day,status,say,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});setReloadDextera(()=>loadCasate(true));
 initStudenti({V,$,esc,day,status,say,errText,render:()=>render(),openEnte:(id)=>openEnte(id),N:x=>Number(x||0).toLocaleString('it-IT')});
+initEventi({V,esc,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});
 initArchivio({V,$,esc,day,status,say,errText,render:()=>render(),N:x=>Number(x||0).toLocaleString('it-IT')});
 initPermessi({V,esc,status,say,errText,render:()=>render()});
 initPacchetti({V,$,esc,day,status,say,errText,render:()=>render()});

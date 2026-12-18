@@ -11,7 +11,7 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-aba/piano-codice.md`): fasi 1–10 su main (v0.225.0–v0.234.0), fase 12 di chiusura come v0.235.0 (informativa del 18/12/2026, `PRIVACY_V='2026-12-18'`: tutti riaccettano al primo accesso) e **fase 11 come v0.236.0** (simulazione 1, simulazione 2 e prova finale composte con i quesiti già approvati, perché la revisione pedagogica non ha scritto prove a parte: l'autore ha detto «la revisione va bene, procedi»; da rileggere). **Dopo** (stesso giorno, chiesto dall'autore dopo aver importato la galassia): piano `docs/corso-standard-aba/piano-gamification-tracciamento.md` approvato, fasi G1–G5 (registro di ogni risposta e azione, anonimizzazione dopo 1 anno di inattività, badge di base degli enti, badge e titoli del corso nel file d'importazione, domande Likert e aperte). **G1 fatta come v0.237.0** (SQL `20270216090000_dextera_eventi.sql` da applicare dopo la pubblicazione; informativa «18/12/2026, seconda revisione», `PRIVACY_V='2026-12-18.2'`: tutti riaccettano). Prossima: G2. Controllato nel database (18/12/2026, in sola lettura): i file SQL delle fasi 2–10 risultano già applicati; la galassia `aba-test-docente` nella bozza ha ancora i 13 nodi della copia LUISS (l'importazione della fase 1 non è fatta); nessuna lezione nel calendario, nessun reel né video delle schede; un prodotto con «Sblocca i sistemi». Le prove sull'app vera sono nell'elenco ordinato qui sotto. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-aba/piano-codice.md`): fasi 1–10 su main (v0.225.0–v0.234.0), fase 12 di chiusura come v0.235.0 (informativa del 18/12/2026, `PRIVACY_V='2026-12-18'`: tutti riaccettano al primo accesso) e **fase 11 come v0.236.0** (simulazione 1, simulazione 2 e prova finale composte con i quesiti già approvati, perché la revisione pedagogica non ha scritto prove a parte: l'autore ha detto «la revisione va bene, procedi»; da rileggere). **Dopo** (stesso giorno, chiesto dall'autore dopo aver importato la galassia): piano `docs/corso-standard-aba/piano-gamification-tracciamento.md` approvato, fasi G1–G5 (registro di ogni risposta e azione, anonimizzazione dopo 1 anno di inattività, badge di base degli enti, badge e titoli del corso nel file d'importazione, domande Likert e aperte). **G1 fatta come v0.237.0** (SQL `20270216090000_dextera_eventi.sql` da applicare dopo la pubblicazione; informativa «18/12/2026, seconda revisione», `PRIVACY_V='2026-12-18.2'`: tutti riaccettano). **G2 fatta come v0.238.0** (SQL `20270217090000_dextera_eventi_anon.sql`, da applicare dopo quello della G1: anonimizzazione dopo 1 anno, risposte una per una nel gestionale, statistiche per domanda). Prossima: G3. Controllato nel database (18/12/2026, in sola lettura): i file SQL delle fasi 2–10 risultano già applicati; la galassia `aba-test-docente` nella bozza ha ancora i 13 nodi della copia LUISS (l'importazione della fase 1 non è fatta); nessuna lezione nel calendario, nessun reel né video delle schede; un prodotto con «Sblocca i sistemi». Le prove sull'app vera sono nell'elenco ordinato qui sotto. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
@@ -56,6 +56,10 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   13. **Registro delle risposte** (G1, v0.237.0): applicare `20270216090000_dextera_eventi.sql` dopo la pubblicazione; poi con un account
       studente rispondere a qualche domanda, fare il Test di partenza, aprire «Leggi e guarda» con il video e la domanda; nel SQL Editor
       `select verbo, attivita, oggetto, risultato from dextera_eventi order by quando desc limit 50;` mostra le risposte una per una.
+  14. **Risposte nel gestionale** (G2, v0.238.0): applicare `20270217090000_dextera_eventi_anon.sql` dopo quello della G1; Utenti → scheda dello
+      studente → «🧾 Risposte e attività» → «Mostra le risposte» (filtri, «Mostra altri 300», CSV); dal referente di ABA la stessa sezione nella
+      scheda dello studente dell'ente (solo eventi dell'ente); nel cruscotto dell'ente «Risposte per domanda» compare quando almeno 5 persone
+      hanno risposto alla stessa domanda. Controllare che il pg_cron `dextera-eventi-anonimi` esista (`select * from cron.job`).
 - Pagamenti:
   1. Satispay in Sandbox: chiedere il codice di prova a Satispay, poi «Collega Satispay» e «Paga con Satispay» (passi sotto).
   2. PayPal in Sandbox: tutto pronto, manca solo la prova (passi sotto).
@@ -2579,6 +2583,19 @@ i badge li propone l'AI. Fasi G1–G5 nel piano.
   legittimo interesse per statistiche e miglioramento), anonimizzazione nel punto 7, «Dextera non registra quali video guardi» tolto.
   **Nelle prove Chrome i metadati finti vogliono `dx_privacy_v:'2026-12-18.2'`.** Prove nella cartella delle note `local_342517b4-…/g1`:
   `eventi_rls.mjs` (PGlite, 16) e `eventi_app.mjs` (Chrome, 25).
+- **G2, anonimizzazione e lettura (v0.238.0, file SQL `20270217090000_dextera_eventi_anon.sql`, dopo quello della G1)**. Tabella
+  `dextera_eventi_anon` (nessun accesso diretto): `anon_id` a caso per persona, sessioni con id nuovi, solo il giorno (ora italiana), testi
+  scritti tolti (`private.risultato_anonimo`: verbo `scritto` o tipo nome/aperta/testo → `testo_tolto`). `private.anonimizza_eventi(u)` sposta
+  e cancella gli originali; `private.anonimizza_inattivi()` (pg_cron `dextera-eventi-anonimi` alle 03:05 UTC) per chi non ha eventi né accessi
+  da 1 anno; trigger `dextera_eventi_anonimi` prima della cancellazione di `auth.users` (anche dopo i 30 giorni della cancellazione
+  dell'account restano solo anonimi). `dextera_eventi_persona(p_user, p)` (ponte su `interno`): amministratori e segreteria tutto; con
+  `p.ente` lo staff dell'ente con `leggi_studenti` solo gli eventi di quell'ente e solo dei suoi membri; filtri galassia, satellite, attivita,
+  prova, da, a, `dopo` (pagine), `limite` ≤ 1000; ogni lettura va nel registro (azione `eventi_letti`). `dextera_eventi_statistiche(p_ente,
+  p_galassia, p_giorni)`: per quesito (personali più anonimi) risposte, persone, giuste, bianche, tempo mediano, scelte per opzione, solo con
+  almeno 5 persone (null ente = amministratori e segreteria; ente = chi lo vede). Gestionale: `admin/eventi.js`, riquadro «🧾 Risposte e
+  attività» nella scheda della persona (Utenti) e dello studente dell'ente (`admin/studenti.js`), caricato solo con «Mostra le risposte»,
+  300 per volta, CSV; «Risposte per domanda» nel cruscotto dell'ente (`admin/ente-cruscotto.js`). Prove in `local_342517b4-…/g2`:
+  `eventi_anon_rls.mjs` (PGlite, 20) e `eventi_admin.mjs` (Chrome, 11).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

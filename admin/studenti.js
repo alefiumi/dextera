@@ -9,6 +9,7 @@
    - «Aggiungi con l'email»: il referente mette nell'ente una persona che ha già l'account. */
 import {TIPI_NOMI} from '../js/badge-dati.js';
 import {percorsoInfo} from './lms.js';
+import {evHtml} from './eventi.js';
 let H=null;
 export function initStudenti(h){H=h;}
 const S=()=>H.V.sd||(H.V.sd={ente:null,rie:null,stud:null,open:null,q:'',ord:'nome',bad:null,bedit:null,bgive:null,bfil:'',err:'',info:{}});
@@ -99,6 +100,7 @@ function schedaHtml(d){
   ${esami?`<h4>Date degli esami scelte</h4><ul class="mlist">${esami}</ul>`:''}
   <h4>Ultime partite</h4>${(x.partite||[]).length?`<div class="tw"><table><thead><tr><th scope="col">Quando</th><th scope="col">Gioco</th><th scope="col" class="n">Giuste</th><th scope="col" class="n">XP</th></tr></thead><tbody>${x.partite.map(g=>`<tr><td>${e_(H.day(g.il))}</td><td>${e_(g.modulo+' · '+g.modo)}</td><td class="n">${H.N(g.giuste)}/${H.N(g.domande)}</td><td class="n">${H.N(g.xp)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Nessuna partita.</p>'}
   <h4>Giorni di studio nell'ente</h4>${(x.giorni||[]).length?`<p class="small">${x.giorni.slice(0,30).map(g=>`${e_(H.day(g.giorno))} (${H.N(g.punti)})`).join(' · ')}</p>`:'<p class="mut">Nessun giorno di studio nelle galassie dell\'ente.</p>'}
+  ${evHtml(x.id,H.V.en?.open||null)}
   <div class="row"><button class="btn" data-a="etogli" data-id="${e_(x.id)}">Togli dall'ente</button></div></div>`;
 }
 function csv(){

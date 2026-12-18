@@ -5,7 +5,7 @@
    la modifica arriva con E2).
    Dati: quelli della Struttura (V.sx, loadStruttura in admin/struttura.js: file del repository + righe della bozza) e vistaSx().
    Stato: V.ed {gal, lvl: 'galassia'|'sistema'|'pianeta'|'satellite', c, p, s, mode: 'mappa'|'elenco', sel: id dell'elemento scelto}. */
-import {F,S,loadStruttura,rowsOf,isQuiz,clone} from './struttura.js';
+import {F,S,loadStruttura,rowsOf,rowOf,isQuiz,clone,canon,rawNodi,rpcN,errS,formHtml,openEdit,openNew} from './struttura.js';
 import {quizFiles} from './domande.js';
 import {applica,indice} from '../js/struttura.js';
 import {usaFonte,universeSvg,systemSvg,planetSvg,setUbox,mapFocus} from '../js/mappa-disegno.js';
@@ -51,7 +51,7 @@ let D=null;
 const galassie=()=>{const w=W||vistaEd();return w.cat.filter(c=>w.p[c.id]).map(c=>[c.id,c.nome+(c.ente?' · di '+c.ente:'')]);};
 export async function loadEditor(){
  const V=H.V;
- if(!V.sx||V.sx.corso||V.sx.ente)V.sx=null; // l'editor lavora sulla bozza di Dextera (E4: ente e corso)
+ if(!V.sx||V.sx.corso||V.sx.ente)V.sx=null;V.sxEnte=null; // l'editor lavora sulla bozza di Dextera (E4: ente e corso; enti.js rimette V.sxEnte quando serve)
  H.render();await loadStruttura();
  if(S()&&!S().err){await quizFiles().catch(()=>{});W=null;
   const e=E(),g=galassie();if(!e.gal||!g.some(x=>x[0]===e.gal))e.gal=g.find(x=>x[0]==='base')?.[0]||g[0]?.[0]||'';}
@@ -103,10 +103,35 @@ function elenco(){
 // passi di un satellite (per i corsi a quiz vengono dai file dei quesiti, uniti in vistaEd)
 const passiDi=s=>D.passi(s);
 
-/* ---------- pannello del dettaglio (E1: sola lettura) ---------- */
+/* ---------- pannello del dettaglio e modifica (E2, v0.243.0) ----------
+   Il pannello mostra i dati dell'elemento scelto; «✏️ Modifica» e «🌀 Nella galassia» aprono lì i moduli della Struttura (formHtml di
+   admin/struttura.js: stessa bozza, stessi controlli, «Come nei file», «Togli dalla mappa»). I pulsanti «＋» aggiungono un elemento prima o
+   dopo (stesso livello), dentro (livello sotto) o sopra (un pianeta nuovo che contiene il satellite); l'elemento nuovo entra da solo nella
+   galassia aperta, al posto scelto (E.dopo, chiamato da strutturaSubmit dopo il salvataggio). ↑ ↓ cambiano l'ordine nella galassia. */
+const FIGLIO={galassia:'corso',corso:'pianeta',pianeta:'satellite',satellite:'passo'};
+const NUOVO_T={corso:'sistema',pianeta:'pianeta',satellite:'satellite',passo:'passo'};
+const quizDi=id=>{const I=W.I.get(id);let x=I;while(x&&x.par)x=W.I.get(x.par.id);return x&&isQuiz(x.n);};
+function azioni(t,id){
+ const esc=H.esc,q=t==='galassia'?false:quizDi(id),b=(a,txt,extra='',cl='btn')=>`<button type="button" class="${cl}" data-a="${a}" data-id="${esc(id)}"${extra}>${txt}</button>`;
+ if(t==='galassia')return `<div class="edplus" role="group" aria-label="Aggiungi">${b('gxadd','＋ Sistema nuovo',' data-m="dentro"')}</div>`;
+ const pos=sib(id),i=pos.idx,n=pos.L.length,nt=NUOVO_T[t],ft=FIGLIO[t];
+ const plus=[];
+ if(t!=='passo'){plus.push(b('gxadd',`＋ ${cap(nt)} prima`,' data-m="prima"'),b('gxadd',`＋ ${cap(nt)} dopo`,' data-m="dopo"'));}
+ if(ft&&!(ft==='passo'&&q))plus.push(b('gxadd',`＋ ${cap(NUOVO_T[ft])} dentro`,' data-m="dentro"'));
+ if(t==='satellite')plus.push(b('gxadd','＋ Pianeta sopra (lo contiene)',' data-m="sopra"'));
+ const mosse=t==='passo'?'':`<div class="row" role="group" aria-label="Ordine nella galassia">${b('gxmove','↑ Prima',` data-d="-1"${i<=0?' disabled':''}`)}${b('gxmove','↓ Dopo',` data-d="1"${i<0||i>=n-1?' disabled':''}`)}</div>`;
+ return `<div class="row" role="group" aria-label="Modifica">${b('gxedit','✏️ Modifica')}${t==='passo'?'':b('gxperc','🌀 Nella galassia')}</div>${mosse}
+  <div class="edplus" role="group" aria-label="Aggiungi">${plus.join('')}</div>
+  ${t==='passo'&&q?'<p class="small mut">I passi dei corsi a quiz vengono dai file dei quesiti: le domande si cambiano in «❓ Domande e casi».</p>':''}
+  ${t==='passo'?'':`<div class="row">${b('gxtogli','Togli dalla galassia…','','btn bad')}</div>`}`;
+}
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function pannello(){
- const esc=H.esc,e=E();
- if(!e.sel)return `<div class="box edpan" aria-labelledby="edp-t"><h3 id="edp-t">Dettaglio</h3><p class="mut">Tocca un elemento della mappa o dell'elenco: qui vedi il suo contenuto. La modifica arriva con la prossima versione dell'editor.</p></div>`;
+ const esc=H.esc,e=E(),X=S();
+ // un modulo della Struttura aperto (modifica, nella galassia, elemento nuovo) prende il posto dei dati
+ if(X.edit&&!X.edit.kind){const usi=X.edit.id&&X.edit.amb==='mappa'?usatoIn(X.edit.id):[];
+  return `<div class="edpan">${usi.length?`<p class="msg warn" role="note">Questo elemento è anche in: ${esc(usi.join(', '))}. Salvando, la modifica vale anche lì.</p>`:''}${formHtml(X.edit)}</div>`;}
+ if(!e.sel)return `<div class="box edpan" aria-labelledby="edp-t"><h3 id="edp-t">Dettaglio</h3><p class="mut">Tocca un elemento della mappa o dell'elenco: qui vedi il suo contenuto e lo modifichi.</p>${azioni('galassia','@gal')}</div>`;
  const t=e.sel==='@gal'?'galassia':tipoNodo(e.sel),n=e.sel==='@gal'?W.cat.find(c=>c.id===e.gal):trovaNodo(e.sel);
  if(!n)return `<div class="box edpan"><p class="mut">Elemento non trovato nella bozza.</p></div>`;
  const pn=D.pn(e.sel)||{},usi=e.sel==='@gal'?[]:usatoIn(e.sel),st=statoBozza(e.sel);
@@ -124,7 +149,8 @@ function pannello(){
    ${riga('Leggi e guarda',leggi?`${leggi.length} schede`:'')}${riga('Strategia',n.strategia?'sì':'')}
    ${fig.map(([k,v])=>riga(k,v)).join('')}
    ${riga('Usato anche in',usi.length?`<ul>${usi.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:'')}</dl>
-  ${t!=='passo'&&t!=='galassia'?`<button type="button" class="btn" data-a="gxopen" data-id="${esc(e.sel)}">Apri sulla mappa</button>`:''}</div>`;
+  ${azioni(t,e.sel)}
+  ${t!=='passo'&&t!=='galassia'?`<button type="button" class="lnk" data-a="gxopen" data-id="${esc(e.sel)}">Apri sulla mappa</button>`:''}</div>`;
 }
 // galassie (oltre a quella aperta) che includono lo stesso elemento della mappa: serve per la regola delle copie (E2b)
 export function usatoIn(id){const pid=E().gal;return W.cat.filter(c=>c.id!==pid&&(W.p[c.id]?.nodi||[]).some(n=>n.id===id)).map(c=>c.nome);}
@@ -132,7 +158,8 @@ export function usatoIn(id){const pid=E().gal;return W.cat.filter(c=>c.id!==pid&
 export function editorHtml(){
  const V=H.V,esc=H.esc,e=E();
  const head=`<div class="box" aria-labelledby="ed-t"><h2 id="ed-t">🪄 Editor delle galassie</h2>
-  <p class="small mut">La galassia come la vede lo studente, con le modifiche della bozza e tutto aperto. Sotto ogni livello c'è il successivo: galassia → sistema → pianeta → satellite → passi. Le modifiche vanno nella stessa bozza della Struttura e si pubblicano con «Pubblica».</p>`;
+  <p class="small mut">La galassia come la vede lo studente, con le modifiche della bozza e tutto aperto. Sotto ogni livello c'è il successivo: galassia → sistema → pianeta → satellite → passi. Le modifiche vanno nella stessa bozza della Struttura e si pubblicano con «Pubblica».</p>
+  ${pronta()?`<div class="row"><span class="small mut" id="gxbz">${rowsOf().length?`Nella bozza: ${rowsOf().length} ${rowsOf().length===1?'modifica':'modifiche'} da pubblicare.`:'La bozza è uguale alla versione in uso.'}</span><button type="button" class="btn acc" data-a="sxpub"${rowsOf().length?'':' disabled'}>Pubblica…</button></div>`:''}`;
  if(!pronta())return head+(S()?.err?`<p class="msg err" role="alert">${esc(S().err)}</p>`:'<p class="mut">Carico…</p>')+'</div>';
  prepara();
  const g=galassie();
@@ -155,7 +182,7 @@ function wire(m){const e=E();m.dataset.w=m.dataset.w||String(Math.round(m.getBou
 /* ---------- clic ---------- */
 const focusPan=()=>setTimeout(()=>document.getElementById('edp-t')?.focus({preventScroll:false}),0);
 export function editorMapClick(ev){
- const a=ev.target.closest('.edmap a[data-p]');if(!a)return false;ev.preventDefault();
+ const a=ev.target.closest('.edmap a[data-p]');if(!a)return false;ev.preventDefault();if(S()?.edit)S().edit=null;
  const e=E(),id=a.dataset.id,k=a.dataset.p;
  if(k==='corso'){e.c=id;e.lvl='sistema';e.p='';e.s='';e.sel=id;}
  else if(k==='planet'){e.p=id;e.lvl='pianeta';e.s='';e.sel=id;}
@@ -165,13 +192,87 @@ export function editorMapClick(ev){
 export async function editorClick(a,b){
  const e=E();
  if(a==='gxmode'){e.mode=b.dataset.v;H.render();document.querySelector(`[data-a=gxmode][data-v=${e.mode}]`)?.focus();}
- else if(a==='gxlvl'){const l=b.dataset.v;e.lvl=l;if(l==='galassia'){e.sel='@gal';}else{e.sel=b.dataset.id;}if(l==='sistema')e.p='';if(l!=='satellite')e.s='';H.render();document.querySelector('.edcr [aria-current]')?.closest('nav')?.querySelector('button,span')?.focus?.();}
- else if(a==='gxsel'){e.sel=b.dataset.id;H.render();focusPan();}
+ else if(a==='gxlvl'){if(S()?.edit)S().edit=null;const l=b.dataset.v;e.lvl=l;if(l==='galassia'){e.sel='@gal';}else{e.sel=b.dataset.id;}if(l==='sistema')e.p='';if(l!=='satellite')e.s='';H.render();document.querySelector('.edcr [aria-current]')?.closest('nav')?.querySelector('button,span')?.focus?.();}
+ else if(a==='gxsel'){if(S()?.edit)S().edit=null;e.sel=b.dataset.id;H.render();focusPan();}
  else if(a==='gxopen'){const id=b.dataset.id,t=tipoNodo(id),n=trovaNodo(id);
   if(t==='corso'){e.c=id;e.lvl='sistema';}else if(t==='pianeta'){e.c=D.corsoOf(n).id;e.p=id;e.lvl='pianeta';}else if(t==='satellite'){const pl=D.planetOf(n);e.c=D.corsoOf(n).id;e.p=pl?.id||'';e.s=id;e.lvl='satellite';}
   e.mode='mappa';H.render();}
+ else if(a==='gxedit'){openEdit('mappa',b.dataset.id);}
+ else if(a==='gxperc'){openEdit(e.gal,b.dataset.id);}
+ else if(a==='gxadd'){aggiungi(b.dataset.m,b.dataset.id);}
+ else if(a==='gxmove'){await muovi(b.dataset.id,Number(b.dataset.d));}
+ else if(a==='gxtogli'){await togli(b.dataset.id);}
+}
+/* ---------- modifiche (E2) ---------- */
+// fratelli nella galassia (stesso tipo e stesso genitore), nell'ordine della galassia, e posto dell'elemento
+function sib(id){
+ const pid=E().gal,I=W.I.get(id),tipo=I?.tipo,par=I?.par?.id||null;
+ const L=(W.p[pid]?.nodi||[]).filter(n=>n.tipo===tipo&&(n.genitore||null)===par&&!n.ospite_di).sort((a,b)=>(a.ordine??99)-(b.ordine??99));
+ return {L,idx:L.findIndex(n=>n.id===id),tipo,par};
+}
+// salva un nodo della galassia: niente nella bozza se è uguale ai file
+async function salvaP(id,tipo,node){
+ const pid=E().gal,raw=rawNodi(pid).find(n=>n.id===id),r=rowOf(pid,id);
+ if(raw&&canon(Object.fromEntries(Object.entries(raw).filter(([k])=>k!=='id'&&k!=='tipo')))===canon(node)){
+  if(r){const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:pid,p_id:id});if(error)throw error;}return;}
+ const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:pid,p_id:id,p_tipo:tipo,p_dati:node,p_nuovo:false,p_tolto:false});if(error)throw error;
+}
+const nodoP=n=>{const o=clone(n);delete o.id;delete o.tipo;return o;};
+// rinumera i fratelli (ordine 1, 2, 3…) mettendo «nuovo» (un id, o null) al posto «at»
+async function rinumera(L,tipo,ins){
+ const out=L.map(n=>n.id);if(ins)out.splice(Math.max(0,Math.min(ins.at,out.length)),0,ins.id);
+ for(let i=0;i<out.length;i++){const id=out[i];if(ins&&id===ins.id){await salvaP(id,tipo,{...ins.node,ordine:i+1});continue;}
+  const n=L.find(x=>x.id===id);if((n.ordine??null)!==i+1)await salvaP(id,tipo,{...nodoP(n),ordine:i+1});}
+}
+// nodo della galassia per un elemento nuovo (come «Nella galassia» della Struttura)
+function nodoNuovo(tipo,par,quiz){const n={genitore:par||null};if(tipo==='pianeta'&&!quiz)n.esame={caso:null};if(tipo==='satellite'&&!quiz)n.caso=null;return n;}
+function aggiungi(m,id){
+ const e=E(),pid=e.gal;
+ if(m==='dentro'){
+  const t=id==='@gal'?'galassia':tipoNodo(id),ft=FIGLIO[t];
+  if(ft==='passo'){openNew('passo',id);S().edit.dopo=async pidPasso=>{const sp=D.pn(id);if(sp&&Array.isArray(sp.passi)){await salvaP(id,'satellite',{...nodoP(sp),passi:[...sp.passi,pidPasso]});}};return;}
+  const par=id==='@gal'?null:id;
+  openNew(ft,par||undefined);
+  S().edit.dopo=async nid=>{const L=(W.p[pid]?.nodi||[]).filter(n=>n.tipo===ft&&(n.genitore||null)===par&&!n.ospite_di).sort((a,b)=>(a.ordine??99)-(b.ordine??99));
+   await rinumera(L,ft,{id:nid,at:L.length,node:nodoNuovo(ft,par,par?quizDi(par):false)});e.sel=nid;};
+  return;}
+ const {L,idx,tipo,par}=sib(id);
+ if(m==='prima'||m==='dopo'){
+  openNew(tipo,par||undefined);
+  S().edit.dopo=async nid=>{await rinumera(L,tipo,{id:nid,at:idx+(m==='dopo'?1:0),node:nodoNuovo(tipo,par,par?quizDi(par):false)});e.sel=nid;};
+  return;}
+ if(m==='sopra'&&tipo==='satellite'){
+  const pl=W.I.get(par),c=pl?.par?.id;if(!c)return;
+  openNew('pianeta',c);
+  S().edit.dopo=async nid=>{const P=sib(par);
+   await rinumera(P.L,'pianeta',{id:nid,at:P.idx+1,node:nodoNuovo('pianeta',c,quizDi(c))});
+   // il satellite passa nel pianeta nuovo: nella mappa (genitore) e nella galassia
+   const r=rowOf('mappa',id);
+   {const {error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'mappa',p_id:id,p_tipo:'satellite',p_dati:{...(r?.dati||{}),genitore:nid},p_nuovo:!!r?.nuovo,p_tolto:false});if(error)throw error;}
+   const sp=D.pn(id);await salvaP(id,'satellite',{...nodoP(sp),genitore:nid,ordine:1});
+   e.p=nid;e.sel=nid;};
+ }
+}
+async function muovi(id,d){
+ const {L,idx,tipo}=sib(id),j=idx+d;if(idx<0||j<0||j>=L.length)return;
+ const M=L.slice();[M[idx],M[j]]=[M[j],M[idx]];
+ H.say('Salvo…');
+ try{await rinumera(M,tipo,null);}catch(err){H.status(errS(err),true);return;}
+ await loadStruttura();H.say(`Spostato ${d<0?'prima':'dopo'}: ricordati di pubblicare.`);
+ document.querySelector(`[data-a=gxmove][data-d="${d}"]:not([disabled])`)?.focus();
+}
+async function togli(id){
+ const pid=E().gal,n=trovaNodo(id),t=tipoNodo(id),raw=rawNodi(pid).find(x=>x.id===id),r=rowOf(pid,id);
+ if(!confirm(`Togliere «${n?.nome||id}» da questa galassia? Resta nella mappa (e nelle altre galassie che lo usano); qui spariscono anche i suoi ${t==='corso'?'pianeti e satelliti':t==='pianeta'?'satelliti':'passi'}.`))return;
+ let error;
+ if(raw)({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:pid,p_id:id,p_tipo:t,p_dati:{},p_nuovo:false,p_tolto:true}));
+ else if(r)({error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:pid,p_id:id}));
+ if(error){H.status(errS(error),true);return;}
+ const e=E();e.sel='';if(e.s===id)e.s='';if(e.p===id){e.p='';e.s='';}if(e.c===id){e.c='';e.lvl='galassia';}
+ if(e.lvl==='satellite'&&!e.s)e.lvl='pianeta';if(e.lvl==='pianeta'&&!e.p)e.lvl='sistema';
+ await loadStruttura();H.say('Tolto dalla galassia nella bozza: ricordati di pubblicare.');
 }
 export function editorChange(t){
  if(t.id!=='gxgal')return false;
- const e=E();e.gal=t.value;e.lvl='galassia';e.c='';e.p='';e.s='';e.sel='';H.render();document.getElementById('gxgal')?.focus();return true;
+ if(S()?.edit)S().edit=null;const e=E();e.gal=t.value;e.lvl='galassia';e.c='';e.p='';e.s='';e.sel='';H.render();document.getElementById('gxgal')?.focus();return true;
 }

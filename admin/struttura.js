@@ -122,7 +122,7 @@ export async function loadStruttura(){
   await Promise.all([...mods].map(m=>modulo(m).catch(()=>{})));
   // domande e casi nella bozza (o la vista aperta): servono quesiti dei corsi a quiz e casi completi per i controlli
   if(V.sx.sel==='dc'||rowsOf().some(r=>r.ambito==='domande'||r.ambito==='casi'))await Promise.all([quizFiles(),casiFiles()]).catch(()=>{});}
- if(V.tab==='str'||V.tab==='uni'||ente&&V.tab==='enti')H.render(); // l'editor delle galassie (V.tab 'ed') disegna da sé dopo il caricamento
+ if(V.tab==='str'||V.tab==='uni'||V.tab==='ed'||ente&&V.tab==='enti')H.render(); // v0.243.0: anche l'editor delle galassie dopo un salvataggio
 }
 
 /* ---------- differenze e controlli ---------- */
@@ -291,7 +291,7 @@ const opt=(v,t,cur)=>`<option value="${H.esc(v)}"${v===cur?' selected':''}>${H.e
 const ck=(name,label,on,dis)=>`<label class="ck"><input type="checkbox" name="${name}"${on?' checked':''}${dis?' disabled':''}> ${H.esc(label)}</label>`;
 function templ(mod,tipo){for(const c of F.mappa.corsi){if(c.modulo!==mod)continue;for(const p of c.pianeti)for(const s of p.satelliti)for(const ps of s.passi||[])if(ps.tipo===tipo)return ps;}return null;}
 function valori(mod,tipo,campo){const v=new Set();for(const c of F.mappa.corsi){if(c.modulo!==mod)continue;for(const p of c.pianeti)for(const s of p.satelliti)for(const ps of s.passi||[])if(ps.tipo===tipo)for(const x of ps[campo]||[])v.add(x);}return [...v];}
-function formHtml(E){
+export function formHtml(E){ // v0.242.0: anche nel pannello dell'editor delle galassie (admin/editor.js)
  if(E.kind)return dqFormHtml(E);
  const esc=H.esc,W=vista(),x=W.I.get(E.id),T={corso:'corso',pianeta:'pianeta',satellite:'satellite',passo:'passo'}[E.tipo];
  if(E.amb==='catalogo')return catForm(E,W);
@@ -361,7 +361,7 @@ function percForm(E,W){
 
 /* ---------- apertura del modulo ---------- */
 const KEEP={corso:['nome','in_arrivo','opzioni'],pianeta:['nome','genitore','titolo'],satellite:['nome','genitore','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi','n','tipo','aspetto']};
-function openEdit(amb,id){
+export function openEdit(amb,id){
  const W=vista(),x=W.I.get(id);if(!x)return;
  const E={amb,id,tipo:x.tipo,nuovo:!!rowOf('mappa',id)?.nuovo,par:x.par?.id||'',f:{}};
  if(amb==='mappa'){for(const k of KEEP[x.tipo])if(x.n[k]!==undefined)E.f[k]=clone(x.n[k]);if(x.par)E.f.genitore=x.par.id;}
@@ -371,7 +371,7 @@ function openEdit(amb,id){
  const c=corsoDi(W.I,id);if(c&&TIPI[c.modulo]&&!F.mod[c.modulo])modulo(c.modulo).then(()=>{if(S().edit===E)redraw();}).catch(()=>{});
  redraw(true);
 }
-function openNew(tipo,par){
+export function openNew(tipo,par){
  const W=vista(),p=par?W.I.get(par):null,c=tipo==='corso'?null:corsoDi(W.I,par),E={amb:'mappa',tipo,nuovo:true,par:par||'',id:'',f:{}};
  if(tipo==='corso')E.f={modulo:S().ente?'quiz':'corpo'};
  if(tipo==='pianeta'||tipo==='satellite')E.f={genitore:par};
@@ -551,7 +551,10 @@ export async function strutturaSubmit(form){
  H.say('Salvo…');
  const {error}=await rpcN('dextera_admin_nodo_salva',row);
  if(error){H.status(errS(error),true);return;}
- const id=row.p_id;X.edit=null;await loadStruttura();
+ const id=row.p_id,dopo=E.dopo;X.edit=null;
+ // v0.243.0: l'editor delle galassie mette l'elemento nuovo nella galassia, al posto scelto (E.dopo)
+ if(dopo){try{await dopo(id,row);}catch(e){H.status(errS(e),true);}}
+ await loadStruttura();
  H.say('Salvato nella bozza: ricordati di pubblicare.');
  document.querySelector(`[data-a=sxedit][data-amb="${CSS.escape(row.p_ambito)}"][data-id="${CSS.escape(id)}"]`)?.focus();
 }

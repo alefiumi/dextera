@@ -1,0 +1,46 @@
+/* v0.242.0 (editor delle galassie, fase E1): stile della mappa del percorso (mappa-disegno.js), tolto da style.css e usato
+   anche dal gestionale (admin/index.html). L'app lo carica prima di style.css: le regole dell'impaginazione (.pmain .map…) restano lì. */
+/* mappa navigabile (v0.105.0): altezza fissa (il disegno si adatta con la vista), pulsanti dello zoom e suggerimento sopra */
+.mapw{position:relative;width:100%;max-width:560px;margin:0 auto}
+.mapbar{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:40px}
+.mapz{flex:none;display:flex;gap:6px;margin-left:auto}
+.mapz button{width:44px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 22px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mapw.fit .mapz{visibility:hidden}
+/* universo sul telefono (v0.109.0): riquadro alto quanto lo schermo, così si vedono tutti i corsi */
+.mapz button:disabled{opacity:.4;cursor:default}.mapz button:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+.maph{flex:1;min-width:0;margin:0;color:var(--mut);font-size:12.5px;line-height:1.3}
+.map.grab{cursor:grabbing}
+/* mappa: fondo scuro in tutti e due i temi, contrasti ≥ 3:1 per i simboli e ≥ 4,5:1 per il testo */
+.map{display:block;width:100%;max-width:480px;margin:8px auto;background:#121833;border-radius:18px}
+.map a{cursor:pointer;outline:none}.map .hit{fill:transparent}
+.map a:focus-visible .hit{stroke:#fff;stroke-width:2.5}
+.map .stars circle{fill:#fff}
+.map .orbit{fill:none;stroke:#4a568f;stroke-width:1;stroke-dasharray:2 4}
+.map .link{stroke:#8b97c0;stroke-width:1.5;stroke-dasharray:4 4}
+.map .moon{fill:#4a5275;stroke:#9aa5cf;stroke-width:1.2}
+.map .selr{fill:none;stroke:#fff;stroke-width:2}
+.map .lab{fill:#eef1ff;font:600 13px system-ui,sans-serif;paint-order:stroke;stroke:#0c1029;stroke-width:3px;stroke-linejoin:round}
+.map .lab.in{fill:#0c1029;stroke:none;font-size:12.5px;font-weight:700}
+.map .lab.big{font-size:15px;font-weight:700}.map .lab.sm{font-size:8.5px;stroke-width:2px}
+/* galassia (v0.105.0): bracci a spirale e nebulose sul fondo; lune con il nome che si legge ingrandendo */
+.map .galaxy .arms circle{fill:#dfe4ff}.map .zl{opacity:0;transition:opacity .2s}.map.z2 .zl{opacity:1}
+.map a.mo{pointer-events:none}.map.z2 a.mo{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.map .zl{transition:none}}
+.map .lab.dim{fill:#b9c0e0}
+.map .wd{fill:#c3c9e6;font:12px system-ui,sans-serif;paint-order:stroke;stroke:#0c1029;stroke-width:3px;stroke-linejoin:round}
+.map a:hover .hit{fill:#ffffff10}
+.map .star,.path .star{fill:#fde047;color:#b45309;font-size:16px}
+.map .star{font-size:18px}
+.sy.nuovo{fill:#4a5275;stroke:#9aa5cf}.sy.orb{fill:#121833;stroke:#5eead4}.sy.acc{fill:#f0c75e;stroke:#f0c75e}
+/* ripasso (fase 2): da ripassare = pieno arancio spento con l'orologio; brillante = pieno dorato con i raggi */
+.sy.rip{fill:#d9822b;stroke:#f3b46b;stroke-width:1.5}.clk{stroke:#121833;stroke-width:2;stroke-linecap:round}
+.rays line{stroke:#fde68a;stroke-width:1.6;stroke-linecap:round}.rays.big line{stroke-width:2.4}
+.si{flex:none;background:#121833;border-radius:50%}
+.map .enter{animation:orbIn .6s ease-out;transform-origin:180px 200px}
+@keyframes orbIn{from{opacity:0;transform:rotate(-12deg) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.map .enter{animation:none}}
+/* ===== v0.117.0: segni dei corsi nell'universo (🚀 corso aperto, 🔖 corsi scelti) al posto del cerchio bianco ===== */
+.map .umark circle{fill:#0b1030;stroke:#fbbf24;stroke-width:1.5;opacity:.92}
+.map .umark.ucur circle{fill:#1e1b4b;stroke:#fff;stroke-width:2}
+.map .umark text{pointer-events:none}
+.map text.calk{font-size:15px;pointer-events:none}

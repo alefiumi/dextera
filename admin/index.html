@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#312e81">
 <link rel="icon" href="../icons/icon-192.png" type="image/png">
 <script src="../js/tema.js"></script>
+<link rel="stylesheet" href="../css/mappa.css">
 <style>
 /* Stessi colori dell'app (css/style.css), chiaro e scuro; --edge = bordi dei campi con contrasto 3:1 (WCAG 1.4.11) */
 :root{--bg:#f6f4ef;--card:#fff;--ink:#1f2a30;--mut:#5d6970;--acc:#0f766e;--on-acc:#fff;--ok:#15803d;--bad:#b91c1c;--warn:#92400e;--line:#e3ded2;--edge:#8a8272;--chip:#efece4;--ind:#312e81;--sh:0 1px 2px #0000000d,0 6px 20px #0000000f}
@@ -284,6 +285,19 @@ details.dxramo{border:1px solid var(--line);border-radius:14px;padding:8px 12px;
 .lgs .lgb{font-size:1.15rem;line-height:1.6;overflow-wrap:anywhere}.lgs .lgb p{margin:0 0 .8em}.lgs .lgb :is(ul,ol){margin:0 0 .8em;padding-left:1.3em}
 .lgs.lunga .lgb{font-size:1.05rem}.lgs.m-piccolo .lgb{font-size:1rem}.lgs.m-grande .lgb{font-size:1.3rem}.lgs.lunga.m-piccolo .lgb{font-size:.95rem}.lgs.lunga.m-grande .lgb{font-size:1.2rem}
 .lgl{font-size:.85em;color:var(--mut);margin:8px 0 0}
+/* v0.242.0: 🪄 Editor delle galassie (admin/editor.js); la mappa usa ../css/mappa.css come l'app */
+.edcols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:1100px){.edcols{grid-template-columns:minmax(0,1fr) 22rem;align-items:start}.edpan{position:sticky;top:12px}}
+.edmap .map{display:block;width:100%;height:min(70vh,640px);max-width:none;margin:0;border-radius:18px;user-select:none;-webkit-user-select:none;background:radial-gradient(120% 90% at 50% 40%,#232c63 0%,#151b3d 55%,#0c1029 100%)}
+.edmap{max-width:none}
+.edcr ol{list-style:none;display:flex;flex-wrap:wrap;gap:4px 6px;margin:0;padding:0;font-size:.95rem}
+.edcr li+li::before{content:'›';margin-right:6px;color:var(--mut)}
+.edcr [aria-current]{font-weight:700}
+.edk{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.edtree,.edtree ul{list-style:none;margin:0;padding-left:1.1rem}.edtree{padding-left:0}
+.edtree li{margin:6px 0}.edtree .lnk{min-height:32px;text-align:left}.edtree .lnk.on{background:var(--chip);border-radius:6px;padding:0 4px}
+.eddl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;margin:0}.eddl dt{color:var(--mut);font-size:.9rem}.eddl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.eddl ol,.eddl ul{margin:0;padding-left:1.2rem}
 </style>
 </head>
 <body>

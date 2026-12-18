@@ -122,7 +122,7 @@ export async function loadStruttura(){
   await Promise.all([...mods].map(m=>modulo(m).catch(()=>{})));
   // domande e casi nella bozza (o la vista aperta): servono quesiti dei corsi a quiz e casi completi per i controlli
   if(V.sx.sel==='dc'||rowsOf().some(r=>r.ambito==='domande'||r.ambito==='casi'))await Promise.all([quizFiles(),casiFiles()]).catch(()=>{});}
- if(V.tab==='str'||V.tab==='uni'||ente&&V.tab==='enti')H.render();
+ if(V.tab==='str'||V.tab==='uni'||ente&&V.tab==='enti')H.render(); // l'editor delle galassie (V.tab 'ed') disegna da sé dopo il caricamento
 }
 
 /* ---------- differenze e controlli ---------- */

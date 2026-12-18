@@ -23,6 +23,7 @@ import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit} fro
 import {initOfferta} from './offerta.js';
 import {initCalendario,loadCalendario,calendarioHtml,calendarioChange,calendarioClick,calendarioSubmit,isCalForm} from './calendario.js'; // v0.227.0
 import {initReel,loadReel,reelHtml,reelChange,reelClick,reelSubmit,isReelForm} from './reel.js'; // v0.232.0
+import {initEditor,loadEditor,editorHtml,editorDopo,editorClick,editorChange,editorMapClick} from './editor.js'; // v0.242.0: editor delle galassie
 import {initCorsoSchede,loadCorsoSchede,corsoSchedeHtml,corsoSchedeChange,corsoSchedeClick} from './corso-schede.js'; // v0.233.0
 import {initProdotti,loadProdotti,prodottiHtml,prodottiChange,prodottiClick,prodottiSubmit,stripeRitorno} from './prodotti.js';
 import {initScambio} from './scambio.js';
@@ -52,7 +53,7 @@ const PK='dextera-admin';
 const pref=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){return {};}})();
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V.filt,rf:V.rf}));}catch(e){}};
 
-const TABS=['perm','dash','uni','cal','reel','sch','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','prod','dex','reg','msg','log','arc'];
+const TABS=['perm','dash','uni','cal','reel','sch','ed','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','prod','dex','reg','msg','log','arc'];
 const V={sb:null,user:null,tab:TABS.includes(pref.tab)?pref.tab:'dash',chosen:TABS.includes(pref.tab),g2:null,teacher:false,menu:false,filt:['aperta','risolta','scartata','tutte'].includes(pref.filt)?pref.filt:'aperta',
  q:'',res:null,sel:null,det:null,seg:null,conta:null,percorsi:{},busy:false,
  rf:['proposta','accettata','entrata','respinta','annullata','tutte'].includes(pref.rf)?pref.rf:'proposta',rq:'',rev:null,rconta:null,staff:null,cver:null,acc:null,rg:null,st:null,sbl:null};
@@ -221,6 +222,7 @@ async function checkStaff(){
  if(V.tab==='cal')loadCalendario();
  if(V.tab==='reel')loadReel();
  if(V.tab==='sch')loadCorsoSchede();
+ if(V.tab==='ed')loadEditor();
  if(V.tab==='dex')loadDex();
 }
 function showNo(t){
@@ -243,14 +245,14 @@ const pName=id=>id==='tutto'?'Tutto':V.percorsi[id]||id;
 function render(){
  // i riquadri che arrivano dopo (accesso, accessi ai contenuti…) ridisegnano la pagina: il fuoco torna dove era
  const ae=document.activeElement,fid=ae&&ae!==document.body&&$('vista').contains(ae)?ae.id:'',h2=!fid&&ae&&ae.tagName==='H2'&&$('pan')?.querySelector('h2')===ae;
- draw();
+ draw();if(V.tab==='ed')editorDopo(); // v0.242.0: navigazione della mappa dell'editor
  if(h2){const h=$('pan')?.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}return;}
  if(fid&&(!document.activeElement||document.activeElement===document.body)){const e=$(fid);if(e){if(!e.hasAttribute('tabindex')&&e.tabIndex<0)e.tabIndex=-1;e.focus({preventScroll:true});}}
 }
 // v0.193.0 (scelta dell'autore del 16/12/2026): «Universo» = che cosa si offre e a chi (catalogo di Dextera ed enti, iscrizioni, pacchetti);
 // «Contenuti» = come sono fatti (Struttura resta il laboratorio dove si creano galassie, sistemi, pianeti…)
 const NAV=[['Panoramica',[['dash','📊','Cruscotto']]],['Universo',[['uni','🌌','Universo'],['enti','🏢','Enti'],['isc','🎓','Iscrizioni'],['pk','📦','Pacchetti'],['prod','🏷','Prodotti'],['cal','📅','Calendario'],['reel','🎬','Reel']]],
- ['Contenuti',[['str','🧭','Struttura'],['sch','📖','Schede'],['studia','📚','Studia'],['rev','✍️','Revisioni'],['segn','🚩','Segnalazioni'],['dex','🪐','DEX'],['reg','⚙️','Regole e badge']]],
+ ['Contenuti',[['ed','🪄','Editor delle galassie'],['str','🧭','Struttura'],['sch','📖','Schede'],['studia','📚','Studia'],['rev','✍️','Revisioni'],['segn','🚩','Segnalazioni'],['dex','🪐','DEX'],['reg','⚙️','Regole e badge']]],
  ['Persone',[['utenti','👥','Utenti'],['nacc','➕','Nuovi account'],['classi','🏫','Classi'],['doc','📄','Documenti'],['att','🏅','Attestati'],['cas','🏠','Casate'],['stag','📅','Stagioni']]],
  ['Comunicazione',[['msg','✉️','Messaggi'],['log','📜','Registro']]],
  ['Archivio',[['arc','🗄','Archivio e cestino']]],
@@ -387,7 +389,7 @@ function draw(){
  const em=ridotto()&&V.tab==='enti'?enteMenu():null,es=em?.open?em.items.find(x=>x[0]===em.sub):null;
  const cur=ridotto()&&CORSO_TABS[V.tab]?TNAME[V.tab]:ridotto()?(V.tab==='enti'?(es?es[1]+' '+(em.nome?em.nome+' · ':'')+es[2]:'🏢 '+(V.enteStaff?.length===1?'Il mio ente':'I miei enti')):'🏫 Le mie classi'):TNAME[V.tab]||'';
  const body=ridotto()&&CORSO_TABS[V.tab]&&haCorso(V.tab)?(V.tab==='cal'?calendarioHtml():V.tab==='reel'?reelHtml():corsoSchedeHtml()):ridotto()?(V.tab==='enti'?entiHtml():classiHtml()):V.tab==='enti'?entiHtml():V.tab==='uni'?universoHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
-  :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='prod'?prodottiHtml(prodHtml):V.tab==='cal'?calendarioHtml():V.tab==='reel'?reelHtml():V.tab==='sch'?corsoSchedeHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():V.tab==='arc'?archivioHtml():V.tab==='perm'?permessiHtml(TNAME):segHtml();
+  :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='prod'?prodottiHtml(prodHtml):V.tab==='cal'?calendarioHtml():V.tab==='reel'?reelHtml():V.tab==='sch'?corsoSchedeHtml():V.tab==='ed'?editorHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():V.tab==='arc'?archivioHtml():V.tab==='perm'?permessiHtml(TNAME):segHtml();
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
   <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>{const M=k.slice(0,3),x=k.slice(3),on=M==='es:'?V.tab==='enti'&&V.en?.sub===x:M==='eo:'?V.tab==='enti'&&V.en?.open===x:V.tab===k;
    return `<li><button ${M==='es:'?`data-a="esub" data-v="${esc(x)}"`:M==='eo:'?`data-a="eopen" data-id="${esc(x)}"`:`data-a="tab" data-v="${k}"`} aria-pressed="${on}"${on?' aria-current="page"':''}><span class="nic" aria-hidden="true">${ic}</span><span class="nt">${esc(t)}</span>${navExtra(k)}</button></li>`;}).join('')}</ul>`).join('')}
@@ -1022,7 +1024,8 @@ document.addEventListener('change',e=>{
  const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
 });
 
-document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(V.tab==='sch'){if(!corsoSchedeChange(e.target))strutturaChange(e.target);return;} // v0.233.0
+document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(V.tab==='ed'&&editorChange(e.target))return; // v0.242.0
+if(V.tab==='sch'){if(!corsoSchedeChange(e.target))strutturaChange(e.target);return;} // v0.233.0
  if(V.tab==='cal'&&calendarioChange(e.target))return;if(V.tab==='reel'&&reelChange(e.target))return;if(V.tab==='prod'&&prodottiChange(e.target))return;if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaChange(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='dex'&&e.target.matches){dexToggle(e.target);return;}if((V.tab==='str'||V.tab==='enti'&&V.sx?.ente)&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
 document.addEventListener('input',e=>{if(archivioInput(e.target))return;if(V.tab==='sch'){strutturaInput(e.target);return;}
@@ -1067,6 +1070,7 @@ document.addEventListener('submit',async e=>{
  if(f.dataset.f){e.preventDefault();saveReport(f);}
 });
 document.addEventListener('click',async e=>{
+ if(V.tab==='ed'&&editorMapClick(e))return; // v0.242.0: tocco sulla mappa dell'editor
  const b=e.target.closest('[data-a]');if(!b||b.closest('dialog'))return;
  const a=b.dataset.a;
  if(a==='guida'){runGuida('rivista');return;}
@@ -1078,6 +1082,7 @@ document.addEventListener('click',async e=>{
  if(a.startsWith('pm')){e.preventDefault();await permessiClick(a,b);return;}
  if(a.startsWith('evx')){e.preventDefault();await eventiClick(a,b);return;}
  if(a.startsWith('sd')){e.preventDefault();await studClick(a,b);return;}
+ if(a.startsWith('gx')&&V.tab==='ed'){e.preventDefault();await editorClick(a,b);return;} // v0.242.0
  if(a.startsWith('g2')){e.preventDefault();await lmsClick(a,b);return;}
  if(a.startsWith('na')){e.preventDefault();await accountClick(a,b);return;}
  if(a.startsWith('is')){e.preventDefault();await iscrClick(a,b);return;}
@@ -1129,7 +1134,7 @@ async function goTab(t,o={}){
  if(t==='enti'&&o.nuovo){if(!V.en)V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false,sub:'gen'};V.en.edit={};}
  render();
   if(V.tab==='dash')loadDash();if(V.tab==='utenti')openUtenti();if(V.tab==='nacc')loadAccount();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi'&&(!V.cls||V.cls.list==null))loadClassi();if(V.tab==='enti'&&(!V.en||V.en.list==null))loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();
-  if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&(!V.st||V.st.ente)){V.stEnte=null;loadStudia();}if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='prod')loadProdotti(loadStudia);if(V.tab==='cal')loadCalendario();if(V.tab==='reel')loadReel();if(V.tab==='sch')loadCorsoSchede();if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
+  if(V.tab==='segn'&&!V.seg)loadSeg();if(V.tab==='rev'&&!V.rev)loadRev();if(V.tab==='utenti'&&!V.staff&&!V.segr)loadStaff();if(V.tab==='reg'&&!V.rg)loadReg();if(V.tab==='studia'&&(!V.st||V.st.ente)){V.stEnte=null;loadStudia();}if(V.tab==='str'&&!V.sx)loadStruttura();if(V.tab==='pk'&&!V.pk)loadPacchetti();if(V.tab==='prod')loadProdotti(loadStudia);if(V.tab==='cal')loadCalendario();if(V.tab==='reel')loadReel();if(V.tab==='sch')loadCorsoSchede();if(V.tab==='ed')loadEditor();if(V.tab==='dex'&&!V.dx)loadDex();if(V.tab==='msg'&&!V.msg?.list)loadMessaggi();
  if(t==='uni'){if(V.uv)V.uv.enti=null;await loadUniverso();}
  if(t==='arc')loadArchivio();
  if(t==='enti'&&o.ente)await openEnte(o.ente,o.sub);
@@ -1157,6 +1162,7 @@ initOfferta({V,esc,render:()=>render(),status,say,errText});
 initCalendario({V,esc,render:()=>render(),status,say,errText}); // v0.227.0
 initReel({V,esc,render:()=>render(),status,say,errText}); // v0.232.0
 initCorsoSchede({V,esc,render:()=>render(),status,say,errText}); // v0.233.0
+initEditor({V,esc,render:()=>render(),status,say}); // v0.242.0
 initProdotti({V,esc,render:()=>render(),status,say,errText,dt:(x)=>dt(x),goTab:(t,o)=>goTab(t,o)});
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
 initLms({V,$,esc,day,dt,N,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});

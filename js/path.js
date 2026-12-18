@@ -21,6 +21,7 @@ import {VP,vpLoad,vpPer,prezzoHtml,openAcquisto,acqLoad} from './acquisti.js'; /
 import {offerteCorso,loadSblocchi} from './sblocchi.js'; // v0.226.0: sistemi a pagamento a parte
 import {lezioniDi,fase,apreTxt,quandoTxt,scaricaIcs,loadCalendario,ora} from './calendario.js'; // v0.228.0: lezioni dal vivo e sblocco per data
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
+import {usaFonte,sym,symIcon,lines,svgText,planetBody,glowTxt,sun,shortTxt,hash,rnd,onEll,ell,galaxy,moons,WIDEQ,wide,mapFocus,ubox,setUbox,universeSvg,systemSvg,planetSvg} from './mappa-disegno.js'; // v0.242.0: disegno della mappa in comune con il gestionale
 import {openCarosello} from './carosello.js'; // v0.229.0: «Leggi e guarda» a schede
 import {videoInfo,refreshVideo,videoFresco} from './video.js'; // v0.231.0: video delle schede (id di YouTube dal server)
 import {reelInfo,refreshReel,reelFresco,openReel,setReelChange} from './reel.js'; // v0.232.0: reel verticali della galassia
@@ -31,6 +32,9 @@ export const giorni=n=>(n||0)===1?'1 giorno di fila':`${n||0} giorni di fila`;
 let ui={lvl:'sistema',p:'',s:'',mode:'mappa',c:''};
 try{ui={...ui,...JSON.parse(localStorage.getItem(UK)||'{}')};}catch(e){}
 P.setCorso(ui.c); // corso aperto (ui.c, '' = quello del percorso pubblicato)
+export {sym};
+// fonte del disegno della mappa (mappa-disegno.js): percorso.js con il calendario e le scelte di «Cosa studi?»
+usaFonte({__proto__:P,apreTxt,mieiCorsi:()=>S.studio?.corsi?.length,arr:()=>ui.arr,mappaCorsi:()=>app.MAPPA.corsi});
 const keep=()=>{try{localStorage.setItem(UK,JSON.stringify(ui));}catch(e){}};
 let hooks={useMod:()=>{},setTab:()=>{},play3d:()=>{}};
 // ui.js passa useMod e setTab (niente import circolari)
@@ -94,82 +98,10 @@ function ammCard(C){
 }
 // nome del percorso aperto (catalogo di index.json)
 const pName=()=>(P.percorsiCat().find(x=>x.id===P.percorsoId())||{nome:app.PERCORSO?.nome||'Percorso completo'}).nome;
-// simboli degli stati (oltre al colore e alla parola): cerchio vuoto, anello, pieno; pieno con l'orologio (da ripassare),
-// pieno con i raggi (brillante)
-const RAYS=(cx,cy,r)=>[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${(cx+c*(r+2)).toFixed(1)}" y1="${(cy+s*(r+2)).toFixed(1)}" x2="${(cx+c*(r+5)).toFixed(1)}" y2="${(cy+s*(r+5)).toFixed(1)}"/>`;}).join('');
-const CLOCK=(cx,cy,r)=>`<path class="clk" d="M${cx} ${cy-r*.6}V${cy}l${r*.45} ${r*.3}" fill="none"/>`;
-export function sym(st,r=9,cx=0,cy=0){
- if(st==='brillante')return `<g class="rays">${RAYS(cx,cy,r-3)}</g><circle class="sy acc" cx="${cx}" cy="${cy}" r="${r-3}"/>`;
- if(st==='ripassare')return `<circle class="sy rip" cx="${cx}" cy="${cy}" r="${r}"/>${CLOCK(cx,cy,r)}`;
- if(st==='acceso')return `<circle class="sy acc" cx="${cx}" cy="${cy}" r="${r}"/>`;
- if(st==='orbita')return `<circle class="sy orb" cx="${cx}" cy="${cy}" r="${r-2}" stroke-width="4"/>`;
- return `<circle class="sy nuovo" cx="${cx}" cy="${cy}" r="${r-1}" stroke-width="2"/>`;
-}
-const symIcon=st=>`<svg class="si" viewBox="-11 -11 22 22" width="22" height="22" aria-hidden="true">${sym(st)}</svg>`;
-// testo su più righe nell'SVG (al massimo ~16 caratteri per riga)
-function lines(t,max=16){const w=String(t).split(' '),out=[''];for(const x of w){if((out.at(-1)+' '+x).trim().length>max&&out.at(-1))out.push(x);else out[out.length-1]=(out.at(-1)+' '+x).trim();}return out;}
-const svgText=(x,y,t,cls,max,lh=14)=>lines(t,max).map((l,i)=>`<text x="${x}" y="${y+i*lh}" text-anchor="middle" class="${cls}">${esc(l)}</text>`).join('');
 
 /* ---------- disegno ----------
    Due zone: .pmain (briciole e mappa, o l'elenco) e .pside (Continua, giorno, riquadro del livello o i passi del satellite).
    Telefono: una sotto l'altra, la mappa intera nello schermo. Computer in orizzontale: mappa a sinistra, riquadro a destra. */
-// stelle del fondo: sempre le stesse (generatore pseudo-casuale con seme fisso), niente movimento; anche fuori dal viewBox,
-// così sul computer (riquadro più largo del disegno) il cielo riempie tutto il riquadro
-function stars(w,h,n,seed=7){let x=seed,o='';const r=()=>(x=(x*16807)%2147483647)/2147483647;
- for(let i=0;i<n;i++)o+=`<circle cx="${(r()*w*3-w).toFixed(1)}" cy="${(r()*h*1.6-h*.3).toFixed(1)}" r="${(r()*1.1+.3).toFixed(2)}" opacity="${(r()*.6+.25).toFixed(2)}"/>`;
- return `<g class="stars" aria-hidden="true">${o}</g>`;}
-// sfumature dei corpi celesti (luce dall'alto a sinistra) e alone
-// colori dei pianeti: una famiglia per ogni sole (stesso ordine di SUNS), un tono diverso per ogni pianeta del corso; sempre colorati,
-// anche «da iniziare» (solo più scuri). Corpo (sole giallo): toni caldi senza l'oro dei satelliti accesi; neurologia (sole lilla): viola
-const PCS=[
- [['#fdba74','#ea580c'],['#fda4af','#e11d48'],['#f0b48a','#9a3412'],['#fcd34d','#b45309'],['#f9a8d4','#be185d']],
- [['#ddd6fe','#7c3aed'],['#f5d0fe','#a21caf'],['#c7d2fe','#4338ca'],['#f0c6e8','#9d2b7a'],['#e9d5ff','#6b21a8']],
- [['#fecaca','#dc2626'],['#fda4af','#be123c'],['#fdba74','#c2410c'],['#f9a8d4','#9d174d'],['#fca5a5','#7f1d1d']],
- [['#bfdbfe','#2563eb'],['#a5f3fc','#0891b2'],['#c7d2fe','#4f46e5'],['#99f6e4','#0f766e'],['#93c5fd','#1e3a8a']],
- [['#bbf7d0','#16a34a'],['#d9f99d','#65a30d'],['#99f6e4','#0d9488'],['#a7f3d0','#047857'],['#fef08a','#a16207']],
- [['#fbcfe8','#db2777'],['#f5d0fe','#c026d3'],['#fecdd3','#e11d48'],['#f9a8d4','#9d174d'],['#fde2f3','#be185d']],
- [['#a5f3fc','#0891b2'],['#bae6fd','#0284c7'],['#99f6e4','#0f766e'],['#cffafe','#155e75'],['#c7d2fe','#4338ca']],
- [['#fed7aa','#ea580c'],['#fdba74','#c2410c'],['#fecaca','#b91c1c'],['#fde68a','#b45309'],['#ffedd5','#9a3412']],
- [['#d9f99d','#65a30d'],['#bbf7d0','#16a34a'],['#fef08a','#a16207'],['#a7f3d0','#047857'],['#ecfccb','#3f6212']],
- [['#e2e8f0','#475569'],['#e0e7ff','#4f46e5'],['#f1f5f9','#334155'],['#dbeafe','#1e40af'],['#f5f5f4','#57534e']],
- [['#c7d2fe','#4f46e5'],['#bfdbfe','#1d4ed8'],['#ddd6fe','#6d28d9'],['#a5b4fc','#3730a3'],['#e0e7ff','#4338ca']],
- [['#f5d0fe','#c026d3'],['#fbcfe8','#db2777'],['#e9d5ff','#9333ea'],['#f0abfc','#a21caf'],['#fae8ff','#86198f']],
- [['#99f6e4','#0d9488'],['#a7f3d0','#059669'],['#a5f3fc','#0e7490'],['#ccfbf1','#115e59'],['#bbf7d0','#15803d']],
- [['#fecdd3','#e11d48'],['#fed7aa','#ea580c'],['#fda4af','#be123c'],['#fbcfe8','#be185d'],['#ffe4e6','#9f1239']],
- [['#bae6fd','#0284c7'],['#bfdbfe','#2563eb'],['#a5f3fc','#0891b2'],['#c7d2fe','#4f46e5'],['#e0f2fe','#075985']],
- [['#fef08a','#ca8a04'],['#fde68a','#b45309'],['#fed7aa','#c2410c'],['#d9f99d','#65a30d'],['#fef9c3','#854d0e']]];
-// sole di ogni corso nel colore del suo satellite nel logo di avvio (COLORI in logo.js, stessa posizione in mappa.json): corpo giallo,
-// neurologia viola, poi rosso, azzurro, verde, rosa, ciano, arancio, lime, argento, indaco, poi i 5 sistemi del Corso Standard ABA (fucsia, verde acqua, rosa, celeste, oro): 16 colori diversi, uno per corso di mappa.json, così dentro
-// un percorso non ci sono due corsi dello stesso colore (testi.py controlla che i corsi non siano più di 16: oltre, aggiungi colori qui, in PCS e in COLORI)
-const SUNS=[['#fff3c4','#f6b93b','#e07b12'],['#ede9fe','#a78bfa','#6d28d9'],['#fee2e2','#f87171','#b91c1c'],['#dbeafe','#60a5fa','#1d4ed8'],['#d1fae5','#34d399','#047857'],
- ['#fce7f3','#f472b6','#be185d'],['#cffafe','#22d3ee','#0e7490'],['#ffedd5','#fb923c','#c2410c'],['#ecfccb','#a3e635','#4d7c0f'],['#f8fafc','#cbd5e1','#64748b'],['#e0e7ff','#818cf8','#4338ca'],
- ['#fae8ff','#e879f9','#a21caf'],['#ccfbf1','#2dd4bf','#0f766e'],['#ffe4e6','#fb7185','#be123c'],['#e0f2fe','#38bdf8','#0369a1'],['#fef9c3','#facc15','#a16207']];
-const sunIdx=c=>Math.max(0,app.MAPPA.corsi.indexOf(c))%SUNS.length;
-const DEFS=`<defs>${SUNS.map(([a,b,c],i)=>`<radialGradient id="gsun${i}" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient><radialGradient id="ghs${i}"><stop offset=".55" stop-color="${b}" stop-opacity=".35"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`).join('')}
- <radialGradient id="gcore"><stop offset="0" stop-color="#fff4d6" stop-opacity=".55"/><stop offset=".35" stop-color="#c4b5fd" stop-opacity=".22"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
- ${['#8b5cf6','#3b82f6','#ec4899'].map((c,k)=>`<radialGradient id="gneb${k}"><stop offset="0" stop-color="${c}" stop-opacity=".16"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}
- <radialGradient id="ghalo"><stop offset=".55" stop-color="#f6b93b" stop-opacity=".35"/><stop offset="1" stop-color="#f6b93b" stop-opacity="0"/></radialGradient>
- <radialGradient id="glit" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#f0b429"/></radialGradient>
- <radialGradient id="goff" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#6b7499"/><stop offset="1" stop-color="#363d5e"/></radialGradient>
- ${PCS.flatMap((F,f)=>F.map(([a,b],k)=>`<radialGradient id="gp${f}-${k}" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient><radialGradient id="gh${f}-${k}"><stop offset=".45" stop-color="${a}" stop-opacity=".55"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`)).join('')}</defs>`;
-const svgOpen=(h,label,w=360)=>`<svg class="map" viewBox="0 0 ${w} ${h}" role="group" aria-label="${esc(label)}">${DEFS}${stars(w,h,Math.round(w*h/500))}`;
-// colore del pianeta: famiglia del sole del suo corso, tono dalla posizione nel corso
-const pcol=pl=>{const c=P.corsoOf(pl),F=PCS[sunIdx(c)];return sunIdx(c)+'-'+Math.max(0,P.pianeti(c).indexOf(pl))%F.length;};
-// pianeta con la sua luce (planetGlow in percorso.js): da iniziare colorato ma scuro (velo) e senza alone; poi l'alone cresce e
-// il velo si toglie man mano che si avanza; dopo l'esame cala piano piano quando si avvicina il ripasso; orologio se da ripassare
-function planetBody(pl,x,y,r){
- const g=P.planetGlow(pl),v=g.v,f=n=>n.toFixed(2),i=pcol(pl);
- const halo=v>0?`<circle cx="${x}" cy="${y}" r="${f(r*(1.35+.75*v))}" fill="url(#gh${i})" opacity="${f(.25+.75*v)}"/>`:'';
- const body=`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gp${i})"/>`;
- const veil=g.st==='nuovo'?.32:.4*(1-v),vl=veil>.01?`<circle cx="${x}" cy="${y}" r="${r}" fill="#05071a" opacity="${f(veil)}"/>`:'';
- const ring=g.st==='esperto'&&v>.9?`<circle cx="${x}" cy="${y}" r="${f(r+3)}" fill="none" stroke="#fde68a" stroke-opacity=".7" stroke-width="1.2"/>`:'';
- const cr=Math.max(5,r*.32),cx=f(x+r*.72),cy=f(y-r*.72);
- const clk=g.st==='ripassare'&&r>=10?`<circle cx="${cx}" cy="${cy}" r="${f(cr)}" class="sy rip"/>${CLOCK(+cx,+cy,cr-1)}`:'';
- return halo+body+vl+ring+clk;
-}
-// testo della luce di un pianeta per le etichette e il lettore di schermo
-const glowTxt=g=>g.st==='corso'?`${P.PSTATI.corso} · ${Math.round(g.p*100)}%`:P.PSTATI[g.st];
-const sun=(x,y,r,c)=>{const i=sunIdx(c);return `<circle cx="${x}" cy="${y}" r="${r*1.9}" fill="url(#ghs${i})"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gsun${i})"/>`;};
 
 // avviso dei passi fatti e dei satelliti accesi: uno o due per nome, di più in un riassunto breve
 function rwText(rw){
@@ -429,7 +361,6 @@ async function apriReel(){
 /* v0.228.0 (Corso Standard ABA, fase 4, calendario.js): riquadro «Prossima lezione» nella galassia (livelli galassia e sistema), solo per chi è in
    una classe della galassia aperta. «Collegati» quando il server dà il link (da 30 minuti prima alla fine), «Guarda la registrazione» dopo,
    «Aggiungi al calendario» con un file .ics fatto nell'app (senza il link della live, che resta nell'app). */
-const shortTxt=t=>Number.isFinite(t)?apreTxt(t).replace(/ alle .*/,''):'quando sarà fissata la data';
 const satsLez=n=>{const o=[];for(const c of P.corsi())for(const p of P.pianeti(c))for(const s of P.satelliti(p,c))if(+s.lezione===n)o.push(s.nome);return o;};
 const titLez=l=>l.titolo||satsLez(l.numero).join(' · ');
 const extA=(u,t,cls,tr)=>`<a class="btn ${cls||''}" href="${esc(u)}"${tr?` data-tr="${esc(tr)}"`:''} target="_blank" rel="noopener noreferrer">${t} <span aria-hidden="true">↗</span><span class="sr"> (si apre fuori dall'app)</span></a>`;
@@ -467,15 +398,6 @@ function glowHtml(pl){
   esperto:g.f>=.99?'Luce piena: hai superato l\'esame e i ripassi sono in ordine.':'Il pianeta si scurisce piano piano quando si avvicina il ripasso: ripassa per tenerlo acceso.',
   ripassare:'Alcune strutture sono da ripassare: il pianeta si è scurito. Ripassa per riaccenderlo.'}[g.st];
  return `<p class="glow"><b>${esc(P.PSTATI[g.st])}.</b> ${esc(t)}</p>`;
-}
-// lune intorno a un pianeta nel sistema: una per satellite, nel colore del suo stato, con il nome (si vede ingrandendo) e toccabili
-// quando la mappa è ingrandita (class mo, data-z: con Tab la mappa ingrandisce su di loro)
-function moons(x,y,ss,rr,a0,g){
- return ss.map((s,k)=>{const a=(a0+k*360/ss.length)*Math.PI/180,mx=+(x+rr*Math.cos(a)).toFixed(1),my=+(y+rr*Math.sin(a)).toFixed(1),st=P.look(s);
-  const dot=st==='ripassare'?`<circle cx="${mx}" cy="${my}" r="6.5" class="sy rip"/>`:st==='acceso'||st==='brillante'?`<circle cx="${mx}" cy="${my}" r="6.5" fill="url(#glit)"/>`:st==='orbita'?`<circle cx="${mx}" cy="${my}" r="5.2" class="sy orb" stroke-width="2.6"/>`:`<circle cx="${mx}" cy="${my}" r="6" class="moon"/>`;
-  const below=Math.sin(a)>-.2,ly=below?my+15:my-11-9*(lines(s.nome,14).length-1);
-  return `<a href="#" class="mo" data-p="sat" data-id="${esc(s.id)}" data-z="1" role="button" aria-label="${esc(s.nome)}: ${P.STATI[st]}${s===g.sat?', consigliato':''}"><circle cx="${mx}" cy="${my}" r="11" class="hit"/>${dot}
-   <g class="zl">${lines(s.nome,14).map((l,i)=>`<text x="${mx}" y="${ly+i*9}" text-anchor="middle" class="lab sm">${esc(l)}</text>`).join('')}</g></a>`;}).join('');
 }
 /* ---------- «Cosa studi?» (fase 6) ----------
    Scelta del percorso (catalogo di index.json: quelli senza file sono «in arrivo») e dei corsi. Alla prima apertura del Percorso a tutto
@@ -591,31 +513,13 @@ function arrivoHtml(id){
   ${c.pianeti.map(pl=>`<h3 class="lp">🪐 ${esc(pl.nome)}${pl.domande_test?` <span class="mut">· ${pl.domande_test} domande nel test</span>`:''}</h3><ul class="sl arr">${pl.satelliti.map(s=>`<li><b>${esc(s.nome)}</b>${s.programma?`<br><small class="mut">${esc(s.programma)}</small>`:''}</li>`).join('')}</ul>`).join('')}
   <button class="lnk" data-p="arrx">Chiudi</button></div>`;
 }
-/* Galassia: i corpi celesti non stanno in fila. Posizioni sempre uguali per lo stesso corso o pianeta (hash dell'id), su orbite ellittiche
-   inclinate; il fondo ha un nucleo luminoso e due bracci a spirale di stelle. La mappa si sposta e si ingrandisce (mapnav.js). */
-const hash=t=>{let h=2166136261;for(const c of String(t))h=Math.imul(h^c.charCodeAt(0),16777619);return ((h>>>0)%100000)/100000;};
-const rnd=seed=>{let x=Math.floor(seed*2147483646)+1;return ()=>(x=(x*16807)%2147483647)/2147483647;};
-// punto su un'ellisse (semiassi rx, ry) inclinata di t gradi, all'angolo a (gradi)
-const onEll=(cx,cy,rx,ry,t,a)=>{const A=a*Math.PI/180,T=t*Math.PI/180,ex=rx*Math.cos(A),ey=ry*Math.sin(A);return [+(cx+ex*Math.cos(T)-ey*Math.sin(T)).toFixed(1),+(cy+ex*Math.sin(T)+ey*Math.cos(T)).toFixed(1)];};
-const ell=(cx,cy,rx,ry,t,cls='orbit')=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(${t.toFixed(1)} ${cx} ${cy})" class="${cls}"/>`;
-// fondo della galassia: nucleo, due bracci a spirale di stelle e qualche nebulosa
-function galaxy(W,H,seed,cx=W/2,cy=H/2,faint=false){
- const r=rnd(seed),sc=Math.max(W,H)*.5,rot=r()*Math.PI*2;let o='';
- for(let arm=0;arm<2;arm++)for(let i=0;i<170;i++){const t=i/170,th=rot+arm*Math.PI+t*Math.PI*2.4,rr=sc*(.08+.95*t),j=(r()-.5)*sc*.16*(.4+t);
-  const x=cx+(rr+j)*Math.cos(th)*.72,y=cy+(rr+j)*Math.sin(th);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r()*1.3+.4).toFixed(2)}" opacity="${(.15+.5*(1-t)*r()+.1).toFixed(2)}"/>`;}
- const neb=[0,1,2].map(k=>{const a=rot+k*2.1,d=sc*(.35+.25*k);return `<ellipse cx="${(cx+d*Math.cos(a)*.72).toFixed(1)}" cy="${(cy+d*Math.sin(a)).toFixed(1)}" rx="${(sc*.42).toFixed(1)}" ry="${(sc*.26).toFixed(1)}" transform="rotate(${(a*57.3).toFixed(0)} ${(cx+d*Math.cos(a)*.72).toFixed(1)} ${(cy+d*Math.sin(a)).toFixed(1)})" fill="url(#gneb${k})"/>`;}).join('');
- return `<g class="galaxy" aria-hidden="true"${faint?' opacity=".55"':''}>${neb}<ellipse cx="${cx}" cy="${cy}" rx="${(sc*.5).toFixed(1)}" ry="${(sc*.36).toFixed(1)}" fill="url(#gcore)"/><g class="arms">${o}</g></g>`;
-}
-// computer e tablet in orizzontale (come la griglia in fondo a style.css): galassie più larghe che alte
-const WIDEQ='(min-width:900px) and (min-aspect-ratio:5/4)',wide=()=>matchMedia(WIDEQ).matches;
 // v0.180.0: arrivano i file delle animazioni di DEX (prima volta con la rete): si ridisegna per mostrarle subito
 addEventListener('dex-immagini',()=>{if(app.tab==='path'&&!app.L)renderPath();});
 try{matchMedia(WIDEQ).addEventListener('change',()=>{if(app.tab==='path'&&!app.L&&$('panel').querySelector('.map'))renderPath();});}catch(e){}
-let mapFocus=null; // punto da tenere al centro all'inizio (corso aperto, satellite scelto)
 function fitUniverse(){
  const m=$('panel').querySelector('.map');if(!m)return false;
  const r=m.getBoundingClientRect();if(r.width<50||r.height<50)return false;
- const nb=[Math.round(r.width),Math.round(r.height)],ch=Math.abs(nb[0]-ubox[0])>2||Math.abs(nb[1]-ubox[1])>2;ubox=nb;
+ const nb=[Math.round(r.width),Math.round(r.height)],ch=Math.abs(nb[0]-ubox[0])>2||Math.abs(nb[1]-ubox[1])>2;setUbox(nb);
  let svg=m;if(ch){forgetMap('u');const t=document.createElement('div');t.innerHTML=universeSvg();svg=t.firstElementChild;m.replaceWith(svg);}
  // tutto in vista: niente pulsanti dello zoom sopra i corsi (pizzico e rotella restano)
  svg.parentElement?.classList.toggle('fit',svg.viewBox.baseVal.height<=ubox[1]+1);
@@ -625,127 +529,6 @@ function fitUniverse(){
 {let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
  if(app.tab!=='path'||app.L||ui.lvl!=='universo'||ui.mode==='elenco')return;const m=$('panel').querySelector('.map');if(!m)return;
  const r=m.getBoundingClientRect();if(Math.abs(r.width-ubox[0])>8||Math.abs(r.height-ubox[1])>8){forgetMap('u');renderPath();}},250);});}
-// universo (v0.107.0–0.108.0): sistemi in 2D come nella prima versione (sole e pianeti su orbite circolari), sparsi come in una galassia
-// che riempie il riquadro (bw × bh, in pixel): un corso solo sta al centro, grande; con tanti corsi su uno schermo piccolo i sistemi non
-// scendono sotto UKMIN: il disegno diventa più alto e si scorre (mapnav.js)
-const UKMIN=.3,UKMAX=1.8,UTOP=40; // UTOP: spazio in alto per la scritta «Tocca un corso»
-let ubox=[360,480]; // misure dell'ultimo riquadro della mappa (renderPath le aggiorna dopo averlo disegnato)
-// larghezza vera di una scritta della mappa (v0.110.0: prima si stimava per eccesso e sul telefono stavano meno colonne, sistemi piccoli)
-let TWC=null;
-const tw=(t,fs,w)=>{try{TWC=TWC||document.createElement('canvas').getContext('2d');TWC.font=`${w} ${fs}px system-ui,sans-serif`;return TWC.measureText(t).width+3;}catch{return t.length*fs*.6;}};
-function universeSvg(bw=ubox[0],bh=ubox[1]){
- const C=P.corso(),CS=P.corsi(),mine=CS.filter(P.isMine),rest=CS.filter(c=>!P.isMine(c)),AR=P.corsiArrivo();
- const L=[...mine,...rest,...AR],n=Math.max(1,L.length);
- const pls=c=>c.in_arrivo?c.pianeti:P.pianeti(c),R=i=>36+i*12,Rout=c=>R(Math.max(0,pls(c).length-1));
- // ingombro di un sistema alla scala k: orbite (scalate) e sotto il nome con i numeri, a grandezza fissa (fs px, si legge sempre).
- // v0.109.0: il disegno sta sempre tutto nel riquadro (chiesto dall'autore: aprendo il percorso si vedono tutti i corsi); i sistemi
- // si rimpiccioliscono ma i nomi no
- const RM=Math.max(...L.map(Rout),48)+9;
- const wdOf=c=>{if(c.in_arrivo)return 'in arrivo';const pl=P.pianeti(c).length,ss=P.satelliti(null,c),lit=ss.filter(x=>P.lit(x)).length;return `${pl} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`;};
- const NL=L.map(c=>lines(c.nome,14)),WD=L.map(wdOf),fsOf=k=>Math.min(15,Math.max(10.5,9+4*k));
- // ogni corso ha il suo ingombro (nome corto = meno largo): [w, h] per corso
- const foot=k=>{const fs=fsOf(k);return {fs,b:L.map((c,i)=>[Math.max(2*RM*k,...NL[i].map(l=>tw(l,fs,700)),tw(WD[i],fs*.82,400))+6,2*RM*k+6+NL[i].length*fs*1.15+fs*1.15])};};
- const W=Math.round(bw),seed=rnd(hash(P.percorsoId()||'base'));
- // punti normalizzati in [0, 1] (il più a sinistra a 0, il più a destra a 1, lo stesso in verticale)
- const norm=Q=>{if(n===1)return [[.5,.5]];const xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  return Q.map(([x,y])=>[x1>x0?(x-x0)/(x1-x0):.5,y1>y0?(y-y0)/(y1-y0):.5]);};
- // girasole: angolo aureo da più punti di partenza (come i bracci di una galassia); e file sfalsate con piccoli scarti, per avere sempre una soluzione
- const cands=[];
- for(let v=0;v<8;v++){const th0=seed()*360;cands.push({g:1,b:norm(L.map((c,i)=>{const rr=Math.sqrt((i+.5)/n),a=(th0+i*137.508)*Math.PI/180;return [rr*Math.cos(a),rr*Math.sin(a)];}))});}
- for(let cols=1;cols<=n;cols++)for(const [sg,jt] of [[.22,1],[.12,.5],[.06,.3]]){const rows=Math.ceil(n/cols);cands.push({g:0,b:norm(L.map((c,i)=>{const r=Math.floor(i/cols),inRow=r===rows-1?n-r*cols:cols,cc=i%cols;
-  return [(cols-inRow)/2+cc+.5+(cols>1&&inRow>1?(r%2?sg:-sg):0)+(seed()-.5)*.18*jt,r+.5+(seed()-.5)*.22*jt];}))});}
- const place=(base,k,H)=>{
-  const B=foot(k).b;if(B.some(([w,h])=>w>W+.5||h>H-UTOP+.5))return null;
-  const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),lim=i=>[B[i][0]/2,W-B[i][0]/2,UTOP+B[i][1]/2,H-B[i][1]/2];
-  const Q=base.map(([x,y],i)=>{const [x0,x1,y0,y1]=lim(i);return [x0+x*(x1-x0),y0+y*(y1-y0)];});
-  for(let it=0;it<300;it++){let any=false;
-   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const w=(B[i][0]+B[j][0])/2,h=(B[i][1]+B[j][1])/2,dx=Q[j][0]-Q[i][0],dy=Q[j][1]-Q[i][1],ox=w-Math.abs(dx),oy=h-Math.abs(dy);
-    if(ox>.5&&oy>.5){any=true;if(ox/w<oy/h){const m=(ox/2+.5)*(dx<0?-1:1);Q[i][0]-=m;Q[j][0]+=m;}else{const m=(oy/2+.5)*(dy<0?-1:1);Q[i][1]-=m;Q[j][1]+=m;}}}
-   Q.forEach((q,i)=>{const [x0,x1,y0,y1]=lim(i);q[0]=cl(q[0],x0,x1);q[1]=cl(q[1],y0,y1);});
-   if(!any)return Q;}
-  return null;};
- const best=(base,H)=>{let lo=.12,hi=UKMAX;if(!place(base,lo,H))return 0;for(let t=0;t<16;t++){const m=(lo+hi)/2;if(place(base,m,H))lo=m;else hi=m;}return lo;};
- let H=Math.round(bh),k=0,Q=null;
- for(let t=0;t<14;t++){
-  const sc=cands.map(c=>({c,k:best(c.b,H)})),top=Math.max(...sc.map(x=>x.k));
-  // si preferisce la galassia (girasole) se i sistemi vengono grandi quasi come nelle file sfalsate
-  const pick=sc.filter(x=>x.c.g&&x.k>=top*.97).sort((a,b)=>b.k-a.k)[0]||sc.sort((a,b)=>b.k-a.k)[0];
-  if(pick&&pick.k>=UKMIN){k=pick.k;Q=place(pick.c.b,k,H);break;}
-  H=Math.round(H*1.15);}
- if(!Q){k=UKMIN;Q=cands.map(c=>place(c.b,k,H)).find(Boolean)||cands[cands.length-1].b.map(([x,y])=>[x*W,UTOP+y*(H-UTOP)]);}
- const F=foot(k),fs=F.fs;
- // centro del sole: in alto nel suo riquadro, sotto ci sono il nome e i numeri
- const pos=i=>[+Q[i][0].toFixed(1),+(Q[i][1]-F.b[i][1]/2+RM*k).toFixed(1)];
- const disc=(c,lit)=>pls(c).map((p,i)=>{const r=R(i),a=(-110+i*95+hash(c.id)*30)*Math.PI/180,x=+(r*Math.cos(a)).toFixed(1),y=+(r*Math.sin(a)).toFixed(1);
-  return `<circle cx="0" cy="0" r="${r}" class="orbit" vector-effect="non-scaling-stroke"/>${lit?planetBody(p,x,y,7.5):`<circle cx="${x}" cy="${y}" r="6" fill="#7d86ad" opacity=".75"/>`}`;}).join('');
- // nome e numeri fuori dalla scala del sistema: grandezza fissa
- const lab=(c,[X,Y],cls,wd)=>{const ty=+(Y+RM*k+fs).toFixed(1),lh=+(fs*1.15).toFixed(1),nl=lines(c.nome,14);
-  return `${nl.map((l,i)=>`<text x="${X}" y="${(ty+i*lh).toFixed(1)}" text-anchor="middle" class="${cls}" style="font-size:${fs.toFixed(1)}px">${esc(l)}</text>`).join('')}<text x="${X}" y="${(ty+nl.length*lh+fs*.05).toFixed(1)}" text-anchor="middle" class="wd" style="font-size:${(fs*.82).toFixed(1)}px">${wd}</text>`;};
- // ogni sistema riempie il suo cerchio (v0.110.0): quelli con meno pianeti si ingrandiscono fino al raggio del più grande (al massimo 1,6 volte)
- const g=([X,Y],inner,c)=>`<g transform="translate(${X} ${Y}) scale(${(k*Math.min(1.6,RM/(Rout(c)+9))).toFixed(3)})">${inner}</g>`;
- // segni (v0.117.0, al posto del cerchio intorno al corso aperto): 🚀 sul corso che stai studiando ora, un segnalibro sui corsi
- // scelti in «Cosa studi?»; grandezza fissa, in alto a destra del sole
- const mark=(c,[X,Y])=>{const lk=P.corsoChiuso(c),cal=!lk&&P.corsoCal(c),cur=c===C&&!lk&&!cal,my=!lk&&!cal&&P.isMine(c)&&S.studio?.corsi?.length;if(!cur&&!my&&!lk&&!cal)return ''; // v0.228.0: 📅 = si apre con il calendario
-  const d=+(RM*k*.62).toFixed(1),r=+(Math.max(11,fs*1.05)).toFixed(1),x=+(X+d).toFixed(1),y=+(Y-d).toFixed(1);
-  return `<g class="umark${cur?' ucur':''}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${(y+r*.36).toFixed(1)}" text-anchor="middle" style="font-size:${(r*1.05).toFixed(1)}px">${lk?'🔒':cal?'📅':cur?'🚀':'🔖'}</text></g>`;};
- const sys=(c,p)=>{const pl=P.pianeti(c),ss=P.satelliti(null,c),lit=ss.filter(s=>P.lit(s)).length;
-  return `<a href="#" data-p="corso" data-id="${esc(c.id)}" role="button" aria-label="Sistema ${esc(c.nome)}${P.corsoChiuso(c)?' (si acquista a parte)':P.corsoCal(c)?` (si apre ${esc(apreTxt(P.corsoCal(c)))})`:''}: ${pl.length} pianeti, ${ss.length} satelliti, ${lit} accesi${c===C?', aperto':''}${P.isMine(c)&&S.studio?.corsi?.length?', tra i tuoi sistemi':''}"${c===C?' aria-current="true"':''}>
-  ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+9}" class="hit"/>${disc(c,true)}${sun(0,0,21,c)}`,c)}${mark(c,p)}${lab(c,p,P.isMine(c)?'lab big':'lab big dim',`${pl.length} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`)}</a>`;};
- // corso in arrivo: pianeti spenti (senza luce: non ha passi), si tocca per vedere il programma
- const arr=(c,p)=>`<a href="#" data-p="arrivo" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: in arrivo, ${c.pianeti.length} pianeti. Tocca per vedere il programma"${ui.arr===c.id?' aria-current="true"':''}>
-  ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+9}" class="hit"/>${disc(c,false)}${sun(0,0,18,c)}<circle cx="0" cy="0" r="18" fill="#05071a" opacity=".35"/>`,c)}${lab(c,p,'lab big dim','in arrivo')}</a>`;
- const P0=L.map((c,i)=>pos(i));const ci=L.indexOf(C);mapFocus=H>bh+1?(ci>=0?P0[ci]:[W/2,bh/2]):null;
- return `${svgOpen(H,'Galassia dei sistemi',W)}${galaxy(W,H,hash(P.percorsoId()||'base'),W/2,UTOP+(H-UTOP)/2,true)}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
-}
-function systemSvg(g){
- // pianeti su orbite ellittiche inclinate, ad angoli diversi (angolo aureo da un punto che dipende dal corso); intorno a ogni pianeta
- // le lune dei suoi satelliti con il nome, che si legge ingrandendo. Etichette sopra i pianeti della metà alta, sotto gli altri
- const C=P.corso(),L=P.pianeti(),n=L.length,WD=wide(),W=WD?640:380,EX=WD?1.05:.6,EY=WD?.8:1,gp=P.planetOf(g.sat);
- const t=(WD?-8:-16)+hash(C.id+'t')*(WD?16:32),a0=hash(C.id+'a')*360,R0=88,R1=n>4?262:232,R=i=>n>1?R0+(R1-R0)*i/(n-1):R0+50;
- // altezza dal contenuto: pianeti con lune ed etichette (sopra nella metà alta, sotto nell'altra) dentro il disegno
- const ys=L.map((p,i)=>onEll(0,0,R(i)*EX,R(i)*EY,t,a0+i*137.5)[1]),lh=p=>16*lines(p.nome,16).length+20;
- const top=Math.min(-R1*EY*.75,...ys.map((y,i)=>y<0?y-78-lh(L[i]):y-62)),bot=Math.max(R1*EY*.75,...ys.map((y,i)=>y<0?y+62:y+82+lh(L[i])));
- const cx=W/2,cy=Math.round(16-top),H=Math.round(bot-top+32);
- const orbits=L.map((p,i)=>ell(cx,cy,R(i)*EX,R(i)*EY,t)).join('');
- const bodies=L.map((p,i)=>{const [x,y]=onEll(cx,cy,R(i)*EX,R(i)*EY,t,a0+i*137.5),up=y<cy;
-  const ss=P.satelliti(p),lit=ss.filter(s=>P.lit(s)).length,orb=ss.filter(s=>P.satState(s)!=='nuovo').length,rp=ss.filter(s=>P.look(s)==='ripassare').length,nl=lines(p.nome,16).length;
-  const gl=P.planetGlow(p),pc=P.pianetaCal(p),wd=pc?`🔒 si apre ${shortTxt(pc)}`:`${glowTxt(gl)} · ${lit}/${ss.length} accesi${rp?` · ${rp} da ripassare`:''}`;
-  const lx=Math.min(W-62,Math.max(62,x)),ty=up?y-76-16*nl:y+80,wy=up?y-72:y+80+16*nl;
-  return `<a href="#" data-p="planet" data-id="${esc(p.id)}" role="button" aria-label="${esc(p.nome)}${P.pianetaCal(p)?` (si apre ${esc(apreTxt(P.pianetaCal(p)))})`:''}: ${glowTxt(gl)}, ${ss.length} satelliti, ${lit} accesi${orb>lit?`, ${orb-lit} in orbita`:''}${p===gp?', consigliato':''}">
-   <circle cx="${x}" cy="${y}" r="44" class="hit"/>${planetBody(p,x,y,22)}${p===gp?`<text x="${x+14}" y="${y-12}" class="star" aria-hidden="true">★</text>`:''}
-   ${svgText(lx,ty,p.nome,'lab big',16,16)}<text x="${lx}" y="${wy}" text-anchor="middle" class="wd">${wd}</text></a>${moons(x,y,ss,40,hash(p.id)*360,g)}`;}).join('');
- mapFocus=null;
- return `${svgOpen(H,'Sistema: '+C.nome,W)}${galaxy(W,H,hash(C.id),cx,cy)}<g class="enter">${orbits}${sun(cx,cy,28,C)}${bodies}</g></svg>`;
-}
-// satelliti dello stesso pianeta che condividono strutture (linee sulla mappa)
-function shared(a,b){const set=x=>new Set(P.passi(x).flatMap(ps=>Array.isArray(ps.strutture)?ps.strutture:[]));const A=set(a);for(const id of set(b))if(A.has(id))return true;return false;}
-// satellite: acceso = pieno dorato, in orbita = anello verde acqua, da iniziare = pieno grigio con bordo (forma diversa oltre al colore)
-function satBody(st,x,y,r,sel){
- const ring=sel?`<circle cx="${x}" cy="${y}" r="${r+7}" class="selr"/>`:'';
- if(st==='brillante')return `${ring}<circle cx="${x}" cy="${y}" r="${r+10}" fill="url(#ghalo)"/><g class="rays big">${RAYS(x,y,r+1)}</g><circle cx="${x}" cy="${y}" r="${r}" fill="url(#glit)"/>`;
- if(st==='ripassare')return `${ring}<circle cx="${x}" cy="${y}" r="${r}" class="sy rip"/>${CLOCK(x,y,r-3)}`;
- if(st==='acceso')return `${ring}<circle cx="${x}" cy="${y}" r="${r+8}" fill="url(#ghalo)"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#glit)"/>`;
- if(st==='orbita')return `${ring}<circle cx="${x}" cy="${y}" r="${r}" fill="#121833"/><circle cx="${x}" cy="${y}" r="${r-2}" class="sy orb" stroke-width="4"/>`;
- return `${ring}<circle cx="${x}" cy="${y}" r="${r-2}" fill="url(#goff)" stroke="#9aa5cf" stroke-width="1.5"/>`;
-}
-function planetSvg(pl,g,selSat){
- // satelliti su una o due orbite ellittiche inclinate (due da 7 satelliti in su), non in fila: angolo di partenza e piccoli scarti dal pianeta
- const L=P.satelliti(pl),n=L.length,two=n>6,WD=wide(),W=WD?560:380,EX=WD?1.2:.82,EY=WD?.85:1,t=-12+hash(pl.id+'t')*24,a0=hash(pl.id)*360,jit=rnd(hash(pl.id+'j'));
- const rings=two?[[116,1.3],[192,1.2]]:[[136,1.25]];
- const ring=i=>two?i%2:0,inR=i=>two?(ring(i)?Math.floor(n/2):Math.ceil(n/2)):n,idx=i=>two?Math.floor(i/2):i;
- const p0=L.map((s,i)=>{const [R,k]=rings[ring(i)],a=a0+ring(i)*180/inR(i)+idx(i)*360/inR(i)+(jit()-.5)*12;return onEll(0,0,R*EX,R*k*EY,t,a);});
- // altezza dal contenuto: satelliti con le etichette sotto
- const top=Math.min(-60,...p0.map(([,y])=>y-40)),bot=Math.max(60,...p0.map(([,y],i)=>y+58+15*lines(L[i].nome,15).length));
- const cx=W/2,cy=Math.round(16-top),H=Math.round(bot-top+32),pos=p0.map(([x,y])=>[+(x+cx).toFixed(1),+(y+cy).toFixed(1)]);
- const links=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(shared(L[i],L[j]))links.push(`<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}" class="link"/>`);
- const bodies=L.map((s,i)=>{const [x,y]=pos[i],st=P.look(s),done=P.passi(s).filter(P.stepDone).length,tot=P.passi(s).length,lx=Math.min(W-58,Math.max(58,x)),nl=lines(s.nome,15).length,sc=P.satCal(s);
-  return `<a href="#" data-p="sat" data-id="${esc(s.id)}" role="button"${s===selSat?' aria-current="true"':''} aria-label="${esc(s.nome)}: ${sc?`chiuso, si apre ${esc(apreTxt(sc))}`:`${P.STATI[st]}, ${done} passi fatti su ${tot}`}${s===g.sat?', consigliato':''}">
-   <circle cx="${x}" cy="${y}" r="30" class="hit"/>${satBody(st,x,y,19,s===selSat)}${s===g.sat?`<text x="${x+16}" y="${y-15}" class="star" aria-hidden="true">★</text>`:''}
-   ${sc?`<text x="${x}" y="${y+6}" text-anchor="middle" class="calk" aria-hidden="true">🔒</text>`:''}${svgText(lx,y+38,s.nome,'lab',15,15)}<text x="${lx}" y="${y+38+15*nl}" text-anchor="middle" class="wd">${sc?`Si apre ${shortTxt(sc)}`:`${P.STATI[st]} · ${done}/${tot}`}</text></a>`;}).join('');
- const si=L.indexOf(selSat);mapFocus=si>=0?pos[si]:null;
- return `${svgOpen(H,'Pianeta '+pl.nome,W)}${galaxy(W,H,hash(pl.id),cx,cy)}<g class="enter">${rings.map(([R,k])=>ell(cx,cy,R*EX,R*k*EY,t)).join('')}${links.join('')}
-  ${planetBody(pl,cx,cy,44)}${svgText(cx,cy+5-8*(lines(pl.nome,12).length-1),pl.nome,'lab in',12,16)}${bodies}</g></svg>`;
-}
 const srow=(s,g)=>{const st=P.look(s),done=P.passi(s).filter(P.stepDone).length,tot=P.passi(s).length,sc=P.satCal(s);
  return `<li><button class="srow${sc?' calchiuso':''}" data-p="sat" data-id="${esc(s.id)}">${symIcon(st)}<span class="sn">${esc(s.nome)}${s===g.sat?' <span class="star" aria-label="consigliato">★</span>':''}</span><small>${sc?`🔒 Si apre ${esc(apreTxt(sc))}`:`${P.STATI[st]} · ${done}/${tot} passi`}</small><span class="sbar" aria-hidden="true"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></span></button></li>`;};
 function listHtml(g){

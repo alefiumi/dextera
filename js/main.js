@@ -103,7 +103,7 @@ setTimeout(contaUso,5000);addEventListener('online',()=>setTimeout(contaUso,3000
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(contaUso,3000);});
 try{
  const c=await loadContent();
- app.MODS=c.MODS;app.GRAF=c.GRAF;app.UCBM=c.UCBM;app.NC=c.NC;app.MAPPA=c.MAPPA;app.LEZ=c.LEZ;app.REGOLE=c.REGOLE;app.PERCORSO=c.PERCORSO;
+ app.MODS=c.MODS;app.GRAF=c.GRAF;app.UCBM=c.UCBM;app.NC=c.NC;app.MAPPA=c.MAPPA;app.ORIG=c.ORIG;app.LEZ=c.LEZ;app.REGOLE=c.REGOLE;app.PERCORSO=c.PERCORSO;
  app.PBASE=c.PERCORSO;app.PERCORSI=c.PERCORSI;app.PCAT=c.PCAT;applyStudio();if(repairTor())save(); // percorso scelto in «Cosa studi?» (fase 6)
  {const n=legacyFlush();if(n){save();toast(legacyText(n));notify({tipo:'migrazione',gruppo:'traguardi',titolo:'Progressi da BodyMania',testo:legacyText(n),link:{tab:'path'},chiave:'legacy:'+Date.now()});}} // migrazione da BodyMania arrivata prima dei contenuti
  useMod('corpo');head();

@@ -4,7 +4,7 @@
 import {renderShape} from './shapes.js';
 import {applyCorr,refreshCorr} from './correzioni.js';
 import {applyRegole,refreshRegole} from './regole.js';
-import {applyStruttura,refreshStruttura} from './struttura.js';
+import {applyStruttura,refreshStruttura,copiaOrigine,origini} from './struttura.js';
 import {applyPacchetti,refreshPacchetti} from './pacchetti.js';
 import {refreshDexBattute} from './dex-battute.js';
 
@@ -40,6 +40,7 @@ export async function loadContent(){
  // e domande e casi clinici (seconda parte del rilascio 5): quesiti in QZ, casi negli elenchi dei moduli e di lezioni.json
  const cm=id=>mods.find(m=>m.id===id)?.cases;
  const STR=mappa?applyStruttura(mappa,PERCORSI,{Q:QZ,cat:CAT,casi:{corpo:cm('corpo'),neuro:lez?.casi_neuro,cuore:cm('cuore'),polmoni:cm('polmoni')}}):0; // anche il catalogo (v0.175.0)
+ if(mappa)copiaOrigine(mappa); // v0.244.0: copie dell'editor delle galassie (passi, schede e strategia dell'originale)
  const PK=mappa?applyPacchetti(QZ,new Set(mappa.corsi.map(c=>c.id))):0; // pacchetti pubblicati: domande dei quiz in QZ
  if(regole)applyRegole(regole); // numeri cambiati dal gestionale (versione pubblicata)
  const MODS={};
@@ -54,7 +55,7 @@ export async function loadContent(){
   const byId=Object.fromEntries([...B,...GR].map(x=>[x.id,x]));
   MODS[m.id]={id:m.id,label:m.label,B,GR,byId,M:m.muscles||[],CASES:m.cases,W:m.W,H:m.H,views:m.views||['a'],vnames:m.vnames||{},zviews:m.zviews||{},grpn:m.grpn,expl:m.expl,thin:m.thin||[],LM:m.lm||{}};
  }
- return {version:idx.version,GRAF:graf,STR,PK,UCBM:QZ,MODS,NC:nc.items,MAPPA:mappa,LEZ:lez,REGOLE:regole,PERCORSO:perc,PERCORSI,PCAT:CAT};
+ return {version:idx.version,GRAF:graf,STR,PK,UCBM:QZ,MODS,NC:nc.items,MAPPA:mappa,ORIG:origini(mappa),LEZ:lez,REGOLE:regole,PERCORSO:perc,PERCORSI,PCAT:CAT};
 }
 // Corsi a quiz (Test UCBM, fase 6; corsi MCB): content/<quiz> (generato da testi.py da testi/ucbm-*.json, testi/mcb-*.json) ha i quesiti
 // e i passi dei satelliti. La mappa resta scritta a mano senza passi: qui i satelliti ricevono i loro passi; un pianeta senza passi resta

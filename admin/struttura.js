@@ -548,6 +548,11 @@ export async function strutturaSubmit(form){
    row={p_ambito:pid,p_id:E.id,p_tipo:E.tipo,p_dati:n,p_nuovo:false,p_tolto:false};
   }
  }
+ // v0.244.0: l'editor delle galassie chiede prima che cosa fare con le altre galassie che usano l'elemento (E.prima: true = salva come
+ // sempre, false = ha già salvato lui, null = annullato: il modulo resta aperto)
+ if(E.prima){let go;try{go=await E.prima(row);}catch(e){H.status(errS(e),true);return;}
+  if(go===null)return;
+  if(go===false){X.edit=null;await loadStruttura();H.say('Salvato nella bozza: ricordati di pubblicare.');return;}}
  H.say('Salvo…');
  const {error}=await rpcN('dextera_admin_nodo_salva',row);
  if(error){H.status(errS(error),true);return;}

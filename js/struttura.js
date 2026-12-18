@@ -118,6 +118,7 @@ export function applica(mappa,PERC,righe,{quiz=false,Q=null,casi=null,cat=null}=
   const c={id,...JSON.parse(JSON.stringify(r.dati||{}))};if(mod==='neuro')c.src='neuro';
   if(i>=0)arr[i]=c;else arr.push(c);
  }
+ copiaOrigine(mappa);
  // corsi a quiz: un pianeta senza passi resta «in arrivo», il corso si apre appena un pianeta è pronto (come mergeQuiz in content.js)
  if(quiz&&M.length)for(const c of mappa.corsi||[]){
   if(!c.quiz&&c.id!=='ucbm')continue;
@@ -138,6 +139,17 @@ export function applica(mappa,PERC,righe,{quiz=false,Q=null,casi=null,cat=null}=
 }
 
 // applica la versione salvata sul telefono (dopo refreshStruttura); restituisce il numero della versione applicata (0 = nessuna)
+/* v0.244.0 (editor delle galassie, fase E2b): copie di un elemento della mappa, con «origine» = id dell'elemento copiato. Un satellite copiato
+   senza passi (corsi a quiz: i passi vengono dai file dei quesiti, uniti per id del satellite) prende quelli dell'originale con l'id nuovo
+   (<satellite>.<n>, origine = passo di partenza); se non le ha, anche schede di «Leggi e guarda» e strategia. Idempotente. */
+export function copiaOrigine(mappa){
+ if(!mappa)return;const I=indice(mappa);
+ for(const x of I.values()){if(x.tipo!=='satellite'||!x.n.origine)continue;const o=I.get(x.n.origine)?.n,s=x.n;if(!o)continue;
+  if(!(s.passi||[]).length&&(o.passi||[]).length){s.passi=o.passi.map(p=>({...JSON.parse(JSON.stringify(p)),id:s.id+'.'+p.n,origine:p.id}));delete s.in_arrivo;}
+  for(const k of ['leggi','strategia'])if(s[k]==null&&o[k]!=null)s[k]=JSON.parse(JSON.stringify(o[k]));}
+}
+// id → origine di tutte le copie della mappa (l'app conta anche i progressi fatti sull'originale)
+export function origini(mappa){const m=new Map();if(mappa)for(const x of indice(mappa).values())if(x.n.origine)m.set(x.n.id,x.n.origine);return m;}
 export function applyStruttura(mappa,PERC,extra={},cfg=strutturaCfg()){
  if(!cfg.numero||!cfg.struttura.length)return 0;
  const e=applica(mappa,PERC,cfg.struttura,{quiz:true,...extra});

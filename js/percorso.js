@@ -103,7 +103,7 @@ export function ppAll(){
   if(!m[k.slice(i+1)])m[k.slice(i+1)]={stato:'acceso',fatto_il:v,u:1};}delete p.loc;}
  return p.pp||(p.pp={});
 }
-const ppNode=id=>ppAll()[percorsoId()]?.[id]||null;
+const ppNode=id=>{const q=ppAll()[percorsoId()];return q?.[id]||(app.ORIG?.get(id)?q?.[app.ORIG.get(id)]:null)||null;};
 const ppSet=(id,when)=>{const a=ppAll(),m=a[percorsoId()]||(a[percorsoId()]={});if(!m[id])m[id]={stato:'acceso',fatto_il:when,u:1};};
 // calcoli fatti come se fosse aperto un altro percorso (profilo: livello e completamento di ogni percorso)
 export function withPercorso(pid,f){const o=app.PERCORSO,x=app.PERCORSI?.[pid];if(!x)return null;app.PERCORSO=x;try{return f();}finally{app.PERCORSO=o;}}
@@ -275,7 +275,8 @@ export function usable(ps){
 
 /* ---------- stato dei nodi ---------- */
 const P=()=>S.path||(S.path={nodes:{},last:'',prova:{},prio:{}});
-export const node=id=>P().nodes[id]||null;
+// v0.244.0: una copia dell'editor delle galassie (app.ORIG: id → origine) vale anche con i progressi dell'originale
+export const node=id=>P().nodes[id]||(app.ORIG?.get(id)?P().nodes[app.ORIG.get(id)]:null)||null;
 // salva lo stato di un nodo tenendo il valore più avanzato (stato e stelle più alti, prima data di completamento)
 export function setNode(id,o){
  const n=P().nodes[id]||{stato:'',stelle:0,fatto_il:null};

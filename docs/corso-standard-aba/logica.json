@@ -1,0 +1,2160 @@
+{
+ "version": 1,
+ "galassia": "aba-test-docente",
+ "nome_galassia": "Test di ammissione LUISS con Docente",
+ "sistema": {
+  "id": "aba-logica",
+  "nome": "Deduzione logica",
+  "icona": "🧩"
+ },
+ "nota": "Contenuti del sistema «Deduzione logica», scritti il 18/12/2026 dalla chat principale. Passo 1 = esercizi delle lezioni 17–18 (fonte «lezione») e del file 02 (fonte «file 02»), con la soluzione passo passo; passi 2 e 3 = quesiti della galassia LUISS («luiss») più quesiti del file 02 e nuovi (fonte «AI»). Le domande 24–31 di logica del file 02 sono valutazioni: stanno in verbale.json. Tutto da verificare dal docente. Dextera non è prodotta né approvata da LUISS.",
+ "pianeti": [
+  {
+   "id": "aba-logicaformale",
+   "nome": "Logica formale e sillogismi",
+   "lezioni": [
+    17
+   ],
+   "satelliti": [
+    "aba-sufficiente",
+    "aba-necessaria",
+    "aba-sillogismi"
+   ]
+  },
+  {
+   "id": "aba-logicarelazionale",
+   "nome": "Logica concettuale e relazionale",
+   "lezioni": [
+    18
+   ],
+   "satelliti": [
+    "aba-negazioni",
+    "aba-analogie",
+    "aba-ordinamenti"
+   ]
+  }
+ ],
+ "satelliti": [
+  {
+   "id": "aba-sufficiente",
+   "nome": "Condizione sufficiente e contronominale",
+   "pianeta": "aba-logicaformale",
+   "lezione": 17,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Che cosa chiede il ragionamento logico",
+      "testo": "Ragionare su informazioni date e riconoscere se una conclusione deriva davvero, in modo rigoroso, dalle premesse. Non conta se le premesse sono vere nella realtà: conta solo che cosa ne segue con certezza."
+     },
+     {
+      "titolo": "La condizione sufficiente: «se A allora B»",
+      "testo": "A basta perché B sia vero, ma B può essere vero anche per altri motivi: «se fa caldo apro la finestra» non esclude che io la apra quando fa freddo. Si riconosce da «se», «quando», «ogni volta che», «chi… »: «chi dorme non piglia pesci» = «se uno dorme, non piglia pesci»."
+     },
+     {
+      "titolo": "L'unica trasformazione valida: il contronominale",
+      "testo": "«Se A allora B» equivale a «se non B allora non A». Sono sbagliate le due trasformazioni che sembrano naturali: «se B allora A» (la finestra rotta non prova che hai lanciato la pietra) e «se non A allora non B» (senza pietra la finestra può rompersi lo stesso). L'implicazione non è reversibile."
+     },
+     {
+      "titolo": "Che cosa la smentisce",
+      "testo": "«Se A allora B» è falsa solo se A è vero e B è falso: un'auto elettrica che fa rumore smentisce «se un'auto è elettrica, è silenziosa». Un'auto a benzina silenziosa invece non la smentisce: la frase non parla delle auto che non sono elettriche."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 17",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Riscrivi la frase nella forma «se A allora B».\n2. Dai un nome ad A e a B.\n3. Cerca il contronominale: «se non B allora non A».\n4. Scarta «se B allora A» e «se non A allora non B»: sono gli errori più comuni.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.cond.01",
+    "q.luiss.cond.03",
+    "q.luiss.cond.05",
+    "q.luiss.cond.11",
+    "q.luiss.cond.12",
+    "q.luiss.cond.16",
+    "q.luiss.cond.17",
+    "q.luiss.cond.22",
+    "q.luiss.cond.23",
+    "q.luiss.cond.28"
+   ],
+   "passi": {
+    "1": [
+     "aba.suf.01",
+     "aba.suf.02",
+     "aba.suf.03"
+    ],
+    "2": [
+     "aba.suf.04",
+     "aba.suf.05",
+     "aba.suf.06"
+    ],
+    "3": [
+     "aba.suf.07",
+     "aba.suf.08",
+     "aba.suf.09"
+    ]
+   },
+   "quesiti_passi_2_3": 16
+  },
+  {
+   "id": "aba-necessaria",
+   "nome": "Condizione necessaria, «se e solo se», «oppure»",
+   "pianeta": "aba-logicaformale",
+   "lezione": 17,
+   "minuti": 35,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "La condizione necessaria: «solo se A allora B»",
+      "testo": "Senza A, B non può valere; ma A da sola non basta. «Solo se fa caldo apro la finestra» vuol dire che, se apro la finestra, fa caldo. Si riconosce da «solo se», «è necessario», «bisogna», «chi non… non»."
+     },
+     {
+      "titolo": "Le due trasformazioni valide",
+      "testo": "«Solo se A allora B» equivale a «se B allora A» e a «se non A allora non B». «Solo se c'è il sole Marco esce» = «se Marco esce, c'è il sole» = «se non c'è il sole, Marco non esce». Non vale invece «se c'è il sole, Marco esce»."
+     },
+     {
+      "titolo": "Necessario, sufficiente, entrambi",
+      "testo": "«Sufficiente ma non necessario»: chi ha A ha B, ma si può avere B senza A. «Necessario ma non sufficiente»: senza A niente B, ma si può avere A senza B. «Se e solo se»: le due cose vanno sempre insieme. Nelle domande sull'incompatibile cerca il caso escluso: B senza la condizione necessaria, o la condizione sufficiente senza B."
+     },
+     {
+      "titolo": "«Oppure», «almeno», «al massimo»",
+      "testo": "«A oppure B» garantisce solo ciò che hanno in comune le due possibilità: una divisa «bianca e blu oppure blu» ha sempre il blu. «Almeno tre» vuol dire tre o più (anche cinque); «al massimo due» vuol dire zero, uno o due."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 17",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. «Solo se», «necessario»: la condizione sta dopo la freccia: se B allora A.\n2. «Se», «sufficiente»: se A allora B.\n3. Incompatibile: chi ha il risultato senza la condizione necessaria, o la condizione sufficiente senza il risultato.\n4. «Almeno» e «al massimo»: conta i casi possibili, non uno solo.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.cond.02",
+    "q.luiss.cond.04",
+    "q.luiss.cond.09",
+    "q.luiss.cond.10",
+    "q.luiss.cond.13",
+    "q.luiss.cond.14",
+    "q.luiss.cond.15",
+    "q.luiss.cond.20",
+    "q.luiss.cond.21",
+    "q.luiss.cond.24",
+    "q.luiss.cond.27",
+    "q.luiss.cond.29",
+    "q.luiss.cond.30"
+   ],
+   "passi": {
+    "1": [
+     "aba.nec.01",
+     "aba.nec.02",
+     "aba.nec.03",
+     "aba.nec.04",
+     "aba.nec.05",
+     "aba.nec.06"
+    ],
+    "2": [
+     "aba.nec.07",
+     "aba.nec.08"
+    ],
+    "3": []
+   },
+   "quesiti_passi_2_3": 15
+  },
+  {
+   "id": "aba-sillogismi",
+   "nome": "Sillogismi e insiemi",
+   "pianeta": "aba-logicaformale",
+   "lezione": 17,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Che cos'è un sillogismo",
+      "testo": "Due o più premesse che portano a una conclusione. La verità delle premesse nella realtà non conta: conta solo che la conclusione derivi necessariamente da esse. Per questo un sillogismo con premesse assurde può essere corretto, e uno con premesse vere può essere sbagliato."
+     },
+     {
+      "titolo": "Il metodo in quattro passi",
+      "testo": "1) Leggi con attenzione gli enunciati. 2) Analizza le relazioni, anche in un ordine diverso da quello in cui sono scritte. 3) Disegna uno schema a insiemi: «tutti gli A sono B» è un cerchio A dentro un cerchio B; «nessun A è B» due cerchi separati; «alcuni A sono B» due cerchi che si sovrappongono. 4) Verifica che la risposta rispetti tutte le condizioni."
+     },
+     {
+      "titolo": "Gli errori tipici",
+      "testo": "Due insiemi dentro lo stesso insieme più grande non sono per forza uno dentro l'altro: ciclisti e amanti dei biscotti hanno tutti buona memoria, ma Francesco che ama i biscotti non è per questo un ciclista. «La maggioranza», «spesso», «alcuni» non permettono di concludere nulla sul singolo."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 17",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Traduci ogni premessa in insiemi.\n2. Disegna lo schema, anche solo sul foglio.\n3. Una conclusione è certa solo se vale in ogni disegno possibile.\n4. Scarta le opzioni con «la maggioranza», «spesso» come base, e quelle che invertono «tutti gli A sono B».",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.cond.06",
+    "q.luiss.cond.07",
+    "q.luiss.cond.08",
+    "q.luiss.cond.18",
+    "q.luiss.cond.19",
+    "q.luiss.cond.25",
+    "q.luiss.cond.26"
+   ],
+   "passi": {
+    "1": [
+     "aba.sil.01",
+     "aba.sil.02",
+     "aba.sil.03"
+    ],
+    "2": [
+     "aba.sil.04",
+     "aba.sil.05",
+     "aba.sil.06"
+    ],
+    "3": [
+     "aba.sil.07"
+    ]
+   },
+   "quesiti_passi_2_3": 11
+  },
+  {
+   "id": "aba-negazioni",
+   "nome": "Negazioni e doppie negazioni",
+   "pianeta": "aba-logicarelazionale",
+   "lezione": 18,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "La regola dei segni",
+      "testo": "Come nella moltiplicazione: due affermazioni fanno un'affermazione (+ · + = +), un'affermazione e una negazione fanno una negazione (+ · − = −), due negazioni fanno un'affermazione (− · − = +). Conta le negazioni («non», «nessuno», «negare», «omettere», «mancare») e procedi una alla volta, come con i segni in algebra."
+     },
+     {
+      "titolo": "Negare i quantificatori",
+      "testo": "La negazione di «tutti» è «non tutti», cioè «almeno uno no» (non «nessuno»). La negazione di «nessuno» è «almeno uno sì». La negazione di «qualcuno sì» è «nessuno». La negazione di «almeno tre» è «al massimo due». «Ogni gatto miagola» si nega con «c'è un gatto che non miagola»."
+     },
+     {
+      "titolo": "Negare «e», «o», «se»",
+      "testo": "Non (A e B) = non A oppure non B. Non (A o B) = né A né B. Non (se A allora B) = A e non B. Esempio: la negazione di «studio e lavoro» è «non studio oppure non lavoro».",
+      "lunga": true
+     },
+     {
+      "titolo": "Non andare oltre",
+      "testo": "Sciolte le negazioni, la frase garantisce solo il minimo: «non tutti non escono» vuol dire «qualcuno esce», non «molti» o «tutti». Se nel testo c'è un «potrebbe» o «non è certo», la risposta deve restare una possibilità."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 18",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Conta le negazioni e applica la regola dei segni.\n2. «Tutti» si nega con «almeno uno no»; «nessuno» con «almeno uno sì».\n3. La risposta garantisce il minimo: «qualcuno», non «molti».\n4. Possibilità resta possibilità.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.neg.01",
+    "q.luiss.neg.02",
+    "q.luiss.neg.03",
+    "q.luiss.neg.04",
+    "q.luiss.neg.09",
+    "q.luiss.neg.10",
+    "q.luiss.neg.11",
+    "q.luiss.neg.12",
+    "q.luiss.neg.13",
+    "q.luiss.neg.14",
+    "q.luiss.neg.21",
+    "q.luiss.neg.22"
+   ],
+   "passi": {
+    "1": [
+     "aba.neg.01",
+     "aba.neg.02"
+    ],
+    "2": [
+     "aba.neg.03",
+     "aba.neg.04",
+     "aba.neg.05"
+    ],
+    "3": [
+     "aba.neg.06",
+     "aba.neg.07"
+    ]
+   },
+   "quesiti_passi_2_3": 17
+  },
+  {
+   "id": "aba-analogie",
+   "nome": "Analogie, sinonimi e contrari",
+   "pianeta": "aba-logicarelazionale",
+   "lezione": 18,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Proporzioni di parole",
+      "testo": "X : Y = W : Z, come le proporzioni numeriche, ma con le parole. Le relazioni più comuni: strumento e chi lo usa (pennello : pittore), parte e tutto (pagina : libro), oggetto e sua qualità (libro : intonso), strumento e ciò che risolve (chiave : serratura), contrari, piccolo dell'animale, strumento e grandezza che misura (termometro : temperatura)."
+     },
+     {
+      "titolo": "Il metodo",
+      "testo": "1) Individua il tipo di relazione tra i due termini dati, con una frase («la chiave apre la serratura»). 2) Prova la stessa frase su ogni opzione e scarta quelle che non funzionano. 3) Attento all'ordine dei termini e al tipo di parola: sostantivo con sostantivo, aggettivo con aggettivo."
+     },
+     {
+      "titolo": "Sinonimi, contrari, unità di misura",
+      "testo": "Nelle coppie «di significato affine» cerca quella in cui i termini non sono sinonimi (tenace e duttile no). Nelle unità di misura ricorda: ampere = intensità di corrente, volt = differenza di potenziale, watt = potenza, tesla = induzione magnetica, newton = forza, joule = energia."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 18",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Metti la relazione in una frase.\n2. Prova la frase su ogni opzione, nello stesso ordine.\n3. Controlla il tipo di parola (sostantivo, aggettivo, verbo).\n4. Nelle coppie, scarta prima quelle sicuramente giuste.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.neg.05",
+    "q.luiss.neg.06",
+    "q.luiss.neg.07",
+    "q.luiss.neg.15",
+    "q.luiss.neg.16",
+    "q.luiss.neg.17",
+    "q.luiss.neg.23",
+    "q.luiss.neg.24",
+    "q.luiss.neg.25"
+   ],
+   "passi": {
+    "1": [
+     "aba.ana.01",
+     "aba.ana.02",
+     "aba.ana.03"
+    ],
+    "2": [
+     "aba.ana.04",
+     "aba.ana.05"
+    ],
+    "3": []
+   },
+   "quesiti_passi_2_3": 11
+  },
+  {
+   "id": "aba-ordinamenti",
+   "nome": "Ordinamenti, posizioni e mentitori",
+   "pianeta": "aba-logicarelazionale",
+   "lezione": 18,
+   "minuti": 35,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Relazioni d'ordine",
+      "testo": "Più alto, più vecchio, arriva prima, ha più clienti: scrivi ogni indizio come una disuguaglianza (B > G, G > C, C > M) e poi incatenale (B > G > C > M). Un indizio «uguale a» mette due elementi sullo stesso gradino."
+     },
+     {
+      "titolo": "Quando l'ordine non è completo",
+      "testo": "Se due elementi sono tutti e due maggiori di un terzo (Marco e Olga più vecchi di Nina), tra loro non si sa nulla. È certo solo ciò che vale in ogni ordine compatibile con gli indizi. Le premesse che non danno informazioni («studiano sempre insieme») sono distrattori."
+     },
+     {
+      "titolo": "Posizioni",
+      "testo": "File di sedie, piani di un palazzo, posti a tavola: disegna i posti e parti dall'indizio più vincolante (chi sta a un'estremità, chi è «subito a destra»). Ogni nuovo indizio riempie o esclude una casella: alla fine controlla che tutti siano rispettati."
+     },
+     {
+      "titolo": "Mentitori e veritieri",
+      "testo": "Quando qualcuno mente sempre e qualcuno dice sempre la verità, fai un'ipotesi («Francesco dice il vero») e segui le conseguenze: se arrivi a una contraddizione, l'ipotesi era sbagliata. Oppure prova le opzioni e scarta quelle che rendono contraddittorie le frasi."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 18",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Ogni indizio diventa una disuguaglianza o una casella del disegno.\n2. Parti dall'indizio più vincolante.\n3. È certo solo ciò che vale in ogni ordine possibile.\n4. Mentitori: ipotesi, conseguenze, contraddizione; oppure prova le opzioni.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.neg.08",
+    "q.luiss.neg.18",
+    "q.luiss.neg.19",
+    "q.luiss.neg.20",
+    "q.luiss.neg.26",
+    "q.luiss.neg.27",
+    "q.luiss.neg.28",
+    "q.luiss.neg.29",
+    "q.luiss.neg.30"
+   ],
+   "passi": {
+    "1": [
+     "aba.ord.01",
+     "aba.ord.02"
+    ],
+    "2": [
+     "aba.ord.03",
+     "aba.ord.04",
+     "aba.ord.06",
+     "aba.ord.07"
+    ],
+    "3": [
+     "aba.ord.05",
+     "aba.ord.08",
+     "aba.ord.09",
+     "aba.ord.10"
+    ]
+   },
+   "quesiti_passi_2_3": 17
+  }
+ ],
+ "voci": [
+  {
+   "id": "aba.suf.01",
+   "sat": "aba-sufficiente",
+   "passo": 1,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Lezione 17, slide 7",
+   "dati": {
+    "concetto": {
+     "valore": "«Se A allora B» equivale solo a «se non B allora non A» (contronominale).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "«Se uno studente si applica, supererà l'esame.» Quale delle seguenti affermazioni è vera?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Se uno studente non ha superato l'esame non si è applicato",
+      "Se uno studente si applica, conseguirà il massimo risultato",
+      "Supererà l'esame solo chi si è applicato",
+      "Se uno studente non si applica, non supererà l'esame"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: A = «si applica», B = «supera l'esame»: «se A allora B», condizione sufficiente.\nPasso 2: l'unica trasformazione valida è «se non B allora non A»: «se non ha superato l'esame, non si è applicato».\nPasso 3: la seconda e la quarta rendono A necessaria (si può superare l'esame anche senza applicarsi); la prima aggiunge il massimo risultato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere «se non si applica, non supererà l'esame».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.suf.02",
+   "sat": "aba-sufficiente",
+   "passo": 1,
+   "tipo": "Condizioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Lezione 17, slide 8",
+   "dati": {
+    "domanda": {
+     "valore": "«Se Giovanna va al centro commerciale, Matteo va in banca nella filiale di quel centro commerciale.» Dati questi presupposti, posso affermare con certezza che:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "se oggi Matteo non è andato in banca nella filiale del centro commerciale, Giovanna non è andata al centro commerciale",
+      "se oggi Matteo è andato in banca nella filiale del centro commerciale, Giovanna è andata al centro commerciale",
+      "se oggi Giovanna non è andata al centro commerciale, Matteo non è andato in banca nella filiale del centro commerciale",
+      "nessuna delle precedenti affermazioni è corretta"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: A = «Giovanna va al centro commerciale», B = «Matteo va in banca».\nPasso 2: contronominale: se non B allora non A: la prima opzione.\nPasso 3: la seconda (se B allora A) e la terza (se non A allora non B) non sono garantite: Matteo può andare in banca anche per altri motivi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.suf.03",
+   "sat": "aba-sufficiente",
+   "passo": 1,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Lezione 17, slide 9 (nella proposta era nel satellite della condizione necessaria: è una condizione sufficiente)",
+   "dati": {
+    "domanda": {
+     "valore": "La proposizione «se Fido è un cane, allora è un animale» è equivalente a:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "se Fido non è un animale, allora non è un cane",
+      "se Fido non è un cane, allora non è un animale",
+      "se Fido non è un cane, allora è un animale",
+      "se Fido è un animale, allora è un cane"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "A = «è un cane», B = «è un animale». Contronominale: «se non è un animale, non è un cane». Le altre sono sbagliate: un gatto non è un cane ma è un animale (prima), essere un animale non vuol dire essere un cane (quarta), e la seconda non segue.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.suf.04",
+   "sat": "aba-sufficiente",
+   "passo": 2,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "File 02, ragionamento logico, domanda 6",
+   "dati": {
+    "domanda": {
+     "valore": "«Se lanciassi una pietra contro la finestra, la finestra si romperebbe.» Vuol dire che:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Se la finestra non è rotta, significa che non hai lanciato una pietra contro di essa",
+      "Se non lancerai una pietra contro la finestra, la finestra non si romperà",
+      "Se la finestra è rotta, significa che hai lanciato una pietra contro di essa",
+      "Se lancio una pietra, la finestra si rompe"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lanciare la pietra è condizione sufficiente per la rottura, non necessaria: la finestra può rompersi per altri motivi. Il contronominale «finestra non rotta → nessuna pietra» è l'unico valido. La quarta cambia il tempo del verbo: l'ipotesi diventa un fatto certo, ed è stata scartata dal docente.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere «se la finestra è rotta, hai lanciato la pietra».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.suf.05",
+   "sat": "aba-sufficiente",
+   "passo": 2,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "File 02, ragionamento logico, domanda 9",
+   "dati": {
+    "domanda": {
+     "valore": "«Quando non piove vado sempre a lavorare in motorino; nei giorni di pioggia preferisco utilizzare i mezzi pubblici; i mezzi pubblici spesso sono in ritardo.» Se le tre premesse sono vere, quale delle seguenti affermazioni è falsa?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Oggi non piove e ho preso i mezzi pubblici",
+      "Oggi non piove e sono arrivato in ritardo",
+      "Oggi piove e sono arrivato in ritardo",
+      "Oggi piove e sono arrivato puntuale"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Quando non piove vado sempre in motorino»: se non piove, niente mezzi pubblici. «Non piove e ho preso i mezzi» contraddice la prima premessa. Le altre sono possibili (si può arrivare in ritardo anche in motorino; i mezzi sono «spesso», non sempre, in ritardo).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cercare il ritardo, che è solo «spesso».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.suf.06",
+   "sat": "aba-sufficiente",
+   "passo": 2,
+   "tipo": "Condizioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "origine": "File 02, ragionamento logico, domanda 18",
+   "dati": {
+    "domanda": {
+     "valore": "L'affermazione «Quando bevo troppo, mi si gonfia lo stomaco» implica che:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Se non mi si gonfia lo stomaco allora non ho bevuto troppo.",
+      "Non mi si gonfia lo stomaco pur avendo bevuto troppo.",
+      "A volte capita che non mi si gonfi lo stomaco pur avendo bevuto troppo.",
+      "Se mi si gonfia lo stomaco vuol dire che ho bevuto troppo.",
+      "O bevo troppo o mi si gonfia lo stomaco."
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se A (bevo troppo) allora B (stomaco gonfio). Contronominale: se non B allora non A, la prima. La quarta inverte (lo stomaco può gonfiarsi per altri motivi); seconda e terza contraddicono la premessa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.suf.07",
+   "sat": "aba-sufficiente",
+   "passo": 3,
+   "tipo": "Condizioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "origine": "File 02, ragionamento logico, domanda 19",
+   "dati": {
+    "domanda": {
+     "valore": "Da «Chi dorme non piglia pesci» segue logicamente:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Chi piglia pesci non dorme.",
+      "Chi non piglia pesci non dorme.",
+      "Chi non piglia pesci dorme.",
+      "Chi piglia pesci dorme.",
+      "Nessuna delle altre alternative proposte."
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Forma standard: «se uno dorme, non piglia pesci». Contronominale: «se piglia pesci, non dorme». «Chi non piglia pesci dorme» inverte l'implicazione: non è detto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire l'implicazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.suf.08",
+   "sat": "aba-sufficiente",
+   "passo": 3,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3,
+    4
+   ],
+   "origine": "File 02, ragionamento logico, domanda 20",
+   "dati": {
+    "domanda": {
+     "valore": "«Se Laura studierà, supererà l'esame»: segue logicamente:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Laura non ha superato l'esame, dunque non ha studiato.",
+      "Se Laura non studierà, non supererà l'esame.",
+      "Laura ha superato l'esame, dunque ha studiato.",
+      "Laura ha studiato, ma non è certo che supererà l'esame.",
+      "Nessuna delle altre alternative proposte."
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Da p → q non segue q → p. Vale solo il contronominale: non ha superato l'esame, quindi non ha studiato. La quarta contraddice la premessa (se studia, supera di sicuro).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.suf.09",
+   "sat": "aba-sufficiente",
+   "passo": 3,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3,
+    4
+   ],
+   "origine": "File 02, ragionamento logico, domanda 23",
+   "dati": {
+    "domanda": {
+     "valore": "«Ogni volta che Carlo supera un esame, festeggia bevendo una birra con gli amici» equivale a dire che:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Stasera Carlo non berrà alcuna birra con gli amici, pertanto non ha superato un esame.",
+      "Se incontro Carlo al pub, è segno che oggi ha superato un esame.",
+      "Carlo beve una birra solo se ha superato un esame.",
+      "Carlo è dedito allo studio, ma anche all'alcool.",
+      "Se Carlo supera un esame, potrebbe decidere di bere una birra."
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Se supera un esame, beve una birra». Contronominale: niente birra, nessun esame superato. La prima e la terza invertono l'implicazione; la quinta indebolisce un «ogni volta» in un «potrebbe».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere «beve una birra solo se ha superato un esame», che rende l'esame necessario.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.nec.01",
+   "sat": "aba-necessaria",
+   "passo": 1,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Lezione 17, slide 10",
+   "dati": {
+    "concetto": {
+     "valore": "«Solo se A allora B» equivale a «se B allora A» e a «se non A allora non B».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "«Solo se c'è il sole Marco esce da casa.» Se la precedente affermazione è vera, è anche vero che:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "se Marco esce da casa allora c'è il sole",
+      "se non c'è il sole allora Marco esce da casa",
+      "se Marco non esce da casa allora non c'è il sole",
+      "spesso Marco esce da casa"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: «solo se A allora B», con A = «c'è il sole», B = «Marco esce»: condizione necessaria.\nPasso 2: equivale a «se B allora A»: se Marco esce, c'è il sole.\nPasso 3: la terza sembra plausibile ma è sbagliata: Marco può restare a casa anche con il sole.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere «se Marco non esce, non c'è il sole».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.nec.02",
+   "sat": "aba-necessaria",
+   "passo": 1,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "Lezione 17, slide 11",
+   "dati": {
+    "domanda": {
+     "valore": "«Solo se Benedetta è in montagna scia.» Se la precedente affermazione è vera, è anche vero che:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "se Benedetta non è in montagna, allora non scia",
+      "se Benedetta non scia allora è in montagna",
+      "qualche volta Benedetta scia",
+      "se Benedetta è in montagna allora non scia"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "A = «è in montagna», B = «scia». «Se non A allora non B»: se non è in montagna, non scia. La seconda non è garantita (potrebbe non sciare mai); la prima e la terza non seguono.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.nec.03",
+   "sat": "aba-necessaria",
+   "passo": 1,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Lezione 17, slide 18",
+   "dati": {
+    "domanda": {
+     "valore": "«Per frequentare uno stage estivo di ginnastica artistica al centro olimpico nazionale è sufficiente ma non necessario vincere i campionati regionali di ginnastica artistica.» Assumendo questa argomentazione come vera, quale delle seguenti situazioni è incompatibile?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Alessia ha vinto i campionati regionali e non partecipa allo stage",
+      "Luisa ha vinto i campionati regionali e partecipa allo stage",
+      "Francesca non ha vinto i campionati regionali e partecipa allo stage",
+      "Maria non ha vinto i campionati regionali e non partecipa allo stage"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: vincere è sufficiente: chi vince partecipa. Non è necessario: si può partecipare anche senza vincere.\nPasso 2: Luisa, Francesca e Maria sono possibili.\nPasso 3: Alessia ha vinto (condizione sufficiente) e non partecipa: incompatibile.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.nec.04",
+   "sat": "aba-necessaria",
+   "passo": 1,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Lezione 17, slide 19",
+   "dati": {
+    "domanda": {
+     "valore": "«Per essere ammessi all'Accademia Navale della Marina Militare è necessario ma non sufficiente superare delle prove fisiche.» Assumendo questa argomentazione come vera, quale delle seguenti situazioni è incompatibile?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Mario non ha superato le prove fisiche ed è stato ammesso all'accademia",
+      "Marta ha superato le prove fisiche ed è stata ammessa all'accademia",
+      "Andrea non ha superato le prove fisiche e non è stato ammesso all'accademia",
+      "Elena ha superato le prove fisiche e non è stata ammessa all'accademia"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Necessario: senza le prove non si entra. Non sufficiente: superarle non basta. Mario è entrato senza superarle: incompatibile. Elena (superate e non ammessa) è possibile proprio perché non basta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.nec.05",
+   "sat": "aba-necessaria",
+   "passo": 1,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "Lezione 17, slide 15",
+   "dati": {
+    "concetto": {
+     "valore": "«A oppure B» garantisce solo ciò che le due possibilità hanno in comune.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "La divisa degli alunni della scuola americana a Bruxelles è bianca e blu oppure blu. Allora sicuramente…",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "nella scuola americana a Bruxelles ci sono alcune persone vestite di blu",
+      "nella scuola americana a Bruxelles non ci sono persone vestite di bianco e blu",
+      "nelle scuole americane il blu è un colore della divisa",
+      "nelle scuole americane il rosso non è un colore della divisa"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Nelle due possibilità («bianca e blu» oppure «blu») il blu c'è sempre: è l'unica cosa certa. La seconda e la terza parlano di tutte le scuole americane, il testo di una sola; la prima lo contraddice.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Generalizzare da una scuola a tutte.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.nec.06",
+   "sat": "aba-necessaria",
+   "passo": 1,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Lezione 17, slide 20",
+   "dati": {
+    "concetto": {
+     "valore": "«Almeno n» = n o più; «al massimo n» = n o meno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Sapendo che «Ci sono almeno tre cabine libere al Lido Rimini» possiamo affermare che:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "possono anche esserci cinque cabine libere",
+      "tutte le cabine sono occupate, tranne tre",
+      "ci sono sicuramente cinque cabine libere",
+      "c'è una sola cabina occupata"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Almeno tre» vuol dire tre o più: cinque è possibile. «Esattamente tre» (prima) e «sicuramente cinque» (terza) sono troppo precise; delle cabine occupate non si sa nulla.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere «almeno tre» come «esattamente tre».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.nec.07",
+   "sat": "aba-necessaria",
+   "passo": 2,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "File 02, ragionamento logico, domanda 11 (nella tabella delle soluzioni il segno «ESATTA» è accanto a una cella con le opzioni 2–4: la risposta coerente con le premesse è la terza)",
+   "dati": {
+    "domanda": {
+     "valore": "«Nell'antico Far West solo gli uomini indossavano un cappello e chi portava il cappello aveva sempre gli stivali.» Date le premesse, quale delle seguenti affermazioni è falsa?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Tutti gli uomini che non avevano il cappello non avevano anche gli stivali",
+      "Marco aveva gli stivali e non portava il cappello",
+      "Luisa non portava il cappello e aveva gli stivali",
+      "Era impossibile vedere una donna che avesse indosso cappello e stivali"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Premesse: cappello → uomo; cappello → stivali. Marco e Luisa con gli stivali e senza cappello sono possibili (gli stivali non richiedono il cappello). La quarta è vera (le donne non portavano il cappello). La terza dice «senza cappello → senza stivali»: è l'implicazione rovesciata, che non segue dalle premesse e che Marco smentisce.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rovesciare l'implicazione «cappello → stivali».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.nec.08",
+   "sat": "aba-necessaria",
+   "passo": 2,
+   "tipo": "Condizioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "File 02, ragionamento logico, domanda 12 (opzione 2 riscritta: nel testo originale non diceva nulla delle prove scritte di Elena, e così nessuna situazione era incompatibile)",
+   "dati": {
+    "domanda": {
+     "valore": "«Per essere ammessi alla prova orale è necessario, ma non sufficiente, superare le prove scritte e avere una media voti non inferiore a sei decimi.» Quale delle seguenti situazioni è incompatibile con la frase precedente?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Elena ha una media voti pari a 8/10, non ha superato una delle prove scritte ed è ammessa alla prova orale",
+      "Maria ha una media voti pari a 7,2/10, ha superato 2 delle 3 prove scritte e non è ammessa alla prova orale",
+      "Luigi ha una media voti pari a 6,1/10, ha superato le 3 prove scritte ed è ammesso alla prova orale",
+      "Francesco ha superato le 3 prove scritte, ha una media voti pari a 5,9 e non è ammesso alla prova orale"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Le due condizioni sono necessarie: chi è ammesso deve averle tutte e due. Elena è ammessa senza aver superato tutte le prove scritte: incompatibile. Maria e Francesco non hanno una delle condizioni e non sono ammessi (coerente); Luigi le ha ed è ammesso (possibile: non sufficienti, ma non lo escludono).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sil.01",
+   "sat": "aba-sillogismi",
+   "passo": 1,
+   "tipo": "Sillogismi",
+   "ordine": [
+    1,
+    2,
+    3,
+    0,
+    4
+   ],
+   "origine": "Lezione 17, slide 13",
+   "dati": {
+    "concetto": {
+     "valore": "Sillogismi: disegna gli insiemi; è certo solo ciò che vale in ogni disegno possibile.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Tutti i ciclisti hanno una buona memoria. Francesco ama i biscotti. Tutte le persone che amano i biscotti hanno una buona memoria. Se tali affermazioni sono vere, quale delle seguenti è necessariamente vera?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Francesco ha una buona memoria",
+      "Francesco è un ciclista",
+      "Tutte le persone che hanno una buona memoria sono ciclisti",
+      "Tutti i ciclisti amano i biscotti",
+      "Francesco vorrebbe essere un bravo ciclista"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: schema: dentro l'insieme «buona memoria» ci sono i ciclisti e chi ama i biscotti; Francesco sta tra chi ama i biscotti.\nPasso 2: quindi Francesco sta dentro «buona memoria».\nPasso 3: ciclisti e amanti dei biscotti sono due insiemi dentro lo stesso insieme grande: non si sa se si toccano. Francesco ciclista non è certo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Unire due insiemi solo perché stanno nello stesso insieme più grande.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sil.02",
+   "sat": "aba-sillogismi",
+   "passo": 1,
+   "tipo": "Sillogismi",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Lezione 17, slide 16",
+   "dati": {
+    "domanda": {
+     "valore": "«A Maria piace guardare le stelle, a tutti gli astronomi piace guardare le stelle, tutti coloro a cui piace guardare le stelle hanno molta immaginazione.» Dati questi presupposti, posso affermare con certezza che:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Maria ha molta immaginazione",
+      "non tutti gli astronomi hanno molta immaginazione",
+      "Maria è una astronoma",
+      "nessuna delle precedenti affermazioni è corretta"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Maria sta nell'insieme di chi ama guardare le stelle, che sta dentro «molta immaginazione»: Maria ha molta immaginazione. Che sia astronoma non segue; la prima contraddice le premesse.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sil.03",
+   "sat": "aba-sillogismi",
+   "passo": 1,
+   "tipo": "Sillogismi",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Lezione 17, slide 17 (quarta opzione riscritta: era «non ci sono Studi associati di commercialisti», anch'essa certa, e la domanda aveva due risposte giuste)",
+   "dati": {
+    "domanda": {
+     "valore": "Gli appartamenti del nuovo grattacielo costruito di fronte al tribunale sono occupati da Studi associati di avvocati o Aziende multinazionali. Allora sicuramente…",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "nei dintorni del tribunale non abitano solo persone private",
+      "nel nuovo grattacielo costruito di fronte al tribunale ci sono solo avvocati",
+      "nei dintorni del tribunale ci sono molti Studi associati di avvocati",
+      "nel nuovo grattacielo ci sono più aziende multinazionali che studi di avvocati"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il grattacielo, che sta davanti al tribunale, è occupato da studi e aziende: quindi intorno al tribunale non ci sono solo persone private. «Solo avvocati» dimentica le aziende; «molti studi» e «più aziende che studi» non si possono dedurre.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere un'opzione «troppo forte».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sil.04",
+   "sat": "aba-sillogismi",
+   "passo": 2,
+   "tipo": "Sillogismi",
+   "ordine": [
+    0,
+    1,
+    2
+   ],
+   "origine": "File 02, ragionamento logico, domanda 1",
+   "dati": {
+    "domanda": {
+     "valore": "Dati: Luigi è un noto medico; il collega di Luigi è al convegno di Medicina dello sport; tutti gli iscritti al convegno sono medici. In base ai dati presentati quale delle seguenti affermazioni è vera?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Il collega di Luigi è un medico",
+      "Luigi è laureato in Medicina dello sport",
+      "Luigi è al convegno"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il collega è al convegno e tutti gli iscritti sono medici: il collega è un medico. Che Luigi sia medico dello sport, o sia al convegno, non è detto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sil.05",
+   "sat": "aba-sillogismi",
+   "passo": 2,
+   "tipo": "Sillogismi",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "origine": "File 02, ragionamento logico, domanda 2",
+   "dati": {
+    "domanda": {
+     "valore": "Dati: Sara è una cuoca; la figlia di Sara è una cuoca; tutti i cuochi indossano un cappello bianco. In base ai dati presentati quale delle seguenti affermazioni è vera?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Sara indossa un cappello bianco",
+      "La sorella di Sara è una cuoca",
+      "Sara e sua figlia indossano cappelli differenti"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Sara è cuoca e tutti i cuochi hanno il cappello bianco: Sara indossa un cappello bianco. Della sorella non si sa nulla; i cappelli sono tutti e due bianchi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sil.06",
+   "sat": "aba-sillogismi",
+   "passo": 2,
+   "tipo": "Sillogismi",
+   "ordine": [
+    1,
+    0,
+    2
+   ],
+   "origine": "File 02, ragionamento logico, domanda 4",
+   "dati": {
+    "domanda": {
+     "valore": "Dati: il peperone e la melanzana sono due ortaggi; la pizza «ortolana» è farcita con ortaggi; gli ortaggi sono molto salutari. In base ai dati presentati quale delle seguenti affermazioni è vera?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "la melanzana è salutare",
+      "la pizza «ortolana» non è salutare",
+      "il peperone è più salutare della melanzana"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La melanzana è un ortaggio e gli ortaggi sono salutari: è salutare. Un confronto tra peperone e melanzana non è possibile; la prima va contro le premesse.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sil.07",
+   "sat": "aba-sillogismi",
+   "passo": 3,
+   "tipo": "Sillogismi",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "File 02, ragionamento logico, domanda 17",
+   "dati": {
+    "domanda": {
+     "valore": "Quale di questi ragionamenti è corretto da un punto di vista deduttivo?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Andrea ha 12 anni. I ragazzi di 12 anni frequentano le scuole medie. Quindi Andrea frequenta la scuola media.",
+      "Maria ha 14 anni. Le ragazze sopra i 14 anni non sono bionde. Quindi Maria è bionda.",
+      "Luca frequenta la terza liceo. La maggioranza dei ragazzi che frequentano la terza liceo hanno sedici anni. Quindi Luca ha sedici anni.",
+      "Francesca ha 15 anni. Le ragazze sopra i 14 anni sono spesso studiose. Quindi Francesca è studiosa."
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Solo il terzo parte da una regola generale senza eccezioni e la applica al caso: è deduttivo. «La maggioranza» e «spesso» non bastano; nel primo la premessa non riguarda Maria (14 anni non è «sopra i 14»).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Accettare «la maggioranza» come se fosse «tutti».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.neg.01",
+   "sat": "aba-negazioni",
+   "passo": 1,
+   "tipo": "Negazioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Lezione 18, slide 5 (terza opzione riscritta: era «si può affermare che a casa vi sia qualcuno», che va oltre il testo come l'esercizio di Andrea della lezione 13)",
+   "dati": {
+    "concetto": {
+     "valore": "Due negazioni fanno un'affermazione; ma una mancanza di motivi resta una possibilità, non una certezza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "«Non c'è alcun motivo di affermare che a casa non vi sia nessuno.» Tale affermazione equivale a dire che:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "è possibile che a casa vi sia qualcuno",
+      "non c'è alcun motivo di affermare che a casa vi sia qualcuno",
+      "è il caso di affermare che a casa non vi sia nessuno",
+      "si può affermare che a casa non vi sia qualcuno"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: due negazioni: «non c'è alcun motivo» e «non vi sia nessuno».\nPasso 2: «non vi sia nessuno» negato diventa «vi sia qualcuno».\nPasso 3: «non c'è motivo di affermare» non vuol dire «si può affermare il contrario»: lascia aperta la possibilità. Quindi: è possibile che a casa ci sia qualcuno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trasformare «non c'è motivo di dire che…» in una certezza del contrario.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.neg.02",
+   "sat": "aba-negazioni",
+   "passo": 1,
+   "tipo": "Negazioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Lezione 18, slide 6",
+   "dati": {
+    "domanda": {
+     "valore": "La proposizione «non tutti non escono» è equivalente a:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "qualcuno esce",
+      "qualcuno non esce",
+      "molti escono",
+      "tutti escono"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Non tutti non escono» = «non è vero che nessuno esce» = almeno qualcuno esce. Due negazioni danno un'affermazione, ma solo del minimo: qualcuno, non molti né tutti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere «tutti escono».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.neg.03",
+   "sat": "aba-negazioni",
+   "passo": 2,
+   "tipo": "Negazioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "File 02, ragionamento logico, domanda 7",
+   "dati": {
+    "domanda": {
+     "valore": "La proposizione «Luca ha negato di non volerle bene» è equivalente a:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Luca ha affermato di volerle bene",
+      "Luca ha affermato di non volerle bene",
+      "Luca ha negato di volerle bene",
+      "Luca non ha affermato di volerle bene"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Negare» e «non» sono due negazioni sulla stessa idea: si annullano. Luca ha affermato di volerle bene.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.neg.04",
+   "sat": "aba-negazioni",
+   "passo": 2,
+   "tipo": "Negazioni",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "File 02, ragionamento logico, domanda 13",
+   "dati": {
+    "domanda": {
+     "valore": "Negare che «ogni bambino è simpatico» equivale a dire che:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Esistono bambini che non sono simpatici",
+      "Nessun bambino è simpatico",
+      "Ogni bambino è antipatico",
+      "Tutti i bambini sono antipatici"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La negazione di «ogni» è «non ogni»: esiste almeno un bambino non simpatico. «Nessuno» e «tutti antipatici» vanno all'estremo opposto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Negare «tutti» con «nessuno».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.neg.05",
+   "sat": "aba-negazioni",
+   "passo": 2,
+   "tipo": "Negazioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "File 02, ragionamento logico, domanda 15",
+   "dati": {
+    "domanda": {
+     "valore": "Luigi ha osservato che: «Tutti gli avvocati del foro romano hanno conseguito la laurea con il massimo dei voti». Se tale affermazione è falsa, allora sicuramente…",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Esiste almeno un avvocato nel foro romano che non ha conseguito la laurea con il massimo dei voti",
+      "Non esistono avvocati nel foro romano che hanno conseguito la laurea con il massimo dei voti",
+      "Esiste almeno un avvocato nel foro romano che ha conseguito la laurea con il massimo dei voti",
+      "Non esistono avvocati nel foro romano che non hanno conseguito la laurea con il massimo dei voti"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se «tutti» è falso, almeno uno non l'ha fatto. Che qualcuno abbia il massimo dei voti non è certo (potrebbero non averlo nessuno); la quarta ripete l'affermazione falsa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.neg.06",
+   "sat": "aba-negazioni",
+   "passo": 3,
+   "tipo": "Negazioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "origine": "File 02, ragionamento logico, domanda 21",
+   "dati": {
+    "domanda": {
+     "valore": "Negare che «ogni gatto miagola» equivale a dire che:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "C'è un gatto che non miagola.",
+      "Se non miagola non è un gatto.",
+      "C'è un gatto che miagola.",
+      "Ogni gatto non miagola.",
+      "Nessun gatto miagola."
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Non tutti i gatti miagolano» = esiste almeno un gatto che non miagola. «Nessun gatto miagola» è troppo; «se non miagola non è un gatto» è il contronominale della frase, non la sua negazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.neg.07",
+   "sat": "aba-negazioni",
+   "passo": 3,
+   "tipo": "Negazioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3,
+    4
+   ],
+   "origine": "File 02, ragionamento logico, domanda 22",
+   "dati": {
+    "domanda": {
+     "valore": "«Non sono poi così certo che Marco abbia omesso di dire la verità» equivale a dire che:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Marco potrebbe aver detto la verità.",
+      "Marco ha certamente detto la verità.",
+      "Marco potrebbe aver mentito.",
+      "Marco ha certamente mentito.",
+      "Nessuna delle precedenti affermazioni è corretta."
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Non sono certo che abbia omesso di dire la verità» = è possibile che non l'abbia omessa, cioè che l'abbia detta. Resta una possibilità: scarta le certezze. «Omettere di dire la verità» non è «mentire»: per questo la terza non è equivalente.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trasformare il dubbio in certezza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ana.01",
+   "sat": "aba-analogie",
+   "passo": 1,
+   "tipo": "Analogie",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Lezione 18, slide 8",
+   "dati": {
+    "concetto": {
+     "valore": "Analogie: metti in una frase la relazione tra i due termini dati e provala su ogni opzione, nello stesso ordine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Completare: X : Intonso = Territorio : Y",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "X = Libro; Y = Inesplorato",
+      "X = Intatto; Y = Disabitato",
+      "X = Capitolo; Y = Area",
+      "X = Foglio; Y = Geografia"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: «intonso» è il libro mai sfogliato: la relazione è oggetto – qualità (sostantivo – aggettivo).\nPasso 2: la stessa per il territorio: mai esplorato, «inesplorato».\nPasso 3: la prima è aggettivo – aggettivo, la seconda e la quarta hanno un sostantivo al posto dell'aggettivo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non controllare il tipo di parola.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ana.02",
+   "sat": "aba-analogie",
+   "passo": 1,
+   "tipo": "Analogie",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Lezione 18, slide 9",
+   "dati": {
+    "domanda": {
+     "valore": "Completare: X : Serratura = Soluzione : Y",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "X = Chiave; Y = Problema",
+      "X = Dubbio; Y = Rebus",
+      "X = Fabbro; Y = Catena",
+      "X = Ipotesi; Y = Porta"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La chiave apre la serratura; la soluzione «apre» il problema. Stessa relazione (ciò che risolve – ciò che è risolto), stesso ordine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ana.03",
+   "sat": "aba-analogie",
+   "passo": 1,
+   "tipo": "Analogie",
+   "ordine": [
+    1,
+    2,
+    3,
+    4,
+    0
+   ],
+   "origine": "Lezione 18, slide 12",
+   "dati": {
+    "domanda": {
+     "valore": "«X : Lama = Libro : Y». Quale tra le coppie di termini proposte completa logicamente la proporzione verbale?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "X = Rasoio; Y = Pagina",
+      "X = Segare; Y = Affilato",
+      "X = Barbiere; Y = Segare",
+      "X = Lettore; Y = Affilato",
+      "X = Stampa; Y = Biblioteca"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La lama è una parte del rasoio; la pagina è una parte del libro: oggetto – sua parte. Le altre mescolano verbi, aggettivi e relazioni diverse.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ana.04",
+   "sat": "aba-analogie",
+   "passo": 2,
+   "tipo": "Analogie",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "File 02, ragionamento logico, domanda 14",
+   "dati": {
+    "domanda": {
+     "valore": "Individuare l'abbinamento errato:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Ampere – Quantità",
+      "Tesla – Induzione magnetica",
+      "Watt – Potenza",
+      "Volt – Differenza di potenziale"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'ampere misura l'intensità della corrente elettrica, non una «quantità». Gli altri tre abbinamenti sono corretti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ana.05",
+   "sat": "aba-analogie",
+   "passo": 2,
+   "tipo": "Analogie",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "File 02, ragionamento logico, domanda 16",
+   "dati": {
+    "domanda": {
+     "valore": "Individuare la coppia di termini che non hanno significato affine:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Tenace – duttile",
+      "Luminoso – brillante",
+      "Celere – veloce",
+      "Maestoso – solenne"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Tenace (che resiste, ostinato) e duttile (che si piega, si adatta) non sono sinonimi; le altre tre coppie sì.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ord.01",
+   "sat": "aba-ordinamenti",
+   "passo": 1,
+   "tipo": "Ordinamenti e mentitori",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Lezione 18, slide 11",
+   "dati": {
+    "concetto": {
+     "valore": "Ordinamenti: ogni indizio è una disuguaglianza; poi le incateni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quattro amici si diplomano nello stesso anno. Gianni ha preso un voto più alto di Chiara. Barbara ha preso un voto più alto di Gianni. Matteo ha preso un voto più basso di Chiara. Quale tra le seguenti è la corretta disposizione, dal voto più alto al più basso?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Barbara; Gianni; Chiara; Matteo",
+      "Gianni; Barbara; Chiara; Matteo",
+      "Matteo; Chiara; Barbara; Gianni",
+      "Chiara; Gianni; Barbara; Matteo"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: indizi come disuguaglianze: G > C, B > G, C > M.\nPasso 2: incatenale: B > G > C > M.\nPasso 3: Barbara, Gianni, Chiara, Matteo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ord.02",
+   "sat": "aba-ordinamenti",
+   "passo": 1,
+   "tipo": "Ordinamenti e mentitori",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "File 02, ragionamento logico, domanda 10",
+   "dati": {
+    "concetto": {
+     "valore": "Mentitori: fai un'ipotesi su chi dice il vero e segui le conseguenze fino a una contraddizione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Paolo e Paola, Mauro e Maura, Francesco e Francesca sono tre coppie di fratelli gemelli. Francesco afferma che tra tutti e sei Mauro e Maura sono i più vecchi, e Francesca afferma di essere la più giovane tra le ragazze. Paolo afferma di essere il più giovane in assoluto e Paola dice che Francesca è più giovane di Maura. Sapendo che in ogni coppia uno dei due mente sempre e l'altro dice sempre la verità, qual è l'ordine di nascita delle tre coppie, dal più vecchio al più giovane?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Paolo e Paola, Mauro e Maura, Francesco e Francesca",
+      "Francesco e Francesca, Mauro e Maura, Paolo e Paola",
+      "Francesco e Francesca, Paolo e Paola, Mauro e Maura",
+      "Paolo e Paola, Francesco e Francesca, Mauro e Maura"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: nessuna opzione mette Mauro e Maura per primi: Francesco mente.\nPasso 2: allora Francesca dice il vero: è la più giovane delle ragazze, quindi più giovane di Maura: Paola dice il vero.\nPasso 3: allora Paolo mente: non è il più giovane. Francesco e Francesca sono i più giovani, Paolo e Paola non sono gli ultimi: l'ordine è Paolo e Paola, Mauro e Maura, Francesco e Francesca.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fidarsi della prima frase senza controllare chi mente.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ord.03",
+   "sat": "aba-ordinamenti",
+   "passo": 2,
+   "tipo": "Ordinamenti e mentitori",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "origine": "File 02, ragionamento logico, domanda 3",
+   "dati": {
+    "domanda": {
+     "valore": "Dati: Luca è più alto di Marco; Marco è più alto di Giulio; Luca è il più alto dei tre. In base ai dati presentati quale delle seguenti affermazioni è vera?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Luca è più alto di Giulio",
+      "Giulio è più alto di Luca",
+      "Marco è più alto di Luca"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Luca > Marco > Giulio: Luca è più alto di Giulio. Basta anche «Luca è il più alto dei tre».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ord.04",
+   "sat": "aba-ordinamenti",
+   "passo": 2,
+   "tipo": "Ordinamenti e mentitori",
+   "ordine": [
+    1,
+    2,
+    3,
+    0,
+    4
+   ],
+   "origine": "File 02, ragionamento logico, domanda 5",
+   "dati": {
+    "domanda": {
+     "valore": "Dati: la discoteca ha più clienti del pub; il pub ha più clienti del bar; il bar ha più clienti della pasticceria; il ristorante di Luca ha tanti clienti quanti il bar. Allora:",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "il bar ha meno clienti della discoteca",
+      "il ristorante di Luca ha meno clienti della pasticceria",
+      "il pub ha più clienti della discoteca",
+      "la discoteca ha meno clienti della pasticceria",
+      "Nessuna delle precedenti alternative è corretta"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Discoteca > pub > bar = ristorante > pasticceria. Il bar ha meno clienti della discoteca. Le altre tre invertono la catena.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ord.05",
+   "sat": "aba-ordinamenti",
+   "passo": 3,
+   "tipo": "Ordinamenti e mentitori",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "File 02, ragionamento logico, domanda 8",
+   "dati": {
+    "domanda": {
+     "valore": "Premesse: all'interno del campus universitario ci sono tre amiche che studiano sempre insieme; non sempre raggiungono lo stesso risultato; Paola ha una media voti superiore a Maria e pari a quella di Lucia. Quale delle seguenti affermazioni è sicuramente vera?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Le tre precedenti risposte sono tutte errate",
+      "Maria non ha mai preso un voto più alto di Paola",
+      "Paola ha un metodo di studi migliore",
+      "Lucia è più preparata di Paola"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Paola = Lucia > Maria nella media. Una media più alta non esclude che Maria abbia preso qualche voto più alto; il metodo non è nominato; Lucia e Paola hanno la stessa media. Nessuna delle tre è certa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Passare dalla media ai singoli voti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ord.06",
+   "sat": "aba-ordinamenti",
+   "passo": 2,
+   "tipo": "Ordinamenti e mentitori",
+   "dati": {
+    "domanda": {
+     "valore": "Su un'isola ci sono cavalieri, che dicono sempre la verità, e furfanti, che mentono sempre. Anna dice: «Io e Bruno siamo furfanti». Che cosa sono Anna e Bruno?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Anna è una furfante, Bruno un cavaliere",
+      "Sono tutti e due furfanti",
+      "Sono tutti e due cavalieri",
+      "Anna è un cavaliere, Bruno un furfante"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se Anna fosse un cavaliere, direbbe il vero e sarebbe una furfante: impossibile. Quindi Anna è una furfante e la frase è falsa: non sono tutti e due furfanti, quindi Bruno è un cavaliere.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Prendere per vera la frase di chi potrebbe mentire.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ord.07",
+   "sat": "aba-ordinamenti",
+   "passo": 2,
+   "tipo": "Ordinamenti e mentitori",
+   "dati": {
+    "domanda": {
+     "valore": "Tre amici, uno dei quali ha mangiato l'ultima fetta di torta, dicono: Carlo: «Non sono stato io». Dora: «È stato Carlo». Elio: «Non sono stato io». Solo uno dice la verità. Chi ha mangiato la torta?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Elio",
+      "Carlo",
+      "Dora",
+      "Non si può stabilire"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Prova Carlo: direbbero il vero Dora ed Elio (due): no. Prova Dora: direbbero il vero Carlo ed Elio: no. Prova Elio: Carlo dice il vero, Dora ed Elio mentono: uno solo. È stato Elio.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ord.08",
+   "sat": "aba-ordinamenti",
+   "passo": 3,
+   "tipo": "Ordinamenti e mentitori",
+   "dati": {
+    "domanda": {
+     "valore": "Quattro case in fila, numerate da 1 a 4 da sinistra. Il medico abita subito a destra dell'avvocato. L'ingegnere abita nella casa 1. Il farmacista non abita vicino all'ingegnere. Chi abita nella casa 2?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "L'avvocato",
+      "Il medico",
+      "Il farmacista",
+      "L'ingegnere"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Casa 1: ingegnere. Il farmacista non è nella 2 (vicino all'ingegnere). Avvocato e medico sono attaccati, avvocato a sinistra: con il farmacista che non può stare nella 2, l'unica sistemazione è avvocato 2, medico 3, farmacista 4.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Mettere avvocato e medico in 3 e 4, lasciando il farmacista nella 2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ord.09",
+   "sat": "aba-ordinamenti",
+   "passo": 3,
+   "tipo": "Ordinamenti e mentitori",
+   "dati": {
+    "domanda": {
+     "valore": "Tre fratelli, Ivo, Lea e Mia, dicono: Ivo: «Lea è più giovane di me». Lea: «Mia è la più vecchia». Mia: «Ivo è il più giovane». Solo il più giovane mente. Qual è l'ordine dal più vecchio al più giovane?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Mia, Lea, Ivo",
+      "Ivo, Lea, Mia",
+      "Mia, Ivo, Lea",
+      "Lea, Mia, Ivo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Prova le ipotesi sul più giovane.\nSe è Lea: Ivo e Mia dicono il vero, ma Mia dice che il più giovane è Ivo: contraddizione.\nSe è Mia: Lea dice il vero («Mia è la più vecchia»), ma Mia è la più giovane: contraddizione.\nSe è Ivo: Mia dice il vero; Lea dice il vero, quindi Mia è la più vecchia; Ivo mente («Lea è più giovane di me» è falso, infatti Lea è più vecchia). Tutto torna: Mia, Lea, Ivo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi alla prima ipotesi senza controllare tutte le frasi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ord.10",
+   "sat": "aba-ordinamenti",
+   "passo": 3,
+   "tipo": "Ordinamenti e mentitori",
+   "dati": {
+    "domanda": {
+     "valore": "Cinque corridori arrivano al traguardo. Rita arriva prima di Sole ma dopo Tina. Ugo arriva subito dopo Sole. Vera arriva ultima. Chi arriva secondo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Rita",
+      "Tina",
+      "Sole",
+      "Ugo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Vera è quinta. Tina > Rita > Sole, e Ugo subito dopo Sole: Tina, Rita, Sole, Ugo, Vera. Seconda è Rita.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  }
+ ]
+}

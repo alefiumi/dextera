@@ -1,0 +1,5465 @@
+{
+ "version": 1,
+ "galassia": "aba-test-docente",
+ "nome_galassia": "Test di ammissione LUISS con Docente",
+ "sistema": {
+  "id": "aba-quantitativo",
+  "nome": "Ragionamento quantitativo",
+  "icona": "🔢"
+ },
+ "nota": "Contenuti del sistema «Ragionamento quantitativo», scritti il 18/12/2026 dalla chat principale. Passo 1 = esercizi delle lezioni 14–16 (fonte «lezione»: materiale docente e slide V0, con la numerazione dei quiz del syllabus) e del file 02 (fonte «file 02»), con la soluzione passo passo; passi 2 e 3 = quesiti della galassia LUISS («luiss») più quesiti del file 02 e nuovi (fonte «AI»). Tutto da verificare dal docente. Dextera non è prodotta né approvata da LUISS.",
+ "pianeti": [
+  {
+   "id": "aba-aritmetica",
+   "nome": "Aritmetica e algebra",
+   "lezioni": [
+    14
+   ],
+   "satelliti": [
+    "aba-numeri",
+    "aba-equivalenze",
+    "aba-percentuali",
+    "aba-equazioni"
+   ]
+  },
+  {
+   "id": "aba-problemsolving",
+   "nome": "Problem solving",
+   "lezioni": [
+    15
+   ],
+   "satelliti": [
+    "aba-pbequazioni",
+    "aba-lavoro",
+    "aba-moto",
+    "aba-costi",
+    "aba-conteggi"
+   ]
+  },
+  {
+   "id": "aba-geometria",
+   "nome": "Geometria",
+   "lezioni": [
+    16
+   ],
+   "satelliti": [
+    "aba-rette",
+    "aba-figure",
+    "aba-pitagora",
+    "aba-solidi"
+   ]
+  }
+ ],
+ "satelliti": [
+  {
+   "id": "aba-numeri",
+   "nome": "Numeri, frazioni, potenze e radici",
+   "pianeta": "aba-aritmetica",
+   "lezione": 14,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "I numeri reali",
+      "testo": "I numeri reali sono tutti i numeri che stanno su una retta. Si dividono in razionali, che si scrivono come rapporto di due interi (1/2, −3, 0,125, 0,333…), e irrazionali, che non si possono scrivere così (√2, π). In forma decimale un razionale è finito o periodico, un irrazionale è infinito e non periodico."
+     },
+     {
+      "titolo": "Da decimale a frazione",
+      "testo": "Si scrive il numero senza la virgola al numeratore e, al denominatore, 1 seguito da tanti zeri quante sono le cifre dopo la virgola: 0,085 = 85/1000; 0,020 = 20/1000 = 2/100. Poi, se serve, si semplifica."
+     },
+     {
+      "titolo": "Potenze",
+      "testo": "Stessa base: nel prodotto gli esponenti si sommano (2³ × 2⁴ = 2⁷), nel quoziente si sottraggono, nella potenza di potenza si moltiplicano ((2³)² = 2⁶). Un esponente negativo vuol dire «uno diviso»: 10⁻² = 1/100."
+     },
+     {
+      "titolo": "Esponenti frazionari e radici",
+      "testo": "Una potenza con esponente 1/2 è una radice quadrata: (16/9)^(1/2) = √(16/9) = 4/3. La radice di una frazione è la radice del numeratore diviso la radice del denominatore. Per sommare radici si porta fuori il quadrato: √50 = 5√2, √8 = 2√2."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 14",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Semplifica prima di calcolare: frazioni ridotte, potenze con la stessa base.\n2. Esponente 1/2 = radice quadrata.\n3. Da decimale a frazione: numero senza virgola su 1 seguito da tanti zeri quante le cifre decimali.\n4. Controlla l'ordine di grandezza della risposta prima di sceglierla.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.calc.01",
+    "q.luiss.calc.02",
+    "q.luiss.calc.03",
+    "q.luiss.calc.04",
+    "q.luiss.calc.11",
+    "q.luiss.calc.12",
+    "q.luiss.calc.13",
+    "q.luiss.calc.14",
+    "q.luiss.calc.21",
+    "q.luiss.calc.22",
+    "q.luiss.calc.23",
+    "q.luiss.calc.30"
+   ],
+   "passi": {
+    "1": [
+     "aba.num.01",
+     "aba.num.02",
+     "aba.num.03",
+     "aba.num.04",
+     "aba.num.05",
+     "aba.num.06",
+     "aba.num.07"
+    ],
+    "2": [],
+    "3": []
+   },
+   "quesiti_passi_2_3": 12
+  },
+  {
+   "id": "aba-equivalenze",
+   "nome": "Equivalenze e proporzioni",
+   "pianeta": "aba-aritmetica",
+   "lezione": 14,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "La scala delle unità",
+      "testo": "Lunghezza: mm – cm – dm – m – dam – hm – km. Ogni gradino vale 10. Superficie (m²): ogni gradino vale 100. Volume (m³): ogni gradino vale 1.000. Peso (mg – cg – dg – g – dag – hg – kg) e capacità (ml – cl – dl – l – dal – hl) funzionano come la lunghezza."
+     },
+     {
+      "titolo": "Come si fa",
+      "testo": "Conta i gradini tra le due unità. Verso un'unità più piccola si moltiplica, verso una più grande si divide: 30 dam → cm sono 3 gradini, × 1.000 = 30.000 cm; 480 dam² → km² sono 2 gradini da 100, : 10.000 = 0,048 km². Ricorda: 1 dm³ = 1 litro."
+     },
+     {
+      "titolo": "Le proporzioni",
+      "testo": "In A : B = C : D il prodotto dei medi è uguale al prodotto degli estremi: B × C = A × D. Conoscendo tre termini si ricava il quarto. Si usano anche nei problemi («3 kg costano 4,20 €, 5 kg costano…») e nei grafici."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 14",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Superficie: due zeri per gradino. Volume: tre zeri per gradino.\n2. Verso unità più piccole il numero cresce, verso unità più grandi cala: controlla il verso.\n3. Proporzione: medi per medi uguale estremi per estremi.\n4. 1 dm³ = 1 l, 1 m³ = 1.000 l.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.calc.07",
+    "q.luiss.calc.09",
+    "q.luiss.calc.17",
+    "q.luiss.calc.19",
+    "q.luiss.calc.26"
+   ],
+   "passi": {
+    "1": [
+     "aba.equ.01",
+     "aba.equ.02",
+     "aba.equ.03",
+     "aba.equ.04",
+     "aba.equ.05",
+     "aba.equ.06",
+     "aba.equ.07",
+     "aba.equ.09",
+     "aba.equ.08"
+    ],
+    "2": [
+     "aba.equ.10",
+     "aba.equ.11",
+     "aba.equ.12"
+    ],
+    "3": [
+     "aba.equ.13",
+     "aba.equ.14"
+    ]
+   },
+   "quesiti_passi_2_3": 10
+  },
+  {
+   "id": "aba-percentuali",
+   "nome": "Percentuali e media",
+   "pianeta": "aba-aritmetica",
+   "lezione": 14,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "La percentuale di un numero",
+      "testo": "Si moltiplica il numero per la percentuale e si divide per 100: il 15% di 60 = 60 × 15 / 100 = 9. Aiuta conoscere le frazioni più comuni: 50% = 1/2, 25% = 1/4, 20% = 1/5, 10% = 1/10, 75% = 3/4, circa 33% = 1/3."
+     },
+     {
+      "titolo": "La variazione percentuale",
+      "testo": "(valore finale − valore iniziale) / valore iniziale × 100. Si calcola sempre rispetto al valore iniziale: da 66 a 58 kg il calo è 8/66 = 12,12%, non 8/58. Due aumenti del 10% di fila non fanno il 20%, ma il 21%: il secondo si applica a un valore già aumentato."
+     },
+     {
+      "titolo": "Percentuali a scaglioni",
+      "testo": "Quando la percentuale cambia per fasce (1,5% sui primi 10.000 €, 2% sul resto), calcola in euro ogni fascia, somma, e solo alla fine ritrasforma in percentuale sul totale. Esempio: su 20.000 €, 150 + 200 = 350 €, cioè l'1,75%."
+     },
+     {
+      "titolo": "La media aritmetica",
+      "testo": "Media = somma dei valori : numero dei valori. Si usa anche al contrario: totale = media × numero; numero = totale : media. Quando si aggiunge o toglie un elemento, ragiona sui totali: 12 editori con media 20 libri sono 240 libri."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 14",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Percentuale di un numero: × percentuale : 100 (o con la frazione equivalente).\n2. Variazione: differenza sul valore iniziale.\n3. Scaglioni: calcola in euro fascia per fascia, poi rifai la percentuale.\n4. Media: lavora con i totali (media × numero).",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.calc.05",
+    "q.luiss.calc.06",
+    "q.luiss.calc.10",
+    "q.luiss.calc.15",
+    "q.luiss.calc.16",
+    "q.luiss.calc.24",
+    "q.luiss.calc.25",
+    "q.luiss.calc.29",
+    "q.luiss.prob.28",
+    "q.luiss.prob.30"
+   ],
+   "passi": {
+    "1": [
+     "aba.perc.01",
+     "aba.perc.02",
+     "aba.perc.03",
+     "aba.perc.04",
+     "aba.perc.05",
+     "aba.perc.06"
+    ],
+    "2": [
+     "aba.perc.07",
+     "aba.perc.08"
+    ],
+    "3": [
+     "aba.perc.09"
+    ]
+   },
+   "quesiti_passi_2_3": 13
+  },
+  {
+   "id": "aba-equazioni",
+   "nome": "Equazioni e sistemi",
+   "pianeta": "aba-aritmetica",
+   "lezione": 14,
+   "minuti": 35,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Equazioni di primo grado",
+      "testo": "Si portano le x da una parte e i numeri dall'altra cambiando segno. Il risultato può essere determinato (x = un numero), indeterminato (0 = 0: infinite soluzioni) o impossibile (0 = un numero diverso da zero: nessuna soluzione)."
+     },
+     {
+      "titolo": "Sistemi: il metodo di sostituzione",
+      "testo": "Si ricava un'incognita dall'equazione più semplice e la si sostituisce nell'altra. Con 2x + y = 1 e 2x − y = −1: y = 1 − 2x, poi 2x − (1 − 2x) = −1, 4x = 0, x = 0 e y = 1. Spesso al test conviene anche provare le opzioni."
+     },
+     {
+      "titolo": "Il quadrato di binomio",
+      "testo": "(a + b)² = a² + 2ab + b² e (a − b)² = a² − 2ab + b². Molte equazioni «di secondo grado» del test, una volta sviluppati i quadrati, perdono la x² e diventano di primo grado: 4x² − 12x + 9 = (2x + 3)² diventa −12x = 12x, cioè x = 0."
+     },
+     {
+      "titolo": "Usare le identità senza risolvere",
+      "testo": "Se x + y = −3 e x² + y² = 12, non serve trovare x e y: (x + y)² = x² + 2xy + y² dà 9 = 12 + 2xy, quindi 2xy = −3."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 14",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Prima di risolvere, guarda se conviene provare le opzioni nell'equazione.\n2. Sviluppa i quadrati di binomio e semplifica i termini uguali dai due lati.\n3. Sistemi: sostituzione dall'equazione più semplice.\n4. Se ti chiedono un'espressione (2xy, x² + y²), cerca un'identità invece di trovare le incognite.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.calc.08",
+    "q.luiss.calc.18",
+    "q.luiss.calc.20",
+    "q.luiss.calc.27",
+    "q.luiss.calc.28"
+   ],
+   "passi": {
+    "1": [
+     "aba.eqz.01",
+     "aba.eqz.02",
+     "aba.eqz.03",
+     "aba.eqz.04",
+     "aba.eqz.05",
+     "aba.eqz.06",
+     "aba.eqz.07",
+     "aba.eqz.08",
+     "aba.eqz.09"
+    ],
+    "2": [
+     "aba.eqz.10",
+     "aba.eqz.11",
+     "aba.eqz.12"
+    ],
+    "3": [
+     "aba.eqz.13",
+     "aba.eqz.14"
+    ]
+   },
+   "quesiti_passi_2_3": 10
+  },
+  {
+   "id": "aba-pbequazioni",
+   "nome": "Il metodo F.A.R.E. e i problemi con le equazioni",
+   "pianeta": "aba-problemsolving",
+   "lezione": 15,
+   "minuti": 35,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Che cos'è il problem solving",
+      "testo": "Pensare, ragionare, fare ipotesi e risolvere con regole matematiche che già conosci. Il quesito può essere un ragionamento su elementi noti, un problema di aritmetica, geometria o algebra travestito da situazione reale, o un problema pratico della vita di tutti i giorni."
+     },
+     {
+      "titolo": "Il metodo F.A.R.E.: prima di calcolare",
+      "testo": "Leggi velocemente il problema e individua quattro tipi di dati: noti (scritti nel testo), utili (quelli che servono davvero), mancanti (l'incognita) e distrattori (veri ma inutili, messi per farti perdere tempo). Il segreto della velocità è scartare subito i distrattori."
+     },
+     {
+      "titolo": "Le cinque famiglie",
+      "testo": "Quasi tutti i problemi rientrano in una di cinque famiglie: lavoro a ritmo uguale, lavoro a ritmo diverso, problemi con le equazioni, distanza-velocità-tempo, proporzioni. Riconoscere la famiglia vuol dire sapere già che cosa fare."
+     },
+     {
+      "titolo": "Tradurre in equazione",
+      "testo": "«Ha 20 anni più di» diventa x = y + 20; «la metà più il quadruplo» diventa x/2 + 4x; «tra 15 anni il doppio» diventa x + 15 = 2(y + 15). Due strade: l'equazione, oppure provare le opzioni nel testo. Usa la più rapida per te."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 15",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. F.A.R.E.: dati noti, utili, mancanti e distrattori prima di ogni calcolo.\n2. Riconosci la famiglia del problema.\n3. Traduci parola per parola in equazione, oppure prova le opzioni partendo da quella centrale.\n4. Controlla che il risultato risponda alla domanda (l'età di chi? oggi o tra 15 anni?).",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.prob.13",
+    "q.luiss.prob.14",
+    "q.luiss.prob.15",
+    "q.luiss.prob.16",
+    "q.luiss.prob.17",
+    "q.luiss.prob.18"
+   ],
+   "passi": {
+    "1": [
+     "aba.pbe.01",
+     "aba.pbe.02",
+     "aba.pbe.03",
+     "aba.pbe.04"
+    ],
+    "2": [
+     "aba.pbe.05",
+     "aba.pbe.06"
+    ],
+    "3": [
+     "aba.pbe.07",
+     "aba.pbe.08",
+     "aba.pbe.09"
+    ]
+   },
+   "quesiti_passi_2_3": 11
+  },
+  {
+   "id": "aba-lavoro",
+   "nome": "Lavoro a ritmo uguale e diverso",
+   "pianeta": "aba-problemsolving",
+   "lezione": 15,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Ritmo uguale",
+      "testo": "Se tutti lavorano allo stesso ritmo, conta il lavoro totale in «operaio-ore»: 8 meccanici in 1 ora sono 8 meccanico-ore; con 12 meccanici servono 8/12 = 2/3 di ora. Più lavoratori, meno tempo: è una proporzione inversa, non diretta."
+     },
+     {
+      "titolo": "Ritmo diverso",
+      "testo": "Ognuno fa una frazione del lavoro in un'unità di tempo: chi impiega 8 ore fa 1/8 all'ora. Si sommano le frazioni e si inverte il risultato: 1/8 + 1/24 + 1/12 = 6/24 = 1/4 all'ora, quindi insieme servono 4 ore. Uno scarico che svuota si sottrae."
+     },
+     {
+      "titolo": "Riportare all'unità",
+      "testo": "Quando cambiano insieme lavoratori, tempo e quantità (6 operaie, 120 paia, 20 giorni), trova quanto fa una persona in un giorno e poi moltiplica per ciò che chiede la domanda."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 15",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Ritmo uguale: lavoro totale = persone × tempo; poi dividi per le nuove persone.\n2. Ritmo diverso: somma le frazioni orarie, poi inverti.\n3. Più quantità da fare: moltiplica il tempo di un'unità.\n4. Controllo di buon senso: lavorando insieme si impiega meno del più veloce da solo.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.prob.01",
+    "q.luiss.prob.02",
+    "q.luiss.prob.03",
+    "q.luiss.prob.04",
+    "q.luiss.prob.05",
+    "q.luiss.prob.06",
+    "q.luiss.prob.07",
+    "q.luiss.prob.08",
+    "q.luiss.prob.09",
+    "q.luiss.prob.10",
+    "q.luiss.prob.11",
+    "q.luiss.prob.12"
+   ],
+   "passi": {
+    "1": [
+     "aba.lav.01",
+     "aba.lav.02"
+    ],
+    "2": [
+     "aba.lav.03",
+     "aba.lav.04"
+    ],
+    "3": [
+     "aba.lav.05",
+     "aba.lav.06"
+    ]
+   },
+   "quesiti_passi_2_3": 16
+  },
+  {
+   "id": "aba-moto",
+   "nome": "Moto, ingranaggi e proporzioni",
+   "pianeta": "aba-problemsolving",
+   "lezione": 15,
+   "minuti": 35,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Spazio, velocità e tempo",
+      "testo": "v = s/t, s = v · t, t = s/v: conoscendone due trovi la terza. Attenzione alle unità: km/h con ore, m/s con secondi; 20 minuti sono 1/3 di ora. Nelle frasi «andare e tornare», «dal lunedì al venerdì» si nascondono moltiplicazioni."
+     },
+     {
+      "titolo": "Due veicoli",
+      "testo": "Se si vengono incontro, le velocità si sommano; se uno insegue l'altro, si sottraggono. Una tabella degli orari (partenza e arrivo di ciascuno) evita gli errori nelle domande «quando A parte, B è ancora in viaggio?»."
+     },
+     {
+      "titolo": "Le proporzioni nei problemi",
+      "testo": "Noti tre elementi su quattro, imposta A : B = C : D. La difficoltà è capire qual è l'incognita e mettere la proporzione nel verso giusto. Con più parti (olio : aceto : balsamico = 7 : 2 : 1) somma le parti, trova quanto vale una parte e moltiplica."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 15",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Scrivi i dati con le unità e convertili prima di calcolare.\n2. Cerca le moltiplicazioni nascoste: andata e ritorno, giorni, giri.\n3. Due veicoli: una tabella con orari e posizioni.\n4. Proporzioni: controlla il verso (più giri di A, più giri di B).",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.prob.19",
+    "q.luiss.prob.20",
+    "q.luiss.prob.21",
+    "q.luiss.prob.22",
+    "q.luiss.prob.23",
+    "q.luiss.prob.24",
+    "q.luiss.prob.25",
+    "q.luiss.prob.26",
+    "q.luiss.prob.27",
+    "q.luiss.prob.29"
+   ],
+   "passi": {
+    "1": [
+     "aba.mot.01",
+     "aba.mot.02",
+     "aba.mot.03",
+     "aba.mot.04"
+    ],
+    "2": [
+     "aba.mot.05",
+     "aba.mot.06"
+    ],
+    "3": [
+     "aba.mot.07",
+     "aba.mot.08"
+    ]
+   },
+   "quesiti_passi_2_3": 14
+  },
+  {
+   "id": "aba-costi",
+   "nome": "Costi, pareggio e scaglioni",
+   "pianeta": "aba-problemsolving",
+   "lezione": 15,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Ricavi, costi, guadagno",
+      "testo": "Guadagno = ricavi − costi. Se per ogni pezzo incassi un prezzo e spendi un costo variabile, il margine per pezzo è prezzo − costo variabile; i costi fissi si coprono con il margine: pezzi di pareggio = costi fissi : margine. Per avere un profitto si arrotonda sempre per eccesso."
+     },
+     {
+      "titolo": "Tariffe a scaglioni",
+      "testo": "Taxi, muri da dipingere, bollette: il prezzo cambia per fasce. Calcola fascia per fascia, sottrai dal totale ciò che conosci e dividi il resto per la tariffa dell'ultima fascia. Attenzione a «ogni mezzo chilometro» invece di «ogni chilometro»."
+     },
+     {
+      "titolo": "Due strade",
+      "testo": "Provare le opzioni (350 partecipanti × 6 € = 2.100 €, meno 1.750 € = 350 €: funziona) o ragionare in modo diretto (di ogni 6 €, 5 coprono i costi: 1.750 : 5 = 350). Usa la più rapida."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 15",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Scrivi costi fissi, costi per pezzo e prezzo.\n2. Margine per pezzo = prezzo − costo per pezzo; pareggio = costi fissi : margine.\n3. Profitto: arrotonda per eccesso.\n4. Scaglioni: fascia per fascia, poi il resto diviso l'ultima tariffa.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [],
+   "passi": {
+    "1": [
+     "aba.cos.01",
+     "aba.cos.02",
+     "aba.cos.03",
+     "aba.cos.04",
+     "aba.cos.05"
+    ],
+    "2": [
+     "aba.cos.06",
+     "aba.cos.07",
+     "aba.cos.09",
+     "aba.cos.10",
+     "aba.cos.14"
+    ],
+    "3": [
+     "aba.cos.08",
+     "aba.cos.11",
+     "aba.cos.12",
+     "aba.cos.13",
+     "aba.cos.15"
+    ]
+   },
+   "quesiti_passi_2_3": 10
+  },
+  {
+   "id": "aba-conteggi",
+   "nome": "Conteggi e somme",
+   "pianeta": "aba-problemsolving",
+   "lezione": 15,
+   "minuti": 25,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Contare le coppie senza contarle due volte",
+      "testo": "Se ognuno di n giocatori sfida ognuno degli altri una volta, le partite sono (n − 1) + (n − 2) + … + 1, cioè n × (n − 1) : 2: con 5 donne 4 + 3 + 2 + 1 = 10. Con andata e ritorno si raddoppia. Se due gruppi diversi si sfidano tra loro (5 uomini contro 5 donne), si moltiplica: 25."
+     },
+     {
+      "titolo": "Somme in fila",
+      "testo": "Per sommare 10 + 20 + … + 300 si accoppiano il primo con l'ultimo (310), il secondo con il penultimo (310)…: le coppie sono metà degli addendi. Somma = (primo + ultimo) × numero degli addendi : 2."
+     },
+     {
+      "titolo": "Fai uno schema",
+      "testo": "Con lettere (A, B, C…) e una tabella si vedono subito le coppie già contate. Non contare a memoria. Esempio: con 4 persone le strette di mano sono AB, AC, AD, BC, BD, CD: 6, cioè 4 × 3 : 2."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 15",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Due gruppi diversi: moltiplica. Stesso gruppo: n × (n − 1) : 2.\n2. Andata e ritorno: raddoppia.\n3. Somma in fila: (primo + ultimo) × quanti sono : 2.\n4. Nel dubbio, uno schema con le lettere.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [],
+   "passi": {
+    "1": [
+     "aba.cnt.01",
+     "aba.cnt.02",
+     "aba.cnt.03"
+    ],
+    "2": [
+     "aba.cnt.04",
+     "aba.cnt.05",
+     "aba.cnt.06",
+     "aba.cnt.07",
+     "aba.cnt.08"
+    ],
+    "3": [
+     "aba.cnt.09",
+     "aba.cnt.10",
+     "aba.cnt.11",
+     "aba.cnt.12",
+     "aba.cnt.13"
+    ]
+   },
+   "quesiti_passi_2_3": 10
+  },
+  {
+   "id": "aba-rette",
+   "nome": "Rette nel piano cartesiano",
+   "pianeta": "aba-geometria",
+   "lezione": 16,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Punti e rette",
+      "testo": "Per due punti passa una sola retta; per tre punti allineati passa ancora una sola retta (la stessa); per un punto ne passano infinite. Per disegnare una retta bastano due punti."
+     },
+     {
+      "titolo": "y = mx + q",
+      "testo": "Ogni retta non verticale si scrive y = mx + q. m è il coefficiente angolare: m > 0 retta crescente, m < 0 decrescente, m = 0 orizzontale (y = −8). q è il punto in cui taglia l'asse y. Prima di leggere m, isola la y con il segno giusto: −y = −2x − 9 diventa y = 2x + 9."
+     },
+     {
+      "titolo": "Due rette",
+      "testo": "Stesso m e q diverso: parallele. Stesso m e stesso q: coincidenti (la stessa retta scritta in due modi). Prodotto dei coefficienti angolari −1: perpendicolari. In tutti gli altri casi: incidenti (si incrociano in un punto). y = 4 (orizzontale) e x = 2 (verticale) sono perpendicolari."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 16",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Riscrivi ogni retta nella forma y = mx + q.\n2. Leggi m: segno (crescente o decrescente) e confronto (paralleli, perpendicolari).\n3. Stesso m e stesso q: coincidenti.\n4. Per trovare il punto d'incontro, metti a sistema le due equazioni.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.geo.07",
+    "q.luiss.geo.08",
+    "q.luiss.geo.09",
+    "q.luiss.geo.16",
+    "q.luiss.geo.17",
+    "q.luiss.geo.18",
+    "q.luiss.geo.19",
+    "q.luiss.geo.27",
+    "q.luiss.geo.28"
+   ],
+   "passi": {
+    "1": [
+     "aba.ret.01",
+     "aba.ret.02",
+     "aba.ret.03",
+     "aba.ret.04",
+     "aba.ret.05",
+     "aba.ret.06",
+     "aba.ret.07"
+    ],
+    "2": [],
+    "3": [
+     "aba.ret.08"
+    ]
+   },
+   "quesiti_passi_2_3": 10
+  },
+  {
+   "id": "aba-figure",
+   "nome": "Figure piane: perimetri, aree, cerchio",
+   "pianeta": "aba-geometria",
+   "lezione": 16,
+   "minuti": 35,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Le aree da riconoscere",
+      "testo": "Quadrato l²; rettangolo e parallelogramma b × h; triangolo b × h : 2; trapezio (B + b) × h : 2; rombo D × d : 2; poligono regolare perimetro × apotema : 2. Perimetro = somma dei lati."
+     },
+     {
+      "titolo": "Il cerchio",
+      "testo": "Area π r², circonferenza 2π r = π d. Al contrario: r = c : 2π, r = √(A : π). Se il raggio raddoppia l'area quadruplica. Esempio: con r = 3 cm l'area è 9π ≈ 28,3 cm² e la circonferenza 6π ≈ 18,85 cm.",
+      "lunga": true
+     },
+     {
+      "titolo": "Similitudine",
+      "testo": "Due figure simili hanno gli stessi angoli e i lati in proporzione. Se i lati stanno nel rapporto k, i perimetri stanno nel rapporto k, le aree nel rapporto k², i volumi nel rapporto k³."
+     },
+     {
+      "titolo": "Problemi a più passaggi",
+      "testo": "Prima ricava le misure che mancano (l'altezza «supera di 2 il doppio della base»), poi applica la formula. Controlla che cosa chiede la domanda: il perimetro o il semiperimetro? Quante lastre (area : area di una lastra)?"
+     }
+    ],
+    "registrazione": "Registrazione della lezione 16",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Disegna la figura e scrivi sopra le misure.\n2. Ricava le misure mancanti, poi la formula.\n3. Rileggi la domanda: perimetro o metà, area o numero di pezzi.\n4. Figure simili: rapporto k sui lati, k² sulle aree.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.geo.01",
+    "q.luiss.geo.02",
+    "q.luiss.geo.04",
+    "q.luiss.geo.05",
+    "q.luiss.geo.06",
+    "q.luiss.geo.10",
+    "q.luiss.geo.11",
+    "q.luiss.geo.12",
+    "q.luiss.geo.15",
+    "q.luiss.geo.20",
+    "q.luiss.geo.22",
+    "q.luiss.geo.23",
+    "q.luiss.geo.24",
+    "q.luiss.geo.26",
+    "q.luiss.geo.29"
+   ],
+   "passi": {
+    "1": [
+     "aba.fig.01",
+     "aba.fig.02"
+    ],
+    "2": [
+     "aba.fig.03"
+    ],
+    "3": [
+     "aba.fig.04"
+    ]
+   },
+   "quesiti_passi_2_3": 17
+  },
+  {
+   "id": "aba-pitagora",
+   "nome": "Pitagora ed Euclide",
+   "pianeta": "aba-geometria",
+   "lezione": 16,
+   "minuti": 30,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Il teorema di Pitagora",
+      "testo": "In ogni triangolo rettangolo il quadrato dell'ipotenusa è uguale alla somma dei quadrati dei cateti: c² = a² + b². Per un cateto: a² = c² − b². Serve anche per la diagonale di un quadrato (l√2) e di un rettangolo, e per la distanza tra due punti."
+     },
+     {
+      "titolo": "Le terne da riconoscere",
+      "testo": "3, 4, 5 e i suoi multipli (6, 8, 10; 9, 12, 15); 5, 12, 13; 8, 15, 17. Riconoscerle a colpo d'occhio fa risparmiare il calcolo. Valgono anche al contrario: un triangolo con lati 5, 12 e 13 è rettangolo.",
+      "lunga": true
+     },
+     {
+      "titolo": "I teoremi di Euclide",
+      "testo": "Nel triangolo rettangolo l'altezza h sull'ipotenusa divide l'ipotenusa in due proiezioni p e q. Primo teorema: ogni cateto al quadrato è uguale all'ipotenusa per la sua proiezione (a² = c × p). Secondo teorema: l'altezza al quadrato è uguale al prodotto delle proiezioni (h² = p × q)."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 16",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Cerca il triangolo rettangolo (diagonali, altezze, distanze).\n2. Riconosci le terne note prima di calcolare.\n3. Ipotenusa: somma dei quadrati; cateto: differenza.\n4. Altezza sull'ipotenusa: Euclide (h² = p × q).",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [
+    "q.luiss.geo.03",
+    "q.luiss.geo.13",
+    "q.luiss.geo.14",
+    "q.luiss.geo.21",
+    "q.luiss.geo.25",
+    "q.luiss.geo.30"
+   ],
+   "passi": {
+    "1": [
+     "aba.pit.01"
+    ],
+    "2": [
+     "aba.pit.02",
+     "aba.pit.03"
+    ],
+    "3": [
+     "aba.pit.04",
+     "aba.pit.05"
+    ]
+   },
+   "quesiti_passi_2_3": 10
+  },
+  {
+   "id": "aba-solidi",
+   "nome": "Solidi e spazio",
+   "pianeta": "aba-geometria",
+   "lezione": 16,
+   "minuti": 35,
+   "leggi": {
+    "formato": "carosello",
+    "sezioni": [
+     {
+      "titolo": "Le formule dei solidi",
+      "testo": "Cubo: V = l³, superficie 6l². Parallelepipedo: V = a × b × c, superficie 2(ab + bc + ac). Prisma: V = area di base × altezza. Piramide: V = area di base × altezza : 3. Cilindro: V = π r² h, superficie totale 2π r (r + h). Cono: V = π r² h : 3, apotema √(r² + h²). Sfera: V = 4/3 π r³, superficie 4π r².",
+      "lunga": true
+     },
+     {
+      "titolo": "Rette e piani nello spazio",
+      "testo": "Due rette nello spazio possono essere incidenti, parallele o sghembe (non si incontrano e non stanno sullo stesso piano). Una retta è perpendicolare a un piano se è perpendicolare a due rette del piano passanti per il suo piede. Due piani sono paralleli o si incontrano in una retta."
+     },
+     {
+      "titolo": "Diedri, triedri, poliedri",
+      "testo": "Un diedro è la parte di spazio compresa tra due semipiani con la stessa retta di origine (lo spigolo); un triedro (e in generale un angoloide) è formato da tre o più facce che hanno un vertice in comune. Un poliedro è un solido chiuso da facce poligonali: prismi e piramidi sono poliedri, cilindro, cono e sfera no (sono solidi di rotazione)."
+     },
+     {
+      "titolo": "Similitudine e volumi",
+      "testo": "Se le dimensioni di un solido si moltiplicano per k, le superfici si moltiplicano per k² e il volume per k³: raddoppiando lo spigolo di un cubo il volume diventa 8 volte più grande."
+     }
+    ],
+    "registrazione": "Registrazione della lezione 16",
+    "fonte": "slide della lezione, riscritte",
+    "stato": "da verificare"
+   },
+   "strategia": {
+    "valore": "1. Riconosci il solido e scrivi la formula.\n2. Unità coerenti: cm con cm, poi cm³ (1 dm³ = 1 litro).\n3. Piramide e cono: diviso 3.\n4. Dimensioni × k: superfici × k², volumi × k³.",
+    "fonte": "AI",
+    "stato": "da verificare"
+   },
+   "luiss": [],
+   "passi": {
+    "1": [
+     "aba.sol.01",
+     "aba.sol.02",
+     "aba.sol.03"
+    ],
+    "2": [
+     "aba.sol.04",
+     "aba.sol.05",
+     "aba.sol.06",
+     "aba.sol.07",
+     "aba.sol.08"
+    ],
+    "3": [
+     "aba.sol.09",
+     "aba.sol.10",
+     "aba.sol.11",
+     "aba.sol.12",
+     "aba.sol.13"
+    ]
+   },
+   "quesiti_passi_2_3": 10
+  }
+ ],
+ "voci": [
+  {
+   "id": "aba.num.01",
+   "sat": "aba-numeri",
+   "passo": 1,
+   "tipo": "Numeri e potenze",
+   "ordine": [
+    1,
+    2,
+    0
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 1; Lezione 14, slide 5",
+   "dati": {
+    "concetto": {
+     "valore": "Razionale = rapporto di due interi (decimale finito o periodico). Irrazionale = no (√2, π).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quale di questi numeri è reale irrazionale?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "√2",
+      "5/2",
+      "0,125"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: un numero è razionale se si scrive come rapporto di due interi.\nPasso 2: 5/2 è già una frazione; 0,125 = 125/1000 = 1/8.\nPasso 3: √2 non si può scrivere come rapporto di interi (il suo decimale è infinito e non periodico): è irrazionale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che ogni numero con la virgola sia irrazionale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.num.02",
+   "sat": "aba-numeri",
+   "passo": 1,
+   "tipo": "Numeri e potenze",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 2",
+   "dati": {
+    "domanda": {
+     "valore": "L'insieme dei numeri reali è un insieme numerico che include:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "tutti i numeri razionali e irrazionali",
+      "solo numeri interi (es: −3, −2, −1, 0, 1, 2, 3)",
+      "solo numeri razionali (es: 1/2, 2/3, 5/4)",
+      "solo numeri negativi"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "I reali sono tutti i numeri della retta: razionali e irrazionali insieme. Interi e razionali sono solo una parte.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.num.03",
+   "sat": "aba-numeri",
+   "passo": 1,
+   "tipo": "Numeri e potenze",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 20; Lezione 14, slide 22",
+   "dati": {
+    "concetto": {
+     "valore": "a^(1/2) = √a; la radice di una frazione è la radice del numeratore su quella del denominatore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quanto vale la potenza di (16/9)^(1/2)?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "4/3",
+      "8/3",
+      "3/4",
+      "16/9"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: esponente 1/2 = radice quadrata: (16/9)^(1/2) = √(16/9).\nPasso 2: √16 / √9 = 4/3.\n8/3 viene dal dividere per 2 invece di fare la radice; 3/4 è la frazione capovolta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dividere per 2 invece di fare la radice.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.num.04",
+   "sat": "aba-numeri",
+   "passo": 1,
+   "tipo": "Numeri e potenze",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 21; Lezione 14, slide 23",
+   "dati": {
+    "domanda": {
+     "valore": "0,085 è uguale a:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "85/1000",
+      "850/100",
+      "8500/10",
+      "85/100"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: 0,085 ha tre cifre dopo la virgola.\nPasso 2: numeratore = il numero senza virgola: 85 (gli zeri davanti non contano).\nPasso 3: denominatore = 1 seguito da tre zeri: 1000. Quindi 85/1000.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Contare due cifre decimali invece di tre.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.num.05",
+   "sat": "aba-numeri",
+   "passo": 1,
+   "tipo": "Numeri e potenze",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 26",
+   "dati": {
+    "domanda": {
+     "valore": "0,020 è uguale a:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2/100",
+      "20/100",
+      "2/10",
+      "0,2/100"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "0,020 = 20/1000, che semplificato (diviso 10 sopra e sotto) dà 2/100. Lo zero finale dopo la virgola non cambia il valore: 0,020 = 0,02.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.num.06",
+   "sat": "aba-numeri",
+   "passo": 1,
+   "tipo": "Numeri e potenze",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 28",
+   "dati": {
+    "domanda": {
+     "valore": "A quanto equivale la potenza (32/2)^(1/2)?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "4",
+      "9",
+      "7",
+      "7/2"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: prima la frazione: 32/2 = 16.\nPasso 2: 16^(1/2) = √16 = 4.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.num.07",
+   "sat": "aba-numeri",
+   "passo": 1,
+   "tipo": "Numeri e potenze",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 38",
+   "dati": {
+    "domanda": {
+     "valore": "A quanto equivale la potenza (16/64)^(1/2)?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "1/2",
+      "8/32",
+      "4/9",
+      "8/4"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: semplifica: 16/64 = 1/4.\nPasso 2: √(1/4) = 1/2. (Anche √16/√64 = 4/8 = 1/2.) 8/32 viene dal dividere per 2 sopra e sotto invece di fare la radice.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimezzare numeratore e denominatore invece di farne la radice.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.01",
+   "sat": "aba-equivalenze",
+   "passo": 1,
+   "tipo": "Equivalenze e proporzioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 1 delle equivalenze; Lezione 14, slide 7",
+   "dati": {
+    "concetto": {
+     "valore": "Lunghezza, peso e capacità: 10 a gradino. Superficie: 100. Volume: 1.000.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "30 dam = ___ cm",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "30.000",
+      "3.000",
+      "300",
+      "0,003"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: individua la grandezza (lunghezza, superficie, volume, capacità) e quanto vale un gradino.\nPasso 2: Da dam a cm i gradini sono tre (dam → m → dm → cm), verso unità più piccole: × 10³. 30 × 1.000 = 30.000.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.02",
+   "sat": "aba-equivalenze",
+   "passo": 1,
+   "tipo": "Equivalenze e proporzioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 2 delle equivalenze",
+   "dati": {
+    "domanda": {
+     "valore": "500 hm = ___ mm",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "50.000.000",
+      "5.000.000",
+      "500.000.000",
+      "5.000"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: individua la grandezza (lunghezza, superficie, volume, capacità) e quanto vale un gradino.\nPasso 2: Da hm a mm i gradini sono cinque (hm → dam → m → dm → cm → mm): × 10⁵. 500 × 100.000 = 50.000.000.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.03",
+   "sat": "aba-equivalenze",
+   "passo": 1,
+   "tipo": "Equivalenze e proporzioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 3 delle equivalenze; Lezione 14, slide 8",
+   "dati": {
+    "domanda": {
+     "valore": "480 dam² = ___ km²",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "0,048",
+      "0,48",
+      "48",
+      "0,00048"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: individua la grandezza (lunghezza, superficie, volume, capacità) e quanto vale un gradino.\nPasso 2: Superficie: ogni gradino vale 100. Da dam² a km² due gradini verso unità più grandi: : 10.000. 480 : 10.000 = 0,048.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare il fattore 10 anche per superfici e volumi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.04",
+   "sat": "aba-equivalenze",
+   "passo": 1,
+   "tipo": "Equivalenze e proporzioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 4 delle equivalenze",
+   "dati": {
+    "domanda": {
+     "valore": "0,025 dm² = ___ mm²",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "250",
+      "25",
+      "2.500",
+      "2,5"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: individua la grandezza (lunghezza, superficie, volume, capacità) e quanto vale un gradino.\nPasso 2: Da dm² a mm² due gradini da 100 verso unità più piccole: × 10⁴. 0,025 × 10.000 = 250.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare il fattore 10 anche per superfici e volumi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.05",
+   "sat": "aba-equivalenze",
+   "passo": 1,
+   "tipo": "Equivalenze e proporzioni",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 5 delle equivalenze; Lezione 14, slide 9",
+   "dati": {
+    "domanda": {
+     "valore": "8 m³ = ___ dm³",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "8.000",
+      "800",
+      "80",
+      "80.000"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: individua la grandezza (lunghezza, superficie, volume, capacità) e quanto vale un gradino.\nPasso 2: Volume: ogni gradino vale 1.000. Da m³ a dm³ un gradino verso unità più piccole: 8 × 1.000 = 8.000.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare il fattore 10 anche per superfici e volumi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.06",
+   "sat": "aba-equivalenze",
+   "passo": 1,
+   "tipo": "Equivalenze e proporzioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 6 delle equivalenze",
+   "dati": {
+    "domanda": {
+     "valore": "10 dm³ = ___ m³",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "0,01",
+      "0,1",
+      "0,001",
+      "0,0001"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: individua la grandezza (lunghezza, superficie, volume, capacità) e quanto vale un gradino.\nPasso 2: Da dm³ a m³ un gradino da 1.000 verso un'unità più grande: 10 : 1.000 = 0,01.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare il fattore 10 anche per superfici e volumi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.07",
+   "sat": "aba-equivalenze",
+   "passo": 1,
+   "tipo": "Equivalenze e proporzioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 7 delle equivalenze; Lezione 14, slide 10",
+   "dati": {
+    "domanda": {
+     "valore": "4 l = ___ cl",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "400",
+      "40",
+      "4.000",
+      "0,004"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: individua la grandezza (lunghezza, superficie, volume, capacità) e quanto vale un gradino.\nPasso 2: Capacità: come la lunghezza, ogni gradino vale 10. Da l a cl due gradini (l → dl → cl): × 100. 4 × 100 = 400.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.09",
+   "sat": "aba-equivalenze",
+   "passo": 1,
+   "tipo": "Equivalenze e proporzioni",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 34",
+   "dati": {
+    "domanda": {
+     "valore": "Un'area di 200 cm² a quanti m² corrisponde?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "0,02",
+      "0,2",
+      "2",
+      "20"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: individua la grandezza (lunghezza, superficie, volume, capacità) e quanto vale un gradino.\nPasso 2: Da cm² a m² due gradini da 100 verso unità più grandi: : 10.000. 200 : 10.000 = 0,02.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare il fattore 10 anche per superfici e volumi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.08",
+   "sat": "aba-equivalenze",
+   "passo": 1,
+   "tipo": "Equivalenze e proporzioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 8; Lezione 14, slide 12 (nella slide le opzioni 2 e 4 erano tutte e due «50»: la quarta è diventata «100»)",
+   "dati": {
+    "concetto": {
+     "valore": "In A : B = C : D vale B × C = A × D.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "1.725 : X = 3.450 : 50",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "25",
+      "50",
+      "75",
+      "100"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: medi per medi uguale estremi per estremi: X × 3.450 = 1.725 × 50.\nPasso 2: X = 1.725 × 50 / 3.450.\nPasso 3: nota che 3.450 = 2 × 1.725: X = 50 / 2 = 25. Cercare i rapporti semplici evita il calcolo lungo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Moltiplicare medi con estremi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.10",
+   "sat": "aba-equivalenze",
+   "passo": 2,
+   "tipo": "Equivalenze e proporzioni",
+   "dati": {
+    "domanda": {
+     "valore": "3,5 kg = ___ dag",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "350",
+      "35",
+      "3.500",
+      "0,35"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Da kg a dag due gradini (kg → hg → dag) verso unità più piccole: × 100. 3,5 × 100 = 350.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare un solo gradino.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.11",
+   "sat": "aba-equivalenze",
+   "passo": 2,
+   "tipo": "Equivalenze e proporzioni",
+   "dati": {
+    "domanda": {
+     "valore": "2.500 ml = ___ l",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "2,5",
+      "25",
+      "0,25",
+      "250"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Da ml a l tre gradini (ml → cl → dl → l) verso un'unità più grande: : 1.000. 2.500 : 1.000 = 2,5.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.12",
+   "sat": "aba-equivalenze",
+   "passo": 2,
+   "tipo": "Equivalenze e proporzioni",
+   "dati": {
+    "domanda": {
+     "valore": "0,6 km² = ___ m²",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "600.000",
+      "6.000",
+      "60.000",
+      "6.000.000"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Da km² a m² tre gradini da 100: × 1.000.000. 0,6 × 1.000.000 = 600.000.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare × 1.000 come per la lunghezza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.13",
+   "sat": "aba-equivalenze",
+   "passo": 3,
+   "tipo": "Equivalenze e proporzioni",
+   "dati": {
+    "domanda": {
+     "valore": "Una vasca contiene 1,8 m³ d'acqua. Quanti litri sono?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "1.800",
+      "180",
+      "18.000",
+      "18"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "1 m³ = 1.000 dm³ = 1.000 litri. 1,8 × 1.000 = 1.800 litri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare che 1 dm³ = 1 litro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.equ.14",
+   "sat": "aba-equivalenze",
+   "passo": 3,
+   "tipo": "Equivalenze e proporzioni",
+   "dati": {
+    "domanda": {
+     "valore": "Su una mappa 4 cm corrispondono a 10 km. A quanti km corrispondono 14 cm?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "35",
+      "40",
+      "28",
+      "56"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "4 : 10 = 14 : x, quindi x = 10 × 14 / 4 = 35 km.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Impostare la proporzione al contrario (4 × 14 / 10).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.perc.01",
+   "sat": "aba-percentuali",
+   "passo": 1,
+   "tipo": "Percentuali e media",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 9; Lezione 14, slide 14",
+   "dati": {
+    "concetto": {
+     "valore": "Percentuale di un numero: numero × percentuale / 100.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "65% di 700",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "455",
+      "245",
+      "550",
+      "450"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: 700 × 65 / 100.\nPasso 2: 7 × 65 = 455. (245 è il 35%, cioè la parte che resta.)",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Calcolare la parte complementare.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.perc.02",
+   "sat": "aba-percentuali",
+   "passo": 1,
+   "tipo": "Percentuali e media",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 10; Lezione 14, slide 15",
+   "dati": {
+    "concetto": {
+     "valore": "Variazione percentuale: differenza / valore iniziale × 100.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Seguendo una dieta si è passati da 66 kg a 58 kg. Percentualmente quanto si è dimagrito?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "12,12%",
+      "17,24%",
+      "15,45%",
+      "13,25%"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: differenza: 66 − 58 = 8 kg.\nPasso 2: rispetto al valore iniziale: 8 / 66 = 0,1212.\nPasso 3: × 100 = 12,12%. Dividendo per 58 (il valore finale) si otterrebbe circa 13,8%: sbagliato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dividere per il valore finale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.perc.03",
+   "sat": "aba-percentuali",
+   "passo": 1,
+   "tipo": "Percentuali e media",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 11; Lezione 14, slide 16",
+   "dati": {
+    "domanda": {
+     "valore": "Depositando in banca 15.000 € la banca riconosce l'1,5% di interesse sui primi 10.000 € e il 2% sul rimanente ammontare. Qual è la percentuale finale sull'intero deposito?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "1,67%",
+      "1,80%",
+      "1,55%",
+      "1,85%"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: interessi in euro della prima fascia: 1,5% di 10.000 = 150 €.\nPasso 2: seconda fascia: 2% di 5.000 = 100 €.\nPasso 3: totale 250 € su 15.000 €: 250 / 15.000 × 100 = 1,67%. La media semplice delle due percentuali (1,75%) non c'è tra le opzioni e sarebbe sbagliata: le fasce hanno pesi diversi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare la media semplice di 1,5% e 2%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.perc.04",
+   "sat": "aba-percentuali",
+   "passo": 1,
+   "tipo": "Percentuali e media",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 15; Lezione 14, slide 20",
+   "dati": {
+    "concetto": {
+     "valore": "Media = somma : numero dei valori.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "5; 15; 25; 50; 65: qual è la media?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "32",
+      "35",
+      "38",
+      "30"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Somma: 5 + 15 + 25 + 50 + 65 = 160. Diviso 5 valori: 32.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.perc.05",
+   "sat": "aba-percentuali",
+   "passo": 1,
+   "tipo": "Percentuali e media",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 16",
+   "dati": {
+    "domanda": {
+     "valore": "Si fanno 15 acquisti con media 15 €. Qual è il totale speso?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "225",
+      "200",
+      "175",
+      "210"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Media al contrario: totale = media × numero = 15 × 15 = 225 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.perc.06",
+   "sat": "aba-percentuali",
+   "passo": 1,
+   "tipo": "Percentuali e media",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 17",
+   "dati": {
+    "domanda": {
+     "valore": "Si ha un totale speso di 1.250 € con articoli da 50 € di media. Quanti articoli sono stati acquistati?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "25",
+      "30",
+      "28",
+      "32"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Numero = totale : media = 1.250 : 50 = 25.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.perc.07",
+   "sat": "aba-percentuali",
+   "passo": 2,
+   "tipo": "Percentuali e media",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Problem solving», domanda 2",
+   "dati": {
+    "domanda": {
+     "valore": "A una fiera del libro sono presenti 12 editori, che in media presentano 20 nuovi libri. Uno di questi editori lascia la fiera dopo un giorno e la media dei nuovi libri presentati dagli editori rimanenti diventa 19. Quanti libri presentava l'editore che è andato via?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "31",
+      "25",
+      "20",
+      "15"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Totale iniziale: 12 × 20 = 240 libri. Dopo: 11 × 19 = 209. L'editore che è uscito ne presentava 240 − 209 = 31.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che abbia presentato 20 libri, la media.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.perc.08",
+   "sat": "aba-percentuali",
+   "passo": 2,
+   "tipo": "Percentuali e media",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Problem solving», domanda 16",
+   "dati": {
+    "domanda": {
+     "valore": "Enzo compra 5 libri, con un costo medio di 12 €. In seguito compra un sesto libro, che costa 18 €. Qual è il costo medio dei sei libri?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "13,00 €",
+      "15,00 €",
+      "17,00 €",
+      "17,50 €"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "5 × 12 = 60 €; 60 + 18 = 78 €; 78 : 6 = 13 €. 15 € è la media tra 12 e 18, sbagliata perché i cinque libri pesano più di uno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare la media tra 12 e 18.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.perc.09",
+   "sat": "aba-percentuali",
+   "passo": 3,
+   "tipo": "Percentuali e media",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "File 02, problem solving, domanda 6",
+   "dati": {
+    "domanda": {
+     "valore": "Nell'estate del 2012 a Londra sono caduti in totale 54 mm d'acqua al mese. Se in uno dei tre mesi fosse caduta la metà dell'acqua, quanti mm sarebbero caduti in media al mese?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "45",
+      "26",
+      "48",
+      "63"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Due mesi da 54 mm e uno da 27: (54 × 2 + 27) = 135 mm; 135 : 3 = 45 mm. (Il testo dice «in totale 54 mm al mese»: vuol dire 54 mm ogni mese.)",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimezzare tutta la media (27).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.01",
+   "sat": "aba-equazioni",
+   "passo": 1,
+   "tipo": "Equazioni e sistemi",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 12",
+   "dati": {
+    "concetto": {
+     "valore": "Si portano le x da una parte e i numeri dall'altra cambiando segno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "3x + 6 = x + 2",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "−2",
+      "2",
+      "0",
+      "4"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: x a sinistra, numeri a destra: 3x − x = 2 − 6.\nPasso 2: 2x = −4, x = −2.\nControllo: 3(−2) + 6 = 0 e −2 + 2 = 0.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sbagliare il segno spostando i termini.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.02",
+   "sat": "aba-equazioni",
+   "passo": 1,
+   "tipo": "Equazioni e sistemi",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 13; Lezione 14, slide 18",
+   "dati": {
+    "concetto": {
+     "valore": "Sostituzione: ricava un'incognita dall'equazione più semplice e mettila nell'altra.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Risolvi il sistema: 2x + y = 1 e 2x − y = −1",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "(0; 1)",
+      "(1; 0)",
+      "(1; −1)",
+      "(0; −1)"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: dalla prima y = 1 − 2x.\nPasso 2: nella seconda: 2x − (1 − 2x) = −1, cioè 4x − 1 = −1, 4x = 0, x = 0.\nPasso 3: y = 1 − 0 = 1. Soluzione (0; 1).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.03",
+   "sat": "aba-equazioni",
+   "passo": 1,
+   "tipo": "Equazioni e sistemi",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 14",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvi il sistema: 3x + y = 2 e x + 2y = −1",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "(1; −1)",
+      "(1; 1)",
+      "(−1; 1)",
+      "(−1; −1)"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: dalla prima y = 2 − 3x.\nPasso 2: nella seconda: x + 2(2 − 3x) = −1, cioè x + 4 − 6x = −1, −5x = −5, x = 1.\nPasso 3: y = 2 − 3 = −1. Più veloce: prova le opzioni nella prima equazione: solo (1; −1) dà 3 − 1 = 2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.04",
+   "sat": "aba-equazioni",
+   "passo": 1,
+   "tipo": "Equazioni e sistemi",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 22",
+   "dati": {
+    "concetto": {
+     "valore": "(x + y)² = x² + 2xy + y²: permette di trovare 2xy senza risolvere.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Se x + y = −3 e x² + y² = 12, qual è il valore di 2xy?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "−3",
+      "−1",
+      "0",
+      "3"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: eleva al quadrato la prima: (x + y)² = 9, cioè x² + 2xy + y² = 9.\nPasso 2: sostituisci x² + y² = 12: 12 + 2xy = 9.\nPasso 3: 2xy = −3.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Provare a trovare x e y invece di usare l'identità.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.05",
+   "sat": "aba-equazioni",
+   "passo": 1,
+   "tipo": "Equazioni e sistemi",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 23; Lezione 14, slide 24",
+   "dati": {
+    "concetto": {
+     "valore": "(a + b)² = a² + 2ab + b².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Risolvi l'equazione: 4x² − 12x + 9 = (2x + 3)²",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "0",
+      "Impossibile",
+      "4 e 0",
+      "4 e −3"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: sviluppa: (2x + 3)² = 4x² + 12x + 9.\nPasso 2: 4x² − 12x + 9 = 4x² + 12x + 9: 4x² e 9 si tolgono dai due lati.\nPasso 3: −12x = 12x, 24x = 0, x = 0.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che un'equazione con x² abbia per forza due soluzioni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.06",
+   "sat": "aba-equazioni",
+   "passo": 1,
+   "tipo": "Equazioni e sistemi",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 25; Lezione 16, slide 9",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvete: 6x + 5 = 3x + 5",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "0",
+      "3",
+      "−3",
+      "Impossibile"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "6x − 3x = 5 − 5, cioè 3x = 0, x = 0. Non è impossibile: 3x = 0 ha la soluzione x = 0 (impossibile sarebbe 0 = un numero diverso da zero).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere 3x = 0 con un'equazione impossibile.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.07",
+   "sat": "aba-equazioni",
+   "passo": 1,
+   "tipo": "Equazioni e sistemi",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 29",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvi l'equazione x² + 3x + 5 = (x + 2)²",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "1",
+      "2 e 3",
+      "impossibile",
+      "3 e 5"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: (x + 2)² = x² + 4x + 4.\nPasso 2: x² + 3x + 5 = x² + 4x + 4: tolto x², resta 3x + 5 = 4x + 4.\nPasso 3: x = 1.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.08",
+   "sat": "aba-equazioni",
+   "passo": 1,
+   "tipo": "Equazioni e sistemi",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 33; Lezione 16, slide 12",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvi l'equazione: (x − 3)² = (x + 3)²",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "0",
+      "1 e 3",
+      "Impossibile",
+      "3 e −3"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: x² − 6x + 9 = x² + 6x + 9.\nPasso 2: tolti x² e 9: −6x = 6x, 12x = 0, x = 0.\n3 e −3 è la trappola: rendono zero una delle due basi, non l'uguaglianza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scegliere 3 e −3 perché compaiono nel testo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.09",
+   "sat": "aba-equazioni",
+   "passo": 1,
+   "tipo": "Equazioni e sistemi",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 39",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvete: x² + 2x + 1 = x² + x + 1",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "x = 0",
+      "x = 2",
+      "x = −2",
+      "x = 1"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Tolti x² e 1 dai due lati: 2x = x, cioè x = 0.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.10",
+   "sat": "aba-equazioni",
+   "passo": 2,
+   "tipo": "Equazioni e sistemi",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvi: 2(x + 3) = 2x + 5",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Impossibile",
+      "0",
+      "1",
+      "Indeterminata"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "2x + 6 = 2x + 5 diventa 0 = −1: falso per ogni x. Nessuna soluzione: impossibile.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere impossibile e indeterminata.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.11",
+   "sat": "aba-equazioni",
+   "passo": 2,
+   "tipo": "Equazioni e sistemi",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvi: 3(x − 1) = 3x − 3",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Indeterminata: ogni numero è soluzione",
+      "Impossibile",
+      "x = 0",
+      "x = 1"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "3x − 3 = 3x − 3 diventa 0 = 0: vero per ogni x. Infinite soluzioni: indeterminata.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.12",
+   "sat": "aba-equazioni",
+   "passo": 2,
+   "tipo": "Equazioni e sistemi",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvi il sistema: x = 2y e x + y = 12",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "(8; 4)",
+      "(4; 8)",
+      "(6; 6)",
+      "(10; 2)"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Sostituisci x = 2y nella seconda: 3y = 12, y = 4, x = 8.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Scambiare x e y nella coppia.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.13",
+   "sat": "aba-equazioni",
+   "passo": 3,
+   "tipo": "Equazioni e sistemi",
+   "dati": {
+    "domanda": {
+     "valore": "Risolvi: (x + 1)² − x² = 7",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "3",
+      "−3",
+      "4",
+      "7"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "(x + 1)² = x² + 2x + 1. Tolto x²: 2x + 1 = 7, x = 3.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che (x + 1)² = x² + 1.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.eqz.14",
+   "sat": "aba-equazioni",
+   "passo": 3,
+   "tipo": "Equazioni e sistemi",
+   "dati": {
+    "domanda": {
+     "valore": "Se x − y = 2 e x² + y² = 20, quanto vale xy?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "8",
+      "16",
+      "10",
+      "4"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "(x − y)² = x² − 2xy + y² = 4. Quindi 20 − 2xy = 4, 2xy = 16, xy = 8.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi a 2xy = 16.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pbe.01",
+   "sat": "aba-pbequazioni",
+   "passo": 1,
+   "tipo": "Problemi con le equazioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "origine": "Lezione 15, slide 13",
+   "dati": {
+    "concetto": {
+     "valore": "Problemi con le equazioni: traduci il testo in equazione, oppure prova le opzioni nel testo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Roberto ha 20 anni in più di suo figlio Carlo. Tra 15 anni, l'età di Roberto sarà il doppio di quella di Carlo. Quanti anni ha oggi Roberto?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "25 anni",
+      "32 anni",
+      "35 anni",
+      "50 anni",
+      "65 anni"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Metodo 1, provare le opzioni: se Roberto ha 25 anni, Carlo ne ha 5; tra 15 anni 40 e 20: 40 è il doppio di 20. Funziona.\nMetodo 2, equazione: R = C + 20 e R + 15 = 2(C + 15). Sostituendo: C + 35 = 2C + 30, C = 5, R = 25.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere con l'età di Carlo o con quella tra 15 anni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pbe.02",
+   "sat": "aba-pbequazioni",
+   "passo": 1,
+   "tipo": "Problemi con le equazioni",
+   "ordine": [
+    1,
+    2,
+    3,
+    4,
+    0
+   ],
+   "origine": "Lezione 15, slide 14",
+   "dati": {
+    "domanda": {
+     "valore": "Un numero è tale che la somma della sua metà con il suo quadruplo è uguale alla differenza fra se stesso e 21. Il numero è:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "−6",
+      "−4",
+      "3",
+      "6",
+      "1"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: traduci: x/2 + 4x = x − 21.\nPasso 2: moltiplica tutto per 2: x + 8x = 2x − 42.\nPasso 3: 7x = −42, x = −6.\nControllo: −3 + (−24) = −27 e −6 − 21 = −27.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Tradurre «la differenza fra se stesso e 21» come 21 − x.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pbe.03",
+   "sat": "aba-pbequazioni",
+   "passo": 1,
+   "tipo": "Problemi con le equazioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Problem solving», domanda 7 e 8",
+   "dati": {
+    "domanda": {
+     "valore": "Roberto ha il quadruplo degli anni di Irene. Tra sei anni, l'età di Roberto sarà il doppio di quella di Irene. Che età hanno oggi Roberto e Irene?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "12 e 3 anni",
+      "8 e 2 anni",
+      "16 e 4 anni",
+      "32 e 8 anni"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Tutte le opzioni rispettano il quadruplo: decide la seconda condizione.\nProva: 12 + 6 = 18 e 3 + 6 = 9: 18 è il doppio di 9. Le altre no (14 e 8, 22 e 10, 40 e 14).\nCon l'equazione: R = 4I e R + 6 = 2(I + 6): 4I + 6 = 2I + 12, I = 3, R = 12.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pbe.04",
+   "sat": "aba-pbequazioni",
+   "passo": 1,
+   "tipo": "Problemi con le equazioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Problem solving», domanda 12",
+   "dati": {
+    "domanda": {
+     "valore": "In un consiglio comunale i 150 consiglieri devono decidere sulla costruzione di un porto turistico: 1/3 dei consiglieri è favorevole, 2/5 sono contrari e gli altri si astengono. Quanti sono gli astenuti?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "40",
+      "32",
+      "35",
+      "42"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: favorevoli 1/3 di 150 = 50; contrari 2/5 di 150 = 60.\nPasso 2: 50 + 60 = 110.\nPasso 3: astenuti 150 − 110 = 40.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pbe.05",
+   "sat": "aba-pbequazioni",
+   "passo": 2,
+   "tipo": "Problemi con le equazioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Problem solving», domanda 5",
+   "dati": {
+    "domanda": {
+     "valore": "Degli amici viaggiano su due automobili A e B. Se un viaggiatore passasse da B ad A, le due auto avrebbero lo stesso numero di passeggeri; se invece un viaggiatore passasse da A a B, i passeggeri di B sarebbero il triplo di quelli di A. Quanti sono in tutto i viaggiatori?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "8",
+      "5",
+      "6",
+      "10"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "B − 1 = A + 1, quindi B = A + 2. B + 1 = 3(A − 1): A + 3 = 3A − 3, A = 3, B = 5. In tutto 8.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pbe.06",
+   "sat": "aba-pbequazioni",
+   "passo": 2,
+   "tipo": "Problemi con le equazioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3,
+    4
+   ],
+   "origine": "File 02, problem solving, domanda 4",
+   "dati": {
+    "domanda": {
+     "valore": "Il serbatoio di una stampante a getto d'inchiostro è completamente pieno. Dopo la stampa della tesi di uno studente, è pieno per 3/5. La stampa di un tema di un altro studente consuma 20 cc e lascia il serbatoio pieno per 2/5. Qual è la capacità complessiva del serbatoio?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "100 cc",
+      "120 cc",
+      "80 cc",
+      "60 cc",
+      "50 cc"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il tema fa scendere il serbatoio da 3/5 a 2/5: consuma 1/5. Se 1/5 = 20 cc, il serbatoio intero è 20 × 5 = 100 cc.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare i 3/5 consumati dalla tesi, che non servono.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pbe.07",
+   "sat": "aba-pbequazioni",
+   "passo": 3,
+   "tipo": "Problemi con le equazioni",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "File 02, problem solving, domanda 13",
+   "dati": {
+    "domanda": {
+     "valore": "Alle elezioni del consiglio direttivo di un circolo ricreativo si candidano tre presidenti; il presidente uscente è rieletto prendendo il doppio dei voti rispetto alla media dei voti di ognuno dei restanti candidati. Sapendo che 72 persone, il 12% degli aventi diritto, non hanno votato, con quanti voti è stato eletto il presidente?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "264 voti",
+      "44 voti",
+      "301 voti",
+      "204 voti"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: 72 : 12 = x : 100, aventi diritto 600; votanti 600 − 72 = 528.\nPasso 2: se gli altri due prendono in media x voti, il presidente ne prende 2x: x + x + 2x = 528, x = 132.\nPasso 3: presidente 2 × 132 = 264.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare di togliere i non votanti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pbe.08",
+   "sat": "aba-pbequazioni",
+   "passo": 3,
+   "tipo": "Problemi con le equazioni",
+   "dati": {
+    "domanda": {
+     "valore": "In una cassetta ci sono 26 monete da 1 € e da 2 €, per un totale di 38 €. Quante sono le monete da 2 €?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "12",
+      "14",
+      "13",
+      "19"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se fossero tutte da 1 € varrebbero 26 €; ne mancano 12, e ogni moneta da 2 € aggiunge 1 €: 12 monete da 2 €. Controllo: 12 × 2 + 14 × 1 = 38.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere con le monete da 1 € (14).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pbe.09",
+   "sat": "aba-pbequazioni",
+   "passo": 3,
+   "tipo": "Problemi con le equazioni",
+   "dati": {
+    "domanda": {
+     "valore": "Una madre ha 36 anni e la figlia 8. Fra quanti anni l'età della madre sarà il triplo di quella della figlia?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "6",
+      "4",
+      "8",
+      "12"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "36 + x = 3(8 + x): 36 + x = 24 + 3x, 2x = 12, x = 6. Controllo: 42 e 14.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Calcolare l'età della figlia invece degli anni da aspettare.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lav.01",
+   "sat": "aba-lavoro",
+   "passo": 1,
+   "tipo": "Problemi di lavoro",
+   "ordine": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "origine": "Lezione 15, slide 9",
+   "dati": {
+    "concetto": {
+     "valore": "Ritmo uguale: lavoro totale = lavoratori × tempo; il tempo è inversamente proporzionale ai lavoratori.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Se 8 meccanici che lavorano allo stesso ritmo impiegano 1 ora a costruire un motore, quanto impiegherebbero 12 meccanici a effettuare lo stesso lavoro?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "40 min",
+      "3/5 h",
+      "2/5 h",
+      "1/5 h",
+      "20 min"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: il lavoro totale è 8 meccanico-ore.\nPasso 2: con 12 meccanici: 8/12 = 2/3 di ora.\nPasso 3: 2/3 × 60 = 40 minuti. Più meccanici, meno tempo: proporzione inversa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Impostare una proporzione diretta (12/8 di ora).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lav.02",
+   "sat": "aba-lavoro",
+   "passo": 1,
+   "tipo": "Problemi di lavoro",
+   "ordine": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "origine": "Lezione 15, slide 11",
+   "dati": {
+    "concetto": {
+     "valore": "Ritmo diverso: somma le frazioni di lavoro all'ora, poi inverti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Marco, Pietro e Luigi lavorano nella cucina di un hotel. Ogni giorno vanno pelati 50 kg di patate. Marco da solo impiega 8 ore, Pietro 24 ore, Luigi 12 ore. Quanto tempo impiegherebbero lavorando insieme?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "4 ore",
+      "2 ore",
+      "3 ore",
+      "6 ore",
+      "8 ore"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: in un'ora Marco fa 1/8, Pietro 1/24, Luigi 1/12 del lavoro.\nPasso 2: con denominatore 24: 3/24 + 1/24 + 2/24 = 6/24 = 1/4.\nPasso 3: insieme fanno 1/4 all'ora: servono 4 ore. I 50 kg sono un dato distrattore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fare la media dei tempi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lav.03",
+   "sat": "aba-lavoro",
+   "passo": 2,
+   "tipo": "Problemi di lavoro",
+   "ordine": [
+    1,
+    2,
+    3,
+    4,
+    0
+   ],
+   "origine": "File 02, problem solving, domanda 1",
+   "dati": {
+    "domanda": {
+     "valore": "6 operaie confezionano 120 paia di guanti in 20 giorni. Quanti giorni occorrono a 3 operaie per confezionare 30 paia di guanti dello stesso tipo?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10",
+      "12",
+      "20",
+      "18",
+      "30"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Una operaia: 120 : 6 = 20 paia in 20 giorni, cioè 1 paio al giorno. 3 operaie fanno 3 paia al giorno: 30 paia in 10 giorni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Cambiare un dato alla volta senza riportare all'unità.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lav.04",
+   "sat": "aba-lavoro",
+   "passo": 2,
+   "tipo": "Problemi di lavoro",
+   "ordine": [
+    1,
+    2,
+    3,
+    4,
+    0
+   ],
+   "origine": "File 02, problem solving, domanda 2",
+   "dati": {
+    "domanda": {
+     "valore": "Tre falegnami costruiscono un tavolo rispettivamente in quattro, cinque e dieci giorni. Quanto tempo impiegano a costruire 11 tavoli lavorando insieme?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "20 giorni",
+      "30 giorni",
+      "40 giorni",
+      "10 giorni",
+      "11 giorni"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In un giorno: 1/4 + 1/5 + 1/10 = (5 + 4 + 2)/20 = 11/20 di tavolo. Un tavolo in 20/11 giorni; 11 tavoli in 20/11 × 11 = 20 giorni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lav.05",
+   "sat": "aba-lavoro",
+   "passo": 3,
+   "tipo": "Problemi di lavoro",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "File 02, problem solving, domanda 5",
+   "dati": {
+    "domanda": {
+     "valore": "La Alfa Omega costruisce un motore di aereo in 180 ore con una squadra di nove operai. Se assumesse altri tre operai, quante ore impiegherebbe per costruire lo stesso motore?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "135",
+      "150",
+      "90",
+      "160"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lavoro totale 9 × 180 = 1.620 operaio-ore. Con 12 operai: 1.620 : 12 = 135 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Proporzione diretta: più operai, più ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lav.06",
+   "sat": "aba-lavoro",
+   "passo": 3,
+   "tipo": "Problemi di lavoro",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "File 02, problem solving, domanda 15",
+   "dati": {
+    "domanda": {
+     "valore": "La Ginger S.p.A., che dispone di dodici muratori, impiega 27 giorni lavorativi per costruire un pavimento. Prima di iniziare assume altri sei muratori. In quanti giorni può consegnare il pavimento?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "18",
+      "19",
+      "21",
+      "16"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lavoro totale 12 × 27 = 324 muratore-giorni. Con 18 muratori: 324 : 18 = 18 giorni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.mot.01",
+   "sat": "aba-moto",
+   "passo": 1,
+   "tipo": "Moto e proporzioni",
+   "ordine": [
+    1,
+    2,
+    3,
+    0,
+    4
+   ],
+   "origine": "Lezione 15, slide 16",
+   "dati": {
+    "concetto": {
+     "valore": "t = s/v; cerca le moltiplicazioni nascoste (andata e ritorno, giorni).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Angelo abita a 8 km dal suo liceo e prende l'autobus per andare a scuola e tornare a casa, tutti i giorni. Se l'autobus viaggia a una velocità media di 24 km/h, quante ore trascorre Angelo sull'autobus dal lunedì al venerdì?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "3 ore e 20 minuti",
+      "1 ora e 40 minuti",
+      "2 ore e 20 minuti",
+      "3 ore",
+      "2 ore e 30 minuti"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: andata e ritorno: 16 km al giorno; per 5 giorni: 80 km.\nPasso 2: t = s/v = 80 : 24 = 3,33 ore.\nPasso 3: 0,33 ore = 1/3 di ora = 20 minuti: 3 ore e 20 minuti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare il ritorno (1 ora e 40) o leggere 3,33 ore come 3 ore e 33 minuti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.mot.02",
+   "sat": "aba-moto",
+   "passo": 1,
+   "tipo": "Moto e proporzioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3,
+    4
+   ],
+   "origine": "Lezione 15, slide 18",
+   "dati": {
+    "concetto": {
+     "valore": "Proporzione: A : B = C : D, poi medi per medi = estremi per estremi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "In una macchina l'ingranaggio A fa girare quello B. Mentre A fa 12 giri, B ne fa 32. Quanti giri fa B mentre A ne fa 72?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "192",
+      "36",
+      "68",
+      "212",
+      "195"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: 12 : 32 = 72 : x.\nPasso 2: x = 32 × 72 / 12.\nPasso 3: 72 / 12 = 6, quindi x = 32 × 6 = 192.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.mot.03",
+   "sat": "aba-moto",
+   "passo": 1,
+   "tipo": "Moto e proporzioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Lezione 15, slide 22 (nelle slide V0 la soluzione indicava la quarta opzione: il materiale docente la corregge nella terza)",
+   "dati": {
+    "domanda": {
+     "valore": "Dalla portaerei Cavour decollano tre aerei rispettivamente alle 7:00, 9:00, 11:00. Dopo un giro di ricognizione di 3.000 km alle rispettive velocità di 2.000, 1.000 e 3.000 km/h, effettuano l'appontaggio. Quale affermazione è corretta?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "quando il terzo aereo decolla, il secondo è ancora in volo",
+      "quando il terzo aereo decolla, il primo è ancora in volo",
+      "quando il secondo aereo decolla, il primo è ancora in volo",
+      "quando il terzo aereo decolla, il secondo ha già effettuato l'appontaggio"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: tempi di volo con t = s/v: 1,5 ore, 3 ore, 1 ora.\nPasso 2: tabella degli orari: primo 7:00–8:30, secondo 9:00–12:00, terzo 11:00–12:00.\nPasso 3: alle 11:00 il secondo è ancora in volo (atterra alle 12:00): vera la terza. La prima e la seconda sono false (il primo atterra alle 8:30); la quarta è falsa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere a naso senza la tabella degli orari.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.mot.04",
+   "sat": "aba-moto",
+   "passo": 1,
+   "tipo": "Moto e proporzioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Lezione 15, slide 26",
+   "dati": {
+    "domanda": {
+     "valore": "In un ristorante, il cuoco prepara una salsa composta da olio, aceto di mele e aceto balsamico, in proporzione 7 : 2 : 1. Se prepara 30 litri di salsa, quanti litri di aceto di mele ha usato?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "6",
+      "2",
+      "8",
+      "10"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: parti totali 7 + 2 + 1 = 10.\nPasso 2: una parte = 30 : 10 = 3 litri.\nPasso 3: aceto di mele 2 parti = 6 litri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere 2 (le parti) invece dei litri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.mot.05",
+   "sat": "aba-moto",
+   "passo": 2,
+   "tipo": "Moto e proporzioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Problem solving», domanda 10",
+   "dati": {
+    "domanda": {
+     "valore": "Elena lavora con gli origami e riesce a creare 5 rose di carta ogni 15 secondi. Quante rose di carta può creare in un'ora, lavorando sempre a questo ritmo?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "1200",
+      "600",
+      "2400",
+      "3600"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "In un minuto (4 × 15 secondi) fa 4 × 5 = 20 rose; in un'ora 60 × 20 = 1.200.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.mot.06",
+   "sat": "aba-moto",
+   "passo": 2,
+   "tipo": "Moto e proporzioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "File 02, problem solving, domanda 8",
+   "dati": {
+    "domanda": {
+     "valore": "Per costruire le mura intorno a un castello medievale era possibile realizzare in 28 giorni un recinto alto 6 metri, di forma quadrata, con un lato di 55 metri. Se si fosse dovuto costruire un recinto pentagonale della stessa altezza, nello stesso tempo ma con la metà della manodopera, quanto sarebbe stato lungo ogni lato?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "22 metri",
+      "11 metri",
+      "44 metri",
+      "non ci sono dati a sufficienza"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Recinto quadrato: 4 × 55 = 220 metri in 28 giorni. Con metà manodopera, nello stesso tempo: 110 metri. Pentagono: 110 : 5 = 22 metri. L'altezza è un dato distrattore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.mot.07",
+   "sat": "aba-moto",
+   "passo": 3,
+   "tipo": "Moto e proporzioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "File 02, problem solving, domanda 7",
+   "dati": {
+    "domanda": {
+     "valore": "Un treno della linea Parigi–Londra impiega 124 minuti per percorrere la tratta di 496 km. Il treno previsto in partenza alle 11:24 parte da Parigi con 7 minuti di ritardo e, per un problema elettrico, percorre i primi 61 km alla velocità di 120 km/h. Quando arriverà a Londra?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "arriva a Londra quando a Parigi sono le 13:50",
+      "circa 131 minuti dopo l'orario di partenza effettivo",
+      "circa 139 minuti dopo l'orario di partenza previsto",
+      "non ci sono dati a sufficienza"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: arrivo previsto 11:24 + 124 minuti = 13:28; con 7 minuti di ritardo, 13:35.\nPasso 2: velocità normale 496 km : 124 min = 4 km al minuto (240 km/h): i primi 61 km di solito richiedono circa 15 minuti. A 120 km/h ne richiedono circa 30: altri 15 minuti di ritardo.\nPasso 3: 13:35 + 15 = 13:50 (ora di Parigi).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.mot.08",
+   "sat": "aba-moto",
+   "passo": 3,
+   "tipo": "Moto e proporzioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "File 02, problem solving, domanda 12",
+   "dati": {
+    "domanda": {
+     "valore": "Due automobili percorrono la stessa strada in direzione opposta e si incrociano dopo due ore dalla partenza. La prima viaggia a una velocità media doppia dell'altra e, quando si incontrano, ha percorso i due terzi del viaggio complessivo. Quale sarebbe la velocità media necessaria per percorrere la stessa distanza di 210 km in un tempo pari a una volta e mezza quello dell'auto più veloce?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "circa 45 km/h",
+      "circa 35 km/h",
+      "circa 70 km/h",
+      "circa 105 km/h"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: in 2 ore la prima auto fa 2/3 del viaggio: tutto il viaggio le richiede 3 ore.\nPasso 2: una volta e mezza: 4,5 ore.\nPasso 3: 210 km : 4,5 h = circa 46,7 km/h, il conto esatto dà 46,7 km/h; l'opzione più vicina è «circa 45 km/h». Molti dati (la seconda auto, la velocità doppia) servono solo a confondere.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare i dati della seconda auto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.01",
+   "sat": "aba-costi",
+   "passo": 1,
+   "tipo": "Costi e scaglioni",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "Lezione 15, slide 21",
+   "dati": {
+    "concetto": {
+     "valore": "Guadagno = ricavi − costi. Ragiona su quanto di ogni quota va a coprire i costi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Michela organizza un corso di danza di gruppo in un parco e fa pagare a ogni partecipante 6 €. I costi per organizzare l'evento sono di 1.750 €. Quanti partecipanti deve avere per guadagnare esattamente 1 € per partecipante?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "350",
+      "150",
+      "250",
+      "300"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Metodo 1, provare: 350 × 6 = 2.100 €; 2.100 − 1.750 = 350 € di guadagno, cioè 1 € a testa. Funziona.\nMetodo 2, diretto: di ogni 6 €, 1 € è guadagno e 5 € coprono i costi: 1.750 : 5 = 350 partecipanti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.02",
+   "sat": "aba-costi",
+   "passo": 1,
+   "tipo": "Costi e scaglioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Lezione 15, slide 24",
+   "dati": {
+    "concetto": {
+     "valore": "Scaglioni: calcola fascia per fascia, poi dividi il resto per l'ultima tariffa.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Paolo ha fatto dipingere il muro del giardino: 250 € al metro per i primi 25 metri, 200 € al metro per i successivi 50 metri, 150 € al metro per il rimanente. Ha pagato in tutto 22.700 €. Quanto era lungo il muro?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "118 metri",
+      "113 metri",
+      "115 metri",
+      "125 metri"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: prima fascia 25 × 250 = 6.250 €; seconda 50 × 200 = 10.000 €; insieme 16.250 €.\nPasso 2: resto 22.700 − 16.250 = 6.450 €, a 150 € al metro: 43 metri.\nPasso 3: 25 + 50 + 43 = 118 metri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Rispondere con la sola terza fascia.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.03",
+   "sat": "aba-costi",
+   "passo": 1,
+   "tipo": "Costi e scaglioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Lezione 15, slide 25",
+   "dati": {
+    "domanda": {
+     "valore": "Una bottega produce libri rilegati con un costo complessivo di 1.100 € al mese, più 30 € per ogni libro prodotto. Ogni libro è venduto a 70 €. Qual è il numero minimo di libri da vendere in un mese per avere un profitto?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "28",
+      "26",
+      "30",
+      "32"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: margine per libro 70 − 30 = 40 €.\nPasso 2: pareggio 1.100 : 40 = 27,5 libri.\nPasso 3: per un profitto si arrotonda per eccesso: 28 (con 27 si perde ancora).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Arrotondare per difetto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.04",
+   "sat": "aba-costi",
+   "passo": 1,
+   "tipo": "Costi e scaglioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Lezione 15, slide 28",
+   "dati": {
+    "domanda": {
+     "valore": "Un taxi costa 8,00 € per il primo chilometro e 2,00 € per ogni mezzo chilometro aggiuntivo. Quanto costerà un tragitto di 6 chilometri?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "28,00 €",
+      "30,00 €",
+      "32,00 €",
+      "34,00 €"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: primo chilometro 8 €.\nPasso 2: restano 5 km = 10 mezzi chilometri × 2 € = 20 € (oppure 4 € al chilometro × 5).\nPasso 3: 8 + 20 = 28 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Contare 6 km a tariffa aggiuntiva o 2 € al chilometro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.05",
+   "sat": "aba-costi",
+   "passo": 1,
+   "tipo": "Costi e scaglioni",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Problem solving», domanda 15",
+   "dati": {
+    "domanda": {
+     "valore": "A un evento di beneficenza tutti i partecipanti hanno contribuito con almeno 13 € e in totale sono stati raccolti 234 €. Qual è il numero massimo di persone che può aver partecipato?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "18",
+      "16",
+      "21",
+      "24"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il numero massimo si ha se tutti hanno dato il minimo: 234 : 13 = 18.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.06",
+   "sat": "aba-costi",
+   "passo": 2,
+   "tipo": "Costi e scaglioni",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "File 02, problem solving, domanda 9",
+   "dati": {
+    "domanda": {
+     "valore": "Per produrre uno spot pubblicitario di 30 secondi servono 48.000 €, di cui due terzi per l'ingaggio del testimonial e il resto per i costi di produzione. Supponendo che l'ingaggio del testimonial sia sempre lo stesso, quale sarebbe il budget per produrre due spot di 30 secondi e altri due lunghi il doppio?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "128.000,00 €",
+      "72.000,00 €",
+      "92.000,00 €",
+      "144.000,00 €"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Testimonial 2/3 di 48.000 = 32.000 €, pagato una volta sola («sempre lo stesso»). Produzione: 16.000 € per ogni spot da 30 secondi, 32.000 € per ogni spot doppio. 32.000 + 16.000 × 2 + 32.000 × 2 = 128.000 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pagare il testimonial per ogni spot.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.07",
+   "sat": "aba-costi",
+   "passo": 2,
+   "tipo": "Costi e scaglioni",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "File 02, problem solving, domanda 10",
+   "dati": {
+    "domanda": {
+     "valore": "La batteria di uno smartphone ha una capacità di 1.600 mAh e si scarica completamente dopo 60 minuti di conversazione e 500 minuti in standby. In standby il telefono consuma 1/5 di quanto consuma in conversazione. Con una batteria da 2.000 mAh, dopo 120 minuti di conversazione per quanti minuti resta acceso in standby?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "400 minuti",
+      "300 minuti",
+      "350 minuti",
+      "360 minuti"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: 500 minuti di standby valgono 100 minuti di conversazione: la batteria da 1.600 dura 160 minuti di conversazione.\nPasso 2: con 2.000 mAh: 1.600 : 160 = 2.000 : x, x = 200 minuti.\nPasso 3: restano 200 − 120 = 80 minuti di conversazione = 80 × 5 = 400 minuti di standby.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.08",
+   "sat": "aba-costi",
+   "passo": 3,
+   "tipo": "Costi e scaglioni",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "File 02, problem solving, domanda 11",
+   "dati": {
+    "domanda": {
+     "valore": "Per posare 80 m² di parquet Francesco ha speso 4.980 € + IVA: 180 € fissi di trasporto, 22 € al m² per la posa e il resto per il materiale. Quanto costerebbe a Maria al m² un materiale di seconda scelta se volesse far posare dagli stessi fornitori 90 m² spendendo la stessa cifra?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "poco più di 31 €",
+      "poco meno di 39 €",
+      "poco più di 53 €",
+      "poco meno di 60 €"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Per Maria: trasporto 180 €, posa 22 × 90 = 1.980 €. Per il materiale restano 4.980 − 180 − 1.980 = 2.820 €, cioè 2.820 : 90 = circa 31,3 € al m².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Calcolare la posa sugli 80 m² di Francesco.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.09",
+   "sat": "aba-costi",
+   "passo": 2,
+   "tipo": "Costi e scaglioni",
+   "dati": {
+    "domanda": {
+     "valore": "Un gelataio spende 600 € al mese di affitto e 1,20 € per ogni cono; vende ogni cono a 2,70 €. Quanti coni deve vendere in un mese per non andare in perdita?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "400",
+      "500",
+      "223",
+      "300"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Margine per cono 2,70 − 1,20 = 1,50 €. 600 : 1,50 = 400 coni.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dividere 600 per il prezzo di vendita.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.10",
+   "sat": "aba-costi",
+   "passo": 2,
+   "tipo": "Costi e scaglioni",
+   "dati": {
+    "domanda": {
+     "valore": "Una bolletta dell'acqua costa 0,80 € al m³ per i primi 50 m³ e 1,50 € al m³ oltre i 50. Una famiglia consuma 70 m³. Quanto paga?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "70 €",
+      "56 €",
+      "105 €",
+      "75 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "50 × 0,80 = 40 €; 20 × 1,50 = 30 €; totale 70 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Applicare 1,50 € a tutti i 70 m³.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.11",
+   "sat": "aba-costi",
+   "passo": 3,
+   "tipo": "Costi e scaglioni",
+   "dati": {
+    "domanda": {
+     "valore": "Un parcheggio costa 2 € per la prima ora e 1,50 € per ogni ora successiva o frazione di ora. Quanto si paga per 4 ore e 10 minuti?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "8 €",
+      "6,50 €",
+      "7,25 €",
+      "9,50 €"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Prima ora 2 €; poi 3 ore intere e 10 minuti, cioè 4 ore o frazioni: 4 × 1,50 = 6 €. Totale 8 €.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non contare la frazione di ora.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.12",
+   "sat": "aba-costi",
+   "passo": 3,
+   "tipo": "Costi e scaglioni",
+   "dati": {
+    "domanda": {
+     "valore": "Una tipografia chiede 150 € fissi più 0,40 € a copia; un'altra 90 € fissi più 0,60 € a copia. Da quante copie in su la prima conviene?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Più di 300",
+      "Più di 150",
+      "Più di 225",
+      "Più di 600"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Costi uguali quando 150 + 0,40n = 90 + 0,60n: 60 = 0,20n, n = 300. Sopra le 300 copie la prima costa meno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.13",
+   "sat": "aba-costi",
+   "passo": 3,
+   "tipo": "Costi e scaglioni",
+   "dati": {
+    "domanda": {
+     "valore": "Un corso costa 40 € a lezione oppure 300 € per un pacchetto da 10 lezioni. Quanto si risparmia in percentuale con il pacchetto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "25%",
+      "30%",
+      "33%",
+      "10%"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "10 lezioni singole costano 400 €; il pacchetto 300 €: si risparmiano 100 € su 400, il 25%.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Calcolare 100 su 300 (33%).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.14",
+   "sat": "aba-costi",
+   "passo": 2,
+   "tipo": "Costi e scaglioni",
+   "dati": {
+    "domanda": {
+     "valore": "Un noleggio di biciclette costa 5 € per la prima ora e 3 € per ogni ora successiva. Luca ha pagato 20 €. Per quante ore ha noleggiato la bici?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "6",
+      "5",
+      "7",
+      "4"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Dopo la prima ora restano 20 − 5 = 15 €, cioè 15 : 3 = 5 ore in più. In tutto 6 ore.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare la prima ora.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cos.15",
+   "sat": "aba-costi",
+   "passo": 3,
+   "tipo": "Costi e scaglioni",
+   "dati": {
+    "domanda": {
+     "valore": "Un artigiano vende braccialetti a 12 € l'uno; il materiale costa 4 € a braccialetto e il banco al mercato 90 € al giorno. Quanti braccialetti deve vendere in un giorno per guadagnare 70 €?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "20",
+      "12",
+      "14",
+      "18"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Margine 12 − 4 = 8 € a braccialetto. Deve coprire 90 € di banco più 70 € di guadagno: 160 : 8 = 20.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Coprire solo il banco (90 : 8).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.01",
+   "sat": "aba-conteggi",
+   "passo": 1,
+   "tipo": "Conteggi e somme",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Lezione 15, slide 23",
+   "dati": {
+    "concetto": {
+     "valore": "Gruppi diversi: si moltiplica. Stesso gruppo: n × (n − 1) : 2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Vi sono cinque uomini e cinque donne. Ciascuno dei cinque uomini ha giocato a scacchi con ognuna delle cinque donne. Successivamente ognuna delle cinque donne ha giocato con ognuna delle altre quattro. Quante partite in tutto?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "35",
+      "20",
+      "25",
+      "45"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: uomini contro donne: 5 × 5 = 25.\nPasso 2: donne tra loro, senza contare due volte la stessa partita: 4 + 3 + 2 + 1 = 10.\nPasso 3: 25 + 10 = 35. 45 viene dal contare due volte le partite tra donne (5 × 4 = 20).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Contare due volte le partite tra donne.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.02",
+   "sat": "aba-conteggi",
+   "passo": 1,
+   "tipo": "Conteggi e somme",
+   "ordine": [
+    1,
+    0,
+    2,
+    3,
+    4
+   ],
+   "origine": "File 02, problem solving, domanda 3",
+   "dati": {
+    "concetto": {
+     "valore": "Somma in fila: (primo + ultimo) × numero degli addendi : 2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un gruppetto di scoiattoli accantona 10 noccioline il primo giorno del mese, 20 il secondo, 30 il terzo e così via per tutto il mese. Alla fine del trentesimo giorno quante noccioline hanno accumulato in totale?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "4.650",
+      "4.500",
+      "9.300",
+      "15.000",
+      "16.500"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: l'ultimo giorno sono 300.\nPasso 2: primo + ultimo = 310, secondo + penultimo = 310…: le coppie sono 30 : 2 = 15.\nPasso 3: 310 × 15 = 4.650. 9.300 è il doppio (310 × 30, senza dividere per 2).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Moltiplicare per 30 coppie invece di 15.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.03",
+   "sat": "aba-conteggi",
+   "passo": 1,
+   "tipo": "Conteggi e somme",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "File 02, problem solving, domanda 14",
+   "dati": {
+    "domanda": {
+     "valore": "Sette squadre di pallanuoto si sfidano in un torneo: ogni squadra gioca due partite con ogni altra squadra e alla fine del girone si giocano le finali per il primo, secondo e terzo posto (andata e ritorno). Finora si sono giocate la metà più uno delle partite complessive. Quante sono?",
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "25 partite",
+      "21 partite",
+      "22 partite",
+      "42 partite"
+     ],
+     "fonte": "file 02",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: girone: 6 + 5 + 4 + 3 + 2 + 1 = 21 partite di andata, più 21 di ritorno: 42.\nPasso 2: finali per tre posti, andata e ritorno: 6. Totale 48.\nPasso 3: metà più uno: 24 + 1 = 25.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare le finali o il ritorno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.04",
+   "sat": "aba-conteggi",
+   "passo": 2,
+   "tipo": "Conteggi e somme",
+   "dati": {
+    "domanda": {
+     "valore": "In un torneo di tennis con 8 giocatori ognuno gioca una partita con ciascuno degli altri. Quante partite si giocano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "28",
+      "56",
+      "64",
+      "36"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "8 × 7 : 2 = 28. 56 conta due volte ogni partita.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non dividere per 2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.05",
+   "sat": "aba-conteggi",
+   "passo": 2,
+   "tipo": "Conteggi e somme",
+   "dati": {
+    "domanda": {
+     "valore": "A una riunione 6 persone si stringono la mano, ognuna una sola volta con ciascuna delle altre. Quante strette di mano?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "15",
+      "30",
+      "36",
+      "12"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "6 × 5 : 2 = 15.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Contare 6 × 5 = 30.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.06",
+   "sat": "aba-conteggi",
+   "passo": 2,
+   "tipo": "Conteggi e somme",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto fa 1 + 2 + 3 + … + 100?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "5.050",
+      "5.000",
+      "10.100",
+      "4.950"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "(1 + 100) × 100 : 2 = 5.050.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare di dividere per 2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.07",
+   "sat": "aba-conteggi",
+   "passo": 2,
+   "tipo": "Conteggi e somme",
+   "dati": {
+    "domanda": {
+     "valore": "Quanto fa la somma dei numeri pari da 2 a 40?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "420",
+      "400",
+      "820",
+      "440"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Sono 20 numeri; (2 + 40) × 20 : 2 = 420.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Contare 40 addendi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.08",
+   "sat": "aba-conteggi",
+   "passo": 2,
+   "tipo": "Conteggi e somme",
+   "dati": {
+    "domanda": {
+     "valore": "Un campionato di calcio ha 10 squadre; ognuna gioca con ogni altra due volte (andata e ritorno). Quante partite in tutto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "90",
+      "45",
+      "100",
+      "180"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "10 × 9 : 2 = 45 partite di andata, raddoppiate: 90.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare il ritorno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.09",
+   "sat": "aba-conteggi",
+   "passo": 3,
+   "tipo": "Conteggi e somme",
+   "dati": {
+    "domanda": {
+     "valore": "Una sala ha 15 file di poltrone: 10 nella prima fila e 2 in più in ogni fila successiva. Quante poltrone ci sono?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "360",
+      "300",
+      "390",
+      "330"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'ultima fila ha 10 + 14 × 2 = 38. (10 + 38) × 15 : 2 = 360.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sbagliare l'ultima fila (10 + 15 × 2).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.10",
+   "sat": "aba-conteggi",
+   "passo": 3,
+   "tipo": "Conteggi e somme",
+   "dati": {
+    "domanda": {
+     "valore": "Un'agenzia ha 4 impiegati e 3 dirigenti. Ogni impiegato deve fare un colloquio con ogni dirigente, e i dirigenti fanno anche una riunione a due a due. Quanti incontri in tutto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "15",
+      "12",
+      "21",
+      "18"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Impiegati con dirigenti: 4 × 3 = 12. Dirigenti a due a due: 3 × 2 : 2 = 3. Totale 15.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.11",
+   "sat": "aba-conteggi",
+   "passo": 3,
+   "tipo": "Conteggi e somme",
+   "dati": {
+    "domanda": {
+     "valore": "Marta mette da parte 1 € la prima settimana, 2 € la seconda, 3 € la terza e così via. Dopo quante settimane avrà messo da parte 210 €?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "20",
+      "21",
+      "15",
+      "30"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "n × (n + 1) : 2 = 210, cioè n × (n + 1) = 420 = 20 × 21: n = 20.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi a n = 21 per approssimazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.12",
+   "sat": "aba-conteggi",
+   "passo": 3,
+   "tipo": "Conteggi e somme",
+   "dati": {
+    "domanda": {
+     "valore": "In un girone ogni squadra gioca una volta con ogni altra e in tutto si giocano 15 partite. Quante squadre ci sono?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "6",
+      "5",
+      "7",
+      "15"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "n × (n − 1) : 2 = 15, cioè n × (n − 1) = 30 = 6 × 5: 6 squadre.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cnt.13",
+   "sat": "aba-conteggi",
+   "passo": 3,
+   "tipo": "Conteggi e somme",
+   "dati": {
+    "domanda": {
+     "valore": "In una piramide di lattine ci sono 12 lattine alla base, 11 nella fila sopra e così via fino a una in cima. Quante lattine in tutto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "78",
+      "72",
+      "66",
+      "144"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "(12 + 1) × 12 : 2 = 78.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ret.01",
+   "sat": "aba-rette",
+   "passo": 1,
+   "tipo": "Rette",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 18; Lezione 16, slide 5",
+   "dati": {
+    "concetto": {
+     "valore": "Per due punti passa una sola retta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quante rette passano per due punti?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "1",
+      "2",
+      "Infinite",
+      "0"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Per due punti distinti passa una e una sola retta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere con le rette per un punto (infinite).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ret.02",
+   "sat": "aba-rette",
+   "passo": 1,
+   "tipo": "Rette",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 27",
+   "dati": {
+    "domanda": {
+     "valore": "Quanti punti sono necessari per disegnare una retta?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Due",
+      "Infiniti",
+      "Uno",
+      "Tre"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Due punti individuano una retta: bastano due.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che una retta, fatta di infiniti punti, ne richieda infiniti per disegnarla.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ret.03",
+   "sat": "aba-rette",
+   "passo": 1,
+   "tipo": "Rette",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 36; Lezione 16, slide 18",
+   "dati": {
+    "domanda": {
+     "valore": "Quante rette passano per tre punti allineati?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Una",
+      "Non è possibile rispondere",
+      "Infinite",
+      "Nessuna"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se i tre punti sono allineati stanno già tutti sulla stessa retta: una sola.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ret.04",
+   "sat": "aba-rette",
+   "passo": 1,
+   "tipo": "Rette",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 24; Lezione 16, slide 8",
+   "dati": {
+    "concetto": {
+     "valore": "y = mx + q: m > 0 crescente, m < 0 decrescente, m = 0 orizzontale.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Sul piano la retta −y = −2x − 9 risulta:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "crescente",
+      "decrescente",
+      "orizzontale",
+      "negativa"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: isola la y moltiplicando tutto per −1: y = 2x + 9.\nPasso 2: m = 2, positivo: la retta è crescente.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Leggere m = −2 senza isolare la y.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ret.05",
+   "sat": "aba-rette",
+   "passo": 1,
+   "tipo": "Rette",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 32; Lezione 16, slide 11",
+   "dati": {
+    "concetto": {
+     "valore": "Stesso m e q diverso: parallele; stesso m e stesso q: coincidenti; m₁ × m₂ = −1: perpendicolari.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Le rette y = 4x + 1 e 3y − 12x − 3 = 0 sono:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "coincidenti",
+      "perpendicolari",
+      "parallele",
+      "non incidenti"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: riscrivi la seconda: 3y = 12x + 3, y = 4x + 1.\nPasso 2: è la stessa retta della prima (stesso m, stesso q): coincidenti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Vedere solo lo stesso m e rispondere «parallele».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ret.06",
+   "sat": "aba-rette",
+   "passo": 1,
+   "tipo": "Rette",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 35",
+   "dati": {
+    "domanda": {
+     "valore": "Le rette y = −8 e y = −3x sono:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "incidenti",
+      "perpendicolari",
+      "parallele",
+      "non incidenti"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "y = −8 è orizzontale (m = 0); y = −3x ha m = −3. I coefficienti sono diversi: si incontrano. Il prodotto è 0, non −1: non sono perpendicolari. Incidenti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che una retta orizzontale sia perpendicolare a ogni retta inclinata.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ret.07",
+   "sat": "aba-rette",
+   "passo": 1,
+   "tipo": "Rette",
+   "ordine": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 37; Lezione 16, slide 19",
+   "dati": {
+    "domanda": {
+     "valore": "Le rette y = x + 1 e y = −x sono:",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "perpendicolari",
+      "parallele",
+      "coincidenti",
+      "non incidenti"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Coefficienti angolari 1 e −1: il prodotto è −1, quindi perpendicolari.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.ret.08",
+   "sat": "aba-rette",
+   "passo": 3,
+   "tipo": "Rette",
+   "dati": {
+    "domanda": {
+     "valore": "Le rette 2y = 6x + 4 e y = 3x − 5 sono:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "parallele",
+      "coincidenti",
+      "perpendicolari",
+      "incidenti ma non perpendicolari"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La prima diventa y = 3x + 2: stesso m = 3 della seconda, q diverso (2 e −5): parallele.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Non dividere per 2 la prima equazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.fig.01",
+   "sat": "aba-figure",
+   "passo": 1,
+   "tipo": "Figure piane",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 19; Lezione 16, slide 6",
+   "dati": {
+    "concetto": {
+     "valore": "Ricava le misure mancanti, applica la formula, rileggi che cosa chiede la domanda.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "La base di un rettangolo misura 8 metri e l'altezza supera di 2 metri il doppio della base. Quanti metri misura metà del perimetro?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "26",
+      "52",
+      "48",
+      "13"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: altezza = 2 × 8 + 2 = 18.\nPasso 2: perimetro = 2 × 8 + 2 × 18 = 52.\nPasso 3: la domanda chiede la metà: 26. 52 è la trappola per chi non rilegge.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi al perimetro intero.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.fig.02",
+   "sat": "aba-figure",
+   "passo": 1,
+   "tipo": "Figure piane",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "Lezione 15, slide 27",
+   "dati": {
+    "domanda": {
+     "valore": "Un piazzale rettangolare, lungo 36 m e largo 3/4 della lunghezza, va pavimentato con lastre di 3 m² ciascuna. Quante lastre servono?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "324",
+      "350",
+      "380",
+      "268"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: larghezza 3/4 di 36 = 27 m.\nPasso 2: area 36 × 27 = 972 m².\nPasso 3: lastre 972 : 3 = 324.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.fig.03",
+   "sat": "aba-figure",
+   "passo": 2,
+   "tipo": "Figure piane",
+   "dati": {
+    "domanda": {
+     "valore": "Due triangoli sono simili e i lati del secondo sono il triplo di quelli del primo. Il primo ha area 5 cm². Qual è l'area del secondo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "45 cm²",
+      "15 cm²",
+      "135 cm²",
+      "25 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Rapporto dei lati 3: rapporto delle aree 3² = 9. 5 × 9 = 45 cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Moltiplicare l'area per 3.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.fig.04",
+   "sat": "aba-figure",
+   "passo": 3,
+   "tipo": "Figure piane",
+   "dati": {
+    "domanda": {
+     "valore": "Un triangolo ha i lati di 6, 8 e 10 cm. Un triangolo simile ha il lato più corto di 9 cm. Qual è il suo perimetro?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "36 cm",
+      "24 cm",
+      "27 cm",
+      "48 cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Rapporto 9 : 6 = 1,5. Perimetro del primo 24 cm; del secondo 24 × 1,5 = 36 cm.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pit.01",
+   "sat": "aba-pitagora",
+   "passo": 1,
+   "tipo": "Pitagora ed Euclide",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "Slide V0 «Matematica e logica matematica», quiz 31; Lezione 16, slide 17",
+   "dati": {
+    "concetto": {
+     "valore": "c² = a² + b²; la terna 3, 4, 5 va riconosciuta a memoria.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Quali delle seguenti terne può rappresentare le misure dei lati di un triangolo rettangolo?",
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "3, 4, 5",
+      "2, 3, 4",
+      "2, 3, 5",
+      "3, 5, 7"
+     ],
+     "fonte": "lezione",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: il lato più lungo dev'essere l'ipotenusa: controlla se il suo quadrato è la somma degli altri due.\nPasso 2: 3² + 4² = 9 + 16 = 25 = 5². Le altre no (4 + 9 ≠ 16; 4 + 9 ≠ 25; 9 + 25 ≠ 49). 2, 3, 5 non è nemmeno un triangolo: 2 + 3 non supera 5.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pit.02",
+   "sat": "aba-pitagora",
+   "passo": 2,
+   "tipo": "Pitagora ed Euclide",
+   "dati": {
+    "domanda": {
+     "valore": "In un triangolo rettangolo l'ipotenusa è divisa dall'altezza in due proiezioni di 4 cm e 9 cm. Quanto misura l'altezza?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "6 cm",
+      "6,5 cm",
+      "13 cm",
+      "36 cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Secondo teorema di Euclide: h² = 4 × 9 = 36, h = 6 cm.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fermarsi a h² = 36.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pit.03",
+   "sat": "aba-pitagora",
+   "passo": 2,
+   "tipo": "Pitagora ed Euclide",
+   "dati": {
+    "domanda": {
+     "valore": "In un triangolo rettangolo l'ipotenusa misura 25 cm e la proiezione di un cateto su di essa 9 cm. Quanto misura quel cateto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "15 cm",
+      "12 cm",
+      "16 cm",
+      "20 cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Primo teorema di Euclide: cateto² = 25 × 9 = 225, cateto = 15 cm.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pit.04",
+   "sat": "aba-pitagora",
+   "passo": 3,
+   "tipo": "Pitagora ed Euclide",
+   "dati": {
+    "domanda": {
+     "valore": "Una scala lunga 5 m è appoggiata a un muro con il piede a 3 m dal muro. A che altezza tocca il muro?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "4 m",
+      "2 m",
+      "3,5 m",
+      "√34 m"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La scala è l'ipotenusa: √(25 − 9) = √16 = 4 m (terna 3, 4, 5).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Sommare i quadrati invece di sottrarli.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.pit.05",
+   "sat": "aba-pitagora",
+   "passo": 3,
+   "tipo": "Pitagora ed Euclide",
+   "dati": {
+    "domanda": {
+     "valore": "Un rettangolo ha la diagonale di 17 cm e un lato di 8 cm. Qual è la sua area?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "120 cm²",
+      "136 cm²",
+      "60 cm²",
+      "72 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Altro lato √(289 − 64) = √225 = 15 cm (terna 8, 15, 17). Area 8 × 15 = 120 cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.01",
+   "sat": "aba-solidi",
+   "passo": 1,
+   "tipo": "Solidi e spazio",
+   "origine": "Esempio guidato sulle formule della lezione 16, slide 20 (scritto dall'AI)",
+   "dati": {
+    "concetto": {
+     "valore": "Cubo: V = l³, superficie 6l².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un cubo ha lo spigolo di 4 cm. Quanto valgono il volume e la superficie totale?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "64 cm³ e 96 cm²",
+      "64 cm³ e 64 cm²",
+      "16 cm³ e 96 cm²",
+      "48 cm³ e 96 cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: volume l³ = 4 × 4 × 4 = 64 cm³.\nPasso 2: superficie: 6 facce quadrate da 16 cm² = 96 cm².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere volume e superficie.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.02",
+   "sat": "aba-solidi",
+   "passo": 1,
+   "tipo": "Solidi e spazio",
+   "origine": "Esempio guidato sulle formule della lezione 16, slide 20 (scritto dall'AI)",
+   "dati": {
+    "concetto": {
+     "valore": "Prisma e cilindro: area di base × altezza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un cilindro ha raggio 3 cm e altezza 10 cm. Quanti cm³ è il suo volume?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "90π",
+      "30π",
+      "60π",
+      "180π"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: area della base π r² = 9π cm².\nPasso 2: volume = base × altezza = 9π × 10 = 90π cm³. 60π è la superficie laterale (2π r h), non il volume.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare 2π r invece di π r².",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.03",
+   "sat": "aba-solidi",
+   "passo": 1,
+   "tipo": "Solidi e spazio",
+   "origine": "Esempio guidato sulle formule della lezione 16, slide 20 (scritto dall'AI)",
+   "dati": {
+    "concetto": {
+     "valore": "Piramide e cono: un terzo del prisma o del cilindro con la stessa base e altezza.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Un cono e un cilindro hanno la stessa base e la stessa altezza. Il cilindro ha volume 30 cm³. Qual è il volume del cono?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10 cm³",
+      "15 cm³",
+      "30 cm³",
+      "90 cm³"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Passo 1: il cono ha volume π r² h : 3, il cilindro π r² h.\nPasso 2: con base e altezza uguali il cono è un terzo del cilindro: 30 : 3 = 10 cm³.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dividere per 2.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.04",
+   "sat": "aba-solidi",
+   "passo": 2,
+   "tipo": "Solidi e spazio",
+   "dati": {
+    "domanda": {
+     "valore": "Un parallelepipedo misura 2 dm × 3 dm × 5 dm. Quanti litri contiene?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "30",
+      "300",
+      "3",
+      "10"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "V = 2 × 3 × 5 = 30 dm³ = 30 litri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare che 1 dm³ = 1 litro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.05",
+   "sat": "aba-solidi",
+   "passo": 2,
+   "tipo": "Solidi e spazio",
+   "dati": {
+    "domanda": {
+     "valore": "Se si raddoppia lo spigolo di un cubo, il volume:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "diventa 8 volte più grande",
+      "raddoppia",
+      "quadruplica",
+      "diventa 6 volte più grande"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Dimensioni × 2: volume × 2³ = 8.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che raddoppi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.06",
+   "sat": "aba-solidi",
+   "passo": 2,
+   "tipo": "Solidi e spazio",
+   "dati": {
+    "domanda": {
+     "valore": "Una piramide a base quadrata ha il lato di base di 6 cm e l'altezza di 5 cm. Qual è il suo volume?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "60 cm³",
+      "180 cm³",
+      "90 cm³",
+      "30 cm³"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Area di base 36 cm²; V = 36 × 5 : 3 = 60 cm³.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare di dividere per 3.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.07",
+   "sat": "aba-solidi",
+   "passo": 2,
+   "tipo": "Solidi e spazio",
+   "dati": {
+    "domanda": {
+     "valore": "Quale di questi solidi NON è un poliedro?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Il cono",
+      "Il cubo",
+      "La piramide a base triangolare",
+      "Il prisma esagonale"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un poliedro ha solo facce poligonali; il cono ha una base circolare e una superficie curva: è un solido di rotazione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.08",
+   "sat": "aba-solidi",
+   "passo": 2,
+   "tipo": "Solidi e spazio",
+   "dati": {
+    "domanda": {
+     "valore": "Due rette nello spazio che non si incontrano e non stanno sullo stesso piano si dicono:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "sghembe",
+      "parallele",
+      "perpendicolari",
+      "incidenti"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Le parallele stanno su uno stesso piano; le rette che non si incontrano e non sono complanari sono sghembe.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Pensare che due rette che non si incontrano siano per forza parallele.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.09",
+   "sat": "aba-solidi",
+   "passo": 3,
+   "tipo": "Solidi e spazio",
+   "dati": {
+    "domanda": {
+     "valore": "Una sfera ha raggio 3 cm. Qual è la sua superficie?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "36π cm²",
+      "12π cm²",
+      "36π cm³",
+      "9π cm²"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Superficie 4π r² = 4π × 9 = 36π cm². (Anche il volume, 4/3 π × 27, vale 36π, ma in cm³.)",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Confondere unità di superficie e di volume.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.10",
+   "sat": "aba-solidi",
+   "passo": 3,
+   "tipo": "Solidi e spazio",
+   "dati": {
+    "domanda": {
+     "valore": "Che cos'è un angolo diedro?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "La parte di spazio compresa tra due semipiani con la stessa retta di origine",
+      "L'angolo tra due rette che si incontrano",
+      "La parte di spazio compresa tra tre facce con un vertice comune",
+      "Un poliedro con due facce"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il diedro è formato da due semipiani che hanno in comune lo spigolo; con tre facce e un vertice comune si ha un triedro.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.11",
+   "sat": "aba-solidi",
+   "passo": 3,
+   "tipo": "Solidi e spazio",
+   "dati": {
+    "domanda": {
+     "valore": "Un cono ha raggio 6 cm e altezza 8 cm. Quanto misura l'apotema?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "10 cm",
+      "14 cm",
+      "√28 cm",
+      "48 cm"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Apotema = √(r² + h²) = √(36 + 64) = 10 cm (terna 6, 8, 10).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.12",
+   "sat": "aba-solidi",
+   "passo": 3,
+   "tipo": "Solidi e spazio",
+   "dati": {
+    "domanda": {
+     "valore": "Una vasca a forma di cubo con lo spigolo di 1,2 m è piena d'acqua per metà. Quanti litri contiene?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "864",
+      "1.728",
+      "600",
+      "720"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Volume 1,2³ = 1,728 m³ = 1.728 litri; metà = 864 litri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Dimenticare la metà.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sol.13",
+   "sat": "aba-solidi",
+   "passo": 3,
+   "tipo": "Solidi e spazio",
+   "dati": {
+    "domanda": {
+     "valore": "Quanti spigoli ha un prisma a base esagonale?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "18",
+      "12",
+      "8",
+      "24"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "6 spigoli in ogni base (12) più 6 spigoli laterali: 18.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Contare solo le due basi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  }
+ ]
+}

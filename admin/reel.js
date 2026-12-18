@@ -53,8 +53,13 @@ async function apri(g){
  const r=R();r.gal=g||'';r.edit=null;r.prev=null;
  const {data,error}=await H.V.sb.rpc('dextera_admin_reel',{p_galassia:r.gal||null});
  if(error){r.err=err(error);r.dati=null;}else{r.err='';r.dati=data;}
- if(H.V.tab==='reel')H.render();
+ if(H.V.tab==='reel'||H.V.tab==='ed')H.render();
 }
+// v0.250.0: l'editor delle galassie mostra i reel di un satellite nel suo pannello
+export async function reelPer(g){const r=R();await base();if(r.gal!==g||!r.dati)await apri(g);}
+export const reelDi=sat=>(R().gal&&R().dati?.items||[]).filter(x=>x.nodo===sat);
+export const reelStato=()=>({edit:R().edit,err:R().err,acceso:!!R().dati?.acceso,ok:!!R().dati});
+export const reelForm=(x,nodo)=>formHtml(x,satelliti(R().gal),nodo);
 
 /* ---------- disegno ---------- */
 const galassie=()=>{const r=R(),cp=H.V.cp?.reel;
@@ -85,7 +90,7 @@ export function reelHtml(){
   ${r.edit==='nuovo'?formHtml(null,S):''}
   ${(D.items||[]).length?`<ul style="list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px">${righe}</ul>`:'<p class="mut">Nessun reel in questa galassia.</p>'}</div>`;
 }
-function formHtml(x,S){
+function formHtml(x,S,nodo0=''){
  const esc=H.esc,d=x?.domanda,url=x?'https://www.youtube.com/watch?v='+x.yt:'';
  const gr={};for(const s of S)(gr[s.nomeCorso]||(gr[s.nomeCorso]=[])).push(s);
  const sb=d&&Array.isArray(d.o)?d.o.slice(1):[];while(sb.length<4)sb.push('');const dk=d?.k||'';
@@ -95,7 +100,7 @@ function formHtml(x,S){
   <div class="row"><label class="f">Minuto di inizio (min:sec)<input name="inizio" inputmode="numeric" placeholder="0:30" value="${x?mmss(x.inizio):''}"></label>
   <label class="f">Minuto di fine (min:sec)<input name="fine" inputmode="numeric" placeholder="2:00" value="${x?mmss(x.fine):''}"></label></div>
   <p class="small mut">Da 1 a 3 minuti. Se l'indirizzo ha già il minuto (&t=…), l'inizio si riempie da solo. Cambiando video o minuti il segno «visto» si toglie.</p>
-  <label class="f">Satellite<select name="nodo" required><option value="">Scegli…</option>${Object.entries(gr).map(([c,L])=>`<optgroup label="${esc(c)}">${L.map(s=>`<option value="${esc(s.id)}"${x?.nodo===s.id?' selected':''}>${esc(s.pianeta+' › '+s.nome)}${s.lezione?' · lezione '+s.lezione:''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+  <label class="f">Satellite<select name="nodo" required><option value="">Scegli…</option>${Object.entries(gr).map(([c,L])=>`<optgroup label="${esc(c)}">${L.map(s=>`<option value="${esc(s.id)}"${(x?.nodo||nodo0)===s.id?' selected':''}>${esc(s.pianeta+' › '+s.nome)}${s.lezione?' · lezione '+s.lezione:''}</option>`).join('')}</optgroup>`).join('')}</select></label>
   <label class="f">Ordine (i numeri più bassi prima)<input name="ordine" type="number" step="1" value="${x?.ordine??0}"></label>
   <fieldset class="f"><legend>Domanda dopo il video (facoltativa)</legend>
    <label class="f">Tipo di domanda<select name="dk">${[['','Scelta multipla (la giusta dà XP)'],['likert','Scala da 1 a 5 (Likert, senza XP)'],['aperta','Risposta aperta (testo breve, senza XP)']].map(([k,t])=>`<option value="${k}"${dk===k?' selected':''}>${t}</option>`).join('')}</select></label>

@@ -2774,6 +2774,14 @@ T8 grafici, T9 chiusura. Piano in `tipi-contenuto-piano.md` nelle note della ses
   non li accetta: arrivano con T5); `importa_struttura.py` non riporta nei file le copie dei satelliti dei corsi a quiz. Prova `t1/copie_qc.mjs`
   (Chrome, 21); rilanciate le prove E1–E6, schede e aba (1 errore come prima). Nelle prove Chrome: un Chrome rimasto aperto da una prova
   interrotta tiene la porta e fa fallire la prova dopo (chiudere con `pkill -f remote-debugging-port=<porta>`).
+- **T2 (v0.250.0, niente SQL): reel e Studia dal pannello.** Nel pannello del satellite dell'editor: «🎬 Reel di questo satellite» (chi ha il
+  permesso dei reel: elenco con ✏️, «✔ Ho visto il video», Attiva/Spegni, Togli, «＋ Reel» con il satellite già scelto; stesso modulo e stesse
+  funzioni della sezione 🎬 Reel: `reelPer`, `reelDi`, `reelStato`, `reelForm` in `admin/reel.js`; avviso se i reel della galassia sono spenti)
+  e «📚 Studia» (modo «dx»: testi e video di Studia del satellite e dei suoi passi, senza i video delle schede; ✏️ e «＋ Testo o video di
+  Studia» aprono il modulo di Studia al posto della mappa, già collegato al satellite, con «‹ Torna all'editor»: `studiaForm`, `studiaNuovo`,
+  `studiaDi` in `admin/studia.js`). I dati si caricano dopo l'editor (`extra()`), anche cambiando galassia; `admin/admin.js` manda clic,
+  invii, cambi e digitazione di reel e Studia ai loro moduli anche nella sezione dell'editor. Prova `t2/pannello.mjs` (Chrome, 17); rilanciate
+  T1, E1–E6, schede e la prova dei reel della fase 8 (39).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

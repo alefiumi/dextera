@@ -66,7 +66,7 @@ export async function loadStudia(){
  V.st={...(V.st||{}),...(error?{err:errS(error)}:{err:null,acceso:data.acceso,items:data.items||[],prodotti:data.prodotti||[],galassie:data.galassie||[]}),filt:V.st?.filt||'',edit:V.st?.edit||null,ente};
  if(V.st.edit?.id){const i=V.st.items?.find(x=>x.id===V.st.edit.id);if(!i)V.st.edit=null;}
  for(const c of new Set((V.st.items||[]).map(i=>i.corso))){const co=corsoById(c);if(co&&quizFile(co))await loadCorso(co).catch(()=>{});}
- if(V.tab==='studia'||V.tab==='prod'||V.tab==='enti'&&ente)H.render();
+ if(V.tab==='studia'||V.tab==='prod'||V.tab==='ed'||V.tab==='enti'&&ente)H.render();
 }
 
 /* ---------- disegno ---------- */
@@ -317,4 +317,12 @@ export async function studiaClick(a,b){
   const {error}=await V.sb.rpc('dextera_admin_sblocco_togli',{p_id:x.id});if(error){H.status(errS(error),true);return;}
   await loadSbl(V.sel);H.say('Accesso tolto.');document.getElementById('sbl-t')?.focus();}
 }
+// v0.250.0: l'editor delle galassie apre il modulo di Studia nel suo spazio, già collegato al satellite o al passo
+export const studiaForm=()=>H.V.st?.edit?formHtml(H.V.st.edit):'';
+export async function studiaNuovo(o){
+ const S=H.V.st;if(!S)return;try{await mappa();}catch(e){}
+ S.edit={id:null,gal:'',tipo:'testo',titolo:'',corso:'',pl:'',sat:'',ps:'',anteprima:'',testo:'',video:'',minuti:'',ordine:0,breve:false,domande:[],attivo:false,pagamento:false,prodotto:'',changed:false,...o};
+ await ensureNames(S.edit);H.render();focusName('titolo');
+}
+export const studiaDi=ids=>(H.V.st?.items||[]).filter(i=>!i.scheda&&ids.includes(i.nodo));
 export const studiaDirty=()=>!!H?.V.st?.edit;

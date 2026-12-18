@@ -12,6 +12,8 @@ import {applica,indice,copiaOrigine} from '../js/struttura.js';
 import {usaFonte,universeSvg,systemSvg,planetSvg,setUbox,mapFocus} from '../js/mappa-disegno.js';
 import {wireMap,zoomBar,forgetMap} from '../js/mapnav.js';
 import {startTour,tourOpen} from '../js/guida.js';
+import {loadStudia,studiaForm,studiaNuovo,studiaDi} from './studia.js';
+import {reelPer,reelDi,reelStato,reelForm} from './reel.js';
 let H=null; // {V, esc, render, status, say}
 export const initEditor=h=>{H=h;setPrimaDQ(row=>primaQC(row));};
 const E=()=>H.V.ed||(H.V.ed={gal:'',lvl:'galassia',c:'',p:'',s:'',mode:'mappa',sel:''});
@@ -70,6 +72,14 @@ export async function loadEditor(){
  {const {data,error}=await V.sb.rpc('dextera_editor_conf');CF.ok=!error;CF.c=!error&&data?.conf?data.conf:null;CF.d=null;}
  if(S()&&!S().err){await quizFiles().catch(()=>{});if(e.modo==='dx')await casiFiles().catch(()=>{});W=null;
   const g=galassie();if(e.modo==='dx'&&(!e.gal||!g.some(x=>x[0]===e.gal)))e.gal=g.find(x=>x[0]==='base')?.[0]||g[0]?.[0]||'';}
+ H.render();
+ extra();
+}
+// v0.250.0: reel della galassia e contenuti di Studia per il pannello del satellite (si caricano dopo, senza fermare l'editor)
+async function extra(){
+ const V=H.V,e=E();
+ if(e.modo==='dx'&&!V.st)await loadStudia().catch(()=>{});
+ if(e.gal&&(e.modo==='dx'||V.cp?.reel?.ha))await reelPer(e.gal).catch(()=>{});
  H.render();
 }
 // il satellite si può cambiare in modo «corso»? (satelliti della galassia nel database, o tutti con il permesso ovunque)
@@ -188,7 +198,7 @@ export function editorHtml(){
  return head+`<div class="row"><label class="f">Galassia<select id="gxgal">${g.map(([id,n])=>`<option value="${esc(id)}"${id===e.gal?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
    <div class="seg" role="group" aria-label="Come vedere la galassia"><button type="button" data-a="gxmode" data-v="mappa" aria-pressed="${e.mode==='mappa'}">🗺 Mappa</button><button type="button" data-a="gxmode" data-v="elenco" aria-pressed="${e.mode==='elenco'}">☰ Elenco</button></div></div></div>
   ${confHtml()}
-  ${S().lg?schedeHtml():`<div class="edcols"><section class="box edmain" aria-label="Galassia">${e.mode==='mappa'?briciole()+mappa():elenco()}</section>${pannello()}</div>`}`;
+  ${H.V.st?.edit?`<div class="row"><button type="button" class="btn" data-a="stcancel">‹ Torna all'editor</button></div>`+studiaForm():S().lg?schedeHtml():`<div class="edcols"><section class="box edmain" aria-label="Galassia">${e.mode==='mappa'?briciole()+mappa():elenco()}</section>${pannello()}</div>`}`;
 }
 // dopo il disegno: navigazione della mappa (pizzico, rotella, pulsanti dello zoom)
 /* ---------- guida a fumetti dell'editor (E6, v0.248.0, motore in ../js/guida.js) ----------
@@ -255,6 +265,7 @@ export async function editorClick(a,b){
  else if(a==='gxbed'){const L=await apriBlocchi(e.sel);if(!L)return;L.i=L.pv=+b.dataset.i;H.render();document.getElementById('lgtit')?.focus();}
  else if(a==='gxbstr'){const L=await apriBlocchi(e.sel);if(!L)return;H.render();document.getElementById('lgstr')?.focus();}
  else if(a==='gxguida'){guidaEd('rivista');}
+ else if(a==='gxstnew'){const x=W.I.get(b.dataset.id);if(!x)return;const c=corsoDiSat(x.n);await studiaNuovo({corso:c?.id||'',pl:x.par?.id||'',sat:x.n.id});}
  else if(a==='gxgo'){H.goTab?.(b.dataset.t,{link:true});}
  else if(a==='gxpubc'){if(!confirm('Pubblicare i contenuti dei satelliti di questa galassia? Gli studenti li vedono alla prossima apertura dell\'app con la rete.'))return;
   H.say('Pubblico…');const {data,error}=await rpcN('dextera_admin_struttura_pubblica',{p_nota:null});
@@ -334,6 +345,28 @@ async function salvaConf(){
  if(error){H.status(error.hint==='dextera_editor_conf'?'Impostazioni non valide (niente HTML, testi corti).':errS(error),true);return;}
  CF.c=data?.conf||c;CF.d=null;E().confAperto=true;H.render();document.querySelector('[data-a=gxcsave]')?.focus();H.say('Impostazioni dell\'editor salvate.');
 }
+// v0.250.0: reel del satellite (stesso modulo della sezione 🎬 Reel) e contenuti di Studia del satellite e dei suoi passi
+function reelSez(n){
+ const esc=H.esc,st=reelStato(),L=reelDi(n.id),ed=st.edit;
+ if(!st.ok)return st.err?`<section class="edbl"><h4>🎬 Reel</h4><p class="small mut">${esc(st.err)}</p></section>`:'';
+ const formQui=ed==='nuovo'||L.some(x=>x.id===ed);
+ return `<section class="edbl" aria-labelledby="edr-t"><h4 id="edr-t">🎬 Reel di questo satellite</h4>
+  ${st.acceso?'':'<p class="small mut">I reel di questa galassia sono spenti: gli studenti non li vedono finché non li accendi nella sezione 🎬 Reel.</p>'}
+  ${L.length?`<ul class="edrl2">${L.map(x=>`<li class="edb"><span class="edbi" aria-hidden="true">🎬</span><span class="edbt"><b>${esc(x.titolo)}</b><span class="small mut"> · ${x.attivo?'attivo':'spento'}${x.verificato?'':' · da vedere'}${x.domanda?' · con domanda':''}</span></span>
+   <button type="button" class="btn" data-a="reelmod" data-id="${x.id}" aria-expanded="${ed===x.id}" aria-label="Modifica il reel ${esc(x.titolo)}">✏️</button>
+   ${x.verificato?`<button type="button" class="btn" data-a="reelatt" data-id="${x.id}" data-v="${x.attivo?0:1}">${x.attivo?'Spegni':'Attiva'}</button>`:`<button type="button" class="btn" data-a="reelvisto" data-id="${x.id}" data-v="1">✔ Ho visto il video</button>`}
+   <button type="button" class="btn" data-a="reeltogli" data-id="${x.id}" aria-label="Togli il reel ${esc(x.titolo)}">Togli</button></li>`).join('')}</ul>`:'<p class="small mut">Nessun reel.</p>'}
+  <button type="button" class="btn edplusb2" data-a="reelmod" data-id="nuovo" aria-expanded="${ed==='nuovo'}">＋ Reel</button>
+  ${formQui?reelForm(ed==='nuovo'?null:L.find(x=>x.id===ed),n.id):''}</section>`;
+}
+function studiaSez(n){
+ const esc=H.esc,ids=[n.id,...(n.passi||[]).map(p=>p.id)],L=studiaDi(ids),pn=id=>(n.passi||[]).find(p=>p.id===id);
+ if(!H.V.st)return '';
+ return `<section class="edbl" aria-labelledby="eds-t"><h4 id="eds-t">📚 Studia</h4>
+  ${H.V.st.err?`<p class="small mut">${esc(H.V.st.err)}</p>`:L.length?`<ul class="edrl2">${L.map(i=>`<li class="edb"><span class="edbi" aria-hidden="true">${i.tipo==='video'?'🎬':'📄'}</span><span class="edbt"><b>${esc(i.titolo)}</b><span class="small mut"> · ${i.nodo===n.id?'satellite':'passo '+(pn(i.nodo)?.n??'')}${i.attivo?' · attivo':' · spento'}${i.pagamento?' · a pagamento':''}</span></span>
+   <button type="button" class="btn" data-a="stedit" data-id="${i.id}" aria-label="Modifica ${esc(i.titolo)}">✏️</button></li>`).join('')}</ul>`:'<p class="small mut">Nessun testo o video di Studia.</p>'}
+  ${H.V.st.err?'':`<button type="button" class="btn edplusb2" data-a="gxstnew" data-id="${esc(n.id)}">＋ Testo o video di Studia</button>`}</section>`;
+}
 const ICB=z=>z?.tipo==='video'?['🎬','Video']:z?.tipo==='domanda'?(z.domanda?.k==='likert'?['📊','Scala da 1 a 5']:z.domanda?.k==='aperta'?['✍️','Risposta aperta']:['❓','Domanda a scelta']):['📄','Testo'];
 function blocchiSat(n){
  const ok=t=>!corsoModo()||H.V.super||!!H.V.cp?.[t==='cal'?'calendario':t]?.ha;
@@ -347,10 +380,11 @@ function blocchiSat(n){
    <span class="edbt"><b>${esc(z.titolo||'(senza titolo)')}</b><span class="small mut"> · ${ty}${z.tipo==='video'&&z.domanda?' e domanda':''}</span></span>
    <button type="button" class="btn" data-a="gxbed" data-i="${i}" aria-label="Modifica il blocco ${i+1}: ${esc(z.titolo||ty)}">✏️</button></li>${ins(i+1)}`;}).join('')}
    <li class="edb"><span class="edbi" aria-hidden="true">🧭</span><span class="edbt"><b>Strategia</b><span class="small mut"> · ${n.strategia?'c\'è':'nessuna'}</span></span><button type="button" class="btn" data-a="gxbstr" aria-label="Modifica la strategia">✏️</button></li></ol>
+  ${ok('reel')?reelSez(n):''}${corsoModo()?'':studiaSez(n)}
   <ul class="edlink">
    <li>🎓 ${n.lezione?`Lezione dal vivo ${Number(n.lezione)} · `:'Nessuna lezione dal vivo · '}${ok('cal')?vai('cal','📅 Calendario'):''}</li>
-   ${ok('reel')?`<li>🎬 ${vai('reel','Reel della galassia')}</li>`:''}
-   ${corsoModo()?'':`<li>📚 ${vai('studia','Testi e video di Studia')}</li>`}
+   ${ok('reel')?`<li>🎬 ${vai('reel','Tutti i reel della galassia')}</li>`:''}
+   ${corsoModo()?'':`<li>📚 ${vai('studia','Tutti i contenuti di Studia')}</li>`}
    ${caso&&mod&&!corsoModo()?`<li>🩺 Caso clinico ${esc(caso)} · <button type="button" class="lnk" data-a="sxdcedit" data-id="${esc(mod+'.'+caso)}">Modifica il caso</button></li>`:''}
   </ul></section>`;
 }
@@ -614,5 +648,5 @@ export function editorChange(t){
  if(t.id!=='gxgal')return false;
  if(S()?.edit)S().edit=null;if(S()?.lg)S().lg=null;const e=E();e.gal=t.value;e.lvl='galassia';e.c='';e.p='';e.s='';e.sel='';
  if(corsoModo()){loadEditor().then(()=>document.getElementById('gxgal')?.focus());return true;}
- H.render();document.getElementById('gxgal')?.focus();return true;
+ H.render();document.getElementById('gxgal')?.focus();extra();return true;
 }

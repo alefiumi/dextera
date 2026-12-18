@@ -1026,11 +1026,11 @@ document.addEventListener('change',e=>{
  const f=t.closest&&t.closest('.bform');if(f)badgeForm(f,t.name);
 });
 
-document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(V.tab==='ed'){if(!editorChange(e.target))strutturaChange(e.target);return;} // v0.242.0–v0.243.0: moduli della Struttura nel pannello dell'editor
+document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(V.tab==='ed'){if(e.target.closest?.('#stform')){studiaChange(e.target);return;}if(e.target.form?.id==='reelform'){reelChange(e.target);return;}if(!editorChange(e.target))strutturaChange(e.target);return;} // v0.242.0–v0.243.0: moduli della Struttura nel pannello dell'editor
 if(V.tab==='sch'){if(!corsoSchedeChange(e.target))strutturaChange(e.target);return;} // v0.233.0
  if(V.tab==='cal'&&calendarioChange(e.target))return;if(V.tab==='reel'&&reelChange(e.target))return;if(V.tab==='prod'&&prodottiChange(e.target))return;if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaChange(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='dex'&&e.target.matches){dexToggle(e.target);return;}if((V.tab==='str'||V.tab==='enti'&&V.sx?.ente)&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
-document.addEventListener('input',e=>{if(archivioInput(e.target))return;if(V.tab==='sch'||V.tab==='ed'){strutturaInput(e.target);return;}
+document.addEventListener('input',e=>{if(archivioInput(e.target))return;if(V.tab==='ed'&&e.target.closest?.('#stform')){studiaInput(e.target);return;}if(V.tab==='sch'||V.tab==='ed'){strutturaInput(e.target);return;}
  if(accountInput(e.target))return;if(iscrInput(e.target))return;if(venditeInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaInput(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaInput(e.target);});
 
 /* ---------- eventi (delegati: la pagina si ridisegna spesso) ---------- */
@@ -1050,7 +1050,7 @@ document.addEventListener('submit',async e=>{
  if(iscrSubmit(f)){e.preventDefault();return;}
  if(f.id==='vdform'||f.id==='vdpagf'||f.id==='vdppf'||f.id==='vdspf'){e.preventDefault();await venditeSubmit(f);return;} // v0.217.0, v0.218.0, v0.219.0, v0.220.0
  if(V.tab==='cal'&&isCalForm(f.id)){e.preventDefault();await calendarioSubmit(f);return;} // v0.227.0
- if(V.tab==='reel'&&isReelForm(f.id)){e.preventDefault();await reelSubmit(f);return;} // v0.232.0
+ if((V.tab==='reel'||V.tab==='ed')&&isReelForm(f.id)){e.preventDefault();await reelSubmit(f);return;} // v0.232.0
  if(['epform','escomm','prcform'].includes(f.id)){e.preventDefault();await prodottiSubmit(f);return;} // v0.215.0
  if(entiSubmit(f)){e.preventDefault();return;}
  if(docSubmit(f)){e.preventDefault();return;}
@@ -1091,7 +1091,7 @@ document.addEventListener('click',async e=>{
  if(a.startsWith('vd')){e.preventDefault();await venditeClick(a,b);return;} // v0.217.0
  if((a==='esub'||a==='eopen')&&b.closest('#nav')){V.menu=false;if(V.tab!=='enti'){V.tab='enti';V.back=[];savePref();if(a==='esub')render();}} // v0.207.0: sezioni dell'ente nel menu
  if(V.tab==='cal'&&a.startsWith('cal')){e.preventDefault();await calendarioClick(a,b);return;} // v0.227.0
- if(V.tab==='reel'&&a.startsWith('reel')){e.preventDefault();await reelClick(a,b);return;} // v0.232.0
+ if((V.tab==='reel'||V.tab==='ed')&&a.startsWith('reel')){e.preventDefault();await reelClick(a,b);return;} // v0.232.0
  if(['esconn','esagg','esscol','epedit','epdel','epcancel','prente','prcorsi','prcclose'].includes(a)){e.preventDefault();await prodottiClick(a,b);return;} // v0.215.0
  if(/^e[a-z]/.test(a)&&await entiClick(a,b)){e.preventDefault();return;}
  if(a.startsWith('dc')){e.preventDefault();await docClick(a,b);return;}

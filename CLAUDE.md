@@ -11,7 +11,7 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Fase 6 (editor delle schede nel gestionale) come v0.230.0, file SQL `20270211090000_dextera_schede.sql` da applicare dopo. Fase 7 (video come scheda e domanda sul video) come v0.231.0, file SQL `20270212090000_dextera_video_schede.sql` da applicare dopo quello della fase 6. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Fase 6 (editor delle schede nel gestionale) come v0.230.0, file SQL `20270211090000_dextera_schede.sql` da applicare dopo. Fase 7 (video come scheda e domanda sul video) come v0.231.0, file SQL `20270212090000_dextera_video_schede.sql` da applicare dopo quello della fase 6. Fase 8 (reel verticali) come v0.232.0, file SQL `20270213090000_dextera_reel.sql` da applicare dopo quello della fase 7. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
@@ -40,6 +40,13 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   scheda dopo il video si ferma; la domanda dà +10 XP la prima volta. Da un account senza l'accesso al sistema il video riservato ha il lucchetto.
   Per il Livello 2 il video riservato si apre solo a chi ha un prodotto che sblocca quel sistema: l'offerta del Livello 2 deve avere un
   prodotto con «Sblocca i sistemi» (i 4 sistemi), oppure il video si lascia non riservato.
+- Corso Standard ABA, fase 8 (v0.232.0): dopo la pubblicazione applicare `20270213090000_dextera_reel.sql` (dopo quello della fase 7); nel
+  gestionale (super amministratore) 🎬 Reel → galassia `aba-test-docente` → «Accendi i reel», «＋ Aggiungi un reel» con un indirizzo YouTube
+  (anche /shorts/), minuto di inizio e fine (1–3 minuti), satellite, domanda; «✔ Ho visto il video», «Attiva». Sull'iPhone, da un account
+  studente della galassia, nella galassia il riquadro «🎬 Reel»: scorrere in verticale, «Guarda il video» parte solo il tratto scelto con ▶,
+  scorrendo via si ferma; in fondo «Hai visto tutti i video sbloccati»; la domanda dà +10 XP la prima volta. Con una lezione futura nel
+  📅 Calendario il reel del suo satellite non compare finché la lezione non comincia (o «Apri in anticipo»); con il solo Livello 2 niente
+  reel dei sistemi del Livello 1.
 - Corso Standard ABA, fase 2 (v0.226.0): dopo la pubblicazione applicare `20270209090000_dextera_corsi_prodotto.sql`; nel gestionale
   (super amministratore) 🏷 Prodotti → un prodotto del Livello 1 con «Sblocca i sistemi» → 🧠 Metodo di studio e memoria; offerta «Livello 1»
   dell'ente 001 con quel prodotto (acquisto immediato o su richiesta); Universo → galassia `aba-test-docente` → «In Dextera…» / «A chi si
@@ -2420,6 +2427,40 @@ sessione «Revisione pedagogica e UX».
   nessuna richiesta a YouTube prima del tocco, lettore con sottotitoli e senza autoplay, niente avanzamento, lettore tolto al cambio scheda e
   alla chiusura, domanda sbagliata e giusta, +10 XP una volta, offline, 375 px), `importa_video.sh`; passano `schede.mjs` (51),
   `schede_rls.mjs` (32), `importa_schede.sh`, `carosello.mjs` (40), `aba.mjs` (30), `calendario_app.mjs` (39), `corsi_prodotto.mjs` (22).
+- **Fase 8, reel verticali (v0.232.0, file SQL `20270213090000_dextera_reel.sql`, da applicare dopo quello della fase 7)**. Tabelle
+  `dextera_reel` (galassia, corso, nodo = satellite, lezione, `yt`, `inizio`/`fine` in secondi con `fine − inizio` fra 60 e 180, titolo,
+  domanda `{d, o, x}` controllata da `private.domanda_video_ok` della fase 7, `attivo` solo con il segno «visto» del docente, `ordine`) e
+  `dextera_reel_conf` (galassia → `acceso`); nessun accesso diretto. **Scelta: lo sblocco si decide sul server**, perché l'id di YouTube è la
+  parte protetta («Solo live e video»): `dextera_reel(galassia)` (anche senza account) dà solo i reel aperti per chi chiama, con `chiusi` = quanti
+  restano chiusi. Aperto = (a) galassia aperta a tutti (voce pubblicata del catalogo, `private.ultima_righe()`, senza `riservato` né `ente`, o fra
+  le gratuite di un ente valido) oppure `private.vede_percorso` o docente di una sua classe; (b) se il sistema è nei `corsi_a_pagamento` della voce
+  pubblicata, un accesso valido oggi a un prodotto con quel sistema (`products.corsi`/`corso`, fase 2); (c) con `lezione` N, chi è **studente** in
+  classi non archiviate della galassia con la lezione N nel calendario lo vede **dall'inizio della lezione dal vivo** (come i passi 2–3, non i 2
+  giorni prima del passo 1) o da `aperto_dal`, il più presto fra le classi; nessun blocco di data senza account, senza classi della galassia, da
+  docente, per una lezione non ancora nel calendario (stesse regole di `apertura()` della fase 4). Lo staff (staff_role, amministratori, staff di un
+  ente non archiviato, come `dextera_miei_corsi_sbloccati`) vede tutto, anche i non attivi e con l'interruttore spento (anteprima). Sistema e
+  lezione del reel li copia il gestionale dal satellite scelto (`content/mappa.json`): se in mappa cambia `lezione`, il reel va risalvato.
+  Gestionale per ora solo del super amministratore (`solo_superadmin`, voce in `SUPER_TABS`; permessi nella fase 9): `dextera_admin_reel(galassia)`
+  (con l'elenco delle galassie che hanno reel), `_salva(p)` (cambiare `yt`, `inizio` o `fine` toglie «visto» e spegne), `_visto(id, visto)`,
+  `_togli(id)`, `_accendi(galassia, acceso)`; registro, azione `reel`. App: `js/reel.js` (nuovo, in `APP_FILES`, riutilizzabile): `refreshReel(g)`
+  (al massimo ogni 2 minuti, anche come ospite con la chiave pubblica), copia `dextera-reel` legata all'account e per galassia **senza** gli id di
+  YouTube; `openReel({titolo, reels, chiusi, staff, risposta, close})`: `<dialog class="reeldlg">` a tutto schermo sul telefono, video uno sotto
+  l'altro con `scroll-snap-type: y mandatory`, ▲ ▼ e frecce/PagSu/PagGiù, contatore «2 di 4»; lettore `youtube-nocookie.com` con `start`/`end`,
+  sottotitoli, **senza autoplay**, caricato solo al tocco su «Guarda il video»; uscendo dallo schermo (IntersectionObserver sotto il 60%) pausa e
+  rimozione; dopo un video con la domanda una scheda «❓ Domanda sul video»; in fondo «✅ Hai visto tutti i video sbloccati» (nessuna ripetizione,
+  niente avanzamento automatico); con «riduci movimento» niente scorrimento animato. `js/path.js`: riquadro «🎬 Reel» al livello della galassia
+  (`reelCard()`, solo se acceso o per lo staff), `apriReel()`: in cima i reel dei satelliti con strutture nel Ripasso del giorno (`P.daily().keys`
+  → `P.revEntry(k).sat`, etichetta «★ Da ripassare oggi»), poi l'ordine del gestionale; `rispostaReel()` come `rispostaVideo()` (+`xp.giusta`
+  alla prima giusta per reel, `S.reelq {id: data}`, giuste/sbagliate; niente maestria né ripasso; guardare non dà XP). Gestionale `admin/reel.js`
+  («🎬 Reel» nel gruppo Universo): galassia, accendi/spegni, aggiungi o modifica (titolo, indirizzo YouTube anche /shorts/, il minuto `&t=` riempie
+  l'inizio, inizio e fine come min:sec, satellite fra quelli dei sistemi della galassia con il numero della lezione, ordine, domanda con 1–4
+  sbagliate e spiegazione), «✔ Ho visto il video», Attiva/Spegni, Togli, «▶ Anteprima del tratto» solo al tocco. `privacy.html` non cambia (il
+  punto 6 copre già il lettore di YouTube caricato al tocco; la riga sui reel arriva con la fase 12). Prove nella cartella delle note
+  `local_0af4d9b0-…/fase8`: `reel_rls.mjs` (PGlite su tutti i file, 36: salvataggio e controlli, visto e attivo, spenti/accesi, anonimo e utente
+  senza galassia, solo L2, con L1, accesso scaduto, data della lezione, Apri in anticipo, docente, staff dell'ente, galassia aperta, permessi) e
+  `reel.mjs` (Chrome, 39: gestionale e app a 375×812, scorrimento, cartello finale, ordine con il ripasso, nessuna richiesta a YouTube prima del
+  tocco, riduci movimento, offline); passano `video_rls.mjs` (38), `video.mjs`, `carosello.mjs` (40), `aba.mjs` (30), `calendario_app.mjs` (39),
+  `corsi_prodotto.mjs` (22).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

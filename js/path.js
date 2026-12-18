@@ -22,6 +22,7 @@ import {lezioniDi,fase,apreTxt,quandoTxt,scaricaIcs,loadCalendario,ora} from './
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
 import {openCarosello} from './carosello.js'; // v0.229.0: «Leggi e guarda» a schede
 import {videoInfo,refreshVideo,videoFresco} from './video.js'; // v0.231.0: video delle schede (id di YouTube dal server)
+import {reelInfo,refreshReel,reelFresco,openReel,setReelChange} from './reel.js'; // v0.232.0: reel verticali della galassia
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UK='dextera-percorso-ui';
@@ -201,6 +202,8 @@ export function renderPath(){
  const side=ui.lvl==='satellite'?satHtml(sat,g):infoHtml(g,curP);
  // v0.228.0: «Prossima lezione» nella galassia e nel sistema; dalla vigilia (o durante la live) sopra «Continua»
  const lz=ui.lvl==='universo'||ui.lvl==='sistema'?lezioneCard():{html:'',vicina:false};
+ // v0.232.0: «🎬 Reel» nella galassia, se acceso (o per lo staff, in anteprima)
+ const rc=ui.lvl==='universo'?reelCard():'';
  // pulsante Indietro: sale di un livello (nell'app installata su iPhone non c'è il tasto del browser)
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
  // v0.187.0 (chiesto dall'autore il 16/12/2026): sul telefono le briciole erano illeggibili («U… › Apparato mu… › Arto superi…»). Ora sul
@@ -215,7 +218,7 @@ export function renderPath(){
  // (CSS .pmain>.dxtalk): la mappa non si accorcia né scende. Nel satellite tutto resta nei riquadri a destra come prima.
  const dxAsk=V.parla()&&V.modo()==='copilota',dxBlock=dexGuida({...C,nome:ui.lvl==='universo'?galNome():ui.lvl==='pianeta'?curP.nome:ui.lvl==='satellite'?sat.nome:C.nome},dxAsk)+dxHtml,dxSide=ui.lvl==='satellite';
  $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa della galassia"><div class="phead">${back}${bc}${home}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
-  <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):lz.vicina?lz.html+topHtml(g)+side:topHtml(g)+lz.html+side}${glossary()}</div></div>`;
+  <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):lz.vicina?lz.html+topHtml(g)+rc+side:topHtml(g)+lz.html+rc+side}${glossary()}</div></div>`;
  $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);dxVisto();
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
  // v0.137.0: in sistema e pianeta la riga sta sopra la mappa (sotto, sul telefono, restava fuori schermo); nel satellite in cima ai riquadri.
@@ -387,6 +390,35 @@ async function apriLeggi(sat){
   fine:()=>{S.visti=S.visti||{};if(!S.visti[sat.id]){S.visti[sat.id]={g:P.percorsoId(),t:new Date().toISOString()};save();}},
   onAvvio:()=>{if(ui.s===sat.id&&okP)go(sat,ps,'lezione');else renderPath();},
   close:()=>{renderPath();$('panel').querySelector('[data-p=leggi]')?.focus({preventScroll:true});}});
+}
+/* v0.232.0 (Corso Standard ABA, fase 8, reel.js): reel verticali della galassia. Il server dà solo i reel aperti (galassia, prodotto, data della
+   lezione); qui l'ordine: in cima quelli dei satelliti con strutture nel Ripasso del giorno (daily()), poi l'ordine del gestionale.
+   La domanda dopo il video dà regole.json → xp.giusta solo alla prima risposta giusta per reel (S.reelq {id: data}) e conta fra giuste e
+   sbagliate, come la domanda dei video delle schede; niente maestria né ripasso. Guardare non dà XP. */
+setReelChange(()=>{if(app.tab==='path'&&!app.L&&ui.lvl==='universo')renderPath();});
+const satRipasso=()=>{const s=new Set();for(const k of P.daily().keys){const e=P.revEntry(k);if(e&&e.sat)s.add(e.sat.id);}return s;};
+function reelCard(){
+ const g=P.percorsoId();if(!reelFresco(g)&&online())refreshReel(g);
+ const d=reelInfo(g);if(!d||!(d.acceso||d.staff)||!(d.items.length||d.chiusi))return '';
+ const n=d.items.length,rip=satRipasso(),nr=d.items.filter(x=>rip.has(x.nodo)).length;
+ return `<div class="card info reelcard"><span class="kick">🎬 Reel${!d.acceso?' · spenti per gli studenti (anteprima dello staff)':''}</span>
+  <p class="mut">${n?`${n} video brevi da scorrere${nr?` · ${nr} sugli argomenti da ripassare oggi`:''}`:'Nessun video ancora aperto'}${d.chiusi?` · altri ${d.chiusi} si aprono più avanti`:''}.</p>
+  ${n?'<button class="btn" data-p="reel">🎬 Guarda i reel</button>':''}</div>`;
+}
+function rispostaReel(r,ok){
+ ding(ok);if(ok)S.ok=(S.ok||0)+1;else S.ko=(S.ko||0)+1;
+ let xp=0;const k=String(r.id);S.reelq=S.reelq||{};
+ if(ok&&!S.reelq[k]){xp=P.R().xp.giusta;P.gain(xp,false);S.reelq[k]=new Date().toISOString();}
+ save();return xp;
+}
+async function apriReel(){
+ const g=P.percorsoId();
+ if(!reelFresco(g)&&online())await Promise.race([refreshReel(g,true),new Promise(r=>setTimeout(r,2000))]);
+ const d=reelInfo(g);if(!d||!d.items.length){toast('Nessun reel aperto in questa galassia.');renderPath();return;}
+ const rip=satRipasso(),nome=id=>P.satById(id)?.nome||'';
+ const L=d.items.map((x,i)=>({...x,sat:nome(x.nodo),ripasso:rip.has(x.nodo),_i:i})).sort((a,b)=>(b.ripasso-a.ripasso)||a._i-b._i);
+ openReel({titolo:galNome(),reels:L,chiusi:d.chiusi,staff:!d.acceso&&d.staff,risposta:rispostaReel,
+  close:()=>{renderPath();$('panel').querySelector('[data-p=reel]')?.focus({preventScroll:true});}});
 }
 /* v0.228.0 (Corso Standard ABA, fase 4, calendario.js): riquadro «Prossima lezione» nella galassia (livelli galassia e sistema), solo per chi è in
    una classe della galassia aperta. «Collegati» quando il server dà il link (da 30 minuti prima alla fine), «Guarda la registrazione» dopo,
@@ -834,6 +866,7 @@ export function pathClick(e){
  else if(a==='go'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);keep();if(sat&&ps&&P.passoCal(sat,ps)){toast(`Questo passo si apre ${apreTxt(P.passoCal(sat,ps))}.`);renderPath();return;}return go(sat,ps,b.dataset.k);}
  else if(a==='leggi'){const sat=P.satById(ui.s);keep();if(sat)apriLeggi(sat);return;}
  else if(a==='calr'){loadCalendario(true);return;}
+ else if(a==='reel'){apriReel();return;}
  else if(a==='ics'){const L=lezioniDi(P.percorsoId()),one=b.dataset.id?L.filter(l=>l.classe+':'+l.numero===b.dataset.id):L.filter(l=>fase(l)!=='finita'&&fase(l)!=='senza');if(L.length)scaricaIcs(one,galNome(),one.length===1?`lezione-${one[0].numero}.ics`:'lezioni.ics');return;}
  keep();renderPath();
  if(a==='lvl'||a==='planet'||a==='sat')$('panel').scrollTop=0;

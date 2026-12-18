@@ -66,7 +66,7 @@ const vrpc=(n,a)=>{const g=S()?.corso,H=hh();if(!g)return H.V.sb.rpc(n,a);
 async function loadVid(){
  const H=hh();const {data,error}=await vrpc('dextera_admin_studia');
  if(error){VD.ok=false;return;}
- VD.items=new Map((data.items||[]).map(i=>[String(i.id),i]));VD.prodotti=data.prodotti||[];VD.ok=true;
+ VD.items=new Map((data?.items||[]).map(i=>[String(i.id),i]));VD.prodotti=data?.prodotti||[];VD.ok=true;
 }
 // stato di modifica di una scheda video: i campi del contenuto di Studia in _v
 const vState=z=>{const i=z.video?VD.items.get(String(z.video)):null;

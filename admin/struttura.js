@@ -100,12 +100,12 @@ export const rawI=()=>F._ri||(F._ri=indice(F.mappa));
 export async function loadStruttura(){
  const V=H.V;
  try{await files();}catch(e){V.sx={err:'Non riesco a leggere i file dei contenuti: '+e.message,ente:V.sxEnte||null};if(V.tab==='str'||V.tab==='uni'||V.tab==='enti')H.render();return;}
- const corso=V.tab==='sch'&&V.sxCorso||null; // v0.233.0: solo le schede di una galassia (📖 Schede)
+ const corso=(V.tab==='sch'||V.tab==='ed')&&V.sxCorso||null; // v0.246.0: anche l'editor delle galassie in modalità «solo contenuti» // v0.233.0: solo le schede di una galassia (📖 Schede)
  const ente=corso?null:V.sxEnte||null; // v0.211.0: galassie di un ente (V.sxEnte lo mette la scheda dell'ente)
  const {data:d0,error}=corso?await V.sb.rpc('dextera_corso_struttura',{p_galassia:corso}):ente?await V.sb.rpc('dextera_ente_struttura',{p_ente:ente}):await V.sb.rpc('dextera_admin_struttura');const data=d0||{};
  if(corso){V.sx=error?{err:missing(error)?'Sul server manca il file '+SQL_CORSO+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.233.0).':errS(error),corso}:{err:null,bozza:data.bozza||[],versioni:[],ultima:data.ultima||null,sel:'mappa',edit:null,open:{},dq:null,studia:null,enti:[],ente:null,en:null,corso,
    satelliti:data.satelliti||[],tutte:!!data.tutte,lg:V.sx?.corso===corso?V.sx.lg:null};
-  if(V.tab==='sch')H.render();return;}
+  if(V.tab==='sch'||V.tab==='ed')H.render();return;}
  const o=V.sx&&(V.sx.ente||null)===ente?V.sx:{};
  V.sx=error?{err:ente&&missing(error)?'Sul server manca il file '+SQL_ENTE+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.211.0).':errS(error),ente}
   :{err:null,bozza:data.bozza||[],versioni:data.versioni||[],ultima:data.ultima||null,sel:V.sxSel||o.sel||'uni',edit:V.sxSel?null:(o.edit||null),open:o.open||{},dq:o.dq||null,studia:ente?null:o.studia,enti:ente?[{id:ente,nome:data.nome,percorsi:[]}]:o.enti,

@@ -198,7 +198,7 @@ async function checkStaff(){
    if(corso.includes(t0)||!doc&&!es.length)V.tab=corso.includes(t0)?t0:corso[0];
    if(doc)V.cls={list:dc.data,open:null,det:null,edit:null,find:null,err:''};say('');
    nomiPercorsi().then(()=>render()).catch(()=>{});
-   if(V.tab==='enti')loadEnti();if(V.tab==='cal')loadCalendario();if(V.tab==='reel')loadReel();if(V.tab==='sch')loadCorsoSchede();
+   if(V.tab==='enti')loadEnti();if(V.tab==='cal')loadCalendario();if(V.tab==='reel')loadReel();if(V.tab==='sch')loadCorsoSchede();if(V.tab==='ed')loadEditor();
    render();autoGuida();stripeRitorno().catch(()=>{});return;}
   showNo(data&&data.ruolo==='revisore'?'Sei un docente revisore: lavori dalla pagina di revisione, dove le tue segnature arrivano all\'autore. Il gestionale è solo per gli amministratori e la segreteria.'
    :'Questa pagina è solo per gli amministratori di Dextera. Con il tuo account non puoi vedere nulla qui.');return;}
@@ -208,7 +208,7 @@ async function checkStaff(){
  // file nuovo del gestionale (cruscotto, utenti con filtri, casate, stagioni, classi, registro): senza, si torna alla scheda Utenti
  probeG2().then(ok=>{if(!ok&&!V.chosen&&V.tab==='dash')V.tab='utenti';if(V.tab==='utenti'&&ok)openUtenti();if(V.tab==='cas')loadCasate();if(V.tab==='stag')loadStagioni();if(V.tab==='classi')loadClassi();if(V.tab==='enti')loadEnti();if(V.tab==='log')loadRegistro();if(V.tab==='isc')loadIscr();if(V.tab==='doc')loadDoc();if(V.tab==='att')loadAtt();if(V.tab==='nacc')loadAccount();render();});
  if(V.tab==='msg')loadMessaggi();
- if(V.segr){if(V.tab==='cal')loadCalendario();if(V.tab==='reel')loadReel();if(V.tab==='sch')loadCorsoSchede();return;} // la segreteria non vede segnalazioni, revisioni, ruoli, regole, Studia, struttura
+ if(V.segr){if(V.tab==='cal')loadCalendario();if(V.tab==='reel')loadReel();if(V.tab==='sch')loadCorsoSchede();if(V.tab==='ed')loadEditor();return;} // la segreteria non vede segnalazioni, revisioni, ruoli, regole, Studia, struttura
  if(V.tab==='arc')loadArchivio();else loadCestino(); // v0.204.0: le voci nel cestino spariscono dagli elenchi
  if(V.tab==='segn')loadSeg();else loadConta();
  if(V.tab==='rev')loadRev();else loadRconta();
@@ -264,8 +264,9 @@ const SEGR_TABS=['dash','utenti','nacc','classi','enti','isc','doc','att','msg',
 // il super amministratore in «🔐 Ruoli e permessi» (dextera_gestionale_conf: voci nascoste per ruolo; senza il file valgono quelle della v0.207.0)
 const SUPER_TABS=['dex','perm']; // v0.227.0–v0.232.0 anche 📅 Calendario e 🎬 Reel; dalla v0.233.0 (fase 9 del Corso Standard ABA) li vede chi ha il permesso
 // v0.233.0: 📅 Calendario, 📖 Schede e 🎬 Reel compaiono a chi ha il permesso (dextera_corso_permessi, dato dal super in «Ruoli e permessi»)
-const CORSO_TABS={cal:'calendario',sch:'schede',reel:'reel'};
-const haCorso=k=>V.super||!!V.cp?.[CORSO_TABS[k]]?.ha;
+const CORSO_TABS={cal:'calendario',sch:'schede',reel:'reel',ed:'editor'};
+// v0.246.0: senza il file SQL dell'editor (V.cp senza «editor») l'editor resta degli amministratori di Dextera, come nella 0.245.0
+const haCorso=k=>V.super||(k==='ed'&&!V.cp?.editor?V.segrOrAdmin&&!V.segr:!!V.cp?.[CORSO_TABS[k]]?.ha);
 const ruoloDx=()=>V.super?null:V.profilo||(V.segr?'segreteria':V.segrOrAdmin?'admin':null); // v0.209.0: ruolo di Dextera nuovo (staff_role.profilo)
 const vede=k=>V.super||(CORSO_TABS[k]?haCorso(k):!SUPER_TABS.includes(k)&&(!V.segr||SEGR_TABS.includes(k))&&(k==='dash'||!nascosteDi(V,ruoloDx()).includes(k)));
 const ridotto=()=>(V.teacher||!!V.enteStaff)&&!V.segrOrAdmin;
@@ -274,7 +275,7 @@ function enteNav(){
  const M=enteMenu();if(!M)return [['Ente',[['enti','🏢',V.enteStaff.length===1?'Il mio ente':'I miei enti']]]];
  return [...(M.list.length>1?[['I miei enti',M.list.map(x=>['eo:'+x.id,'🏢',x.nome])]]:[]),...(M.open&&M.items.length?[[M.nome||'Ente',M.items.map(([k,ic,t])=>['es:'+k,ic,t])]]:[])];
 }
-const corsoNav=()=>{const it=[['cal','📅','Calendario'],['sch','📖','Schede'],['reel','🎬','Reel']].filter(x=>haCorso(x[0]));return it.length?[['Corso',it]]:[];};
+const corsoNav=()=>{const it=[['cal','📅','Calendario'],['sch','📖','Schede'],['reel','🎬','Reel'],['ed','🪄','Editor delle galassie']].filter(x=>haCorso(x[0]));return it.length?[['Corso',it]]:[];};
 const navList=()=>ridotto()?[...(V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:[]),...(V.enteStaff?enteNav():[]),...corsoNav()]:NAV.map(([g,it])=>[g,it.filter(x=>vede(x[0]))]).filter(g=>g[1].length);
 const TNAME=Object.fromEntries(NAV.flatMap(g=>g[1].map(([k,ic,t])=>[k,ic+' '+t])));
 function navExtra(k){
@@ -388,7 +389,7 @@ function draw(){
  const nav=navList();
  const em=ridotto()&&V.tab==='enti'?enteMenu():null,es=em?.open?em.items.find(x=>x[0]===em.sub):null;
  const cur=ridotto()&&CORSO_TABS[V.tab]?TNAME[V.tab]:ridotto()?(V.tab==='enti'?(es?es[1]+' '+(em.nome?em.nome+' · ':'')+es[2]:'🏢 '+(V.enteStaff?.length===1?'Il mio ente':'I miei enti')):'🏫 Le mie classi'):TNAME[V.tab]||'';
- const body=ridotto()&&CORSO_TABS[V.tab]&&haCorso(V.tab)?(V.tab==='cal'?calendarioHtml():V.tab==='reel'?reelHtml():corsoSchedeHtml()):ridotto()?(V.tab==='enti'?entiHtml():classiHtml()):V.tab==='enti'?entiHtml():V.tab==='uni'?universoHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
+ const body=ridotto()&&CORSO_TABS[V.tab]&&haCorso(V.tab)?(V.tab==='cal'?calendarioHtml():V.tab==='reel'?reelHtml():V.tab==='ed'?editorHtml():corsoSchedeHtml()):ridotto()?(V.tab==='enti'?entiHtml():classiHtml()):V.tab==='enti'?entiHtml():V.tab==='uni'?universoHtml():V.tab==='dash'?dashHtml():V.tab==='utenti'?usersHtml():V.tab==='nacc'?accountHtml():V.tab==='classi'?classiHtml():V.tab==='isc'?iscrHtml():V.tab==='doc'?docHtml():V.tab==='att'?attHtml():V.tab==='cas'?casateHtml():V.tab==='stag'?stagioniHtml():V.tab==='log'?registroHtml()
   :V.tab==='rev'?revHtml():V.tab==='reg'?regHtml():V.tab==='studia'?studiaHtml():V.tab==='str'?strutturaHtml():V.tab==='pk'?pacchettiHtml():V.tab==='prod'?prodottiHtml(prodHtml):V.tab==='cal'?calendarioHtml():V.tab==='reel'?reelHtml():V.tab==='sch'?corsoSchedeHtml():V.tab==='ed'?editorHtml():V.tab==='dex'?dexHtml():V.tab==='msg'?messaggiHtml():V.tab==='arc'?archivioHtml():V.tab==='perm'?permessiHtml(TNAME):segHtml();
  $('vista').innerHTML=`<div class="adm"><div class="mbar"><button type="button" class="btn" data-a="menu" aria-expanded="${V.menu}" aria-controls="nav">☰ Menu<span class="sr">: sezione aperta</span> · <span>${esc(cur)}</span></button></div>
   <nav id="nav" class="side${V.menu?' open':''}" aria-label="Sezioni del gestionale">${nav.map(([g,items])=>`<p class="ng" aria-hidden="true">${esc(g)}</p><ul role="list">${items.map(([k,ic,t])=>{const M=k.slice(0,3),x=k.slice(3),on=M==='es:'?V.tab==='enti'&&V.en?.sub===x:M==='eo:'?V.tab==='enti'&&V.en?.open===x:V.tab===k;
@@ -1129,7 +1130,7 @@ async function goTab(t,o={}){
  if(o.link){const fe=o.from&&document.querySelector(o.from);(V.back||(V.back=[])).push({tab:V.tab,y:scrollY,from:o.from||null,ft:fe?Math.round(fe.getBoundingClientRect().top):null});if(V.back.length>10)V.back.shift();}
  else if(!o.indietro)V.back=[];
  V.tab=t;V.chosen=true;V.menu=false;savePref();
- if(t!=='sch'&&V.sx?.corso)V.sx=null; // v0.233.0: la Struttura in modalità «corso» vale solo in 📖 Schede
+ if(t!=='sch'&&t!=='ed'&&V.sx?.corso)V.sx=null; // v0.233.0: la Struttura in modalità «corso» vale solo in 📖 Schede
  if(t==='dex'&&o.scope){if(V.dx)V.dx.scope=o.scope;else V.dxScope0=o.scope;}
  if(t==='enti'&&o.nuovo){if(!V.en)V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false,sub:'gen'};V.en.edit={};}
  render();

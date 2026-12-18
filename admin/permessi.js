@@ -27,7 +27,8 @@ function tabella(titolo,ruoli,righe,voci,nasc,nota){
 }
 const SQL9='supabase/migrations/20270127090000_dextera_ruoli_personali.sql';
 const SQL_CORSO='supabase/migrations/20270214090000_dextera_permessi_corso.sql';
-const PERM_C=[['calendario','📅 Calendario','date, link delle live e registrazioni delle classi'],['schede','📖 Schede','schede di «Leggi e guarda», strategia e video delle schede'],['reel','🎬 Reel','video brevi della galassia']];
+const PERM_C=[['calendario','📅 Calendario','date, link delle live e registrazioni delle classi'],['schede','📖 Schede','schede di «Leggi e guarda», strategia e video delle schede'],['reel','🎬 Reel','video brevi della galassia'],
+ ['editor','🪄 Editor delle galassie','amministratori: tutto l\'editor; staff dell\'ente, segreteria e docenti: i contenuti dei satelliti (schede, strategia, video) delle loro galassie']]; // v0.246.0: di serie ad amministratore, referente, LDM e docente
 function corsoHtml(g){
  const e=e_;
  if(!g.permessi)return `<section class="box" aria-labelledby="pm-corso"><h3 id="pm-corso">Corso: calendario, schede e reel</h3><p class="msg err">Sul server manca il file ${SQL_CORSO}: l'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l'app 0.233.0). Intanto calendario e reel li usa solo il super amministratore.</p></section>`;
@@ -35,7 +36,7 @@ function corsoHtml(g){
   ...RUOLI_EN.map(([r,t])=>[r,t,'ente']),['docente','Docente','classe'],...rn.filter(r=>r.tipo==='ente').map(r=>[r.id,r.nome,'ente'])];
  const ha=(r,p)=>{const x=rn.find(y=>y.id===r);return x?(x.permessi||[]).includes(p):((g.permessi||{})[r]||[]).includes(p);};
  return `<section class="box" aria-labelledby="pm-corso"><h3 id="pm-corso">Corso: calendario, schede e reel</h3>
-  <p class="small mut">Chi ha il permesso vede la voce nel menu e la usa anche sul server. Ruoli di Dextera: in tutte le classi e galassie. Ruoli dell'ente: solo nelle classi e nelle galassie del suo ente (un ente diverso è rifiutato). Docente: solo la sua classe e la galassia della sua classe (es. il docente mette link e registrazioni). Il super amministratore li ha sempre.</p>
+  <p class="small mut">Il permesso «Editor delle galassie» si dà di serie ad amministratore, referente, LDM e docente; il docente cambia solo i contenuti dei satelliti delle galassie delle sue classi. Chi ha il permesso vede la voce nel menu e la usa anche sul server. Ruoli di Dextera: in tutte le classi e galassie. Ruoli dell'ente: solo nelle classi e nelle galassie del suo ente (un ente diverso è rifiutato). Docente: solo la sua classe e la galassia della sua classe (es. il docente mette link e registrazioni). Il super amministratore li ha sempre.</p>
   <form id="pmcform"><div class="tw"><table><thead><tr><th scope="col">Permesso</th>${col.map(([,t,d])=>`<th scope="col">${e(t)}<br><span class="small mut">${e(d)}</span></th>`).join('')}</tr></thead><tbody>
   ${PERM_C.map(([p,t,x])=>`<tr><th scope="row">${e(t)}<br><span class="small mut">${e(x)}</span></th>${col.map(([r,rt])=>`<td><input type="checkbox" name="${e('c:'+r+':'+p)}" aria-label="${e(t.replace(/^\S+ /,'')+': '+rt)}"${ha(r,p)?' checked':''}></td>`).join('')}</tr>`).join('')}
   </tbody></table></div><div class="row"><button class="btn acc">Salva i permessi del corso</button></div></form></section>`;

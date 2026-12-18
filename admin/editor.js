@@ -6,7 +6,8 @@
    Dati: quelli della Struttura (V.sx, loadStruttura in admin/struttura.js: file del repository + righe della bozza) e vistaSx().
    Stato: V.ed {gal, lvl: 'galassia'|'sistema'|'pianeta'|'satellite', c, p, s, mode: 'mappa'|'elenco', sel: id dell'elemento scelto}. */
 import {F,S,loadStruttura,rowsOf,rowOf,isQuiz,clone,canon,rawNodi,rawI,vistaSx,rpcN,errS,formHtml,openEdit,openNew} from './struttura.js';
-import {quizFiles} from './domande.js';
+import {quizFiles,casiFiles,vistaDQ,CMODS} from './domande.js';
+import {apriSchede,schedeHtml,schedeClick} from './schede.js';
 import {applica,indice,copiaOrigine} from '../js/struttura.js';
 import {usaFonte,universeSvg,systemSvg,planetSvg,setUbox,mapFocus} from '../js/mappa-disegno.js';
 import {wireMap,zoomBar,forgetMap} from '../js/mapnav.js';
@@ -54,7 +55,7 @@ export async function loadEditor(){
  const V=H.V;
  if(!V.sx||V.sx.corso||V.sx.ente)V.sx=null;V.sxEnte=null; // l'editor lavora sulla bozza di Dextera (E4: ente e corso; enti.js rimette V.sxEnte quando serve)
  H.render();await loadStruttura();
- if(S()&&!S().err){await quizFiles().catch(()=>{});W=null;
+ if(S()&&!S().err){await quizFiles().catch(()=>{});await casiFiles().catch(()=>{});W=null;
   const e=E(),g=galassie();if(!e.gal||!g.some(x=>x[0]===e.gal))e.gal=g.find(x=>x[0]==='base')?.[0]||g[0]?.[0]||'';}
  H.render();
 }
@@ -130,7 +131,7 @@ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 function pannello(){
  const esc=H.esc,e=E(),X=S();
  // un modulo della Struttura aperto (modifica, nella galassia, elemento nuovo) prende il posto dei dati
- if(X.edit&&!X.edit.kind){const usi=X.edit.id&&X.edit.amb==='mappa'&&!X.edit.nuovo?usatoIn(X.edit.id):[];
+ if(X.edit){const usi=X.edit.id&&X.edit.amb==='mappa'&&!X.edit.nuovo?usatoIn(X.edit.id):[];
   return `<div class="edpan">${usi.length?`<p class="msg warn" role="note">Questo elemento è anche in: ${esc(usi.join(', '))}. Salvando ti chiedo se fare una copia per questa galassia o cambiarlo anche lì.</p>`:''}${formHtml(X.edit)}</div>`;}
  if(!e.sel)return `<div class="box edpan" aria-labelledby="edp-t"><h3 id="edp-t">Dettaglio</h3><p class="mut">Tocca un elemento della mappa o dell'elenco: qui vedi il suo contenuto e lo modifichi.</p>${azioni('galassia','@gal')}</div>`;
  const t=e.sel==='@gal'?'galassia':tipoNodo(e.sel),n=e.sel==='@gal'?W.cat.find(c=>c.id===e.gal):trovaNodo(e.sel);
@@ -150,6 +151,7 @@ function pannello(){
    ${riga('Leggi e guarda',leggi?`${leggi.length} schede`:'')}${riga('Strategia',n.strategia?'sì':'')}
    ${fig.map(([k,v])=>riga(k,v)).join('')}
    ${riga('Usato anche in',usi.length?`<ul>${usi.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:'')}</dl>
+  ${t==='satellite'?blocchiSat(n):t==='passo'?blocchiPasso(n):''}
   ${azioni(t,e.sel)}
   ${t!=='passo'&&t!=='galassia'?`<button type="button" class="lnk" data-a="gxopen" data-id="${esc(e.sel)}">Apri sulla mappa</button>`:''}</div>`;
 }
@@ -167,7 +169,7 @@ export function editorHtml(){
  const g=galassie();
  return head+`<div class="row"><label class="f">Galassia<select id="gxgal">${g.map(([id,n])=>`<option value="${esc(id)}"${id===e.gal?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
    <div class="seg" role="group" aria-label="Come vedere la galassia"><button type="button" data-a="gxmode" data-v="mappa" aria-pressed="${e.mode==='mappa'}">🗺 Mappa</button><button type="button" data-a="gxmode" data-v="elenco" aria-pressed="${e.mode==='elenco'}">☰ Elenco</button></div></div></div>
-  <div class="edcols"><section class="box edmain" aria-label="Galassia">${e.mode==='mappa'?briciole()+mappa():elenco()}</section>${pannello()}</div>`;
+  ${S().lg?schedeHtml():`<div class="edcols"><section class="box edmain" aria-label="Galassia">${e.mode==='mappa'?briciole()+mappa():elenco()}</section>${pannello()}</div>`}`;
 }
 // dopo il disegno: navigazione della mappa (pizzico, rotella, pulsanti dello zoom)
 export function editorDopo(){
@@ -204,7 +206,77 @@ export async function editorClick(a,b){
  else if(a==='gxadd'){aggiungi(b.dataset.m,b.dataset.id);}
  else if(a==='gxmove'){await muovi(b.dataset.id,Number(b.dataset.d));}
  else if(a==='gxtogli'){await togli(b.dataset.id);}
+ else if(a==='gxbins'){const i=+b.dataset.i;e.ins=e.ins===i?null:i;H.render();document.querySelector(e.ins===i?`[data-a=gxbadd][data-i="${i}"]`:`[data-a=gxbins][data-i="${i}"]`)?.focus();}
+ else if(a==='gxbadd'){await aggiungiBlocco(e.sel,b.dataset.k,+b.dataset.i);}
+ else if(a==='gxbed'){const L=await apriBlocchi(e.sel);if(!L)return;L.i=L.pv=+b.dataset.i;H.render();document.getElementById('lgtit')?.focus();}
+ else if(a==='gxbstr'){const L=await apriBlocchi(e.sel);if(!L)return;H.render();document.getElementById('lgstr')?.focus();}
+ else if(a==='gxgo'){H.goTab?.(b.dataset.t,{link:true});}
 }
+/* ---------- blocchi di contenuto (E3, v0.245.0) ----------
+   Nel pannello del satellite i blocchi che lo studente vede, nell'ordine: schede di «Leggi e guarda» (testo, video, domanda a scelta,
+   Likert, aperta), strategia; poi i rimandi a lezione dal vivo (📅 Calendario), reel (🎬 Reel), contenuti di 📚 Studia e il caso clinico
+   della galassia. Fra un blocco e l'altro «＋» apre la tavolozza; un blocco nuovo o toccato apre l'editor delle schede di sempre
+   (admin/schede.js: stessi controlli, anteprima come sul telefono, «Salva nella bozza») sulla scheda giusta. L'ordine si cambia
+   trascinando un blocco o con ↑ ↓ nell'editor delle schede. Nel pannello del passo i quesiti, con «＋ Quesito» (modulo di «Domande e casi»). */
+const TAV=[['testo','📄','Testo'],['video','🎬','Video'],['scelta','❓','Domanda a scelta'],['likert','📊','Scala da 1 a 5'],['aperta','✍️','Risposta aperta']];
+const ICB=z=>z?.tipo==='video'?['🎬','Video']:z?.tipo==='domanda'?(z.domanda?.k==='likert'?['📊','Scala da 1 a 5']:z.domanda?.k==='aperta'?['✍️','Risposta aperta']:['❓','Domanda a scelta']):['📄','Testo'];
+function blocchiSat(n){
+ const esc=H.esc,e=E(),L=n.leggi?.sezioni||[],sid=n.id,pn=D.pn(sid)||{},vai=(t,txt)=>`<button type="button" class="lnk" data-a="gxgo" data-t="${t}">${txt}</button>`;
+ const ins=i=>`<li class="edins"><button type="button" class="edplusb" data-a="gxbins" data-i="${i}" aria-expanded="${e.ins===i}" aria-label="Aggiungi un blocco al posto ${i+1}">＋</button>
+  ${e.ins===i?`<div class="edtav" role="group" aria-label="Che blocco aggiungere">${TAV.map(([k,ic,t])=>`<button type="button" class="btn" data-a="gxbadd" data-k="${k}" data-i="${i}"><span aria-hidden="true">${ic}</span> ${t}</button>`).join('')}</div>`:''}</li>`;
+ const caso=pn.caso,mod=(CMODS.find(m=>m[2]===corsoDiSat(n)?.modulo)||[])[0];
+ return `<section class="edbl" aria-labelledby="edb-t"><h4 id="edb-t">Contenuti del satellite</h4>
+  <p class="small mut">Leggi e guarda: ${L.length} ${L.length===1?'scheda':'schede'}. Trascina un blocco per cambiare l'ordine, oppure aprilo e usa ↑ ↓.</p>
+  <ol class="edblist">${ins(0)}${L.map((z,i)=>{const [ic,ty]=ICB(z);return `<li class="edb" draggable="true" data-bi="${i}"><span class="edbi" aria-hidden="true">${ic}</span>
+   <span class="edbt"><b>${esc(z.titolo||'(senza titolo)')}</b><span class="small mut"> · ${ty}${z.tipo==='video'&&z.domanda?' e domanda':''}</span></span>
+   <button type="button" class="btn" data-a="gxbed" data-i="${i}" aria-label="Modifica il blocco ${i+1}: ${esc(z.titolo||ty)}">✏️</button></li>${ins(i+1)}`;}).join('')}
+   <li class="edb"><span class="edbi" aria-hidden="true">🧭</span><span class="edbt"><b>Strategia</b><span class="small mut"> · ${n.strategia?'c\'è':'nessuna'}</span></span><button type="button" class="btn" data-a="gxbstr" aria-label="Modifica la strategia">✏️</button></li></ol>
+  <ul class="edlink">
+   <li>🎓 ${n.lezione?`Lezione dal vivo ${Number(n.lezione)} · `:'Nessuna lezione dal vivo · '}${vai('cal','📅 Calendario')}</li>
+   <li>🎬 ${vai('reel','Reel della galassia')}</li>
+   <li>📚 ${vai('studia','Testi e video di Studia')}</li>
+   ${caso&&mod?`<li>🩺 Caso clinico ${esc(caso)} · <button type="button" class="lnk" data-a="sxdcedit" data-id="${esc(mod+'.'+caso)}">Modifica il caso</button></li>`:''}
+  </ul></section>`;
+}
+const corsoDiSat=x=>{let I=W.I.get(x.id);while(I&&I.par)I=W.I.get(I.par.id);return I?.n||null;};
+function blocchiPasso(n){
+ const esc=H.esc,Q=(()=>{try{return vistaDQ().Q;}catch(e){return {};}})(),qs=(n.strutture||[]).filter(x=>/^q\./.test(x)),altri=(n.strutture||[]).length-qs.length;
+ return `<section class="edbl" aria-labelledby="edq-t"><h4 id="edq-t">Quesiti del passo</h4>
+  ${qs.length?`<ol class="edblist">${qs.map((q,i)=>`<li class="edb"><span class="edbi" aria-hidden="true">❓</span><span class="edbt">${esc(String(Q[q]?.d||q).slice(0,140))}</span>
+   <button type="button" class="btn" data-a="sxdqedit" data-id="${esc(q)}" aria-label="Modifica il quesito ${i+1}">✏️</button></li>`).join('')}</ol>`:'<p class="small mut">Nessun quesito scritto.</p>'}
+  ${altri?`<p class="small mut">E ${altri} strutture (domande fatte dall'app: si cambiano con «✏️ Modifica»).</p>`:''}
+  ${Array.isArray(n.strutture)?`<button type="button" class="btn edplusb2" data-a="sxdqnew" data-v="${esc(n.id)}">＋ Quesito</button>`:''}</section>`;
+}
+async function apriBlocchi(sid){
+ await apriSchede(sid);const L=S().lg;if(!L)return null;
+ if(galCon(sid).length)L.prima=row=>condivisi(sid,row);
+ return L;
+}
+async function aggiungiBlocco(sid,k,i){
+ const L=await apriBlocchi(sid);if(!L)return;
+ const az=k==='testo'?'sxlgadd':k==='video'?'sxlgaddv':'sxlgaddd',prima=L.sezioni.length;
+ await schedeClick(az,{dataset:{}});
+ if(L.sezioni.length===prima){H.status(k==='video'?'Il video non si può aggiungere ora (contenuti di Studia non letti).':'Massimo 20 schede.',true);return;}
+ const z=L.sezioni.pop();if(k!=='testo'&&k!=='video')z.domanda={k:k==='scelta'?'':k,d:'',o:k==='scelta'?['','','']:[],x:'',min:'',max:''};
+ L.sezioni.splice(i,0,z);L.i=L.pv=i;L.dirty=true;E().ins=null;H.render();document.getElementById('lgtit')?.focus();
+ H.say(`Blocco aggiunto al posto ${i+1}: scrivi il contenuto e salva nella bozza.`);
+}
+async function spostaBlocco(sid,da,a){
+ const L=await apriBlocchi(sid);if(!L||da===a)return;
+ const [z]=L.sezioni.splice(da,1);L.sezioni.splice(a,0,z);L.i=L.pv=a;L.dirty=true;H.render();
+ document.querySelector(`[data-a=sxlgsel][data-v="${a}"]`)?.focus();H.say(`Blocco spostato al posto ${a+1}: salva nella bozza per tenerlo.`);
+}
+// trascinamento dei blocchi (con il mouse; da tastiera: ↑ ↓ nell'editor delle schede)
+let drag=null;
+export function editorDrag(ev){
+ const li=ev.target.closest?.('.edb[data-bi]');
+ if(ev.type==='dragstart'){if(!li)return;drag=+li.dataset.bi;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',String(drag));}
+ else if(ev.type==='dragover'){if(drag!==null&&(li||ev.target.closest?.('.edins'))){ev.preventDefault();}}
+ else if(ev.type==='drop'){if(drag===null)return;ev.preventDefault();const ins=ev.target.closest?.('.edins');let a=li?+li.dataset.bi:ins?+ins.querySelector('[data-i]').dataset.i:null;
+  if(a===null)return;if(ins&&a>drag)a--;const da=drag;drag=null;spostaBlocco(E().sel,da,a);}
+ else if(ev.type==='dragend')drag=null;
+}
+
 /* ---------- modifiche (E2) ---------- */
 // fratelli nella galassia (stesso tipo e stesso genitore), nell'ordine della galassia, e posto dell'elemento
 function sib(id){
@@ -312,7 +384,7 @@ function chiedi(id){
 }
 async function condivisi(id,row){
  const ch=await chiedi(id);
- const ritorna=()=>setTimeout(()=>document.querySelector('#sxform button[type=submit]')?.focus(),0);
+ const ritorna=()=>setTimeout(()=>(document.querySelector('#sxform button[type=submit]')||document.querySelector('[data-a=sxlgsave]'))?.focus(),0);
  if(!ch){ritorna();return null;}
  const cur=E().gal,altri=galCon(id).map(g=>g.id);
  if(ch.modo==='copia'){H.say('Creo la copia…');await copia(id,row.p_dati,[cur]);return false;}
@@ -369,5 +441,5 @@ export async function copia(id,dati,gals){
 }
 export function editorChange(t){
  if(t.id!=='gxgal')return false;
- if(S()?.edit)S().edit=null;const e=E();e.gal=t.value;e.lvl='galassia';e.c='';e.p='';e.s='';e.sel='';H.render();document.getElementById('gxgal')?.focus();return true;
+ if(S()?.edit)S().edit=null;if(S()?.lg)S().lg=null;const e=E();e.gal=t.value;e.lvl='galassia';e.c='';e.p='';e.s='';e.sel='';H.render();document.getElementById('gxgal')?.focus();return true;
 }

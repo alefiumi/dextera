@@ -23,7 +23,7 @@ import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit} fro
 import {initOfferta} from './offerta.js';
 import {initCalendario,loadCalendario,calendarioHtml,calendarioChange,calendarioClick,calendarioSubmit,isCalForm} from './calendario.js'; // v0.227.0
 import {initReel,loadReel,reelHtml,reelChange,reelClick,reelSubmit,isReelForm} from './reel.js'; // v0.232.0
-import {initEditor,loadEditor,editorHtml,editorDopo,editorClick,editorChange,editorMapClick} from './editor.js'; // v0.242.0: editor delle galassie
+import {initEditor,loadEditor,editorHtml,editorDopo,editorClick,editorChange,editorMapClick,editorDrag} from './editor.js'; // v0.242.0: editor delle galassie
 import {initCorsoSchede,loadCorsoSchede,corsoSchedeHtml,corsoSchedeChange,corsoSchedeClick} from './corso-schede.js'; // v0.233.0
 import {initProdotti,loadProdotti,prodottiHtml,prodottiChange,prodottiClick,prodottiSubmit,stripeRitorno} from './prodotti.js';
 import {initScambio} from './scambio.js';
@@ -1162,7 +1162,8 @@ initOfferta({V,esc,render:()=>render(),status,say,errText});
 initCalendario({V,esc,render:()=>render(),status,say,errText}); // v0.227.0
 initReel({V,esc,render:()=>render(),status,say,errText}); // v0.232.0
 initCorsoSchede({V,esc,render:()=>render(),status,say,errText}); // v0.233.0
-initEditor({V,esc,render:()=>render(),status,say}); // v0.242.0
+initEditor({V,esc,render:()=>render(),status,say,goTab:(t,o)=>goTab(t,o)});
+for(const ev of ['dragstart','dragover','drop','dragend'])document.addEventListener(ev,e=>{if(V.tab==='ed')editorDrag(e);}); // v0.245.0: blocchi trascinabili // v0.242.0
 initProdotti({V,esc,render:()=>render(),status,say,errText,dt:(x)=>dt(x),goTab:(t,o)=>goTab(t,o)});
 initStudia({V,$,esc,day,status,say,errText,render:()=>render()});
 initLms({V,$,esc,day,dt,N,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});

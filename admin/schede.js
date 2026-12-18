@@ -274,6 +274,10 @@ async function salva(def){
   const st=L.strategia.replace(/\r/g,'').trim();
   if(st===String(b.strategia||'').trim())delete d.strategia;else d.strategia=st||null;
  }
+ // v0.245.0: l'editor delle galassie chiede che cosa fare con le altre galassie che usano il satellite (L.prima, come E.prima in struttura.js)
+ if(L.prima&&!def&&Object.keys(d).length){let go;try{go=await L.prima({p_ambito:'mappa',p_id:L.sid,p_tipo:'satellite',p_dati:d,p_nuovo:!!row?.nuovo,p_tolto:false});}catch(e){H.status(errS(e),true);return;}
+  if(go===null)return;
+  if(go===false){X.lg=null;await loadStruttura();H.say('Schede salvate nella bozza: ricordati di pubblicare.');return;}}
  let error;H.say('Salvo…');
  if(row&&!row.nuovo&&!Object.keys(d).length)({error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:L.sid}));
  else if(!row&&!Object.keys(d).length){X.lg=null;H.render();H.say('Uguale ai file: niente nella bozza.');return;}

@@ -11,13 +11,17 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione (vedi «Corso Standard ABA»). Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
 - Corso Standard ABA, fase 1 (v0.225.0, contenuti 54): dopo la pubblicazione, nel gestionale Struttura → «⬆ Importa galassie…» con
   `docs/corso-standard-aba/dextera-galassie-aba-test-docente.json` → «Sostituisci quella che c'è», poi «Pubblica»; controllare da un membro di
   ABA che la galassia mostri i 5 sistemi (vedi «Corso Standard ABA»).
+- Corso Standard ABA, fase 3 (v0.227.0): dopo la pubblicazione applicare `20270210090000_dextera_calendario.sql` (dopo quello della fase 2); nel gestionale
+  (super amministratore) 📅 Calendario → una classe dell'edizione → data, ora e link di una lezione di prova tra poco più di un'ora; con un
+  account studente della classe controllare che arrivi il promemoria «Tra poco la lezione…» (pg_cron ogni 10 minuti; il giorno prima dalle 9).
+  «Copia da un'altra classe», «Apri in anticipo», CSV. La vista dello studente arriva nella fase 4.
 - Corso Standard ABA, fase 2 (v0.226.0): dopo la pubblicazione applicare `20270209090000_dextera_corsi_prodotto.sql`; nel gestionale
   (super amministratore) 🏷 Prodotti → un prodotto del Livello 1 con «Sblocca i sistemi» → 🧠 Metodo di studio e memoria; offerta «Livello 1»
   dell'ente 001 con quel prodotto (acquisto immediato o su richiesta); Universo → galassia `aba-test-docente` → «In Dextera…» / «A chi si
@@ -2283,6 +2287,22 @@ sessione «Revisione pedagogica e UX».
   «In Dextera…» della galassia (`pagamentoCampi()` in `admin/struttura.js`). Prove nelle note della sessione: `corsi_prodotto_rls.mjs` (PGlite, 412,
   sopra `satispay_rls.mjs`), `corsi_prodotto.mjs` (app, 22: ospite, solo L2, L2 + L1, staff, senza SQL, catalogo senza il campo),
   `gestionale_corsi_prodotto.mjs` (12); `aba.mjs` della fase 1 passa (29).
+- **Fase 3, calendario: dati e gestionale (v0.227.0, file SQL `20270210090000_dextera_calendario.sql`, da applicare dopo la pubblicazione)**.
+  Edizione = classe. `dextera_lezioni` (classe, numero 1–20 = campo `lezione` dei satelliti, titolo, inizio, durata in minuti, `link_live`,
+  `link_registrazione` (solo https), `registrazione_il` (vuoto = dalla fine), nota, `aperto_dal`; nessun accesso diretto). Gestionale, per ora solo
+  il super amministratore (permessi per ruolo e ente nella fase 9): `dextera_admin_lezioni(classe)`, `_lezione_salva(classe, numero, dati)` (chiave
+  assente = resta; non tocca `aperto_dal`), `_lezione_togli`, `_lezioni_copia(da, a, giorni, link)` (stessi numeri sostituiti, link solo con
+  `link`), `_lezione_apri(classe, numero, dal)` (null = segue il calendario; crea la lezione se manca); registro, azione `calendario`. App (nessuna
+  vista prima della fase 4): `dextera_mio_calendario()` = `{ora, classi:[{id, nome, percorso, ente, docente, lezioni:[{numero, titolo, inizio, fine,
+  durata, nota, aperto_dal, live, link_live, registrazione, link_registrazione}]}]}` delle classi non archiviate in cui si è studente o docente;
+  allo studente `link_live` solo da 30 minuti prima alla fine, `link_registrazione` solo dopo la fine (e da `registrazione_il`), altrimenti null
+  (`live`/`registrazione` dicono se ci sono); al docente sempre. Promemoria `private.promemoria_lezioni()` (pg_cron `dextera-promemoria-lezioni`
+  ogni 10 minuti): il giorno prima dalle 9 (ora italiana) e entro 65 minuti dall'inizio, a studenti e docenti, tipo `lezione`, gruppo `studio`,
+  link `{tab:'path'}`, chiave `lez:<id>:<g|h>:<inizio in secondi>` (lezione spostata = promemoria nuovo). Gestionale: `admin/calendario.js`, voce
+  «📅 Calendario» nel gruppo Universo (`SUPER_TABS`): scelta della classe, filtro «Solo Livello N» (dai `livello` dei corsi della mappa), le 20
+  lezioni con i titoli dei satelliti, modulo con data e ora italiane (`romaIso`/`romaParti`: regge l'ora legale), «🔓 Apri in anticipo…», «📋 Copia
+  da un'altra classe…» con lo spostamento in giorni, CSV. Prove nelle note della sessione: `calendario_rls.mjs` (PGlite, 462, sopra
+  `corsi_prodotto_rls.mjs`), `gestionale_calendario.mjs` (Chrome, 24); passano `corsi_prodotto.mjs` (22) e `aba.mjs` (29).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

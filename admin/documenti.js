@@ -3,13 +3,17 @@
      approvati, scaduti o in scadenza, con email e telefono e CSV), Tipi (cosa serve per ogni offerta, con la validità) e Impostazioni
      (archivio predefinito: Supabase Storage oppure Google Drive come link; firmatario degli attestati).
    - «🏅 Attestati»: proposte (iscritti alle offerte con un percorso, con il completamento calcolato sul file del percorso e il saldo delle
-     rate) ed emessi (PDF, revoca, pagina di verifica).
+     rate) ed emessi (PDF, revoca, pagina di verifica). v0.234.0 (Corso Standard ABA fase 10, file 20270215090000_dextera_visti.sql): nelle
+     proposte anche la frequenza («Leggi e guarda» visti sui satelliti già aperti dal calendario della classe, js/frequenza.js) e chi ha la
+     soglia di regole → frequenza.soglia (80%); senza quel file la colonna dice che manca.
    - Nella scheda di una persona (Utenti) il riquadro «Documenti e attestati»: documenti richiesti, caricati (Storage o link), attestati.
    I file dello Storage stanno nel contenitore privato `dextera-documenti` (percorso <persona>/<id a caso>.<est>): li legge e li scrive solo
    chi ha la regola (segreteria e amministratori con la verifica in due passaggi). Tutto il testo passa da esc(). */
 import {scaricaAttestato,verificaUrl} from '../js/attestato.js';
 import {scarica} from '../js/ricevuta.js';
 import {inCestino} from './archivio.js'; // v0.204.0
+import {frequenza,soglia,passa,apreLezione,art} from '../js/frequenza.js'; // v0.234.0
+import {applyRegole} from '../js/regole.js';
 export const SQL_DOC='supabase/migrations/20261216090000_dextera_documenti.sql';
 const BUCKET='dextera-documenti',MAXB=5*1024*1024,EXT={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, loadUser}
@@ -26,7 +30,7 @@ const oggi=()=>new Date().toLocaleDateString('sv',{timeZone:'Europe/Rome'});
 const nomeP=x=>[x.nome,x.cognome].filter(Boolean).join(' ')||x.intestatario||x.persona||x.email||'(senza nome)';
 const focusEl=sel=>{const e=document.querySelector(sel);if(e)e.focus();};
 const D=()=>H.V.doc||(H.V.doc={vista:'ctrl',home:null,err:'',missing:false,tipo:null});
-const A=()=>H.V.att||(H.V.att={data:null,filt:{offerta:'',q:''},err:'',missing:false,form:null,info:{}});
+const A=()=>H.V.att||(H.V.att={data:null,filt:{offerta:'',q:''},err:'',missing:false,form:null,info:{},fq:null,soloFq:false});
 const STATO={ricevuto:'📥 Da controllare',approvato:'✅ Approvato',rifiutato:'✖️ Rifiutato'};
 const RICH={mancante:'❌ Manca',ricevuto:'📥 Da controllare',approvato:'✅ Approvato',rifiutato:'✖️ Rifiutato, da rifare',scaduto:'⌛ Scaduto',in_scadenza:'⏳ In scadenza'};
 const kb=n=>n>=1048576?(n/1048576).toLocaleString('it-IT',{maximumFractionDigits:1})+' MB':Math.max(1,Math.round(n/1024))+' kB';
@@ -51,6 +55,30 @@ export async function loadAtt(){
  s.err='';s.missing=false;s.data=data;H.render();
  const ps=[...new Set(data.proposte.map(x=>x.percorso).filter(Boolean))].filter(p=>!s.info[p]);
  if(ps.length){await Promise.all(ps.map(async p=>{s.info[p]=await percorsoInfo(p);}));H.render();}
+ if(!s.fq&&data.proposte.some(x=>Array.isArray(x.visti))){s.fq=await freqInfo();H.render();}
+}
+/* v0.234.0: per la frequenza: satelliti di content/mappa.json con «lezione» e sistema, quali hanno «Leggi e guarda» (campo leggi dei file dei
+   quesiti dei corsi a quiz) e le regole (content/regole.json con quelle pubblicate dal gestionale). Le schede cambiate in Struttura non contano qui. */
+let FQ=null;
+function freqInfo(){
+ if(FQ)return FQ;
+ FQ=(async()=>{const get=async u=>{try{const r=await fetch('../content/'+u,{cache:'no-cache'});return r.ok?await r.json():null;}catch(e){return null;}};
+  const m=await get('mappa.json'),R=await get('regole.json')||{},sat={},files=new Set();
+  for(const co of m?.corsi||[]){if(co.quiz)files.add(co.quiz);for(const p of co.pianeti||[])for(const x of p.satelliti||[])sat[x.id]={lezione:+x.lezione||0,corso:co.id,leggi:!!(x.leggi?.sezioni||[]).length};}
+  for(const f of files){const q=await get(f);for(const [id,L] of Object.entries(q?.leggi||{}))if(sat[id]&&(L?.sezioni||[]).length)sat[id].leggi=true;}
+  try{const {data}=await H.V.sb.rpc('dextera_regole');if(data&&data.regole)applyRegole(R,data);}catch(e){}
+  return {sat,R};})();
+ return FQ;
+}
+function freqDi(x){
+ const s=A(),F=s.fq;if(!F||!Array.isArray(x.visti))return null;
+ const pub=(s.data.satelliti||{})[x.percorso]||[],ids=pub.length?pub:(s.info[x.percorso]?.sats||[]);
+ const pag=new Set((s.data.a_pagamento||{})[x.percorso]||[]),sb=new Set(x.sbloccati||[]);
+ const g=+F.R?.calendario?.passo1_giorni,giorni=Number.isFinite(g)&&g>=0?g:2;
+ const L=ids.map(id=>[id,F.sat[id]]).filter(([,i])=>i&&i.leggi&&!(pag.has(i.corso)&&!sb.has(i.corso)))
+  .map(([id,i])=>({id,apre:apreLezione(i.lezione,x.lezioni,x.docente,giorni)}));
+ if(!L.length)return null;
+ const f=frequenza(L,new Set(x.visti));return {...f,ok:passa(f,F.R)};
 }
 // satelliti e pianeti (esami) del file del percorso, per il completamento
 const PF={};
@@ -148,7 +176,11 @@ export function attHtml(){
  if(!d)return '<div class="box"><h2>Attestati</h2><p class="mut">Carico…</p></div>';
  if(s.missing)return `<div class="box"><h2>Attestati</h2><p class="msg err">${e_(s.err)}</p></div>`;
  const offs=(D().home?.offerte)||[...new Map(d.proposte.map(x=>[x.offerta_id,{id:x.offerta_id,nome:x.offerta,anno:x.anno}])).values()];
- const pr=d.proposte.map(x=>({...x,c:compl(x)})).sort((a,b)=>(!!a.attestato-!!b.attestato)||((b.c?.pct??-1)-(a.c?.pct??-1)));
+ const pr=d.proposte.map(x=>({...x,c:compl(x),f:freqDi(x)})).filter(x=>!s.soloFq||x.f?.ok)
+  .sort((a,b)=>(!!a.attestato-!!b.attestato)||(!!b.f?.ok-!!a.f?.ok)||((b.c?.pct??-1)-(a.c?.pct??-1)));
+ const sg=Math.round(soglia(s.fq?.R)*100),conFq=d.proposte.some(x=>Array.isArray(x.visti)),nOk=d.proposte.filter(x=>freqDi(x)?.ok&&!x.attestato).length;
+ const fqCell=x=>!conFq?'<span class="small mut">Manca il file SQL della frequenza</span>':!s.fq?'<span class="mut">…</span>':!x.f?'<span class="small mut">—</span>'
+  :`${x.f.ok?'✅ <b>'+x.f.pct+'%</b>':x.f.pct===null?'<span class="mut">non ancora iniziata</span>':x.f.pct+'%'}<br><span class="small mut">${x.f.visti}/${x.f.aperti} «Leggi e guarda»${x.f.tutti>x.f.aperti?' (di '+x.f.tutti+')':''}</span>`;
  return `<div class="box"><h2>Attestati</h2>
   <p class="small mut">Il gestionale propone chi ha finito il percorso della sua offerta; tu controlli ed emetti. Ogni attestato ha un codice e un QR per la verifica pubblica, senza account.</p>
   <form id="dcafilt" class="ufilt" role="search" aria-label="Filtra gli attestati"><label class="f">Cerca (nome, codice)<input type="search" name="q" maxlength="100" value="${e_(s.filt.q)}" autocomplete="off"></label>
@@ -156,12 +188,13 @@ export function attHtml(){
    <div class="row"><button class="btn acc">Filtra</button></div></form>
   ${s.err?`<p class="msg err" role="alert">${e_(s.err)}</p>`:''}</div>
   ${s.form?attForm(s.form):''}
-  <div class="box"><h3>Proposte</h3><p class="small mut">Iscrizioni attive o concluse alle offerte con un percorso. «Finito» = tutti i satelliti accesi e tutti gli esami dei pianeti superati.</p>
-  ${pr.length?`<div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Percorso</th><th scope="col">Rate</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead><tbody>
+  <div class="box"><h3>Proposte</h3><p class="small mut">Iscrizioni attive o concluse alle offerte con un percorso. «Finito» = tutti i satelliti accesi e tutti gli esami dei pianeti superati. «Frequenza» = «Leggi e guarda» letti sui satelliti già aperti dal calendario della classe (senza i sistemi a pagamento non comprati): con almeno ${art(sg)}${sg}% si propone l'attestato di frequenza.</p>
+  ${conFq?`<div class="row"><button type="button" class="btn mini" data-a="dcafq" aria-pressed="${s.soloFq}">${s.soloFq?'✓ ':''}Solo chi ha almeno ${art(sg)}${sg}% di frequenza</button><span class="small mut">${nOk} ${nOk===1?'persona':'persone'} con la frequenza e senza attestato</span></div>`:''}
+  ${pr.length?`<div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Percorso</th><th scope="col">Frequenza</th><th scope="col">Rate</th><th scope="col"><span class="sr">Azioni</span></th></tr></thead><tbody>
    ${pr.map(x=>`<tr><th scope="row">${e_(x.intestatario||x.persona)}</th><td>${e_(x.offerta+(x.anno?' '+x.anno:''))}</td>
     <td>${x.c?`${x.c.pct===100?'🏁 <b>Finito</b>':x.c.pct+'%'}<br><span class="small mut">${x.c.s}/${x.c.S} satelliti · ${x.c.e}/${x.c.E} esami</span>`:'<span class="mut">…</span>'}</td>
-    <td>${x.saldo?'✅ Saldate':'⚠️ Da saldare'}</td>
-    <td>${x.attestato?`<span class="small">Emesso: <b>${e_(x.attestato)}</b></span>`:`<button class="btn mini${x.c&&x.c.pct===100?' acc':''}" data-a="dcaprop" data-id="${e_(x.iscrizione_id)}">🏅 Emetti…</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">Nessuna iscrizione a offerte con un percorso.</p>'}</div>
+    <td>${fqCell(x)}</td><td>${x.saldo?'✅ Saldate':'⚠️ Da saldare'}</td>
+    <td>${x.attestato?`<span class="small">Emesso: <b>${e_(x.attestato)}</b></span>`:`<button class="btn mini${x.c&&x.c.pct===100||x.f?.ok?' acc':''}" data-a="dcaprop" data-id="${e_(x.iscrizione_id)}">🏅 Emetti…</button>`}</td></tr>`).join('')}</tbody></table></div>`:s.soloFq?`<p class="mut">Nessuno ha ancora ${art(sg)}${sg}% di frequenza.</p>`:'<p class="mut">Nessuna iscrizione a offerte con un percorso.</p>'}</div>
   <div class="box"><h3>Emessi</h3>${attList(d.emessi,true)}</div>`;
 }
 function attList(l,conPersona){
@@ -272,6 +305,7 @@ export async function docClick(a,b){
  if(a==='dcaone'){const d=V.docU.d,i=d.iscrizioni[0];
   openAttForm({user_id:V.sel,intestatario:d.intestatario,iscrizioni:d.iscrizioni,iscrizione_id:i?i.id:'',titolo:i?titoloDi(i.offerta,i.anno):''});return;}
  if(a==='dcacancel'){A().form=null;H.render();return;}
+ if(a==='dcafq'){A().soloFq=!A().soloFq;H.render();focusEl('[data-a=dcafq]');return;}
  if(a==='dcapdf'){const all=[...(A().data?.emessi||[]),...((V.docU&&V.docU.d&&V.docU.d.attestati)||[])],x=all.find(z=>z.codice===b.dataset.v);if(x)scaricaAttestato(x);return;}
  if(a==='dcarev'){const m=prompt('Revocare l\'attestato? Non varrà più e la pagina di verifica lo dirà. Motivo (obbligatorio):','');if(m===null)return;
   if(!m.trim()){H.status(HINT.dextera_motivo,true);return;}

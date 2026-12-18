@@ -11,7 +11,7 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Fase 6 (editor delle schede nel gestionale) come v0.230.0, file SQL `20270211090000_dextera_schede.sql` da applicare dopo. Fase 7 (video come scheda e domanda sul video) come v0.231.0, file SQL `20270212090000_dextera_video_schede.sql` da applicare dopo quello della fase 6. Fase 8 (reel verticali) come v0.232.0, file SQL `20270213090000_dextera_reel.sql` da applicare dopo quello della fase 7. Fase 9 (permessi per ruolo e per ente su calendario, schede e reel) come v0.233.0, file SQL `20270214090000_dextera_permessi_corso.sql` da applicare dopo quello della fase 8. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Fase 6 (editor delle schede nel gestionale) come v0.230.0, file SQL `20270211090000_dextera_schede.sql` da applicare dopo. Fase 7 (video come scheda e domanda sul video) come v0.231.0, file SQL `20270212090000_dextera_video_schede.sql` da applicare dopo quello della fase 6. Fase 8 (reel verticali) come v0.232.0, file SQL `20270213090000_dextera_reel.sql` da applicare dopo quello della fase 7. Fase 9 (permessi per ruolo e per ente su calendario, schede e reel) come v0.233.0, file SQL `20270214090000_dextera_permessi_corso.sql` da applicare dopo quello della fase 8. Fase 10 («Leggi e guarda» visto sul server e frequenza per l'attestato all'80%) come v0.234.0, contenuti 56 (`regole.json` v11), file SQL `20270215090000_dextera_visti.sql` da applicare dopo quello della fase 9. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
@@ -53,6 +53,11 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   sua classe, salvare il link di una lezione; con il referente di ABA: 🎬 Reel solo sulla galassia ABA, 📖 Schede → un satellite → «Leggi e
   guarda», cambiare una scheda, «Salva nella bozza», «⬆ Pubblica le schede di questa galassia», poi sull'iPhone la scheda nuova nel carosello.
   Un amministratore senza il permesso non vede più 📅 e 🎬 (come prima); il super sì.
+- Corso Standard ABA, fase 10 (v0.234.0): dopo la pubblicazione applicare `20270215090000_dextera_visti.sql` (dopo quello della fase 9); con un
+  account studente di una classe di `aba-test-docente` leggere fino in fondo «📖 Leggi e guarda» di un satellite aperto, poi nel Profilo il
+  riquadro «Frequenza del corso» (letti su già aperti, soglia 80%); nel gestionale 🏅 Attestati la colonna «Frequenza» per quello studente
+  (serve un'iscrizione attiva all'offerta della galassia), «Solo chi ha almeno l'80%»; su un secondo dispositivo con lo stesso account il visto
+  torna («✓ letto»). In «Scarica i miei dati» `leggi_e_guarda_visti`.
 - Corso Standard ABA, fase 2 (v0.226.0): dopo la pubblicazione applicare `20270209090000_dextera_corsi_prodotto.sql`; nel gestionale
   (super amministratore) 🏷 Prodotti → un prodotto del Livello 1 con «Sblocca i sistemi» → 🧠 Metodo di studio e memoria; offerta «Livello 1»
   dell'ente 001 con quel prodotto (acquisto immediato o su richiesta); Universo → galassia `aba-test-docente` → «In Dextera…» / «A chi si
@@ -2499,6 +2504,32 @@ sessione «Revisione pedagogica e UX».
   pubblica solo quelle, video delle schede, registro) e `permessi_menu.mjs` (Chrome, 26: menu per ruolo, tabella «Corso», calendario del
   docente a 375 px, reel e schede del referente, senza il file); passano `reel_rls`, `video_rls`, `schede_rls`, `calendario_rls`, `permessi_rls`,
   `ruoli_rls`, `ruoli_personali_rls`, `gestionale_ruoli_rls` (i file vecchi riapplicati alla fine rimettono le loro versioni: ok come prima).
+
+- **Fase 10, «visto» sul server e frequenza all'80% (v0.234.0, contenuti 56, `regole.json` v11, file SQL `20270215090000_dextera_visti.sql`, da
+  applicare dopo quello della fase 9)**. Tabella `dextera_visti` (persona, galassia, satellite, quando; chiave tutti e tre): si leggono, si
+  aggiungono e si cancellano solo le proprie righe (niente update: vale il primo «visto»), data nel futuro → adesso, al massimo 3000 righe a
+  testa (hint `dextera_troppi`), si cancella con l'account. App: `S.visti {sat: {g, t, s}}` (`s` = già sul server); `syncVisti()` in
+  `js/account.js` (dopo `syncRisposte`): alla sincronizzazione completa copia le righe del server che mancano (con `s:1`), poi invia quelle
+  senza `s` con `upsert … ignoreDuplicates`; senza il file SQL restano sul telefono, senza avvisi (come la 0.233.0). «Scarica i miei dati» ha
+  `account.leggi_e_guarda_visti`. **Frequenza** (`js/frequenza.js`, senza dipendenze, usata da app e gestionale): «Leggi e guarda» visti (in
+  qualunque galassia: il contenuto è lo stesso) sui satelliti con le schede **già aperti** per la persona con la regola della fase 4 (si apre
+  `calendario.passo1_giorni` prima della lezione dal vivo; senza classe della galassia, da docente, con la lezione non nel calendario: aperto;
+  «Apri in anticipo» apre prima); un sistema a pagamento non sbloccato (fase 2) non conta. Soglia `regole.json → frequenza.soglia` (0,8,
+  modificabile dal gestionale). Profilo (`freqHtml()` in `js/progress.js`, riquadro `.pfq`): solo nelle galassie con «Leggi e guarda»
+  (satelliti di `P.tuttiSat()` con schede e sistema non chiuso, apertura da `P.satCal`): percentuale, barra con la tacca della soglia, «letti N
+  su M già aperti (T in tutto)», quanti ne mancano, quando si apre il prossimo; senza account l'invito ad accedere. Gestionale (🏅 Attestati,
+  `freqDi()` in `admin/documenti.js`): `dextera_admin_attestati` (riscritta: copia di `20261216090000_dextera_documenti.sql`, **se si riapplica
+  quel file va rieseguito questo**) dà per ogni proposta `visti`, `lezioni` (classi non archiviate della galassia in cui è studente: numero,
+  inizio, aperto_dal), `docente`, `sbloccati` (accessi validi oggi) e per ogni galassia `satelliti` (pubblicati, `private.satelliti_pubblicati`:
+  ultima versione, niente bozza) e `a_pagamento` (dalla voce pubblicata del catalogo); il gestionale prende «lezione», sistema e schede da
+  `content/mappa.json` e dai file dei quesiti (le schede cambiate in Struttura non contano qui) e le regole da `content/regole.json` più quelle
+  pubblicate. Colonna «Frequenza» (✅ con la soglia, «24/28 «Leggi e guarda» (di 31)»), chi ha la soglia in cima con «Emetti…» evidenziato,
+  pulsante «Solo chi ha almeno l'80% di frequenza»; senza il file SQL «Manca il file SQL della frequenza». L'azzeramento dei progressi dal
+  gestionale non tocca `dextera_visti`. Prove nella cartella delle note `local_55ca5a40-…/fase10`: `visti_rls.mjs` (PGlite su tutti i file, 31:
+  RLS, doppioni, futuro, tetto, cancellazione con l'account, proposte con visti, lezioni, docente, sblocchi, satelliti pubblicati, segreteria,
+  frequenza con L1 escluso e lezioni future) e `visti_app.mjs` (Chrome, 27: copia dal server, carosello fino in fondo e invio, niente reinvii,
+  Profilo prima e oltre l'80%, LUISS senza riquadro, senza file SQL, senza account, «Scarica i miei dati», gestionale con colonna, ordine,
+  filtro, modulo e senza file); passano `permessi_corso_rls.mjs` (60), `carosello.mjs` e `calendario_app.mjs`.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

@@ -12,6 +12,8 @@ import {fleetCard,openFleet,refreshFleet} from './social.js';
 import {GALLERIA,galleryHtml,banId,safeImg,shrinkBanner,adminCard,GR,GR_SQL} from './gruppi.js';
 import {radar,radarSvg,sagoma,hasSagoma,satList,titoli,titolo,vetrinaMax} from './competenze.js';
 import {NOMI} from './nomi.js';
+import {frequenza,soglia,passa,art} from './frequenza.js';
+import {ora,apreTxt} from './calendario.js';
 
 let editing=false,draft=null,pmod=null; // pmod: modulo di cui si guarda la maestria (corpo o cervello)
 const ROLES=['Studente di fisioterapia','Fisioterapista','Studente di medicina','Medico','Studente di scienze motorie','Chinesiologo','Altro'];
@@ -61,7 +63,7 @@ export function renderProg(){
   <div class="pbar" aria-hidden="true"><i style="width:${IL.length?Math.round(mastered/IL.length*100):0}%"></i></div>${seg}<div class="mrows">${rows}</div></div>`;
  // due colonne sul computer; sul telefono una sola nell'ordine profilo, numeri, badge, account e privacy, maestria (order in style.css)
  const [sag,comp]=compHtml();
- $('panel').innerHTML=`<div class="prof"><div class="pcol">${hero}${sag}${badges}</div><div class="pcol">${stats}${pathsHtml()}${studyHtml()}${fleetCard()}${comp}<div class="pfside"><div class="acc pfset"><div class="sub">Account e impostazioni</div><p class="mut">${A.user?'Account collegato: '+esc(A.user.email||''):'Senza account: i progressi restano su questo dispositivo.'} Account, sfondo, musica, privacy e aiuto sono nelle impostazioni.</p><button class="btn alt wide" data-pf="set">⚙️ Apri impostazioni e aiuto</button></div></div>${nelMondo({ambito:'anatomia'})?mast:''}</div></div>`;
+ $('panel').innerHTML=`<div class="prof"><div class="pcol">${hero}${sag}${badges}</div><div class="pcol">${stats}${pathsHtml()}${studyHtml()}${freqHtml()}${fleetCard()}${comp}<div class="pfside"><div class="acc pfset"><div class="sub">Account e impostazioni</div><p class="mut">${A.user?'Account collegato: '+esc(A.user.email||''):'Senza account: i progressi restano su questo dispositivo.'} Account, sfondo, musica, privacy e aiuto sono nelle impostazioni.</p><button class="btn alt wide" data-pf="set">⚙️ Apri impostazioni e aiuto</button></div></div>${nelMondo({ambito:'anatomia'})?mast:''}</div></div>`;
  fillVersion($('panel'));
  refreshFleet(()=>{if(app.tab==='prog'&&!editing)renderProg();});
 }
@@ -95,6 +97,19 @@ function studyHtml(){
   <div class="dayrow">${ring}<span class="dst"><b>${day.goal?'Raggiunto':goal-xp+' XP al traguardo'}</b><span>🔥 ${S.streak===1?'1 giorno di fila':(S.streak||0)+' giorni di fila'}${S.shields?` · 🛡 ${S.shields} ${S.shields===1?'scudo':'scudi'}`:''}</span></span></div>
   ${seg}<p class="mut">Con almeno ${P.R().serie.xp_giorno} XP (o il Ripasso del giorno finito) il giorno vale per la serie, qualunque obiettivo scegli.</p>
   <details class="exams"${nd?' open':''}><summary>Date degli esami${nd?` · ${nd}`:''}</summary><p class="mut">Facoltative: con una data i ripassi di quel pianeta si accorciano, così ogni struttura si ripassa almeno 2 volte prima.</p>${rows}</details></div>`;
+}
+
+/* Frequenza del corso (v0.234.0, Corso Standard ABA fase 10, js/frequenza.js): «Leggi e guarda» visti (S.visti) sui satelliti con le schede
+   della galassia aperta già aperti dal calendario (P.satCal) e dei sistemi sbloccati (P.corsoChiuso). Solo nelle galassie con «Leggi e guarda». */
+function freqHtml(){
+ if(!P.ready())return '';
+ const L=P.tuttiSat().filter(s=>(s.leggi?.sezioni||[]).length&&!P.corsoChiuso(P.corsoOf(s)));if(!L.length)return '';
+ const V=new Set(Object.keys(S.visti||{})),f=frequenza(L.map(s=>({id:s.id,apre:P.satCal(s)||0})),V,ora()),R=P.R(),sg=Math.round(soglia(R)*100);
+ const pct=f.pct??0,ok=passa(f,R);
+ const bar=`<div class="pfqbar" role="img" aria-label="Frequenza ${pct}%, per l'attestato serve ${art(sg)}${sg}%"><i style="width:${pct}%"></i><b style="left:${sg}%" aria-hidden="true"></b></div>`;
+ return `<div class="card pfq"><div class="kick">Frequenza del corso</div><h2>${f.aperti?pct+'%':'Non ancora iniziata'}${ok?' ✓':''}</h2>
+  ${f.aperti?bar:''}<p class="mut">${f.aperti?`«Leggi e guarda» letti: <b>${f.visti} su ${f.aperti}</b> già aperti${f.tutti>f.aperti?` (${f.tutti} in tutto)`:''}. `:''}Per l'attestato di frequenza serve almeno ${art(sg)}${sg}%${ok?': ci sei.':f.aperti?`: ne mancano ${Math.max(0,Math.ceil(sg/100*f.aperti)-f.visti)}.`:'.'}${Number.isFinite(f.prossima)?` Il prossimo si apre ${esc(apreTxt(f.prossima))}.`:''}</p>
+  <p class="mut small">Conta il «Leggi e guarda» letto fino in fondo, nella galassia ${esc(P.nomeGalassia(P.percorsoId()))}. ${A.user?'Arriva alla segreteria con la sincronizzazione.':'Senza account resta su questo dispositivo: accedi perché la segreteria lo veda.'}</p></div>`;
 }
 
 // Sagoma e radar delle competenze (fase 5): corso scelto qui (all'inizio quello del percorso), radar per passo o per regione

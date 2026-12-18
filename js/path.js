@@ -351,7 +351,8 @@ function arrSats(pl){
 // riquadro «Strategia» di un satellite (galassia LUISS): la procedura per quel tipo di quesito, con il metodo di eliminazione
 /* «Leggi e guarda» di un satellite (Corso Standard ABA; fase 1 riquadro semplice, dalla v0.229.0 fase 5 il carosello di js/carosello.js):
    nel satellite solo il pulsante, chiuso con la data finché il calendario non lo apre (P.satCal). Arrivati in fondo al carosello il satellite
-   si segna «visto» in S.visti {sat: {g: galassia, t}} (resta sul telefono; si invierà al server nella fase 10, per l'attestato). Nessun XP. */
+   si segna «visto» in S.visti {sat: {g: galassia, t}}; dalla v0.234.0 (fase 10) va al server (dextera_visti, syncVisti in account.js) e conta per
+   la frequenza del corso (Profilo, attestato). Nessun XP. */
 const lgMin=L=>Math.max(1,Math.round(L.sezioni.reduce((n,z)=>n+(z.tipo==='video'?(+videoInfo(z.video)?.minuti||3)*180:String(z.titolo+' '+(z.testo||'')).split(/\s+/).length),0)/180)); // v0.231.0: un video conta i suoi minuti
 /* v0.231.0 (fase 7): stato del video di una scheda per il carosello. L'id di YouTube c'è solo dopo una lettura dal server di questa apertura
    (js/video.js); offline «Serve la connessione». La risposta alla domanda sul video dà gli XP di una risposta giusta (regole → xp.giusta) la

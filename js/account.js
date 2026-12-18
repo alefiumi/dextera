@@ -251,9 +251,10 @@ export async function myData(){
   const an=await sb.from('dextera_anagrafica').select('*').eq('user_id',uid).maybeSingle(); // dati personali (anagrafica, facoltativi)
   const isc=await sb.rpc('dextera_mie_iscrizioni'); // iscrizioni, rate e ricevute (senza il file: errore, campo vuoto)
   const ac=await sb.from('answer_counts').select('item_id,errori,giuste,aggiornato_il').eq('user_id',uid).limit(20000); // v0.214.0: risposte per voce (senza il file: errore, campo vuoto)
+  const vi=await sb.from('dextera_visti').select('galassia,satellite,quando').eq('user_id',uid).order('quando'); // v0.234.0: «Leggi e guarda» visti (senza il file: errore, campo vuoto)
   const doc=await sb.rpc('dextera_miei_documenti'); // documenti richiesti e consegnati, attestati (senza il file: errore, campo vuoto)
   out.account={email:A.user.email,dati_personali:an.error?null:an.data||null,iscrizioni_e_pagamenti:isc.error?null:isc.data&&isc.data.iscrizioni||null,documenti_e_attestati:doc.error?null:doc.data?{richiesti:doc.data.richiesti,documenti:doc.data.documenti,attestati:doc.data.attestati}:null,registrato_il:A.user.created_at,ultimo_accesso:A.user.last_sign_in_at,consenso_privacy:A.user.user_metadata||{},
-   profilo:p.data,partite:g.data,maestria:m.data,badge:b.data,amicizie:f.data,percorso:pp.data,impostazioni:ds.data,segnalazioni:er.data,ripasso:rv.data,risposte_per_voce:ac.error?null:ac.data,
+   profilo:p.data,partite:g.data,maestria:m.data,badge:b.data,amicizie:f.data,percorso:pp.data,impostazioni:ds.data,segnalazioni:er.data,ripasso:rv.data,risposte_per_voce:ac.error?null:ac.data,leggi_e_guarda_visti:vi.error?null:vi.data,
    flotta:{casata:cm.data,casata_grande_e_altri_percorsi:dc.data,giorni:fd.data,contributi_equipaggi:cw.data,risposte_sfide:ca.data,azioni_del_tabellone:ta.error?null:ta.data},copertina_e_titolo:dp.data,foto_di_copertina:ci.error?null:ci.data?.copertina_img||null,gruppi:gr.error?null:gr.data,cosa_studi:st.data,xp_per_percorso:xp.data,azzeramenti:az.error?null:az.data,accessi_ai_contenuti:en.error?null:en.data,notifiche:nt.error?null:nt.data,classi:cl.error?null:cl.data};
  }else if(A.user)out.account={email:A.user.email,nota:'Senza connessione: qui ci sono solo i dati del dispositivo.'};
  return out;
@@ -418,6 +419,8 @@ export async function sync(full){
    ?'Il calendario del ripasso resta su questo telefono finché sul server non c\'è il file supabase/migrations/20261122090000_dextera_ripasso.sql.':'Ripasso non sincronizzato: riprovo più tardi.';}
   // risposte sbagliate e giuste per voce (v0.214.0): senza il file SQL restano qui, senza avvisi (servono solo al cruscotto degli enti)
   try{await syncRisposte(sb,uid,full);}catch(e){}
+  // v0.234.0 (Corso Standard ABA fase 10): «Leggi e guarda» visti (S.visti) ↔ dextera_visti; senza il file SQL restano qui, senza avvisi
+  try{await syncVisti(sb,uid,full);}catch(e){}
   // Flotta (fase 4): casata, punti del giorno, contributi agli equipaggi e risposte alle sfide; stessa regola, con il suo file SQL
   try{await syncFlotta(sb,uid,full);A.fleetMissing=false;}catch(e){A.fleetMissing=fleetMissing(e);A.warn=A.fleetMissing
    ?'I punti della Flotta (casata ed equipaggi) restano su questo telefono finché sul server non c\'è il file '+FLEET_SQL+'.':'Flotta non sincronizzata: riprovo più tardi.';}
@@ -639,6 +642,30 @@ async function syncRisposte(sb,uid,full){
   for(const [k,a,e,g] of part)if(A[k]===a&&a.e===e&&a.g===g)delete a.u;
  }
  if(sent.length)try{localStorage.setItem('dextera-v1',JSON.stringify(S));}catch(e){}
+}
+
+// «Leggi e guarda» visti (v0.234.0, fase 10): S.visti {satellite: {g: galassia, t: quando, s: 1 se già sul server}} ↔ dextera_visti
+// (righe per persona, galassia e satellite; vale il primo «visto»: sul server non si modificano). Servono alla frequenza per l'attestato.
+const VS_ID=/^[a-z0-9-]{1,40}$/;
+export const VISTI_SQL='supabase/migrations/20270215090000_dextera_visti.sql';
+async function syncVisti(sb,uid,full){
+ const V=S.visti||(S.visti={});let ch=false;
+ if(full){
+  const {data,error}=await sb.from('dextera_visti').select('galassia,satellite,quando').eq('user_id',uid).limit(5000);
+  if(error)throw error;
+  for(const r of data||[]){const l=V[r.satellite];
+   if(!l){V[r.satellite]={g:r.galassia,t:r.quando,s:1};ch=true;}
+   else if(l.g===r.galassia&&!l.s){l.s=1;ch=true;}}
+ }
+ const sent=Object.entries(V).filter(([k,v])=>v&&!v.s&&VS_ID.test(k)&&VS_ID.test(v.g||''));
+ for(let i=0;i<sent.length;i+=500){
+  const part=sent.slice(i,i+500);
+  const {error}=await sb.from('dextera_visti').upsert(part.map(([satellite,v])=>({user_id:uid,galassia:v.g,satellite,quando:v.t||new Date().toISOString()})),
+   {onConflict:'user_id,galassia,satellite',ignoreDuplicates:true});
+  if(error)throw error;
+  for(const [,v] of part)v.s=1;ch=true;
+ }
+ if(ch)try{localStorage.setItem('dextera-v1',JSON.stringify(S));}catch(e){}
 }
 
 /* ---------- riquadro Account nel profilo ---------- */

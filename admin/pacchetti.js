@@ -67,7 +67,8 @@ async function ctx(){
   if(lez){for(const [id,x] of Object.entries(lez.reperi||{}))add(id,'corpo',x.n);for(const [id,x] of Object.entries(lez.neuro||{}))add(id,'cervello',x.n);}
  }catch(e){}
  const lista=[...mod.entries()].map(([id,m])=>[id,nome.get(id)||id,m]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'it'));
- return CTX={lista,modulo:s=>mod.get(s)||null,nome:s=>nome.get(s)||s,corsi,ok:mod.size>0,atl,atlOk:atl.ossa.size>0,atlante:(serie,id)=>!!atl[serie]&&atl[serie].has(id)};
+ const atlL=Object.fromEntries(Object.entries(atl).map(([k,ids])=>[k,[...ids].map(id=>[id,nome.get(id)||id,'']).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'it'))]));
+ return CTX={lista,atlL,modulo:s=>mod.get(s)||null,nome:s=>nome.get(s)||s,corsi,ok:mod.size>0,atl,atlOk:atl.ossa.size>0,atlante:(serie,id)=>!!atl[serie]&&atl[serie].has(id)};
 }
 
 /* ---------- .zip (senza librerie: «stored» e «deflate» con DecompressionStream) ---------- */
@@ -195,6 +196,35 @@ async function pubblica(f){
  const {error}=await V.sb.rpc('dextera_admin_pacchetto_pubblica',{p_id:id,p_versione:ver,p_nota:f.nota.value.trim()||null});
  if(error){b.disabled=false;H.say('');H.status(errP(error),true);return;}
  V.pk.open=id;await loadPacchetti();H.status(`«${row.titolo}» ${ver} pubblicato: arriva nell'app alla prossima apertura con la rete.`);
+}
+
+/* ---------- scelta delle strutture sul modello 3D (v0.255.0, T7) ----------
+   DexAtlante in una finestra (come «🧊 Guarda in 3D»), in modalità scelta (avviaScelta in atlante.js): ogni tocco aggiunge o toglie
+   l'osso, il muscolo o il repere dall'elenco dell'attività; l'elenco qui sotto la finestra si aggiorna subito. */
+function scegli3d(b){
+ const V=H.V,E=V.pk.ed,esc=H.esc;if(!E)return;
+ let dlg=document.getElementById('pk3s');if(!dlg){dlg=document.createElement('dialog');dlg.id='pk3s';dlg.className='pk3d';dlg.setAttribute('aria-labelledby','pk3s-t');document.body.appendChild(dlg);}
+ const nm=id=>(listaDi(E).find(x=>x[0]===id)||[id,id])[1];
+ const elenco=()=>E.str.length?E.str.map(s=>esc(nm(s))).join(', '):'nessuna';
+ dlg.innerHTML=`<form method="dialog"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="pk3s-t">🧊 Scegli ${esc(SERIE_N[E.serie].toLowerCase())} sul modello</h2><button class="btn acc" value="ok">Fatto</button></div>
+  <p class="small" id="pk3s-st" role="status">Apro DexAtlante…</p>
+  <iframe title="DexAtlante: tocca per scegliere" src="../atlante/index.html?anteprima=1"></iframe>
+  <p class="small"><b>Scelte (${E.str.length}):</b> <span id="pk3s-el">${elenco()}</span></p>
+  <p class="small mut">Tocca ${E.serie==='reperi'?'un repere (i pallini)':E.serie==='muscoli'?'un muscolo':'un osso'} per aggiungerlo, toccalo di nuovo per toglierlo. Ruota il modello trascinando, avvicina con il pizzico o la rotella.</p></form>`;
+ const fr=dlg.querySelector('iframe'),st=dlg.querySelector('#pk3s-st');
+ const on=e=>{
+  if(e.origin!==location.origin||e.source!==fr.contentWindow||!e.data||!e.data.bm)return;
+  if(e.data.type==='ready')fr.contentWindow.postMessage({bm:1,type:'scegli',serie:E.serie,sel:[...E.str]},location.origin);
+  else if(e.data.type==='scegli'){st.textContent='Tocca per scegliere.';}
+  else if(e.data.type==='scelto'){const d=e.data;
+   if(!d.id){st.textContent=E.serie==='reperi'?'Lì non c\'è un repere: tocca un pallino.':E.serie==='muscoli'?'Lì non c\'è un muscolo.':'Lì non c\'è un osso.';return;}
+   if(d.on&&!E.str.includes(d.id))E.str.push(d.id);else if(!d.on)E.str=E.str.filter(x=>x!==d.id);
+   st.textContent=(d.on?'Aggiunto: ':'Tolto: ')+d.nome;
+   const el=dlg.querySelector('#pk3s-el');if(el){el.textContent='';el.innerHTML=elenco();el.previousElementSibling.textContent=`Scelte (${E.str.length}):`;}}
+ };
+ addEventListener('message',on);
+ dlg.onclose=()=>{removeEventListener('message',on);dlg.onclose=null;dlg.innerHTML='';H.render();setTimeout(()=>document.querySelector('.pked [data-a=pk3dsel]')?.focus(),0);};
+ dlg.returnValue='';dlg.showModal();dlg.querySelector('h2').tabIndex=-1;dlg.querySelector('h2').focus();
 }
 
 /* ---------- prova di un gioco HTML ----------
@@ -336,6 +366,7 @@ export function pacchettiHtml(){
 
 /* ---------- eventi (delegati da admin.js) ---------- */
 export function pacchettiChange(t){
+ if(t.name==='serie'&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector('.pked [name=serie]')?.focus();return true;}
  if(t.name==='motore'&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector(`.pked [name=motore][value=${H.V.pk.ed.motore}]`)?.focus();return true;}
  if(t.id!=='pkfile'&&t.id!=='pkdir')return false;
  const fs=[...(t.files||[])];t.value='';if(fs.length)prepara(fs);return true;
@@ -418,18 +449,25 @@ async function galassia(f){
    Un pacchetto con un'attività, scritto qui senza zip né file. Nell'editor delle galassie (E.dopo) si salva e si pubblica in un colpo e
    l'attività entra nel blocco «🎮 Attività» del satellite. */
 const nuovaQ=()=>({d:'',o:['','',''],x:'',fonte:'',stato:'da verificare'});
-export const MOT_ED={quiz:['❓','Quiz'],trova:['🎯','Trova sulla figura'],caso:['🩺','Caso clinico']};
+export const MOT_ED={quiz:['❓','Quiz'],trova:['🎯','Trova sulla figura'],caso:['🩺','Caso clinico'],
+ trova3d:['🧊','Trova sul modello 3D'],ricomponi3d:['🧩','Ricomponi sul modello 3D'],ponte3d:['🔗','Collega sul modello 3D']};
+// v0.255.0 (T7): serie dell'atlante che ogni gioco 3D accetta (le parti di un modello caricato restano dei pacchetti con lo zip)
+export const SERIE_ED={trova3d:['ossa','muscoli','reperi'],ricomponi3d:['ossa'],ponte3d:['muscoli']};
+const SERIE_N={ossa:'Ossa',muscoli:'Muscoli',reperi:'Reperi'};
+const is3=m=>m in SERIE_ED;
 // si può modificare qui: una sola attività quiz, trova o caso, nessun file, domande senza immagini né grafici
 export const editabile=m=>!!m&&Array.isArray(m.attivita)&&m.attivita.length===1&&m.attivita[0].motore in MOT_ED&&!Object.keys(m.file||{}).length
+ &&(!is3(m.attivita[0].motore)||(SERIE_ED[m.attivita[0].motore]||[]).includes(m.attivita[0].serie))
  &&(m.attivita[0].domande||[]).every(q=>!q.img&&!q.grafico)&&!m.attivita[0].img;
 const casoVuoto=()=>({indizi:['','',''],risposta:'',sbagliate:['','',''],spiegazione:'',fonte:'',stato:'da verificare'});
 export async function edApri(r,o={}){
  const V=H.V,m=r&&r.manifesto,a=m?.attivita?.[0];
- const C=await ctx();V.pk.str=C.lista||[];
+ const C=await ctx();V.pk.str=C.lista||[];V.pk.atl=C.atlL||{};
  V.pk.ed=m?{id:m.id,titolo:m.titolo,descrizione:m.descrizione||'',gal:galDi(m.id)||'',licenza:m.licenza,ambito:m.ambito,base:m,motore:a.motore,
-   qs:a.motore==='quiz'?(a.domande||[]).map(q=>({...q,o:[...q.o]})):[nuovaQ()],str:a.motore==='trova'?[...a.strutture]:[],
+   qs:a.motore==='quiz'?(a.domande||[]).map(q=>({...q,o:[...q.o]})):[nuovaQ()],str:a.motore==='trova'||is3(a.motore)?[...a.strutture]:[],serie:a.serie||null,
    caso:a.motore==='caso'?{indizi:[...a.indizi],risposta:a.risposta,sbagliate:a.opzioni.filter(x=>x!==a.risposta),spiegazione:a.spiegazione||'',fonte:a.fonte||'',stato:a.stato||'da verificare'}:casoVuoto()}
-  :{id:o.id||'',titolo:o.titolo||'',descrizione:'',gal:'',motore:o.motore||'quiz',qs:[nuovaQ()],str:[],caso:casoVuoto(),nuovo:true};
+  :{id:o.id||'',titolo:o.titolo||'',descrizione:'',gal:'',motore:o.motore||'quiz',qs:[nuovaQ()],str:[],caso:casoVuoto(),nuovo:true,serie:null};
+ if(is3(V.pk.ed.motore)&&!SERIE_ED[V.pk.ed.motore].includes(V.pk.ed.serie))V.pk.ed.serie=SERIE_ED[V.pk.ed.motore][0];
  V.pk.ed.dopo=o.dopo||null;
  H.render();document.querySelector('#pked-t')?.focus();
 }
@@ -437,23 +475,24 @@ export async function edApri(r,o={}){
 function edLeggi(f){
  const E=H.V.pk.ed;if(!E||!f)return E;const v=n=>(f.elements[n]?.value??'');
  if(E.nuovo)E.id=v('id').trim().toLowerCase();E.titolo=v('titolo').trim();E.descrizione=v('descrizione').trim();E.gal=v('gal');
- if(E.nuovo&&f.elements.motore)E.motore=v('motore')||'quiz';
+ if(E.nuovo&&f.elements.motore){const mo=v('motore')||'quiz';if(mo!==E.motore)E.str=[];E.motore=mo;}
+ if(is3(E.motore)){const se=f.elements.serie?v('serie'):E.serie;if(se!==E.serie)E.str=[];E.serie=SERIE_ED[E.motore].includes(se)?se:SERIE_ED[E.motore][0];}
  if(E.motore==='caso'){const c=E.caso;c.indizi=c.indizi.map((_,k)=>v('ci'+k).trim());c.risposta=v('cr').trim();c.sbagliate=c.sbagliate.map((_,k)=>v('cw'+k).trim());
   c.spiegazione=v('cx').trim();c.fonte=v('cf').trim();c.stato=v('cs')||'da verificare';return E;}
- if(E.motore==='trova')return E;
+ if(E.motore==='trova'||is3(E.motore))return E;
  E.qs.forEach((q,i)=>{q.d=v('d'+i).trim();q.o=q.o.map((_,k)=>v(`o${i}_${k}`).trim());q.x=v('x'+i).trim();q.fonte=v('f'+i).trim();q.stato=v('s'+i)||'da verificare';});
  return E;
 }
 function edHtml(E){
  const esc=H.esc,P=H.V.pk;
  return `<form class="pked box" aria-labelledby="pked-t"><h3 id="pked-t" tabindex="-1">✏️ ${E.nuovo?'Scrivi un\'attività':'Modifica «'+esc(E.id)+'»'}</h3>
-  <p class="small mut">Diventa un pacchetto: un'attività nella Palestra (sezione ${E.motore==='trova'?'Sulla figura':'Quiz'})${E.dopo?' e nel blocco «🎮 Attività» del satellite':''}. ${E.motore==='quiz'?'In ogni domanda la <b>prima opzione è quella giusta</b>: l\'app le mescola. ':''}${E.dopo?'Si controlla, poi «Salva e pubblica».':'Prima si controlla e si salva come bozza, poi si pubblica come ogni pacchetto'}${E.nuovo?'':'; si salva come versione nuova'}.</p>
+  <p class="small mut">Diventa un pacchetto: un'attività nella Palestra (sezione ${E.motore==='trova'?'Sulla figura':is3(E.motore)?'Sul modello 3D':'Quiz'})${E.dopo?' e nel blocco «🎮 Attività» del satellite':''}. ${E.motore==='quiz'?'In ogni domanda la <b>prima opzione è quella giusta</b>: l\'app le mescola. ':''}${E.dopo?'Si controlla, poi «Salva e pubblica».':'Prima si controlla e si salva come bozza, poi si pubblica come ogni pacchetto'}${E.nuovo?'':'; si salva come versione nuova'}.</p>
   <div class="row"><label class="f">Id del pacchetto<input name="id" required pattern="[a-z0-9][a-z0-9\-]{1,29}" maxlength="30" placeholder="es. atm-mcb-quiz" value="${esc(E.id)}"${E.nuovo?'':' readonly'}></label>
    <label class="f">Titolo<input name="titolo" required maxlength="80" value="${esc(E.titolo)}"></label></div>
   <label class="f">Descrizione<input name="descrizione" maxlength="120" value="${esc(E.descrizione)}" placeholder="facoltativa"></label>
   ${E.nuovo?`<fieldset class="f"><legend>Che attività è</legend><div class="row">${Object.entries(MOT_ED).map(([k,[ic,n]])=>`<label class="ck"><input type="radio" name="motore" value="${k}"${E.motore===k?' checked':''} > ${ic} ${esc(n)}</label>`).join('')}</div></fieldset>`:`<p class="small">${MOT_ED[E.motore][0]} ${esc(MOT_ED[E.motore][1])}</p>`}
   ${P.galOk?`<label class="f">Galassia riservata<select name="gal">${galOpts(E.gal)}</select></label>`:`<p class="small mut">Galassie riservate: sul server manca il file ${SQL_GAL}.</p>`}
-  ${E.motore==='trova'?trovaHtml(E):E.motore==='caso'?casoHtml(E):E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
+  ${E.motore==='trova'||is3(E.motore)?trovaHtml(E):E.motore==='caso'?casoHtml(E):E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
    <label class="f">Testo<textarea name="d${i}" rows="2" maxlength="600" required>${esc(q.d)}</textarea></label>
    ${q.o.map((o,k)=>`<label class="f">${k===0?'✔ Opzione giusta':'Opzione '+(k+1)}<input name="o${i}_${k}" maxlength="200" value="${esc(o)}"${k<2?' required':''}></label>`).join('')}
    <div class="row">${q.o.length<6?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="1">+ Opzione</button>`:''}${q.o.length>2?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="-1">− Opzione</button>`:''}</div>
@@ -464,12 +503,19 @@ function edHtml(E){
   ${E.motore==='quiz'?`<div class="row"><button type="button" class="btn" data-a="pkedqadd"${E.qs.length>=LIM.domande?' disabled':''}>+ Aggiungi una domanda</button></div>`:''}
   <div class="row"><button type="submit" class="btn acc">Controlla e prepara la bozza</button><button type="button" class="btn" data-a="pkedchiudi">Annulla</button></div></form>`;
 }
+const listaDi=E=>is3(E.motore)?(H.V.pk.atl?.[E.serie]||[]):(H.V.pk.str||[]);
+const TESTO3={trova3d:'Lo studente tocca ognuna sul modello 3D (restano solo quelle che si vedono da fuori ruotando il modello).',
+ ricomponi3d:'Le ossa diventano trasparenti: lo studente sceglie un pezzo e tocca il suo posto (almeno 2; a ogni partita 8 a caso).',
+ ponte3d:'Per ogni muscolo lo studente tocca l\'osso di origine e poi quello di inserzione.'};
 function trovaHtml(E){
- const esc=H.esc,L=H.V.pk.str||[],nm=new Map(L.map(x=>[x[0],x])),mods=[...new Set(E.str.map(s=>nm.get(s)?.[2]).filter(Boolean))];
- return `<fieldset class="pkedq"><legend>Strutture da trovare sulla figura</legend>
-  <p class="small mut">Lo studente tocca ognuna sulla figura 2D. Tutte della stessa figura${mods.length?` (qui: ${esc(mods.join(', '))})`:''}.</p>
+ const esc=H.esc,L=listaDi(E),nm=new Map(L.map(x=>[x[0],x])),mods=is3(E.motore)?[]:[...new Set(E.str.map(s=>nm.get(s)?.[2]).filter(Boolean))];
+ return `<fieldset class="pkedq"><legend>${is3(E.motore)?'Strutture sul modello 3D':'Strutture da trovare sulla figura'}</legend>
+  ${is3(E.motore)?`${SERIE_ED[E.motore].length>1?`<label class="f">Che cosa<select name="serie">${SERIE_ED[E.motore].map(k=>`<option value="${k}"${k===E.serie?' selected':''}>${SERIE_N[k]}</option>`).join('')}</select></label>`:`<p class="small">${SERIE_N[E.serie]} dell'atlante 3D</p>`}
+   <p class="small mut">${TESTO3[E.motore]}</p>
+   <div class="row"><button type="button" class="btn" data-a="pk3dsel">🧊 Scegli sul modello 3D</button></div>`
+  :`<p class="small mut">Lo studente tocca ognuna sulla figura 2D. Tutte della stessa figura${mods.length?` (qui: ${esc(mods.join(', '))})`:''}.</p>`}
   ${E.str.length?`<ul class="pkstr">${E.str.map((s,i)=>`<li>${esc(nm.get(s)?.[1]||s)} <span class="small mut">${esc(s)}</span> <button type="button" class="btn" data-a="pkedstrdel" data-i="${i}" aria-label="Togli ${esc(nm.get(s)?.[1]||s)}">✕</button></li>`).join('')}</ul>`:'<p class="small mut">Nessuna struttura.</p>'}
-  <div class="row"><label class="f">Aggiungi una struttura (scrivi il nome)<input name="stradd" list="pked-str" autocomplete="off"></label><datalist id="pked-str">${L.map(x=>`<option value="${esc(x[1])}">${esc(x[0])} · ${esc(x[2])}</option>`).join('')}</datalist>
+  <div class="row"><label class="f">Aggiungi una struttura (scrivi il nome)<input name="stradd" list="pked-str" autocomplete="off"></label><datalist id="pked-str">${L.map(x=>`<option value="${esc(x[1])}">${esc(x[0])}${x[2]?' · '+esc(x[2]):''}</option>`).join('')}</datalist>
    <button type="button" class="btn" data-a="pkedstradd">+ Aggiungi</button></div></fieldset>`;
 }
 function casoHtml(E){
@@ -485,6 +531,7 @@ function casoHtml(E){
 // dall'editor al controllo di sempre (valida + anteprima + «Salva come bozza»)
 function corpoAtt(E){
  if(E.motore==='trova')return {strutture:[...E.str]};
+ if(is3(E.motore))return {serie:E.serie,strutture:[...E.str]};
  if(E.motore==='caso'){const c=E.caso,o=[c.risposta,...c.sbagliate].filter(Boolean),r={indizi:c.indizi.filter(Boolean),opzioni:o,risposta:c.risposta,spiegazione:c.spiegazione};
   if(c.fonte)r.fonte=c.fonte;if(c.stato)r.stato=c.stato;return r;}
  return {domande:E.qs.map((q,i)=>{const o=q.o.filter(Boolean),r={...q,id:q.id||'d'+(i+1),d:q.d,o};if(!r.x)delete r.x;if(!r.fonte)delete r.fonte;return r;})};
@@ -495,10 +542,10 @@ function edPrepara(f){
  const ver=ult?(([a,b])=>`${a}.${b+1}.0`)(ult.split('.').map(Number)):'1.0.0';
  const base=E.base||{};
  const m={formato:1,id:E.id,versione:ver,tipo:'esercizi',...(base.ambito?{ambito:base.ambito}:{}),titolo:E.titolo,...(E.descrizione?{descrizione:E.descrizione}:{}),
-  dove:base.dove||{palestra:E.motore==='trova'?'2D':'quiz'},licenza:base.licenza||'Tutti i diritti riservati',...(base.crediti?{crediti:base.crediti}:{}),
+  dove:base.dove||{palestra:E.motore==='trova'?'2D':is3(E.motore)?'3D':'quiz'},licenza:base.licenza||'Tutti i diritti riservati',...(base.crediti?{crediti:base.crediti}:{}),
   attivita:[{id:(base.attivita&&base.attivita[0].id)||E.motore,motore:E.motore,titolo:E.titolo,...(base.attivita&&base.attivita[0].icona?{icona:base.attivita[0].icona}:{}),...corpoAtt(E)}]};
  const C=CTX||{};
- const v=valida(m,{app:V.aver||null,modulo:C.ok?C.modulo:null,corsi:C.ok?C.corsi:null});
+ const v=valida(m,{app:V.aver||null,modulo:C.ok?C.modulo:null,corsi:C.ok?C.corsi:null,atlante:C.atlOk?C.atlante:null});
  if(E.nuovo&&vs.length)v.err.unshift(`C'è già un pacchetto «${E.id}»: scegli un altro id, oppure aprilo e usa «✏️ Modifica».`);
  const pub=(P.list||[]).find(x=>x.id===E.id&&x.stato==='pubblicato');
  P.up={m,F:{},v,urls:{},glb:{},nome:C.nome||(s=>s),pub:pub?.versione||null,sost:false,gal:P.galOk?(E.gal||null):undefined,dopo:E.dopo||null};
@@ -511,7 +558,8 @@ export async function pacchettiClick(a,b){
  if(a==='pkedit'){edApri((V.pk.list||[]).find(x=>x.id===b.dataset.id&&x.versione===b.dataset.v));return;}
  if(a==='pkedchiudi'){const d=V.pk.ed?.dopo;V.pk.ed=null;V.pk.up=null;H.render();if(d&&d.annulla)d.annulla();return;}
  if(a==='pkedstrdel'){const E=edLeggi(b.closest('form'));E.str.splice(+b.dataset.i,1);H.render();document.querySelector('.pked [name=stradd]')?.focus();return;}
- if(a==='pkedstradd'){const f=b.closest('form'),E=edLeggi(f),t=String(f.elements.stradd.value||'').trim(),L=V.pk.str||[];
+ if(a==='pk3dsel'){edLeggi(b.closest('form'));scegli3d(b);return;}
+ if(a==='pkedstradd'){const f=b.closest('form'),E=edLeggi(f),t=String(f.elements.stradd.value||'').trim(),L=listaDi(E);
   const x=L.find(y=>y[0]===t)||L.find(y=>y[1].toLowerCase()===t.toLowerCase());
   if(!x){H.status(t?`Non trovo la struttura «${t}»: scegli un nome dall'elenco.`:'Scrivi il nome di una struttura.',true);f.elements.stradd.focus();return;}
   if(!E.str.includes(x[0]))E.str.push(x[0]);H.render();document.querySelector('.pked [name=stradd]')?.focus();return;}

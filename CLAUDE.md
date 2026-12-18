@@ -2837,6 +2837,16 @@ T8 grafici, T9 chiusura. Piano in `tipi-contenuto-piano.md` nelle note della ses
   `giocaPk()` di `js/ui.js` (lo stesso della Palestra) apre il gioco nella Palestra (fine: «Torna alla Palestra»). Prove `t6/attivita.mjs`
   (Chrome, 24) e `t6/attivita_rls.mjs` (PGlite, 13); `t4/catalogo.mjs` aggiornata; rilanciate T1–T5, E1–E6, schede (51). La vecchia
   `enti2.mjs` (v0.177.0) si ferma prima dell'editor dei quiz, sulle schede dell'ente cambiate dalla v0.193.0.
+- **T7 (v0.255.0, niente SQL): anatomia 3D.** L'editor delle attività dei pacchetti (`admin/pacchetti.js`) scrive anche «🧊 Trova sul modello
+  3D» (serie ossa, muscoli o reperi), «🧩 Ricomponi sul modello 3D» (ossa, almeno 2) e «🔗 Collega sul modello 3D» (muscoli: osso di origine e
+  d'inserzione), con le strutture dell'atlante (`SERIE_ED`; le parti di un modello caricato restano dei pacchetti con lo zip); `dove.palestra`
+  «3D»; controlli con l'atlante (`valida` con `ctx.atlante`). Le strutture si scelgono per nome o id dall'elenco dell'atlante o con «🧊
+  Scegli sul modello 3D» (`scegli3d()`): DexAtlante in una finestra in modalità scelta (`avviaScelta`/`sceltaTap` in `atlante/atlante.js`,
+  messaggio `{type:'scegli', serie, sel}`): ogni tocco su un osso, un muscolo o un repere lo aggiunge o lo toglie (verde, `M_SCELTA`) e rimanda
+  `{type:'scelto', id, nome, on}`; l'elenco sotto la finestra si aggiorna. Gli id sono quelli dei giochi 3D (`SEL_ID`). Nell'editor delle
+  galassie il blocco «🎮 Attività» ha anche «＋ 🧊 / 🧩 / 🔗»; nel catalogo i tre tipi 3D sono pronti. Nell'app il tocco su un'attività 3D
+  del satellite apre DexAtlante con il gioco (`play3dPk`). Prova `t7/anatomia3d.mjs` (Chrome, 20, con tocchi veri sul modello nella
+  finestra di scelta); rilanciate T1–T6, E1–E6 e `corpo3d.mjs` (2 controlli sui muscoli instabili, uguali anche prima di T7).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

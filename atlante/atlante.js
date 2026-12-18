@@ -34,6 +34,7 @@ const colMat=new Map();
 // thin = senza contorno: su nervi e vasi, che sono tubi sottili, il contorno coprirebbe il colore
 const toon=(c,thin=false)=>{const k=c+(thin?'t':'');if(!colMat.has(k)){const m=new THREE.MeshToonMaterial({color:c,gradientMap:ramp});if(thin)m.userData.outlineParameters={visible:false};colMat.set(k,m);}return colMat.get(k);};
 const M_SEL=toon(0x7dd3fc),M_O=toon(0x2563eb),M_E=toon(0xea580c);
+let SCEGLI=null;const M_SCELTA=toon(0x16a34a); // v0.255.0: scelta delle strutture per il gestionale (avviaScelta)
 // ossa trasparenti, per vedere gli strati che stanno dentro
 const M_GHOST=new THREE.MeshToonMaterial({color:0xefe6d2,gradientMap:ramp,transparent:true,opacity:0.16,depthWrite:false});
 M_GHOST.userData.outlineParameters={visible:false};
@@ -424,18 +425,18 @@ function refresh(noPanel){
   if(!m.visible){if(m.userData.gpu){m.geometry.dispose();m.userData.gpu=false;}continue;}
   m.userData.gpu=true;
   const u=m.userData;
-  m.material=m===S.part?M_SEL:u.layer==='ossa'&&S.bones==='ghost'?M_GHOST:u.layer==='muscoli'&&inFocus(m)?M_SEL:u.own;
+  m.material=SCEGLI&&sceltaId(u)&&SCEGLI.sel.has(sceltaId(u))?M_SCELTA:m===S.part?M_SEL:u.layer==='ossa'&&S.bones==='ghost'?M_GHOST:u.layer==='muscoli'&&inFocus(m)?M_SEL:u.own;
  }
  // reperi: quelli dell'osso selezionato (o tutti, se richiesto) e quello aperto
  const want=new Set();
  if(S.bones==='on'&&!S.solo&&!S.scena){
-  if(S.allLm)LMS.forEach(l=>want.add(l));
+  if(S.allLm||SCEGLI?.serie==='reperi')LMS.forEach(l=>want.add(l));
   const bone=S.part&&S.part.userData.layer==='ossa'?S.part.userData.name:S.lm?S.lm.parent:null;
   // nella lezione (vista ridotta) solo il repere chiesto: gli altri dell'osso confondevano
   if(bone&&!(S.lm&&document.body.classList.contains('mini')))(lmByParent.get(bone)||[]).forEach(l=>want.add(l));
  }
  if(S.lm)want.add(S.lm);
- for(const l of LMS){if(!want.has(l)){if(l.mesh)l.mesh.visible=false;continue;}const k=markerOf(l);k.visible=true;k.material=l===S.lm?MK.sel:MK.base;}
+ for(const l of LMS){if(!want.has(l)){if(l.mesh)l.mesh.visible=false;continue;}const k=markerOf(l);k.visible=true;k.material=l===S.lm||SCEGLI?.serie==='reperi'&&SCEGLI.sel.has(SEL_ID.reperi(l.b))?MK.sel:MK.base;}
  applyCut();
  if(!noPanel)panel();
 }
@@ -793,6 +794,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
  if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;
  if(moved>8||dt>500)return;
  if(GAME){if(!GAME.over)gameTap(e.clientX,e.clientY);return;}
+ if(SCEGLI){sceltaTap(e.clientX,e.clientY);return;}
  const l=pickLandmark(e.clientX,e.clientY);
  if(l){showLandmark(l,false);lastTap=0;return;}
  const m=pickPart(e.clientX,e.clientY),now=performance.now();
@@ -802,6 +804,29 @@ renderer.domElement.addEventListener('pointerup',e=>{
  else if(m||(!roots().length&&S.list!=='brain'))selectPart(m);
  lastTap=now;
 });
+
+/* ---------- scelta delle strutture per il gestionale (v0.255.0, tipi di contenuto fase T7) ----------
+   Il gestionale apre l'atlante in un riquadro e manda {type:'scegli', serie:'ossa'|'muscoli'|'reperi', sel:[id]}: ogni tocco su un osso,
+   un muscolo o un repere lo aggiunge o lo toglie e rimanda {type:'scelto', id, nome, on}. Gli id sono quelli dei giochi 3D (SEL_ID). */
+const sceltaId=u=>!SCEGLI?null:SCEGLI.serie==='ossa'&&u.layer==='ossa'?SEL_ID.ossa(u.base):SCEGLI.serie==='muscoli'&&u.layer==='muscoli'&&u.root?SEL_ID.muscoli(u.root):null;
+async function avviaScelta(d){
+ const serie=['ossa','muscoli','reperi'].includes(d.serie)?d.serie:null;
+ if(!serie){SCEGLI=null;refresh();return;}
+ if(GAME)quitGame();
+ SCEGLI={serie,sel:new Set((Array.isArray(d.sel)?d.sel:[]).filter(x=>typeof x==='string'))};
+ S.mus=S.combo=S.lm=S.part=null;S.bones='on';
+ if(serie==='muscoli'){if(!V.muscoli)await toggleLayer('muscoli');}
+ else if(V.muscoli)V.muscoli=false;
+ refresh();toApp({type:'scegli',ok:true,serie});
+}
+function sceltaTap(x,y){
+ const Z=SCEGLI;let id=null,nome='';
+ if(Z.serie==='reperi'){const l=pickLandmark(x,y);if(l){id=SEL_ID.reperi(l.b);nome=itOf(l.b);}}
+ else{const m=pickPart(x,y);if(m){const u=m.userData;id=sceltaId(u);nome=Z.serie==='muscoli'?(DATA.mus[u.root]||{n:itOf(u.base)}).n:itOf(u.base);}}
+ if(!id){toApp({type:'scelto',id:null,serie:Z.serie});return;}
+ const on=!Z.sel.has(id);if(on)Z.sel.add(id);else Z.sel.delete(id);
+ refresh();toApp({type:'scelto',id,nome:clean(nome),on});
+}
 
 /* ---------- gioco: Trova la struttura nel 3D ---------- */
 // L'app (scheda Palestra) manda {bm:'game',set}; qui si gioca e si rimandano all'app le risposte ({bm:'res'}) e la fine
@@ -1272,6 +1297,7 @@ window.addEventListener('message',e=>{
  else if(e.data.type==='mini')setMini(e.data.on);
  else if(e.data.type==='corso')useCorso(e.data);
  else if(e.data.type==='pkanteprima')pkAnteprima(e.data);
+ else if(e.data.type==='scegli')avviaScelta(e.data);
  else if(e.data.type==='lab')enterLab(String(e.data.ambito||''),e.data.k?String(e.data.k):null,!!e.data.fisso);
  if(e.data.type==='game')startGame(e.data.set,e.data);
  else if(e.data.type==='theme')setTheme(e.data.theme,false);

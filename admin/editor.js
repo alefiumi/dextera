@@ -431,7 +431,7 @@ async function attClick(a,b){
  const dopo=Object.assign(async(pid,act)=>{const k=pid+'/'+act,M=[...(W.I.get(sid)?.n?.attivita||[])];if(!M.includes(k))M.push(k);
   if(await salvaAtt(sid,M))H.say(`Attività pubblicata e aggiunta a «${n.nome}»: ricordati di pubblicare la bozza della galassia.`);},{annulla:torna});
  if(a==='gxattmod'){const x=pkPubblicate().find(y=>y.k===b.dataset.k);if(x)await pkEdApri(x.r,{dopo});return;}
- if(a==='gxattnew'){const m=b.dataset.m,ids=new Set((H.V.pk?.list||[]).map(r=>r.id));let base=(sid+'-'+m).replace(/[^a-z0-9-]/g,'-').slice(0,27).replace(/-+$/,''),id=base,i=2;
+ if(a==='gxattnew'){const m=b.dataset.m,ids=new Set((H.V.pk?.list||[]).map(r=>r.id));let base=(sid+'-'+m.replace(/3d$/,'-3d')).replace(/[^a-z0-9-]/g,'-').slice(0,27).replace(/-+$/,''),id=base,i=2;
   while(ids.has(id))id=base+'-'+i++;
   await pkEdApri(null,{motore:m,id,titolo:(n.nome+': '+MOT_ED[m][1]).slice(0,80),dopo});}
 }
@@ -715,6 +715,7 @@ async function creaTipo(k){
  if(k==='reel'){H.render();if(reelStato().edit!=='nuovo')await reelClick('reelmod',{dataset:{id:'nuovo'}});document.querySelector('#reelform input')?.focus();return;}
  if(k==='studia'){await studiaNuovo({corso:radice(sid)?.id||'',pl:x.par?.id||'',sat:sid});return;}
  if(k==='trova2d'){H.render();await attClick('gxattnew',{dataset:{m:'trova'}});return;} // v0.254.0: nel blocco «🎮 Attività»
+ const g3={trova3d:'trova3d',ricomponi3d:'ricomponi3d',collega3d:'ponte3d'}[k];if(g3){H.render();await attClick('gxattnew',{dataset:{m:g3}});return;} // v0.255.0 (T7)
 }
 /* ---------- «Copia nella mia materia» (v0.251.0, T3, modo ente) ----------
    Un satellite di Dextera in una galassia dell'ente diventa un satellite della materia dell'ente (id «<ente>-…», con «origine»: i progressi

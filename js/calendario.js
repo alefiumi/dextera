@@ -47,6 +47,17 @@ export function apertura(pid,n){
   if(!best||p23<best.p23||p23===best.p23&&p1<best.p1)best={p1,p23,inizio:l.inizio,lez:l,classe:c.id};}
  return best;
 }
+/* v0.236.0 (fase 11): una prova della galassia (simulazione, prova finale) si apre alla fine della lezione dal vivo N. null = nessun blocco
+   (stesse regole di apertura: senza account, senza calendario, staff, docente, nessuna classe della galassia, lezione non nel calendario);
+   altrimenti quando si apre in ms (Infinity = lezione senza data). «Apri in anticipo» della lezione apre anche la prova. Più classi: la prima. */
+export function aperturaProva(pid,n){
+ const a=apertura(pid,n);if(!a)return null;
+ let best=Infinity;
+ for(const c of classiDi(pid))for(const l of c.lezioni){if(l.numero!==+n)continue;
+  const i=ms(l.inizio),f=ms(l.fine)??(i!==null?i+(l.durata||120)*6e4:null),ad=ms(l.aperto_dal);
+  best=Math.min(best,f??Infinity,ad??Infinity);}
+ return best;
+}
 // lezioni della galassia pid (classi in cui si è studenti o docenti), in ordine di inizio, con i link in memoria
 export function lezioniDi(pid){
  const out=[];

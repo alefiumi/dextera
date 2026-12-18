@@ -167,6 +167,12 @@ def main():
     if err: raise SystemExit('docs/corso-standard-aba non valido:\n  ' + '\n  '.join(err[:30]))
     for tipo, obj in out:
         testi.scrivi_file(tipo, obj); print(f"scritto testi/{tipo}.json ({len(obj['voci'])} quesiti, {len(obj['satelliti'])} satelliti)")
+    # v0.236.0 (fase 11): prove della galassia (simulazione 1, simulazione 2, prova finale) da prove.json, scritto da build_prove.py
+    pv = os.path.join(SRC, 'prove.json')
+    if os.path.exists(pv):
+        PV = json.load(open(pv)); tp = os.path.join(ROOT, 'testi', 'prove-aba.json')
+        json.dump(PV, open(tp, 'w'), ensure_ascii=False, indent=1); open(tp, 'a').write('\n')
+        print(f"scritto testi/prove-aba.json ({', '.join(p['nome'] for p in PV['prove'].values())})")
     # content/mappa.json: corsi aba-* in fondo all'array «corsi» (l'ultima chiave del file), scritti come in importa_struttura.py
     # (dump_mappa); il resto del file resta com'è, carattere per carattere
     from importa_struttura import dump_mappa

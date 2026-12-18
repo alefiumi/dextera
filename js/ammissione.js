@@ -22,6 +22,9 @@ const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Ma
 const LET='ABCD';
 let exitTo=()=>{};export const setAmmExit=f=>{exitTo=f;};
 const U=()=>S.luiss||(S.luiss={prove:{}});
+const galNome=()=>(P.percorsiCat().find(x=>x.id===P.percorsoId())||{}).nome||'Test di ammissione LUISS';
+const opzTxt=p=>{const [a,b]=p.opz||[3,4];return a===b?`${a} opzioni`:b-a===1?`${a} o ${b} opzioni`:`da ${a} a ${b} opzioni`;};
+export {opzTxt};
 // corso delle prove: quello aperto se è della LUISS o del Corso Standard ABA (Test di partenza comune), altrimenti il corso LUISS
 const corsoL=()=>{const c=P.ready()&&P.corso();return c&&P.stileLuiss(c)&&c.prove?c:app.MAPPA?.corsi.find(P.isLuiss)||null;};
 
@@ -48,15 +51,20 @@ export function qBody(Q){
 
 /* ---------- prove disponibili ---------- */
 // prove del corso LUISS con i quesiti presenti sul telefono: [{id, nome, n, sec}]
+// v0.236.0 (fase 11, Corso Standard ABA): una prova può avere lezione (si apre alla fine di quella lezione dal vivo, P.provaCal), sat e ar
+// (satellite e area di ogni quesito, in parallelo con ids: i quesiti LUISS riusati hanno il satellite della galassia, non quello della LUISS)
 export function prove(){
  const c=corsoL();if(!c||!c.prove)return [];
  const Rs=R();
- return Object.entries(c.prove).map(([id,p])=>{const ids=(p.ids||[]).filter(k=>P.qz(k));return {id,nome:p.nome||id,ids,n:ids.length,sec:ids.length*Rs.minuti*60/Rs.domande};}).filter(p=>p.n>0);
+ return Object.entries(c.prove).map(([id,p])=>{const j=(p.ids||[]).map((k,i)=>i).filter(i=>P.qz(p.ids[i])),ids=j.map(i=>p.ids[i]);
+  const on=ids.map(k=>(P.qz(k).o||[]).length);
+  return {id,nome:p.nome||id,ids,sat:j.map(i=>p.sat?.[i]||null),ar:j.map(i=>p.ar?.[i]||null),lezione:+p.lezione||0,apre:P.provaCal(p),
+   opz:[Math.min(...on),Math.max(...on)],n:ids.length,sec:ids.length*Rs.minuti*60/Rs.domande};}).filter(p=>p.n>0);
 }
 export const ultima=id=>(U().prove?.[id]||[]).at(-1)||null;
 export function startAmm(id){
- const p=prove().find(x=>x.id===id);if(!p)return false;
- const slots=p.ids.map(sid=>{const Q=P.qz(sid);return {sid,ps:{tipo:'test',id:'prova.'+id},sat:P.satById(Q.sat)||null,satId:Q.sat};});
+ const p=prove().find(x=>x.id===id);if(!p||p.apre)return false;
+ const slots=p.ids.map((sid,j)=>{const Q=P.qz(sid),si=p.sat[j]||Q.sat;return {sid,ps:{tipo:'test',id:'prova.'+id},sat:P.satById(si)||null,satId:si,ar:p.ar[j]||null};});
  const opts=slots.map(x=>{const Q=P.qz(x.sid),o=Q.o||[],f=Array.isArray(Q.f)&&Q.f.length===o.length?Q.f:o.map((_,i)=>i);return f.map(i=>({id:String(i),label:o[i]}));});
  app.L={kind:'amm',screen:'intro',prova:p,slots,opts,ans:slots.map(()=>null),t:slots.map(()=>0),i:0,at:0,end:0,extra:0,xp0:S.xp,cur:null,tab:'path',
   si:0,pres:new Set(),presAt:{},wrong:[],up:[]};
@@ -114,9 +122,9 @@ function intro(L){
  const Rs=R(),p=L.prova,last=ultima(p.id),mm=s=>Math.round(s/60),part=p.id==='partenza';
  const ex=[0,...(Rs.extra||[])];
  $('panel').innerHTML=`<div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: torna alla galassia" title="Torna alla galassia"><span aria-hidden="true">‹</span> Indietro</button></div>
-  <div class="q" id="lq" tabindex="-1"><small>Galassia «Test di ammissione LUISS»</small><br><b>${esc(p.nome)}</b></div>
+  <div class="q" id="lq" tabindex="-1"><small>Galassia «${esc(galNome())}»</small><br><b>${esc(p.nome)}</b></div>
   ${part?'<p>Una fotografia del tuo punto di partenza, non un voto: alla fine vedi come vai in ogni area e da quale satellite conviene cominciare.</p>':''}
-  <ul><li>${p.n} quesiti a risposta multipla (3 o 4 opzioni, una sola giusta), ${mm(p.sec)} minuti in tutto.</li>
+  <ul><li>${p.n} quesiti a risposta multipla (${opzTxt(p)}, una sola giusta), ${mm(p.sec)} minuti in tutto.</li>
   <li>Risposta giusta: +${num(Rs.giusta)} · sbagliata: ${num(Rs.sbagliata)} · non data: ${num(Rs.vuota)}.</li>
   ${Rs.solo_avanti?'<li>Solo in avanti: un quesito lasciato non si riprende. Prima dell\'invio vedi il riepilogo; a tempo scaduto la prova si invia da sola.</li>':'<li>Puoi tornare indietro ai quesiti già visti.</li>'}
   <li>Carta e penna sì, calcolatrice no.</li>
@@ -140,7 +148,7 @@ function check(L){
 }
 
 /* ---------- invio e resoconto ---------- */
-const areaOf=(Q,x)=>Q.ar||P.planetOf(x.sat)?.nome||'Altro';
+const areaOf=(Q,x)=>x.ar||Q.ar||P.planetOf(x.sat)?.nome||'Altro';
 function finish(L,late){
  stopT();if(L.screen==='end')return;
  if(L.screen==='q')leaveQ(L);
@@ -166,7 +174,7 @@ function results(L){
  const rowsT=[...s.ty.entries()].sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([t,m])=>`<tr><th scope="row">${esc(t)}</th><td>${m.ok} su ${m.n}</td></tr>`).join('');
  // satelliti da studiare: quelli delle aree sotto il 60%, prima i giocabili
  const satIds=[...new Set([...s.per.values()].filter(m=>m.ok/m.n<.6).flatMap(m=>[...m.sats]))];
- const all=corsoL()?.pianeti.flatMap(p=>p.satelliti)||[],sats=satIds.map(id=>all.find(x=>x.id===id)).filter(Boolean);
+ const all=corsoL()?.pianeti.flatMap(p=>p.satelliti)||[],sats=satIds.map(id=>all.find(x=>x.id===id)||P.satById(id)).filter(Boolean);
  const play=sats.filter(x=>!x.in_arrivo&&P.satById(x.id)),arr=sats.filter(x=>x.in_arrivo);
  const per=Rs.ritmo*(1+L.extra/100);
  const item=(x,j)=>{const Q=P.qz(x.sid),a=L.ans[j],r=L.res[j],o=a===null?null:Q.o[+a],ts=Math.round(L.t[j]/1000),slow=ts>per*2;

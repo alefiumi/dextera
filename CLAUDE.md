@@ -11,7 +11,7 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-aba/piano-codice.md`): fasi 1–10 su main (v0.225.0–v0.234.0) e fase 12 di chiusura come v0.235.0 (informativa del 18/12/2026, `PRIVACY_V='2026-12-18'`: tutti riaccettano al primo accesso). **La fase 11 (simulazione 1, simulazione 2, prova finale) aspetta i contenuti delle prove dalla revisione pedagogica.** Controllato nel database (18/12/2026, in sola lettura): i file SQL delle fasi 2–10 risultano già applicati; la galassia `aba-test-docente` nella bozza ha ancora i 13 nodi della copia LUISS (l'importazione della fase 1 non è fatta); nessuna lezione nel calendario, nessun reel né video delle schede; un prodotto con «Sblocca i sistemi». Le prove sull'app vera sono nell'elenco ordinato qui sotto. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-aba/piano-codice.md`): fasi 1–10 su main (v0.225.0–v0.234.0), fase 12 di chiusura come v0.235.0 (informativa del 18/12/2026, `PRIVACY_V='2026-12-18'`: tutti riaccettano al primo accesso) e **fase 11 come v0.236.0** (simulazione 1, simulazione 2 e prova finale composte con i quesiti già approvati, perché la revisione pedagogica non ha scritto prove a parte: l'autore ha detto «la revisione va bene, procedi»; da rileggere). Controllato nel database (18/12/2026, in sola lettura): i file SQL delle fasi 2–10 risultano già applicati; la galassia `aba-test-docente` nella bozza ha ancora i 13 nodi della copia LUISS (l'importazione della fase 1 non è fatta); nessuna lezione nel calendario, nessun reel né video delle schede; un prodotto con «Sblocca i sistemi». Le prove sull'app vera sono nell'elenco ordinato qui sotto. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
@@ -49,7 +49,10 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
       almeno l'80%»; «Scarica i miei dati» con `leggi_e_guarda_visti` e `calendario_delle_lezioni` (senza link).
   11. **Informativa** (fase 12): al primo accesso dopo la v0.235.0 compare «Informativa e termini sono cambiati» (anche sull'app installata,
       tornando in primo piano); accettata, non ricompare.
-  12. Quando la revisione pedagogica manda le tre prove: fase 11 (simulazioni 1 e 2, prova finale in `js/ammissione.js`).
+  12. **Prove della galassia** (fase 11, v0.236.0, niente SQL): con un account studente della classe, nel riquadro di un sistema ABA, prima della
+      fine della lezione 16 «🔒 Simulazione 1 · Si apre alla fine della lezione dal vivo 16, il …»; dopo, «Inizia la prova», 50 quesiti, resoconto
+      per area con «Studia …»; simulazione 2 dopo la lezione 19, prova finale dopo la lezione 20 («Apri in anticipo» della lezione apre anche la
+      prova). Rileggere le tre prove (`docs/corso-standard-aba/prove.json`).
 - Pagamenti:
   1. Satispay in Sandbox: chiedere il codice di prova a Satispay, poi «Collega Satispay» e «Paga con Satispay» (passi sotto).
   2. PayPal in Sandbox: tutto pronto, manca solo la prova (passi sotto).
@@ -2517,9 +2520,23 @@ sessione «Revisione pedagogica e UX».
   frequenza con L1 escluso e lezioni future) e `visti_app.mjs` (Chrome, 27: copia dal server, carosello fino in fondo e invio, niente reinvii,
   Profilo prima e oltre l'80%, LUISS senza riquadro, senza file SQL, senza account, «Scarica i miei dati», gestionale con colonna, ordine,
   filtro, modulo e senza file); passano `permessi_corso_rls.mjs` (60), `carosello.mjs` e `calendario_app.mjs`.
-- **Fase 11, prove della galassia: in attesa.** Simulazione 1, simulazione 2 (senza probabilità) e prova finale nel motore di `js/ammissione.js`
-  (voci in `prove` di `content/aba.json`, aperte dopo la lezione dell'ultimo argomento che contengono). Si fa quando la revisione pedagogica
-  (`local_4e997a98-…`) scrive i contenuti in `docs/corso-standard-aba/`; il 18/12/2026 non ci sono ancora.
+- **Fase 11, prove della galassia (v0.236.0, contenuti 57, `app_min` 0.236.0, niente SQL)**. La revisione pedagogica non ha scritto prove a
+  parte; l'autore (18/12/2026, «la revisione va bene, procedi») ha lasciato comporle con i quesiti già approvati. `docs/corso-standard-aba/build_prove.py`
+  scrive `prove.json` (fonte delle prove, si rilegge e si corregge lì): tre prove da 50 quesiti (75 minuti), quesiti dei passi 2–3 (prima il 3),
+  nessun quesito in due prove, mai quesiti sulla probabilità, niente quesiti di «Regole, tempi e punteggio», aree in alternanza come nel Test di
+  partenza, scelta fissa (seme). **Simulazione 1** (`sim1`, dopo la lezione 16): verbale 25 (lezioni 12–13) e quantitativo 25 (14–16);
+  **Simulazione 2** (`sim2`, dopo la 19): verbale 13, quantitativo 13, logica 12, dati 12; **Prova finale** (`finale`, dopo la 20): verbale 15 (con
+  valutazioni e distrattori), quantitativo 12, logica 12, dati 11. Rilanciare lo script rifà le prove (le cambia): solo per rifarle. Ogni quesito
+  ha `sat` (satellite della galassia: i quesiti LUISS riusati non hanno il satellite della LUISS) e `area` (nome del sistema). `importa_aba.py` copia
+  il file in `testi/prove-aba.json`; `aba()` in `testi.py` controlla (quesiti nei passi 2–3 della galassia, mai in due prove) e scrive in
+  `content/aba.json → prove` `{nome, lezione, ids, sat, ar}` accanto al Test di partenza. App: `aperturaProva(pid, n)` in `js/calendario.js` (fine
+  della lezione dal vivo N, o «Apri in anticipo» se prima; stesse regole senza blocco di `apertura()`: senza account, senza calendario, staff,
+  docente, nessuna classe della galassia, lezione non nel calendario) e `P.provaCal(p)` in `js/percorso.js`; `prove()` di `js/ammissione.js` dà
+  `lezione`, `apre`, `sat`, `ar`, `opz`; `startAmm` rifiuta una prova chiusa; area del resoconto da `ar`, «Studia …» anche sui satelliti di un altro
+  sistema (`P.satById`); introduzione con il nome della galassia e il numero di opzioni contato dai quesiti. `ammCard()` in `js/path.js`: «🔒 Si apre
+  alla fine della lezione dal vivo 16, il 03/02 alle 17:30» con il pulsante spento, poi «Sugli argomenti fino alla lezione 16»; «Le simulazioni
+  complete arriveranno qui» solo se c'è il solo Test di partenza (galassia LUISS invariata). Prova `fase11/prove.mjs` nella cartella delle note
+  `local_342517b4-…` (Chrome, 26).
 - **Fase 12, chiusura (v0.235.0, niente SQL).** `privacy.html` versione del 18/12/2026 (`PRIVACY_V='2026-12-18'` in `js/account.js`): righe nuove
   nel punto 3 su lezioni dal vivo (calendario, link della live da 30 minuti prima, registrazione dopo la fine, promemoria, copia sul telefono senza
   link, .ics fatto sul dispositivo, videoconferenza del servizio scelto dalla scuola), «Leggi e guarda» letti e frequenza per l'attestato (chi la

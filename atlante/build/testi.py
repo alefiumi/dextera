@@ -416,9 +416,33 @@ def aba():
                 piu.setdefault(s_['id'], {}).setdefault(3 if x['p'] == 3 else 2, []).append(q)
     P = LQ.get('prove', {}).get('partenza')
     if not P: err.append('content/luiss.json: manca il Test di partenza')
+    prove = {'partenza': P}
+    # v0.236.0 (fase 11): simulazione 1, simulazione 2 e prova finale (testi/prove-aba.json, da docs/corso-standard-aba/build_prove.py):
+    # ids, satellite e area di ogni quesito e la lezione dopo cui si apre; i quesiti devono stare nei passi 2–3 di un satellite della galassia
+    pa = os.path.join(TESTI, 'prove-aba.json')
+    if os.path.exists(pa):
+        nei_passi = {}
+        for t in ABA:
+            for v in file_intero(t).get('voci') or []:
+                if v.get('passo') in (2, 3): nei_passi['q.' + v['id']] = v.get('sat')
+        for s_, d in piu.items():
+            for q in d.get(2, []) + d.get(3, []): nei_passi[q] = s_
+        visti = set()
+        for pid, pr in json.load(open(pa))['prove'].items():
+            xs = pr.get('quesiti') or []
+            if not re.match(r'^[a-z0-9]{2,20}$', pid) or pid == 'partenza': err.append(f'prove-aba: id «{pid}» non valido'); continue
+            if not str(pr.get('nome') or '').strip() or not isinstance(pr.get('lezione'), int) or not xs: err.append(f'prove-aba: {pid} senza nome, lezione o quesiti'); continue
+            for x in xs:
+                q = x.get('id')
+                if q not in nei_passi: err.append(f'prove-aba: {pid} usa {q}, che non è nei passi della galassia')
+                if q in visti: err.append(f'prove-aba: {q} è in due prove')
+                visti.add(q)
+                if not x.get('sat') or not x.get('area'): err.append(f'prove-aba: {pid}, {q} senza satellite o area')
+            prove[pid] = {'nome': pr['nome'], 'lezione': pr['lezione'], 'ids': [x['id'] for x in xs],
+                          'sat': [x['sat'] for x in xs], 'ar': [x['area'] for x in xs]}
     if err: raise SystemExit('testi/aba non valido:\n  ' + '\n  '.join(err[:30]))
     return quiz([c['id'] for c in corsi], ABA, r'^aba\.[a-z0-9]{2,20}\.\d{2}$', lambda i: 'q.' + i, PASSI_ABA, 'Corso Standard ABA', nopt=(3, 4, 5),
-                extra={'leggi': leggi, 'strategie': strategie, 'prove': {'partenza': P}}, piu=piu, concetto1=False)
+                extra={'leggi': leggi, 'strategie': strategie, 'prove': prove}, piu=piu, concetto1=False)
 
 def quiz(cid, tipi, id_re, qid, nomi, label, nopt=(5,), extra=None, piu=None, concetto1=True):
     """content/<mappa → corso → quiz>: quesiti e passi dei satelliti di un corso a quiz della mappa (Test UCBM, corsi MCB).

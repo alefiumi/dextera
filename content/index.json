@@ -1,6 +1,6 @@
 {
- "version": 56,
- "app_min": "0.225.0",
+ "version": 57,
+ "app_min": "0.236.0",
  "modules": [
   "corpo",
   "cervello",

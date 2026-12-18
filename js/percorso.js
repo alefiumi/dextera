@@ -14,7 +14,7 @@ import {fleetGain,fleetContrib,fleetXp} from './flotta.js';
 import {flaggedIds} from './segnala.js';
 import {vedoRiservato,riservatoNo,aggiornaMarchio,vistaEnte} from './enti.js';
 import {corsoSbloccato} from './sblocchi.js';
-import {apertura,ora} from './calendario.js';
+import {apertura,aperturaProva,ora} from './calendario.js';
 
 export const R=()=>app.REGOLE;
 export const ready=()=>!!(app.MAPPA&&app.REGOLE&&app.PERCORSO&&app.LEZ&&app.MODS.corpo);
@@ -317,6 +317,8 @@ export function stepDone(ps){
    satellite (il suo passo 1); pianeti e sistemi sono chiusi se tutti i loro satelliti lo sono (pianetaCal, corsoCal: 0 = aperto). */
 export const calSat=sat=>{const n=+sat?.lezione;return n?apertura(percorsoId(),n):null;};
 export const passoCal=(sat,ps)=>{const a=calSat(sat);if(!a)return 0;const at=passi(sat).indexOf(ps)<=0?a.p1:a.p23;return ora()>=at?0:at;};
+// v0.236.0: prova della galassia (p.lezione): 0 = aperta, altrimenti quando si apre (ms, Infinity = lezione senza data)
+export const provaCal=p=>{const n=+p?.lezione;if(!n)return 0;const t=aperturaProva(percorsoId(),n);return t===null||ora()>=t?0:t;};
 export const satCal=sat=>{const a=calSat(sat);return a&&ora()<a.p1?a.p1:0;};
 export const pianetaCal=pl=>{const L=satelliti(pl);if(!L.length)return 0;const t=L.map(satCal);return t.every(x=>x>0)?Math.min(...t):0;};
 export const corsoCal=c=>{const L=pianeti(c);if(!L.length)return 0;const t=L.map(pianetaCal);return t.every(x=>x>0)?Math.min(...t):0;};

@@ -80,12 +80,16 @@ function simCard(C){
 function ammCard(C){
  if(!P.stileLuiss(C))return '';
  const pr=prove(),Rs={minuti:75,domande:50,...(P.R().luiss?.simulazione||{})};
- const cards=pr.map(p=>{const l=ultima(p.id),mm=Math.round(p.sec/60);
-  return `<div class="card info exam"><div class="kick">${p.id==='partenza'?'Da dove parti':'Simulazione'}</div><h2>${esc(p.nome)}</h2>
-   <p class="mut">${p.n} quesiti, ${mm} minuti, ${Rs.solo_avanti===false?'':'solo in avanti, '}+1 / ${String(Rs.sbagliata??-.25).replace('.',',').replace('-','−')} / 0.${p.id==='partenza'?' Una fotografia per area, non un voto: fallo prima di cominciare i satelliti.':''} Sempre aperta.</p>
+ // v0.236.0 (fase 11): simulazioni e prova finale del Corso Standard ABA si aprono alla fine della loro lezione dal vivo (p.apre)
+ const cards=pr.map(p=>{const l=ultima(p.id),mm=Math.round(p.sec/60),part=p.id==='partenza',chiusa=!!p.apre;
+  const kick=part?'Da dove parti':p.id==='finale'?'Prova finale':'Simulazione';
+  const quando=p.lezione?(chiusa?` 🔒 Si apre alla fine della lezione dal vivo ${p.lezione}, ${esc(apreTxt(p.apre))}.`:` Sugli argomenti fino alla lezione ${p.lezione}.`):' Sempre aperta.';
+  return `<div class="card info exam${chiusa?' chiusa':''}"><div class="kick">${kick}</div><h2>${chiusa?'<span aria-hidden="true">🔒</span> ':''}${esc(p.nome)}</h2>
+   <p class="mut">${p.n} quesiti, ${mm} minuti, ${Rs.solo_avanti===false?'':'solo in avanti, '}+1 / ${String(Rs.sbagliata??-.25).replace('.',',').replace('-','−')} / 0.${part?' Una fotografia per area, non un voto: fallo prima di cominciare i satelliti.':''}${quando}</p>
    ${l?`<p class="pn">Ultima: ${String(l.pt).replace('.',',')} punti su ${l.n} (${esc(P.itDate(l.d))})</p>`:''}
-   <button class="btn" data-p="amm" data-id="${esc(p.id)}">${l?'Rifai':'Inizia'} ${p.id==='partenza'?'il test':'la prova'}</button></div>`;}).join('');
- return cards+`<div class="card info"><p class="mut"><small>Preparazione di Dextera, non prodotta né approvata da LUISS. Le simulazioni complete «stile LUISS» arriveranno qui.${(()=>{const A=P.pianetiArrivo(C);return A.length?` In arrivo anche ${A.length===1?'il pianeta':'i pianeti'} ${esc(A.map(x=>x.nome).join(', '))}.`:'';})()} Materiali ufficiali: <a href="${LINK_UFFICIALE}" target="_blank" rel="noopener">pagina di preparazione al test</a>.</small></p></div>`;
+   ${chiusa?`<button class="btn" disabled aria-disabled="true">${esc(p.nome)}: non ancora aperta</button>`:`<button class="btn" data-p="amm" data-id="${esc(p.id)}">${l?'Rifai':'Inizia'} ${part?'il test':'la prova'}</button>`}</div>`;}).join('');
+ const solo=pr.every(p=>p.id==='partenza');
+ return cards+`<div class="card info"><p class="mut"><small>Preparazione di Dextera, non prodotta né approvata da LUISS.${solo?' Le simulazioni complete «stile LUISS» arriveranno qui.':''}${(()=>{const A=P.pianetiArrivo(C);return A.length?` In arrivo anche ${A.length===1?'il pianeta':'i pianeti'} ${esc(A.map(x=>x.nome).join(', '))}.`:'';})()} Materiali ufficiali: <a href="${LINK_UFFICIALE}" target="_blank" rel="noopener">pagina di preparazione al test</a>.</small></p></div>`;
 }
 // nome del percorso aperto (catalogo di index.json)
 const pName=()=>(P.percorsiCat().find(x=>x.id===P.percorsoId())||{nome:app.PERCORSO?.nome||'Percorso completo'}).nome;

@@ -1,0 +1,775 @@
+{
+ "version": 1,
+ "galassia": "aba-test-docente",
+ "nota": "Prove della galassia del Corso Standard ABA (fase 11), composte da build_prove.py con i quesiti già approvati dei passi 2 e 3. Ogni prova si apre alla fine della lezione dal vivo «lezione» (per chi non ha il calendario: sempre aperta). Quesiti scritti per Dextera: da verificare con un docente.",
+ "prove": {
+  "sim1": {
+   "nome": "Simulazione 1",
+   "lezione": 16,
+   "quesiti": [
+    {
+     "id": "q.luiss.br.30",
+     "sat": "aba-comprendere",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.eqz.13",
+     "sat": "aba-equazioni",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.tema.06",
+     "sat": "aba-tema",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.calc.26",
+     "sat": "aba-equivalenze",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.vf.23",
+     "sat": "aba-vf",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.calc.22",
+     "sat": "aba-numeri",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.br.22",
+     "sat": "aba-cancellazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.perc.09",
+     "sat": "aba-percentuali",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.det.18",
+     "sat": "aba-dettagli",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.cnt.12",
+     "sat": "aba-conteggi",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.br.27",
+     "sat": "aba-modali",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.cos.12",
+     "sat": "aba-costi",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.vf.21",
+     "sat": "aba-comprendere",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.prob.12",
+     "sat": "aba-lavoro",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.br.21",
+     "sat": "aba-tema",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.prob.29",
+     "sat": "aba-moto",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.vf.28",
+     "sat": "aba-vf",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.pbe.07",
+     "sat": "aba-pbequazioni",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.canc.06",
+     "sat": "aba-cancellazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.geo.24",
+     "sat": "aba-figure",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.det.17",
+     "sat": "aba-dettagli",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.geo.21",
+     "sat": "aba-pitagora",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.br.29",
+     "sat": "aba-modali",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.geo.28",
+     "sat": "aba-rette",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.vf.22",
+     "sat": "aba-comprendere",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.sol.10",
+     "sat": "aba-solidi",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.tema.07",
+     "sat": "aba-tema",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.eqz.14",
+     "sat": "aba-equazioni",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.vf.29",
+     "sat": "aba-vf",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.equ.13",
+     "sat": "aba-equivalenze",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.canc.09",
+     "sat": "aba-cancellazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.calc.23",
+     "sat": "aba-numeri",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.br.23",
+     "sat": "aba-dettagli",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.prob.30",
+     "sat": "aba-percentuali",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.vf.27",
+     "sat": "aba-modali",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.cnt.13",
+     "sat": "aba-conteggi",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.vf.05",
+     "sat": "aba-comprendere",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.cos.15",
+     "sat": "aba-costi",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.tema.08",
+     "sat": "aba-tema",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.prob.06",
+     "sat": "aba-lavoro",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.vf.26",
+     "sat": "aba-vf",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.mot.08",
+     "sat": "aba-moto",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.canc.07",
+     "sat": "aba-cancellazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.pbe.09",
+     "sat": "aba-pbequazioni",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.br.25",
+     "sat": "aba-dettagli",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.fig.04",
+     "sat": "aba-figure",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.br.28",
+     "sat": "aba-modali",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.geo.30",
+     "sat": "aba-pitagora",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.br.06",
+     "sat": "aba-comprendere",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.ret.08",
+     "sat": "aba-rette",
+     "area": "Ragionamento quantitativo"
+    }
+   ]
+  },
+  "sim2": {
+   "nome": "Simulazione 2",
+   "lezione": 19,
+   "quesiti": [
+    {
+     "id": "q.luiss.vf.03",
+     "sat": "aba-comprendere",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.calc.27",
+     "sat": "aba-equazioni",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.cond.30",
+     "sat": "aba-necessaria",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.lin.09",
+     "sat": "aba-lineari",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.br.04",
+     "sat": "aba-tema",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.equ.14",
+     "sat": "aba-equivalenze",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.sil.07",
+     "sat": "aba-sillogismi",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.tab.12",
+     "sat": "aba-tabelle",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.vf.30",
+     "sat": "aba-vf",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.calc.21",
+     "sat": "aba-numeri",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.suf.09",
+     "sat": "aba-sufficiente",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.tor.11",
+     "sat": "aba-torta",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.br.24",
+     "sat": "aba-cancellazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.calc.24",
+     "sat": "aba-percentuali",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.neg.23",
+     "sat": "aba-analogie",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.30",
+     "sat": "aba-lineari",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.br.01",
+     "sat": "aba-dettagli",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.cnt.11",
+     "sat": "aba-conteggi",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.neg.06",
+     "sat": "aba-negazioni",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.tab.16",
+     "sat": "aba-tabelle",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.br.26",
+     "sat": "aba-modali",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.cos.13",
+     "sat": "aba-costi",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.ord.09",
+     "sat": "aba-ordinamenti",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.22",
+     "sat": "aba-torta",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.br.14",
+     "sat": "aba-comprendere",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.lav.05",
+     "sat": "aba-lavoro",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.cond.24",
+     "sat": "aba-necessaria",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.21",
+     "sat": "aba-lineari",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.aba.tema.05",
+     "sat": "aba-tema",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.prob.24",
+     "sat": "aba-moto",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.cond.25",
+     "sat": "aba-sillogismi",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.28",
+     "sat": "aba-tabelle",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.vf.25",
+     "sat": "aba-vf",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.prob.17",
+     "sat": "aba-pbequazioni",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.cond.28",
+     "sat": "aba-sufficiente",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.tor.12",
+     "sat": "aba-torta",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.aba.canc.08",
+     "sat": "aba-cancellazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.geo.23",
+     "sat": "aba-figure",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.neg.25",
+     "sat": "aba-analogie",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.23",
+     "sat": "aba-lineari",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.br.11",
+     "sat": "aba-dettagli",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.pit.04",
+     "sat": "aba-pitagora",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.neg.21",
+     "sat": "aba-negazioni",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.29",
+     "sat": "aba-tabelle",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.br.19",
+     "sat": "aba-modali",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.geo.27",
+     "sat": "aba-rette",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.ord.10",
+     "sat": "aba-ordinamenti",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.tor.10",
+     "sat": "aba-torta",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.br.05",
+     "sat": "aba-comprendere",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.sol.11",
+     "sat": "aba-solidi",
+     "area": "Ragionamento quantitativo"
+    }
+   ]
+  },
+  "finale": {
+   "nome": "Prova finale",
+   "lezione": 20,
+   "quesiti": [
+    {
+     "id": "q.aba.distr.09",
+     "sat": "aba-distrattori",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.calc.28",
+     "sat": "aba-equazioni",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.cond.27",
+     "sat": "aba-necessaria",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.25",
+     "sat": "aba-lineari",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.aba.val.47",
+     "sat": "aba-valutazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.calc.07",
+     "sat": "aba-equivalenze",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.cond.26",
+     "sat": "aba-sillogismi",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.tab.15",
+     "sat": "aba-tabelle",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.aba.distr.08",
+     "sat": "aba-distrattori",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.calc.30",
+     "sat": "aba-numeri",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.cond.22",
+     "sat": "aba-sufficiente",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.01",
+     "sat": "aba-torta",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.aba.val.62",
+     "sat": "aba-valutazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.calc.29",
+     "sat": "aba-percentuali",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.neg.24",
+     "sat": "aba-analogie",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.lin.10",
+     "sat": "aba-lineari",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.aba.distr.10",
+     "sat": "aba-distrattori",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.cnt.10",
+     "sat": "aba-conteggi",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.neg.07",
+     "sat": "aba-negazioni",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.27",
+     "sat": "aba-tabelle",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.aba.val.49",
+     "sat": "aba-valutazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.cos.11",
+     "sat": "aba-costi",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.neg.29",
+     "sat": "aba-ordinamenti",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.11",
+     "sat": "aba-torta",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.vf.07",
+     "sat": "aba-comprendere",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.prob.11",
+     "sat": "aba-lavoro",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.cond.21",
+     "sat": "aba-necessaria",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.05",
+     "sat": "aba-lineari",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.aba.tema.03",
+     "sat": "aba-tema",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.mot.07",
+     "sat": "aba-moto",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.cond.06",
+     "sat": "aba-sillogismi",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.tab.11",
+     "sat": "aba-tabelle",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.vf.24",
+     "sat": "aba-vf",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.prob.18",
+     "sat": "aba-pbequazioni",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.suf.08",
+     "sat": "aba-sufficiente",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.luiss.graf.12",
+     "sat": "aba-torta",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.aba.canc.05",
+     "sat": "aba-cancellazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.geo.22",
+     "sat": "aba-figure",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.aba.ana.04",
+     "sat": "aba-analogie",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.lin.07",
+     "sat": "aba-lineari",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.br.03",
+     "sat": "aba-dettagli",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.pit.05",
+     "sat": "aba-pitagora",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.neg.22",
+     "sat": "aba-negazioni",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.tab.14",
+     "sat": "aba-tabelle",
+     "area": "Interpretazione dei dati"
+    },
+    {
+     "id": "q.luiss.br.18",
+     "sat": "aba-modali",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.geo.07",
+     "sat": "aba-rette",
+     "area": "Ragionamento quantitativo"
+    },
+    {
+     "id": "q.luiss.neg.30",
+     "sat": "aba-ordinamenti",
+     "area": "Deduzione logica"
+    },
+    {
+     "id": "q.aba.distr.11",
+     "sat": "aba-distrattori",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.aba.val.58",
+     "sat": "aba-valutazioni",
+     "area": "Ragionamento verbale"
+    },
+    {
+     "id": "q.luiss.br.16",
+     "sat": "aba-comprendere",
+     "area": "Ragionamento verbale"
+    }
+   ]
+  }
+ }
+}

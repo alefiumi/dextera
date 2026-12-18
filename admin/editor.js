@@ -11,6 +11,7 @@ import {apriSchede,schedeHtml,schedeClick} from './schede.js';
 import {applica,indice,copiaOrigine} from '../js/struttura.js';
 import {usaFonte,universeSvg,systemSvg,planetSvg,setUbox,mapFocus} from '../js/mappa-disegno.js';
 import {wireMap,zoomBar,forgetMap} from '../js/mapnav.js';
+import {startTour,tourOpen} from '../js/guida.js';
 let H=null; // {V, esc, render, status, say}
 export const initEditor=h=>{H=h;};
 const E=()=>H.V.ed||(H.V.ed={gal:'',lvl:'galassia',c:'',p:'',s:'',mode:'mappa',sel:''});
@@ -176,6 +177,7 @@ export function editorHtml(){
  const V=H.V,esc=H.esc,e=E();
  const head=`<div class="box" aria-labelledby="ed-t"><h2 id="ed-t">🪄 Editor delle galassie</h2>
   <p class="small mut">La galassia come la vede lo studente, con le modifiche della bozza e tutto aperto. Sotto ogni livello c'è il successivo: galassia → sistema → pianeta → satellite → passi. Le modifiche vanno nella stessa bozza della Struttura e si pubblicano con «Pubblica».</p>
+  <div class="row"><button type="button" class="btn" data-a="gxguida">❓ Come funziona</button></div>
   ${corsoModo()?'<p class="small">Con il tuo permesso cambi i contenuti dei satelliti (schede di «Leggi e guarda», strategia, video delle schede) delle galassie del tuo ente o delle tue classi; la struttura la cambia l\'amministratore.</p>':''}
   ${pronta()&&corsoModo()?`<div class="row"><button type="button" class="btn acc" data-a="gxpubc">Pubblica i contenuti di questa galassia…</button></div>`:''}
   ${pronta()&&!corsoModo()?`<div class="row"><span class="small mut" id="gxbz">${rowsOf().length?`Nella bozza: ${rowsOf().length} ${rowsOf().length===1?'modifica':'modifiche'} da pubblicare.`:'La bozza è uguale alla versione in uso.'}</span><button type="button" class="btn acc" data-a="sxpub"${rowsOf().length?'':' disabled'}>Pubblica…</button></div>`:''}`;
@@ -188,8 +190,28 @@ export function editorHtml(){
   ${S().lg?schedeHtml():`<div class="edcols"><section class="box edmain" aria-label="Galassia">${e.mode==='mappa'?briciole()+mappa():elenco()}</section>${pannello()}</div>`}`;
 }
 // dopo il disegno: navigazione della mappa (pizzico, rotella, pulsanti dello zoom)
+/* ---------- guida a fumetti dell'editor (E6, v0.248.0, motore in ../js/guida.js) ----------
+   Parte da sola la prima volta che si apre l'editor (dextera-guida-editor {v, t, come}); «❓ Come funziona» la rifà. Passi diversi per il
+   modo «solo contenuti» e per il super (impostazioni). Un elemento che non si vede diventa una scheda al centro. */
+const GUIDA_ED_V=1,GKEY='dextera-guida-editor';
+function guidaEd(come){
+ if(tourOpen())return;const c=corsoModo(),sup=H.V.super&&!c;
+ const steps=[
+  {ic:'🪄',t:'L\'editor delle galassie',el:'#ed-t',x:c?'Qui cambi i contenuti dei satelliti delle galassie del tuo ente o delle tue classi: schede di «Leggi e guarda», video, domande e strategia.':'Qui vedi e cambi una galassia come la vede lo studente: sistemi, pianeti, satelliti, passi e i loro contenuti. Tutto va nella stessa bozza della Struttura.'},
+  {ic:'🌌',t:'La galassia',el:'#gxgal',x:'Scegli la galassia da cambiare.'},
+  {ic:'🗺',t:'Mappa o elenco',el:'[data-a=gxmode][data-v=mappa]',x:'Sulla <b>mappa</b> tocchi i corpi celesti come nell\'app (pizzico e rotella per lo zoom); l\'<b>elenco</b> mostra tutto ad albero ed è comodo con la tastiera.'},
+  {ic:'📋',t:'Il pannello',el:'.edpan',x:c?'Toccando un satellite qui compaiono i suoi blocchi: <b>＋</b> fra un blocco e l\'altro aggiunge testo, video o domande, ✏️ modifica, trascinando cambi l\'ordine.':'Toccando un elemento qui compaiono i suoi dati: <b>✏️ Modifica</b>, <b>🌀 Nella galassia</b>, <b>＋</b> per aggiungere prima, dopo, dentro o sopra, ↑ ↓ per l\'ordine. Nel satellite i blocchi di contenuto; se l\'elemento è anche in altre galassie, salvando ti chiedo se fare una copia.'},
+  {ic:'🚀',t:'Pubblica',el:c?'[data-a=gxpubc]':'[data-a=sxpub]',x:c?'Le modifiche restano in bozza finché non pubblichi i contenuti della galassia: poi gli studenti le vedono alla prossima apertura dell\'app.':'Le modifiche restano in bozza finché non premi «Pubblica…»: poi gli studenti le vedono alla prossima apertura dell\'app.'},
+  ...(sup?[{ic:'⚙️',t:'Impostazioni dell\'editor',el:'details.edconf summary',x:'Solo tu: quali blocchi compaiono e per chi, i testi d\'aiuto e i modelli pronti.'}]:[]),
+  {ic:'✅',t:'Fatto!',el:'[data-a=gxguida]',x:'Per rivedere questa guida tocca <b>❓ Come funziona</b>.'}];
+ startTour({steps,label:'Guida dell\'editor delle galassie',fallback:()=>document.querySelector('[data-a=gxguida]'),onEnd:why=>{
+  try{localStorage.setItem(GKEY,JSON.stringify({v:GUIDA_ED_V,t:new Date().toISOString(),come:come==='prima'?why:come}));}catch(e){}}});
+}
+const guidaEdVista=()=>{try{return (JSON.parse(localStorage.getItem(GKEY)||'null')?.v||0)>=GUIDA_ED_V;}catch(e){return true;}};
+let guidaAtt=false;
 export function editorDopo(){
- const e=E();document.querySelector('[data-gxconf]')?.addEventListener('toggle',ev=>{e.confAperto=ev.target.open;});if(H.V.tab!=='ed'||e.mode!=='mappa'||!pronta())return;
+ const e=E();
+ if(pronta()&&!guidaAtt&&!guidaEdVista()){guidaAtt=true;setTimeout(()=>{if(H.V.tab==='ed'&&!guidaEdVista()&&!document.querySelector('dialog[open]')&&!S()?.edit&&!S()?.lg)guidaEd('prima');},800);}document.querySelector('[data-gxconf]')?.addEventListener('toggle',ev=>{e.confAperto=ev.target.open;});if(H.V.tab!=='ed'||e.mode!=='mappa'||!pronta())return;
  const m=document.querySelector('.edmap .map');if(!m)return;
  if(e.lvl==='galassia'){const r=m.getBoundingClientRect(),nb=[Math.round(r.width),Math.round(r.height)];
   if(nb[0]>50&&nb[1]>50&&(m.dataset.w!==String(nb[0]))){setUbox(nb);const t=document.createElement('div');t.innerHTML=universeSvg();const s=t.firstElementChild;s.dataset.w=String(nb[0]);m.replaceWith(s);forgetMap('ed:u');return wire(s);}}
@@ -231,6 +253,7 @@ export async function editorClick(a,b){
  else if(a==='gxcdef'){if(!confirm('Rimettere le impostazioni di serie? Si salvano subito.'))return;CF.d=JSON.parse(JSON.stringify(CONF0));e.confAperto=true;H.render();await salvaConf();}
  else if(a==='gxbed'){const L=await apriBlocchi(e.sel);if(!L)return;L.i=L.pv=+b.dataset.i;H.render();document.getElementById('lgtit')?.focus();}
  else if(a==='gxbstr'){const L=await apriBlocchi(e.sel);if(!L)return;H.render();document.getElementById('lgstr')?.focus();}
+ else if(a==='gxguida'){guidaEd('rivista');}
  else if(a==='gxgo'){H.goTab?.(b.dataset.t,{link:true});}
  else if(a==='gxpubc'){if(!confirm('Pubblicare i contenuti dei satelliti di questa galassia? Gli studenti li vedono alla prossima apertura dell\'app con la rete.'))return;
   H.say('Pubblico…');const {data,error}=await rpcN('dextera_admin_struttura_pubblica',{p_nota:null});

@@ -1028,7 +1028,7 @@ document.addEventListener('change',e=>{
 
 document.addEventListener('change',e=>{if(archivioChange(e.target))return;if(V.tab==='ed'){if(e.target.closest?.('#stform')){studiaChange(e.target);return;}if(e.target.form?.id==='reelform'){reelChange(e.target);return;}if(!editorChange(e.target))strutturaChange(e.target);return;} // v0.242.0–v0.243.0: moduli della Struttura nel pannello dell'editor
 if(V.tab==='sch'){if(!corsoSchedeChange(e.target))strutturaChange(e.target);return;} // v0.233.0
- if(V.tab==='cal'&&calendarioChange(e.target))return;if(V.tab==='reel'&&reelChange(e.target))return;if(V.tab==='prod'&&prodottiChange(e.target))return;if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if(V.tab==='pk'&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaChange(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaChange(e.target);});
+ if(V.tab==='cal'&&calendarioChange(e.target))return;if(V.tab==='reel'&&reelChange(e.target))return;if(V.tab==='prod'&&prodottiChange(e.target))return;if(studChange(e.target))return;if(e.target.id==='ksq'||e.target.classList?.contains('ksmove')||e.target.form?.getAttribute('id')==='ksform'){casateChange(e.target);return;}if(accountChange(e.target))return;if(V.tab==='enti'&&entiChange(e.target))return;if(e.target.id==='impfile'){segrChange(e.target);return;}if(lmsChange(e.target))return;if((V.tab==='pk'||V.tab==='ed')&&pacchettiChange(e.target))return;if(V.tab==='dex'&&dexChange(e.target))return;if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaChange(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaChange(e.target);});
 document.addEventListener('toggle',e=>{if(V.tab==='dex'&&e.target.matches){dexToggle(e.target);return;}if((V.tab==='str'||V.tab==='enti'&&V.sx?.ente)&&e.target.matches&&e.target.matches('details.sxc'))strutturaToggle(e.target);},true);
 document.addEventListener('input',e=>{if(archivioInput(e.target))return;if(V.tab==='ed'&&e.target.closest?.('#stform')){studiaInput(e.target);return;}if(V.tab==='sch'||V.tab==='ed'){strutturaInput(e.target);return;}
  if(accountInput(e.target))return;if(iscrInput(e.target))return;if(venditeInput(e.target))return;if(docInput(e.target))return;if(V.tab==='dex'&&dexInput(e.target))return;if(V.tab==='msg')messaggiInput(e.target);if(V.tab==='studia'||V.tab==='enti'&&V.st?.ente)studiaInput(e.target);if(V.tab==='str'||V.tab==='enti'&&V.sx?.ente)strutturaInput(e.target);});
@@ -1067,7 +1067,7 @@ document.addEventListener('submit',async e=>{
  if(f.getAttribute('id')==='naform'){e.preventDefault();accountSubmit(f);return;}
  if(['sxform','sxexpf','sximpf'].includes(f.getAttribute('id'))){e.preventDefault();strutturaSubmit(f);return;}
  if(f.getAttribute('id')==='ugdaif'){e.preventDefault();universoSubmit(f);return;}
- if(V.tab==='pk'&&pacchettiSubmit(f)){e.preventDefault();return;}
+ if((V.tab==='pk'||V.tab==='ed'&&f.classList.contains('pked'))&&pacchettiSubmit(f)){e.preventDefault();return;}
  if(V.tab==='dex'&&dexSubmit(f)){e.preventDefault();return;}
  if(f.dataset.f){e.preventDefault();saveReport(f);}
 });

@@ -16,6 +16,7 @@ import {loadStudia,studiaForm,studiaNuovo,studiaDi} from './studia.js';
 import {reelPer,reelDi,reelStato,reelForm,reelClick} from './reel.js';
 import {GRUPPI,TIPI,TIPI_K,tipo} from './tipi.js';
 import {puo} from './enti-ruoli.js';
+import {loadPacchetti,edApri as pkEdApri,pkEditorHtml,pkEditorAperto,editabile as pkEditabile,MOT_ED} from './pacchetti.js';
 let H=null; // {V, esc, render, status, say}
 export const initEditor=h=>{H=h;setPrimaDQ(row=>primaQC(row));};
 const E=()=>H.V.ed||(H.V.ed={gal:'',lvl:'galassia',c:'',p:'',s:'',mode:'mappa',sel:''});
@@ -90,6 +91,7 @@ export async function loadEditor(){
 async function extra(){
  const V=H.V,e=E();
  if(e.modo==='dx'&&!V.st)await loadStudia().catch(()=>{});
+ if(e.modo==='dx'&&!V.pk?.list)await loadPacchetti().catch(()=>{}); // v0.254.0: attività dei pacchetti nei satelliti
  if(e.gal&&(e.modo==='dx'||V.cp?.reel?.ha))await reelPer(e.gal).catch(()=>{});
  H.render();
 }
@@ -211,7 +213,7 @@ export function editorHtml(){
  return head+`<div class="row"><label class="f">Galassia<select id="gxgal">${g.map(([id,n])=>`<option value="${esc(id)}"${id===e.gal?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
    <div class="seg" role="group" aria-label="Come vedere la galassia"><button type="button" data-a="gxmode" data-v="mappa" aria-pressed="${e.mode==='mappa'}">🗺 Mappa</button><button type="button" data-a="gxmode" data-v="elenco" aria-pressed="${e.mode==='elenco'}">☰ Elenco</button></div></div></div>
   ${confHtml()}
-  ${H.V.st?.edit?`<div class="row"><button type="button" class="btn" data-a="stcancel">‹ Torna all'editor</button></div>`+studiaForm():S().lg?schedeHtml():e.vista==='tipi'?catalogoHtml():`<div class="edcols"><section class="box edmain" aria-label="Galassia">${e.mode==='mappa'?briciole()+mappa():elenco()}</section>${pannello()}</div>`}`;
+  ${pkEditorAperto()?`<div class="row"><button type="button" class="btn" data-a="pkedchiudi">‹ Torna all'editor</button></div>`+pkEditorHtml():H.V.st?.edit?`<div class="row"><button type="button" class="btn" data-a="stcancel">‹ Torna all'editor</button></div>`+studiaForm():S().lg?schedeHtml():e.vista==='tipi'?catalogoHtml():`<div class="edcols"><section class="box edmain" aria-label="Galassia">${e.mode==='mappa'?briciole()+mappa():elenco()}</section>${pannello()}</div>`}`;
 }
 // dopo il disegno: navigazione della mappa (pizzico, rotella, pulsanti dello zoom)
 /* ---------- guida a fumetti dell'editor (E6, v0.248.0, motore in ../js/guida.js) ----------
@@ -280,6 +282,7 @@ export async function editorClick(a,b){
  else if(a==='gxbed'){const L=await apriBlocchi(e.sel);if(!L)return;L.i=L.pv=+b.dataset.i;H.render();document.getElementById('lgtit')?.focus();}
  else if(a==='gxbstr'){const L=await apriBlocchi(e.sel);if(!L)return;H.render();document.getElementById('lgstr')?.focus();}
  else if(a==='gxguida'){guidaEd('rivista');}
+ else if(a.startsWith('gxatt')){await attClick(a,b);return;}
  else if(a==='gxtipi'){e.vista=e.vista==='tipi'?'':'tipi';H.render();document.querySelector('[data-a=gxtipi]')?.focus();}
  else if(a==='gxtnew'){await creaTipo(b.dataset.k);}
  else if(a==='gxstnew'){const x=W.I.get(b.dataset.id);if(!x)return;const c=corsoDiSat(x.n);await studiaNuovo({corso:c?.id||'',pl:x.par?.id||'',sat:x.n.id});}
@@ -385,6 +388,53 @@ function studiaSez(n){
    <button type="button" class="btn" data-a="stedit" data-id="${i.id}" aria-label="Modifica ${esc(i.titolo)}">✏️</button></li>`).join('')}</ul>`:'<p class="small mut">Nessun testo o video di Studia.</p>'}
   ${H.V.st.err?'':`<button type="button" class="btn edplusb2" data-a="gxstnew" data-id="${esc(n.id)}">＋ Testo o video di Studia</button>`}</section>`;
 }
+/* v0.254.0 (tipi di contenuto, fase T6): blocco facoltativo «🎮 Attività» del satellite. Attività dei pacchetti pubblicati («<pacchetto>/<attività>»)
+   che lo studente gioca dal satellite: danno XP e maestria, non servono per accenderlo. Nuove: l'editor delle attività dei pacchetti (quiz, trova
+   sulla figura, caso clinico) al posto della mappa, «Salva e pubblica», poi l'attività entra qui. Campo «attivita» del satellite nella bozza
+   (file 20270226090000_dextera_satellite_attivita.sql). */
+const ICM={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹'};
+function pkPubblicate(){
+ const out=[];for(const r of H.V.pk?.list||[])if(r.stato==='pubblicato')for(const a of r.manifesto?.attivita||[])out.push({k:r.id+'/'+a.id,t:a.titolo,pt:r.titolo,mo:a.motore,r});
+ return out;
+}
+function attSez(n){
+ const esc=H.esc,P=H.V.pk;if(!P)return '';
+ const tutte=pkPubblicate(),by=new Map(tutte.map(x=>[x.k,x])),L=n.attivita||[];
+ const lib=tutte.filter(x=>!L.includes(x.k));
+ return `<section class="edbl" aria-labelledby="eda-t"><h4 id="eda-t">🎮 Attività</h4>
+  <p class="small mut">Facoltative: lo studente le gioca dal satellite (e dalla Palestra), con XP e maestria; non servono per accendere il satellite.</p>
+  ${P.err?`<p class="small mut">${esc(P.err)}</p>`:''}
+  ${L.length?`<ul class="edrl2">${L.map((k,i)=>{const x=by.get(k);return `<li class="edb"><span class="edbi" aria-hidden="true">${x?ICM[x.mo]||'🎮':'⚠️'}</span><span class="edbt"><b>${esc(x?x.t:k)}</b><span class="small mut"> · ${x?esc((MOT_ED[x.mo]||[])[1]||x.mo)+' · pacchetto «'+esc(x.pt)+'»':'pacchetto non pubblicato: lo studente non la vede'}</span></span>
+   ${x&&pkEditabile(x.r.manifesto)?`<button type="button" class="btn" data-a="gxattmod" data-k="${esc(k)}" aria-label="Modifica l'attività ${esc(x.t)}">✏️</button>`:''}
+   ${i?`<button type="button" class="btn" data-a="gxattsu" data-i="${i}" aria-label="Sposta su ${esc(x?x.t:k)}">↑</button>`:''}
+   <button type="button" class="btn" data-a="gxattdel" data-i="${i}" aria-label="Togli dal satellite ${esc(x?x.t:k)}">Togli</button></li>`;}).join('')}</ul>`:'<p class="small mut">Nessuna attività.</p>'}
+  ${lib.length?`<div class="row"><label class="f">Attività già pubblicate<select id="gxattsel">${lib.map(x=>`<option value="${esc(x.k)}">${esc(x.t)} · ${esc(x.pt)}</option>`).join('')}</select></label><button type="button" class="btn" data-a="gxattadd">＋ Aggiungi</button></div>`:''}
+  <div class="row">${Object.entries(MOT_ED).map(([k,[ic,nm]])=>`<button type="button" class="btn edplusb2" data-a="gxattnew" data-m="${k}">＋ ${ic} ${esc(nm)}</button>`).join('')}</div></section>`;
+}
+async function salvaAtt(sid,L){
+ const row=rowOf('mappa',sid),d=row?clone(row.dati||{}):{},fil=rawI().get(sid)?.n?.attivita||[];
+ if(canon(L)===canon(fil))delete d.attivita;else d.attivita=L.length?L:null;
+ if(E().modo==='dx'&&galCon(sid).length&&Object.keys(d).length){let go;try{go=await condivisi(sid,{p_ambito:'mappa',p_id:sid,p_tipo:'satellite',p_dati:d,p_nuovo:!!row?.nuovo,p_tolto:false});}catch(e){H.status(errS(e),true);return false;}
+  if(go===null)return false;if(go===false){await loadStruttura();H.render();H.say('Attività salvate nella bozza: ricordati di pubblicare.');return true;}}
+ let error;
+ if(row&&!row.nuovo&&!Object.keys(d).length)({error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:sid}));
+ else if(row||Object.keys(d).length)({error}=await rpcN('dextera_admin_nodo_salva',{p_ambito:'mappa',p_id:sid,p_tipo:'satellite',p_dati:d,p_nuovo:!!row?.nuovo,p_tolto:false}));
+ if(error){H.status(error.hint==='dextera_nodo_campo'?'Sul server manca il file supabase/migrations/20270226090000_dextera_satellite_attivita.sql (v0.254.0): chiedi di applicarlo.':errS(error),true);return false;}
+ await loadStruttura();H.render();document.getElementById('eda-t')?.scrollIntoView?.({block:'nearest'});H.say('Attività del satellite salvate nella bozza: ricordati di pubblicare.');return true;
+}
+async function attClick(a,b){
+ const sid=E().sel,n=W.I.get(sid)?.n;if(!n)return;const L=[...(n.attivita||[])];
+ if(a==='gxattadd'){const v=document.getElementById('gxattsel')?.value;if(v&&!L.includes(v)){L.push(v);await salvaAtt(sid,L);}return;}
+ if(a==='gxattdel'){L.splice(+b.dataset.i,1);await salvaAtt(sid,L);return;}
+ if(a==='gxattsu'){const i=+b.dataset.i;[L[i-1],L[i]]=[L[i],L[i-1]];await salvaAtt(sid,L);return;}
+ const torna=()=>{H.render();setTimeout(()=>document.getElementById('eda-t')?.scrollIntoView?.({block:'nearest'}),0);};
+ const dopo=Object.assign(async(pid,act)=>{const k=pid+'/'+act,M=[...(W.I.get(sid)?.n?.attivita||[])];if(!M.includes(k))M.push(k);
+  if(await salvaAtt(sid,M))H.say(`Attività pubblicata e aggiunta a «${n.nome}»: ricordati di pubblicare la bozza della galassia.`);},{annulla:torna});
+ if(a==='gxattmod'){const x=pkPubblicate().find(y=>y.k===b.dataset.k);if(x)await pkEdApri(x.r,{dopo});return;}
+ if(a==='gxattnew'){const m=b.dataset.m,ids=new Set((H.V.pk?.list||[]).map(r=>r.id));let base=(sid+'-'+m).replace(/[^a-z0-9-]/g,'-').slice(0,27).replace(/-+$/,''),id=base,i=2;
+  while(ids.has(id))id=base+'-'+i++;
+  await pkEdApri(null,{motore:m,id,titolo:(n.nome+': '+MOT_ED[m][1]).slice(0,80),dopo});}
+}
 const ICB=z=>z?.tipo==='video'?['🎬','Video']:z?.tipo==='domanda'?(z.domanda?.k==='likert'?['📊','Scala da 1 a 5']:z.domanda?.k==='aperta'?['✍️','Risposta aperta']:['❓','Domanda a scelta']):['📄','Testo'];
 function blocchiSat(n){
  const ok=t=>E().modo==='dx'||H.V.super||!!H.V.cp?.[t==='cal'?'calendario':t]?.ha;
@@ -398,7 +448,7 @@ function blocchiSat(n){
    <span class="edbt"><b>${esc(z.titolo||'(senza titolo)')}</b><span class="small mut"> · ${ty}${z.tipo==='video'&&z.domanda?' e domanda':''}</span></span>
    <button type="button" class="btn" data-a="gxbed" data-i="${i}" aria-label="Modifica il blocco ${i+1}: ${esc(z.titolo||ty)}">✏️</button></li>${ins(i+1)}`;}).join('')}
    <li class="edb"><span class="edbi" aria-hidden="true">🧭</span><span class="edbt"><b>Strategia</b><span class="small mut"> · ${n.strategia?'c\'è':'nessuna'}</span></span><button type="button" class="btn" data-a="gxbstr" aria-label="Modifica la strategia">✏️</button></li></ol>
-  ${ok('reel')?reelSez(n):''}${E().modo==='dx'?studiaSez(n):''}
+  ${E().modo==='dx'?attSez(n):''}${ok('reel')?reelSez(n):''}${E().modo==='dx'?studiaSez(n):''}
   <ul class="edlink">
    <li>🎓 ${n.lezione?`Lezione dal vivo ${Number(n.lezione)} · `:'Nessuna lezione dal vivo · '}${ok('cal')?vai('cal','📅 Calendario'):''}</li>
    ${ok('reel')?`<li>🎬 ${vai('reel','Tutti i reel della galassia')}</li>`:''}
@@ -524,7 +574,7 @@ async function togli(id){
    rifatti con gli id nuovi (i vecchi tolti). L'app conta anche i progressi dell'originale (node() in js/percorso.js, copiaOrigine in
    js/struttura.js per i passi dei corsi a quiz). */
 const CAMPI={corso:['nome','modulo','quiz','in_arrivo','nota','fonte','ente','opzioni','livello','icona','ambiti','bozza'],pianeta:['nome','titolo','domande_test'],
- satellite:['nome','ordine','programma','leggi','strategia','lezione','ossa'],passo:['nome','n','tipo','aspetto','domande','giochi','strutture','salta','senza_figura','casi','non_3d','solo_2d','solo_3d']};
+ satellite:['nome','ordine','programma','leggi','strategia','lezione','ossa','attivita'],passo:['nome','n','tipo','aspetto','domande','giochi','strutture','salta','senza_figura','casi','non_3d','solo_2d','solo_3d']};
 const KIDS={corso:'pianeti',pianeta:'satelliti',satellite:'passi'};
 // finestra con le due domande; risolve {modo:'copia'} | {modo:'tutte', sel:[galassie]} | null
 function chiedi(id,o={}){
@@ -664,6 +714,7 @@ async function creaTipo(k){
  if(k==='presentazione'||k==='strategia'){const L=await apriBlocchi(sid);if(!L)return;H.render();document.getElementById(k==='strategia'?'lgstr':'lgtit')?.focus();return;}
  if(k==='reel'){H.render();if(reelStato().edit!=='nuovo')await reelClick('reelmod',{dataset:{id:'nuovo'}});document.querySelector('#reelform input')?.focus();return;}
  if(k==='studia'){await studiaNuovo({corso:radice(sid)?.id||'',pl:x.par?.id||'',sat:sid});return;}
+ if(k==='trova2d'){H.render();await attClick('gxattnew',{dataset:{m:'trova'}});return;} // v0.254.0: nel blocco «🎮 Attività»
 }
 /* ---------- «Copia nella mia materia» (v0.251.0, T3, modo ente) ----------
    Un satellite di Dextera in una galassia dell'ente diventa un satellite della materia dell'ente (id «<ente>-…», con «origine»: i progressi

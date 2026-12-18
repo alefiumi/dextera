@@ -22,6 +22,7 @@ import {offerteCorso,loadSblocchi} from './sblocchi.js'; // v0.226.0: sistemi a 
 import {lezioniDi,fase,apreTxt,quandoTxt,scaricaIcs,loadCalendario,ora} from './calendario.js'; // v0.228.0: lezioni dal vivo e sblocco per data
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
 import {usaFonte,sym,symIcon,lines,svgText,planetBody,glowTxt,sun,shortTxt,hash,rnd,onEll,ell,galaxy,moons,WIDEQ,wide,mapFocus,ubox,setUbox,universeSvg,systemSvg,planetSvg} from './mappa-disegno.js'; // v0.242.0: disegno della mappa in comune con il gestionale
+import {pkGet} from './pacchetti.js'; // v0.254.0: blocco «🎮 Attività» del satellite
 import {openCarosello} from './carosello.js'; // v0.229.0: «Leggi e guarda» a schede
 import {videoInfo,refreshVideo,videoFresco} from './video.js'; // v0.231.0: video delle schede (id di YouTube dal server)
 import {reelInfo,refreshReel,reelFresco,openReel,setReelChange} from './reel.js'; // v0.232.0: reel verticali della galassia
@@ -306,6 +307,16 @@ function rispostaVideo(z,ok){
  if(ok&&!S.vidq[k]){xp=P.R().xp.giusta;P.gain(xp,false);S.vidq[k]=new Date().toISOString();}
  save();return xp;
 }
+/* v0.254.0 (tipi di contenuto, fase T6): attività facoltative dei pacchetti nel satellite (campo «attivita»: «<pacchetto>/<attività>»). Si giocano
+   con i motori della Palestra (ui.js, evento «dextera-pk»): XP e maestria come lì; non contano per accendere il satellite. Solo quelle che ci sono
+   in questa app (pacchetto pubblicato e non chiuso). */
+const ICA={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹'};
+const attHtml=sat=>{
+ const L=(sat.attivita||[]).map(k=>{const [p,a]=String(k).split('/');const x=pkGet(p,a);return x&&x.a?{p,a:x.a}:null;}).filter(Boolean);
+ if(!L.length)return '';
+ return `<div class="card info attv"><span class="kick">🎮 Attività</span><p class="mut">Facoltative: danno XP e maestria, non servono per accendere il satellite.</p>
+  <div class="tiles">${L.map(({p,a})=>`<button class="mode tile" data-p="pk" data-pk="${esc(p)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||ICA[a.motore]||'🎮')}</span><b>${esc(a.titolo)}</b>${a.descrizione?`<small>${esc(a.descrizione)}</small>`:''}</button>`).join('')}</div></div>`;
+};
 const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return '';const n=L.sezioni.length;
  {const sc=P.satCal(sat);if(sc)return `<div class="card info leggi lgchiuso"><span class="kick">📖 Leggi e guarda</span><p class="mut">🔒 Si apre ${esc(apreTxt(sc))}, due giorni prima della lezione dal vivo: ${n} schede da leggere prima della lezione.</p></div>`;} // v0.228.0
  const v=(S.visti||{})[sat.id];
@@ -562,7 +573,7 @@ function satHtml(sat,g){
  const skip=sat.passi.filter(p=>p.salta).map(p=>p.nome).join(', '),nd=L.filter(P.stepDone).length,ca=P.calSat(sat);
  return `<div class="card info sat"><div class="kick">${host?`${esc(host.nome)} · ${esc(P.corsoOf(sat).nome)}`:`${esc(pl.nome)} · satellite`}</div><div class="sath"><h2>${esc(sat.nome)}</h2><span class="badge s-${st}">${symIcon(st)}${P.STATI[st]} · ${nd}/${L.length}</span></div>
   ${pbar(nd,L.length)}${ca?calSatHtml(sat,ca):''}${satRev(sat)}
-  ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${leggiHtml(sat)}${stratHtml(sat)}${ST.studiaCard([[sat.id,''],...L.map(ps=>[ps.id,'Passo '+ps.n+' · '+ps.nome])])}${ospitiHtml(sat,g)}`;
+  ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${leggiHtml(sat)}${attHtml(sat)}${stratHtml(sat)}${ST.studiaCard([[sat.id,''],...L.map(ps=>[ps.id,'Passo '+ps.n+' · '+ps.nome])])}${ospitiHtml(sat,g)}`;
 }
 // satelliti ospiti (Test UCBM: l'anatomia dentro «Anatomia e fisiologia»), divisi per corso d'origine, con i passi scelti dal percorso
 function ospitiHtml(sat,g){
@@ -655,6 +666,7 @@ export function pathClick(e){
  else if(a==='studia'){keep();ST.openItem(b.dataset.id,{recall:it=>{const sl=ST.recallSlots(it);if(!startReview(sl,{sat:sl[0]?.sat||null,label:it.titolo})){toast('Nessuna domanda disponibile per questo contenuto.');return;}hooks.setTab('path');}});return;}
  else if(a==='go'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);keep();if(sat&&ps&&P.passoCal(sat,ps)){toast(`Questo passo si apre ${apreTxt(P.passoCal(sat,ps))}.`);renderPath();return;}return go(sat,ps,b.dataset.k);}
  else if(a==='leggi'){const sat=P.satById(ui.s);keep();if(sat)apriLeggi(sat);return;}
+ else if(a==='pk'){keep();window.dispatchEvent(new CustomEvent('dextera-pk',{detail:{pk:b.dataset.pk,act:b.dataset.act}}));return;}
  else if(a==='calr'){loadCalendario(true);return;}
  else if(a==='reel'){apriReel();return;}
  else if(a==='ics'){const L=lezioniDi(P.percorsoId()),one=b.dataset.id?L.filter(l=>l.classe+':'+l.numero===b.dataset.id):L.filter(l=>fase(l)!=='finita'&&fase(l)!=='senza');if(L.length)scaricaIcs(one,galNome(),one.length===1?`lezione-${one[0].numero}.ics`:'lezioni.ics');return;}

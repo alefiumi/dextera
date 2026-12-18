@@ -66,7 +66,8 @@ async function ctx(){
    if(id==='corpo')for(const x of m.muscles||[])add(x.id,'corpo',x.n);}
   if(lez){for(const [id,x] of Object.entries(lez.reperi||{}))add(id,'corpo',x.n);for(const [id,x] of Object.entries(lez.neuro||{}))add(id,'cervello',x.n);}
  }catch(e){}
- return CTX={modulo:s=>mod.get(s)||null,nome:s=>nome.get(s)||s,corsi,ok:mod.size>0,atl,atlOk:atl.ossa.size>0,atlante:(serie,id)=>!!atl[serie]&&atl[serie].has(id)};
+ const lista=[...mod.entries()].map(([id,m])=>[id,nome.get(id)||id,m]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'it'));
+ return CTX={lista,modulo:s=>mod.get(s)||null,nome:s=>nome.get(s)||s,corsi,ok:mod.size>0,atl,atlOk:atl.ossa.size>0,atlante:(serie,id)=>!!atl[serie]&&atl[serie].has(id)};
 }
 
 /* ---------- .zip (senza librerie: «stored» e «deflate» con DecompressionStream) ---------- */
@@ -172,6 +173,10 @@ async function salva(){
  // editor: galassia scelta (il quiz scritto qui non ha file: niente da spostare fra gli archivi, salvo versioni vecchie con file)
  let gmsg='';
  if(U.gal!==undefined&&(U.gal||null)!==galDi(id)){const r=await cambiaGalassia(id,U.gal||null);gmsg=r?' '+r:'';}
+ // editor delle galassie (v0.254.0): si pubblica subito e l'attività entra nel satellite
+ if(U.dopo){const {error:pe}=await V.sb.rpc('dextera_admin_pacchetto_pubblica',{p_id:id,p_versione:ver,p_nota:'dall\'editor delle galassie'});
+  if(pe){U.busy=false;await loadPacchetti();H.status('Bozza salvata ma non pubblicata: '+errP(pe),true);return;}
+  const dopo=U.dopo;V.pk.up=null;V.pk.ed=null;await loadPacchetti();await dopo(id,U.m.attivita[0].id);return;}
  V.pk.up=null;V.pk.open=id;await loadPacchetti();H.status(`Bozza «${id}» ${ver} salvata. Controlla e poi «Pubblica».`+gmsg,!!gmsg);
 }
 // prima di pubblicare: ogni file del manifesto è nell'archivio ed è quello giusto
@@ -293,7 +298,7 @@ function upHtml(U){
   ${v.err.length?`<div class="msg err" role="alert"><b>Da correggere (${v.err.length})</b><ul>${v.err.slice(0,40).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
   ${v.avv.length?`<div class="msg"><b>Da controllare (${v.avv.length})</b><ul>${v.avv.slice(0,40).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
   ${v.err.length?'':`<h4>Anteprima dei contenuti</h4>${anteprima(m,U.urls||{},U.nome||(s=>s),U.glb)}`}
-  <div class="row"><button class="btn acc" data-a="pksave"${v.err.length||U.busy?' disabled':''}>Salva come bozza</button><button class="btn" data-a="pkannulla">Annulla</button></div></div>`;
+  <div class="row"><button class="btn acc" data-a="pksave"${v.err.length||U.busy?' disabled':''}>${U.dopo?'Salva e pubblica':'Salva come bozza'}</button><button class="btn" data-a="pkannulla">Annulla</button></div></div>`;
 }
 export function pacchettiHtml(){
  const V=H.V,P=V.pk,esc=H.esc;
@@ -307,7 +312,7 @@ export function pacchettiHtml(){
   <p class="small mut"> Ogni dato ha la sua fonte e il suo stato (${STATI.join(', ')}): l'app scrive «da verificare» finché non è verificato. Il formato è spiegato in docs/pacchetti.md.</p>
   <div class="row"><button class="btn" data-a="pkpick" data-v="pkfile">📦 Scegli .zip o file…</button><input type="file" id="pkfile" hidden multiple accept=".zip,.json,.webp,.png,.jpg,.jpeg,.glb,.html,.js,.css">
    <button class="btn" data-a="pkpick" data-v="pkdir">📁 Scegli una cartella…</button><input type="file" id="pkdir" hidden webkitdirectory>
-   <button class="btn" data-a="pkednuovo"${P.ed?' disabled':''}>✏️ Scrivi un quiz</button></div>
+   <button class="btn" data-a="pkednuovo"${P.ed?' disabled':''}>✏️ Scrivi un'attività</button></div>
   <p class="small mut">🔒 Quesiti delle galassie riservate degli enti: scegli la galassia nell'editor o sul pacchetto. Non vanno mai nei file di content/ né nella Struttura, che sono pubblici.</p>
   ${P.ed?edHtml(P.ed):''}${upHtml(P.up)}</div>
   <div class="box" aria-labelledby="pk-l"><h2 id="pk-l">Pacchetti caricati</h2>
@@ -331,6 +336,7 @@ export function pacchettiHtml(){
 
 /* ---------- eventi (delegati da admin.js) ---------- */
 export function pacchettiChange(t){
+ if(t.name==='motore'&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector(`.pked [name=motore][value=${H.V.pk.ed.motore}]`)?.focus();return true;}
  if(t.id!=='pkfile'&&t.id!=='pkdir')return false;
  const fs=[...(t.files||[])];t.value='';if(fs.length)prepara(fs);return true;
 }
@@ -408,34 +414,46 @@ async function galassia(f){
  H.status(`«${id}»: ${nuova?'riservato alla galassia '+nuova:'per tutti'}. Arriva nell'app alla prossima apertura con la rete.`+(e?' '+e:''),!!e);
 }
 
-/* ---------- editor dei quiz (v0.177.0): un pacchetto con un'attività quiz, scritto qui senza file ---------- */
+/* ---------- editor delle attività (v0.177.0 quiz; v0.254.0, tipi di contenuto fase T6: anche «Trova sulla figura» e «Caso clinico») ----------
+   Un pacchetto con un'attività, scritto qui senza zip né file. Nell'editor delle galassie (E.dopo) si salva e si pubblica in un colpo e
+   l'attività entra nel blocco «🎮 Attività» del satellite. */
 const nuovaQ=()=>({d:'',o:['','',''],x:'',fonte:'',stato:'da verificare'});
-// si può modificare qui: una sola attività quiz, nessun file, domande senza immagini né grafici
-export const editabile=m=>!!m&&Array.isArray(m.attivita)&&m.attivita.length===1&&m.attivita[0].motore==='quiz'&&!Object.keys(m.file||{}).length
- &&(m.attivita[0].domande||[]).every(q=>!q.img&&!q.grafico);
-function edApri(r){
- const V=H.V,m=r&&r.manifesto;
- V.pk.ed=m?{id:m.id,titolo:m.titolo,descrizione:m.descrizione||'',gal:galDi(m.id)||'',licenza:m.licenza,ambito:m.ambito,base:m,
-   qs:(m.attivita[0].domande||[]).map(q=>({...q,o:[...q.o]}))}
-  :{id:'',titolo:'',descrizione:'',gal:'',qs:[nuovaQ()],nuovo:true};
+export const MOT_ED={quiz:['❓','Quiz'],trova:['🎯','Trova sulla figura'],caso:['🩺','Caso clinico']};
+// si può modificare qui: una sola attività quiz, trova o caso, nessun file, domande senza immagini né grafici
+export const editabile=m=>!!m&&Array.isArray(m.attivita)&&m.attivita.length===1&&m.attivita[0].motore in MOT_ED&&!Object.keys(m.file||{}).length
+ &&(m.attivita[0].domande||[]).every(q=>!q.img&&!q.grafico)&&!m.attivita[0].img;
+const casoVuoto=()=>({indizi:['','',''],risposta:'',sbagliate:['','',''],spiegazione:'',fonte:'',stato:'da verificare'});
+export async function edApri(r,o={}){
+ const V=H.V,m=r&&r.manifesto,a=m?.attivita?.[0];
+ const C=await ctx();V.pk.str=C.lista||[];
+ V.pk.ed=m?{id:m.id,titolo:m.titolo,descrizione:m.descrizione||'',gal:galDi(m.id)||'',licenza:m.licenza,ambito:m.ambito,base:m,motore:a.motore,
+   qs:a.motore==='quiz'?(a.domande||[]).map(q=>({...q,o:[...q.o]})):[nuovaQ()],str:a.motore==='trova'?[...a.strutture]:[],
+   caso:a.motore==='caso'?{indizi:[...a.indizi],risposta:a.risposta,sbagliate:a.opzioni.filter(x=>x!==a.risposta),spiegazione:a.spiegazione||'',fonte:a.fonte||'',stato:a.stato||'da verificare'}:casoVuoto()}
+  :{id:o.id||'',titolo:o.titolo||'',descrizione:'',gal:'',motore:o.motore||'quiz',qs:[nuovaQ()],str:[],caso:casoVuoto(),nuovo:true};
+ V.pk.ed.dopo=o.dopo||null;
  H.render();document.querySelector('#pked-t')?.focus();
 }
 // legge il modulo nell'editor (prima di aggiungere o togliere domande e opzioni, e al «Controlla»)
 function edLeggi(f){
  const E=H.V.pk.ed;if(!E||!f)return E;const v=n=>(f.elements[n]?.value??'');
  if(E.nuovo)E.id=v('id').trim().toLowerCase();E.titolo=v('titolo').trim();E.descrizione=v('descrizione').trim();E.gal=v('gal');
+ if(E.nuovo&&f.elements.motore)E.motore=v('motore')||'quiz';
+ if(E.motore==='caso'){const c=E.caso;c.indizi=c.indizi.map((_,k)=>v('ci'+k).trim());c.risposta=v('cr').trim();c.sbagliate=c.sbagliate.map((_,k)=>v('cw'+k).trim());
+  c.spiegazione=v('cx').trim();c.fonte=v('cf').trim();c.stato=v('cs')||'da verificare';return E;}
+ if(E.motore==='trova')return E;
  E.qs.forEach((q,i)=>{q.d=v('d'+i).trim();q.o=q.o.map((_,k)=>v(`o${i}_${k}`).trim());q.x=v('x'+i).trim();q.fonte=v('f'+i).trim();q.stato=v('s'+i)||'da verificare';});
  return E;
 }
 function edHtml(E){
  const esc=H.esc,P=H.V.pk;
- return `<form class="pked box" aria-labelledby="pked-t"><h3 id="pked-t" tabindex="-1">✏️ ${E.nuovo?'Scrivi un quiz':'Modifica il quiz «'+esc(E.id)+'»'}</h3>
-  <p class="small mut">Diventa un pacchetto (un'attività quiz nella Palestra, sezione Quiz). In ogni domanda la <b>prima opzione è quella giusta</b>: l'app le mescola. Prima si controlla e si salva come bozza, poi si pubblica come ogni pacchetto${E.nuovo?'':'; si salva come versione nuova'}.</p>
+ return `<form class="pked box" aria-labelledby="pked-t"><h3 id="pked-t" tabindex="-1">✏️ ${E.nuovo?'Scrivi un\'attività':'Modifica «'+esc(E.id)+'»'}</h3>
+  <p class="small mut">Diventa un pacchetto: un'attività nella Palestra (sezione ${E.motore==='trova'?'Sulla figura':'Quiz'})${E.dopo?' e nel blocco «🎮 Attività» del satellite':''}. ${E.motore==='quiz'?'In ogni domanda la <b>prima opzione è quella giusta</b>: l\'app le mescola. ':''}${E.dopo?'Si controlla, poi «Salva e pubblica».':'Prima si controlla e si salva come bozza, poi si pubblica come ogni pacchetto'}${E.nuovo?'':'; si salva come versione nuova'}.</p>
   <div class="row"><label class="f">Id del pacchetto<input name="id" required pattern="[a-z0-9][a-z0-9\-]{1,29}" maxlength="30" placeholder="es. atm-mcb-quiz" value="${esc(E.id)}"${E.nuovo?'':' readonly'}></label>
    <label class="f">Titolo<input name="titolo" required maxlength="80" value="${esc(E.titolo)}"></label></div>
   <label class="f">Descrizione<input name="descrizione" maxlength="120" value="${esc(E.descrizione)}" placeholder="facoltativa"></label>
+  ${E.nuovo?`<fieldset class="f"><legend>Che attività è</legend><div class="row">${Object.entries(MOT_ED).map(([k,[ic,n]])=>`<label class="ck"><input type="radio" name="motore" value="${k}"${E.motore===k?' checked':''} > ${ic} ${esc(n)}</label>`).join('')}</div></fieldset>`:`<p class="small">${MOT_ED[E.motore][0]} ${esc(MOT_ED[E.motore][1])}</p>`}
   ${P.galOk?`<label class="f">Galassia riservata<select name="gal">${galOpts(E.gal)}</select></label>`:`<p class="small mut">Galassie riservate: sul server manca il file ${SQL_GAL}.</p>`}
-  ${E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
+  ${E.motore==='trova'?trovaHtml(E):E.motore==='caso'?casoHtml(E):E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
    <label class="f">Testo<textarea name="d${i}" rows="2" maxlength="600" required>${esc(q.d)}</textarea></label>
    ${q.o.map((o,k)=>`<label class="f">${k===0?'✔ Opzione giusta':'Opzione '+(k+1)}<input name="o${i}_${k}" maxlength="200" value="${esc(o)}"${k<2?' required':''}></label>`).join('')}
    <div class="row">${q.o.length<6?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="1">+ Opzione</button>`:''}${q.o.length>2?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="-1">− Opzione</button>`:''}</div>
@@ -443,24 +461,47 @@ function edHtml(E){
    <div class="row"><label class="f">Fonte<input name="f${i}" maxlength="120" value="${esc(q.fonte||'')}" placeholder="libro, docente, AI…"></label>
     <label class="f">Stato<select name="s${i}">${STATI.map(s=>`<option${s===(q.stato||'da verificare')?' selected':''}>${s}</option>`).join('')}</select></label>
     ${E.qs.length>1?`<button type="button" class="btn bad" data-a="pkedqdel" data-i="${i}" aria-label="Togli la domanda ${i+1}">Togli la domanda</button>`:''}</div></fieldset>`).join('')}
-  <div class="row"><button type="button" class="btn" data-a="pkedqadd"${E.qs.length>=LIM.domande?' disabled':''}>+ Aggiungi una domanda</button></div>
+  ${E.motore==='quiz'?`<div class="row"><button type="button" class="btn" data-a="pkedqadd"${E.qs.length>=LIM.domande?' disabled':''}>+ Aggiungi una domanda</button></div>`:''}
   <div class="row"><button type="submit" class="btn acc">Controlla e prepara la bozza</button><button type="button" class="btn" data-a="pkedchiudi">Annulla</button></div></form>`;
 }
+function trovaHtml(E){
+ const esc=H.esc,L=H.V.pk.str||[],nm=new Map(L.map(x=>[x[0],x])),mods=[...new Set(E.str.map(s=>nm.get(s)?.[2]).filter(Boolean))];
+ return `<fieldset class="pkedq"><legend>Strutture da trovare sulla figura</legend>
+  <p class="small mut">Lo studente tocca ognuna sulla figura 2D. Tutte della stessa figura${mods.length?` (qui: ${esc(mods.join(', '))})`:''}.</p>
+  ${E.str.length?`<ul class="pkstr">${E.str.map((s,i)=>`<li>${esc(nm.get(s)?.[1]||s)} <span class="small mut">${esc(s)}</span> <button type="button" class="btn" data-a="pkedstrdel" data-i="${i}" aria-label="Togli ${esc(nm.get(s)?.[1]||s)}">✕</button></li>`).join('')}</ul>`:'<p class="small mut">Nessuna struttura.</p>'}
+  <div class="row"><label class="f">Aggiungi una struttura (scrivi il nome)<input name="stradd" list="pked-str" autocomplete="off"></label><datalist id="pked-str">${L.map(x=>`<option value="${esc(x[1])}">${esc(x[0])} · ${esc(x[2])}</option>`).join('')}</datalist>
+   <button type="button" class="btn" data-a="pkedstradd">+ Aggiungi</button></div></fieldset>`;
+}
+function casoHtml(E){
+ const esc=H.esc,c=E.caso;
+ return `<fieldset class="pkedq"><legend>Caso clinico</legend>
+  ${c.indizi.map((x,k)=>`<label class="f">Indizio ${k+1}${k?' (facoltativo)':''}<textarea name="ci${k}" rows="2" maxlength="300"${k?'':' required'}>${esc(x)}</textarea></label>`).join('')}
+  <label class="f">✔ Risposta giusta<input name="cr" maxlength="200" required value="${esc(c.risposta)}"></label>
+  ${c.sbagliate.map((x,k)=>`<label class="f">Risposta sbagliata ${k+1}${k?' (facoltativa)':''}<input name="cw${k}" maxlength="200" value="${esc(x)}"${k?'':' required'}></label>`).join('')}
+  <label class="f">Spiegazione (si legge alla fine)<textarea name="cx" rows="2" maxlength="600" required>${esc(c.spiegazione)}</textarea></label>
+  <div class="row"><label class="f">Fonte<input name="cf" maxlength="120" value="${esc(c.fonte)}" placeholder="libro, docente, AI…"></label>
+   <label class="f">Stato<select name="cs">${STATI.map(s=>`<option${s===c.stato?' selected':''}>${s}</option>`).join('')}</select></label></div></fieldset>`;
+}
 // dall'editor al controllo di sempre (valida + anteprima + «Salva come bozza»)
+function corpoAtt(E){
+ if(E.motore==='trova')return {strutture:[...E.str]};
+ if(E.motore==='caso'){const c=E.caso,o=[c.risposta,...c.sbagliate].filter(Boolean),r={indizi:c.indizi.filter(Boolean),opzioni:o,risposta:c.risposta,spiegazione:c.spiegazione};
+  if(c.fonte)r.fonte=c.fonte;if(c.stato)r.stato=c.stato;return r;}
+ return {domande:E.qs.map((q,i)=>{const o=q.o.filter(Boolean),r={...q,id:q.id||'d'+(i+1),d:q.d,o};if(!r.x)delete r.x;if(!r.fonte)delete r.fonte;return r;})};
+}
 function edPrepara(f){
  const V=H.V,P=V.pk,E=edLeggi(f);
  const vs=(P.list||[]).filter(x=>x.id===E.id).map(x=>x.versione).sort(cmpVer),ult=vs[vs.length-1];
  const ver=ult?(([a,b])=>`${a}.${b+1}.0`)(ult.split('.').map(Number)):'1.0.0';
  const base=E.base||{};
  const m={formato:1,id:E.id,versione:ver,tipo:'esercizi',...(base.ambito?{ambito:base.ambito}:{}),titolo:E.titolo,...(E.descrizione?{descrizione:E.descrizione}:{}),
-  dove:base.dove||{palestra:'quiz'},licenza:base.licenza||'Tutti i diritti riservati',...(base.crediti?{crediti:base.crediti}:{}),
-  attivita:[{id:(base.attivita&&base.attivita[0].id)||'quiz',motore:'quiz',titolo:E.titolo,...(base.attivita&&base.attivita[0].icona?{icona:base.attivita[0].icona}:{}),
-   domande:E.qs.map((q,i)=>{const o=q.o.filter(Boolean),r={...q,id:q.id||'d'+(i+1),d:q.d,o};
-    if(!r.x)delete r.x;if(!r.fonte)delete r.fonte;return r;})}]};
- const v=valida(m,{app:V.aver||null});
+  dove:base.dove||{palestra:E.motore==='trova'?'2D':'quiz'},licenza:base.licenza||'Tutti i diritti riservati',...(base.crediti?{crediti:base.crediti}:{}),
+  attivita:[{id:(base.attivita&&base.attivita[0].id)||E.motore,motore:E.motore,titolo:E.titolo,...(base.attivita&&base.attivita[0].icona?{icona:base.attivita[0].icona}:{}),...corpoAtt(E)}]};
+ const C=CTX||{};
+ const v=valida(m,{app:V.aver||null,modulo:C.ok?C.modulo:null,corsi:C.ok?C.corsi:null});
  if(E.nuovo&&vs.length)v.err.unshift(`C'è già un pacchetto «${E.id}»: scegli un altro id, oppure aprilo e usa «✏️ Modifica».`);
  const pub=(P.list||[]).find(x=>x.id===E.id&&x.stato==='pubblicato');
- P.up={m,F:{},v,urls:{},glb:{},nome:s=>s,pub:pub?.versione||null,sost:false,gal:P.galOk?(E.gal||null):undefined};
+ P.up={m,F:{},v,urls:{},glb:{},nome:C.nome||(s=>s),pub:pub?.versione||null,sost:false,gal:P.galOk?(E.gal||null):undefined,dopo:E.dopo||null};
  P.ed=v.err.length?P.ed:null; // con errori l'editor resta aperto per correggere
  H.render();document.querySelector('#pk-esito')?.focus();
 }
@@ -468,14 +509,19 @@ export async function pacchettiClick(a,b){
  const V=H.V;
  if(a==='pkednuovo'){edApri(null);return;}
  if(a==='pkedit'){edApri((V.pk.list||[]).find(x=>x.id===b.dataset.id&&x.versione===b.dataset.v));return;}
- if(a==='pkedchiudi'){V.pk.ed=null;H.render();return;}
+ if(a==='pkedchiudi'){const d=V.pk.ed?.dopo;V.pk.ed=null;V.pk.up=null;H.render();if(d&&d.annulla)d.annulla();return;}
+ if(a==='pkedstrdel'){const E=edLeggi(b.closest('form'));E.str.splice(+b.dataset.i,1);H.render();document.querySelector('.pked [name=stradd]')?.focus();return;}
+ if(a==='pkedstradd'){const f=b.closest('form'),E=edLeggi(f),t=String(f.elements.stradd.value||'').trim(),L=V.pk.str||[];
+  const x=L.find(y=>y[0]===t)||L.find(y=>y[1].toLowerCase()===t.toLowerCase());
+  if(!x){H.status(t?`Non trovo la struttura «${t}»: scegli un nome dall'elenco.`:'Scrivi il nome di una struttura.',true);f.elements.stradd.focus();return;}
+  if(!E.str.includes(x[0]))E.str.push(x[0]);H.render();document.querySelector('.pked [name=stradd]')?.focus();return;}
  if(a==='pkedqadd'||a==='pkedqdel'||a==='pkedop'){const E=edLeggi(b.closest('form'));if(!E)return;const i=+b.dataset.i;
   if(a==='pkedqadd')E.qs.push(nuovaQ());else if(a==='pkedqdel')E.qs.splice(i,1);
   else if(b.dataset.v==='1'&&E.qs[i].o.length<6)E.qs[i].o.push('');else if(E.qs[i].o.length>2)E.qs[i].o.pop();
   H.render();const k=a==='pkedqadd'?E.qs.length-1:Math.min(i,E.qs.length-1);document.querySelector(`.pked [name=d${k}]`)?.focus();return;}
  if(a==='pksave')return salva();
  if(a==='pkpick'){H.$(b.dataset.v)?.click();return;}
- if(a==='pkannulla'){for(const u of Object.values(V.pk.up?.urls||{}))URL.revokeObjectURL(u);V.pk.up=null;H.render();document.querySelector('[data-a=pkpick]')?.focus();return;}
+ if(a==='pkannulla'){for(const u of Object.values(V.pk.up?.urls||{}))URL.revokeObjectURL(u);const d=V.pk.up?.dopo;V.pk.up=null;if(d&&!V.pk.ed&&d.annulla){d.annulla();return;}H.render();document.querySelector('[data-a=pkpick]')?.focus();return;}
  if(a==='pk3d')return guarda3d(b);
  if(a==='pkgioco')return provaGioco(b);
  const id=b.dataset.id,ver=b.dataset.v;
@@ -505,3 +551,6 @@ export async function pacchettiClick(a,b){
   H.status('Pacchetto «'+id+'» eliminato.'+(rimasti?' '+rimasti+' file non sono stati tolti dall\'archivio: toglili dal pannello di Supabase (Storage → '+b0+' → '+id+').':''),!!rimasti);
   document.querySelector('[data-a=pkpick]')?.focus();return;}
 }
+// v0.254.0: l'editor delle attività dentro l'editor delle galassie (al posto della mappa)
+export const pkEditorHtml=()=>{const P=H.V.pk;return P&&(P.ed||P.up)?`<div class="box">${P.ed?edHtml(P.ed):''}${upHtml(P.up)}</div>`:'';};
+export const pkEditorAperto=()=>!!(H.V.pk&&(H.V.pk.ed||H.V.pk.up?.dopo));

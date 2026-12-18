@@ -32,7 +32,7 @@ export const TIPI=[
   desc:'Un tratto verticale da 1 a 3 minuti di un video di YouTube, con una domanda facoltativa; si attiva dopo il segno «visto».',uso:'Pulsante «🎬 Reel» della galassia.'},
  {k:'studia',g:'media',ic:'📚',nome:'Testo o video di Studia',dove:'satellite',modi:['dx'],pronto:true,
   desc:'Approfondimento gratuito o a pagamento, con «Rivedi la spiegazione» dopo un errore e domande di richiamo alla fine.',uso:'Riquadro «Studia» del sistema, del pianeta e del satellite.'},
- {k:'trova2d',g:'anatomia',ic:'🎯',nome:'Trova sulla figura',dove:'satellite',modi:['dx'],pronto:false,fase:'T6',
+ {k:'trova2d',g:'anatomia',ic:'🎯',nome:'Trova sulla figura',dove:'satellite',modi:['dx'],pronto:true,
   desc:'Lo studente tocca sulla figura 2D la struttura chiesta (ossa, reperi, muscoli, parti del cervello).',uso:'Blocco «🎮 Attività» del satellite e Palestra.'},
  {k:'trova3d',g:'anatomia',ic:'🧊',nome:'Trova sul modello 3D',dove:'satellite',modi:['dx'],pronto:false,fase:'T7',
   desc:'Lo studente tocca la struttura sul modello 3D di DexAtlante; le strutture si scelgono toccandole sul modello.',uso:'Blocco «🎮 Attività» del satellite e Palestra.'},

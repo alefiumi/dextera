@@ -522,7 +522,7 @@ export async function strutturaSubmit(form){
    for(const k of FL){const v=norm(k,f[k]),r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))dati[k]=v===undefined?null:v;}
    if((E.tipo==='pianeta'||E.tipo==='satellite')&&f.genitore&&f.genitore!==rx.par?.id)dati.genitore=f.genitore;
   }
-  {const pr=rowOf('mappa',id)?.dati||{};for(const k of ['leggi','strategia'])if(k in pr)dati[k]=pr[k];} // v0.230.0: le schede di «Leggi e guarda» restano
+  {const pr=rowOf('mappa',id)?.dati||{};for(const k of ['leggi','strategia','attivita'])if(k in pr)dati[k]=pr[k];} // v0.230.0: le schede di «Leggi e guarda» restano (v0.254.0: anche le attività)
   if(raw&&!Object.keys(dati).length){
    if(rowOf('mappa',id)){const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:id});if(error){H.status(errS(error),true);return;}}
    X.edit=null;await loadStruttura();H.say('Nessuna differenza dai file: niente nella bozza.');return;

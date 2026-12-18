@@ -90,6 +90,16 @@ function lesson3d(d){
  else toAtlas({type:'mini',on:false});
 }
 window.addEventListener('dextera-3d',e=>lesson3d(e.detail));
+// attività di un pacchetto, dalla Palestra o dal blocco «🎮 Attività» del satellite (v0.254.0: evento «dextera-pk» da path.js, si gioca nella Palestra)
+function giocaPk(pk,act){
+ const g=pkGet(pk,act);if(!g||!g.a){toast('Questa attività non c\'è in questa versione dell\'app.');return;}
+ if(g.a.motore==='html'){openHtmlGame(g.m,g.a);return;}
+ if(MOTORI3D.includes(g.a.motore)){play3dPk(g.m,g.a);return;}
+ if(app.tab!=='play')setTab('play');
+ const md=packMod(pk,act);if(md&&app.MODS[md]&&app.MOD.id!==md)useMod(md);
+ if(!startPack(pk,act))toast('Questo gioco non ha niente da giocare in questa versione dell\'app.');
+}
+window.addEventListener('dextera-pk',e=>giocaPk(e.detail.pk,e.detail.act));
 // Atlante 2D: «🧊 Vedi sul 3D» di una struttura apre l'atlante 3D intero su di lei
 window.addEventListener('dextera-atlante3d',e=>{syn3=atlasCtx()?.c.id||'';app.av='3d';try{localStorage.setItem(AV,'3d');}catch(x){}setTab('atlas');toAtlas({type:'show',id:e.detail.id||'',ref:e.detail.ref||'',mini:false});});
 window.addEventListener('message',e=>{
@@ -238,9 +248,7 @@ $('panel').addEventListener('click',e=>{
  else if(t.classList.contains('mc')&&t.dataset.rp){pressChip(t);const r=app.LEZ.reperi[t.dataset.rp];const ok=showRepere(t.dataset.rp,r.n,r.o);$('mdet').innerHTML=`<div class="md"><b>📍 ${escH(r.n)}</b>${r.l?` <i class="mut">${escH(r.l)}</i>`:''}<br>${escH(r.d)}</div><button class="btn alt v3 wide" data-id="${escH(t.dataset.rp)}">🧊 Vedi il repere sul 3D</button>`+(ok?'':'<p class="mut">Questo repere non si vede in nessuna vista del 2D.</p>');$('mdet').scrollIntoView({block:'nearest'});}
  else if(t.classList.contains('mc')){pressChip(t);const m=app.M.find(x=>x.id===t.dataset.m);const ok=showMuscle(m);$('mdet').innerHTML=muscleHtml(m)+(app.MOD.id==='corpo'?`<button class="btn alt v3 wide" data-id="${escH(m.id)}">🧊 Vedi il muscolo sul 3D</button>`:'')+(ok?'':'<p class="mut">Da questa vista i punti di attacco non si vedono: prova l\'altra vista.</p>');}
  else if(t.classList.contains('mode')&&t.dataset.mode==='pklab'){const g=pkGet(t.dataset.pk,'');if(g)openLab(g.m);}
- else if(t.classList.contains('mode')&&t.dataset.mode==='pk'&&pkGet(t.dataset.pk,t.dataset.act)?.a?.motore==='html'){const g=pkGet(t.dataset.pk,t.dataset.act);openHtmlGame(g.m,g.a);}
- else if(t.classList.contains('mode')&&t.dataset.mode==='pk'&&MOTORI3D.includes(pkGet(t.dataset.pk,t.dataset.act)?.a?.motore)){const g=pkGet(t.dataset.pk,t.dataset.act);play3dPk(g.m,g.a);}
- else if(t.classList.contains('mode')&&t.dataset.mode==='pk'){const md=packMod(t.dataset.pk,t.dataset.act);if(md&&app.MODS[md]&&app.MOD.id!==md)useMod(md);if(!startPack(t.dataset.pk,t.dataset.act))toast('Questo gioco non ha niente da giocare in questa versione dell\'app.');}
+ else if(t.classList.contains('mode')&&t.dataset.mode==='pk')giocaPk(t.dataset.pk,t.dataset.act);
  else if(t.classList.contains('mode')&&t.dataset.mode==='pkchiuso'&&t.dataset.off)openAcquisto(t.dataset.off,t.dataset.pt||'');
  else if(t.classList.contains('mode')&&t.dataset.mode==='pkchiuso')toast(`🔒 Fa parte di «${t.dataset.pr||'un prodotto'}»: per giocarlo serve un accesso. Chiedilo all'autore dell'app.`);
  else if(t.classList.contains('mode')){const m=t.dataset.mode;if(m.startsWith('3d-'))play3d(m.slice(3),t.dataset.sat);else startGame(m);}

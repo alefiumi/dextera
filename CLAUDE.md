@@ -2820,6 +2820,23 @@ T8 grafici, T9 chiusura. Piano in `tipi-contenuto-piano.md` nelle note della ses
   campi. Catalogo: «Quesito con tabella e trappola» e «Vero, falso o non ricavabile» pronti (`test: true`: solo passi dei corsi come i test).
   Senza il file SQL il salvataggio di questi campi dice quale file manca. Prove `t5/quesiti.mjs` (Chrome, 20) e `t5/quesiti_rls.mjs`
   (PGlite, 18); `t4/catalogo.mjs` aggiornata; rilanciate T1–T4, E1–E6, schede (51), aba (1 errore come prima).
+- **T6 (v0.254.0, file SQL `20270226090000_dextera_satellite_attivita.sql`, da applicare dopo la pubblicazione): attività dei pacchetti
+  senza zip e blocco facoltativo «🎮 Attività» nei satelliti** (scelta dell'autore: danno XP e maestria, non servono per accendere il
+  satellite). 📦 Pacchetti → «✏️ Scrivi un'attività» (prima «Scrivi un quiz», `admin/pacchetti.js`): un pacchetto con un'attività quiz,
+  «Trova sulla figura» (strutture scelte per nome da un elenco dei moduli 2D, tutte della stessa figura; `dove.palestra` «2D») o «Caso
+  clinico» (fino a 5 indizi, giusta e sbagliate, spiegazione, fonte e stato); `editabile()` vale anche per trova e caso; controlli di
+  sempre (`valida` con i moduli). Campo `attivita` del satellite nella mappa (`["<pacchetto>/<attività>"]`, al massimo 20, niente doppioni,
+  hint `dextera_attivita`; il file riscrive `private.nodo_campi`, copia di `20270225…`: se si riapplica `20270204…`, `20270209…`, `20270211…`,
+  `20270221…` o `20270225…`, rieseguire questo). Editor delle galassie, pannello del satellite (modo «dx»): blocco «🎮 Attività» (`attSez`,
+  `attClick`, `salvaAtt` in `admin/editor.js`) con le attività del satellite (↑, Togli, ✏️ se si può modificare: versione nuova), «＋ Aggiungi»
+  fra quelle dei pacchetti pubblicati e «＋ ❓ Quiz / 🎯 Trova sulla figura / 🩺 Caso clinico»: l'editor delle attività al posto della mappa
+  (`pkEditorHtml`), «Salva e pubblica» pubblica subito il pacchetto e l'attività entra nel satellite; un satellite usato in altre galassie
+  chiede copia o modifica (E2b). Il campo resta salvando «✏️ Modifica» del satellite e passa nelle copie (`CAMPI.satellite`). Catalogo:
+  «Trova sulla figura» pronto (blocco «🎮 Attività»). App (`attHtml()` in `js/path.js`): riquadro «🎮 Attività» nel satellite, dopo «Leggi e
+  guarda», con le attività che ci sono in questa app (pacchetto pubblicato e non chiuso); il tocco manda l'evento `dextera-pk` e
+  `giocaPk()` di `js/ui.js` (lo stesso della Palestra) apre il gioco nella Palestra (fine: «Torna alla Palestra»). Prove `t6/attivita.mjs`
+  (Chrome, 24) e `t6/attivita_rls.mjs` (PGlite, 13); `t4/catalogo.mjs` aggiornata; rilanciate T1–T5, E1–E6, schede (51). La vecchia
+  `enti2.mjs` (v0.177.0) si ferma prima dell'editor dei quiz, sulle schede dell'ente cambiate dalla v0.193.0.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

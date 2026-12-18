@@ -2793,6 +2793,17 @@ T8 grafici, T9 chiusura. Piano in `tipi-contenuto-piano.md` nelle note della ses
   passi scelti, e materia e pianeta entrano se mancavano. Niente domanda delle copie (E2b, T1) in modo ente; «Pubblica…» = pubblica le
   galassie dell'ente. Il docente delle classi e chi ha solo il permesso dell'editor restano in modo «solo contenuti». Prove `t3/ente.mjs`
   (Chrome, 21) e `t3/ente_rls.mjs` (PGlite sulle funzioni dell'ente, 13); rilanciate T1, T2, E1–E6, menu della fase 9, schede.
+- **T4 (v0.252.0, file SQL `20270224090000_dextera_editor_tipi.sql`, da applicare dopo la pubblicazione): catalogo «🧩 Tipi di
+  contenuto».** Pulsante nell'intestazione dell'editor (`gxtipi`, `aria-pressed`): al posto di mappa e pannello il catalogo (`catalogoHtml()`
+  in `admin/editor.js`, dati in `admin/tipi.js`: 19 tipi in 5 gruppi, quiz e domande, testi e media, anatomia, grafici, giochi; per ognuno
+  che cos'è, dove si usa e «Crea»). «Crea» chiede dove va nella galassia aperta (`dove()`: satellite, passo per il quesito, modulo per il
+  caso) e apre l'editor che c'è già: schede di «Leggi e guarda» con il blocco nuovo, presentazione intera, strategia, modulo del quesito o
+  del caso, reel nel pannello, Studia. Ogni tipo vale nei modi dell'editor scritti in `modi` (dx, ente, corso; il reel col permesso dei
+  reel). I tipi delle fasi dopo dicono «In arrivo · fase T5…T8»; il gioco HTML rimanda a 📦 Pacchetti (è codice). Le impostazioni
+  dell'editor (E5) valgono per tutti i 19 tipi (acceso, per chi, testo d'aiuto, mostrato nel catalogo); il file SQL riscrive
+  `private.editor_conf_ok` con le chiavi nuove (se si riesegue `20270223090000…`, rieseguire questo); senza il file il server accetta
+  solo i 5 blocchi delle schede e il salvataggio lo dice. Fumetto nuovo nella guida dell'editor. Prove `t4/catalogo.mjs` (Chrome, 20) e
+  `t4/conf_tipi_rls.mjs` (PGlite, 23); `e5/conf.mjs` aggiornata (19 righe); rilanciate T1–T3, E1–E6, menu della fase 9.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

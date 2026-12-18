@@ -9,6 +9,7 @@ import {schedeHtml,schedeClick,schedeInput,schedeChange,schedeDirty,lgBtn,lgPuo}
 import {dcHtml,dqFormHtml,dqControlli,dqClick,dqChange,dqToggle,dqSubmit,dqLeggi,casiDi,nomeRiga,quizFiles,casiFiles} from './domande.js';
 import {copiaStruttura} from './archivio.js'; // v0.204.0: ciò che si elimina va nel cestino
 
+export const SQL_CORSO='supabase/migrations/20270214090000_dextera_permessi_corso.sql'; // v0.233.0
 export const SQL6='supabase/migrations/20261205090000_dextera_struttura.sql',SQL7='supabase/migrations/20261206090000_dextera_domande.sql',SQL8='supabase/migrations/20270103090000_dextera_catalogo.sql';
 let H=null; // {V, $, esc, day, status, say, errText, render}
 export const initStruttura=h=>{H=h;};
@@ -22,7 +23,7 @@ const senzaCat=e=>/nodes_tipo_dx|nodes_ambito_tipo_dx|nodes_id_dx/.test(((e&&e.m
 export const errS=e=>missing(e)?'Sul server manca il file '+SQL6+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':
  senzaCat(e)?'Sul server manca il file '+SQL8+' (catalogo dei percorsi): l\'autore deve applicarlo dallo SQL Editor di Supabase dopo aver pubblicato l\'app.':
  vecchio(e)?'Sul server manca il file '+SQL7+' (domande e casi): l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
-export const STRUTTURA_HINT={dextera_nodo:'Dati del nodo non validi.',dextera_nodo_id:'Id non valido: lettere minuscole, numeri e trattini (massimo 40); per un passo «<satellite>.<numero>».',
+export const STRUTTURA_HINT={dextera_permesso_corso:'Non hai il permesso di cambiare le schede di questo satellite (lo dà il super amministratore in «Ruoli e permessi»).',dextera_nodo:'Dati del nodo non validi.',dextera_nodo_id:'Id non valido: lettere minuscole, numeri e trattini (massimo 40); per un passo «<satellite>.<numero>».',
  dextera_nodo_campo:'Questo campo non si può cambiare dal gestionale.',dextera_schede:'Schede di «Leggi e guarda» non valide: da 1 a 20 schede con titolo (al massimo 120 caratteri) e testo (al massimo 2000), niente HTML. Se il problema resta, sul server manca il file 20270211090000_dextera_schede.sql.',dextera_strategia:'Strategia non valida: al massimo 2000 caratteri, niente HTML.',dextera_nodo_nome:'Il nome va da 1 a 120 caratteri.',
  dextera_nodo_nuovo:'Nodo nuovo incompleto: servono il nome e il genitore (per un passo anche numero e tipo, per un corso il modulo).',
  dextera_nodo_troppi:'La bozza ha già 3000 nodi: pubblica o togli qualcosa.',dextera_versione_struttura:'Questa versione non esiste.',
@@ -74,7 +75,10 @@ const tutteNomi=mod=>{const M=F.mod[mod];return M?{...M.st,...M.mu,...M.re,...M.
 /* ---------- bozza applicata ai file ---------- */
 export const S=()=>H.V.sx;
 // v0.211.0: Struttura dello staff dell'ente (S().ente): le stesse chiamate vanno alle funzioni dell'ente, che controllano che la galassia sia sua
-export const rpcN=(n,a)=>{const e=S()?.ente;return H.V.sb.rpc(e?n.replace('dextera_admin_','dextera_ente_'):n,e?{p_ente:e,...a}:a);};
+export const rpcN=(n,a)=>{const e=S()?.ente,g=S()?.corso;
+ // v0.233.0: chi ha il permesso «schede» per una galassia (📖 Schede, admin/corso-schede.js): funzioni dextera_corso_* con la galassia
+ if(g)return H.V.sb.rpc(n.replace('dextera_admin_','dextera_corso_'),{p_galassia:g,...a});
+ return H.V.sb.rpc(e?n.replace('dextera_admin_','dextera_ente_'):n,e?{p_ente:e,...a}:a);};
 export const enteSx=()=>S()?.ente||null;
 export const rowsOf=()=>S()?.bozza||[];
 export const rowOf=(amb,id)=>rowsOf().find(r=>r.ambito===amb&&r.id===id);
@@ -96,8 +100,12 @@ export const rawI=()=>F._ri||(F._ri=indice(F.mappa));
 export async function loadStruttura(){
  const V=H.V;
  try{await files();}catch(e){V.sx={err:'Non riesco a leggere i file dei contenuti: '+e.message,ente:V.sxEnte||null};if(V.tab==='str'||V.tab==='uni'||V.tab==='enti')H.render();return;}
- const ente=V.sxEnte||null; // v0.211.0: galassie di un ente (V.sxEnte lo mette la scheda dell'ente)
- const {data:d0,error}=ente?await V.sb.rpc('dextera_ente_struttura',{p_ente:ente}):await V.sb.rpc('dextera_admin_struttura');const data=d0||{};
+ const corso=V.tab==='sch'&&V.sxCorso||null; // v0.233.0: solo le schede di una galassia (📖 Schede)
+ const ente=corso?null:V.sxEnte||null; // v0.211.0: galassie di un ente (V.sxEnte lo mette la scheda dell'ente)
+ const {data:d0,error}=corso?await V.sb.rpc('dextera_corso_struttura',{p_galassia:corso}):ente?await V.sb.rpc('dextera_ente_struttura',{p_ente:ente}):await V.sb.rpc('dextera_admin_struttura');const data=d0||{};
+ if(corso){V.sx=error?{err:missing(error)?'Sul server manca il file '+SQL_CORSO+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.233.0).':errS(error),corso}:{err:null,bozza:data.bozza||[],versioni:[],ultima:data.ultima||null,sel:'mappa',edit:null,open:{},dq:null,studia:null,enti:[],ente:null,en:null,corso,
+   satelliti:data.satelliti||[],tutte:!!data.tutte,lg:V.sx?.corso===corso?V.sx.lg:null};
+  if(V.tab==='sch')H.render();return;}
  const o=V.sx&&(V.sx.ente||null)===ente?V.sx:{};
  V.sx=error?{err:ente&&missing(error)?'Sul server manca il file '+SQL_ENTE+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.211.0).':errS(error),ente}
   :{err:null,bozza:data.bozza||[],versioni:data.versioni||[],ultima:data.ultima||null,sel:V.sxSel||o.sel||'uni',edit:V.sxSel?null:(o.edit||null),open:o.open||{},dq:o.dq||null,studia:ente?null:o.studia,enti:ente?[{id:ente,nome:data.nome,percorsi:[]}]:o.enti,

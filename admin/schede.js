@@ -22,8 +22,12 @@ const LINGUE=[['it','Italiano'],['en','Inglese']];
 const isV=z=>z&&z.tipo==='video';
 // contenuti di Studia (per i video delle schede: indirizzo, minuti, pagamento, visto) e prodotti, letti una volta per apertura dell'editor
 const VD={items:new Map(),prodotti:[],ok:false};
+// v0.233.0: con il permesso «schede» di una galassia (S().corso) le stesse azioni sui video passano dalle funzioni dextera_corso_*
+const vrpc=(n,a)=>{const g=S()?.corso,H=hh();if(!g)return H.V.sb.rpc(n,a);
+ const m={dextera_admin_studia:'dextera_corso_video',dextera_admin_scheda_video:'dextera_corso_scheda_video',dextera_studia_visto:'dextera_corso_video_visto'};
+ return H.V.sb.rpc(m[n],{p_galassia:g,...a});};
 async function loadVid(){
- const H=hh();const {data,error}=await H.V.sb.rpc('dextera_admin_studia');
+ const H=hh();const {data,error}=await vrpc('dextera_admin_studia');
  if(error){VD.ok=false;return;}
  VD.items=new Map((data.items||[]).map(i=>[String(i.id),i]));VD.prodotti=data.prodotti||[];VD.ok=true;
 }
@@ -227,9 +231,9 @@ async function salva(def){
    const p={nodo:L.sid,corso,titolo:z.titolo.trim(),video:ytId(v.url),minuti:v.minuti===''?null:+v.minuti,pagamento:!!v.pagamento,prodotto:v.pagamento&&v.prodotto||null,attivo:!!v.attivo&&!!v.visto_il,ordine:0};
    if(z.video)p.id=z.video;
    H.say('Salvo il video «'+p.titolo+'»…');
-   const {data,error}=await H.V.sb.rpc('dextera_admin_scheda_video',{p});
+   const {data,error}=await vrpc('dextera_admin_scheda_video',{p});
    if(error){H.status(/PGRST202|Could not find the function|schema cache/i.test(error.message+' '+(error.code||''))?'Sul server manca il file '+SQLV+': l\'autore deve applicarlo dallo SQL Editor di Supabase dopo aver pubblicato l\'app.':
-    error.hint==='dextera_video_visto'?'Il video si attiva solo dopo il segno «visto».':error.hint==='dextera_video'?'Indirizzo di YouTube non valido.':errS(error),true);return;}
+    error.hint==='dextera_video_visto'?'Il video si attiva solo dopo il segno «visto».':error.hint==='dextera_video'?'Indirizzo di YouTube non valido.':error.hint==='dextera_permesso_corso'?'Non hai il permesso di cambiare le schede di questo satellite.':errS(error),true);return;}
    z.video=Number(data);}
   const nuovo=norm({sezioni:L.sezioni,registrazione:L.registrazione}),fil=norm(b.leggi);
   if(canon(nuovo)===canon(fil))delete d.leggi;else d.leggi=nuovo;
@@ -262,7 +266,7 @@ export async function schedeClick(a,b){
  if(a==='sxlgaddv'){if(L.sezioni.length>=MAX||X.ente)return;L.sezioni.push({tipo:'video',titolo:'',video:null,sottotitoli:'it',domanda:null,_v:{url:'',minuti:'',pagamento:false,prodotto:'',attivo:false,visto_il:null,visto_nome:'',trovato:false}});L.i=L.pv=L.sezioni.length-1;L.dirty=true;ridisegna('#lgtit');H.say('Video aggiunto: scrivi titolo e indirizzo di YouTube.');return;}
  if(a==='sxlgvp'){const box=document.getElementById('lgvp'),z=L.sezioni[L.pv];const id=ytId(z?._v?.url);if(box&&id)box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&amp;cc_load_policy=1&amp;cc_lang_pref=${encodeURIComponent(z.sottotitoli||'it')}" title="Anteprima del video" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;return;}
  if(a==='sxlgvisto'){const z=L.sezioni[L.i];if(!isV(z)||!z.video)return;H.say('Segno il video come visto…');
-  const {data,error}=await H.V.sb.rpc('dextera_studia_visto',{p_id:z.video,p_visto:true});
+  const {data,error}=await vrpc('dextera_studia_visto',{p_id:z.video,p_visto:true});
   if(error){H.status(error.hint==='dextera_staff_solo'?'Solo docenti e amministratori possono segnarlo.':errS(error),true);return;}
   z._v.visto_il=data?.visto_il||new Date().toISOString();z._v.visto_nome=hh().V.user?.email||'';await loadVid();const i=VD.items.get(String(z.video));if(i){z._v.visto_nome=i.visto_nome||z._v.visto_nome;}
   ridisegna('#lgvatt');H.say('Segnato come visto: ora puoi attivarlo e salvare.');return;}
@@ -275,4 +279,4 @@ export async function schedeClick(a,b){
 // il pulsante che apre l'editor (mappa dei corsi, albero delle galassie, modulo del satellite)
 export function lgBtn(sid,esc){const n=contaSchede(sid);return `<button type="button" class="btn" data-a="sxlg" data-id="${esc(sid)}">📖 Leggi e guarda${n?` (${n})`:''}</button>`;}
 // può l'utente salvare le schede di questo satellite? Dextera sì; lo staff dell'ente solo sulle materie del suo ente
-export function lgPuo(sid){const e=S()?.ente;if(!e)return true;const c=corsoDi(sid);return !!c&&c.ente===e;}
+export function lgPuo(sid){const X=S();if(X?.corso)return X.tutte||(X.satelliti||[]).includes(sid);const e=X?.ente;if(!e)return true;const c=corsoDi(sid);return !!c&&c.ente===e;}

@@ -2,7 +2,8 @@
    L'edizione di un corso è una classe: ogni classe ha fino a 20 lezioni (numero = campo «lezione» dei satelliti di content/mappa.json; nel
    Corso Standard ABA 1–10 Livello 1, 11–20 Livello 2). Per ogni lezione data e ora (ora italiana), durata, link della live, link della
    registrazione e da quando si vede, nota; «Apri in anticipo» (i satelliti della lezione si aprono prima, regola dell'app dalla fase 4);
-   «Copia da un'altra classe» spostando le date; CSV. Per ora solo il super amministratore (permessi per ruolo nella fase 9).
+   «Copia da un'altra classe» spostando le date; CSV. v0.233.0 (fase 9): lo usa chi ha il permesso «calendario» (super amministratore, ruoli a cui
+   il super lo dà in «Ruoli e permessi»): le classi fra cui scegliere vengono da dextera_corso_permessi (tutte, quelle dell'ente o quelle del docente).
    Allo studente il link della live si mostra da 30 minuti prima alla fine, la registrazione dopo (dextera_mio_calendario, fase 4).
    Stato: V.cal {classi, open, dati, liv, err, edit, apri, copia, lez: numero → {nomi, livello}}. */
 import {scarica} from '../js/ricevuta.js';
@@ -13,7 +14,8 @@ const TZ='Europe/Rome';
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 const HINT={dextera_classe:'Scegli due classi diverse che esistono.',dextera_lezione_numero:'Il numero della lezione va da 1 a 20.',
  dextera_lezione_data:'Data, ora o durata non valide (durata da 15 a 480 minuti).',dextera_lezione_link:'I link devono cominciare con https://.',
- dextera_lezione:'Dati non validi: titolo fino a 120 caratteri, nota fino a 500.',dextera_superadmin:'Lo può fare solo il super amministratore.'};
+ dextera_lezione:'Dati non validi: titolo fino a 120 caratteri, nota fino a 500.',dextera_superadmin:'Lo può fare solo il super amministratore.',
+ dextera_permesso_corso:'Non hai il permesso «calendario» per questa classe (lo dà il super amministratore in «Ruoli e permessi»).'};
 const err=e=>missing(e)?'Sul server manca il file '+SQL_CAL+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.227.0).':HINT[e?.hint]||H.errText(e);
 const C=()=>H.V.cal||(H.V.cal={classi:null,open:'',dati:null,liv:'tutte',err:'',edit:null,apri:null,copia:false,lez:null});
 
@@ -47,7 +49,8 @@ async function lezioniMappa(){
 }
 export async function loadCalendario(){
  const c=C(),V=H.V;
- const [r]=await Promise.all([V.sb.rpc('dextera_admin_classi'),lezioniMappa()]);
+ // v0.233.0: le classi del proprio permesso (senza il file della fase 9, come prima: tutte le classi)
+ const cp=V.cp?.calendario,[r]=await Promise.all([cp&&!cp.tutte?Promise.resolve({data:cp.classi||[],error:null}):V.sb.rpc('dextera_admin_classi'),lezioniMappa()]);
  if(r.error){c.err=H.errText(r.error);c.classi=[];}
  else{c.classi=(r.data||[]).slice().sort((a,b)=>(a.archiviata-b.archiviata)||String(a.nome).localeCompare(b.nome,'it'));c.err='';}
  if(c.open&&!c.classi.some(x=>x.id===c.open))c.open='';

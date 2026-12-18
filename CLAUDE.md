@@ -11,7 +11,7 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Fase 6 (editor delle schede nel gestionale) come v0.230.0, file SQL `20270211090000_dextera_schede.sql` da applicare dopo. Fase 7 (video come scheda e domanda sul video) come v0.231.0, file SQL `20270212090000_dextera_video_schede.sql` da applicare dopo quello della fase 6. Fase 8 (reel verticali) come v0.232.0, file SQL `20270213090000_dextera_reel.sql` da applicare dopo quello della fase 7. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Fase 6 (editor delle schede nel gestionale) come v0.230.0, file SQL `20270211090000_dextera_schede.sql` da applicare dopo. Fase 7 (video come scheda e domanda sul video) come v0.231.0, file SQL `20270212090000_dextera_video_schede.sql` da applicare dopo quello della fase 6. Fase 8 (reel verticali) come v0.232.0, file SQL `20270213090000_dextera_reel.sql` da applicare dopo quello della fase 7. Fase 9 (permessi per ruolo e per ente su calendario, schede e reel) come v0.233.0, file SQL `20270214090000_dextera_permessi_corso.sql` da applicare dopo quello della fase 8. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
@@ -47,6 +47,12 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   scorrendo via si ferma; in fondo «Hai visto tutti i video sbloccati»; la domanda dà +10 XP la prima volta. Con una lezione futura nel
   📅 Calendario il reel del suo satellite non compare finché la lezione non comincia (o «Apri in anticipo»); con il solo Livello 2 niente
   reel dei sistemi del Livello 1.
+- Corso Standard ABA, fase 9 (v0.233.0): dopo la pubblicazione applicare `20270214090000_dextera_permessi_corso.sql` (dopo quello della fase 8);
+  nel gestionale (super amministratore) 🔐 Ruoli e permessi → «Corso: calendario, schede e reel»: spuntare 📅 Calendario per «Docente» e
+  🎬 Reel e 📖 Schede per «Referente»; con l'account del docente di una classe di `aba-test-docente`: nel menu «Corso → 📅 Calendario», solo la
+  sua classe, salvare il link di una lezione; con il referente di ABA: 🎬 Reel solo sulla galassia ABA, 📖 Schede → un satellite → «Leggi e
+  guarda», cambiare una scheda, «Salva nella bozza», «⬆ Pubblica le schede di questa galassia», poi sull'iPhone la scheda nuova nel carosello.
+  Un amministratore senza il permesso non vede più 📅 e 🎬 (come prima); il super sì.
 - Corso Standard ABA, fase 2 (v0.226.0): dopo la pubblicazione applicare `20270209090000_dextera_corsi_prodotto.sql`; nel gestionale
   (super amministratore) 🏷 Prodotti → un prodotto del Livello 1 con «Sblocca i sistemi» → 🧠 Metodo di studio e memoria; offerta «Livello 1»
   dell'ente 001 con quel prodotto (acquisto immediato o su richiesta); Universo → galassia `aba-test-docente` → «In Dextera…» / «A chi si
@@ -2461,6 +2467,38 @@ sessione «Revisione pedagogica e UX».
   `reel.mjs` (Chrome, 39: gestionale e app a 375×812, scorrimento, cartello finale, ordine con il ripasso, nessuna richiesta a YouTube prima del
   tocco, riduci movimento, offline); passano `video_rls.mjs` (38), `video.mjs`, `carosello.mjs` (40), `aba.mjs` (30), `calendario_app.mjs` (39),
   `corsi_prodotto.mjs` (22).
+- **Fase 9, permessi per ruolo e per ente (v0.233.0, file SQL `20270214090000_dextera_permessi_corso.sql`, da applicare dopo quello della fase 8)**.
+  Permessi nuovi `calendario`, `schede`, `reel`, dati dal super amministratore in «🔐 Ruoli e permessi» → tabella «Corso: calendario, schede e
+  reel» (`corsoHtml()` in `admin/permessi.js`, `dextera_admin_permessi_corso_salva(p)`): ai ruoli di sempre (amministratore, segreteria, referente,
+  amministrazione, LDM, collaboratore, docente) nella colonna nuova `dextera_gestionale_conf.permessi` {ruolo: [...]}, ai ruoli nuovi in
+  `dextera_ruoli.permessi` (il controllo ora ammette i tre anche per il tipo `dextera`; rinominare un ruolo li tiene). Nessuno li ha di serie,
+  nemmeno il referente (`private.ente_ruolo_puo` li legge dalla configurazione per tutti). Dove valgono (`private.corso_dx`, `ente_corso`,
+  `docente_corso`, `puo_classe`, `puo_galassia`, `corso_classe`, `corso_galassia`, `corso_satellite`): super sempre; persona di Dextera (admin o
+  segreteria con aal2, o ruolo nuovo di Dextera col permesso) ovunque; staff di un ente non archiviato col permesso (non il docente) sulle classi
+  dell'ente e sulle galassie di cui l'ente è proprietario (`private.galassia_ente`); docente di una classe (`dextera_classe_docenti`, dell'ente o
+  di Dextera) se il ruolo «docente» ha il permesso: la sua classe e la galassia della sua classe. Altrimenti hint `dextera_permesso_corso` (ente
+  diverso rifiutato). Le funzioni delle fasi 3 (`dextera_admin_lezion*`) e 8 (`dextera_admin_reel*`) sono riscritte leggendone la definizione
+  (`dextera_admin_reel` copiata: chi non ha il permesso ovunque vede solo le sue galassie); **se si riesegue `20270127…`, `20270210…` o `20270213…`
+  va rieseguito questo**. Schede: le funzioni degli amministratori (Struttura, `dextera_admin_nodo_salva`, `dextera_admin_scheda_video`) non
+  cambiano; per chi ha il permesso ci sono `dextera_corso_struttura(galassia)` (voce del catalogo, nodi della galassia, righe della mappa dei suoi
+  satelliti), `dextera_corso_nodo_salva`/`_togli` (solo i campi `leggi` e `strategia` dei satelliti della galassia; gli altri campi della riga
+  devono restare quelli della bozza), `dextera_corso_struttura_pubblica` (versione nuova = ultima versione con schede e strategia di quei satelliti
+  prese dalla bozza: gli altri cambiamenti della bozza restano agli amministratori), `dextera_corso_video`, `_scheda_video`, `_video_visto`
+  (video delle schede; prodotti di Dextera o dell'ente della galassia). Satelliti della galassia = nodi di tipo satellite della galassia (bozza e
+  ultima versione): per le galassie che stanno solo nei file (luiss, ucbm…) solo chi ha il permesso ovunque. `dextera_corso_permessi()`: per il
+  gestionale `{super, calendario:{ha, tutte, classi}, schede:{ha, tutte, galassie}, reel:{ha, tutte, galassie}}`.
+  Gestionale: 📅 Calendario e 🎬 Reel non sono più in `SUPER_TABS`; con 📖 Schede (voce nuova `sch` nel gruppo Contenuti, `admin/corso-schede.js`)
+  compaiono a chi ha il permesso (`CORSO_TABS`, `haCorso()` in `admin/admin.js`, `V.cp`); docenti e staff dell'ente li hanno nel gruppo «Corso» del
+  menu ridotto. Calendario: classi da `V.cp.calendario.classi` se il permesso non vale ovunque; Reel: solo le galassie del permesso (una sola =
+  già scelta). 📖 Schede: galassia, satelliti per sistema, editor di sempre (`admin/schede.js`) con la Struttura in modalità «corso» (`V.sxCorso`,
+  `V.sx.corso`: `rpcN` e `vrpc` mandano alle funzioni `dextera_corso_*`), «⬆ Pubblica le schede di questa galassia». Senza il file SQL tutto
+  come la v0.232.0 (solo il super vede calendario e reel). App dello studente: niente. Prove nella cartella delle note
+  `local_904edf72-…/fase9`: `permessi_corso_rls.mjs` (PGlite su tutti i file, 60: senza permessi, solo il super dà i permessi, amministratore,
+  segreteria, docente sulla sua classe e non su un'altra, ruolo nuovo dell'ente sul suo ente e non su un altro, copia fra enti rifiutata,
+  referente sui reel della sua galassia e non di Dextera né di un altro ente, ruolo nuovo di Dextera, schede limitate a leggi e strategia,
+  pubblica solo quelle, video delle schede, registro) e `permessi_menu.mjs` (Chrome, 26: menu per ruolo, tabella «Corso», calendario del
+  docente a 375 px, reel e schede del referente, senza il file); passano `reel_rls`, `video_rls`, `schede_rls`, `calendario_rls`, `permessi_rls`,
+  `ruoli_rls`, `ruoli_personali_rls`, `gestionale_ruoli_rls` (i file vecchi riapplicati alla fine rimettono le loro versioni: ok come prima).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

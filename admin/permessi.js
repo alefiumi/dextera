@@ -3,6 +3,9 @@
    restano sul server. Il super vede sempre tutto; cruscotto e panoramica dell'ente non si tolgono. */
 /* v0.209.0 (file 20270127090000_dextera_ruoli_personali.sql): «Ruoli nuovi». Ruolo dell'ente: nome e permessi (valgono sul server).
    Ruolo di Dextera: nome e base (amministratore o segreteria): sul server vale la base, qui gli si tolgono voci come agli altri. */
+/* v0.233.0 (file 20270214090000_dextera_permessi_corso.sql, Corso Standard ABA fase 9): tabella «Corso: calendario, schede e reel». Il super dà
+   📅 calendario, 📖 schede e 🎬 reel ai ruoli di sempre (dextera_gestionale_conf.permessi) e ai ruoli nuovi (dextera_ruoli.permessi). Valgono sul
+   server: Dextera ovunque, staff dell'ente nelle classi e galassie del suo ente, docente nella sua classe. Le voci del menu seguono il permesso. */
 import {PERM_X,setRuoliPersonali} from './enti-ruoli.js';
 let H=null;
 export function initPermessi(h){H=h;}
@@ -23,12 +26,26 @@ function tabella(titolo,ruoli,righe,voci,nasc,nota){
   </tbody></table></div></section>`;
 }
 const SQL9='supabase/migrations/20270127090000_dextera_ruoli_personali.sql';
+const SQL_CORSO='supabase/migrations/20270214090000_dextera_permessi_corso.sql';
+const PERM_C=[['calendario','📅 Calendario','date, link delle live e registrazioni delle classi'],['schede','📖 Schede','schede di «Leggi e guarda», strategia e video delle schede'],['reel','🎬 Reel','video brevi della galassia']];
+function corsoHtml(g){
+ const e=e_;
+ if(!g.permessi)return `<section class="box" aria-labelledby="pm-corso"><h3 id="pm-corso">Corso: calendario, schede e reel</h3><p class="msg err">Sul server manca il file ${SQL_CORSO}: l'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l'app 0.233.0). Intanto calendario e reel li usa solo il super amministratore.</p></section>`;
+ const rn=(g.ruoli||[]),col=[...RUOLI_DX.map(([r,t])=>[r,t,'Dextera']),...rn.filter(r=>r.tipo==='dextera').map(r=>[r.id,r.nome,'Dextera']),
+  ...RUOLI_EN.map(([r,t])=>[r,t,'ente']),['docente','Docente','classe'],...rn.filter(r=>r.tipo==='ente').map(r=>[r.id,r.nome,'ente'])];
+ const ha=(r,p)=>{const x=rn.find(y=>y.id===r);return x?(x.permessi||[]).includes(p):((g.permessi||{})[r]||[]).includes(p);};
+ return `<section class="box" aria-labelledby="pm-corso"><h3 id="pm-corso">Corso: calendario, schede e reel</h3>
+  <p class="small mut">Chi ha il permesso vede la voce nel menu e la usa anche sul server. Ruoli di Dextera: in tutte le classi e galassie. Ruoli dell'ente: solo nelle classi e nelle galassie del suo ente (un ente diverso è rifiutato). Docente: solo la sua classe e la galassia della sua classe (es. il docente mette link e registrazioni). Il super amministratore li ha sempre.</p>
+  <form id="pmcform"><div class="tw"><table><thead><tr><th scope="col">Permesso</th>${col.map(([,t,d])=>`<th scope="col">${e(t)}<br><span class="small mut">${e(d)}</span></th>`).join('')}</tr></thead><tbody>
+  ${PERM_C.map(([p,t,x])=>`<tr><th scope="row">${e(t)}<br><span class="small mut">${e(x)}</span></th>${col.map(([r,rt])=>`<td><input type="checkbox" name="${e('c:'+r+':'+p)}" aria-label="${e(t.replace(/^\S+ /,'')+': '+rt)}"${ha(r,p)?' checked':''}></td>`).join('')}</tr>`).join('')}
+  </tbody></table></div><div class="row"><button class="btn acc">Salva i permessi del corso</button></div></form></section>`;
+}
 const PERM_ORD=['studenti','leggi_studenti','classi','casate','badge','offerta','contenuti','pagamenti'];
 function ruoliHtml(g){
  const e=e_,r=g.ruoli,ed=H.V.pmRuolo;
  if(!r)return `<section class="box"><h3>Ruoli nuovi</h3><p class="msg err">Per creare ruoli nuovi sul server manca il file ${SQL9}: l'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l'app 0.209.0).</p></section>`;
  const base=b=>b==='admin'?'amministratore':'segreteria';
- const riga=x=>`<li class="row sp"><span><b>${e(x.nome)}</b> <span class="small mut">· ${x.tipo==='ente'?'ente: '+e((x.permessi||[]).filter(p=>PERM_X[p]&&!(p==='leggi_studenti'&&x.permessi.includes('studenti'))).map(p=>PERM_X[p]).join(', ')||'solo la panoramica'):'Dextera, come '+base(x.base)}
+ const riga=x=>`<li class="row sp"><span><b>${e(x.nome)}</b> <span class="small mut">· ${x.tipo==='ente'?'ente: '+e((x.permessi||[]).filter(p=>PERM_X[p]&&!(p==='leggi_studenti'&&x.permessi.includes('studenti'))).map(p=>PERM_X[p]).join(', ')||'solo la panoramica'):'Dextera, come '+base(x.base)}${(x.permessi||[]).some(p=>PERM_C.some(c=>c[0]===p))?' · corso: '+e(PERM_C.filter(c=>(x.permessi||[]).includes(c[0])).map(c=>c[1].replace(/^\S+ /,'').toLowerCase()).join(', ')):''}
    · ${x.usato?x.usato+(x.usato===1?' persona':' persone'):'non dato a nessuno'}</span></span>
    <span class="row"><button type="button" class="btn mini" data-a="pmredit" data-id="${e(x.id)}">Modifica</button><button type="button" class="btn mini" data-a="pmrdel" data-id="${e(x.id)}"${x.usato?' disabled title="È dato a qualcuno: prima toglilo"':''}>Elimina</button></span></li>`;
  const form=!ed?`<div class="row"><button type="button" class="btn" data-a="pmrnew" data-v="ente">＋ Ruolo dell'ente</button><button type="button" class="btn" data-a="pmrnew" data-v="dextera">＋ Ruolo di Dextera</button></div>`
@@ -55,6 +72,7 @@ export function permessiHtml(nomi){
   ${tabella('Dextera',[...RUOLI_DX,...(g.ruoli||[]).filter(r=>r.tipo==='dextera').map(r=>[r.id,r.nome])],righe,g.voci,nasc,'Amministratori e segreteria di Dextera. DEX e questa sezione sono solo del super amministratore.')}
   ${tabella('Persone degli enti',RUOLI_EN,SEZ_EN,g.voci,nasc,'Le voci del menu di chi lavora in un ente. Una funzione spenta nel contratto dell\'ente toglie comunque la sua voce. Il docente vede solo «Le mie classi».')}
   <div class="row"><button class="btn acc">Salva</button><button type="button" class="btn" data-a="pmdef">Torna alle scelte iniziali</button></div></form>
+  ${corsoHtml(g)}
   ${ruoliHtml(g)}`;
 }
 const leggi=f=>{const g=H.V.gconf,n={};for(const [r,L] of Object.entries(g.voci||{})){const x=L.filter(k=>{const c=f.elements.namedItem(r+':'+k);return c&&!c.checked;});if(x.length)n[r]=x;}return n;};
@@ -89,6 +107,11 @@ export async function permessiSubmit(f){
   const nuovo=d&&!ed.id&&ed.tipo==='dextera'?(d.ruoli||[]).find(r=>!prima.has(r.id)):null;
   if(nuovo&&nascosteDi(H.V,nuovo.base).length)await salva({...(d.nascoste||{}),[nuovo.id]:nascosteDi(H.V,nuovo.base)},'Ruolo «'+nome+'» creato: ha le voci di '+(nuovo.base==='admin'?'amministratore':'segreteria')+' di adesso.');
   return true;}
+ if(f.getAttribute('id')==='pmcform'){ // v0.233.0
+  const p={};for(const c of f.querySelectorAll('input[name^="c:"]')){const [,r,k]=c.name.split(':');(p[r]||(p[r]=[]));if(c.checked)p[r].push(k);}
+  const {data,error}=await H.V.sb.rpc('dextera_admin_permessi_corso_salva',{p});
+  if(error){H.status(H.errText(error),true);return true;}
+  H.V.gconf=data;setRuoliPersonali(data.ruoli);H.render();H.say('Permessi del corso salvati: valgono dal prossimo accesso di ognuno (o ricaricando la pagina).');return true;}
  if(f.getAttribute('id')!=='pmform')return false;
  await salva(leggi(f),'Permessi salvati: valgono dal prossimo accesso di ognuno (o ricaricando la pagina).');return true;
 }

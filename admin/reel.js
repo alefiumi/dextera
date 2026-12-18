@@ -2,7 +2,8 @@
    un tratto di 1–3 minuti di un video di YouTube (minuto di inizio e di fine), collegato a un satellite, con una domanda facoltativa.
    Interruttore per galassia («Accendi i reel»); un reel diventa attivo solo dopo il segno «✔ Ho visto il video» (cambiando video o minuti il
    segno si toglie). Sistema e lezione del reel si copiano dal satellite scelto (content/mappa.json): servono al server per lo sblocco
-   (sistemi a pagamento a parte della fase 2, data della lezione della fase 4). Per ora solo il super amministratore (permessi nella fase 9).
+   (sistemi a pagamento a parte della fase 2, data della lezione della fase 4). v0.233.0 (fase 9): lo usa chi ha il permesso «reel» (super
+   amministratore, ruoli a cui il super lo dà in «Ruoli e permessi»), sulle galassie del permesso (tutte, del suo ente, della sua classe).
    Stato: V.reel {gal, dati, err, edit (id | 'nuovo' | null), sat: {galassia: [{id, nome, corso, lezione, pianeta}]}}. */
 import {ytId} from '../js/studia-testo.js';
 let H=null; // {V, esc, render, status, say, errText}
@@ -11,7 +12,8 @@ export const SQL_REEL='supabase/migrations/20270213090000_dextera_reel.sql';
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 const HINT={dextera_reel:'Dati non validi: servono galassia, satellite e titolo (fino a 120 caratteri, senza HTML).',dextera_reel_yt:'Indirizzo di YouTube non riconosciuto.',
  dextera_reel_durata:'Un reel dura da 1 a 3 minuti: controlla il minuto di inizio e di fine.',dextera_reel_visto:'Un reel si attiva solo dopo il segno «✔ Ho visto il video».',
- dextera_reel_domanda:'Domanda non valida: testo, da 2 a 5 risposte diverse, niente HTML.',dextera_trovata:'Reel non trovato: ricarica la pagina.',dextera_superadmin:'Lo può fare solo il super amministratore.'};
+ dextera_reel_domanda:'Domanda non valida: testo, da 2 a 5 risposte diverse, niente HTML.',dextera_trovata:'Reel non trovato: ricarica la pagina.',dextera_superadmin:'Lo può fare solo il super amministratore.',
+ dextera_permesso_corso:'Non hai il permesso «reel» per questa galassia (lo dà il super amministratore in «Ruoli e permessi»).'};
 const err=e=>missing(e)?'Sul server manca il file '+SQL_REEL+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.232.0).':HINT[e?.hint]||H.errText(e);
 const R=()=>H.V.reel||(H.V.reel={gal:'',dati:null,err:'',edit:null,sat:{},mappa:null,righe:null,file:null,prev:null});
 export const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
@@ -43,7 +45,9 @@ function satelliti(g){
  return r.sat[g]=out;
 }
 export async function loadReel(){
- const r=R();await base();await apri(r.gal);
+ const r=R();await base();
+ if(!r.gal){const g=galassie();if(g.length===1&&H.V.cp?.reel&&!H.V.cp.reel.tutte)r.gal=g[0][0];} // v0.233.0: una sola galassia del permesso
+ await apri(r.gal);
 }
 async function apri(g){
  const r=R();r.gal=g||'';r.edit=null;r.prev=null;
@@ -53,7 +57,9 @@ async function apri(g){
 }
 
 /* ---------- disegno ---------- */
-const galassie=()=>{const r=R(),s=new Map(Object.entries(H.V.percorsi||{}));for(const g of r.dati?.galassie||[])if(!s.has(g.galassia))s.set(g.galassia,g.galassia);return [...s].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'it'));};
+const galassie=()=>{const r=R(),cp=H.V.cp?.reel;
+ if(cp&&!cp.tutte&&!H.V.super)return (cp.galassie||[]).map(id=>[id,H.V.percorsi?.[id]||id]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'it')); // v0.233.0: solo le galassie del permesso
+ const s=new Map(Object.entries(H.V.percorsi||{}));for(const g of r.dati?.galassie||[])if(!s.has(g.galassia))s.set(g.galassia,g.galassia);return [...s].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'it'));};
 export function reelHtml(){
  const r=R(),esc=H.esc;
  if(!r.mappa)return '<div class="box"><h2>🎬 Reel</h2><p class="mut">Carico…</p></div>';

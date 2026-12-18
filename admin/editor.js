@@ -715,7 +715,7 @@ async function creaTipo(k){
  if(k==='reel'){H.render();if(reelStato().edit!=='nuovo')await reelClick('reelmod',{dataset:{id:'nuovo'}});document.querySelector('#reelform input')?.focus();return;}
  if(k==='studia'){await studiaNuovo({corso:radice(sid)?.id||'',pl:x.par?.id||'',sat:sid});return;}
  if(k==='trova2d'){H.render();await attClick('gxattnew',{dataset:{m:'trova'}});return;} // v0.254.0: nel blocco «🎮 Attività»
- const g3={trova3d:'trova3d',ricomponi3d:'ricomponi3d',collega3d:'ponte3d'}[k];if(g3){H.render();await attClick('gxattnew',{dataset:{m:g3}});return;} // v0.255.0 (T7)
+ const g3={trova3d:'trova3d',ricomponi3d:'ricomponi3d',collega3d:'ponte3d',grafico:'grafico'}[k];if(g3){H.render();await attClick('gxattnew',{dataset:{m:g3}});return;} // v0.255.0 (T7)
 }
 /* ---------- «Copia nella mia materia» (v0.251.0, T3, modo ente) ----------
    Un satellite di Dextera in una galassia dell'ente diventa un satellite della materia dell'ente (id «<ente>-…», con «origine»: i progressi

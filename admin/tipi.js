@@ -40,7 +40,7 @@ export const TIPI=[
   desc:'Pezzi da rimettere al loro posto sul modello 3D.',uso:'Blocco «🎮 Attività» del satellite e Palestra.'},
  {k:'collega3d',g:'anatomia',ic:'🔗',nome:'Collega sul modello 3D',dove:'satellite',modi:['dx'],pronto:true,
   desc:'Origine e inserzione dei muscoli, o coppie di parti del modello da collegare.',uso:'Blocco «🎮 Attività» del satellite e Palestra.'},
- {k:'grafico',g:'grafici',ic:'📈',nome:'Grafico da esplorare',dove:'satellite',modi:['dx'],pronto:false,fase:'T8',
+ {k:'grafico',g:'grafici',ic:'📈',nome:'Grafico da esplorare',dove:'satellite',modi:['dx'],pronto:true,
   desc:'Funzioni e dati con i cursori per cambiare i parametri; formule scritte come nei libri.',uso:'Blocco «🎮 Attività» del satellite, quesiti con il grafico.'},
  {k:'html',g:'giochi',ic:'🕹',nome:'Gioco HTML',dove:null,modi:['dx'],pronto:false,zip:true,
   desc:'Un gioco fatto a parte (codice HTML), che gira isolato nell\'app. È codice: si carica come pacchetto, solo dagli amministratori.',uso:'Palestra.'}];

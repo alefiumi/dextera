@@ -2847,6 +2847,16 @@ T8 grafici, T9 chiusura. Piano in `tipi-contenuto-piano.md` nelle note della ses
   galassie il blocco «🎮 Attività» ha anche «＋ 🧊 / 🧩 / 🔗»; nel catalogo i tre tipi 3D sono pronti. Nell'app il tocco su un'attività 3D
   del satellite apre DexAtlante con il gioco (`play3dPk`). Prova `t7/anatomia3d.mjs` (Chrome, 20, con tocchi veri sul modello nella
   finestra di scelta); rilanciate T1–T6, E1–E6 e `corpo3d.mjs` (2 controlli sui muscoli instabili, uguali anche prima di T7).
+- **T8 (v0.256.0, niente SQL): grafici.** Modulo comune del grafico (`grForm`, `grLeggi`, `grPrev` in `admin/pacchetti.js`) per i quattro
+  tipi di `js/grafici.js`: funzione (x da/fino a, y facoltativa, nomi degli assi, curve «funzione | nome», fino a 4 parametri con cursore
+  «nome | valore | minimo | massimo | passo | etichetta»; i punti del file restano), barre e linee (categorie con «;», serie «nome | valori»,
+  unità), torta («nome | valore»). Anteprima con lo stesso disegno dell'app, ridisegnata mentre si scrive (`pacchettiInput`, instradata da
+  `admin/admin.js`), con gli errori di `validaGrafico` al posto del disegno; cambiando tipo si parte da un esempio. Lo usano l'attività
+  «📈 Grafico da esplorare» (testo con formule $…$, fonte, stato; niente punteggio) e le domande dei quiz («📈 Con un grafico nella
+  domanda»): i quiz con i grafici restano modificabili (`editabile`). Nell'editor delle galassie i cambi dei moduli dei pacchetti vanno a
+  `pacchettiChange` (prima li prendeva l'editor: la scelta del tipo di attività di T6 non ridisegnava il modulo lì). Catalogo: «Grafico da
+  esplorare» pronto, nessun tipo resta «In arrivo» (solo il gioco HTML rimanda ai Pacchetti con lo zip). Nell'app il grafico si apre sulla
+  lavagna con i cursori. Prova `t8/grafici.mjs` (Chrome, 19); rilanciate T1–T7 ed E1–E6.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

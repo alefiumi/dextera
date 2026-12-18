@@ -5,7 +5,7 @@
    nell'archivio), versioni con «Pubblica questa versione» (anche per tornare indietro), «Ritira» ed «Elimina» per le bozze. */
 import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,SERIE_RIC,SERIE_PONTE,MOTORI3D,LIM,AMBITI,ambitoDi,ancoraDi} from '../js/pacchetto.js';
 import {SUPABASE_URL} from '../js/config.js';
-import {graficoSvg} from '../js/grafici.js';
+import {graficoSvg,validaGrafico,TIPI_GRAFICO} from '../js/grafici.js';
 import {startFormule} from '../js/formule.js';
 startFormule(); // formule $…$ nell'anteprima (dentro .tex)
 
@@ -366,6 +366,10 @@ export function pacchettiHtml(){
 
 /* ---------- eventi (delegati da admin.js) ---------- */
 export function pacchettiChange(t){
+ if(t.form?.classList.contains('pked')&&(/tipo$/.test(t.name)&&t.closest('.pkgr')||/^gon\d+$/.test(t.name))){const n=t.name,E=H.V.pk.ed,gp=p=>p==='g_'?E.gr:E.qs[+p.slice(1,-1)]?.grafico,vec=/tipo$/.test(n)?gp(n.slice(0,-4))?.tipo:null;edLeggi(t.form);
+  if(/tipo$/.test(n)){const p=n.slice(0,-4),g=gp(p);if(g&&vec!==t.value){const ng=t.value==='funzione'?grVuoto():t.value==='torta'?{tipo:'torta',fette:[{n:'A',v:60},{n:'B',v:40}]}:{tipo:t.value,cat:['A','B','C'],serie:[{n:'',v:[1,2,3]}]};if(g.titolo)ng.titolo=g.titolo;if(p==='g_')E.gr=ng;else E.qs[+p.slice(1,-1)].grafico=ng;}}
+  else if(t.checked){const i=+n.slice(3);if(!E.qs[i].grafico)E.qs[i].grafico=grVuoto();}
+  H.render();document.querySelector(`.pked [name="${n}"]`)?.focus();return true;}
  if(t.name==='serie'&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector('.pked [name=serie]')?.focus();return true;}
  if(t.name==='motore'&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector(`.pked [name=motore][value=${H.V.pk.ed.motore}]`)?.focus();return true;}
  if(t.id!=='pkfile'&&t.id!=='pkdir')return false;
@@ -450,7 +454,7 @@ async function galassia(f){
    l'attività entra nel blocco «🎮 Attività» del satellite. */
 const nuovaQ=()=>({d:'',o:['','',''],x:'',fonte:'',stato:'da verificare'});
 export const MOT_ED={quiz:['❓','Quiz'],trova:['🎯','Trova sulla figura'],caso:['🩺','Caso clinico'],
- trova3d:['🧊','Trova sul modello 3D'],ricomponi3d:['🧩','Ricomponi sul modello 3D'],ponte3d:['🔗','Collega sul modello 3D']};
+ trova3d:['🧊','Trova sul modello 3D'],ricomponi3d:['🧩','Ricomponi sul modello 3D'],ponte3d:['🔗','Collega sul modello 3D'],grafico:['📈','Grafico da esplorare']};
 // v0.255.0 (T7): serie dell'atlante che ogni gioco 3D accetta (le parti di un modello caricato restano dei pacchetti con lo zip)
 export const SERIE_ED={trova3d:['ossa','muscoli','reperi'],ricomponi3d:['ossa'],ponte3d:['muscoli']};
 const SERIE_N={ossa:'Ossa',muscoli:'Muscoli',reperi:'Reperi'};
@@ -458,15 +462,15 @@ const is3=m=>m in SERIE_ED;
 // si può modificare qui: una sola attività quiz, trova o caso, nessun file, domande senza immagini né grafici
 export const editabile=m=>!!m&&Array.isArray(m.attivita)&&m.attivita.length===1&&m.attivita[0].motore in MOT_ED&&!Object.keys(m.file||{}).length
  &&(!is3(m.attivita[0].motore)||(SERIE_ED[m.attivita[0].motore]||[]).includes(m.attivita[0].serie))
- &&(m.attivita[0].domande||[]).every(q=>!q.img&&!q.grafico)&&!m.attivita[0].img;
+ &&(m.attivita[0].domande||[]).every(q=>!q.img)&&!m.attivita[0].img;
 const casoVuoto=()=>({indizi:['','',''],risposta:'',sbagliate:['','',''],spiegazione:'',fonte:'',stato:'da verificare'});
 export async function edApri(r,o={}){
  const V=H.V,m=r&&r.manifesto,a=m?.attivita?.[0];
  const C=await ctx();V.pk.str=C.lista||[];V.pk.atl=C.atlL||{};
  V.pk.ed=m?{id:m.id,titolo:m.titolo,descrizione:m.descrizione||'',gal:galDi(m.id)||'',licenza:m.licenza,ambito:m.ambito,base:m,motore:a.motore,
-   qs:a.motore==='quiz'?(a.domande||[]).map(q=>({...q,o:[...q.o]})):[nuovaQ()],str:a.motore==='trova'||is3(a.motore)?[...a.strutture]:[],serie:a.serie||null,
+   qs:a.motore==='quiz'?(a.domande||[]).map(q=>({...q,o:[...q.o]})):[nuovaQ()],str:a.motore==='trova'||is3(a.motore)?[...a.strutture]:[],serie:a.serie||null,gr:a.motore==='grafico'?JSON.parse(JSON.stringify(a.grafico)):grVuoto(),testo:a.testo||'',gfonte:a.fonte||'',gstato:a.stato||'da verificare',
    caso:a.motore==='caso'?{indizi:[...a.indizi],risposta:a.risposta,sbagliate:a.opzioni.filter(x=>x!==a.risposta),spiegazione:a.spiegazione||'',fonte:a.fonte||'',stato:a.stato||'da verificare'}:casoVuoto()}
-  :{id:o.id||'',titolo:o.titolo||'',descrizione:'',gal:'',motore:o.motore||'quiz',qs:[nuovaQ()],str:[],caso:casoVuoto(),nuovo:true,serie:null};
+  :{id:o.id||'',titolo:o.titolo||'',descrizione:'',gal:'',motore:o.motore||'quiz',qs:[nuovaQ()],str:[],caso:casoVuoto(),nuovo:true,serie:null,gr:grVuoto(),testo:'',gfonte:'',gstato:'da verificare'};
  if(is3(V.pk.ed.motore)&&!SERIE_ED[V.pk.ed.motore].includes(V.pk.ed.serie))V.pk.ed.serie=SERIE_ED[V.pk.ed.motore][0];
  V.pk.ed.dopo=o.dopo||null;
  H.render();document.querySelector('#pked-t')?.focus();
@@ -480,22 +484,26 @@ function edLeggi(f){
  if(E.motore==='caso'){const c=E.caso;c.indizi=c.indizi.map((_,k)=>v('ci'+k).trim());c.risposta=v('cr').trim();c.sbagliate=c.sbagliate.map((_,k)=>v('cw'+k).trim());
   c.spiegazione=v('cx').trim();c.fonte=v('cf').trim();c.stato=v('cs')||'da verificare';return E;}
  if(E.motore==='trova'||is3(E.motore))return E;
- E.qs.forEach((q,i)=>{q.d=v('d'+i).trim();q.o=q.o.map((_,k)=>v(`o${i}_${k}`).trim());q.x=v('x'+i).trim();q.fonte=v('f'+i).trim();q.stato=v('s'+i)||'da verificare';});
+ if(E.motore==='grafico'){E.gr=grLeggi(f,'g_',E.gr);E.testo=v('gtesto').trim();E.gfonte=v('gfonte').trim();E.gstato=v('gstato')||'da verificare';return E;}
+ E.qs.forEach((q,i)=>{q.d=v('d'+i).trim();q.o=q.o.map((_,k)=>v(`o${i}_${k}`).trim());q.x=v('x'+i).trim();q.fonte=v('f'+i).trim();q.stato=v('s'+i)||'da verificare';
+  if(f.elements['gon'+i]){if(f.elements['gon'+i].checked)q.grafico=grLeggi(f,`q${i}_`,q.grafico||grVuoto());else delete q.grafico;}});
  return E;
 }
 function edHtml(E){
  const esc=H.esc,P=H.V.pk;
  return `<form class="pked box" aria-labelledby="pked-t"><h3 id="pked-t" tabindex="-1">✏️ ${E.nuovo?'Scrivi un\'attività':'Modifica «'+esc(E.id)+'»'}</h3>
-  <p class="small mut">Diventa un pacchetto: un'attività nella Palestra (sezione ${E.motore==='trova'?'Sulla figura':is3(E.motore)?'Sul modello 3D':'Quiz'})${E.dopo?' e nel blocco «🎮 Attività» del satellite':''}. ${E.motore==='quiz'?'In ogni domanda la <b>prima opzione è quella giusta</b>: l\'app le mescola. ':''}${E.dopo?'Si controlla, poi «Salva e pubblica».':'Prima si controlla e si salva come bozza, poi si pubblica come ogni pacchetto'}${E.nuovo?'':'; si salva come versione nuova'}.</p>
+  <p class="small mut">Diventa un pacchetto: un'attività nella Palestra (sezione ${E.motore==='trova'?'Sulla figura':is3(E.motore)?'Sul modello 3D':'Quiz'})${E.dopo?' e nel blocco «🎮 Attività» del satellite':''}. ${E.motore==='quiz'?'In ogni domanda la <b>prima opzione è quella giusta</b>: l\'app le mescola. ':''}${E.dopo?'Si controlla, poi «Salva e pubblica»':'Prima si controlla e si salva come bozza, poi si pubblica come ogni pacchetto'}${E.nuovo?'':'; si salva come versione nuova'}.</p>
   <div class="row"><label class="f">Id del pacchetto<input name="id" required pattern="[a-z0-9][a-z0-9\-]{1,29}" maxlength="30" placeholder="es. atm-mcb-quiz" value="${esc(E.id)}"${E.nuovo?'':' readonly'}></label>
    <label class="f">Titolo<input name="titolo" required maxlength="80" value="${esc(E.titolo)}"></label></div>
   <label class="f">Descrizione<input name="descrizione" maxlength="120" value="${esc(E.descrizione)}" placeholder="facoltativa"></label>
   ${E.nuovo?`<fieldset class="f"><legend>Che attività è</legend><div class="row">${Object.entries(MOT_ED).map(([k,[ic,n]])=>`<label class="ck"><input type="radio" name="motore" value="${k}"${E.motore===k?' checked':''} > ${ic} ${esc(n)}</label>`).join('')}</div></fieldset>`:`<p class="small">${MOT_ED[E.motore][0]} ${esc(MOT_ED[E.motore][1])}</p>`}
   ${P.galOk?`<label class="f">Galassia riservata<select name="gal">${galOpts(E.gal)}</select></label>`:`<p class="small mut">Galassie riservate: sul server manca il file ${SQL_GAL}.</p>`}
-  ${E.motore==='trova'||is3(E.motore)?trovaHtml(E):E.motore==='caso'?casoHtml(E):E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
+  ${E.motore==='grafico'?graficoHtml(E):E.motore==='trova'||is3(E.motore)?trovaHtml(E):E.motore==='caso'?casoHtml(E):E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
    <label class="f">Testo<textarea name="d${i}" rows="2" maxlength="600" required>${esc(q.d)}</textarea></label>
    ${q.o.map((o,k)=>`<label class="f">${k===0?'✔ Opzione giusta':'Opzione '+(k+1)}<input name="o${i}_${k}" maxlength="200" value="${esc(o)}"${k<2?' required':''}></label>`).join('')}
    <div class="row">${q.o.length<6?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="1">+ Opzione</button>`:''}${q.o.length>2?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="-1">− Opzione</button>`:''}</div>
+   <label class="ck"><input type="checkbox" name="gon${i}"${q.grafico?' checked':''}> 📈 Con un grafico nella domanda</label>
+   ${q.grafico?grForm(q.grafico,`q${i}_`):''}
    <label class="f">Spiegazione<textarea name="x${i}" rows="2" maxlength="1000" placeholder="facoltativa, si legge dopo la risposta">${esc(q.x||'')}</textarea></label>
    <div class="row"><label class="f">Fonte<input name="f${i}" maxlength="120" value="${esc(q.fonte||'')}" placeholder="libro, docente, AI…"></label>
     <label class="f">Stato<select name="s${i}">${STATI.map(s=>`<option${s===(q.stato||'da verificare')?' selected':''}>${s}</option>`).join('')}</select></label>
@@ -507,6 +515,61 @@ const listaDi=E=>is3(E.motore)?(H.V.pk.atl?.[E.serie]||[]):(H.V.pk.str||[]);
 const TESTO3={trova3d:'Lo studente tocca ognuna sul modello 3D (restano solo quelle che si vedono da fuori ruotando il modello).',
  ricomponi3d:'Le ossa diventano trasparenti: lo studente sceglie un pezzo e tocca il suo posto (almeno 2; a ogni partita 8 a caso).',
  ponte3d:'Per ogni muscolo lo studente tocca l\'osso di origine e poi quello di inserzione.'};
+/* ---------- grafici (v0.256.0, tipi di contenuto fase T8) ----------
+   Un modulo per i quattro tipi di js/grafici.js (funzione con parametri e cursori, barre, linee, torta), usato dall'attività «Grafico da
+   esplorare» e dalle domande dei quiz. Righe semplici con «|»; l'anteprima è lo stesso disegno dell'app e si aggiorna mentre si scrive.
+   Le espressioni si scrivono come «a*x^2 + b» (le legge il lettore di js/grafici.js, mai eval). I punti (grafico.punti) restano se c'erano. */
+const grVuoto=()=>({tipo:'funzione',titolo:'',x:[-5,5],curve:[{f:'x^2',n:''}]});
+const nT=v=>{const t=String(v??'').trim().replace(/\s/g,'').replace(',','.');return t===''?NaN:Number(t);};
+function grLeggi(f,p,prima){
+ const el=n=>f.elements[p+n],v=n=>String(el(n)?.value??'').trim(),righe=n=>v(n).split('\n').map(l=>l.split('|').map(c=>c.trim())).filter(r=>r.some(Boolean));
+ const tipo=TIPI_GRAFICO.includes(v('tipo'))?v('tipo'):(prima?.tipo||'funzione'),g={tipo};if(v('tit'))g.titolo=v('tit');
+ if(!el('tipo'))return prima;
+ if(tipo==='torta'){g.fette=righe('fet').map(([n,x])=>({n:n||'',v:nT(x)}));return g;}
+ if(tipo==='barre'||tipo==='linee'){g.cat=v('cat').split(/;/).map(x=>x.trim()).filter(Boolean);
+  g.serie=righe('ser').map(([n,x])=>({n:n||'',v:String(x||'').split(';').map(nT)}));if(v('uni'))g.unita=v('uni');return g;}
+ g.x=[nT(v('x0')),nT(v('x1'))];if(v('y0')!==''||v('y1')!=='')g.y=[nT(v('y0')),nT(v('y1'))];
+ if(v('ax')||v('ay')){g.assi={};if(v('ax'))g.assi.x=v('ax');if(v('ay'))g.assi.y=v('ay');}
+ g.curve=righe('cur').map(([fx,n])=>{const c={f:fx||''};if(n)c.n=n;return c;});
+ const par=righe('par');if(par.length){g.param={};for(const [k,val,mi,ma,pa,n] of par){const o={v:nT(val),min:nT(mi),max:nT(ma)};if(pa)o.passo=nT(pa);if(n)o.n=n;g.param[k||'?']=o;}}
+ if(prima&&prima.tipo==='funzione'&&Array.isArray(prima.punti))g.punti=prima.punti;
+ return g;
+}
+function grErr(g){const e=[];validaGrafico(g,'Grafico',t=>e.push(t));return e;}
+function grPrev(g){const e=grErr(g);if(e.length)return `<p class="small msg err">${e.map(H.esc).join('<br>')}</p>`;try{return graficoSvg(g);}catch(x){return `<p class="small msg err">${H.esc(x.message||String(x))}</p>`;}}
+function grForm(g,p){
+ const esc=H.esc,t=g.tipo,inp=(n,l,val,ex='')=>`<label class="f">${l}<input name="${p}${n}" value="${esc(val??'')}" autocomplete="off"${ex}></label>`;
+ const ta=(n,l,val,rows=3)=>`<label class="f">${l}<textarea name="${p}${n}" rows="${rows}">${esc(val)}</textarea></label>`;
+ let corpo='';
+ if(t==='torta')corpo=ta('fet','Fette: una per riga, «nome | valore»',(g.fette||[]).map(x=>`${x.n} | ${x.v}`).join('\n'),4);
+ else if(t==='barre'||t==='linee')corpo=inp('cat','Categorie sull\'asse orizzontale, separate da «;» (es. «gen; feb; mar»)',(g.cat||[]).join('; '))
+  +ta('ser','Serie: una per riga, «nome | valori separati da ;» (un valore per categoria)',(g.serie||[]).map(x=>`${x.n} | ${(x.v||[]).join('; ')}`).join('\n'))+inp('uni','Unità di misura (facoltativa)',g.unita||'',' maxlength="20"');
+ else corpo=`<div class="row">${inp('x0','x da',g.x?.[0])}${inp('x1','x fino a',g.x?.[1])}${inp('y0','y da (facoltativo)',g.y?.[0])}${inp('y1','y fino a',g.y?.[1])}</div>
+  <div class="row">${inp('ax','Nome dell\'asse x (facoltativo)',g.assi?.x||'',' maxlength="30"')}${inp('ay','Nome dell\'asse y',g.assi?.y||'',' maxlength="30"')}</div>
+  ${ta('cur','Curve: una per riga, «funzione | nome» (es. «a*x^2 + b | parabola»)',(g.curve||[]).map(c=>c.f+(c.n?' | '+c.n:'')).join('\n'))}
+  ${ta('par','Parametri con un cursore (facoltativi, al massimo 4): una per riga, «nome | valore | minimo | massimo | passo | etichetta»',Object.entries(g.param||{}).map(([k,o])=>[k,o.v,o.min,o.max,o.passo??'',o.n||''].join(' | ')).join('\n'),2)}
+  ${Array.isArray(g.punti)&&g.punti.length?`<p class="small mut">E ${g.punti.length} punti dal file (restano).</p>`:''}`;
+ return `<fieldset class="pkgr" data-gp="${esc(p)}"><legend>Grafico</legend>
+  <div class="row"><label class="f">Tipo<select name="${p}tipo">${TIPI_GRAFICO.map(x=>`<option value="${x}"${x===t?' selected':''}>${{funzione:'Funzione (curve e cursori)',barre:'Barre',linee:'Linee',torta:'Torta'}[x]}</option>`).join('')}</select></label>
+   ${inp('tit','Titolo (facoltativo)',g.titolo||'',' maxlength="120"')}</div>${corpo}
+  <div class="pkgrprev" aria-live="polite"><p class="small mut">Anteprima (come nell'app${t==='funzione'&&Object.keys(g.param||{}).length?', con i parametri al valore iniziale: nell\'app si muovono con i cursori':''})</p><div class="gfxbox" data-gprev="${esc(p)}">${grPrev(g)}</div></div></fieldset>`;
+}
+function graficoHtml(E){
+ const esc=H.esc;
+ return `<label class="f">Testo prima del grafico (facoltativo, anche formule $…$)<textarea name="gtesto" rows="3" maxlength="2000">${esc(E.testo)}</textarea></label>
+  ${grForm(E.gr,'g_')}
+  <div class="row"><label class="f">Fonte<input name="gfonte" maxlength="120" value="${esc(E.gfonte)}" placeholder="libro, docente, AI…"></label>
+   <label class="f">Stato<select name="gstato">${STATI.map(s=>`<option${s===E.gstato?' selected':''}>${s}</option>`).join('')}</select></label></div>
+  <p class="small mut">Niente punteggio: lo studente esplora il grafico e muove i cursori dei parametri.</p>`;
+}
+// v0.256.0: mentre si scrive il grafico si ridisegna l'anteprima; tipo e «Con un grafico» ridisegnano il modulo
+export function pacchettiInput(t){
+ const f=t.form;if(!f||!f.classList.contains('pked'))return false;
+ const box=t.closest('.pkgr');if(!box||/tipo$/.test(t.name))return false;
+ const p=box.dataset.gp,E=H.V.pk.ed;if(!E)return false;
+ const prima=p==='g_'?E.gr:E.qs[+p.slice(1,-1)]?.grafico;const g=grLeggi(f,p,prima);
+ const d=box.querySelector('[data-gprev]');if(d)d.innerHTML=grPrev(g);return true;
+}
 function trovaHtml(E){
  const esc=H.esc,L=listaDi(E),nm=new Map(L.map(x=>[x[0],x])),mods=is3(E.motore)?[]:[...new Set(E.str.map(s=>nm.get(s)?.[2]).filter(Boolean))];
  return `<fieldset class="pkedq"><legend>${is3(E.motore)?'Strutture sul modello 3D':'Strutture da trovare sulla figura'}</legend>
@@ -532,6 +595,7 @@ function casoHtml(E){
 function corpoAtt(E){
  if(E.motore==='trova')return {strutture:[...E.str]};
  if(is3(E.motore))return {serie:E.serie,strutture:[...E.str]};
+ if(E.motore==='grafico'){const r={grafico:E.gr};if(E.testo)r.testo=E.testo;if(E.gfonte)r.fonte=E.gfonte;if(E.gstato)r.stato=E.gstato;return r;}
  if(E.motore==='caso'){const c=E.caso,o=[c.risposta,...c.sbagliate].filter(Boolean),r={indizi:c.indizi.filter(Boolean),opzioni:o,risposta:c.risposta,spiegazione:c.spiegazione};
   if(c.fonte)r.fonte=c.fonte;if(c.stato)r.stato=c.stato;return r;}
  return {domande:E.qs.map((q,i)=>{const o=q.o.filter(Boolean),r={...q,id:q.id||'d'+(i+1),d:q.d,o};if(!r.x)delete r.x;if(!r.fonte)delete r.fonte;return r;})};

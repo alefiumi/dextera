@@ -240,6 +240,13 @@ def testi_domande(righe, mappa, num, oggi, err):
     return {t: T[t] for t in cambiati}, out
 
 # ---------------------------------------------------------------- schede di «Leggi e guarda» e strategia (v0.230.0, Corso Standard ABA fase 6)
+def domanda_pulita(d):
+    """v0.241.0: scelta {d, o, x}, Likert {k, d, min, max} o aperta {k, d}"""
+    if d.get('k') == 'likert': return {x: d[x] for x in ('k', 'd', 'min', 'max') if d.get(x)}
+    if d.get('k') == 'aperta': return {x: d[x] for x in ('k', 'd') if d.get(x)}
+    return {x: d[x] for x in ('d', 'o', 'x') if d.get(x)}
+
+
 def norm_leggi(L):
     """forma delle schede nei file di testi/ (come le scrive importa_aba.py): {registrazione, sezioni: [{titolo, testo, lunga?, misura?}]}"""
     if not L: return {'registrazione': '', 'sezioni': []}
@@ -248,8 +255,10 @@ def norm_leggi(L):
         if z.get('tipo') == 'video':   # v0.231.0 (fase 7): scheda video, numero del contenuto di Studia (l'id di YouTube resta sul server)
             y = {'tipo': 'video', 'titolo': z['titolo'], 'video': int(z['video'])}
             if z.get('sottotitoli'): y['sottotitoli'] = z['sottotitoli']
-            if z.get('domanda'): y['domanda'] = {k: z['domanda'][k] for k in ('d', 'o', 'x') if z['domanda'].get(k)}
+            if z.get('domanda'): y['domanda'] = domanda_pulita(z['domanda'])
             sz.append(y); continue
+        if z.get('tipo') == 'domanda':   # v0.241.0 (fase G5): domanda come scheda a sé (scelta, Likert o aperta)
+            sz.append({'tipo': 'domanda', 'titolo': z['titolo'], 'domanda': domanda_pulita(z['domanda'])}); continue
         y = {'titolo': z['titolo'], 'testo': z['testo']}
         if z.get('lunga'): y['lunga'] = True
         if z.get('misura') in ('piccolo', 'grande'): y['misura'] = z['misura']

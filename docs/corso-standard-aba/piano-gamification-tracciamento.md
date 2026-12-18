@@ -88,6 +88,7 @@ aggiorna nei badge dell'ente proprietario della galassia (`admin/scambio.js`). B
 Le soglie di punteggio (30 e 35 su 50) sono indicative: il test non pubblica una soglia di superamento.
 
 ## Fase G5 – Domande Likert e aperte
+Fatta come v0.241.0: anche una scheda «domanda» a sé in «Leggi e guarda» (scelta, Likert o aperta); risposta aperta al massimo 300 caratteri.
 Nelle schede di «Leggi e guarda», dopo i video e nei reel: oltre alla scelta multipla, **scala Likert** (1–5 con le etichette agli estremi) e
 **risposta aperta** (testo breve), scritte nell'editor delle schede; ogni risposta va nel registro (G1). Niente XP per Likert e aperte (non
 c'è una risposta giusta).

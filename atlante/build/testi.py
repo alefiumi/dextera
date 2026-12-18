@@ -368,6 +368,20 @@ def luiss():
                 extra={'strategie': strategie, 'prove': prove})
 
 PASSI_ABA = PASSI_LUISS
+def domanda_ok(d):
+    """v0.241.0: scelta {d, o (2–5, diverse), x}, Likert {k:'likert', d, min, max} o aperta {k:'aperta', d}"""
+    if not isinstance(d, dict) or not str(d.get('d') or '').strip(): return False
+    if d.get('k') in ('likert', 'aperta'): return True
+    o = d.get('o')
+    return isinstance(o, list) and 2 <= len(o) <= 5 and len({str(x).strip().lower() for x in o}) == len(o)
+
+
+def domanda_pulita(d):
+    if d.get('k') == 'likert': return {x: d[x] for x in ('k', 'd', 'min', 'max') if d.get(x)}
+    if d.get('k') == 'aperta': return {x: d[x] for x in ('k', 'd') if d.get(x)}
+    return {x: d[x] for x in ('d', 'o', 'x') if d.get(x)}
+
+
 def aba():
     """content/aba.json: Corso Standard ABA, 5 corsi a quiz della mappa (aba-metodo = Livello 1; aba-verbale, aba-quantitativo, aba-logica,
     aba-dati = Livello 2) con lo stesso file. Quesiti q.aba.<argomento>.<n> da testi/aba-*.json (3, 4 o 5 opzioni; ordine fisso, tabella,
@@ -394,12 +408,15 @@ def aba():
                 if z.get('tipo') == 'video':   # v0.231.0 (fase 7): scheda video (numero del contenuto di Studia; l'id di YouTube resta sul server)
                     d = z.get('domanda')
                     if not str(z.get('titolo') or '').strip() or not isinstance(z.get('video'), int) or z['video'] < 1: err.append(f'{t}: scheda video non valida in {s_}')
-                    elif d and (not str(d.get('d') or '').strip() or not isinstance(d.get('o'), list) or not 2 <= len(d['o']) <= 5
-                                or len({str(o).strip().lower() for o in d['o']}) != len(d['o'])): err.append(f'{t}: domanda sul video non valida in {s_}')
+                    elif d and not domanda_ok(d): err.append(f'{t}: domanda sul video non valida in {s_}')
                     y = {'tipo': 'video', 'titolo': z.get('titolo'), 'video': z.get('video')}
                     if z.get('sottotitoli'): y['sottotitoli'] = z['sottotitoli']
-                    if d: y['domanda'] = {k: d[k] for k in ('d', 'o', 'x') if d.get(k)}
+                    if d: y['domanda'] = domanda_pulita(d)
                     sz.append(y); continue
+                if z.get('tipo') == 'domanda':   # v0.241.0 (fase G5): domanda come scheda a sé (scelta, Likert o aperta)
+                    d = z.get('domanda') or {}
+                    if not str(z.get('titolo') or '').strip() or not domanda_ok(d): err.append(f'{t}: scheda domanda non valida in {s_}')
+                    sz.append({'tipo': 'domanda', 'titolo': z.get('titolo'), 'domanda': domanda_pulita(d)}); continue
                 if not str(z.get('titolo') or '').strip() or not str(z.get('testo') or '').strip(): err.append(f'{t}: scheda vuota in {s_}')
                 y = {'titolo': z['titolo'], 'testo': z['testo']}
                 if z.get('lunga'): y['lunga'] = True

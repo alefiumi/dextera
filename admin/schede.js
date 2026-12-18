@@ -20,6 +20,43 @@ const HTML_RE=/<[A-Za-z/!?]/;
 const SQLV='supabase/migrations/20270212090000_dextera_video_schede.sql';
 const LINGUE=[['it','Italiano'],['en','Inglese']];
 const isV=z=>z&&z.tipo==='video';
+const isD=z=>z&&z.tipo==='domanda'; // v0.241.0 (fase G5): domanda come scheda a sé
+/* v0.241.0: domanda dopo un video o come scheda a sé: scelta (la prima risposta è la giusta, dà XP solo dopo un video), scala Likert 1–5 o
+   risposta aperta (senza risposta giusta: niente XP, va solo nel registro delle risposte) */
+const KD=[['','Scelta multipla (la prima risposta è la giusta)'],['likert','Scala da 1 a 5 (Likert)'],['aperta','Risposta aperta (testo breve)']];
+const normD=d=>{if(!d||!String(d.d||'').trim())return null;const t=String(d.d).trim();
+ if(d.k==='likert'){const y={k:'likert',d:t};if(String(d.min||'').trim())y.min=String(d.min).trim();if(String(d.max||'').trim())y.max=String(d.max).trim();return y;}
+ if(d.k==='aperta')return {k:'aperta',d:t};
+ const y={d:t,o:(d.o||[]).map(o=>String(o).trim()).filter(Boolean)};if(String(d.x||'').trim())y.x=String(d.x).trim();return y;};
+const domStato=d=>d?{k:d.k||'',d:d.d||'',o:[...(d.o||[])],x:d.x||'',min:d.min||'',max:d.max||''}:null;
+function errD(d,lab,E){
+ if(!d.d.trim())E.push(`${lab}: manca il testo della domanda.`);else if(d.d.trim().length>500)E.push(`${lab}: domanda oltre 500 caratteri.`);
+ if(d.k==='likert'){if((d.min||'').length>40||(d.max||'').length>40)E.push(`${lab}: etichette della scala al massimo 40 caratteri.`);
+  if([d.d,d.min||'',d.max||''].some(t=>HTML_RE.test(t)))E.push(`${lab}: niente HTML nella domanda.`);return;}
+ if(d.k==='aperta'){if(HTML_RE.test(d.d))E.push(`${lab}: niente HTML nella domanda.`);return;}
+ const o=d.o.map(x=>x.trim()).filter(Boolean);
+ if(o.length<2)E.push(`${lab}: la domanda vuole almeno 2 risposte (la prima è la giusta).`);
+ if(new Set(o.map(x=>x.toLowerCase())).size!==o.length)E.push(`${lab}: risposte uguali.`);
+ if(o.some(x=>x.length>200))E.push(`${lab}: una risposta supera 200 caratteri.`);
+ if((d.x||'').length>600)E.push(`${lab}: spiegazione oltre 600 caratteri.`);
+ if([d.d,d.x||'',...o].some(t=>HTML_RE.test(t)))E.push(`${lab}: niente HTML nella domanda.`);
+}
+function domForm(d,esc){
+ const o=[...d.o];const want=Math.max(3,Math.min(5,o.filter(t=>String(t).trim()).length+1));while(!d.k&&o.length<want)o.push('');
+ return `<label class="f">Tipo di domanda<select id="lgdk">${KD.map(([k,t])=>`<option value="${k}"${(d.k||'')===k?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label class="f">Domanda<textarea id="lgvd" rows="2" maxlength="500">${esc(d.d)}</textarea></label>
+  ${d.k==='likert'?`<div class="row"><label class="f">Etichetta di 1<input type="text" id="lglmin" maxlength="40" value="${esc(d.min)}" placeholder="per niente"></label><label class="f">Etichetta di 5<input type="text" id="lglmax" maxlength="40" value="${esc(d.max)}" placeholder="moltissimo"></label></div>
+   <p class="small mut">Lo studente sceglie da 1 a 5; nessuna risposta è giusta: va solo nel registro delle risposte, senza XP.</p>`
+  :d.k==='aperta'?`<p class="small mut">Lo studente scrive una risposta breve (al massimo 300 caratteri): va nel registro delle risposte, senza XP. Dopo 1 anno di inattività il testo si cancella.</p>`
+  :`${o.map((t,k)=>`<label class="f">${k?'Risposta sbagliata '+k:'Risposta giusta'}<input type="text" data-lgvo="${k}" maxlength="200" value="${esc(t)}"></label>`).join('')}
+   <label class="f">Spiegazione (facoltativa)<textarea id="lgvx" rows="2" maxlength="600">${esc(d.x||'')}</textarea></label>`}`;
+}
+function leggiDom(d){const g=id=>document.getElementById(id);if(!d)return;
+ if(g('lgdk'))d.k=g('lgdk').value;if(g('lgvd'))d.d=g('lgvd').value;if(g('lgvx'))d.x=g('lgvx').value;if(g('lglmin'))d.min=g('lglmin').value;if(g('lglmax'))d.max=g('lglmax').value;
+ const os=[...document.querySelectorAll('[data-lgvo]')];if(os.length)d.o=os.map(e=>e.value);}
+const anteD=(d,esc)=>!d||!d.d?'':d.k==='likert'?`<p><b>❓ ${esc(d.d)}</b></p><p class="small">1 (${esc(d.min||'per niente')}) · 2 · 3 · 4 · 5 (${esc(d.max||'moltissimo')})</p>`
+ :d.k==='aperta'?`<p><b>❓ ${esc(d.d)}</b></p><p class="small mut">[casella per scrivere la risposta]</p>`
+ :`<p><b>❓ ${esc(d.d)}</b></p><ol type="A">${d.o.filter(o=>o.trim()).map((o,k)=>`<li>${esc(o)}${k?'':' ✓'}</li>`).join('')}</ol>`;
 // contenuti di Studia (per i video delle schede: indirizzo, minuti, pagamento, visto) e prodotti, letti una volta per apertura dell'editor
 const VD={items:new Map(),prodotti:[],ok:false};
 // v0.233.0: con il permesso «schede» di una galassia (S().corso) le stesse azioni sui video passano dalle funzioni dextera_corso_*
@@ -51,8 +88,8 @@ function attuale(sid){
 export const contaSchede=sid=>F.quiz?((attuale(sid).leggi?.sezioni)||[]).length:null;
 // forma canonica per confrontare con i file
 const normV=z=>{const y={tipo:'video',titolo:String(z.titolo||'').trim(),video:Number(z.video)};const c=z.sottotitoli;if(c&&c!=='it')y.sottotitoli=c;
- const d=z.domanda;if(d&&String(d.d||'').trim()){y.domanda={d:String(d.d).trim(),o:(d.o||[]).map(o=>String(o).trim()).filter(Boolean)};if(String(d.x||'').trim())y.domanda.x=String(d.x).trim();}return y;};
-const norm=L=>{const sz=((L&&L.sezioni)||[]).map(z=>{if(isV(z))return normV(z);const y={titolo:String(z.titolo||'').trim(),testo:String(z.testo||'').replace(/\r/g,'').replace(/\s+$/,'')};if(z.lunga)y.lunga=true;if(z.misura==='piccolo'||z.misura==='grande')y.misura=z.misura;return y;});
+ const d=normD(z.domanda);if(d)y.domanda=d;return y;};
+const norm=L=>{const sz=((L&&L.sezioni)||[]).map(z=>{if(isV(z))return normV(z);if(isD(z))return {tipo:'domanda',titolo:String(z.titolo||'').trim(),domanda:normD(z.domanda)};const y={titolo:String(z.titolo||'').trim(),testo:String(z.testo||'').replace(/\r/g,'').replace(/\s+$/,'')};if(z.lunga)y.lunga=true;if(z.misura==='piccolo'||z.misura==='grande')y.misura=z.misura;return y;});
  if(!sz.length)return null;const o={sezioni:sz};if(L.registrazione&&String(L.registrazione).trim())o.registrazione=String(L.registrazione).trim();return o;};
 
 export async function apriSchede(sid){
@@ -62,7 +99,7 @@ export async function apriSchede(sid){
  const W=vistaSx(),x=W.I.get(sid);if(!x||x.tipo!=='satellite')return;
  const A=attuale(sid);
  X.edit=null;
- X.lg={sid,nome:x.n.nome,sezioni:clone(A.leggi?.sezioni||[]).map(z=>isV(z)?{tipo:'video',titolo:z.titolo||'',video:z.video,sottotitoli:z.sottotitoli||'it',domanda:z.domanda?{d:z.domanda.d||'',o:[...(z.domanda.o||[])],x:z.domanda.x||''}:null,_v:vState(z)}:({titolo:z.titolo||'',testo:z.testo||'',lunga:!!z.lunga,misura:z.misura||'medio'})),
+ X.lg={sid,nome:x.n.nome,sezioni:clone(A.leggi?.sezioni||[]).map(z=>isV(z)?{tipo:'video',titolo:z.titolo||'',video:z.video,sottotitoli:z.sottotitoli||'it',domanda:domStato(z.domanda),_v:vState(z)}:isD(z)?{tipo:'domanda',titolo:z.titolo||'',domanda:domStato(z.domanda)||{k:'likert',d:'',o:[],x:'',min:'',max:''}}:({titolo:z.titolo||'',testo:z.testo||'',lunga:!!z.lunga,misura:z.misura||'medio'})),
   registrazione:A.leggi?.registrazione||'',strategia:A.strategia||'',i:0,pv:0,dirty:false,cambiato:A.cambiato};
  H.render();document.getElementById('lg-t')?.focus();
 }
@@ -79,16 +116,12 @@ function problemi(L){
    if(!ytId(v.url))E.push(`Video ${n}: indirizzo di YouTube mancante o non riconosciuto.`);
    if(v.minuti!==''&&!(+v.minuti>0&&+v.minuti<=600))E.push(`Video ${n}: minuti tra 0,1 e 600.`);
    if(v.attivo&&!v.visto_il)E.push(`Video ${n}: si attiva solo dopo il segno «visto» del docente.`);
-   if(d){const o=d.o.map(x=>x.trim()).filter(Boolean);
-    if(!d.d.trim())E.push(`Video ${n}: manca il testo della domanda.`);else if(d.d.trim().length>500)E.push(`Video ${n}: domanda oltre 500 caratteri.`);
-    if(o.length<2)E.push(`Video ${n}: la domanda vuole almeno 2 risposte (la prima è la giusta).`);
-    if(new Set(o.map(x=>x.toLowerCase())).size!==o.length)E.push(`Video ${n}: risposte uguali.`);
-    if(o.some(x=>x.length>200))E.push(`Video ${n}: una risposta supera 200 caratteri.`);
-    if((d.x||'').length>600)E.push(`Video ${n}: spiegazione oltre 600 caratteri.`);
-    if([d.d,d.x||'',...o].some(t=>HTML_RE.test(t)))E.push(`Video ${n}: niente HTML nella domanda.`);}
+   if(d)errD(d,`Video ${n}`,E);
    if(!v.visto_il)A.push(`Video ${n} «${z.titolo.trim()||'senza titolo'}»: manca il segno «visto» del docente (finché non è attivo gli studenti non lo vedono).`);
    else if(!v.attivo)A.push(`Video ${n} «${z.titolo.trim()||'senza titolo'}»: non attivo, gli studenti non lo vedono.`);
    return;}
+  if(isD(z)){if(!z.titolo.trim())E.push(`Domanda ${n}: manca il titolo.`);else if(z.titolo.trim().length>120)E.push(`Domanda ${n}: titolo oltre 120 caratteri.`);
+   if(HTML_RE.test(z.titolo))E.push(`Domanda ${n}: niente HTML nel titolo.`);errD(z.domanda,`Domanda ${n}`,E);return;}
   if(!z.titolo.trim())E.push(`Scheda ${n}: manca il titolo.`);else if(z.titolo.trim().length>120)E.push(`Scheda ${n}: titolo oltre 120 caratteri.`);
   if(!z.testo.trim())E.push(`Scheda ${n}: manca il testo.`);else if(z.testo.trim().length>2000)E.push(`Scheda ${n}: testo oltre 2000 caratteri.`);
   if(HTML_RE.test(z.titolo)||HTML_RE.test(z.testo))E.push(`Scheda ${n}: niente HTML (usa la barra: grassetto, corsivo, elenchi).`);
@@ -108,7 +141,8 @@ function anteprima(L){
  const i=Math.max(0,Math.min(n-1,L.pv)),z=L.sezioni[i],m=z.misura==='piccolo'||z.misura==='grande'?' m-'+z.misura:'';
  const sec=isV(z)?`<section class="lgs"><h3>🎬 ${esc(z.titolo||'(senza titolo)')}</h3><p class="small mut">Video${z._v?.minuti?' · '+esc(String(z._v.minuti).replace('.',','))+' min':''}${z.domanda?' · poi una domanda':''}${z._v?.pagamento?' · 🔒 riservato':''}</p>
    ${ytId(z._v?.url)?`<div class="stv" id="lgvp"><button type="button" class="btn" data-a="sxlgvp" style="position:absolute;inset:0;margin:auto;width:max-content;height:max-content">▶ Anteprima del video</button></div><p class="small mut">Il lettore si carica solo dopo il tocco, come nell'app.</p>`:'<p class="small mut">Incolla l\'indirizzo di YouTube.</p>'}
-   ${z.domanda&&z.domanda.d?`<p><b>❓ ${esc(z.domanda.d)}</b></p><ol type="A">${z.domanda.o.filter(o=>o.trim()).map((o,k)=>`<li>${esc(o)}${k?'':' ✓'}</li>`).join('')}</ol>`:''}</section>`
+   ${anteD(z.domanda,esc)}</section>`
+  :isD(z)?`<section class="lgs"><h3>💬 ${esc(z.titolo||'(senza titolo)')}</h3><div class="lgb">${anteD(z.domanda,esc)}</div></section>`
   :`<section class="lgs${z.lunga?' lunga':''}${m}"><h3>${esc(z.titolo||'(senza titolo)')}</h3><div class="lgb">${md(z.testo)}</div>${z.lunga?'<p class="lgl">↕ Scheda lunga: scorri per leggerla tutta</p>':''}</section>`;
  return `<div class="lgph" aria-label="Anteprima come sul telefono">
    <div class="lgk">📖 Leggi e guarda</div><div class="lgh">${esc(L.nome)}</div>
@@ -120,7 +154,7 @@ function anteprima(L){
 }
 
 function videoForm(z,i,esc){
- const v=z._v,d=z.domanda,o=d?[...d.o]:[];const want=Math.max(3,Math.min(5,o.filter(t=>String(t).trim()).length+1));while(d&&o.length<want)o.push('');
+ const v=z._v,d=z.domanda;
  const prod=VD.prodotti;
  return `<div class="lgform lgvid">
   <h3>Video ${i+1}</h3>
@@ -134,10 +168,8 @@ function videoForm(z,i,esc){
   <p class="small">${v.visto_il?`✔ Visto da ${esc(v.visto_nome||'un docente')} il ${esc(new Date(v.visto_il).toLocaleDateString('it'))}`:'Non ancora visto da un docente.'}</p>
   <div class="row">${z.video&&v.trovato&&!v.visto_il?'<button type="button" class="btn" data-a="sxlgvisto">✔ Ho visto il video: segna come visto</button>':''}${!z.video?'<span class="small mut">Salva nella bozza, poi segna il video come visto e attivalo.</span>':''}</div>
   <label class="ck"><input type="checkbox" id="lgvatt"${v.attivo?' checked':''}${v.visto_il?'':' disabled'}> Attivo (gli studenti lo vedono)</label>
-  <label class="ck"><input type="checkbox" id="lgvdom"${d?' checked':''}> Domanda dopo il video (la risposta giusta dà XP; il video da solo no)</label>
-  ${d?`<label class="f">Domanda<textarea id="lgvd" rows="2" maxlength="500">${esc(d.d)}</textarea></label>
-   ${o.map((t,k)=>`<label class="f">${k?'Risposta sbagliata '+k:'Risposta giusta'}<input type="text" data-lgvo="${k}" maxlength="200" value="${esc(t)}"></label>`).join('')}
-   <label class="f">Spiegazione (facoltativa)<textarea id="lgvx" rows="2" maxlength="600">${esc(d.x||'')}</textarea></label>`:''}
+  <label class="ck"><input type="checkbox" id="lgvdom"${d?' checked':''}> Domanda dopo il video (con la scelta multipla la risposta giusta dà XP; il video da solo no)</label>
+  ${d?domForm(d,esc):''}
  </div>`;
 }
 
@@ -151,11 +183,12 @@ export function schedeHtml(){
   <div class="lgcols">
    <div class="lgsx">
     <h3>Schede</h3>
-    ${n?`<ol class="lgl1">${L.sezioni.map((s,k)=>{const q=parole(s.testo);return `<li${k===L.i?' class="on"':''}><button type="button" class="lgsel" data-a="sxlgsel" data-v="${k}" aria-current="${k===L.i?'true':'false'}">${k+1}. ${isV(s)?'🎬 ':''}<span data-lgt="${k}">${esc(s.titolo||'(senza titolo)')}</span> ${isV(s)?`<span class="small" data-lgw="${k}">video${s.domanda?' e domanda':''}</span>`:`<span class="small ${parCls(q)}" data-lgw="${k}">${q} parole</span>`}</button>
+    ${n?`<ol class="lgl1">${L.sezioni.map((s,k)=>{const q=parole(s.testo);return `<li${k===L.i?' class="on"':''}><button type="button" class="lgsel" data-a="sxlgsel" data-v="${k}" aria-current="${k===L.i?'true':'false'}">${k+1}. ${isV(s)?'🎬 ':isD(s)?'💬 ':''}<span data-lgt="${k}">${esc(s.titolo||'(senza titolo)')}</span> ${isV(s)?`<span class="small" data-lgw="${k}">video${s.domanda?' e domanda':''}</span>`:isD(s)?`<span class="small" data-lgw="${k}">domanda</span>`:`<span class="small ${parCls(q)}" data-lgw="${k}">${q} parole</span>`}</button>
       <span class="row lgmv"><button type="button" class="btn" data-a="sxlgsu" data-v="${k}"${k?'':' disabled'} aria-label="Sposta su la scheda ${k+1}">↑</button><button type="button" class="btn" data-a="sxlggiu" data-v="${k}"${k<n-1?'':' disabled'} aria-label="Sposta giù la scheda ${k+1}">↓</button><button type="button" class="btn lgdel" data-a="sxlgdel" data-v="${k}" aria-label="Togli la scheda ${k+1}">✕</button></span></li>`;}).join('')}</ol>`:'<p class="small mut">Nessuna scheda.</p>'}
-    <div class="row"><button type="button" class="btn" data-a="sxlgadd"${n>=MAX?' disabled':''}>＋ Aggiungi una scheda</button><button type="button" class="btn" data-a="sxlgaddv"${n>=MAX||X.ente||!VD.ok?' disabled':''}>＋ Video</button></div>
+    <div class="row"><button type="button" class="btn" data-a="sxlgadd"${n>=MAX?' disabled':''}>＋ Aggiungi una scheda</button><button type="button" class="btn" data-a="sxlgaddv"${n>=MAX||X.ente||!VD.ok?' disabled':''}>＋ Video</button><button type="button" class="btn" data-a="sxlgaddd"${n>=MAX?' disabled':''}>＋ Domanda</button></div>
     ${X.ente?'<p class="small mut">I video delle schede li aggiunge per ora l\'amministratore di Dextera.</p>':!VD.ok?'<p class="small mut">Non riesco a leggere i contenuti di Studia: i video non si possono aggiungere ora.</p>':''}
-    ${z&&isV(z)?videoForm(z,L.i,esc):z?`<div class="lgform">
+    ${z&&isV(z)?videoForm(z,L.i,esc):z&&isD(z)?`<div class="lgform"><h3>Domanda ${L.i+1}</h3>
+     <label class="f">Titolo della scheda<input type="text" id="lgtit" maxlength="120" value="${esc(z.titolo)}" placeholder="Per esempio: Come ti senti?"></label>${domForm(z.domanda,esc)}</div>`:z?`<div class="lgform">
      <h3>Scheda ${L.i+1}</h3>
      <label class="f">Titolo<input type="text" id="lgtit" maxlength="120" value="${esc(z.titolo)}"></label>
      <div class="row" role="toolbar" aria-label="Formato del testo" style="gap:4px"><button type="button" class="btn" data-a="sxlgfmt" data-v="b"><b>G</b><span class="sr"> grassetto</span></button><button type="button" class="btn" data-a="sxlgfmt" data-v="i"><i>C</i><span class="sr"> corsivo</span></button><button type="button" class="btn" data-a="sxlgfmt" data-v="ul">• Elenco</button><button type="button" class="btn" data-a="sxlgfmt" data-v="ol">1. Elenco</button></div>
@@ -181,8 +214,9 @@ function leggiCampi(){
  if(z&&isV(z)){if(g('lgtit'))z.titolo=g('lgtit').value;const v=z._v;
   if(g('lgvurl')){const u=g('lgvurl').value.trim();v.url=ytId(u)||u;}if(g('lgvmin'))v.minuti=g('lgvmin').value;if(g('lgvcc'))z.sottotitoli=g('lgvcc').value;
   if(g('lgvpag'))v.pagamento=g('lgvpag').checked;if(g('lgvprod'))v.prodotto=g('lgvprod').value;if(!v.pagamento)v.prodotto='';if(g('lgvatt'))v.attivo=g('lgvatt').checked&&!!v.visto_il;
-  if(g('lgvdom')){if(g('lgvdom').checked&&!z.domanda)z.domanda={d:'',o:['','',''],x:''};else if(!g('lgvdom').checked)z.domanda=null;}
-  if(z.domanda){if(g('lgvd'))z.domanda.d=g('lgvd').value;if(g('lgvx'))z.domanda.x=g('lgvx').value;const os=[...document.querySelectorAll('[data-lgvo]')];if(os.length)z.domanda.o=os.map(e=>e.value);}}
+  if(g('lgvdom')){if(g('lgvdom').checked&&!z.domanda)z.domanda={k:'',d:'',o:['','',''],x:'',min:'',max:''};else if(!g('lgvdom').checked)z.domanda=null;}
+  leggiDom(z.domanda);}
+ else if(z&&isD(z)){if(g('lgtit'))z.titolo=g('lgtit').value;leggiDom(z.domanda);}
  else if(z){if(g('lgtit'))z.titolo=g('lgtit').value;if(g('lgtxt'))z.testo=g('lgtxt').value;if(g('lglun'))z.lunga=g('lglun').checked;if(g('lgmis'))z.misura=g('lgmis').value;}
  if(g('lgreg'))L.registrazione=g('lgreg').value;if(g('lgstr'))L.strategia=g('lgstr').value;
 }
@@ -196,7 +230,7 @@ export function schedeInput(t){
  const L=S()?.lg;if(!L||!t.closest||!t.closest('#sxlg'))return false;
  leggiCampi();L.dirty=true;
  const z=L.sezioni[L.i];
- if(z&&isV(z)){const lt=document.querySelector(`[data-lgt="${L.i}"]`);if(lt)lt.textContent=z.titolo||'(senza titolo)';}
+ if(z&&(isV(z)||isD(z))){const lt=document.querySelector(`[data-lgt="${L.i}"]`);if(lt)lt.textContent=z.titolo||'(senza titolo)';}
  else if(z){const p=parole(z.testo),w=document.getElementById('lgwc');if(w){w.textContent=parTxt(p);w.className='small '+parCls(p);}
   const lt=document.querySelector(`[data-lgt="${L.i}"]`);if(lt)lt.textContent=z.titolo||'(senza titolo)';
   const lw=document.querySelector(`[data-lgw="${L.i}"]`);if(lw){lw.textContent=p+' parole';lw.className='small '+parCls(p);}}
@@ -270,6 +304,7 @@ export async function schedeClick(a,b){
   if(error){H.status(error.hint==='dextera_staff_solo'?'Solo docenti e amministratori possono segnarlo.':errS(error),true);return;}
   z._v.visto_il=data?.visto_il||new Date().toISOString();z._v.visto_nome=hh().V.user?.email||'';await loadVid();const i=VD.items.get(String(z.video));if(i){z._v.visto_nome=i.visto_nome||z._v.visto_nome;}
   ridisegna('#lgvatt');H.say('Segnato come visto: ora puoi attivarlo e salvare.');return;}
+ if(a==='sxlgaddd'){if(L.sezioni.length>=MAX)return;L.sezioni.push({tipo:'domanda',titolo:'',domanda:{k:'likert',d:'',o:[],x:'',min:'',max:''}});L.i=L.pv=L.sezioni.length-1;L.dirty=true;ridisegna('#lgtit');H.say('Domanda aggiunta: scegli il tipo e scrivi il testo.');return;}
  if(a==='sxlgadd'){if(L.sezioni.length>=MAX)return;L.sezioni.push({titolo:'',testo:'',lunga:false,misura:'medio'});L.i=L.pv=L.sezioni.length-1;L.dirty=true;ridisegna('#lgtit');H.say('Scheda aggiunta: scrivi titolo e testo.');return;}
  if(a==='sxlgsu'||a==='sxlggiu'){const j=a==='sxlgsu'?k-1:k+1;if(j<0||j>=L.sezioni.length)return;[L.sezioni[k],L.sezioni[j]]=[L.sezioni[j],L.sezioni[k]];L.i=L.pv=j;L.dirty=true;
   ridisegna(`[data-a=${a}][data-v="${j}"]:not([disabled])`);if(!document.activeElement?.dataset?.a)document.querySelector(`[data-a=sxlgsel][data-v="${j}"]`)?.focus();H.say(`Scheda spostata al posto ${j+1}.`);return;}

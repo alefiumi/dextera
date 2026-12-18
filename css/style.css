@@ -1656,3 +1656,11 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 .pfq .pfqbar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);transform:translateX(-1px)}
 .prof .card.pfq{border-top:4px solid var(--sc,var(--acc))}.pfq{--sc:#0891b2}.pfq>.kick::before{content:"📖";content:"📖"/""}
 .pfq .pfqbar i{background:var(--sc)}
+/* v0.241.0 (fase G5): domande Likert e aperte nel carosello e nei reel (js/sondaggio.js) */
+.carlk{border:0;margin:0 0 8px;padding:0;max-width:38rem}
+.carlkr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.carlkb{min-height:48px;font-size:1.15rem;justify-content:center}
+.carlkb.sel{background:var(--acc);color:var(--on-acc,#fff);border-color:var(--acc)}
+.carlke{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;color:var(--mut);margin-top:6px}
+.carta{width:100%;max-width:38rem;font:inherit;font-size:1rem;padding:10px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--card);color:var(--ink);box-sizing:border-box}
+.carop{max-width:38rem;margin:0 0 10px;padding:10px 14px;border-left:4px solid var(--acc);background:var(--card);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}

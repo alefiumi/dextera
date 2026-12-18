@@ -14,6 +14,7 @@
    opt.risposta(scheda, giusta) (XP e conteggi li dà chi apre il carosello; guardare il video non dà niente). */
 import {traccia} from './eventi.js';
 import {esc,md} from './studia-testo.js';
+import {tipoD,sondHtml,risultatoS,MAX_APERTA} from './sondaggio.js'; // v0.241.0: Likert e aperte
 
 let dlg=null,cur=null,opener=null;
 const nTot=()=>cur.sl.length+1; // le schede (con video e domande) più la chiusura
@@ -27,13 +28,15 @@ function slides(opt){
  const out=[];
  for(const z of opt.schede){
   if(z&&z.tipo==='video'){const v=(opt.video&&opt.video(z))||{stato:'manca'};out.push({k:'video',z,v});
-   const d=z.domanda;if(d&&Array.isArray(d.o)&&d.o.length>1&&v.stato!=='chiuso'&&v.stato!=='manca')out.push({k:'domanda',z,ord:mescola(d.o.map((_,i)=>i)),ans:null,xp:0});}
+   const d=z.domanda,t=tipoD(d);if(t&&v.stato!=='chiuso'&&v.stato!=='manca')out.push({k:'domanda',z,t,ord:t==='scelta'?mescola(d.o.map((_,i)=>i)):null,ans:null,xp:0});}
+  // v0.241.0: domanda come scheda a sé (scelta, Likert o aperta), senza XP
+  else if(z&&z.tipo==='domanda'){const t=tipoD(z.domanda);if(t)out.push({k:'domanda',z,t,solo:true,n:opt.schede.indexOf(z)+1,ord:t==='scelta'?mescola(z.domanda.o.map((_,i)=>i)):null,ans:null,xp:0});}
   else out.push({k:'testo',z});
  }
  return out;
 }
 const mescola=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const titoloDi=x=>x.k==='video'?'🎬 '+x.z.titolo:x.k==='domanda'?'❓ Domanda sul video':x.z.titolo;
+const titoloDi=x=>x.k==='video'?'🎬 '+x.z.titolo:x.k==='domanda'?(x.solo?'💬 '+x.z.titolo:'❓ Domanda sul video'):x.z.titolo;
 export function openCarosello(opt){
  if(!opt||!(opt.schede||[]).length)return false;
  if(!dlg){dlg=document.createElement('dialog');dlg.className='cardlg';dlg.setAttribute('aria-labelledby','car-t');document.body.appendChild(dlg);
@@ -112,9 +115,11 @@ function onClick(e){
   else if(a==='avvio'){cur.go=true;dlg.close();}
   else if(a==='yt')guarda(b);
   else if(a==='ans')rispondi(+b.dataset.k);
+  else if(a==='lk')rispondiS(+b.dataset.k);
+  else if(a==='op')rispondiS(dlg.querySelector('.carta')?.value);
   return;}
  // tocco sulla scheda (non su un link o un pulsante): metà destra avanti, metà sinistra indietro
- const s=e.target.closest('.cars');if(!s||e.target.closest('a,button,input,summary'))return;
+ const s=e.target.closest('.cars');if(!s||e.target.closest('a,button,input,summary,textarea,fieldset'))return;
  if(getSelection&&String(getSelection()).length)return;
  const r=s.getBoundingClientRect();if(e.clientX>=r.left+r.width/2)show(cur.i+1,1);else show(cur.i-1,-1);
 }
@@ -134,7 +139,7 @@ function lungaScorre(d){const s=dlg.querySelector('.cars.lunga');if(!s)return fa
  if(d>0&&s.scrollTop<max-2||d<0&&s.scrollTop>2){s.scrollBy({top:d*s.clientHeight*.85,behavior:ridotto()?'auto':'smooth'});return true;}return false;}
 /* swipe: solo in orizzontale (la scheda ha touch-action pan-y, così lo scorrimento in verticale di una scheda lunga resta del browser) */
 let drag=null,skipClick=false;
-function onDown(e){if(!cur||e.button>0||!e.target.closest('.carv')||e.target.closest('a,button'))return;drag={x:e.clientX,y:e.clientY,id:e.pointerId,mv:false};}
+function onDown(e){if(!cur||e.button>0||!e.target.closest('.carv')||e.target.closest('a,button,textarea'))return;drag={x:e.clientX,y:e.clientY,id:e.pointerId,mv:false};}
 function onMove(e){if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy))drag.mv=true;}
 function onUp(e){
  if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,d=drag;drag=null;
@@ -159,9 +164,12 @@ function videoHtml(x,lab){
 }
 function domandaHtml(x,lab){
  const d=x.z.domanda,fatto=x.ans!==null,ok=x.ans===0;
+ const h=x.solo?'💬 '+esc(x.z.titolo):'❓ Domanda sul video';
+ if(x.t!=='scelta')return `<section class="cars carq" role="group" aria-roledescription="scheda" aria-label="${lab}">
+  <h3 tabindex="-1">${h}</h3><p class="carqd">${esc(d.d)}</p>${sondHtml(d,x.ans,'data-c')}</section>`;
  const L='ABCDE';
  return `<section class="cars carq" role="group" aria-roledescription="scheda" aria-label="${lab}">
-  <h3 tabindex="-1">❓ Domanda sul video</h3><p class="carqd">${esc(d.d)}</p>
+  <h3 tabindex="-1">${h}</h3><p class="carqd">${esc(d.d)}</p>
   <div class="carqo">${x.ord.map((k,n)=>{const cls=fatto?(k===0?' ok':k===x.ans?' ko':''):'';
    return `<button type="button" class="btn alt carqb${cls}" data-c="ans" data-k="${k}"${fatto?' disabled':''}><b aria-hidden="true">${L[n]}</b> ${esc(d.o[k])}${fatto&&k===0?'<span class="sr"> (risposta giusta)</span>':''}${fatto&&k===x.ans&&k!==0?'<span class="sr"> (la tua risposta)</span>':''}</button>`;}).join('')}</div>
   <div class="carqf" role="status">${fatto?`<p class="carqe ${ok?'ok':'ko'}"><b>${ok?'✅ Giusto!':'❌ Non è questa.'}</b>${x.xp?` +${x.xp} XP`:''}${ok?'':` La risposta giusta è «${esc(d.o[0])}».`}</p>${d.x?`<p>${esc(d.x)}</p>`:''}`:''}</div></section>`;
@@ -181,10 +189,19 @@ function ferma(){
  try{f.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube-nocookie.com');}catch(e){}
  f.remove();
 }
+const dove=x=>x.solo?{attivita:'scheda',oggetto:(cur.sat||cur.titolo||'')+'#'+x.n}:{attivita:'video',oggetto:'video:'+x.z?.video};
+// v0.241.0: Likert (k = 1–5) e aperta (k = testo): nel registro, niente XP
+function rispondiS(k){
+ const x=cur.sl[cur.i];if(!x||x.k!=='domanda'||x.t==='scelta'||x.ans!==null)return;
+ if(x.t==='aperta'){k=String(k||'').trim().slice(0,MAX_APERTA);if(!k){dlg.querySelector('.carta')?.focus();return;}}
+ x.ans=k;traccia({verbo:x.t==='aperta'?'scritto':'risposto',...dove(x),satellite:cur.sat||null,risultato:risultatoS(x.z.domanda,k,Date.now()-(cur.t0||Date.now()))});
+ const v=dlg.querySelector('.carv');v.innerHTML=slideHtml(cur.i);
+ const f=v.querySelector('.carqf');if(f)f.setAttribute('tabindex','-1'),f.focus({preventScroll:true});
+}
 function rispondi(k){
- const x=cur.sl[cur.i];if(!x||x.k!=='domanda'||x.ans!==null)return;
- x.ans=k;{const d=x.z?.domanda||{};traccia({verbo:'risposto',attivita:'video',oggetto:'video:'+x.z?.video,satellite:cur.sat||null,
-  risultato:{tipo:'scelta',domanda:String(d.d||'').slice(0,300),risposta:k,testo:String((d.o||[])[k]??'').slice(0,200),opzioni:x.ord,giusta:k===0,ms:Date.now()-(cur.t0||Date.now())}});}let xp=0;try{xp=+cur.risposta?.(x.z,k===0)||0;}catch(e){}x.xp=xp;
+ const x=cur.sl[cur.i];if(!x||x.k!=='domanda'||x.t!=='scelta'||x.ans!==null)return;
+ x.ans=k;{const d=x.z?.domanda||{};traccia({verbo:'risposto',...dove(x),satellite:cur.sat||null,
+  risultato:{tipo:'scelta',domanda:String(d.d||'').slice(0,300),risposta:k,testo:String((d.o||[])[k]??'').slice(0,200),opzioni:x.ord,giusta:k===0,ms:Date.now()-(cur.t0||Date.now())}});}let xp=0;if(!x.solo)try{xp=+cur.risposta?.(x.z,k===0)||0;}catch(e){}x.xp=xp;
  const v=dlg.querySelector('.carv');v.innerHTML=slideHtml(cur.i);
  const f=v.querySelector('.carqf');if(f)f.setAttribute('tabindex','-1'),f.focus({preventScroll:true});
 }

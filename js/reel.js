@@ -9,6 +9,7 @@
    avvio automatico, con i sottotitoli; scorrendo via il video si ferma e il lettore si toglie. Dopo un video con la domanda, una scheda con la
    domanda (opt.risposta(reel, giusta) dà gli XP: guardare non dà niente). In fondo il cartello «Hai visto tutti i video sbloccati»: nessuna
    ripetizione infinita, niente avanzamento automatico. Con «riduci movimento» niente scorrimento animato. */
+import {tipoD,sondHtml,risultatoS,MAX_APERTA} from './sondaggio.js'; // v0.241.0
 import {traccia} from './eventi.js';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 import {account,configured,addAccountListener} from './account.js';
@@ -23,7 +24,7 @@ export const setReelChange=f=>{changed=f;};
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(C));}catch(e){}};
 const ok11=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{11}$/.test(s);
 const pulisci=x=>({id:x.id,nodo:x.nodo||'',corso:x.corso||null,lezione:x.lezione??null,titolo:String(x.titolo||''),inizio:+x.inizio||0,fine:+x.fine||0,
- domanda:x.domanda&&Array.isArray(x.domanda.o)?x.domanda:null,ordine:+x.ordine||0,attivo:x.attivo!==false,verificato:!!x.verificato,visto_il:x.visto_il||null});
+ domanda:tipoD(x.domanda)?x.domanda:null,ordine:+x.ordine||0,attivo:x.attivo!==false,verificato:!!x.verificato,visto_il:x.visto_il||null});
 
 // reel della galassia g: {acceso, staff, chiusi, items:[… con yt solo se letti dal server in questa apertura]} oppure null
 export function reelInfo(g){
@@ -77,7 +78,7 @@ export function openReel(opt){
   dlg.addEventListener('click',onClick);dlg.addEventListener('keydown',onKey);dlg.addEventListener('close',()=>{if(!dlg.open)finish();});}
  if(cur&&!dlg.open)finish();
  opener=document.activeElement;
- const sl=[];for(const r of opt.reels){sl.push({k:'reel',r});if(r.domanda&&Array.isArray(r.domanda.o)&&r.domanda.o.length>1)sl.push({k:'domanda',r,ord:mescola(r.domanda.o.map((_,i)=>i)),ans:null,xp:0});}
+ const sl=[];for(const r of opt.reels){sl.push({k:'reel',r});{const t=tipoD(r.domanda);if(t)sl.push({k:'domanda',r,t,ord:t==='scelta'?mescola(r.domanda.o.map((_,i)=>i)):null,ans:null,xp:0});}}
  sl.push({k:'fine'});
  cur={...opt,sl,i:0};
  frame();dlg.showModal();vai(0,true);
@@ -106,6 +107,8 @@ function slideHtml(x,i,n){
   <p class="mut">Non ci sono altri video: torna a studiare dai satelliti.</p>
   <button class="btn" data-r="top">↑ Torna al primo video</button><button class="btn alt" data-r="x">Chiudi</button></div></section>`;
  const r=x.r;
+ if(x.k==='domanda'&&x.t!=='scelta')return `<section class="reels reelq" data-i="${i}" role="group" aria-roledescription="video" aria-label="${lab}"><div class="reelc">
+   <h3 tabindex="-1">❓ Domanda sul video</h3><p class="mut small">${esc(r.titolo)}</p><p class="carqd">${esc(r.domanda.d)}</p>${sondHtml(r.domanda,x.ans,'data-r',`data-i="${i}"`)}</div></section>`;
  if(x.k==='domanda'){const d=r.domanda,fatto=x.ans!==null,ok=x.ans===0,L='ABCDE';
   return `<section class="reels reelq" data-i="${i}" role="group" aria-roledescription="video" aria-label="${lab}"><div class="reelc">
    <h3 tabindex="-1">❓ Domanda sul video</h3><p class="mut small">${esc(r.titolo)}</p><p class="carqd">${esc(d.d)}</p>
@@ -141,9 +144,12 @@ function onClick(e){
  else if(a==='top')vai(0);
  else if(a==='yt')guarda(b);
  else if(a==='ans')rispondi(+b.dataset.i,+b.dataset.k);
+ else if(a==='lk')rispondiS(+b.dataset.i,+b.dataset.k);
+ else if(a==='op')rispondiS(+b.dataset.i,b.closest('.reelc')?.querySelector('.carta')?.value);
 }
 function onKey(e){
  if(!cur||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return; // v0.241.0: si scrive nella risposta aperta
  const k=e.key;
  if(k==='ArrowDown'||k==='PageDown'){e.preventDefault();vai(cur.i+1);}
  else if(k==='ArrowUp'||k==='PageUp'){e.preventDefault();vai(cur.i-1);}
@@ -166,8 +172,17 @@ function ferma(s){
  try{f.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube-nocookie.com');}catch(e){}
  f.remove();box.innerHTML='<button type="button" class="stplay" data-r="yt"><span aria-hidden="true">▶</span>Guarda il video</button>';
 }
+// v0.241.0: Likert e aperta nei reel (nel registro, niente XP)
+function rispondiS(i,k){
+ const x=cur.sl[i];if(!x||x.k!=='domanda'||x.t==='scelta'||x.ans!==null)return;
+ if(x.t==='aperta'){k=String(k||'').trim().slice(0,MAX_APERTA);if(!k)return;}
+ x.ans=k;traccia({verbo:x.t==='aperta'?'scritto':'risposto',attivita:'reel',oggetto:'reel:'+x.r?.id,satellite:x.r?.nodo||null,corso:x.r?.corso||undefined,risultato:risultatoS(x.r.domanda,k,null)});
+ const s=dlg.querySelector(`.reels[data-i="${i}"]`),tmp=document.createElement('div');tmp.innerHTML=slideHtml(x,i,cur.sl.length);
+ const nuovo=tmp.firstElementChild;io.unobserve(s);s.replaceWith(nuovo);io.observe(nuovo);
+ const f=nuovo.querySelector('.carqf');if(f){f.setAttribute('tabindex','-1');f.focus({preventScroll:true});}
+}
 function rispondi(i,k){
- const x=cur.sl[i];if(!x||x.k!=='domanda'||x.ans!==null)return;
+ const x=cur.sl[i];if(!x||x.k!=='domanda'||x.t!=='scelta'||x.ans!==null)return;
  x.ans=k;{const d=x.r?.domanda||{};traccia({verbo:'risposto',attivita:'reel',oggetto:'reel:'+x.r?.id,satellite:x.r?.nodo||null,corso:x.r?.corso||undefined,
   risultato:{tipo:'scelta',domanda:String(d.d||'').slice(0,300),risposta:k,testo:String((d.o||[])[k]??'').slice(0,200),opzioni:x.ord,giusta:k===0}});} // v0.237.0
  let xp=0;try{xp=+cur.risposta?.(x.r,k===0)||0;}catch(e){}x.xp=xp;

@@ -12,7 +12,7 @@ export const SQL_REEL='supabase/migrations/20270213090000_dextera_reel.sql';
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 const HINT={dextera_reel:'Dati non validi: servono galassia, satellite e titolo (fino a 120 caratteri, senza HTML).',dextera_reel_yt:'Indirizzo di YouTube non riconosciuto.',
  dextera_reel_durata:'Un reel dura da 1 a 3 minuti: controlla il minuto di inizio e di fine.',dextera_reel_visto:'Un reel si attiva solo dopo il segno «✔ Ho visto il video».',
- dextera_reel_domanda:'Domanda non valida: testo, da 2 a 5 risposte diverse, niente HTML.',dextera_trovata:'Reel non trovato: ricarica la pagina.',dextera_superadmin:'Lo può fare solo il super amministratore.',
+ dextera_reel_domanda:'Domanda non valida: testo, da 2 a 5 risposte diverse (scelta multipla), etichette al massimo 40 caratteri (Likert), niente HTML. Per Likert e aperte serve il file SQL 20270220090000_dextera_domande_likert.sql.',dextera_trovata:'Reel non trovato: ricarica la pagina.',dextera_superadmin:'Lo può fare solo il super amministratore.',
  dextera_permesso_corso:'Non hai il permesso «reel» per questa galassia (lo dà il super amministratore in «Ruoli e permessi»).'};
 const err=e=>missing(e)?'Sul server manca il file '+SQL_REEL+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.232.0).':HINT[e?.hint]||H.errText(e);
 const R=()=>H.V.reel||(H.V.reel={gal:'',dati:null,err:'',edit:null,sat:{},mappa:null,righe:null,file:null,prev:null});
@@ -88,7 +88,7 @@ export function reelHtml(){
 function formHtml(x,S){
  const esc=H.esc,d=x?.domanda,url=x?'https://www.youtube.com/watch?v='+x.yt:'';
  const gr={};for(const s of S)(gr[s.nomeCorso]||(gr[s.nomeCorso]=[])).push(s);
- const sb=d?d.o.slice(1):[];while(sb.length<4)sb.push('');
+ const sb=d&&Array.isArray(d.o)?d.o.slice(1):[];while(sb.length<4)sb.push('');const dk=d?.k||'';
  return `<form id="reelform" class="inset" data-id="${x?x.id:''}" novalidate><fieldset class="f"><legend>${x?'Modifica il reel':'Nuovo reel'}</legend>
   <label class="f">Titolo<input name="titolo" maxlength="120" required value="${esc(x?.titolo||'')}"></label>
   <label class="f">Indirizzo di YouTube<input name="url" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=… o /shorts/…" value="${esc(url)}"></label>
@@ -98,7 +98,10 @@ function formHtml(x,S){
   <label class="f">Satellite<select name="nodo" required><option value="">Scegli…</option>${Object.entries(gr).map(([c,L])=>`<optgroup label="${esc(c)}">${L.map(s=>`<option value="${esc(s.id)}"${x?.nodo===s.id?' selected':''}>${esc(s.pianeta+' › '+s.nome)}${s.lezione?' · lezione '+s.lezione:''}</option>`).join('')}</optgroup>`).join('')}</select></label>
   <label class="f">Ordine (i numeri più bassi prima)<input name="ordine" type="number" step="1" value="${x?.ordine??0}"></label>
   <fieldset class="f"><legend>Domanda dopo il video (facoltativa)</legend>
+   <label class="f">Tipo di domanda<select name="dk">${[['','Scelta multipla (la giusta dà XP)'],['likert','Scala da 1 a 5 (Likert, senza XP)'],['aperta','Risposta aperta (testo breve, senza XP)']].map(([k,t])=>`<option value="${k}"${dk===k?' selected':''}>${t}</option>`).join('')}</select></label>
    <label class="f">Domanda<input name="dd" maxlength="500" value="${esc(d?.d||'')}"></label>
+   <div class="row"><label class="f">Etichetta di 1 (solo Likert)<input name="dmin" maxlength="40" placeholder="per niente" value="${esc(d?.min||'')}"></label><label class="f">Etichetta di 5 (solo Likert)<input name="dmax" maxlength="40" placeholder="moltissimo" value="${esc(d?.max||'')}"></label></div>
+   <p class="small mut">Risposte e spiegazione servono solo per la scelta multipla. Likert e aperte vanno nel registro delle risposte.</p>
    <label class="f">Risposta giusta<input name="dg" maxlength="200" value="${esc(d?.o?.[0]||'')}"></label>
    ${sb.map((v,i)=>`<label class="f">Risposta sbagliata ${i+1}${i?' (facoltativa)':''}<input name="ds${i}" maxlength="200" value="${esc(v)}"></label>`).join('')}
    <label class="f">Spiegazione (facoltativa)<textarea name="dx" maxlength="600" rows="2">${esc(d?.x||'')}</textarea></label></fieldset>
@@ -134,7 +137,9 @@ export async function reelSubmit(f){
  if(!v('titolo')){H.status('Scrivi il titolo.',true);f.elements.titolo.focus();return;}
  const sat=satelliti(r.gal).find(x=>x.id===v('nodo'));if(!sat){H.status('Scegli il satellite.',true);f.elements.nodo.focus();return;}
  let domanda=null;
- if(v('dd')||v('dg')){const o=[v('dg'),v('ds0'),v('ds1'),v('ds2'),v('ds3')].filter(Boolean);
+ if(v('dk')&&v('dd')){domanda=v('dk')==='likert'?{k:'likert',d:v('dd'),...(v('dmin')?{min:v('dmin')}:{}),...(v('dmax')?{max:v('dmax')}:{})}:{k:'aperta',d:v('dd')};}
+ else if(v('dk')&&!v('dd')){H.status('Scrivi il testo della domanda (o scegli «Scelta multipla» e lasciala vuota).',true);f.elements.dd.focus();return;}
+ else if(v('dd')||v('dg')){const o=[v('dg'),v('ds0'),v('ds1'),v('ds2'),v('ds3')].filter(Boolean);
   if(!v('dd')||!v('dg')||o.length<2){H.status('La domanda vuole il testo, la risposta giusta e almeno una sbagliata.',true);f.elements.dd.focus();return;}
   if(new Set(o.map(x=>x.toLowerCase())).size!==o.length){H.status('Le risposte devono essere tutte diverse.',true);return;}
   domanda={d:v('dd'),o};if(v('dx'))domanda.x=v('dx');}

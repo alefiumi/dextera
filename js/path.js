@@ -8,7 +8,7 @@ import {trovaRamo,segnaRamo} from './dex-rami.js';
 import {ramiPubblicati,aggiornaContestoBattute} from './dex-battute.js';
 import {tourOpen} from './guida.js';
 import * as V from './dex-voce.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
-import {$,toast} from './util.js';
+import {$,toast,ding} from './util.js';
 import {account,online} from './account.js';
 import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
@@ -21,6 +21,7 @@ import {offerteCorso,loadSblocchi} from './sblocchi.js'; // v0.226.0: sistemi a 
 import {lezioniDi,fase,apreTxt,quandoTxt,scaricaIcs,loadCalendario,ora} from './calendario.js'; // v0.228.0: lezioni dal vivo e sblocco per data
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
 import {openCarosello} from './carosello.js'; // v0.229.0: «Leggi e guarda» a schede
+import {videoInfo,refreshVideo,videoFresco} from './video.js'; // v0.231.0: video delle schede (id di YouTube dal server)
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UK='dextera-percorso-ui';
@@ -348,14 +349,31 @@ function arrSats(pl){
 /* «Leggi e guarda» di un satellite (Corso Standard ABA; fase 1 riquadro semplice, dalla v0.229.0 fase 5 il carosello di js/carosello.js):
    nel satellite solo il pulsante, chiuso con la data finché il calendario non lo apre (P.satCal). Arrivati in fondo al carosello il satellite
    si segna «visto» in S.visti {sat: {g: galassia, t}} (resta sul telefono; si invierà al server nella fase 10, per l'attestato). Nessun XP. */
-const lgMin=L=>Math.max(1,Math.round(L.sezioni.reduce((n,z)=>n+String(z.titolo+' '+z.testo).split(/\s+/).length,0)/180));
+const lgMin=L=>Math.max(1,Math.round(L.sezioni.reduce((n,z)=>n+(z.tipo==='video'?(+videoInfo(z.video)?.minuti||3)*180:String(z.titolo+' '+(z.testo||'')).split(/\s+/).length),0)/180)); // v0.231.0: un video conta i suoi minuti
+/* v0.231.0 (fase 7): stato del video di una scheda per il carosello. L'id di YouTube c'è solo dopo una lettura dal server di questa apertura
+   (js/video.js); offline «Serve la connessione». La risposta alla domanda sul video dà gli XP di una risposta giusta (regole → xp.giusta) la
+   prima volta (S.vidq {id del video: data}) e conta fra giuste e sbagliate; niente maestria né ripasso: la domanda vive solo nel carosello
+   (dietro un video che offline non si guarda), non è una struttura del passo. Guardare il video non dà XP. */
+function statoVideo(z){
+ const v=videoInfo(z.video);if(!v)return {stato:'manca'};
+ if(!v.sbloccato)return {stato:'chiuso',minuti:v.minuti};
+ return {...v,stato:v.yt&&online()?'ok':'rete'};
+}
+function rispostaVideo(z,ok){
+ ding(ok);if(ok)S.ok=(S.ok||0)+1;else S.ko=(S.ko||0)+1;
+ let xp=0;const k=String(z.video);S.vidq=S.vidq||{};
+ if(ok&&!S.vidq[k]){xp=P.R().xp.giusta;P.gain(xp,false);S.vidq[k]=new Date().toISOString();}
+ save();return xp;
+}
 const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return '';const n=L.sezioni.length;
  {const sc=P.satCal(sat);if(sc)return `<div class="card info leggi lgchiuso"><span class="kick">📖 Leggi e guarda</span><p class="mut">🔒 Si apre ${esc(apreTxt(sc))}, due giorni prima della lezione dal vivo: ${n} schede da leggere prima della lezione.</p></div>`;} // v0.228.0
  const v=(S.visti||{})[sat.id];
  return `<div class="card info leggi"><span class="kick">📖 Leggi e guarda</span><p class="mut">${n} schede · circa ${lgMin(L)} min · da verificare${v?` · <b class="lgok">✓ letto${v.t?' il '+esc(new Date(v.t).toLocaleDateString('it',{day:'numeric',month:'numeric'})):''}</b>`:''}</p>
   <button class="btn${v?' alt':''}" data-p="leggi">${v?'📖 Rileggi «Leggi e guarda»':'📖 Leggi e guarda'}</button></div>`;};
-function apriLeggi(sat){
+async function apriLeggi(sat){
  const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return;
+ // v0.231.0: con schede video si rilegge dal server (al massimo 2 s) per avere gli id di YouTube di questa apertura
+ if(L.sezioni.some(z=>z.tipo==='video')&&!videoFresco()&&online())await Promise.race([refreshVideo(),new Promise(r=>setTimeout(r,2000))]);
  if(P.satCal(sat)){toast(`«Leggi e guarda» si apre ${apreTxt(P.satCal(sat))}.`);return;}
  // registrazione della lezione del satellite (fase 4): link solo dopo la fine, in memoria
  let reg=null;const lz=+sat.lezione?lezioniDi(P.percorsoId()).filter(l=>l.numero===+sat.lezione):[];
@@ -365,7 +383,7 @@ function apriLeggi(sat){
  else if(L.registrazione)reg={testo:L.registrazione,url:null,nota:'Arriva dopo la lezione dal vivo.'};
  const ps=P.passi(sat)[0],okP=!!ps&&P.stepOpen(sat,ps)&&!P.passoCal(sat,ps)&&ps.tipo!=='progetto'&&P.usable(ps).length>0;
  const avvio=ps?{ok:okP,testo:`${P.stepDone(ps)?'Ripeti':'Inizia'} il passo 1: ${ps.nome}`,nota:P.passoCal(sat,ps)?`Il passo 1 si apre ${apreTxt(P.passoCal(sat,ps))}.`:'Il passo 1 non è ancora disponibile.'}:null;
- openCarosello({titolo:sat.nome,schede:L.sezioni,nota:'da verificare',registrazione:reg,avvio,
+ openCarosello({titolo:sat.nome,schede:L.sezioni,nota:'da verificare',registrazione:reg,avvio,video:statoVideo,risposta:rispostaVideo,
   fine:()=>{S.visti=S.visti||{};if(!S.visti[sat.id]){S.visti[sat.id]={g:P.percorsoId(),t:new Date().toISOString()};save();}},
   onAvvio:()=>{if(ui.s===sat.id&&okP)go(sat,ps,'lezione');else renderPath();},
   close:()=>{renderPath();$('panel').querySelector('[data-p=leggi]')?.focus({preventScroll:true});}});

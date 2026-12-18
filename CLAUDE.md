@@ -11,7 +11,7 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Fase 6 (editor delle schede nel gestionale) come v0.230.0, file SQL `20270211090000_dextera_schede.sql` da applicare dopo. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Fase 6 (editor delle schede nel gestionale) come v0.230.0, file SQL `20270211090000_dextera_schede.sql` da applicare dopo. Fase 7 (video come scheda e domanda sul video) come v0.231.0, file SQL `20270212090000_dextera_video_schede.sql` da applicare dopo quello della fase 6. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
@@ -33,6 +33,13 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   Mappa dei corsi → un satellite ABA → «📖 Leggi e guarda»: cambiare il testo di una scheda (grassetto ed elenco dalla barra), misura «Grande»,
   spostare e aggiungere una scheda, cambiare la strategia, «Salva nella bozza», «Pubblica»; sull'iPhone, riaperta l'app con la rete, il
   satellite mostra le schede nuove nel carosello (la scheda «Grande» con il carattere più grande) e la strategia nuova; poi «Come nei file».
+- Corso Standard ABA, fase 7 (v0.231.0): dopo la pubblicazione applicare `20270212090000_dextera_video_schede.sql` (dopo quello della fase 6);
+  nel gestionale Struttura → Mappa dei corsi → un satellite ABA → «📖 Leggi e guarda» → «＋ Video»: titolo, indirizzo YouTube, minuti,
+  «Video riservato», domanda con 3 risposte; «Salva nella bozza», riaprire, «✔ Ho visto il video», «Attivo», salvare, «Pubblica». Sull'iPhone
+  il carosello mostra la scheda 🎬: nessun lettore finché non si tocca «Guarda il video», poi ▶ nel lettore con i sottotitoli; passando alla
+  scheda dopo il video si ferma; la domanda dà +10 XP la prima volta. Da un account senza l'accesso al sistema il video riservato ha il lucchetto.
+  Per il Livello 2 il video riservato si apre solo a chi ha un prodotto che sblocca quel sistema: l'offerta del Livello 2 deve avere un
+  prodotto con «Sblocca i sistemi» (i 4 sistemi), oppure il video si lascia non riservato.
 - Corso Standard ABA, fase 2 (v0.226.0): dopo la pubblicazione applicare `20270209090000_dextera_corsi_prodotto.sql`; nel gestionale
   (super amministratore) 🏷 Prodotti → un prodotto del Livello 1 con «Sblocca i sistemi» → 🧠 Metodo di studio e memoria; offerta «Livello 1»
   dell'ente 001 con quel prodotto (acquisto immediato o su richiesta); Universo → galassia `aba-test-docente` → «In Dextera…» / «A chi si
@@ -2379,6 +2386,40 @@ sessione «Revisione pedagogica e UX».
   senza file SQL, pubblica, 375 px, «Come nei file»; app con 7 schede nel carosello, misura grande, strategia nuova, offline),
   `importa_schede.sh` (file e `importa_aba.py`); passano `carosello.mjs` (40), `aba.mjs` (30), `calendario_app.mjs` (39),
   `corsi_prodotto.mjs` (22), `gestionale_corsi_prodotto.mjs` (12).
+- **Fase 7, video come scheda e domanda sul video (v0.231.0, file SQL `20270212090000_dextera_video_schede.sql`, da applicare dopo quello
+  della fase 6)**. **Scelta**: il video è un contenuto di 📚 Studia (`study_items`, tipo video) con la colonna nuova `scheda`; la scheda del
+  carosello (bozza della struttura, `content/aba.json`, `testi/aba-*.json`) ha solo `{tipo:'video', titolo, video: <id di study_items>,
+  sottotitoli?, domanda?: {d, o (2–5, la prima è la giusta), x?}}` e **mai l'id di YouTube**. Motivo: l'id dei video a pagamento non deve
+  stare nei file pubblici, e così si riusano pagamento, prodotti (`private.sbloccato`), «attivo» e il segno «visto» del docente
+  (`dextera_studia_visto`) di Studia. Non bastava `dextera_studia()`: con la scheda Studia spenta non dà i contenuti di Dextera a chi non è
+  staff, e i video delle schede sarebbero comparsi anche nel riquadro «Studia». Il file SQL: colonna `scheda`; `dextera_studia()` senza i
+  video delle schede; `dextera_schede_video()` (anche senza account: video attivi, tutti allo staff; `video` = id di YouTube solo se
+  sbloccato; staff = `private.e_staff` o staff di un ente non archiviato, come `dextera_miei_corsi_sbloccati`); `dextera_admin_scheda_video(p)`
+  (solo amministratori; usa `dextera_admin_studia_salva`, quindi attivo solo dopo «visto»); `private.schede_ok` riscritta con le schede video
+  (`private.domanda_video_ok`; se si riapplica `20270211…` va rieseguito questo). Funzioni in `interno` con il ponte. Un video riservato con
+  `prodotto` vuoto si apre a chi ha un prodotto che sblocca il suo sistema (`products.corso`/`corsi`). App: `js/video.js` (nuovo, in
+  `APP_FILES`) legge `dextera_schede_video` all'avvio, al ritorno della rete e aprendo il carosello (se più vecchia di 2 minuti, attesa al
+  massimo 2 s); copia `dextera-video` legata all'account **senza** gli id di YouTube (offline «Serve la connessione»). `js/carosello.js`:
+  `opt.video(scheda)` dà lo stato (`ok`, `rete`, `chiuso` = 🔒 «Video riservato», `manca` = «non ancora disponibile»); il lettore
+  (`youtube-nocookie.com`, `cc_load_policy=1`, `cc_lang_pref`, `enablejsapi=1`) si carica solo al tocco su «Guarda il video», **senza autoplay**
+  (si avvia con ▶ nel lettore: niente audio automatico) e cambiando scheda o chiudendo si mette in pausa e si toglie (tornando si ritocca
+  «Guarda il video»); mai avanzamento automatico. Dopo un video sbloccato con la domanda, una scheda «❓ Domanda sul video» (risposte mescolate,
+  A B C): `opt.risposta(scheda, giusta)` in `js/path.js` (`rispostaVideo()`) conta giuste e sbagliate (`S.ok`/`S.ko`), fa il suono e dà
+  `regole.json → xp.giusta` (10) solo la prima risposta giusta per video (`S.vidq {id: data}`). **Niente maestria né ripasso**: la domanda vive
+  solo nel carosello, dietro un video che offline non si guarda, e non è una struttura del passo (il Ripasso del giorno non saprebbe
+  mostrarla). Guardare il video non dà XP. Gestionale (`admin/schede.js`): «＋ Video» (non per lo staff dell'ente fino alla fase 9): titolo,
+  indirizzo YouTube (`ytId()`), minuti, sottotitoli (italiano, inglese), «Video riservato» con «Chi lo vede» (un prodotto o chi ha un
+  prodotto che sblocca il sistema), «✔ Ho visto il video» (dopo il primo salvataggio), «Attivo» (solo con il segno «visto»), domanda facoltativa
+  (testo, giusta, 2–4 sbagliate, spiegazione); anteprima con «▶ Anteprima del video» (lettore solo dopo il tocco). «Salva nella bozza» crea o
+  aggiorna prima i video, poi salva la riga con i loro numeri. Python: `norm_leggi()` di `importa_struttura.py` e `aba()` di `testi.py`
+  accettano le schede video (testi.py rifiuta un id di YouTube al posto del numero); `importa_aba.py` le tiene come le altre correzioni.
+  `privacy.html` non cambia (il punto 6 parla già dei video di studio con il lettore caricato al tocco). Limiti: i video delle schede compaiono
+  anche nell'elenco di 📚 Studia del gestionale (lì si possono cambiare o eliminare; eliminato, la scheda dice «non ancora disponibile»).
+  Prove nelle note della sessione `local_5400c968-…`: `video_rls.mjs` (PGlite su tutti i file, 38), `video.mjs` (Chrome, 46: editor,
+  salvataggio senza id di YouTube nella bozza e nella versione, visto, attivo, file mancante; app senza accesso con il lucchetto, con l'accesso:
+  nessuna richiesta a YouTube prima del tocco, lettore con sottotitoli e senza autoplay, niente avanzamento, lettore tolto al cambio scheda e
+  alla chiusura, domanda sbagliata e giusta, +10 XP una volta, offline, 375 px), `importa_video.sh`; passano `schede.mjs` (51),
+  `schede_rls.mjs` (32), `importa_schede.sh`, `carosello.mjs` (40), `aba.mjs` (30), `calendario_app.mjs` (39), `corsi_prodotto.mjs` (22).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

@@ -1602,3 +1602,19 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 @media(prefers-reduced-motion:reduce){.cars.in-r,.cars.in-l{animation:none}.carbar i{transition:none}}
 .cardlg .btn{font-size:1rem}
 .cardlg a.btn{font:inherit;font-size:1rem;font-weight:700;text-align:center;border-radius:12px;padding:11px 16px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+/* v0.231.0 (Corso Standard ABA, fase 7): scheda video e domanda sul video nel carosello (js/carosello.js) */
+.carvid{position:relative;width:100%;max-width:38rem;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin:8px 0}
+.carvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.carv-s .vtag{display:inline-block;margin:0 0 6px}
+.carv-s .small{font-size:.9rem}
+.carq .carqd{font-size:1.15rem;line-height:1.5;max-width:38rem;margin:0 0 12px;overflow-wrap:anywhere}
+.carqo{display:flex;flex-direction:column;gap:8px;max-width:38rem}
+.carqb{text-align:left;display:flex;gap:10px;align-items:flex-start;white-space:normal;overflow-wrap:anywhere}
+.carqb b{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--bg);border:1px solid var(--line);font-size:.9em}
+.carqb.ok{border-color:#15803d;background:#dcfce7;color:#14532d}
+.carqb.ko{border-color:#b91c1c;background:#fee2e2;color:#7f1d1d}
+.carqb:disabled{opacity:1;cursor:default}
+.carqf{margin-top:12px;max-width:38rem;outline:none}
+.carqe{border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.carqe.ok{background:#dcfce7;color:#14532d}.carqe.ko{background:#fee2e2;color:#7f1d1d}
+.carq{cursor:auto}

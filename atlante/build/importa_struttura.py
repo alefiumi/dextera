@@ -245,6 +245,11 @@ def norm_leggi(L):
     if not L: return {'registrazione': '', 'sezioni': []}
     sz = []
     for z in L.get('sezioni') or []:
+        if z.get('tipo') == 'video':   # v0.231.0 (fase 7): scheda video, numero del contenuto di Studia (l'id di YouTube resta sul server)
+            y = {'tipo': 'video', 'titolo': z['titolo'], 'video': int(z['video'])}
+            if z.get('sottotitoli'): y['sottotitoli'] = z['sottotitoli']
+            if z.get('domanda'): y['domanda'] = {k: z['domanda'][k] for k in ('d', 'o', 'x') if z['domanda'].get(k)}
+            sz.append(y); continue
         y = {'titolo': z['titolo'], 'testo': z['testo']}
         if z.get('lunga'): y['lunga'] = True
         if z.get('misura') in ('piccolo', 'grande'): y['misura'] = z['misura']

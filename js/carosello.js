@@ -5,22 +5,41 @@
    Arrivati in fondo chiama fine() (chi apre il carosello segna «visto»). Nessun XP. Senza dipendenze dall'app: tutto passa dalle opzioni.
    Accessibilità: testo in rem (o con il carattere di sistema di iPhone, che segue le dimensioni scelte nelle Impostazioni), niente
    animazioni con «riduci movimento», aria-roledescription «carosello» e «scheda», «4 di 9» come nome della scheda, fuoco sul titolo a
-   ogni cambio. */
+   ogni cambio.
+   v0.231.0 (fase 7): una scheda può essere un video ({tipo:'video', titolo, video, sottotitoli, domanda}): chi apre il carosello dà con
+   opt.video(scheda) lo stato del video ({stato:'ok'|'rete'|'chiuso'|'manca', yt, minuti, verificato, visto_il}). Il lettore di YouTube
+   (youtube-nocookie.com) si carica solo al tocco su «Guarda il video» (nessuna richiesta a YouTube prima: regola dei cookie del 17/12/2026),
+   senza avvio automatico (si avvia con ▶ nel lettore) e con i sottotitoli accesi (cc_load_policy); cambiando scheda o chiudendo il lettore
+   si ferma e si toglie. Mai avanzamento automatico. Dopo un video con la domanda, una scheda in più con la domanda: la risposta chiama
+   opt.risposta(scheda, giusta) (XP e conteggi li dà chi apre il carosello; guardare il video non dà niente). */
 import {esc,md} from './studia-testo.js';
 
 let dlg=null,cur=null,opener=null;
-const nTot=()=>cur.schede.length+1; // le schede più la chiusura
+const nTot=()=>cur.sl.length+1; // le schede (con video e domande) più la chiusura
 const MIS={piccolo:1,grande:1};
 
 /* opt: {titolo (nome del satellite), kick, schede:[{titolo,testo,lunga,misura}] (misura: 'piccolo' | 'medio' | 'grande', v0.230.0), nota (es. «da verificare»), registrazione:{testo, url, nota},
-   avvio:{testo, ok, nota} (pulsante finale), onAvvio(), fine() (arrivati in fondo, una volta), close() } */
+   avvio:{testo, ok, nota} (pulsante finale), onAvvio(), fine() (arrivati in fondo, una volta), close(),
+   v0.231.0: video(scheda) → stato del video, risposta(scheda, giusta) → XP dati (numero) } */
+// le schede da mostrare: dopo ogni video sbloccato con la domanda, la scheda della domanda (opzioni mescolate una volta)
+function slides(opt){
+ const out=[];
+ for(const z of opt.schede){
+  if(z&&z.tipo==='video'){const v=(opt.video&&opt.video(z))||{stato:'manca'};out.push({k:'video',z,v});
+   const d=z.domanda;if(d&&Array.isArray(d.o)&&d.o.length>1&&v.stato!=='chiuso'&&v.stato!=='manca')out.push({k:'domanda',z,ord:mescola(d.o.map((_,i)=>i)),ans:null,xp:0});}
+  else out.push({k:'testo',z});
+ }
+ return out;
+}
+const mescola=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const titoloDi=x=>x.k==='video'?'🎬 '+x.z.titolo:x.k==='domanda'?'❓ Domanda sul video':x.z.titolo;
 export function openCarosello(opt){
  if(!opt||!(opt.schede||[]).length)return false;
  if(!dlg){dlg=document.createElement('dialog');dlg.className='cardlg';dlg.setAttribute('aria-labelledby','car-t');document.body.appendChild(dlg);
   dlg.addEventListener('click',onClick);dlg.addEventListener('keydown',onKey);dlg.addEventListener('close',()=>{if(!dlg.open)finish();});
   dlg.addEventListener('pointerdown',onDown);dlg.addEventListener('pointermove',onMove);dlg.addEventListener('pointerup',onUp);dlg.addEventListener('pointercancel',()=>{drag=null;});}
  if(cur&&!dlg.open)finish();
- opener=document.activeElement;cur={...opt,i:Math.max(0,Math.min(opt.inizio|0,opt.schede.length)),idx:false,fatto:false,go:false};
+ opener=document.activeElement;const sl=slides(opt);cur={...opt,sl,i:Math.max(0,Math.min(opt.inizio|0,sl.length)),idx:false,fatto:false,go:false};
  frame();dlg.showModal();show(cur.i,0,true);
  return true;
 }
@@ -32,21 +51,23 @@ function frame(){
    <button class="lx" data-c="x" aria-label="Chiudi «Leggi e guarda»">✕</button></div>
   <div class="carbar" aria-hidden="true"><i></i></div>
   <div class="carnav"><span class="carn" aria-hidden="true"></span><button class="btn alt carib" data-c="idx" aria-expanded="false" aria-controls="car-idx">☰ Indice</button></div>
-  <ol class="caridx" id="car-idx" hidden>${cur.schede.map((z,i)=>`<li><button data-c="vai" data-i="${i}">${i+1}. ${esc(z.titolo)}</button></li>`).join('')}<li><button data-c="vai" data-i="${cur.schede.length}">${nTot()}. Fine e lezione</button></li></ol>
+  <ol class="caridx" id="car-idx" hidden>${cur.sl.map((x,i)=>`<li><button data-c="vai" data-i="${i}">${i+1}. ${esc(titoloDi(x))}</button></li>`).join('')}<li><button data-c="vai" data-i="${cur.sl.length}">${nTot()}. Fine e lezione</button></li></ol>
   <div class="carv"></div>
   <div class="carf"><button class="btn alt carp" data-c="prev">‹ Indietro</button><button class="btn carx" data-c="next">Avanti ›</button></div>
   <p class="sr" aria-live="polite" id="car-live"></p></div>`;
 }
 function slideHtml(i){
  const n=nTot(),lab=`${i+1} di ${n}`;
- if(i<cur.schede.length){const z=cur.schede[i];
+ if(i<cur.sl.length&&cur.sl[i].k==='video')return videoHtml(cur.sl[i],lab);
+ if(i<cur.sl.length&&cur.sl[i].k==='domanda')return domandaHtml(cur.sl[i],lab);
+ if(i<cur.sl.length){const z=cur.sl[i].z;
   const ms=MIS[z.misura]?' m-'+z.misura:''; // v0.230.0: misura del carattere scelta nell'editor delle schede (medio = come prima)
   return `<section class="cars${z.lunga?' lunga':''}${ms}" role="group" aria-roledescription="scheda" aria-label="${lab}">
    <h3 tabindex="-1">${esc(z.titolo)}</h3><div class="carb">${md(z.testo)}</div>${z.lunga?'<p class="mut carlg" aria-hidden="true">↕ Scheda lunga: scorri per leggerla tutta</p>':''}</section>`;}
  const r=cur.registrazione,a=cur.avvio;
  return `<section class="cars carend" role="group" aria-roledescription="scheda" aria-label="${lab}">
   <h3 tabindex="-1">✅ Hai letto tutte le schede</h3>
-  <p>${cur.schede.length} schede lette${cur.nota?` · <span class="mut">${esc(cur.nota)}</span>`:''}.</p>
+  <p>${cur.sl.length} schede${cur.sl.some(x=>x.k==='video')?' e video':''} lette${cur.nota?` · <span class="mut">${esc(cur.nota)}</span>`:''}.</p>
   ${r?`<div class="carreg"><p><b>🎬 ${esc(r.testo||'Registrazione della lezione')}</b></p>${r.url?`<a class="btn alt" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Guarda la registrazione <span aria-hidden="true">↗</span><span class="sr"> (si apre fuori dall'app)</span></a>`:`<p class="mut">${esc(r.nota||'Arriva qui dopo la lezione dal vivo.')}</p>`}</div>`:''}
   ${a?(a.ok?`<button class="btn acc" data-c="avvio">${esc(a.testo||'Inizia il passo 1')}</button>`:`<p class="mut">${esc(a.nota||'')}</p>`):''}
   <button class="btn alt" data-c="x">Chiudi</button></section>`;
@@ -54,7 +75,7 @@ function slideHtml(i){
 const ridotto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function show(i,dir,first){
  const n=nTot();i=Math.max(0,Math.min(n-1,i));cur.i=i;
- const v=dlg.querySelector('.carv');v.innerHTML=slideHtml(i);
+ const v=dlg.querySelector('.carv');ferma();v.innerHTML=slideHtml(i);
  const s=v.firstElementChild;if(dir&&!ridotto()){s.classList.add(dir>0?'in-r':'in-l');}
  dlg.querySelector('.carbar i').style.width=((i+1)/n*100).toFixed(1)+'%';
  dlg.querySelector('.carn').textContent=`${i+1} di ${n}`;
@@ -68,7 +89,7 @@ function show(i,dir,first){
 const idx=on=>{cur.idx=on;const o=dlg.querySelector('.caridx'),b=dlg.querySelector('.carib');o.hidden=!on;b.setAttribute('aria-expanded',on?'true':'false');
  if(on)(o.querySelector('[aria-current]')||o.querySelector('button'))?.focus();};
 function finish(){
- const c=cur;if(!c)return;cur=null;drag=null;dlg.innerHTML='';
+ const c=cur;if(!c)return;ferma();cur=null;drag=null;dlg.innerHTML='';
  if(c.go){try{c.onAvvio?.();}catch(e){}}else{try{opener?.focus();}catch(e){}c.close?.();}
 }
 function onClick(e){
@@ -83,6 +104,8 @@ function onClick(e){
   else if(a==='idx')idx(!cur.idx);
   else if(a==='vai'){const k=+b.dataset.i;idx(false);show(k,k>cur.i?1:-1);}
   else if(a==='avvio'){cur.go=true;dlg.close();}
+  else if(a==='yt')guarda(b);
+  else if(a==='ans')rispondi(+b.dataset.k);
   return;}
  // tocco sulla scheda (non su un link o un pulsante): metà destra avanti, metà sinistra indietro
  const s=e.target.closest('.cars');if(!s||e.target.closest('a,button,input,summary'))return;
@@ -111,4 +134,49 @@ function onUp(e){
  if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,d=drag;drag=null;
  if(Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)*1.3){skipClick=true;setTimeout(()=>{skipClick=false;},400);show(cur.i+(dx<0?1:-1),dx<0?1:-1);}
  else if(d.mv||Math.abs(dy)>10){skipClick=true;setTimeout(()=>{skipClick=false;},400);}
+}
+
+/* ---------- v0.231.0: video e domanda sul video ---------- */
+const MIN=m=>m?` · ${Number(m).toLocaleString('it')} min`:'';
+const dataIt=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'});};
+function videoHtml(x,lab){
+ const z=x.z,v=x.v||{},st=v.stato;
+ const tag=st==='ok'||st==='rete'?`<p class="vtag${v.verificato?' ok':''}">${v.verificato?'✔ Verificato da un docente il '+esc(dataIt(v.visto_il)):'Da verificare: non ancora controllato da un docente'}</p>`:'';
+ let corpo;
+ if(st==='ok')corpo=`<div class="carvid" data-yt="${esc(v.yt)}" data-cc="${esc(/^[a-z]{2}$/.test(z.sottotitoli||'')?z.sottotitoli:'it')}"><button type="button" class="stplay" data-c="yt"><span aria-hidden="true">▶</span>Guarda il video</button></div>
+  <p class="small mut">Il video si apre con il lettore di YouTube (Google) in modalità privacy avanzata, con i sottotitoli: dopo il tocco YouTube riceve il tuo indirizzo IP e può salvare dati sul dispositivo, come spiega l'<a href="privacy.html" target="_blank" rel="noopener">informativa</a>. Si avvia con ▶ nel lettore.</p>`;
+ else if(st==='rete')corpo=`<p class="stoff">📶 Serve la connessione per guardare il video.</p>`;
+ else if(st==='chiuso')corpo=`<p class="stlock">🔒 Video riservato: si vede con l'accesso a questo sistema.</p>`;
+ else corpo=`<p class="mut">Il video non è ancora disponibile.</p>`;
+ return `<section class="cars carv-s" role="group" aria-roledescription="scheda" aria-label="${lab}">
+  <h3 tabindex="-1">🎬 ${esc(z.titolo)}</h3><p class="mut small">Video${MIN(v.minuti)}${z.domanda&&st!=='chiuso'&&st!=='manca'?' · poi una domanda':''}</p>${tag}${corpo}</section>`;
+}
+function domandaHtml(x,lab){
+ const d=x.z.domanda,fatto=x.ans!==null,ok=x.ans===0;
+ const L='ABCDE';
+ return `<section class="cars carq" role="group" aria-roledescription="scheda" aria-label="${lab}">
+  <h3 tabindex="-1">❓ Domanda sul video</h3><p class="carqd">${esc(d.d)}</p>
+  <div class="carqo">${x.ord.map((k,n)=>{const cls=fatto?(k===0?' ok':k===x.ans?' ko':''):'';
+   return `<button type="button" class="btn alt carqb${cls}" data-c="ans" data-k="${k}"${fatto?' disabled':''}><b aria-hidden="true">${L[n]}</b> ${esc(d.o[k])}${fatto&&k===0?'<span class="sr"> (risposta giusta)</span>':''}${fatto&&k===x.ans&&k!==0?'<span class="sr"> (la tua risposta)</span>':''}</button>`;}).join('')}</div>
+  <div class="carqf" role="status">${fatto?`<p class="carqe ${ok?'ok':'ko'}"><b>${ok?'✅ Giusto!':'❌ Non è questa.'}</b>${x.xp?` +${x.xp} XP`:''}${ok?'':` La risposta giusta è «${esc(d.o[0])}».`}</p>${d.x?`<p>${esc(d.x)}</p>`:''}`:''}</div></section>`;
+}
+function guarda(b){
+ const box=b.closest('.carvid');if(!box)return;
+ const id=box.dataset.yt,cc=box.dataset.cc||'it';if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;
+ const t=box.closest('.cars')?.querySelector('h3')?.textContent||'Video';
+ // niente autoplay: il lettore si carica al tocco e il video parte con ▶ nel lettore; sottotitoli accesi nella lingua della scheda
+ box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&amp;modestbranding=1&amp;playsinline=1&amp;cc_load_policy=1&amp;cc_lang_pref=${cc}&amp;hl=it&amp;enablejsapi=1" title="${esc(t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+ box.querySelector('iframe')?.focus();
+}
+// ferma il video della scheda che si lascia (pausa con l'API del lettore, poi si toglie: così non continua a suonare)
+function ferma(){
+ const f=dlg&&dlg.querySelector('.carvid iframe');if(!f)return;
+ try{f.contentWindow?.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube-nocookie.com');}catch(e){}
+ f.remove();
+}
+function rispondi(k){
+ const x=cur.sl[cur.i];if(!x||x.k!=='domanda'||x.ans!==null)return;
+ x.ans=k;let xp=0;try{xp=+cur.risposta?.(x.z,k===0)||0;}catch(e){}x.xp=xp;
+ const v=dlg.querySelector('.carv');v.innerHTML=slideHtml(cur.i);
+ const f=v.querySelector('.carqf');if(f)f.setAttribute('tabindex','-1'),f.focus({preventScroll:true});
 }

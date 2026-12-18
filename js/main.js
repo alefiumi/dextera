@@ -20,6 +20,7 @@ import {wireSocial,socialAccountChanged,renderSocial} from './social.js';
 import {wireGruppi,setGruppiHooks} from './gruppi.js';
 import {wireTabellone,setTabelloneHooks} from './tabellone.js';
 import {refreshStudia,setStudiaChange} from './studia.js';
+import {refreshVideo} from './video.js'; // v0.231.0: video delle schede di «Leggi e guarda»
 import {renderPath} from './path.js';
 import {tick,checkApp,syncNotifiche} from './notifiche.js';
 import {contaUso} from './uso.js';
@@ -106,6 +107,7 @@ try{
  useMod('corpo');head();
  // contenuti di studio (scheda «Studia», spenta finché l'autore non la accende): dal server, poi ogni volta che cambiano si ridisegna il percorso
  setStudiaChange(()=>{if(app.tab==='path'&&!app.L)renderPath();});refreshStudia(true);addEventListener('online',()=>refreshStudia(true));
+ refreshVideo(true);addEventListener('online',()=>refreshVideo(true));
  setTimeout(fillPacchetti,4000);addEventListener('online',()=>setTimeout(fillPacchetti,3000)); // immagini dei pacchetti per l'offline
  // pacchetti a pagamento (v0.162.0): l'elenco dipende dall'account; quando cambia si richiede e si riapplica (si aprono o si chiudono)
  setPkToken(async()=>{if(!account.sb||!account.user)return null;const {data}=await account.sb.auth.getSession();return data?.session?.access_token||null;});

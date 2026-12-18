@@ -391,6 +391,15 @@ def aba():
             if L.get('stato') not in STATI or L.get('fonte') not in FONTI: err.append(f'{t}: «Leggi e guarda» di {s_} senza stato o fonte validi')
             sz = []
             for z in L.get('sezioni') or []:
+                if z.get('tipo') == 'video':   # v0.231.0 (fase 7): scheda video (numero del contenuto di Studia; l'id di YouTube resta sul server)
+                    d = z.get('domanda')
+                    if not str(z.get('titolo') or '').strip() or not isinstance(z.get('video'), int) or z['video'] < 1: err.append(f'{t}: scheda video non valida in {s_}')
+                    elif d and (not str(d.get('d') or '').strip() or not isinstance(d.get('o'), list) or not 2 <= len(d['o']) <= 5
+                                or len({str(o).strip().lower() for o in d['o']}) != len(d['o'])): err.append(f'{t}: domanda sul video non valida in {s_}')
+                    y = {'tipo': 'video', 'titolo': z.get('titolo'), 'video': z.get('video')}
+                    if z.get('sottotitoli'): y['sottotitoli'] = z['sottotitoli']
+                    if d: y['domanda'] = {k: d[k] for k in ('d', 'o', 'x') if d.get(k)}
+                    sz.append(y); continue
                 if not str(z.get('titolo') or '').strip() or not str(z.get('testo') or '').strip(): err.append(f'{t}: scheda vuota in {s_}')
                 y = {'titolo': z['titolo'], 'testo': z['testo']}
                 if z.get('lunga'): y['lunga'] = True

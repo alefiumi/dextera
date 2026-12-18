@@ -56,7 +56,7 @@ const PROBQ={concetti:'Le idee chiave: prima una spiegazione, poi le domande',ap
 const PROBM={concetti:'Le idee chiave: prima una spiegazione, poi le domande',applicazione:'Casi pratici del massaggiatore',test:'Quesiti come quelli dell\'esame, con il tempo'};
 // passi della galassia «Test di ammissione LUISS»
 const PROBL={concetti:'La regola con un esempio svolto, poi le domande',applicazione:'Esercizi con la spiegazione dopo ogni risposta',test:'Quesiti come nel test, con il tempo'};
-const probOf=c=>P.isUcbm(c)?PROBQ:P.isLuiss(c)?PROBL:P.isQuizC(c)?PROBM:c.modulo==='cervello'?PROBN:c.modulo==='cuore'||c.modulo==='polmoni'?PROBT:PROB;
+const probOf=c=>P.isUcbm(c)?PROBQ:P.stileLuiss(c)?PROBL:P.isQuizC(c)?PROBM:c.modulo==='cervello'?PROBN:c.modulo==='cuore'||c.modulo==='polmoni'?PROBT:PROB;
 const ICO={corpo:'🦴',cervello:'🧠',cuore:'🫀',polmoni:'🫁'};
 export const icoOf=c=>ICO[c?.modulo]||'🎓';
 // test UCBM: riquadro della simulazione (sempre aperta) e materie ancora in arrivo, nel sistema del corso
@@ -73,7 +73,7 @@ function simCard(C){
 }
 // galassia LUISS: prove intere (Test di partenza; poi le simulazioni complete) e avviso che Dextera non è di LUISS, nel sistema del corso
 function ammCard(C){
- if(!P.isLuiss(C))return '';
+ if(!P.stileLuiss(C))return '';
  const pr=prove(),Rs={minuti:75,domande:50,...(P.R().luiss?.simulazione||{})};
  const cards=pr.map(p=>{const l=ultima(p.id),mm=Math.round(p.sec/60);
   return `<div class="card info exam"><div class="kick">${p.id==='partenza'?'Da dove parti':'Simulazione'}</div><h2>${esc(p.nome)}</h2>
@@ -122,12 +122,18 @@ const PCS=[
  [['#fed7aa','#ea580c'],['#fdba74','#c2410c'],['#fecaca','#b91c1c'],['#fde68a','#b45309'],['#ffedd5','#9a3412']],
  [['#d9f99d','#65a30d'],['#bbf7d0','#16a34a'],['#fef08a','#a16207'],['#a7f3d0','#047857'],['#ecfccb','#3f6212']],
  [['#e2e8f0','#475569'],['#e0e7ff','#4f46e5'],['#f1f5f9','#334155'],['#dbeafe','#1e40af'],['#f5f5f4','#57534e']],
- [['#c7d2fe','#4f46e5'],['#bfdbfe','#1d4ed8'],['#ddd6fe','#6d28d9'],['#a5b4fc','#3730a3'],['#e0e7ff','#4338ca']]];
+ [['#c7d2fe','#4f46e5'],['#bfdbfe','#1d4ed8'],['#ddd6fe','#6d28d9'],['#a5b4fc','#3730a3'],['#e0e7ff','#4338ca']],
+ [['#f5d0fe','#c026d3'],['#fbcfe8','#db2777'],['#e9d5ff','#9333ea'],['#f0abfc','#a21caf'],['#fae8ff','#86198f']],
+ [['#99f6e4','#0d9488'],['#a7f3d0','#059669'],['#a5f3fc','#0e7490'],['#ccfbf1','#115e59'],['#bbf7d0','#15803d']],
+ [['#fecdd3','#e11d48'],['#fed7aa','#ea580c'],['#fda4af','#be123c'],['#fbcfe8','#be185d'],['#ffe4e6','#9f1239']],
+ [['#bae6fd','#0284c7'],['#bfdbfe','#2563eb'],['#a5f3fc','#0891b2'],['#c7d2fe','#4f46e5'],['#e0f2fe','#075985']],
+ [['#fef08a','#ca8a04'],['#fde68a','#b45309'],['#fed7aa','#c2410c'],['#d9f99d','#65a30d'],['#fef9c3','#854d0e']]];
 // sole di ogni corso nel colore del suo satellite nel logo di avvio (COLORI in logo.js, stessa posizione in mappa.json): corpo giallo,
-// neurologia viola, poi rosso, azzurro, verde, rosa, ciano, arancio, lime, argento, indaco: 11 colori diversi, uno per corso di mappa.json, così dentro
-// un percorso non ci sono due corsi dello stesso colore (testi.py controlla che i corsi non siano più di 11: oltre, aggiungi colori qui, in PCS e in COLORI)
+// neurologia viola, poi rosso, azzurro, verde, rosa, ciano, arancio, lime, argento, indaco, poi i 5 sistemi del Corso Standard ABA (fucsia, verde acqua, rosa, celeste, oro): 16 colori diversi, uno per corso di mappa.json, così dentro
+// un percorso non ci sono due corsi dello stesso colore (testi.py controlla che i corsi non siano più di 16: oltre, aggiungi colori qui, in PCS e in COLORI)
 const SUNS=[['#fff3c4','#f6b93b','#e07b12'],['#ede9fe','#a78bfa','#6d28d9'],['#fee2e2','#f87171','#b91c1c'],['#dbeafe','#60a5fa','#1d4ed8'],['#d1fae5','#34d399','#047857'],
- ['#fce7f3','#f472b6','#be185d'],['#cffafe','#22d3ee','#0e7490'],['#ffedd5','#fb923c','#c2410c'],['#ecfccb','#a3e635','#4d7c0f'],['#f8fafc','#cbd5e1','#64748b'],['#e0e7ff','#818cf8','#4338ca']];
+ ['#fce7f3','#f472b6','#be185d'],['#cffafe','#22d3ee','#0e7490'],['#ffedd5','#fb923c','#c2410c'],['#ecfccb','#a3e635','#4d7c0f'],['#f8fafc','#cbd5e1','#64748b'],['#e0e7ff','#818cf8','#4338ca'],
+ ['#fae8ff','#e879f9','#a21caf'],['#ccfbf1','#2dd4bf','#0f766e'],['#ffe4e6','#fb7185','#be123c'],['#e0f2fe','#38bdf8','#0369a1'],['#fef9c3','#facc15','#a16207']];
 const sunIdx=c=>Math.max(0,app.MAPPA.corsi.indexOf(c))%SUNS.length;
 const DEFS=`<defs>${SUNS.map(([a,b,c],i)=>`<radialGradient id="gsun${i}" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="${a}"/><stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient><radialGradient id="ghs${i}"><stop offset=".55" stop-color="${b}" stop-opacity=".35"/><stop offset="1" stop-color="${b}" stop-opacity="0"/></radialGradient>`).join('')}
  <radialGradient id="gcore"><stop offset="0" stop-color="#fff4d6" stop-opacity=".55"/><stop offset=".35" stop-color="#c4b5fd" stop-opacity=".22"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
@@ -330,6 +336,11 @@ function arrSats(pl){
  return `<p class="kick">In arrivo</p><ul class="sl arr">${A.map(s=>`<li><b>${esc(s.nome)}</b>${s.programma?`<br><small class="mut">${esc(s.programma)}</small>`:''}</li>`).join('')}</ul>`;
 }
 // riquadro «Strategia» di un satellite (galassia LUISS): la procedura per quel tipo di quesito, con il metodo di eliminazione
+// Corso Standard ABA, fase 1: «Leggi e guarda» come riquadro semplice, schede una sotto l'altra (il carosello arriva nella fase 5 del piano)
+const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return '';const id='lg-'+esc(sat.id);
+ return `<details class="card info strat leggi" open aria-labelledby="${id}"><summary><span class="kick" id="${id}">📖 Leggi e guarda</span> <small class="mut">${L.sezioni.length} schede · da verificare</small></summary>
+  ${L.sezioni.map((z,i)=>`<section class="lgs${z.lunga?' lunga':''}" aria-label="Scheda ${i+1} di ${L.sezioni.length}"><h3>${esc(z.titolo)}</h3>${String(z.testo).split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</section>`).join('')}
+  ${L.registrazione?`<p class="mut small">🎬 ${esc(L.registrazione)}: arriva dopo la lezione dal vivo.</p>`:''}</details>`;};
 const stratHtml=sat=>sat.strategia?`<details class="card info strat" open><summary><span class="kick">Strategia</span> <small class="mut">da verificare</small></summary>${String(sat.strategia).split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</details>`:'';
 // riga sulla luce del pianeta nel suo riquadro: a parole cosa dice il disegno
 function glowHtml(pl){
@@ -630,7 +641,7 @@ function satHtml(sat,g){
  const skip=sat.passi.filter(p=>p.salta).map(p=>p.nome).join(', '),nd=L.filter(P.stepDone).length;
  return `<div class="card info sat"><div class="kick">${host?`${esc(host.nome)} · ${esc(P.corsoOf(sat).nome)}`:`${esc(pl.nome)} · satellite`}</div><div class="sath"><h2>${esc(sat.nome)}</h2><span class="badge s-${st}">${symIcon(st)}${P.STATI[st]} · ${nd}/${L.length}</span></div>
   ${pbar(nd,L.length)}${satRev(sat)}
-  ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${stratHtml(sat)}${ST.studiaCard([[sat.id,''],...L.map(ps=>[ps.id,'Passo '+ps.n+' · '+ps.nome])])}${ospitiHtml(sat,g)}`;
+  ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${leggiHtml(sat)}${stratHtml(sat)}${ST.studiaCard([[sat.id,''],...L.map(ps=>[ps.id,'Passo '+ps.n+' · '+ps.nome])])}${ospitiHtml(sat,g)}`;
 }
 // satelliti ospiti (Test UCBM: l'anatomia dentro «Anatomia e fisiologia»), divisi per corso d'origine, con i passi scelti dal percorso
 function ospitiHtml(sat,g){

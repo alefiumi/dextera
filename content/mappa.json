@@ -1,5 +1,5 @@
 {
- "version": 14,
+ "version": 15,
  "nota": "Mappa delle competenze di Dextera (sezione 2 della specifica). Id delle strutture: ossa e muscoli come in content/corpo.json, reperi 'r.' + nome inglese di atlante/dati.json (lm) in minuscolo con i trattini. I reperi sono quelli visibili da fuori nel 3D (atlante/build/visibili.json); sulle ossa condivise tra più satelliti la divisione per posizione è in divisione_reperi, confermata dall'autore. Corso «neurologia» (dal corso del Dott. Benevento): strutture con id n.<voce di testi/neuro.json>; passi strutture, dove, funzione, lesione, connessioni e progetto (casi di testi/casi.json, modulo neuro).",
  "divisione_reperi": {
   "stato": "confermato",
@@ -1501,6 +1501,211 @@
      "satelliti": [
       {"id": "luiss-condizioni", "nome": "Condizioni e sillogismi", "ordine": 1, "programma": "Condizioni necessarie e sufficienti, se… allora, contronominale, sillogismi, «almeno N».", "passi": []},
       {"id": "luiss-negazioni", "nome": "Negazioni, analogie, ordinamenti", "ordine": 2, "programma": "Negare «ogni», «o», doppie negazioni; analogie; relazioni d'ordine e posizioni.", "passi": []}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aba-metodo",
+   "ambiti": ["economia", "matematica"],
+   "nome": "Metodo di studio e memoria",
+   "modulo": null,
+   "in_arrivo": true,
+   "quiz": "aba.json",
+   "opzioni": [3, 4, 5],
+   "bozza": true,
+   "livello": 1,
+   "icona": "🧠",
+   "nota": "Corso Standard ABA, Livello 1: sistema della galassia «Test di ammissione LUISS con Docente» (aba-test-docente, ente 001). Corso a quiz con 3 passi per satellite (Il metodo, Esercizi, Quesiti come nel test), da 3 a 5 opzioni; quesiti, schede di «Leggi e guarda» e strategie in content/aba.json, generato da testi.py da testi/aba-*.json (a loro volta scritti da atlante/build/importa_aba.py dai contenuti approvati di docs/corso-standard-aba/). Ogni satellite ha la sua lezione live (lezione). Da verificare con un docente.",
+   "fonte": "Materiale e syllabus del Corso Standard ABA (lezioni dal vivo), riscritti; quesiti della galassia LUISS di Dextera riusati. Dextera non è prodotta né approvata da LUISS.",
+   "pianeti": [
+    {
+     "id": "aba-memoria",
+     "titolo": "Esperto di come funziona la memoria",
+     "nome": "Come funziona la memoria",
+     "satelliti": [
+      {"id": "aba-basi", "nome": "Le tre basi della memoria: sensi, associazioni, emozioni", "ordine": 1, "lezione": 1, "programma": "Lezione 1: Non è questione di spazio; Dare un indirizzo; Prima base: i sensi; Seconda base: le associazioni.", "passi": []},
+      {"id": "aba-attenzione", "nome": "Attenzione e pause", "ordine": 2, "lezione": 2, "programma": "Lezione 2: Come si usa Dextera; L'attenzione non è costante; Blocchi di 20–40 minuti; La pausa giusta.", "passi": []},
+      {"id": "aba-miti", "nome": "Test di partenza e falsi miti sulla memoria", "ordine": 3, "lezione": 3, "programma": "Lezione 3: Il test di partenza; Perché pensiamo di non avere fantasia; La fantasia si allena; Le intelligenze multiple.", "passi": []},
+      {"id": "aba-calma", "nome": "Calma prima della prova", "ordine": 4, "lezione": 4, "programma": "Lezione 4: Perché parlarne in un corso di memoria; Modi semplici per rilassarsi; E la musica?; L'ansia è attivazione.", "passi": []}
+     ]
+    },
+    {
+     "id": "aba-immagini",
+     "titolo": "Esperto di immagini e associazioni",
+     "nome": "Immagini e associazioni",
+     "satelliti": [
+      {"id": "aba-sensi", "nome": "Visualizzare con tutti i sensi", "ordine": 1, "lezione": 5, "programma": "Lezione 5: Che cosa vuol dire visualizzare; Un albero, tre modi; Il «canale dominante»; Combinare i sensi.", "passi": []},
+      {"id": "aba-assurdo", "nome": "Immagini assurde, in movimento, vivide, e le parole astratte", "ordine": 2, "lezione": 6, "programma": "Lezione 6: Perché un'immagine vivida si ricorda; La scena assurda: tre ingredienti; Fuori misura e in azione; Vivida.", "passi": []},
+      {"id": "aba-flessibile", "nome": "Pensare in modo flessibile: il brainstorming", "ordine": 3, "lezione": 7, "programma": "Lezione 7: Che cos'è la creatività; Il cervello lavora intero; Che cosa si allena davvero; Il brainstorming.", "passi": []}
+     ]
+    },
+    {
+     "id": "aba-sistemi",
+     "titolo": "Esperto di sistemi per ricordare e ripasso",
+     "nome": "Sistemi per ricordare e ripasso",
+     "satelliti": [
+      {"id": "aba-codice", "nome": "Il codice fonetico dei numeri e le 100 immagini", "ordine": 1, "lezione": 8, "programma": "Lezione 8: Perché serve un sistema; Le 100 immagini dei numeri; Il codice fonetico; Tre regole.", "passi": []},
+      {"id": "aba-liste", "nome": "Ricordare liste, sequenze e mappe mentali", "ordine": 2, "lezione": 9, "programma": "Lezione 9: Il metodo in tre passi; Esempio svolto: una lista di cinque; Come si ricorda; Due informazioni per posizione.", "passi": []},
+      {"id": "aba-ripasso", "nome": "Ripasso a intervalli e impegno con sé stessi", "ordine": 3, "lezione": 10, "programma": "Lezione 10: Capire non è ricordare; La curva dell'oblio; I ripassi a intervalli; Ripassare provando a ricordare.", "passi": []}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aba-verbale",
+   "ambiti": ["economia", "matematica"],
+   "nome": "Ragionamento verbale",
+   "modulo": null,
+   "in_arrivo": true,
+   "quiz": "aba.json",
+   "opzioni": [3, 4, 5],
+   "bozza": true,
+   "livello": 2,
+   "icona": "📖",
+   "nota": "Corso Standard ABA, Livello 2: sistema della galassia «Test di ammissione LUISS con Docente» (aba-test-docente, ente 001). Corso a quiz con 3 passi per satellite (Il metodo, Esercizi, Quesiti come nel test), da 3 a 5 opzioni; quesiti, schede di «Leggi e guarda» e strategie in content/aba.json, generato da testi.py da testi/aba-*.json (a loro volta scritti da atlante/build/importa_aba.py dai contenuti approvati di docs/corso-standard-aba/). Ogni satellite ha la sua lezione live (lezione). Da verificare con un docente.",
+   "fonte": "Materiale e syllabus del Corso Standard ABA (lezioni dal vivo), riscritti; quesiti della galassia LUISS di Dextera riusati. Dextera non è prodotta né approvata da LUISS.",
+   "pianeti": [
+    {
+     "id": "aba-architettura",
+     "titolo": "Esperto di architettura del test e strategia",
+     "nome": "Architettura del test e strategia",
+     "satelliti": [
+      {"id": "aba-regole", "nome": "Regole, tempi e punteggio", "ordine": 1, "lezione": 11, "programma": "Lezione 11: Calendario e sblocco; Dentro un satellite; Com'è fatto il test; Che cosa chiede: le attitudini.", "passi": []}
+     ]
+    },
+    {
+     "id": "aba-lettura",
+     "titolo": "Esperto di lettura strategica",
+     "nome": "Lettura strategica",
+     "satelliti": [
+      {"id": "aba-comprendere", "nome": "Comprendere, non interpretare", "ordine": 1, "lezione": 12, "programma": "Lezione 12: Comprendere e interpretare; Perché sbagliamo; I quantificatori universali; Le parole che misurano.", "passi": []},
+      {"id": "aba-vf", "nome": "Vero, falso o non deducibile", "ordine": 2, "lezione": 12, "programma": "Lezione 12: Il formato «testo breve»; Le tre risposte; Le regole della lezione.", "passi": []},
+      {"id": "aba-tema", "nome": "Tema centrale e scopo dell'autore", "ordine": 3, "lezione": 12, "programma": "Lezione 12: Che cosa chiede la domanda; Dove cercarlo; Informare o convincere.", "passi": []},
+      {"id": "aba-cancellazioni", "nome": "Cancellazioni e distorsioni", "ordine": 4, "lezione": 13, "programma": "Lezione 13: Le cancellazioni: che cosa manca; Le distorsioni: collegamenti forzati; Opinione o fatto.", "passi": []},
+      {"id": "aba-modali", "nome": "Possibile o certo: modali e doppie negazioni", "ordine": 5, "lezione": 13, "programma": "Lezione 13: Necessità e possibilità; La negazione della negazione; Ma solo quanto il testo garantisce.", "passi": []},
+      {"id": "aba-dettagli", "nome": "Dettagli, implicazioni e fonte", "ordine": 6, "lezione": 13, "programma": "Lezione 13: Dettagli specifici; Implicazioni; Contesto e fonte; Brani lunghi con più domande.", "passi": []}
+     ]
+    },
+    {
+     "id": "aba-valdistr",
+     "titolo": "Esperto di valutazioni e distrattori",
+     "nome": "Valutazioni e distrattori",
+     "satelliti": [
+      {"id": "aba-valutazioni", "nome": "Conferma, va contro, non ha influenza", "ordine": 1, "lezione": 20, "programma": "Lezione 20: Com'è fatta una valutazione; Va contro o conferma?; Parola chiave e termine di relazione; Quando non ha influenza.", "passi": []},
+      {"id": "aba-distrattori", "nome": "Dati superflui e distrattori", "ordine": 2, "lezione": 20, "programma": "Lezione 20: Che cos'è un distrattore; Come difendersi; Strategie per tutta la prova.", "passi": []}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aba-quantitativo",
+   "ambiti": ["economia", "matematica"],
+   "nome": "Ragionamento quantitativo",
+   "modulo": null,
+   "in_arrivo": true,
+   "quiz": "aba.json",
+   "opzioni": [3, 4, 5],
+   "bozza": true,
+   "livello": 2,
+   "icona": "🔢",
+   "nota": "Corso Standard ABA, Livello 2: sistema della galassia «Test di ammissione LUISS con Docente» (aba-test-docente, ente 001). Corso a quiz con 3 passi per satellite (Il metodo, Esercizi, Quesiti come nel test), da 3 a 5 opzioni; quesiti, schede di «Leggi e guarda» e strategie in content/aba.json, generato da testi.py da testi/aba-*.json (a loro volta scritti da atlante/build/importa_aba.py dai contenuti approvati di docs/corso-standard-aba/). Ogni satellite ha la sua lezione live (lezione). Da verificare con un docente.",
+   "fonte": "Materiale e syllabus del Corso Standard ABA (lezioni dal vivo), riscritti; quesiti della galassia LUISS di Dextera riusati. Dextera non è prodotta né approvata da LUISS.",
+   "pianeti": [
+    {
+     "id": "aba-aritmetica",
+     "titolo": "Esperto di aritmetica e algebra",
+     "nome": "Aritmetica e algebra",
+     "satelliti": [
+      {"id": "aba-numeri", "nome": "Numeri, frazioni, potenze e radici", "ordine": 1, "lezione": 14, "programma": "Lezione 14: I numeri reali; Da decimale a frazione; Potenze; Esponenti frazionari e radici.", "passi": []},
+      {"id": "aba-equivalenze", "nome": "Equivalenze e proporzioni", "ordine": 2, "lezione": 14, "programma": "Lezione 14: La scala delle unità; Come si fa; Le proporzioni.", "passi": []},
+      {"id": "aba-percentuali", "nome": "Percentuali e media", "ordine": 3, "lezione": 14, "programma": "Lezione 14: La percentuale di un numero; La variazione percentuale; Percentuali a scaglioni; La media aritmetica.", "passi": []},
+      {"id": "aba-equazioni", "nome": "Equazioni e sistemi", "ordine": 4, "lezione": 14, "programma": "Lezione 14: Equazioni di primo grado; Sistemi: il metodo di sostituzione; Il quadrato di binomio; Usare le identità senza risolvere.", "passi": []}
+     ]
+    },
+    {
+     "id": "aba-problemsolving",
+     "titolo": "Esperto di problem solving",
+     "nome": "Problem solving",
+     "satelliti": [
+      {"id": "aba-pbequazioni", "nome": "Il metodo F.A.R.E. e i problemi con le equazioni", "ordine": 1, "lezione": 15, "programma": "Lezione 15: Che cos'è il problem solving; Il metodo F.A.R.E.: prima di calcolare; Le cinque famiglie; Tradurre in equazione.", "passi": []},
+      {"id": "aba-lavoro", "nome": "Lavoro a ritmo uguale e diverso", "ordine": 2, "lezione": 15, "programma": "Lezione 15: Ritmo uguale; Ritmo diverso; Riportare all'unità.", "passi": []},
+      {"id": "aba-moto", "nome": "Moto, ingranaggi e proporzioni", "ordine": 3, "lezione": 15, "programma": "Lezione 15: Spazio, velocità e tempo; Due veicoli; Le proporzioni nei problemi.", "passi": []},
+      {"id": "aba-costi", "nome": "Costi, pareggio e scaglioni", "ordine": 4, "lezione": 15, "programma": "Lezione 15: Ricavi, costi, guadagno; Tariffe a scaglioni; Due strade.", "passi": []},
+      {"id": "aba-conteggi", "nome": "Conteggi e somme", "ordine": 5, "lezione": 15, "programma": "Lezione 15: Contare le coppie senza contarle due volte; Somme in fila; Fai uno schema.", "passi": []}
+     ]
+    },
+    {
+     "id": "aba-geometria",
+     "titolo": "Esperto di geometria",
+     "nome": "Geometria",
+     "satelliti": [
+      {"id": "aba-rette", "nome": "Rette nel piano cartesiano", "ordine": 1, "lezione": 16, "programma": "Lezione 16: Punti e rette; y = mx + q; Due rette.", "passi": []},
+      {"id": "aba-figure", "nome": "Figure piane: perimetri, aree, cerchio", "ordine": 2, "lezione": 16, "programma": "Lezione 16: Le aree da riconoscere; Il cerchio; Similitudine; Problemi a più passaggi.", "passi": []},
+      {"id": "aba-pitagora", "nome": "Pitagora ed Euclide", "ordine": 3, "lezione": 16, "programma": "Lezione 16: Il teorema di Pitagora; Le terne da riconoscere; I teoremi di Euclide.", "passi": []},
+      {"id": "aba-solidi", "nome": "Solidi e spazio", "ordine": 4, "lezione": 16, "programma": "Lezione 16: Le formule dei solidi; Rette e piani nello spazio; Diedri, triedri, poliedri; Similitudine e volumi.", "passi": []}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aba-logica",
+   "ambiti": ["economia", "matematica"],
+   "nome": "Deduzione logica",
+   "modulo": null,
+   "in_arrivo": true,
+   "quiz": "aba.json",
+   "opzioni": [3, 4, 5],
+   "bozza": true,
+   "livello": 2,
+   "icona": "🧩",
+   "nota": "Corso Standard ABA, Livello 2: sistema della galassia «Test di ammissione LUISS con Docente» (aba-test-docente, ente 001). Corso a quiz con 3 passi per satellite (Il metodo, Esercizi, Quesiti come nel test), da 3 a 5 opzioni; quesiti, schede di «Leggi e guarda» e strategie in content/aba.json, generato da testi.py da testi/aba-*.json (a loro volta scritti da atlante/build/importa_aba.py dai contenuti approvati di docs/corso-standard-aba/). Ogni satellite ha la sua lezione live (lezione). Da verificare con un docente.",
+   "fonte": "Materiale e syllabus del Corso Standard ABA (lezioni dal vivo), riscritti; quesiti della galassia LUISS di Dextera riusati. Dextera non è prodotta né approvata da LUISS.",
+   "pianeti": [
+    {
+     "id": "aba-logicaformale",
+     "titolo": "Esperto di logica formale e sillogismi",
+     "nome": "Logica formale e sillogismi",
+     "satelliti": [
+      {"id": "aba-sufficiente", "nome": "Condizione sufficiente e contronominale", "ordine": 1, "lezione": 17, "programma": "Lezione 17: Che cosa chiede il ragionamento logico; La condizione sufficiente: «se A allora B»; L'unica trasformazione valida: il contronominale; Che cosa la smentisce.", "passi": []},
+      {"id": "aba-necessaria", "nome": "Condizione necessaria, «se e solo se», «oppure»", "ordine": 2, "lezione": 17, "programma": "Lezione 17: La condizione necessaria: «solo se A allora B»; Le due trasformazioni valide; Necessario, sufficiente, entrambi; «Oppure», «almeno», «al massimo».", "passi": []},
+      {"id": "aba-sillogismi", "nome": "Sillogismi e insiemi", "ordine": 3, "lezione": 17, "programma": "Lezione 17: Che cos'è un sillogismo; Il metodo in quattro passi; Gli errori tipici.", "passi": []}
+     ]
+    },
+    {
+     "id": "aba-logicarelazionale",
+     "titolo": "Esperto di logica concettuale e relazionale",
+     "nome": "Logica concettuale e relazionale",
+     "satelliti": [
+      {"id": "aba-negazioni", "nome": "Negazioni e doppie negazioni", "ordine": 1, "lezione": 18, "programma": "Lezione 18: La regola dei segni; Negare i quantificatori; Negare «e», «o», «se»; Non andare oltre.", "passi": []},
+      {"id": "aba-analogie", "nome": "Analogie, sinonimi e contrari", "ordine": 2, "lezione": 18, "programma": "Lezione 18: Proporzioni di parole; Il metodo; Sinonimi, contrari, unità di misura.", "passi": []},
+      {"id": "aba-ordinamenti", "nome": "Ordinamenti, posizioni e mentitori", "ordine": 3, "lezione": 18, "programma": "Lezione 18: Relazioni d'ordine; Quando l'ordine non è completo; Posizioni; Mentitori e veritieri.", "passi": []}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aba-dati",
+   "ambiti": ["economia", "matematica"],
+   "nome": "Interpretazione dei dati",
+   "modulo": null,
+   "in_arrivo": true,
+   "quiz": "aba.json",
+   "opzioni": [3, 4, 5],
+   "bozza": true,
+   "livello": 2,
+   "icona": "📊",
+   "nota": "Corso Standard ABA, Livello 2: sistema della galassia «Test di ammissione LUISS con Docente» (aba-test-docente, ente 001). Corso a quiz con 3 passi per satellite (Il metodo, Esercizi, Quesiti come nel test), da 3 a 5 opzioni; quesiti, schede di «Leggi e guarda» e strategie in content/aba.json, generato da testi.py da testi/aba-*.json (a loro volta scritti da atlante/build/importa_aba.py dai contenuti approvati di docs/corso-standard-aba/). Ogni satellite ha la sua lezione live (lezione). Da verificare con un docente.",
+   "fonte": "Materiale e syllabus del Corso Standard ABA (lezioni dal vivo), riscritti; quesiti della galassia LUISS di Dextera riusati. Dextera non è prodotta né approvata da LUISS.",
+   "pianeti": [
+    {
+     "id": "aba-grafici",
+     "titolo": "Esperto di grafici e tabelle",
+     "nome": "Grafici e tabelle",
+     "satelliti": [
+      {"id": "aba-lineari", "nome": "Grafici lineari e istogrammi", "ordine": 1, "lezione": 19, "programma": "Lezione 19: Che cosa chiede quest'area; Le tre regole di lettura; Il grafico lineare; L'istogramma.", "passi": []},
+      {"id": "aba-torta", "nome": "Grafici a torta", "ordine": 2, "lezione": 19, "programma": "Lezione 19: Le tre regole di lettura; Il grafico a torta; Dati mancanti e dati superflui; I conti che servono.", "passi": []},
+      {"id": "aba-tabelle", "nome": "Tabelle a doppia entrata", "ordine": 3, "lezione": 19, "programma": "Lezione 19: Le tre regole di lettura; La tabella; Quando le opzioni sono la stessa cifra; I conti che servono.", "passi": []}
      ]
     }
    ]

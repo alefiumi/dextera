@@ -27,7 +27,9 @@ UCBM = sorted(f[:-5] for f in os.listdir(TESTI) if f.startswith('ucbm-') and f.e
 MCB = sorted(f[:-5] for f in os.listdir(TESTI) if f.startswith('mcb-') and f.endswith('.json'))
 # galassia «Test di ammissione LUISS» (9/12/2026): testi/luiss-<pianeta>.json (quesiti dei satelliti) e testi/luiss-partenza.json (Test di partenza)
 LUISS = sorted(f[:-5] for f in os.listdir(TESTI) if f.startswith('luiss-') and f.endswith('.json'))
-TIPI += UCBM + MCB + LUISS
+# Corso Standard ABA (galassia «Test di ammissione LUISS con Docente», 18/12/2026): testi/aba-<sistema>.json, scritti da importa_aba.py
+ABA = sorted(f[:-5] for f in os.listdir(TESTI) if f.startswith('aba-') and f.endswith('.json'))
+TIPI += UCBM + MCB + LUISS + ABA
 # domande scritte nel gestionale per i passi dell'anatomia e riportate nei file (importa_struttura.py): testi/domande.json, se c'è
 DOMANDE = ['domande'] if os.path.exists(os.path.join(TESTI, 'domande.json')) else []
 TIPI += DOMANDE
@@ -364,18 +366,62 @@ def luiss():
     return quiz('luiss', LUISS, r'^luiss\.[a-z]{2,6}\.\d{2}$', lambda i: 'q.' + i, PASSI_LUISS, 'LUISS', nopt=(3, 4),
                 extra={'strategie': strategie, 'prove': prove})
 
-def quiz(cid, tipi, id_re, qid, nomi, label, nopt=(5,), extra=None):
+PASSI_ABA = PASSI_LUISS
+def aba():
+    """content/aba.json: Corso Standard ABA, 5 corsi a quiz della mappa (aba-metodo = Livello 1; aba-verbale, aba-quantitativo, aba-logica,
+    aba-dati = Livello 2) con lo stesso file. Quesiti q.aba.<argomento>.<n> da testi/aba-*.json (3, 4 o 5 opzioni; ordine fisso, tabella,
+    trappola come LUISS; nel passo 1 il concetto è facoltativo: la spiegazione sta in «Leggi e guarda»). I quesiti LUISS riusati
+    (satelliti → luiss) restano q.luiss.* in content/luiss.json: si aggiungono al passo 3 se nella LUISS erano nel passo 3, altrimenti al
+    passo 2 (revisione pedagogica, 18/12/2026). In più: leggi (schede di «Leggi e guarda» di ogni satellite: registrazione, sezioni
+    [{titolo, testo, lunga}]), strategie e prove (il Test di partenza della LUISS, comune a tutta la galassia)."""
+    if not ABA: return False
+    M = json.load(open(os.path.join(ROOT, 'content/mappa.json')))
+    corsi = [c for c in M['corsi'] if c.get('quiz') == 'aba.json']
+    if {c['id'] for c in corsi} != set(ABA): raise SystemExit(f"content/mappa.json: i corsi con quiz «aba.json» ({sorted(c['id'] for c in corsi)}) devono essere quelli di testi/aba-*.json ({ABA})")
+    LQ = json.load(open(os.path.join(ROOT, 'content/luiss.json')))
+    strategie, leggi, piu, err = {}, {}, {}, []
+    for t in ABA:
+        F = file_intero(t)
+        for s_, d in (F.get('strategie') or {}).items():
+            if d.get('stato') not in STATI or d.get('fonte') not in FONTI or not str(d.get('valore') or '').strip(): err.append(f'{t}: strategia di {s_} non valida')
+            strategie[s_] = d['valore']
+        for s_, L in (F.get('leggi') or {}).items():
+            if L.get('stato') not in STATI or L.get('fonte') not in FONTI: err.append(f'{t}: «Leggi e guarda» di {s_} senza stato o fonte validi')
+            sz = []
+            for z in L.get('sezioni') or []:
+                if not str(z.get('titolo') or '').strip() or not str(z.get('testo') or '').strip(): err.append(f'{t}: scheda vuota in {s_}')
+                y = {'titolo': z['titolo'], 'testo': z['testo']}
+                if z.get('lunga'): y['lunga'] = True
+                sz.append(y)
+            if len(sz) > 10: err.append(f'{t}: {s_} ha {len(sz)} schede (al massimo 10)')
+            leggi[s_] = {'registrazione': L.get('registrazione') or '', 'sezioni': sz}
+        for s_ in F.get('satelliti') or []:
+            for q in s_.get('luiss') or []:
+                x = LQ['quesiti'].get(q)
+                if not x or not x.get('p'): err.append(f"{t}: {s_['id']} riusa {q}, che non è un quesito dei passi della LUISS"); continue
+                piu.setdefault(s_['id'], {}).setdefault(3 if x['p'] == 3 else 2, []).append(q)
+    P = LQ.get('prove', {}).get('partenza')
+    if not P: err.append('content/luiss.json: manca il Test di partenza')
+    if err: raise SystemExit('testi/aba non valido:\n  ' + '\n  '.join(err[:30]))
+    return quiz([c['id'] for c in corsi], ABA, r'^aba\.[a-z0-9]{2,20}\.\d{2}$', lambda i: 'q.' + i, PASSI_ABA, 'Corso Standard ABA', nopt=(3, 4, 5),
+                extra={'leggi': leggi, 'strategie': strategie, 'prove': {'partenza': P}}, piu=piu, concetto1=False)
+
+def quiz(cid, tipi, id_re, qid, nomi, label, nopt=(5,), extra=None, piu=None, concetto1=True):
     """content/<mappa → corso → quiz>: quesiti e passi dei satelliti di un corso a quiz della mappa (Test UCBM, corsi MCB).
     La mappa resta scritta a mano senza passi: content.js li aggiunge al caricamento; un pianeta senza passi resta «in arrivo».
     Quesito: d domanda, o 5 opzioni (la prima giusta), s risposte scritte accettate (testi o numeri), c concetto (passo 1),
     x spiegazione, u unità di misura, sat, p passo. Solo LUISS (nopt 3 o 4): f ordine fisso delle opzioni (indici di o, dal campo «ordine»),
     tb tabella {titolo, colonne, righe}, t trappola, ty tipo di quesito; le voci con «prova» (Test di partenza) hanno p 0 e non entrano nei passi,
-    ma portano area (ar), tipo di errore (er) e numero (n)."""
+    ma portano area (ar), tipo di errore (er) e numero (n).
+    Corso Standard ABA: cid è l'elenco dei corsi che usano lo stesso file; piu = {satellite: {passo: [quesiti di altri file]}} aggiunti in coda
+    ai passi (i quesiti LUISS riusati); concetto1=False: il concetto nel passo 1 è facoltativo."""
     M = json.load(open(os.path.join(ROOT, 'content/mappa.json')))
-    co = next((c for c in M['corsi'] if c['id'] == cid), None)
-    if not co: return False
-    if not co.get('quiz'): raise SystemExit(f"content/mappa.json: il corso {cid} non ha il file dei quesiti (quiz)")
-    sats = {s['id'] for pl in co['pianeti'] for s in pl['satelliti']}
+    cids = cid if isinstance(cid, list) else [cid]
+    cos = [c for c in M['corsi'] if c['id'] in cids]
+    if not cos: return False
+    co = cos[0]
+    if any(not c.get('quiz') or c['quiz'] != co['quiz'] for c in cos): raise SystemExit(f"content/mappa.json: i corsi {cids} non hanno lo stesso file dei quesiti (quiz)")
+    sats = {s['id'] for c in cos for pl in c['pianeti'] for s in pl['satelliti']}
     err = []; Q = {}; per = {}
     for t in tipi:
         for v in carica(t):
@@ -393,7 +439,7 @@ def quiz(cid, tipi, id_re, qid, nomi, label, nopt=(5,), extra=None):
             if tb is not None and not (isinstance(tb, dict) and isinstance(tb.get('colonne'), list) and tb['colonne'] and isinstance(tb.get('righe'), list) and tb['righe']
                                        and all(isinstance(r, list) and len(r) == len(tb['colonne']) for r in tb['righe'])): err.append(f'{i}: tabella non valida')
             if nopt == (5,) and (od is not None or tb is not None or val(v, 'trappola')): err.append(f'{i}: ordine, tabella e trappola valgono solo per LUISS')
-            if v.get('passo') == 1 and not val(v, 'concetto'): err.append(f'{i}: il passo 1 vuole il concetto')
+            if concetto1 and v.get('passo') == 1 and not val(v, 'concetto'): err.append(f'{i}: il passo 1 vuole il concetto')
             if v.get('passo') == 3 and val(v, 'scritta'): err.append(f'{i}: il passo 3 è solo a scelta (formato del test)')
             if not val(v, 'spiegazione'): err.append(f'{i}: manca la spiegazione')
             sc = val(v, 'scritta')
@@ -409,10 +455,18 @@ def quiz(cid, tipi, id_re, qid, nomi, label, nopt=(5,), extra=None):
             if prova: x.update({'n': v['n'], 'ar': v.get('area', ''), 'er': v.get('errore', '')}); Q[q] = x; continue
             Q[q] = x; per.setdefault(v['sat'], {}).setdefault(v['passo'], []).append(q)
     if err: raise SystemExit(f'testi/{cid} non valido:\n  ' + '\n  '.join(err[:30]))
+    for sat, P in (piu or {}).items():
+        if sat not in sats: err.append(f'{sat}: satellite dei quesiti riusati non nella mappa'); continue
+        for n, L in P.items():
+            dup = set(L) & set(per.get(sat, {}).get(n, []))
+            if dup: err.append(f'{sat}: quesiti riusati due volte {sorted(dup)[:3]}')
+    if err: raise SystemExit(f'testi/{cids[0]} non valido:\n  ' + '\n  '.join(err[:30]))
     passi = {}
-    for sat, P in per.items():
-        passi[sat] = [{'id': f'{sat}.{n}', 'n': n, 'tipo': tipo, 'nome': nome, 'aspetto': 'q', 'domande': ['scelta', 'nome'] if n < 3 else ['scelta'], 'giochi': [], 'strutture': sorted(P[n])}
-                      for n, tipo, nome in nomi if P.get(n)]
+    for sat in sorted(set(per) | set(piu or {})):
+        P = per.get(sat, {}); X = (piu or {}).get(sat, {})
+        passi[sat] = [{'id': f'{sat}.{n}', 'n': n, 'tipo': tipo, 'nome': nome, 'aspetto': 'q', 'domande': ['scelta', 'nome'] if n < 3 else ['scelta'], 'giochi': [],
+                       'strutture': sorted(P.get(n, [])) + list(X.get(n, []))}
+                      for n, tipo, nome in nomi if P.get(n) or X.get(n)]
     print(label + ':', len(Q), 'quesiti in', len(passi), 'satelliti')
     return scrivi_versionato(os.path.join(ROOT, 'content', co['quiz']), {'quesiti': Q, 'passi': passi, **(extra or {})})
 
@@ -454,8 +508,8 @@ def controlla_percorsi():
     if not os.path.isdir(d): return
     M = json.load(open(os.path.join(ROOT, 'content/mappa.json'))); C = json.load(open(os.path.join(ROOT, 'content/corpo.json')))
     casi = {c['id'] for c in C['cases']} | {v['caso'] for v in carica('casi') if v['modulo'] in ('neuro', 'cuore', 'polmoni')}; err = []; nodi = {}
-    # ogni corso ha il suo colore (SUNS e PCS in js/path.js, COLORI in js/logo.js: 11 colori): oltre, due corsi dello stesso percorso si ripeterebbero
-    if len(M['corsi']) > 11: err.append(f"mappa.json: {len(M['corsi'])} corsi, ma i colori dei soli sono 11: aggiungine in SUNS/PCS (js/path.js) e COLORI (js/logo.js)")
+    # ogni corso ha il suo colore (SUNS e PCS in js/path.js, COLORI in js/logo.js: 16 colori dal Corso Standard ABA): oltre, due corsi dello stesso percorso si ripeterebbero
+    if len(M['corsi']) > 16: err.append(f"mappa.json: {len(M['corsi'])} corsi, ma i colori dei soli sono 16: aggiungine in SUNS/PCS (js/path.js) e COLORI (js/logo.js)")
     for co in M['corsi']:
         nodi[co['id']] = 'corso'
         for pl in co['pianeti']:
@@ -570,6 +624,7 @@ def main():
     changed = ucbm() or changed
     changed = mcb() or changed
     changed = luiss() or changed
+    changed = aba() or changed
     changed = domande() or changed
     idx = os.path.join(ROOT, 'content/index.json')
     if changed:

@@ -227,7 +227,7 @@ export function morphGuida(root,c,pl){
 /* Palestra (v0.136.0, deciso dall'autore il 13/12/2026): i giochi sono di anatomia e valgono per galassia, non per sistema. Le galassie dei
    test d'ammissione non hanno giochi a tema e la Palestra lo dice; le altre (Completo, MCB, e in futuro Fisioterapia e Medicina) li hanno
    tutti, qualunque sistema si stia studiando. Una galassia nuova senza giochi si aggiunge qui. */
-export const SENZA_GIOCHI=Object.freeze(new Set(['ucbm','luiss']));
+export const SENZA_GIOCHI=Object.freeze(new Set(['ucbm','luiss','aba-test-docente'])); // aba-test-docente: Corso Standard ABA (ente 001), come la LUISS
 export const giochiOk=()=>!P.ready()||!SENZA_GIOCHI.has(P.percorsoId());
 // sistemi della galassia aperta che hanno contenuti nell'atlante (per lo stato vuoto)
 export const corsiConAtlante=()=>P.corsi().filter(c=>c.modulo&&app.MODS[c.modulo]);

@@ -8,7 +8,7 @@
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
 import {captcha} from '../js/captcha.js';
 import {refreshCorr,corrList} from '../js/correzioni.js';
-const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia','mcb-terapie','mcb-scienze','mcb-igiene','mcb-apparati','luiss-testo','luiss-numeri','luiss-logica','luiss-partenza','domande'];
+const TIPI=['ossa','reperi','muscoli','encefalo','nervi-cranici','torace','gruppi','casi','neuro','correzioni','ucbm-biologia','ucbm-chimica','ucbm-fisica','mcb-patologia','mcb-terapie','mcb-scienze','mcb-igiene','mcb-apparati','luiss-testo','luiss-numeri','luiss-logica','luiss-partenza','aba-metodo','aba-verbale','aba-quantitativo','aba-logica','aba-dati','domande'];
 // domande scritte nel gestionale per i passi dell'anatomia (testi/domande.json, riportate da importa_struttura.py): il file c'è solo dopo la prima
 const FACOLT=new Set(['domande']);
 // test d'ingresso UCBM (fase 6): quesiti per materia (testi/ucbm-<materia>.json); ogni voce è un quesito, mostrato anche come lo vede lo studente
@@ -17,7 +17,8 @@ const PASSO_Q={1:'Concetti',2:'Applicazione',3:'Quesiti del test'};
 // galassia «Test di ammissione LUISS» (testi/luiss-*.json): 3 o 4 opzioni, ordine fisso (vero / falso / non ricavabile, valutazioni),
 // tabella e trappola; il Test di partenza (luiss-partenza) non ha passo
 const PASSO_L={1:'Il metodo',2:'Esercizi',3:'Quesiti come nel test'};
-const isQz=t=>/^(ucbm|mcb|luiss)-/.test(t),isL=t=>t.startsWith('luiss-'),passoQ=(t,n)=>t==='luiss-partenza'?'Test di partenza':isL(t)?PASSO_L[n]||'':n===3&&t.startsWith('mcb-')?'Quesiti d\'esame':PASSO_Q[n]||'';
+// Corso Standard ABA (testi/aba-*.json): da 3 a 5 opzioni, ordine fisso, tabella e trappola come LUISS
+const isQz=t=>/^(ucbm|mcb|luiss|aba)-/.test(t),isL=t=>/^(luiss|aba)-/.test(t),passoQ=(t,n)=>t==='luiss-partenza'?'Test di partenza':isL(t)?PASSO_L[n]||'':n===3&&t.startsWith('mcb-')?'Quesiti d\'esame':PASSO_Q[n]||'';
 const STATI=['da verificare','verificato','corretto','segnalato'];
 const FONTI=['Z-Anatomy','TA2','AI','docente','lezione'];   // lezione: materiale del corso (guida e slide del docente)
 const SEP=' | ';           // valori che sono elenchi (opzioni dei casi, membri dei gruppi)
@@ -80,7 +81,7 @@ async function carica(){
     if(v.muscolo){sats=satOf([slug(v.muscolo)]);atl=v.muscolo;}}
    if(!sats.length&&!sez)sez='altro';
    const voce={id:v.id,tipo,nome,ref:v.ref,atl,sats,sez,lez:v.lezione||'',campi:F.campi||{motivo:'Motivo'},dati:[]};
-   if(isQz(tipo))voce.quiz={passo:v.passo??(v.n?'n. '+v.n:''),nome:passoQ(tipo,v.passo),unita:v.unita||'',luiss:isL(tipo),ordine:v.ordine||null};
+   if(isQz(tipo))voce.quiz={passo:v.passo??(v.n?'n. '+v.n:''),nome:passoQ(tipo,v.passo),unita:v.unita||'',luiss:isL(tipo),aba:tipo.startsWith('aba-'),ordine:v.ordine||null};
    if(tipo==='domande'){const [,n,pn]=PASSO[v.passo]||[];voce.quiz={passo:n||v.passo,nome:pn||'',unita:v.unita||'',libera:true};}
    if(tipo==='casi'&&v.modulo==='neuro')voce.caso={n:+String(v.caso).replace(/\D/g,''),struttura:v.struttura,snome:NOMEN[v.struttura]||'',sat:v.satellite};
    const dati=v.dati?Object.entries(v.dati):[['motivo',{valore:v.motivo,fonte:v.fonte,stato:v.stato,verifica:v.verifica}]];
@@ -171,6 +172,7 @@ function quizHtml(voce){
  const lst=k=>(corr(k)?corr(k).split('|'):(d[k]?.valore||'').split(SEP)).map(s=>s.trim()).filter(Boolean);
  const opz=lst('opzioni'),scr=lst('scritta'),avv=[];
  if(voce.quiz.libera){if(opz.length<2||opz.length>6)avv.push(`Le opzioni sono ${opz.length}: ne servono da 2 a 6.`);}
+ else if(voce.quiz.aba){if(opz.length<3||opz.length>5)avv.push(`Le opzioni sono ${opz.length}: ne servono da 3 a 5.`);}
  else if(voce.quiz.luiss){if(opz.length<3||opz.length>4)avv.push(`Le opzioni sono ${opz.length}: ne servono 3 o 4.`);}
  else if(opz.length!==5)avv.push(`Le opzioni sono ${opz.length}: servono 5.`);
  if(new Set(opz.map(norm)).size<opz.length)avv.push('Ci sono opzioni ripetute.');

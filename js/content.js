@@ -61,9 +61,10 @@ export async function loadContent(){
 // «in arrivo» (pl.in_arrivo) e il corso si apre appena un pianeta è pronto. In un pianeta pronto, un satellite senza passi resta «in arrivo»
 // (s.in_arrivo; la galassia LUISS è uscita con 4 satelliti su 9, dalla v0.131.0 tutti e 9): fuori dai conti, mostrato solo come programma. Galassia LUISS: il riquadro
 // «Strategia» di ogni satellite (u.strategie → s.strategia) e le prove intere del corso (u.prove → c.prove: il Test di partenza).
+// Corso Standard ABA: le schede di «Leggi e guarda» (u.leggi → s.leggi: {registrazione, sezioni [{titolo, testo, lunga}]}).
 function mergeQuiz(c,u){
  let any=false;
- for(const pl of c.pianeti){let has=false;for(const s of pl.satelliti){const ps=u.passi?.[s.id];if(ps&&ps.length){s.passi=ps;has=true;delete s.in_arrivo;}else if(!(s.passi||[]).length)s.in_arrivo=true;if(u.strategie?.[s.id])s.strategia=u.strategie[s.id];}if(has)any=true;else pl.in_arrivo=true;}
+ for(const pl of c.pianeti){let has=false;for(const s of pl.satelliti){const ps=u.passi?.[s.id];if(ps&&ps.length){s.passi=ps;has=true;delete s.in_arrivo;}else if(!(s.passi||[]).length)s.in_arrivo=true;if(u.strategie?.[s.id])s.strategia=u.strategie[s.id];if(u.leggi?.[s.id])s.leggi=u.leggi[s.id];}if(has)any=true;else pl.in_arrivo=true;}
  if(any)delete c.in_arrivo;
  if(u.prove)c.prove=u.prove;
 }

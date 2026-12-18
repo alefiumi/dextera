@@ -22,7 +22,8 @@ const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Ma
 const LET='ABCD';
 let exitTo=()=>{};export const setAmmExit=f=>{exitTo=f;};
 const U=()=>S.luiss||(S.luiss={prove:{}});
-const corsoL=()=>app.MAPPA?.corsi.find(P.isLuiss)||null;
+// corso delle prove: quello aperto se è della LUISS o del Corso Standard ABA (Test di partenza comune), altrimenti il corso LUISS
+const corsoL=()=>{const c=P.ready()&&P.corso();return c&&P.stileLuiss(c)&&c.prove?c:app.MAPPA?.corsi.find(P.isLuiss)||null;};
 
 // tabella o grafico di un quesito (tb {titolo, colonne, righe}): tabella vera, leggibile con il lettore di schermo
 // se il quesito parla di un grafico (titolo «grafico a torta: …», «istogramma …», «grafico lineare: …») si disegna il grafico vero, con la

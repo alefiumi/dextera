@@ -1,0 +1,372 @@
+{
+ "formato": "dextera-galassie",
+ "versione": 1,
+ "esportato_il": "2026-12-18T00:00:00.000Z",
+ "numero": 0,
+ "il": "2026-12-18T00:00:00.000Z",
+ "nota": "Corso Standard ABA, fase 1: nodi del percorso aba-test-docente (5 sistemi, pianeti e satelliti) scritti da atlante/build/importa_aba.py. Si importa dal gestionale: Struttura → «⬆ Importa galassie…» → «Sostituisci quella che c'è» (toglie la copia della LUISS), poi «Pubblica». Materie, quesiti e casi non ci sono: le materie aba-* arrivano con content/mappa.json (rilascio dell'app). La voce del catalogo ripete quella di oggi (nome, ente, solo_enti), così non cambia.",
+ "galassie": [
+  {
+   "id": "aba-test-docente",
+   "catalogo": {
+    "nome": "Test di ammissione LUISS con Docente",
+    "ente": "001",
+    "solo_enti": true
+   },
+   "nodi": [
+    {
+     "id": "aba-metodo",
+     "tipo": "corso",
+     "genitore": null,
+     "ordine": 1
+    },
+    {
+     "id": "aba-memoria",
+     "tipo": "pianeta",
+     "genitore": "aba-metodo",
+     "ordine": 1
+    },
+    {
+     "id": "aba-basi",
+     "tipo": "satellite",
+     "genitore": "aba-memoria",
+     "ordine": 1
+    },
+    {
+     "id": "aba-attenzione",
+     "tipo": "satellite",
+     "genitore": "aba-memoria",
+     "ordine": 2
+    },
+    {
+     "id": "aba-miti",
+     "tipo": "satellite",
+     "genitore": "aba-memoria",
+     "ordine": 3
+    },
+    {
+     "id": "aba-calma",
+     "tipo": "satellite",
+     "genitore": "aba-memoria",
+     "ordine": 4
+    },
+    {
+     "id": "aba-immagini",
+     "tipo": "pianeta",
+     "genitore": "aba-metodo",
+     "ordine": 2
+    },
+    {
+     "id": "aba-sensi",
+     "tipo": "satellite",
+     "genitore": "aba-immagini",
+     "ordine": 1
+    },
+    {
+     "id": "aba-assurdo",
+     "tipo": "satellite",
+     "genitore": "aba-immagini",
+     "ordine": 2
+    },
+    {
+     "id": "aba-flessibile",
+     "tipo": "satellite",
+     "genitore": "aba-immagini",
+     "ordine": 3
+    },
+    {
+     "id": "aba-sistemi",
+     "tipo": "pianeta",
+     "genitore": "aba-metodo",
+     "ordine": 3
+    },
+    {
+     "id": "aba-codice",
+     "tipo": "satellite",
+     "genitore": "aba-sistemi",
+     "ordine": 1
+    },
+    {
+     "id": "aba-liste",
+     "tipo": "satellite",
+     "genitore": "aba-sistemi",
+     "ordine": 2
+    },
+    {
+     "id": "aba-ripasso",
+     "tipo": "satellite",
+     "genitore": "aba-sistemi",
+     "ordine": 3
+    },
+    {
+     "id": "aba-verbale",
+     "tipo": "corso",
+     "genitore": null,
+     "ordine": 2
+    },
+    {
+     "id": "aba-architettura",
+     "tipo": "pianeta",
+     "genitore": "aba-verbale",
+     "ordine": 1
+    },
+    {
+     "id": "aba-regole",
+     "tipo": "satellite",
+     "genitore": "aba-architettura",
+     "ordine": 1
+    },
+    {
+     "id": "aba-lettura",
+     "tipo": "pianeta",
+     "genitore": "aba-verbale",
+     "ordine": 2
+    },
+    {
+     "id": "aba-comprendere",
+     "tipo": "satellite",
+     "genitore": "aba-lettura",
+     "ordine": 1
+    },
+    {
+     "id": "aba-vf",
+     "tipo": "satellite",
+     "genitore": "aba-lettura",
+     "ordine": 2
+    },
+    {
+     "id": "aba-tema",
+     "tipo": "satellite",
+     "genitore": "aba-lettura",
+     "ordine": 3
+    },
+    {
+     "id": "aba-cancellazioni",
+     "tipo": "satellite",
+     "genitore": "aba-lettura",
+     "ordine": 4
+    },
+    {
+     "id": "aba-modali",
+     "tipo": "satellite",
+     "genitore": "aba-lettura",
+     "ordine": 5
+    },
+    {
+     "id": "aba-dettagli",
+     "tipo": "satellite",
+     "genitore": "aba-lettura",
+     "ordine": 6
+    },
+    {
+     "id": "aba-valdistr",
+     "tipo": "pianeta",
+     "genitore": "aba-verbale",
+     "ordine": 3
+    },
+    {
+     "id": "aba-valutazioni",
+     "tipo": "satellite",
+     "genitore": "aba-valdistr",
+     "ordine": 1
+    },
+    {
+     "id": "aba-distrattori",
+     "tipo": "satellite",
+     "genitore": "aba-valdistr",
+     "ordine": 2
+    },
+    {
+     "id": "aba-quantitativo",
+     "tipo": "corso",
+     "genitore": null,
+     "ordine": 3
+    },
+    {
+     "id": "aba-aritmetica",
+     "tipo": "pianeta",
+     "genitore": "aba-quantitativo",
+     "ordine": 1
+    },
+    {
+     "id": "aba-numeri",
+     "tipo": "satellite",
+     "genitore": "aba-aritmetica",
+     "ordine": 1
+    },
+    {
+     "id": "aba-equivalenze",
+     "tipo": "satellite",
+     "genitore": "aba-aritmetica",
+     "ordine": 2
+    },
+    {
+     "id": "aba-percentuali",
+     "tipo": "satellite",
+     "genitore": "aba-aritmetica",
+     "ordine": 3
+    },
+    {
+     "id": "aba-equazioni",
+     "tipo": "satellite",
+     "genitore": "aba-aritmetica",
+     "ordine": 4
+    },
+    {
+     "id": "aba-problemsolving",
+     "tipo": "pianeta",
+     "genitore": "aba-quantitativo",
+     "ordine": 2
+    },
+    {
+     "id": "aba-pbequazioni",
+     "tipo": "satellite",
+     "genitore": "aba-problemsolving",
+     "ordine": 1
+    },
+    {
+     "id": "aba-lavoro",
+     "tipo": "satellite",
+     "genitore": "aba-problemsolving",
+     "ordine": 2
+    },
+    {
+     "id": "aba-moto",
+     "tipo": "satellite",
+     "genitore": "aba-problemsolving",
+     "ordine": 3
+    },
+    {
+     "id": "aba-costi",
+     "tipo": "satellite",
+     "genitore": "aba-problemsolving",
+     "ordine": 4
+    },
+    {
+     "id": "aba-conteggi",
+     "tipo": "satellite",
+     "genitore": "aba-problemsolving",
+     "ordine": 5
+    },
+    {
+     "id": "aba-geometria",
+     "tipo": "pianeta",
+     "genitore": "aba-quantitativo",
+     "ordine": 3
+    },
+    {
+     "id": "aba-rette",
+     "tipo": "satellite",
+     "genitore": "aba-geometria",
+     "ordine": 1
+    },
+    {
+     "id": "aba-figure",
+     "tipo": "satellite",
+     "genitore": "aba-geometria",
+     "ordine": 2
+    },
+    {
+     "id": "aba-pitagora",
+     "tipo": "satellite",
+     "genitore": "aba-geometria",
+     "ordine": 3
+    },
+    {
+     "id": "aba-solidi",
+     "tipo": "satellite",
+     "genitore": "aba-geometria",
+     "ordine": 4
+    },
+    {
+     "id": "aba-logica",
+     "tipo": "corso",
+     "genitore": null,
+     "ordine": 4
+    },
+    {
+     "id": "aba-logicaformale",
+     "tipo": "pianeta",
+     "genitore": "aba-logica",
+     "ordine": 1
+    },
+    {
+     "id": "aba-sufficiente",
+     "tipo": "satellite",
+     "genitore": "aba-logicaformale",
+     "ordine": 1
+    },
+    {
+     "id": "aba-necessaria",
+     "tipo": "satellite",
+     "genitore": "aba-logicaformale",
+     "ordine": 2
+    },
+    {
+     "id": "aba-sillogismi",
+     "tipo": "satellite",
+     "genitore": "aba-logicaformale",
+     "ordine": 3
+    },
+    {
+     "id": "aba-logicarelazionale",
+     "tipo": "pianeta",
+     "genitore": "aba-logica",
+     "ordine": 2
+    },
+    {
+     "id": "aba-negazioni",
+     "tipo": "satellite",
+     "genitore": "aba-logicarelazionale",
+     "ordine": 1
+    },
+    {
+     "id": "aba-analogie",
+     "tipo": "satellite",
+     "genitore": "aba-logicarelazionale",
+     "ordine": 2
+    },
+    {
+     "id": "aba-ordinamenti",
+     "tipo": "satellite",
+     "genitore": "aba-logicarelazionale",
+     "ordine": 3
+    },
+    {
+     "id": "aba-dati",
+     "tipo": "corso",
+     "genitore": null,
+     "ordine": 5
+    },
+    {
+     "id": "aba-grafici",
+     "tipo": "pianeta",
+     "genitore": "aba-dati",
+     "ordine": 1
+    },
+    {
+     "id": "aba-lineari",
+     "tipo": "satellite",
+     "genitore": "aba-grafici",
+     "ordine": 1
+    },
+    {
+     "id": "aba-torta",
+     "tipo": "satellite",
+     "genitore": "aba-grafici",
+     "ordine": 2
+    },
+    {
+     "id": "aba-tabelle",
+     "tipo": "satellite",
+     "genitore": "aba-grafici",
+     "ordine": 3
+    }
+   ],
+   "materie": [],
+   "domande": {},
+   "casi": {}
+  }
+ ],
+ "struttura": []
+}

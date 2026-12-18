@@ -10,11 +10,14 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 (https://claude.ai/artifact/1Zvq6SfQgEcVYbm3P7N5wC); motivazioni: https://claude.ai/artifact/8Jq6iojKUaU2JxDw6Hp57x.
 Dove questo file e la specifica differiscono, vale la specifica.
 
-## Dove eravamo rimasti (aggiornato il 17/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
+Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 (da pubblicare; vedi «Corso Standard ABA»). Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
+- Corso Standard ABA, fase 1 (v0.225.0, contenuti 54): dopo la pubblicazione, nel gestionale Struttura → «⬆ Importa galassie…» con
+  `docs/corso-standard-aba/dextera-galassie-aba-test-docente.json` → «Sostituisci quella che c'è», poi «Pubblica»; controllare da un membro di
+  ABA che la galassia mostri i 5 sistemi (vedi «Corso Standard ABA»).
 - Pagamenti:
   1. Satispay in Sandbox: chiedere il codice di prova a Satispay, poi «Collega Satispay» e «Paga con Satispay» (passi sotto).
   2. PayPal in Sandbox: tutto pronto, manca solo la prova (passi sotto).
@@ -2230,6 +2233,37 @@ Valutazioni (S3) pubblicato subito con il criterio rigoroso.
 - Provato in locale (python3 -m http.server, pannello del browser): scelta della galassia, sistema, Test di partenza con tempo aggiuntivo,
   invio, resoconto, satellite con tabella, strategia e trappola, revisione. Nel pannello il service worker non si registra (anche uno vuoto):
   la copia offline non è stata provata qui.
+
+## Corso Standard ABA (dal 18/12/2026; piano in `docs/corso-standard-aba/piano-codice.md`, 12 fasi, una sessione per fase)
+Corso a pagamento di ABA per il test LUISS (30 ore di live più materiale asincrono) nella galassia `aba-test-docente` dell'ente 001 (voce del
+catalogo e nodi del percorso solo nel database). Contenuti approvati in `docs/corso-standard-aba/` (`livello1.json`, `verbale.json`,
+`quantitativo.json`, `logica.json`, `dati.json`; formato in `satelliti-proposta.md` e `carosello.py`). Decisioni: calendario per edizione
+(classe); passo 1 aperto 2 giorni prima della live, passi 2–3 all'ora della live; Livello 1 venduto come aggiunta della galassia, Livello 2 =
+l'offerta esistente; protezione «Solo live e video» (schede e quesiti in file pubblici come la LUISS). Le decisioni di struttura le prende la
+sessione «Revisione pedagogica e UX».
+- **Fase 1, import dei contenuti (v0.225.0, contenuti 54, `mappa.json` v15, `app_min` 0.225.0, niente SQL)**. `atlante/build/importa_aba.py`
+  legge i 5 file e scrive `testi/aba-metodo.json`, `aba-verbale.json`, `aba-quantitativo.json`, `aba-logica.json`, `aba-dati.json` (voci
+  `aba.<argomento>.<nn>`, 3–5 opzioni, `ordine` = ordine fisso, `tabella`, `trappola`, `origine`; in testa `satelliti` con lezione live, minuti e
+  quesiti LUISS riusati, `strategie`, `leggi` = schede di «Leggi e guarda» con `lunga`; fonte «file 02» → «AI» con la nota; tutto «da verificare»),
+  aggiunge in fondo a `content/mappa.json` i 5 corsi a quiz `aba-metodo` (Livello 1), `aba-verbale`, `aba-quantitativo`, `aba-logica`, `aba-dati`
+  (tutti `quiz: "aba.json"`, `opzioni` [3, 4, 5], `livello`, `lezione` su ogni satellite; il resto del file non si tocca) e scrive
+  `docs/corso-standard-aba/dextera-galassie-aba-test-docente.json` (formato di `admin/scambio.js`, solo i 58 nodi del percorso; la voce del
+  catalogo ripete nome, ente e solo_enti di oggi, così non cambia). **I testi ABA si correggono in `docs/corso-standard-aba/`** e poi si rilancia
+  lo script (riscrive `testi/aba-*.json`): una correzione fatta solo in `testi/` (es. con `importa_revisione.py`) si perde al giro dopo.
+  `aba()` in `testi.py` scrive `content/aba.json` (quesiti, passi, `leggi`, `strategie`, `prove.partenza` = i 50 `q.luiss.dt.*`); `quiz()` accetta
+  più corsi con lo stesso file, `piu` (quesiti di altri file in coda ai passi) e `concetto1=False` (il concetto del passo 1 è facoltativo: la
+  spiegazione sta in «Leggi e guarda»). I 240 quesiti LUISS riusati restano `q.luiss.*` (in `content/luiss.json`, invariato): passo 3 se lo erano
+  nella LUISS, altrimenti passo 2. Limite dei corsi in `testi.py` portato a 16, con 5 colori nuovi in `COLORI` (`js/logo.js`), `SUNS`/`PCS` (`js/path.js`).
+  App: `P.isAba(c)` e `P.stileLuiss(c)` in `js/percorso.js` (nomi dei passi, Test di partenza nel sistema, `corsoL()` in `ammissione.js` = corso
+  aperto se ha le prove), `isLuissQ` vale anche per `q.aba.` (90 s nel passo 3 e nell'esame); `mergeQuiz` mette `s.leggi`; nel satellite il riquadro
+  «📖 Leggi e guarda» (`leggiHtml()` in `js/path.js`, schede una sotto l'altra, `.leggi .lgs` in fondo a `css/style.css`; il carosello è la fase 5);
+  Palestra senza giochi anche in `aba-test-docente` (`SENZA_GIOCHI` in `js/dex.js`). Revisione: tipi `aba-*` in `TIPI`, mostrati come LUISS
+  (3–5 opzioni). Non c'è ancora: blocco del Livello 1 (fase 2), calendario e sblocco per data (fasi 3–4), «Studia …» del resoconto del Test di
+  partenza verso i satelliti ABA (oggi nella galassia ABA non compare), area dei docenti revisori per i tipi `aba-*` (`private.tipo_dato`).
+  Prova: `aba.mjs` nelle note della sessione (Chrome headless, 29 controlli: LUISS invariata, 5 sistemi, un satellite per sistema, quesiti riusati
+  nel passo giusto, tabella, 5 e 3 opzioni, «Leggi e guarda», Test di partenza, revisione).
+  **Per l'autore, dopo la pubblicazione**: gestionale → Struttura → «⬆ Importa galassie…» → il file sopra → «Sostituisci quella che c'è» (toglie i
+  13 nodi della copia della LUISS e mette i 58 nuovi; la casella delle materie può restare accesa: il file non ne ha) → «Pubblica».
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

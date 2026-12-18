@@ -1525,3 +1525,10 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
    informativa e termini sopra «Accedi con Google» si vede senza scorrere. Durante il caricamento (#gate.busy) resta tutto. */
 @media (max-width:899px){#gate:not(.busy) .gfeat{display:none}#gate:not(.busy) .glogo{width:64px;height:64px}#gate:not(.busy) .gbox>.gt{margin-top:6px}}
 #gbody .note+.btn[data-g=google]{margin-top:8px}
+
+/* v0.225.0, Corso Standard ABA fase 1: «Leggi e guarda» come riquadro semplice nel satellite (schede una sotto l'altra; il carosello arriva
+   nella fase 5). Una scheda «lunga» (formule, tabelle, esempi svolti) ha il bordo a sinistra. */
+.leggi .lgs{margin-top:12px}
+.leggi .lgs h3{font-size:1rem;margin:0 0 4px}
+.leggi .lgs p{margin:0 0 6px;line-height:1.5}
+.leggi .lgs.lunga{border-left:3px solid var(--acc);padding-left:10px}

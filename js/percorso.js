@@ -151,12 +151,16 @@ export const isUcbm=c=>c?.id==='ucbm';
 // galassia «Test di ammissione LUISS» (9/12/2026): quesiti q.luiss.<argomento>.<n> con 3 o 4 opzioni, f (ordine fisso delle opzioni),
 // tb (tabella o grafico in tabella), t (trappola), ty (tipo); prove intere in c.prove (Test di partenza), giocate da ammissione.js
 export const isLuiss=c=>c?.id==='luiss';
+// Corso Standard ABA (18/12/2026): i 5 sistemi aba-* della galassia «Test di ammissione LUISS con Docente» (content/aba.json) funzionano come la
+// LUISS (nomi dei passi, tempo dei quesiti del test, Test di partenza comune); quesiti q.aba.<argomento>.<n> da 3 a 5 opzioni
+export const isAba=c=>/^aba-/.test(String(c?.id||''));
+export const stileLuiss=c=>isLuiss(c)||isAba(c);
 /* Ambiti del corso (v0.160.0, mappa → corso → ambiti, come quelli dei pacchetti): ['anatomia'] nei corsi del corpo, ['economia',
    'matematica'] nella LUISS; senza = nessun filtro (UCBM). Un corso senza l'anatomia non mostra mai il corpo: Palestra e DexAtlante
    hanno grafici e formule sulla lavagna (lavagna.js, ambiti.js). */
 export const ambitiCorso=c=>Array.isArray(c?.ambiti)&&c.ambiti.length?c.ambiti:null;
 export const senzaCorpo=c=>{const a=ambitiCorso(c);return !!a&&!a.includes('anatomia');};
-export const isLuissQ=sid=>String(sid).startsWith('q.luiss.');
+export const isLuissQ=sid=>/^q\.(luiss|aba)\./.test(String(sid)); // anche i quesiti del Corso Standard ABA: stesso tempo
 // corso a quiz (Test UCBM, corsi del percorso MCB): satelliti con i soli quesiti, senza figura (mappa → corso → quiz)
 export const isQuizC=c=>!!c&&(!!c.quiz||isUcbm(c));
 export const torMod=sid=>String(sid)[0]==='c'?'cuore':'polmoni';

@@ -20,6 +20,7 @@ import {VP,vpLoad,vpPer,prezzoHtml,openAcquisto,acqLoad} from './acquisti.js'; /
 import {offerteCorso,loadSblocchi} from './sblocchi.js'; // v0.226.0: sistemi a pagamento a parte
 import {lezioniDi,fase,apreTxt,quandoTxt,scaricaIcs,loadCalendario,ora} from './calendario.js'; // v0.228.0: lezioni dal vivo e sblocco per data
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
+import {openCarosello} from './carosello.js'; // v0.229.0: «Leggi e guarda» a schede
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const UK='dextera-percorso-ui';
@@ -344,12 +345,31 @@ function arrSats(pl){
  return `<p class="kick">In arrivo</p><ul class="sl arr">${A.map(s=>`<li><b>${esc(s.nome)}</b>${s.programma?`<br><small class="mut">${esc(s.programma)}</small>`:''}</li>`).join('')}</ul>`;
 }
 // riquadro «Strategia» di un satellite (galassia LUISS): la procedura per quel tipo di quesito, con il metodo di eliminazione
-// Corso Standard ABA, fase 1: «Leggi e guarda» come riquadro semplice, schede una sotto l'altra (il carosello arriva nella fase 5 del piano)
-const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return '';const id='lg-'+esc(sat.id);
- {const sc=P.satCal(sat);if(sc)return `<div class="card info strat leggi lgchiuso"><span class="kick">📖 Leggi e guarda</span><p class="mut">🔒 Si apre ${esc(apreTxt(sc))}, due giorni prima della lezione dal vivo: ${L.sezioni.length} schede da leggere prima della lezione.</p></div>`;} // v0.228.0
- return `<details class="card info strat leggi" open aria-labelledby="${id}"><summary><span class="kick" id="${id}">📖 Leggi e guarda</span> <small class="mut">${L.sezioni.length} schede · da verificare</small></summary>
-  ${L.sezioni.map((z,i)=>`<section class="lgs${z.lunga?' lunga':''}" aria-label="Scheda ${i+1} di ${L.sezioni.length}"><h3>${esc(z.titolo)}</h3>${String(z.testo).split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</section>`).join('')}
-  ${L.registrazione?`<p class="mut small">🎬 ${esc(L.registrazione)}: arriva dopo la lezione dal vivo.</p>`:''}</details>`;};
+/* «Leggi e guarda» di un satellite (Corso Standard ABA; fase 1 riquadro semplice, dalla v0.229.0 fase 5 il carosello di js/carosello.js):
+   nel satellite solo il pulsante, chiuso con la data finché il calendario non lo apre (P.satCal). Arrivati in fondo al carosello il satellite
+   si segna «visto» in S.visti {sat: {g: galassia, t}} (resta sul telefono; si invierà al server nella fase 10, per l'attestato). Nessun XP. */
+const lgMin=L=>Math.max(1,Math.round(L.sezioni.reduce((n,z)=>n+String(z.titolo+' '+z.testo).split(/\s+/).length,0)/180));
+const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return '';const n=L.sezioni.length;
+ {const sc=P.satCal(sat);if(sc)return `<div class="card info leggi lgchiuso"><span class="kick">📖 Leggi e guarda</span><p class="mut">🔒 Si apre ${esc(apreTxt(sc))}, due giorni prima della lezione dal vivo: ${n} schede da leggere prima della lezione.</p></div>`;} // v0.228.0
+ const v=(S.visti||{})[sat.id];
+ return `<div class="card info leggi"><span class="kick">📖 Leggi e guarda</span><p class="mut">${n} schede · circa ${lgMin(L)} min · da verificare${v?` · <b class="lgok">✓ letto${v.t?' il '+esc(new Date(v.t).toLocaleDateString('it',{day:'numeric',month:'numeric'})):''}</b>`:''}</p>
+  <button class="btn${v?' alt':''}" data-p="leggi">${v?'📖 Rileggi «Leggi e guarda»':'📖 Leggi e guarda'}</button></div>`;};
+function apriLeggi(sat){
+ const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return;
+ if(P.satCal(sat)){toast(`«Leggi e guarda» si apre ${apreTxt(P.satCal(sat))}.`);return;}
+ // registrazione della lezione del satellite (fase 4): link solo dopo la fine, in memoria
+ let reg=null;const lz=+sat.lezione?lezioniDi(P.percorsoId()).filter(l=>l.numero===+sat.lezione):[];
+ const fin=lz.find(l=>fase(l)==='finita'&&l.link_registrazione)||lz.find(l=>fase(l)==='finita')||lz[0];
+ if(fin){const ok=fase(fin)==='finita';reg={testo:`Registrazione della lezione ${fin.numero}`,url:ok?fin.link_registrazione:null,
+  nota:!ok?`Arriva qui dopo la lezione dal vivo (${quandoTxt(fin)}).`:!online()?'📶 Serve la connessione per guardarla.':'Arriva qui appena il docente la inserisce.'};}
+ else if(L.registrazione)reg={testo:L.registrazione,url:null,nota:'Arriva dopo la lezione dal vivo.'};
+ const ps=P.passi(sat)[0],okP=!!ps&&P.stepOpen(sat,ps)&&!P.passoCal(sat,ps)&&ps.tipo!=='progetto'&&P.usable(ps).length>0;
+ const avvio=ps?{ok:okP,testo:`${P.stepDone(ps)?'Ripeti':'Inizia'} il passo 1: ${ps.nome}`,nota:P.passoCal(sat,ps)?`Il passo 1 si apre ${apreTxt(P.passoCal(sat,ps))}.`:'Il passo 1 non è ancora disponibile.'}:null;
+ openCarosello({titolo:sat.nome,schede:L.sezioni,nota:'da verificare',registrazione:reg,avvio,
+  fine:()=>{S.visti=S.visti||{};if(!S.visti[sat.id]){S.visti[sat.id]={g:P.percorsoId(),t:new Date().toISOString()};save();}},
+  onAvvio:()=>{if(ui.s===sat.id&&okP)go(sat,ps,'lezione');else renderPath();},
+  close:()=>{renderPath();$('panel').querySelector('[data-p=leggi]')?.focus({preventScroll:true});}});
+}
 /* v0.228.0 (Corso Standard ABA, fase 4, calendario.js): riquadro «Prossima lezione» nella galassia (livelli galassia e sistema), solo per chi è in
    una classe della galassia aperta. «Collegati» quando il server dà il link (da 30 minuti prima alla fine), «Guarda la registrazione» dopo,
    «Aggiungi al calendario» con un file .ics fatto nell'app (senza il link della live, che resta nell'app). */
@@ -794,6 +814,7 @@ export function pathClick(e){
  else if(a==='3d'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);if(sat&&ps){keep();return hooks.play3d(ps.tipo,sat.id);}}
  else if(a==='studia'){keep();ST.openItem(b.dataset.id,{recall:it=>{const sl=ST.recallSlots(it);if(!startReview(sl,{sat:sl[0]?.sat||null,label:it.titolo})){toast('Nessuna domanda disponibile per questo contenuto.');return;}hooks.setTab('path');}});return;}
  else if(a==='go'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);keep();if(sat&&ps&&P.passoCal(sat,ps)){toast(`Questo passo si apre ${apreTxt(P.passoCal(sat,ps))}.`);renderPath();return;}return go(sat,ps,b.dataset.k);}
+ else if(a==='leggi'){const sat=P.satById(ui.s);keep();if(sat)apriLeggi(sat);return;}
  else if(a==='calr'){loadCalendario(true);return;}
  else if(a==='ics'){const L=lezioniDi(P.percorsoId()),one=b.dataset.id?L.filter(l=>l.classe+':'+l.numero===b.dataset.id):L.filter(l=>fase(l)!=='finita'&&fase(l)!=='senza');if(L.length)scaricaIcs(one,galNome(),one.length===1?`lezione-${one[0].numero}.ics`:'lezioni.ics');return;}
  keep();renderPath();

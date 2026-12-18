@@ -11,7 +11,7 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
@@ -26,6 +26,9 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   e una lezione 11 tra 3 giorni nel 📅 Calendario: nella galassia il riquadro «Prossima lezione dal vivo» con data e ora e «🗓 Aggiungi al
   calendario» (il file .ics si apre nel Calendario dell'iPhone?); il satellite «Regole, tempi e punteggio» chiuso con «Si apre il …»; con «Apri
   in anticipo» si apre; 30 minuti prima della live compare «Collegati»; dopo la fine «Guarda la registrazione». Da staff o da docente nessun blocco.
+- Corso Standard ABA, fase 5 (v0.229.0): sull'iPhone, in un satellite aperto della galassia ABA, «📖 Leggi e guarda»: swipe tra le schede, tocco
+  sulle due metà, «☰ Indice», una scheda lunga (es. «Ricordare liste…») che scorre senza cambiare scheda; con Impostazioni → Schermo → Dimensioni
+  testo più grande il testo cresce; in fondo «Inizia il passo 1» e, dopo una lezione con la registrazione, «Guarda la registrazione»; poi «✓ letto».
 - Corso Standard ABA, fase 2 (v0.226.0): dopo la pubblicazione applicare `20270209090000_dextera_corsi_prodotto.sql`; nel gestionale
   (super amministratore) 🏷 Prodotti → un prodotto del Livello 1 con «Sblocca i sistemi» → 🧠 Metodo di studio e memoria; offerta «Livello 1»
   dell'ente 001 con quel prodotto (acquisto immediato o su richiesta); Universo → galassia `aba-test-docente` → «In Dextera…» / «A chi si
@@ -2329,6 +2332,23 @@ sessione «Revisione pedagogica e UX».
   (`FISSA` in `admin/admin.js`). Prova `calendario_app.mjs` (Chrome, 39: 3 giorni e 1 giorno prima, 20 minuti prima, durante, dopo, Apri in
   anticipo, offline con la copia, senza la funzione, staff, docente, classe di un'altra galassia, .ics, LUISS invariata) nelle note della sessione
   `local_bad18881-…`; passano `corsi_prodotto.mjs` (22) e `aba.mjs` (29).
+- **Fase 5, carosello «Leggi e guarda» (v0.229.0, niente SQL)**. `js/carosello.js` (nuovo, in `APP_FILES`, senza dipendenze dall'app,
+  riutilizzabile in ogni galassia): `openCarosello({titolo, schede:[{titolo,testo,lunga}], nota, registrazione:{testo,url,nota}, avvio:{ok,testo,nota},
+  onAvvio, fine, close})` apre un `<dialog class="cardlg">` (tutto schermo sotto i 600 px, riquadro di 46rem sul computer) con una scheda alla volta
+  (testo con `md()` di `js/studia-testo.js`), barra di avanzamento, «4 di 9», «☰ Indice» per saltare, «‹ Indietro»/«Avanti ›», tocco sulla metà
+  destra o sinistra della scheda, swipe in orizzontale (≥ 50 px; la scheda ha `touch-action: pan-y`, così una scheda `lunga` scorre dentro in
+  verticale), tasti ← → Inizio Fine e PagGiù/PagSu (in una scheda lunga prima scorre), Esc chiude e il fuoco torna sul pulsante. In fondo una
+  scheda di chiusura in più (conta nel totale): registrazione della lezione del satellite (da `lezioniDi()`: link solo a lezione finita, altrimenti
+  la data o il testo `registrazione` del contenuto) e «Inizia il passo 1: …» (chiude e apre la lezione, solo se il passo è aperto). Arrivati alla
+  chiusura `fine()` segna il satellite in `S.visti {sat: {g: galassia, t: ISO}}` (solo sul telefono; al server nella fase 10). Nessun XP.
+  Accessibilità: testo in rem (con `font: -apple-system-body` dove c'è, così su iPhone segue le dimensioni del testo di sistema), regione con
+  `aria-roledescription` «carosello», ogni scheda `role=group` con `aria-roledescription` «scheda» e nome «4 di 9», fuoco sul titolo a ogni cambio,
+  animazione d'ingresso (0,22 s) e transizione della barra tolte con «riduci movimento». `js/path.js`: `leggiHtml()` è ora un riquadro con
+  «N schede · circa M min · da verificare», «✓ letto il …» e il pulsante «📖 Leggi e guarda» / «Rileggi» (`data-p="leggi"` → `apriLeggi()`); chiuso con
+  la data come prima quando `P.satCal(sat)` > 0. Stile in fondo a `css/style.css` (il vecchio `.leggi .lgs` è tolto). Prova `carosello.mjs` (Chrome,
+  40: 375×812 con tocchi emulati, swipe, tocco sulle metà, trascinamento corto e verticale senza cambio, tastiera, indice, chiusura con registrazione
+  e «Inizia il passo 1», `S.visti`, XP invariati, Rileggi, Esc, scheda lunga al 200% che scorre, riduci movimento, satellite chiuso, senza calendario,
+  1280×800) nelle note della sessione `local_cea17d6c-…`, con `aba.mjs` adattata al carosello (30); passano `calendario_app.mjs` (39) e `corsi_prodotto.mjs` (22).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

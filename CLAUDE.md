@@ -11,58 +11,45 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Fase 6 (editor delle schede nel gestionale) come v0.230.0, file SQL `20270211090000_dextera_schede.sql` da applicare dopo. Fase 7 (video come scheda e domanda sul video) come v0.231.0, file SQL `20270212090000_dextera_video_schede.sql` da applicare dopo quello della fase 6. Fase 8 (reel verticali) come v0.232.0, file SQL `20270213090000_dextera_reel.sql` da applicare dopo quello della fase 7. Fase 9 (permessi per ruolo e per ente su calendario, schede e reel) come v0.233.0, file SQL `20270214090000_dextera_permessi_corso.sql` da applicare dopo quello della fase 8. Fase 10 («Leggi e guarda» visto sul server e frequenza per l'attestato all'80%) come v0.234.0, contenuti 56 (`regole.json` v11), file SQL `20270215090000_dextera_visti.sql` da applicare dopo quello della fase 9. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-aba/piano-codice.md`): fasi 1–10 su main (v0.225.0–v0.234.0) e fase 12 di chiusura come v0.235.0 (informativa del 18/12/2026, `PRIVACY_V='2026-12-18'`: tutti riaccettano al primo accesso). **La fase 11 (simulazione 1, simulazione 2, prova finale) aspetta i contenuti delle prove dalla revisione pedagogica.** Controllato nel database (18/12/2026, in sola lettura): i file SQL delle fasi 2–10 risultano già applicati; la galassia `aba-test-docente` nella bozza ha ancora i 13 nodi della copia LUISS (l'importazione della fase 1 non è fatta); nessuna lezione nel calendario, nessun reel né video delle schede; un prodotto con «Sblocca i sistemi». Le prove sull'app vera sono nell'elenco ordinato qui sotto. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
-- Corso Standard ABA, fase 1 (v0.225.0, contenuti 54): dopo la pubblicazione, nel gestionale Struttura → «⬆ Importa galassie…» con
-  `docs/corso-standard-aba/dextera-galassie-aba-test-docente.json` → «Sostituisci quella che c'è», poi «Pubblica»; controllare da un membro di
-  ABA che la galassia mostri i 5 sistemi (vedi «Corso Standard ABA»).
-- Corso Standard ABA, fase 3 (v0.227.0): dopo la pubblicazione applicare `20270210090000_dextera_calendario.sql` (dopo quello della fase 2); nel gestionale
-  (super amministratore) 📅 Calendario → una classe dell'edizione → data, ora e link di una lezione di prova tra poco più di un'ora; con un
-  account studente della classe controllare che arrivi il promemoria «Tra poco la lezione…» (pg_cron ogni 10 minuti; il giorno prima dalle 9).
-  «Copia da un'altra classe», «Apri in anticipo», CSV. La vista dello studente arriva nella fase 4.
-- Corso Standard ABA, fase 4 (v0.228.0, vale solo dopo il file SQL della fase 3): con un account studente di una classe di `aba-test-docente`
-  e una lezione 11 tra 3 giorni nel 📅 Calendario: nella galassia il riquadro «Prossima lezione dal vivo» con data e ora e «🗓 Aggiungi al
-  calendario» (il file .ics si apre nel Calendario dell'iPhone?); il satellite «Regole, tempi e punteggio» chiuso con «Si apre il …»; con «Apri
-  in anticipo» si apre; 30 minuti prima della live compare «Collegati»; dopo la fine «Guarda la registrazione». Da staff o da docente nessun blocco.
-- Corso Standard ABA, fase 5 (v0.229.0): sull'iPhone, in un satellite aperto della galassia ABA, «📖 Leggi e guarda»: swipe tra le schede, tocco
-  sulle due metà, «☰ Indice», una scheda lunga (es. «Ricordare liste…») che scorre senza cambiare scheda; con Impostazioni → Schermo → Dimensioni
-  testo più grande il testo cresce; in fondo «Inizia il passo 1» e, dopo una lezione con la registrazione, «Guarda la registrazione»; poi «✓ letto».
-- Corso Standard ABA, fase 6 (v0.230.0): dopo la pubblicazione applicare `20270211090000_dextera_schede.sql`; nel gestionale Struttura →
-  Mappa dei corsi → un satellite ABA → «📖 Leggi e guarda»: cambiare il testo di una scheda (grassetto ed elenco dalla barra), misura «Grande»,
-  spostare e aggiungere una scheda, cambiare la strategia, «Salva nella bozza», «Pubblica»; sull'iPhone, riaperta l'app con la rete, il
-  satellite mostra le schede nuove nel carosello (la scheda «Grande» con il carattere più grande) e la strategia nuova; poi «Come nei file».
-- Corso Standard ABA, fase 7 (v0.231.0): dopo la pubblicazione applicare `20270212090000_dextera_video_schede.sql` (dopo quello della fase 6);
-  nel gestionale Struttura → Mappa dei corsi → un satellite ABA → «📖 Leggi e guarda» → «＋ Video»: titolo, indirizzo YouTube, minuti,
-  «Video riservato», domanda con 3 risposte; «Salva nella bozza», riaprire, «✔ Ho visto il video», «Attivo», salvare, «Pubblica». Sull'iPhone
-  il carosello mostra la scheda 🎬: nessun lettore finché non si tocca «Guarda il video», poi ▶ nel lettore con i sottotitoli; passando alla
-  scheda dopo il video si ferma; la domanda dà +10 XP la prima volta. Da un account senza l'accesso al sistema il video riservato ha il lucchetto.
-  Per il Livello 2 il video riservato si apre solo a chi ha un prodotto che sblocca quel sistema: l'offerta del Livello 2 deve avere un
-  prodotto con «Sblocca i sistemi» (i 4 sistemi), oppure il video si lascia non riservato.
-- Corso Standard ABA, fase 8 (v0.232.0): dopo la pubblicazione applicare `20270213090000_dextera_reel.sql` (dopo quello della fase 7); nel
-  gestionale (super amministratore) 🎬 Reel → galassia `aba-test-docente` → «Accendi i reel», «＋ Aggiungi un reel» con un indirizzo YouTube
-  (anche /shorts/), minuto di inizio e fine (1–3 minuti), satellite, domanda; «✔ Ho visto il video», «Attiva». Sull'iPhone, da un account
-  studente della galassia, nella galassia il riquadro «🎬 Reel»: scorrere in verticale, «Guarda il video» parte solo il tratto scelto con ▶,
-  scorrendo via si ferma; in fondo «Hai visto tutti i video sbloccati»; la domanda dà +10 XP la prima volta. Con una lezione futura nel
-  📅 Calendario il reel del suo satellite non compare finché la lezione non comincia (o «Apri in anticipo»); con il solo Livello 2 niente
-  reel dei sistemi del Livello 1.
-- Corso Standard ABA, fase 9 (v0.233.0): dopo la pubblicazione applicare `20270214090000_dextera_permessi_corso.sql` (dopo quello della fase 8);
-  nel gestionale (super amministratore) 🔐 Ruoli e permessi → «Corso: calendario, schede e reel»: spuntare 📅 Calendario per «Docente» e
-  🎬 Reel e 📖 Schede per «Referente»; con l'account del docente di una classe di `aba-test-docente`: nel menu «Corso → 📅 Calendario», solo la
-  sua classe, salvare il link di una lezione; con il referente di ABA: 🎬 Reel solo sulla galassia ABA, 📖 Schede → un satellite → «Leggi e
-  guarda», cambiare una scheda, «Salva nella bozza», «⬆ Pubblica le schede di questa galassia», poi sull'iPhone la scheda nuova nel carosello.
-  Un amministratore senza il permesso non vede più 📅 e 🎬 (come prima); il super sì.
-- Corso Standard ABA, fase 10 (v0.234.0): dopo la pubblicazione applicare `20270215090000_dextera_visti.sql` (dopo quello della fase 9); con un
-  account studente di una classe di `aba-test-docente` leggere fino in fondo «📖 Leggi e guarda» di un satellite aperto, poi nel Profilo il
-  riquadro «Frequenza del corso» (letti su già aperti, soglia 80%); nel gestionale 🏅 Attestati la colonna «Frequenza» per quello studente
-  (serve un'iscrizione attiva all'offerta della galassia), «Solo chi ha almeno l'80%»; su un secondo dispositivo con lo stesso account il visto
-  torna («✓ letto»). In «Scarica i miei dati» `leggi_e_guarda_visti`.
-- Corso Standard ABA, fase 2 (v0.226.0): dopo la pubblicazione applicare `20270209090000_dextera_corsi_prodotto.sql`; nel gestionale
-  (super amministratore) 🏷 Prodotti → un prodotto del Livello 1 con «Sblocca i sistemi» → 🧠 Metodo di studio e memoria; offerta «Livello 1»
-  dell'ente 001 con quel prodotto (acquisto immediato o su richiesta); Universo → galassia `aba-test-docente` → «In Dextera…» / «A chi si
-  offre…» → «a pagamento a parte» su 🧠, poi «Pubblica». Da un membro di ABA con il solo Livello 2: 🧠 col lucchetto e «Acquista»; dopo il
-  pagamento si apre; da staff tutto aperto.
+- **Corso Standard ABA, in quest'ordine** (fasi 1–10 e 12, v0.225.0–v0.235.0). File SQL, dopo la pubblicazione e uno dopo l'altro (al
+  18/12/2026 risultano già applicati tutti; se se ne riesegue uno, rieseguire anche i successivi): 1) `20270209090000_dextera_corsi_prodotto.sql`
+  (fase 2), 2) `20270210090000_dextera_calendario.sql` (fase 3), 3) `20270211090000_dextera_schede.sql` (fase 6), 4)
+  `20270212090000_dextera_video_schede.sql` (fase 7), 5) `20270213090000_dextera_reel.sql` (fase 8), 6) `20270214090000_dextera_permessi_corso.sql`
+  (fase 9), 7) `20270215090000_dextera_visti.sql` (fase 10). Le fasi 1, 4, 5 e 12 non hanno SQL. Poi, sull'app vera:
+  1. **Galassia** (fase 1): gestionale → Struttura → «⬆ Importa galassie…» con `docs/corso-standard-aba/dextera-galassie-aba-test-docente.json` →
+     «Sostituisci quella che c'è» → «Pubblica». Da un membro di ABA la galassia mostra i 5 sistemi; il Test di partenza c'è.
+  2. **Livello 1 a parte** (fase 2): 🏷 Prodotti → il prodotto del Livello 1 con «Sblocca i sistemi» → 🧠; offerta «Livello 1» dell'ente 001 con
+     quel prodotto; Universo → `aba-test-docente` → «a pagamento a parte» su 🧠 → «Pubblica». Da un account con il solo Livello 2: 🧠 col
+     lucchetto e «Acquista»; dopo il pagamento si apre; da staff tutto aperto.
+  3. **Permessi** (fase 9): 🔐 Ruoli e permessi → «Corso: calendario, schede e reel»: 📅 al «Docente», 🎬 e 📖 al «Referente» (o come si decide).
+  4. **Calendario** (fase 3): 📅 Calendario → una classe dell'edizione → le 20 lezioni (data, ora, link); «Copia da un'altra classe», «Apri in
+     anticipo», CSV. Con il docente della classe: solo la sua classe. Prova del promemoria: una lezione tra poco più di un'ora → «Tra poco la
+     lezione…» (pg_cron ogni 10 minuti; il giorno prima dalle 9).
+  5. **Calendario nell'app** (fase 4), con un account studente della classe: una lezione tra 3 giorni → riquadro «Prossima lezione dal vivo»,
+     «🗓 Aggiungi al calendario» (il .ics si apre nel Calendario dell'iPhone?), satellite chiuso con «Si apre il …»; il giorno prima si apre il
+     passo 1; 30 minuti prima «Collegati»; dopo la fine «Guarda la registrazione»; «Apri in anticipo» apre; da staff e docente nessun blocco.
+     Attenzione: una lezione non inserita nel calendario resta aperta a tutti.
+  6. **Schede** (fase 6): Struttura → Mappa dei corsi (o 📖 Schede per il referente) → un satellite ABA → «📖 Leggi e guarda»: testo, misura
+     «Grande», sposta e aggiungi, strategia, «Salva nella bozza», «Pubblica»; sull'iPhone le schede nuove; poi «Come nei file».
+  7. **Carosello** (fase 5), sull'iPhone: swipe, tocco sulle due metà, «☰ Indice», scheda lunga che scorre, testo più grande con le Dimensioni
+     testo di iOS, in fondo «Inizia il passo 1» e «Guarda la registrazione», poi «✓ letto».
+  8. **Video delle schede** (fase 7): «＋ Video» con indirizzo YouTube, «Video riservato», domanda, «✔ Ho visto il video», «Attivo», «Pubblica».
+     Sull'iPhone nessun lettore finché non si tocca «Guarda il video», ▶ con i sottotitoli, si ferma cambiando scheda, +10 XP la prima risposta
+     giusta; senza l'accesso il lucchetto. Per il Livello 2 l'offerta deve avere un prodotto con «Sblocca i sistemi» (i 4 sistemi), oppure il
+     video si lascia non riservato.
+  9. **Reel** (fase 8): 🎬 Reel → `aba-test-docente` → «Accendi i reel», un reel (anche /shorts/, 1–3 minuti, satellite, domanda), «✔ Ho visto
+     il video», «Attiva». Sull'iPhone «🎬 Reel» nella galassia: scorrimento verticale, solo il tratto scelto, si ferma scorrendo via, cartello
+     finale; con una lezione futura il reel del suo satellite non c'è finché la lezione non comincia; con il solo Livello 2 niente reel del 🧠.
+  10. **Frequenza** (fase 10): leggere fino in fondo «Leggi e guarda» di un satellite aperto → Profilo «Frequenza del corso»; su un secondo
+      dispositivo torna «✓ letto»; 🏅 Attestati → colonna «Frequenza» (serve un'iscrizione attiva all'offerta della galassia), «Solo chi ha
+      almeno l'80%»; «Scarica i miei dati» con `leggi_e_guarda_visti` e `calendario_delle_lezioni` (senza link).
+  11. **Informativa** (fase 12): al primo accesso dopo la v0.235.0 compare «Informativa e termini sono cambiati» (anche sull'app installata,
+      tornando in primo piano); accettata, non ricompare.
+  12. Quando la revisione pedagogica manda le tre prove: fase 11 (simulazioni 1 e 2, prova finale in `js/ammissione.js`).
 - Pagamenti:
   1. Satispay in Sandbox: chiedere il codice di prova a Satispay, poi «Collega Satispay» e «Paga con Satispay» (passi sotto).
   2. PayPal in Sandbox: tutto pronto, manca solo la prova (passi sotto).
@@ -2530,6 +2517,24 @@ sessione «Revisione pedagogica e UX».
   frequenza con L1 escluso e lezioni future) e `visti_app.mjs` (Chrome, 27: copia dal server, carosello fino in fondo e invio, niente reinvii,
   Profilo prima e oltre l'80%, LUISS senza riquadro, senza file SQL, senza account, «Scarica i miei dati», gestionale con colonna, ordine,
   filtro, modulo e senza file); passano `permessi_corso_rls.mjs` (60), `carosello.mjs` e `calendario_app.mjs`.
+- **Fase 11, prove della galassia: in attesa.** Simulazione 1, simulazione 2 (senza probabilità) e prova finale nel motore di `js/ammissione.js`
+  (voci in `prove` di `content/aba.json`, aperte dopo la lezione dell'ultimo argomento che contengono). Si fa quando la revisione pedagogica
+  (`local_4e997a98-…`) scrive i contenuti in `docs/corso-standard-aba/`; il 18/12/2026 non ci sono ancora.
+- **Fase 12, chiusura (v0.235.0, niente SQL).** `privacy.html` versione del 18/12/2026 (`PRIVACY_V='2026-12-18'` in `js/account.js`): righe nuove
+  nel punto 3 su lezioni dal vivo (calendario, link della live da 30 minuti prima, registrazione dopo la fine, promemoria, copia sul telefono senza
+  link, .ics fatto sul dispositivo, videoconferenza del servizio scelto dalla scuola), «Leggi e guarda» letti e frequenza per l'attestato (chi la
+  vede: tu e segreteria/amministratori in 🏅 Attestati), video delle schede e reel (Dextera non registra quali video guardi; risposte alle domande nei
+  progressi); YouTube nei punti 5 e 6 anche per schede e reel; nella memoria del dispositivo le copie di calendario e video senza link né id; nel
+  punto 8 «Scarica i miei dati» ed «Elimina l'account» indicati in Impostazioni → Privacy e dati (non più nel Profilo). «Scarica i miei dati»
+  (`myData()` in `js/account.js`) ha in più `account.calendario_delle_lezioni` (da `dextera_mio_calendario`, senza `link_live` e
+  `link_registrazione`); `leggi_e_guarda_visti` c'era dalla fase 10, visti e risposte ai video sono nei progressi del dispositivo. Prova completa
+  da studente `fase12/studente.mjs` nella cartella delle note `local_342517b4-…` (Chrome con un finto Supabase, 33: solo L2 con il lucchetto e
+  «Acquista», L2 + L1, calendario 3 giorni prima, il giorno prima, durante e dopo la live, carosello con video e domanda +10 XP, visto inviato,
+  reel con il tratto scelto, nessuna richiesta a YouTube prima del tocco, memoria senza id né link, Profilo con la frequenza, «Scarica i miei
+  dati», schermata «Informativa e termini sono cambiati» per chi aveva la versione del 17/12, testo di `privacy.html`). Rilanciate tutte le prove
+  delle fasi 2–10 (Chrome e PGlite) con `dx_privacy_v` aggiornato (vedi «Dove eravamo rimasti» per le prove sull'app vera).
+  **Nelle prove Chrome con l'account, da qui i metadati finti vogliono `dx_privacy_v:'2026-12-18'`** (le prove vecchie con `2026-12-17.2` mostrano
+  la schermata dell'informativa).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

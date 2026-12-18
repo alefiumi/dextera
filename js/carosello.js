@@ -12,6 +12,7 @@
    senza avvio automatico (si avvia con ▶ nel lettore) e con i sottotitoli accesi (cc_load_policy); cambiando scheda o chiudendo il lettore
    si ferma e si toglie. Mai avanzamento automatico. Dopo un video con la domanda, una scheda in più con la domanda: la risposta chiama
    opt.risposta(scheda, giusta) (XP e conteggi li dà chi apre il carosello; guardare il video non dà niente). */
+import {traccia} from './eventi.js';
 import {esc,md} from './studia-testo.js';
 
 let dlg=null,cur=null,opener=null;
@@ -73,8 +74,11 @@ function slideHtml(i){
   <button class="btn alt" data-c="x">Chiudi</button></section>`;
 }
 const ridotto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// v0.237.0: scheda lasciata → evento «visto» con il tempo (oltre 1 s); oggetto = satellite#numero della scheda
+function lasciata(){const c=cur;if(!c||c.ti==null)return;const ms=Date.now()-c.t0,x=c.sl?.[c.ti];c.ti=null;if(ms<1000||!x)return;
+ traccia({verbo:'visto',attivita:'scheda',oggetto:(c.sat||c.titolo||'')+'#'+(c.ti0+1),satellite:c.sat||null,risultato:{ms,tipo:x.k,titolo:String(x.z?.titolo||x.k||'').slice(0,120),n:c.ti0+1,di:nTot()}});}
 function show(i,dir,first){
- const n=nTot();i=Math.max(0,Math.min(n-1,i));cur.i=i;
+ const n=nTot();i=Math.max(0,Math.min(n-1,i));lasciata();cur.ti=i;cur.ti0=i;cur.t0=Date.now();cur.i=i;
  const v=dlg.querySelector('.carv');ferma();v.innerHTML=slideHtml(i);
  const s=v.firstElementChild;if(dir&&!ridotto()){s.classList.add(dir>0?'in-r':'in-l');}
  dlg.querySelector('.carbar i').style.width=((i+1)/n*100).toFixed(1)+'%';
@@ -89,7 +93,9 @@ function show(i,dir,first){
 const idx=on=>{cur.idx=on;const o=dlg.querySelector('.caridx'),b=dlg.querySelector('.carib');o.hidden=!on;b.setAttribute('aria-expanded',on?'true':'false');
  if(on)(o.querySelector('[aria-current]')||o.querySelector('button'))?.focus();};
 function finish(){
- const c=cur;if(!c)return;ferma();cur=null;drag=null;dlg.innerHTML='';
+ const c=cur;if(!c)return;ferma();lasciata();
+ traccia({verbo:c.fatto?'finito':'saltato',attivita:'scheda',oggetto:c.sat||c.titolo||null,satellite:c.sat||null,risultato:{fino_a:(c.i|0)+1,di:nTot(),in_fondo:!!c.fatto}}); // v0.237.0
+ cur=null;drag=null;dlg.innerHTML='';
  if(c.go){try{c.onAvvio?.();}catch(e){}}else{try{opener?.focus();}catch(e){}c.close?.();}
 }
 function onClick(e){
@@ -163,6 +169,7 @@ function domandaHtml(x,lab){
 function guarda(b){
  const box=b.closest('.carvid');if(!box)return;
  const id=box.dataset.yt,cc=box.dataset.cc||'it';if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;
+ {const x=cur?.sl?.[cur.i];traccia({verbo:'aperto',attivita:'video',oggetto:'video:'+(x?.z?.video??''),satellite:cur?.sat||null});} // v0.237.0
  const t=box.closest('.cars')?.querySelector('h3')?.textContent||'Video';
  // niente autoplay: il lettore si carica al tocco e il video parte con ▶ nel lettore; sottotitoli accesi nella lingua della scheda
  box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&amp;modestbranding=1&amp;playsinline=1&amp;cc_load_policy=1&amp;cc_lang_pref=${cc}&amp;hl=it&amp;enablejsapi=1" title="${esc(t)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
@@ -176,7 +183,8 @@ function ferma(){
 }
 function rispondi(k){
  const x=cur.sl[cur.i];if(!x||x.k!=='domanda'||x.ans!==null)return;
- x.ans=k;let xp=0;try{xp=+cur.risposta?.(x.z,k===0)||0;}catch(e){}x.xp=xp;
+ x.ans=k;{const d=x.z?.domanda||{};traccia({verbo:'risposto',attivita:'video',oggetto:'video:'+x.z?.video,satellite:cur.sat||null,
+  risultato:{tipo:'scelta',domanda:String(d.d||'').slice(0,300),risposta:k,testo:String((d.o||[])[k]??'').slice(0,200),opzioni:x.ord,giusta:k===0,ms:Date.now()-(cur.t0||Date.now())}});}let xp=0;try{xp=+cur.risposta?.(x.z,k===0)||0;}catch(e){}x.xp=xp;
  const v=dlg.querySelector('.carv');v.innerHTML=slideHtml(cur.i);
  const f=v.querySelector('.carqf');if(f)f.setAttribute('tabindex','-1'),f.focus({preventScroll:true});
 }

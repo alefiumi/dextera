@@ -2,6 +2,7 @@
    Con l'account i progressi locali si uniscono a quelli del server (si tiene il valore più alto) e le partite finite
    partono dalla coda locale (state.queue) quando c'è rete. La libreria si carica solo se serve.
    L'accesso si fa nella schermata di avvio (gate.js); qui ci sono le funzioni e il riquadro Account del profilo. */
+import {inviaEventi} from './eventi.js';
 import {S,save,head,onSave,queue,resetLocal} from './state.js';
 import {toast,notify} from './util.js';
 import {reports,setFlagged,flaggedAge} from './segnala.js';
@@ -120,7 +121,7 @@ export const resendConfirm=email=>run(async()=>{
 // versione dell'informativa sulla privacy accettata alla registrazione (resta nei metadati dell'utente su Supabase)
 // Chiavi con il prefisso dx_ (v0.221.0): privacy_v e terms_v nei metadati sono anche di BodyMania (stesso account), che ha la sua informativa.
 // Quando cambia privacy.html o termini.html si aggiorna qui la data: chi ha accettato una versione diversa la riaccetta all'accesso (needTerms).
-export const PRIVACY_V='2026-12-18',TERMS_V='2026-12-03'; // versioni in vigore: le date stampate nelle due pagine (.2 = seconda revisione dello stesso giorno)
+export const PRIVACY_V='2026-12-18.2',TERMS_V='2026-12-03'; // versioni in vigore: le date stampate nelle due pagine (.2 = seconda revisione dello stesso giorno)
 const consenso=()=>({dx_privacy_v:PRIVACY_V,dx_terms_v:TERMS_V,dx_privacy_at:new Date().toISOString()});
 // informativa e termini in vigore non ancora accettati con questo account: accesso con Google, account nati in BodyMania, versioni nuove
 export const needTerms=()=>{const m=A.user&&A.user.user_metadata||{};return !!A.user&&(m.dx_privacy_v!==PRIVACY_V||m.dx_terms_v!==TERMS_V);};
@@ -224,7 +225,7 @@ export const linkGoogle=()=>run(async()=>{
 // Tutti i dati che l'app ha su questa persona: quelli del dispositivo e, con l'account, quelli del server
 // (le regole del database fanno leggere solo i propri).
 export async function myData(){
- const out={app:'Dextera',creato_il:new Date().toISOString(),dispositivo:{progressi:S,statistiche_anonime:(()=>{try{return JSON.parse(localStorage.getItem('dextera-uso')||'null');}catch(e){return null;}})(),notifiche:(()=>{try{return JSON.parse(localStorage.getItem('dextera-notifiche')||'null')?.items||[];}catch(e){return [];}})(),partite_da_inviare:queue.all(),segnalazioni_da_inviare:reports.all()}};
+ const out={app:'Dextera',creato_il:new Date().toISOString(),dispositivo:{progressi:S,statistiche_anonime:(()=>{try{return JSON.parse(localStorage.getItem('dextera-uso')||'null');}catch(e){return null;}})(),notifiche:(()=>{try{return JSON.parse(localStorage.getItem('dextera-notifiche')||'null')?.items||[];}catch(e){return [];}})(),partite_da_inviare:queue.all(),eventi_da_inviare:(()=>{try{return JSON.parse(localStorage.getItem('dextera-eventi')||'null')?.q||[];}catch(e){return [];}})(),segnalazioni_da_inviare:reports.all()}};
  if(A.user&&A.sb&&online()){
   const sb=A.sb,uid=A.user.id;
   const [p,g,m,b,f,pp,ds,er,rv,cm,fd,cw,ca,dp]=await Promise.all([ownProfile(sb,uid),sb.from('game_results').select('*').eq('user_id',uid).order('played_at'),
@@ -252,10 +253,13 @@ export async function myData(){
   const isc=await sb.rpc('dextera_mie_iscrizioni'); // iscrizioni, rate e ricevute (senza il file: errore, campo vuoto)
   const ac=await sb.from('answer_counts').select('item_id,errori,giuste,aggiornato_il').eq('user_id',uid).limit(20000); // v0.214.0: risposte per voce (senza il file: errore, campo vuoto)
   const vi=await sb.from('dextera_visti').select('galassia,satellite,quando').eq('user_id',uid).order('quando'); // v0.234.0: «Leggi e guarda» visti (senza il file: errore, campo vuoto)
+  // v0.237.0: registro delle risposte e delle azioni (a pagine da 1000; senza il file: errore, campo vuoto)
+  const ev=await (async()=>{const out=[];for(let a=0;a<100000;a+=1000){const r=await sb.from('dextera_eventi').select('id,quando,sessione,verbo,attivita,oggetto,ente,galassia,corso,satellite,passo,risultato,contesto,app').eq('user_id',uid).order('quando').range(a,a+999);
+   if(r.error)return out.length?{data:out}:{error:r.error};out.push(...(r.data||[]));if(!r.data||r.data.length<1000)break;}return {data:out};})();
   const cal=await sb.rpc('dextera_mio_calendario'); // v0.235.0: lezioni dal vivo delle mie classi, senza i link (senza il file: errore, campo vuoto)
   const doc=await sb.rpc('dextera_miei_documenti'); // documenti richiesti e consegnati, attestati (senza il file: errore, campo vuoto)
   out.account={email:A.user.email,dati_personali:an.error?null:an.data||null,iscrizioni_e_pagamenti:isc.error?null:isc.data&&isc.data.iscrizioni||null,documenti_e_attestati:doc.error?null:doc.data?{richiesti:doc.data.richiesti,documenti:doc.data.documenti,attestati:doc.data.attestati}:null,registrato_il:A.user.created_at,ultimo_accesso:A.user.last_sign_in_at,consenso_privacy:A.user.user_metadata||{},
-   profilo:p.data,partite:g.data,maestria:m.data,badge:b.data,amicizie:f.data,percorso:pp.data,impostazioni:ds.data,segnalazioni:er.data,ripasso:rv.data,risposte_per_voce:ac.error?null:ac.data,leggi_e_guarda_visti:vi.error?null:vi.data,calendario_delle_lezioni:cal.error||!cal.data?null:(cal.data.classi||[]).map(c=>({classe:c.nome,docente:!!c.docente,lezioni:(c.lezioni||[]).map(({link_live,link_registrazione,...l})=>l)})),
+   profilo:p.data,partite:g.data,maestria:m.data,badge:b.data,amicizie:f.data,percorso:pp.data,impostazioni:ds.data,segnalazioni:er.data,ripasso:rv.data,risposte_per_voce:ac.error?null:ac.data,leggi_e_guarda_visti:vi.error?null:vi.data,risposte_e_azioni:ev.error?null:ev.data,calendario_delle_lezioni:cal.error||!cal.data?null:(cal.data.classi||[]).map(c=>({classe:c.nome,docente:!!c.docente,lezioni:(c.lezioni||[]).map(({link_live,link_registrazione,...l})=>l)})),
    flotta:{casata:cm.data,casata_grande_e_altri_percorsi:dc.data,giorni:fd.data,contributi_equipaggi:cw.data,risposte_sfide:ca.data,azioni_del_tabellone:ta.error?null:ta.data},copertina_e_titolo:dp.data,foto_di_copertina:ci.error?null:ci.data?.copertina_img||null,gruppi:gr.error?null:gr.data,cosa_studi:st.data,xp_per_percorso:xp.data,azzeramenti:az.error?null:az.data,accessi_ai_contenuti:en.error?null:en.data,notifiche:nt.error?null:nt.data,classi:cl.error?null:cl.data};
  }else if(A.user)out.account={email:A.user.email,nota:'Senza connessione: qui ci sono solo i dati del dispositivo.'};
  return out;
@@ -422,6 +426,8 @@ export async function sync(full){
   try{await syncRisposte(sb,uid,full);}catch(e){}
   // v0.234.0 (Corso Standard ABA fase 10): «Leggi e guarda» visti (S.visti) ↔ dextera_visti; senza il file SQL restano qui, senza avvisi
   try{await syncVisti(sb,uid,full);}catch(e){}
+  // v0.237.0: registro delle risposte e delle azioni (eventi.js) → dextera_eventi; senza il file SQL la coda resta qui (fino a 2000)
+  try{await inviaEventi(sb,uid);}catch(e){}
   // Flotta (fase 4): casata, punti del giorno, contributi agli equipaggi e risposte alle sfide; stessa regola, con il suo file SQL
   try{await syncFlotta(sb,uid,full);A.fleetMissing=false;}catch(e){A.fleetMissing=fleetMissing(e);A.warn=A.fleetMissing
    ?'I punti della Flotta (casata ed equipaggi) restano su questo telefono finché sul server non c\'è il file '+FLEET_SQL+'.':'Flotta non sincronizzata: riprovo più tardi.';}

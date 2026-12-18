@@ -1,4 +1,5 @@
 /* Scheda Palestra (l'ex Gioca): menu, quiz, Tendine-ponte, Caso clinico, fine partita. */
+import {traccia} from './eventi.js';
 import {$,shuffle,pick,ding} from './util.js';
 import {app,S,bone,save,touchStreak,head,bump,queue,items,members,itemOf,itemSet,bonesName} from './state.js';
 import {clearMarks,mark,refreshMastery,resetZoom,showMuscle,muscleHtml,visible,visibleIn,focusItem,focusPts,itemBox,setView,baseView,hasView} from './figure.js';
@@ -194,6 +195,7 @@ function pickMuscle(G){const L=app.M.filter(m=>m.o&&m.i);let m,n=0;do{m=pick(L);
 function settle(ok,target,extra,xp=10){
  const G=app.G;
  G.locked=true;touchStreak();
+ traccia({verbo:'risposto',attivita:'palestra',oggetto:target||null,risultato:{tipo:G.cur?.t||G.mode,giusta:!!ok,modulo:app.MOD?.id||null},contesto:{modo:G.mode,n:G.q+1,cuori:G.hearts}}); // v0.237.0
  ding(ok);if(ok){G.score++;G.gain+=xp;S.xp+=xp;S.ok++;bump(target,1);}else{G.hearts--;S.ko++;bump(target,-1);}
  G.q++;save();head();refreshMastery();
  const last=G.hearts<=0||G.q>=G.total;

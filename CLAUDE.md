@@ -11,7 +11,7 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-aba/piano-codice.md`): fasi 1–10 su main (v0.225.0–v0.234.0), fase 12 di chiusura come v0.235.0 (informativa del 18/12/2026, `PRIVACY_V='2026-12-18'`: tutti riaccettano al primo accesso) e **fase 11 come v0.236.0** (simulazione 1, simulazione 2 e prova finale composte con i quesiti già approvati, perché la revisione pedagogica non ha scritto prove a parte: l'autore ha detto «la revisione va bene, procedi»; da rileggere). Controllato nel database (18/12/2026, in sola lettura): i file SQL delle fasi 2–10 risultano già applicati; la galassia `aba-test-docente` nella bozza ha ancora i 13 nodi della copia LUISS (l'importazione della fase 1 non è fatta); nessuna lezione nel calendario, nessun reel né video delle schede; un prodotto con «Sblocca i sistemi». Le prove sull'app vera sono nell'elenco ordinato qui sotto. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-aba/piano-codice.md`): fasi 1–10 su main (v0.225.0–v0.234.0), fase 12 di chiusura come v0.235.0 (informativa del 18/12/2026, `PRIVACY_V='2026-12-18'`: tutti riaccettano al primo accesso) e **fase 11 come v0.236.0** (simulazione 1, simulazione 2 e prova finale composte con i quesiti già approvati, perché la revisione pedagogica non ha scritto prove a parte: l'autore ha detto «la revisione va bene, procedi»; da rileggere). **Dopo** (stesso giorno, chiesto dall'autore dopo aver importato la galassia): piano `docs/corso-standard-aba/piano-gamification-tracciamento.md` approvato, fasi G1–G5 (registro di ogni risposta e azione, anonimizzazione dopo 1 anno di inattività, badge di base degli enti, badge e titoli del corso nel file d'importazione, domande Likert e aperte). **G1 fatta come v0.237.0** (SQL `20270216090000_dextera_eventi.sql` da applicare dopo la pubblicazione; informativa «18/12/2026, seconda revisione», `PRIVACY_V='2026-12-18.2'`: tutti riaccettano). Prossima: G2. Controllato nel database (18/12/2026, in sola lettura): i file SQL delle fasi 2–10 risultano già applicati; la galassia `aba-test-docente` nella bozza ha ancora i 13 nodi della copia LUISS (l'importazione della fase 1 non è fatta); nessuna lezione nel calendario, nessun reel né video delle schede; un prodotto con «Sblocca i sistemi». Le prove sull'app vera sono nell'elenco ordinato qui sotto. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
@@ -53,6 +53,9 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
       fine della lezione 16 «🔒 Simulazione 1 · Si apre alla fine della lezione dal vivo 16, il …»; dopo, «Inizia la prova», 50 quesiti, resoconto
       per area con «Studia …»; simulazione 2 dopo la lezione 19, prova finale dopo la lezione 20 («Apri in anticipo» della lezione apre anche la
       prova). Rileggere le tre prove (`docs/corso-standard-aba/prove.json`).
+  13. **Registro delle risposte** (G1, v0.237.0): applicare `20270216090000_dextera_eventi.sql` dopo la pubblicazione; poi con un account
+      studente rispondere a qualche domanda, fare il Test di partenza, aprire «Leggi e guarda» con il video e la domanda; nel SQL Editor
+      `select verbo, attivita, oggetto, risultato from dextera_eventi order by quando desc limit 50;` mostra le risposte una per una.
 - Pagamenti:
   1. Satispay in Sandbox: chiedere il codice di prova a Satispay, poi «Collega Satispay» e «Paga con Satispay» (passi sotto).
   2. PayPal in Sandbox: tutto pronto, manca solo la prova (passi sotto).
@@ -2550,8 +2553,32 @@ sessione «Revisione pedagogica e UX».
   reel con il tratto scelto, nessuna richiesta a YouTube prima del tocco, memoria senza id né link, Profilo con la frequenza, «Scarica i miei
   dati», schermata «Informativa e termini sono cambiati» per chi aveva la versione del 17/12, testo di `privacy.html`). Rilanciate tutte le prove
   delle fasi 2–10 (Chrome e PGlite) con `dx_privacy_v` aggiornato (vedi «Dove eravamo rimasti» per le prove sull'app vera).
-  **Nelle prove Chrome con l'account, da qui i metadati finti vogliono `dx_privacy_v:'2026-12-18'`** (le prove vecchie con `2026-12-17.2` mostrano
+  **Nelle prove Chrome con l'account, da qui i metadati finti vogliono `dx_privacy_v:'2026-12-18'` (dalla v0.237.0 `'2026-12-18.2'`)** (le prove vecchie con `2026-12-17.2` mostrano
   la schermata dell'informativa).
+
+## Registro delle risposte e gamification degli enti (dal 18/12/2026; piano `docs/corso-standard-aba/piano-gamification-tracciamento.md`)
+Richiesta dell'autore: ogni contenuto, scelta, risposta e testo dello studente salvato e tracciato (base per la futura didattica adattiva
+con l'AI); per ogni prova non solo se è superata ma anche con quali risposte. Scelte: anonimizzazione dopo 1 anno di inattività (restano come
+base per lo studio del metodo); le risposte una per una le vedono lo studente, lo staff dell'ente (solo i suoi studenti) e gli amministratori;
+i badge li propone l'AI. Fasi G1–G5 nel piano.
+- **G1, registro (v0.237.0, file SQL `20270216090000_dextera_eventi.sql`)**. Tabella `dextera_eventi` (formato vicino a xAPI: id fatto dal
+  telefono, `quando`, `sessione` (nuova dopo 30 minuti senza eventi), `verbo` (risposto, visto, iniziato, finito, saltato, aperto, scritto),
+  `attivita` (lezione, ripasso, esame, quiz, prova, palestra, sfida, caso, scheda, video, reel, live, registrazione, 3d…), `oggetto` (quesito,
+  struttura, `prova.<id>`, `video:<n>`, `reel:<n>`, `lezione:<n>`, `<satellite>#<scheda>`), `ente`, `galassia`, `corso`, `satellite`, `passo`,
+  `risultato` jsonb (risposta, testo dell'opzione o testo scritto, opzioni nell'ordine mostrato, giusta, scaduto, ms, maestria prima e dopo,
+  indizi, area, punti…), `contesto` jsonb (kind, tentativo, cuori, prova, tempo aggiuntivo…), `app`). Solo aggiunte: la persona inserisce e
+  legge le sue righe; 5000 al giorno; più vecchio di 30 giorni rifiutato, nel futuro → adesso; si cancella con l'account (fino alla G2).
+  App: `js/eventi.js` (`traccia()`, coda `dextera-eventi` fino a 2000, `inviaEventi()` chiamata da `sync()` in `js/account.js`, a blocchi di
+  200 con upsert che ignora i doppioni; senza il file la coda resta e si riprova dopo 10 minuti; contesto da `setEventiCtx` in `js/main.js`: il
+  corso è quello del satellite dell'evento). Dove si traccia: `answer()`/`trRisposta()`, `casoHyp`, `casoAns`, inizio (`renderLesson`) e fine
+  (`trFine()` in `finish`, `casoEnd`, `examNext`) in `js/lezione.js`; ogni quesito delle prove intere (anche in bianco, `saltato`), inizio e
+  risultato in `js/ammissione.js`; schede viste con il tempo (oltre 1 s), video aperti, risposte alle domande sul video, carosello finito o
+  lasciato in `js/carosello.js`; reel aperti e risposte in `js/reel.js`; «Collegati» e registrazioni (`data-tr` su `extA()`) in `js/path.js`;
+  Palestra libera (`settle()` in `js/game.js`) e risposte del 3D (`js/ui.js`). «Scarica i miei dati»: `account.risposte_e_azioni` (a pagine da
+  1000) e `dispositivo.eventi_da_inviare`. `privacy.html` 18/12/2026 seconda revisione: riga del registro, base giuridica (contratto più
+  legittimo interesse per statistiche e miglioramento), anonimizzazione nel punto 7, «Dextera non registra quali video guardi» tolto.
+  **Nelle prove Chrome i metadati finti vogliono `dx_privacy_v:'2026-12-18.2'`.** Prove nella cartella delle note `local_342517b4-…/g1`:
+  `eventi_rls.mjs` (PGlite, 16) e `eventi_app.mjs` (Chrome, 25).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

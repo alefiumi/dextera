@@ -5,6 +5,7 @@
    0 → presentazione e poi scelta tra 4; 1 → richiamo con il tocco (o il nome se la struttura non si tocca nel 2D); 2–3 → nome.
    Almeno 3 domande su 8 non sono a scelta: se mancano, le ultime diventano richiami (tocchi sulle strutture appena presentate
    solo dopo almeno 4 domande). Una risposta giusta a scelta porta al massimo a 1, il tocco a 2, il nome a 3; un errore toglie 1. */
+import {traccia} from './eventi.js';
 import {$,shuffle,pick,ding} from './util.js';
 import {app,S,save,head,queue,bonesName} from './state.js';
 import {clearMarks,mark,refreshMastery,resetZoom,showMuscle,muscleHtml,focusItem,focusPts,itemBox,setView,hasView,visibleIn,baseView,showRepere,inZone} from './figure.js';
@@ -480,7 +481,9 @@ function dexLesson(L){
  setTimeout(()=>{if(app.L!==L)return;const e=$('panel').querySelector('.lhdex');if(e)dexMorph(e,f,{px:28});},60);
 }
 // DEX fase 3: giorno della serie all'inizio della lezione, per dire a fine lezione se il giorno ha appena iniziato a contare
-export function renderLesson(){if(app.L&&!('dxd' in app.L))app.L.dxd=S.last||'';W3=null;lavagna(null);renderLesson0();lavSync();
+export function renderLesson(){if(app.L&&!('dxd' in app.L))app.L.dxd=S.last||'';
+ if(app.L&&!app.L.tr0&&app.L.kind!=='amm'){const L=app.L;L.tr0=Date.now();traccia({verbo:'iniziato',attivita:L.kind,oggetto:L.ps?.id||L.pl?.id||L.pk?.id||null,satellite:L.sat?.id||null,passo:L.ps?.id||null,contesto:ctxL(L)});} // v0.237.0
+W3=null;lavagna(null);renderLesson0();lavSync();
  // testi dei pacchetti: le formule $…$ diventano formule vere (formule.js), solo qui; la classe sparisce con il prossimo disegno del pannello
  if(app.L?.pk)for(const c of $('panel').children)c.classList.add('tex');
 fillPkImgs($('panel'));dexLesson(app.L);window.dispatchEvent(new CustomEvent('dextera-3d',{detail:W3?{on:true,...W3}:{on:false}}));}
@@ -501,7 +504,7 @@ function renderLesson0(){
   const slot=L.slots[L.si];if(conn(slot))slot.role=Math.random()<.5?'o':'i';
   const t=pickType(L,slot);
   if(t==='pres'){const k=P.key(slot.sid,slot.ps.aspetto);L.pres.add(k);L.presAt[k]=L.qn;L.cur={slotI:L.si,slot,t:'pres'};}
-  else L.cur={slotI:L.si,slot,t,opts:t==='scelta'?options(slot):null,right:P.isQ(slot.sid)?'0':conn(slot)?goodBones(mu(slot.sid),slot.role)[0]:slot.sid};
+  else L.cur={slotI:L.si,slot,t,t0:Date.now(),opts:t==='scelta'?options(slot):null,right:P.isQ(slot.sid)?'0':conn(slot)?goodBones(mu(slot.sid),slot.role)[0]:slot.sid};
  }
  const q=L.cur;
  if(q.t==='pres')return presScreen(L,q);
@@ -572,6 +575,7 @@ function answer(L,q,ok){
  if(q.t!=='scelta'||qRecall(sid))L.nonChoice++;
  if(L.kind==='esame')L.res.push({sat:q.slot.sat,ok});
  L.n++;L.qn++;L.si++;q.done=true;q.ok=ok;
+ trRisposta(L,q,ok,m,nm);
  // DEX fase 3: una battuta dopo la risposta, solo nei tipi ammessi (mai in prove valutate) e al massimo una ogni 3 risposte (dex-voce.js)
  if(V.puoParlare(L.kind)){const dm=V.suRisposta(L.dx||(L.dx=V.nuovoStato()),{ok,timeout:!!q.timeout,maestria3:m3});
   // v0.173.0: una diramazione del gestionale (maestria 3, giusta, sbagliata) prende il posto della battuta, anche fuori dal ritmo di 1 su 3
@@ -582,6 +586,20 @@ function answer(L,q,ok){
  live(ok?'Esatto.':(q.timeout?'Tempo scaduto. ':'Non è giusto. ')+'La risposta è '+rightName(q)+'.');
  feedback(L,q);
 }
+/* v0.237.0 (eventi.js): ogni risposta va nel registro, con la risposta data, le opzioni nell'ordine mostrato, il tempo, la maestria prima
+   e dopo, i cuori rimasti; quesiti: indice dell'opzione (0 = la giusta) e testo; tocco: la struttura toccata; nome: il testo scritto */
+const ctxL=L=>({kind:L.kind,pacchetto:L.pk?.id||null,zona:L.zone?.label||null,pianeta:L.pl?.id||null,daily:!!L.daily});
+function trRisposta(L,q,ok,m,nm){
+ try{const {sid,ps}=q.slot,isQ=P.isQ(sid),Q=isQ?P.qz(sid):null,pk=q.picked;
+  const testo=pk==null?null:q.t==='nome'?String(pk):isQ?(Q.o||[])[+pk]??null:(q.opts||[]).find(o=>o.id===pk)?.label??String(pk);
+  traccia({verbo:'risposto',attivita:L.kind,oggetto:sid,satellite:q.slot.sat?.id||L.sat?.id||null,passo:ps?.id||null,
+   risultato:{tipo:q.t,risposta:pk??null,testo,opzioni:q.opts?q.opts.map(o=>o.id):null,giusta:!!ok,scaduto:!!q.timeout,ms:q.t0?Date.now()-q.t0:null,
+    aspetto:ps?.aspetto||null,maestria_prima:m,maestria_dopo:nm,richiamo:!!q.slot.rc,ruolo:q.slot.role||null},
+   contesto:{...ctxL(L),n:L.qn,cuori:L.hearts0?L.hearts:null}});
+ }catch(e){}
+}
+function trFine(L,extra){try{traccia({verbo:'finito',attivita:L.kind,oggetto:L.ps?.id||L.pl?.id||L.pk?.id||null,satellite:L.sat?.id||null,passo:L.ps?.id||null,
+ risultato:{giuste:L.ok,risposte:L.n,stelle:L.stars||0,xp:Math.max(0,S.xp-L.xp0),ms:L.tr0?Date.now()-L.tr0:null,...(extra||{})},contesto:ctxL(L)});}catch(e){}}
 const rightName=q=>{const {sid,ps}=q.slot;if(P.isQ(sid))return P.qz(sid).o[0];if(conn(q.slot))return bonesName(goodBones(mu(sid),q.slot.role));if(ps.tipo==='reperi'&&q.t==='tocco')return P.bone(P.rep(sid).o).n;return info(sid).n;};
 function feedback(L,q){
  const {sid,ps}=q.slot,I=info(sid),ok=q.ok,last=(L.hearts0&&L.hearts<=0)||L.si>=L.slots.length,neu=P.isNeuro(sid);
@@ -657,6 +675,7 @@ function finish(){
  L.rewards=P.checkProgress();
  queue.add({module:L.pk?'pacchetto':L.leggi?'grafici':L.tab==='play'?modOf(L.slots[0]?.sid):'percorso',mode:L.pk?L.pk.id:L.leggi?'leggi':L.kind==='palestra'?'zona':L.kind,score:L.ok,total:L.n,xp:Math.max(0,S.xp-L.xp0)});
  save();head();refreshMastery();
+trFine(L,{completata:completed});
  L.gain=Math.max(0,S.xp-L.xp0);L.screen='end';endScreen(L);
 }
 function endScreen(L){
@@ -749,9 +768,10 @@ function casoFoot(L){
 }
 // casi di cuore e polmoni: una sola ipotesi (il distretto), poi gli indizi e la risposta
 const torCase=c=>c?.src==='cuore'||c?.src==='polmoni';
-function casoHyp(i){const L=app.L,h=L.hq;L.hyp.push(h.opts[i]===h.right);live(h.opts[i]===h.right?'Ipotesi giusta.':'Ipotesi sbagliata: era '+h.right+'.');L.clues++;L.stage=L.stage==='h1'&&!torCase(L.caso)?'h2':'ans';L.hq=null;casoScreen(L);}
+function casoHyp(i){const L=app.L,h=L.hq;L.hyp.push(h.opts[i]===h.right);traccia({verbo:'risposto',attivita:'caso',oggetto:'caso.'+(L.caso?.src||'corpo')+'.'+L.caso?.id,satellite:L.sat?.id||null,passo:L.ps?.id||null,risultato:{tipo:'ipotesi',fase:h.stage,domanda:h.q,testo:h.opts[i],opzioni:h.opts,giusta:h.opts[i]===h.right,indizi:L.clues},contesto:ctxL(L)});live(h.opts[i]===h.right?'Ipotesi giusta.':'Ipotesi sbagliata: era '+h.right+'.');L.clues++;L.stage=L.stage==='h1'&&!torCase(L.caso)?'h2':'ans';L.hq=null;casoScreen(L);}
 function casoAns(i){
  const L=app.L,o=shuffleOnce(L)[i],ok=o===L.caso.a;
+ traccia({verbo:'risposto',attivita:'caso',oggetto:'caso.'+(L.caso?.src||'corpo')+'.'+L.caso?.id,satellite:L.sat?.id||null,passo:L.ps?.id||null,risultato:{tipo:'risposta',testo:o,opzioni:shuffleOnce(L),giusta:ok,indizi:L.clues},contesto:ctxL(L)}); // v0.237.0
  ding(ok);
  if(L.kind==='esame'){
   const E=P.R().esame;
@@ -773,6 +793,7 @@ function casoEnd(){
  L.rewards=P.checkProgress();
  queue.add({module:L.pk?'pacchetto':'percorso',mode:L.pk?L.pk.id:'caso',score:L.ok,total:1,xp:Math.max(0,S.xp-L.xp0)});
  save();head();L.gain=Math.max(0,S.xp-L.xp0);L.screen='end';
+trFine(L,{risolto:!!L.solved,indizi:L.clues,ipotesi_sbagliate:wrongH});
  if(!L.solved)L.next={kind:'caso',label:'Riprova il caso'};
  endScreen(L);
 }
@@ -812,6 +833,7 @@ function examNext(L){
  const E=P.R().esame,n=L.res.length,ok=L.res.filter(r=>r.ok).length,acc=n?ok/n:0,Rg=P.R();
  L.need=examNeed(n);L.passed=n>0&&ok>=L.need&&(!L.caso||!!L.solved);
  L.stars=L.passed?(acc>=Rg.stelle.tre?3:acc>=Rg.stelle.due?2:1):0;L.msg='';L.next=null;L.weak=null;
+ trFine(L,{superato:!!L.passed,soglia:L.need,caso:L.caso?!!L.solved:null}); // v0.237.0
  // DEX: il sistema si completa ora (tutti i pianeti superati, prima no), non a ogni ripetizione dell'esame
  const sysAll=()=>P.pianeti(P.corsoNav(L.pl)).every(P.examPassed),sys0=L.passed&&sysAll();
  // v0.147.0: la galassia (il percorso aperto) si completa quando tutti i suoi sistemi giocabili sono completati

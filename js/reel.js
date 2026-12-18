@@ -9,6 +9,7 @@
    avvio automatico, con i sottotitoli; scorrendo via il video si ferma e il lettore si toglie. Dopo un video con la domanda, una scheda con la
    domanda (opt.risposta(reel, giusta) dà gli XP: guardare non dà niente). In fondo il cartello «Hai visto tutti i video sbloccati»: nessuna
    ripetizione infinita, niente avanzamento automatico. Con «riduci movimento» niente scorrimento animato. */
+import {traccia} from './eventi.js';
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 import {account,configured,addAccountListener} from './account.js';
 
@@ -151,6 +152,7 @@ function onKey(e){
 }
 function guarda(b){
  const box=b.closest('.reelbox');if(!box||!ok11(box.dataset.yt))return;
+ {const i=+box.closest('.reels')?.dataset.i,x=cur?.sl?.[i];traccia({verbo:'aperto',attivita:'reel',oggetto:'reel:'+(x?.r?.id??''),satellite:x?.r?.nodo||null,risultato:{inizio:+box.dataset.s|0,fine:+box.dataset.e|0}});} // v0.237.0
  // altri lettori aperti si fermano: uno solo alla volta
  dlg.querySelectorAll('.reels').forEach(s=>{if(!s.contains(box)&&s.querySelector('iframe'))ferma(s);});
  const t=box.closest('.reels')?.querySelector('h3')?.textContent||'Video',s=+box.dataset.s|0,f=+box.dataset.e|0;
@@ -166,7 +168,9 @@ function ferma(s){
 }
 function rispondi(i,k){
  const x=cur.sl[i];if(!x||x.k!=='domanda'||x.ans!==null)return;
- x.ans=k;let xp=0;try{xp=+cur.risposta?.(x.r,k===0)||0;}catch(e){}x.xp=xp;
+ x.ans=k;{const d=x.r?.domanda||{};traccia({verbo:'risposto',attivita:'reel',oggetto:'reel:'+x.r?.id,satellite:x.r?.nodo||null,corso:x.r?.corso||undefined,
+  risultato:{tipo:'scelta',domanda:String(d.d||'').slice(0,300),risposta:k,testo:String((d.o||[])[k]??'').slice(0,200),opzioni:x.ord,giusta:k===0}});} // v0.237.0
+ let xp=0;try{xp=+cur.risposta?.(x.r,k===0)||0;}catch(e){}x.xp=xp;
  const s=dlg.querySelector(`.reels[data-i="${i}"]`),tmp=document.createElement('div');tmp.innerHTML=slideHtml(x,i,cur.sl.length);
  const nuovo=tmp.firstElementChild;io.unobserve(s);s.replaceWith(nuovo);io.observe(nuovo);
  const f=nuovo.querySelector('.carqf');if(f){f.setAttribute('tabindex','-1');f.focus({preventScroll:true});}

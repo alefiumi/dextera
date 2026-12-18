@@ -11,11 +11,12 @@ import {refreshProg,wireProfile} from './progress.js';
 import {boot,wireGate,openLogin} from './gate.js';
 import {wireSet,refreshSet,setSetHooks} from './impostazioni.js';
 import {checkBadges} from './badges.js';
-import {applyStudio,setStudio,repairTor,legacyFlush,legacyText,percorsoId} from './percorso.js';
+import {applyStudio,setStudio,repairTor,legacyFlush,legacyText,percorsoId,corso as corsoAperto,ready as pReady,satById,corsoNav} from './percorso.js';
 import {startEnti,enteAttivo,loadEnti} from './enti.js';
 import {loadSblocchi,setSblocchiRedraw} from './sblocchi.js';
 import {loadCalendario,setCalendarioRedraw,avviaOrologio} from './calendario.js';
 import {setContestoBattute} from './dex-battute.js';
+import {setEventiCtx,setEventiApp} from './eventi.js'; // v0.237.0: registro delle risposte e delle azioni
 import {wireSocial,socialAccountChanged,renderSocial} from './social.js';
 import {wireGruppi,setGruppiHooks} from './gruppi.js';
 import {wireTabellone,setTabelloneHooks} from './tabellone.js';
@@ -134,6 +135,9 @@ try{
  // enti (v0.176.0, enti.js): percorsi riservati visibili e link d'ingresso ?ente=<codice>. Entrando in un ente con una sola galassia la si apre
  // v0.190.0: battute di DEX per galassia ed ente (le varianti valgono dopo che enti e galassia sono noti)
  setContestoBattute(()=>({gal:S.studio?.percorso?percorsoId():'',ente:enteAttivo()}));
+ // corso: quello del satellite dell'evento (una lezione aperta da Continua o dal Ripasso può essere di un altro sistema), altrimenti quello aperto
+ setEventiCtx(ev=>{let c=null;try{const s=pReady()&&ev?.satellite&&satById(ev.satellite);c=s?corsoNav(s)?.id:pReady()&&corsoAperto()?.id;}catch(e){}return {ente:enteAttivo()||null,galassia:percorsoId(),corso:c||null};});
+ import('./install.js').then(m=>m.appVersion()).then(setEventiApp).catch(()=>{});
  const link=startEnti({percorso:()=>S.studio?.percorso?percorsoId():null,cambiato:()=>{applyStudio();if(app.tab==='path'&&!app.L)renderPath();},
   entrato:d=>{const ps=(d.percorsi||[]).filter(p=>app.PERCORSI?.[p]?.nodi?.length),nome=String(d.nome||'').slice(0,80);
    if(ps.length===1){setStudio(ps[0],[]);save();head();const g=app.PCAT?.find(x=>x.id===ps[0])?.nome||ps[0];toast(`🏢 Sei in «${nome}»: ti apro la galassia «${g}».`,8000);setTab('path');}

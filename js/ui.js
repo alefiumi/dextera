@@ -1,4 +1,5 @@
 /* Cambio di modulo e di tab, gestione dei clic su figura, pannello e barra in basso. */
+import {traccia} from './eventi.js';
 import {$,ding,toast} from './util.js';
 import {app,S,save,saveGrp,head,touchStreak,bump,queue,itemOf} from './state.js';
 import {buildFig,boneAt,slotAt,clearMarks,refreshMastery,resetZoom,zoomAt,showMuscle,muscleHtml,takePan,setView,focusItem,baseView,viewMenu,closeViewMenu,doubleTapZoom,showRepere} from './figure.js';
@@ -94,7 +95,8 @@ window.addEventListener('dextera-atlante3d',e=>{syn3=atlasCtx()?.c.id||'';app.av
 window.addEventListener('message',e=>{
  const d=e.data;if(e.origin!==location.origin||!d||!d.bm||e.source!==atlasWin())return;
  if(d.type==='ready'){atlasReady=true;if(pending3d){atlasWin().postMessage(gameMsg(...pending3d),location.origin);pending3d=null;}if(pendingShow){atlasWin().postMessage({bm:1,...pendingShow},location.origin);pendingShow=null;}}
- else if(d.type==='res'){touchStreak();ding(d.ok);if(d.ok){S.xp+=10;S.ok++;bump(d.key,1);}else{S.ko++;bump(d.key,-1);}save();head();}
+ else if(d.type==='res'){touchStreak();traccia({verbo:'risposto',attivita:'3d',oggetto:d.key||null,risultato:{giusta:!!d.ok,serie:d.set||null}}); // v0.237.0
+  ding(d.ok);if(d.ok){S.xp+=10;S.ok++;bump(d.key,1);}else{S.ko++;bump(d.key,-1);}save();head();}
  else if(d.type==='end'){if(d.done)S.xp+=20;queue.add({module:d.pk?'pacchetto':'3d',mode:d.pk?String(d.pk).slice(0,30):d.set,score:d.score|0,total:d.total|0,xp:d.gain|0});save();head();}
  // l'atlante chiede il modello di un pacchetto che non ha ancora sul telefono: lo scarica l'app (l'atlante non chiama Supabase, CSP)
  else if(d.type==='pkneed')pkScarica(String(d.id||'')).then(ok=>atlasWin()?.postMessage({bm:1,type:'pkready',id:d.id,ok},location.origin));

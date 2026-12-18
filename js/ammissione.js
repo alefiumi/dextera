@@ -7,6 +7,7 @@
    Resoconto: punteggio grezzo (la conversione in centesimi non è pubblicata e non si inventa), per area e per tipo, tempo per quesito,
    quesiti omessi, i due tipi più deboli, i satelliti da studiare. Effetti: niente maestria e niente ripasso (è una misura); XP per ogni
    giusta. Storico sul telefono in S.luiss {prove: {<id>: [{d, pt, n, ok, ko, bl, sec, extra}]}}. */
+import {traccia} from './eventi.js';
 import {$} from './util.js';
 import {app,S,save,head,queue} from './state.js';
 import * as P from './percorso.js';
@@ -162,6 +163,14 @@ function finish(L,late){
  // i due tipi più deboli: quota di risposte non giuste, poi quante; solo tipi con almeno una risposta non giusta
  const weakT=[...ty.entries()].filter(([,v])=>v.ok<v.n).sort((a,b)=>(b[1].n-b[1].ok)/b[1].n-(a[1].n-a[1].ok)/a[1].n||(b[1].n-b[1].ok)-(a[1].n-a[1].ok)).slice(0,2);
  L.sum={ok,ko,bl,pt,per,ty,weakT,late:!!late,sec};
+ // v0.237.0 (eventi.js): ogni quesito della prova nel registro (anche quelli in bianco), poi il risultato
+ try{const tent=(U().prove?.[L.prova.id]||[]).length+1;
+  L.slots.forEach((x,j)=>{const Q=P.qz(x.sid),a=L.ans[j];traccia({verbo:a===null?'saltato':'risposto',attivita:'prova',oggetto:x.sid,satellite:x.satId||null,passo:'prova.'+L.prova.id,
+   risultato:{tipo:'scelta',risposta:a,testo:a===null?null:(Q.o||[])[+a]??null,opzioni:L.opts[j].map(o=>o.id),giusta:a==='0',ms:Math.round(L.t[j]),area:areaOf(Q,x),n:j+1},
+   contesto:{prova:L.prova.id,tentativo:tent,extra:L.extra}});});
+  traccia({verbo:'finito',attivita:'prova',oggetto:'prova.'+L.prova.id,risultato:{punti:Math.round(pt*100)/100,giuste:ok,sbagliate:ko,bianche:bl,quesiti:L.slots.length,
+   secondi:sec,scaduto:!!late,aree:Object.fromEntries([...per.entries()].map(([k,v])=>[k,{giuste:v.ok,sbagliate:v.ko,bianche:v.b}]))},contesto:{prova:L.prova.id,tentativo:tent,extra:L.extra}});
+ }catch(e){}
  if(ok)P.gain(ok*Rs.xp_giusta,false);
  const u=U(),h=u.prove[L.prova.id]||(u.prove[L.prova.id]=[]);h.push({d:P.today(),pt:Math.round(pt*100)/100,n:L.slots.length,ok,ko,bl,sec,extra:L.extra});u.prove[L.prova.id]=h.slice(-20);
  queue.add({module:'percorso',mode:'simulazione',score:ok,total:L.slots.length,xp:Math.max(0,S.xp-L.xp0)});
@@ -203,7 +212,7 @@ function results(L){
 /* ---------- clic ---------- */
 export function ammClick(L,a,b){
  if(a==='aextra'){L.extra=+b.value||0;return;}
- if(a==='ago'){const sec=L.prova.sec*(1+L.extra/100);L.dur=sec*1000;L.end=Date.now()+L.dur;L.screen='q';L.i=0;L.at=0;}
+ if(a==='ago'){traccia({verbo:'iniziato',attivita:'prova',oggetto:'prova.'+L.prova.id,contesto:{prova:L.prova.id,extra:L.extra}});const sec=L.prova.sec*(1+L.extra/100);L.dur=sec*1000;L.end=Date.now()+L.dur;L.screen='q';L.i=0;L.at=0;}
  else if(L.screen==='end'){
   if(a==='aagain'){if(!startAmm(L.prova.id))return;}
   else if(a==='asat'){const sat=P.satById(b.dataset.id);app.L=null;stopT();return exitTo(sat);}

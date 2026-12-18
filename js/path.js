@@ -14,6 +14,7 @@ import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
 import {startLesson,startReview,startExam,renderLesson,lessonClick,lessonSubmit,setLessonExit,nomeStruttura} from './lezione.js';
 import {startSim,simInfo,setSimExit} from './simulazione.js';
+import {traccia} from './eventi.js';
 import {startAmm,prove,ultima,setAmmExit,LINK_UFFICIALE} from './ammissione.js';
 import * as ST from './studia.js';
 import {VP,vpLoad,vpPer,prezzoHtml,openAcquisto,acqLoad} from './acquisti.js'; // v0.217.0: prezzi e acquisto nella vetrina
@@ -391,7 +392,7 @@ async function apriLeggi(sat){
  else if(L.registrazione)reg={testo:L.registrazione,url:null,nota:'Arriva dopo la lezione dal vivo.'};
  const ps=P.passi(sat)[0],okP=!!ps&&P.stepOpen(sat,ps)&&!P.passoCal(sat,ps)&&ps.tipo!=='progetto'&&P.usable(ps).length>0;
  const avvio=ps?{ok:okP,testo:`${P.stepDone(ps)?'Ripeti':'Inizia'} il passo 1: ${ps.nome}`,nota:P.passoCal(sat,ps)?`Il passo 1 si apre ${apreTxt(P.passoCal(sat,ps))}.`:'Il passo 1 non è ancora disponibile.'}:null;
- openCarosello({titolo:sat.nome,schede:L.sezioni,nota:'da verificare',registrazione:reg,avvio,video:statoVideo,risposta:rispostaVideo,
+ openCarosello({titolo:sat.nome,sat:sat.id,schede:L.sezioni,nota:'da verificare',registrazione:reg,avvio,video:statoVideo,risposta:rispostaVideo,
   fine:()=>{S.visti=S.visti||{};if(!S.visti[sat.id]){S.visti[sat.id]={g:P.percorsoId(),t:new Date().toISOString()};save();}},
   onAvvio:()=>{if(ui.s===sat.id&&okP)go(sat,ps,'lezione');else renderPath();},
   close:()=>{renderPath();$('panel').querySelector('[data-p=leggi]')?.focus({preventScroll:true});}});
@@ -431,7 +432,7 @@ async function apriReel(){
 const shortTxt=t=>Number.isFinite(t)?apreTxt(t).replace(/ alle .*/,''):'quando sarà fissata la data';
 const satsLez=n=>{const o=[];for(const c of P.corsi())for(const p of P.pianeti(c))for(const s of P.satelliti(p,c))if(+s.lezione===n)o.push(s.nome);return o;};
 const titLez=l=>l.titolo||satsLez(l.numero).join(' · ');
-const extA=(u,t,cls)=>`<a class="btn ${cls||''}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t} <span aria-hidden="true">↗</span><span class="sr"> (si apre fuori dall'app)</span></a>`;
+const extA=(u,t,cls,tr)=>`<a class="btn ${cls||''}" href="${esc(u)}"${tr?` data-tr="${esc(tr)}"`:''} target="_blank" rel="noopener noreferrer">${t} <span aria-hidden="true">↗</span><span class="sr"> (si apre fuori dall'app)</span></a>`;
 function lezioneCard(){
  const L=lezioniDi(P.percorsoId());if(!L.length)return {html:'',vicina:false};
  const net=online(),lm=+P.R().calendario?.link_minuti_prima||30,doc=L.some(l=>l.docente);
@@ -440,14 +441,14 @@ function lezioneCard(){
  let b='';
  if(next){const live=fase(next)==='live',t=titLez(next);
   b+=`<h2 id="lzh">${live?'🔴 ':''}Lezione ${next.numero}${t?`: ${esc(t)}`:''}</h2><p class="lzq">📅 ${esc(quandoTxt(next))}</p>${next.nota?`<p class="mut">${esc(next.nota)}</p>`:''}`;
-  if(live)b+=next.link_live?extA(next.link_live,'🎥 Collegati alla lezione','acc'):!net?'<p class="mut">📶 Serve la connessione per collegarti.</p>':
+  if(live)b+=next.link_live?extA(next.link_live,'🎥 Collegati alla lezione','acc','live:'+next.numero):!net?'<p class="mut">📶 Serve la connessione per collegarti.</p>':
    `<p class="mut">${next.live?'Il link della lezione sta arrivando.':'Il docente non ha ancora inserito il link della lezione.'}</p><button class="btn alt" data-p="calr">↻ Aggiorna</button>`;
   else b+=next.docente&&next.link_live?extA(next.link_live,'🎥 Link della lezione (lo vedi perché sei docente)','alt'):`<p class="mut">Il pulsante «Collegati» compare qui ${lm} minuti prima dell'inizio.</p>`;
   b+=`<button class="btn alt" data-p="ics" data-id="${esc(next.classe+':'+next.numero)}">🗓 Aggiungi al calendario</button>`;
  }else b+=`<h2 id="lzh">${past.length?'Le lezioni dal vivo sono finite':'Le date delle lezioni non sono ancora fissate'}</h2>`;
- if(reg){const t=titLez(reg);b+=`<div class="lzreg"><p><b>🎬 Registrazione della lezione ${reg.numero}</b>${t?` · ${esc(t)}`:''}</p>${reg.link_registrazione?extA(reg.link_registrazione,'Guarda la registrazione'):`<p class="mut">${net?'La registrazione arriva qui dopo la lezione.':'📶 Serve la connessione per guardarla.'}</p>`}</div>`;}
+ if(reg){const t=titLez(reg);b+=`<div class="lzreg"><p><b>🎬 Registrazione della lezione ${reg.numero}</b>${t?` · ${esc(t)}`:''}</p>${reg.link_registrazione?extA(reg.link_registrazione,'Guarda la registrazione','','registrazione:'+reg.numero):`<p class="mut">${net?'La registrazione arriva qui dopo la lezione.':'📶 Serve la connessione per guardarla.'}</p>`}</div>`;}
  const fut=L.filter(l=>fase(l)==='prima'||fase(l)==='live').length;
- const row=l=>{const f=fase(l),t=titLez(l);return `<li class="lz-${f}"><b>${l.numero}.</b> ${esc(t||'Lezione')} <small class="mut">· ${esc(quandoTxt(l))}${f==='live'?' · in corso':f==='finita'?' · fatta':''}</small>${f==='finita'&&l.link_registrazione?` ${extA(l.link_registrazione,'Registrazione','alt lzr')}`:''}</li>`;};
+ const row=l=>{const f=fase(l),t=titLez(l);return `<li class="lz-${f}"><b>${l.numero}.</b> ${esc(t||'Lezione')} <small class="mut">· ${esc(quandoTxt(l))}${f==='live'?' · in corso':f==='finita'?' · fatta':''}</small>${f==='finita'&&l.link_registrazione?` ${extA(l.link_registrazione,'Registrazione','alt lzr','registrazione:'+l.numero)}`:''}</li>`;};
  const ni=next&&Date.parse(next.inizio),vicina=!!next&&(fase(next)==='live'||ni-ora()<864e5);
  return {vicina,html:`<div class="card info lezcard" aria-labelledby="lzh"><div class="kick">${next?'Prossima lezione dal vivo':'Lezioni dal vivo'}${doc?' · sei docente: vedi sempre i link':''}</div>${b}
   <details class="lzall"><summary>Tutte le lezioni (${L.length})</summary><ol class="lzl">${L.map(row).join('')}</ol>${fut>1?`<button class="btn alt" data-p="ics">🗓 Aggiungi tutte al calendario (${fut})</button>`:''}</details></div>`};
@@ -835,6 +836,7 @@ function glossary(){
 
 /* ---------- clic e scelte ---------- */
 export function pathClick(e){
+ {const tr=e.target.closest('a[data-tr]');if(tr){const [k,n]=tr.dataset.tr.split(':');traccia({verbo:'aperto',attivita:k==='live'?'live':'registrazione',oggetto:'lezione:'+n});return;}} // v0.237.0: link della live e della registrazione
  if(app.L){const f=e.target.closest('form');if(!f)lessonClick(e);return;}
  const b=e.target.closest('[data-p]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;
  e.preventDefault();

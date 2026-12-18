@@ -13,6 +13,7 @@ import {app,S,onBeforeSave,onBump,ymd} from './state.js';
 import {fleetGain,fleetContrib,fleetXp} from './flotta.js';
 import {flaggedIds} from './segnala.js';
 import {vedoRiservato,riservatoNo,aggiornaMarchio,vistaEnte} from './enti.js';
+import {corsoSbloccato} from './sblocchi.js';
 
 export const R=()=>app.REGOLE;
 export const ready=()=>!!(app.MAPPA&&app.REGOLE&&app.PERCORSO&&app.LEZ&&app.MODS.corpo);
@@ -34,7 +35,8 @@ let CUR='';
 const corsoEv=()=>{try{window.dispatchEvent(new Event('dextera-corso'));}catch(e){}};
 export const setCorso=id=>{const was=CUR;CUR=id||'';if(was!==CUR)corsoEv();};
 // corso aperto: quello scelto nella scheda Percorso, altrimenti il primo dei corsi scelti in «Cosa studi?», poi quello del percorso
-export const corso=()=>{const L=corsi();return L.find(c=>c.id===CUR)||L.find(c=>isMine(c)&&S.studio?.corsi?.length)||L.find(c=>c.id===app.PERCORSO.corso)||L[0]||corpoCorso();};
+// v0.226.0: un sistema a pagamento a parte non ancora sbloccato (corsoChiuso) non diventa il corso aperto: si apre la sua scheda d'acquisto (path.js)
+export const corso=()=>{const T=corsi(),A=T.filter(c=>!corsoChiuso(c)),L=A.length?A:T;return L.find(c=>c.id===CUR)||L.find(c=>isMine(c)&&S.studio?.corsi?.length)||L.find(c=>c.id===app.PERCORSO.corso)||L[0]||corpoCorso();};
 
 /* ---------- «Cosa studi?» e percorsi (fase 6) ----------
    S.studio {percorso, corsi: [id], t, u} (u = da inviare alla tabella dextera_studio). Il percorso scelto (un file di content/percorsi/,
@@ -78,6 +80,10 @@ export const vetrinaCat=()=>{const C=app.PCAT||[],V=vistaEnte(),ids=V?V.vetrina:
 // l'ente non offre nessuna galassia da aprire (es. sul suo dominio senza account): l'Universo mostra solo la vetrina e l'invito ad accedere
 export const nessunaGalassia=()=>!!vistaEnte()&&!percorsiCat().some(x=>x.ok);
 // nome di una galassia anche se non si offre (classifiche, badge)
+/* v0.226.0 (Corso Standard ABA, fase 2): sistemi della galassia aperta che si comprano a parte (voce del catalogo «corsi_a_pagamento»,
+   es. il Livello 1 di aba-test-docente). Chiusi finché il server non dice che sono sbloccati (sblocchi.js); lo staff vede tutto. */
+export const aPagamento=c=>{const L=catDi(percorsoId()).corsi_a_pagamento;return !!c&&Array.isArray(L)&&L.includes(c.id);};
+export const corsoChiuso=c=>aPagamento(c)&&!corsoSbloccato(c.id);
 export const nomeGalassia=id=>app.PCAT?.find(x=>x.id===id)?.nome||(id==='base'?'Percorso completo':id);
 // corsi giocabili di un percorso qualsiasi (per la scelta, prima di aprirlo)
 export function corsiDi(pid){const P0=app.PERCORSI?.[pid];if(!P0)return [];const ns=new Map(P0.nodi.map(n=>[n.id,n]));

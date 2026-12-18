@@ -75,7 +75,7 @@ async function compra(o,b){
  b.disabled=true;say('');b.textContent='Apro il pagamento…';
  const {data,error}=await A.sb.rpc('dextera_acquista',{p_offerta:o.id});
  if(error||!data||!data.rata){b.disabled=false;b.textContent='Acquista · '+prezzo(o);say(ERR[error&&error.hint]||'Non riesco a preparare l\'acquisto: riprova tra poco.');if(error&&error.hint==='dextera_pagata')acqLoad(true);return;}
- try{localStorage.setItem(SEGNO,JSON.stringify({rata:data.rata,t:o.nome,at:Date.now(),perc:o.vetrina?o.percorso:null}));}catch(e){}
+ try{localStorage.setItem(SEGNO,JSON.stringify({rata:data.rata,t:o.nome,at:Date.now(),perc:o.vetrina?o.percorso:null,corso:o.corso||null}));}catch(e){} // v0.226.0: corso = sistema a pagamento a parte (sblocchi.js)
  IS.err='';await iscrPaga(data.rata); // va sulla pagina di Stripe; se non ci va, IS.err dice perché
  setTimeout(()=>{if(document.visibilityState==='visible'&&IS.err){b.disabled=false;b.textContent='Acquista · '+prezzo(o);say(IS.err);}},400);
 }

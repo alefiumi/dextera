@@ -17,6 +17,7 @@ import {startSim,simInfo,setSimExit} from './simulazione.js';
 import {startAmm,prove,ultima,setAmmExit,LINK_UFFICIALE} from './ammissione.js';
 import * as ST from './studia.js';
 import {VP,vpLoad,vpPer,prezzoHtml,openAcquisto,acqLoad} from './acquisti.js'; // v0.217.0: prezzi e acquisto nella vetrina
+import {offerteCorso,loadSblocchi} from './sblocchi.js'; // v0.226.0: sistemi a pagamento a parte
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,7 +175,11 @@ export function renderPath(){
  if(!S.studio)return studioScreen(); // «Cosa studi?» alla prima apertura (fase 6)
  const rw=P.checkProgress();if(rw.length){save();head();toast(rwText(rw));}
  // il corso aperto segue il satellite (aperto dalla Palestra, dal ripasso o da un altro corso)
- const sat0=ui.lvl==='satellite'&&ui.s&&P.satById(ui.s);if(sat0&&P.corsoNav(sat0)!==P.corso()){ui.c=P.corsoNav(sat0).id;P.setCorso(ui.c);keep();}
+ // v0.226.0: sistema a pagamento a parte non sbloccato (toccato nella galassia, o un suo satellite aperto da altrove): scheda d'acquisto
+ const sat0=ui.lvl==='satellite'&&ui.s&&P.satById(ui.s);
+ {const lk=ui.lock?P.corsi().find(c=>c.id===ui.lock):sat0&&P.corsoChiuso(P.corsoNav(sat0))?P.corsoNav(sat0):null;
+  if(lk&&P.corsoChiuso(lk)){if(ui.lvl==='satellite')ui.lvl='universo';ui.lock=lk.id;return lockScreen(lk);}ui.lock='';}
+ if(sat0&&P.corsoNav(sat0)!==P.corso()){ui.c=P.corsoNav(sat0).id;P.setCorso(ui.c);keep();}
  aggiornaContestoBattute(); // v0.190.0: galassia o ente cambiati → le battute della loro variante
  const g=P.guide(),C=P.corso();
  const sat=ui.s&&P.satById(ui.s),pl=ui.p&&P.pianeti().find(p=>p.id===ui.p);
@@ -406,6 +411,27 @@ function schedaHtml(t){if(typeof t!=='string'||!t.trim())return '';const out=[];
   if(ul){out.push(`<ul>${ul.join('')}</ul>`);ul=null;}if(l)out.push(`<p>${esc(l)}</p>`);}
  if(ul)out.push(`<ul>${ul.join('')}</ul>`);
  return `<div class="vscheda">${out.join('')}</div>`;}
+/* v0.226.0 (Corso Standard ABA, fase 2): sistema a pagamento a parte (es. il Livello 1) non ancora sbloccato. Che cosa contiene, l'offerta che
+   lo vende (🛒 Acquista se è ad acquisto immediato, altrimenti 🎓 Chiedi l'iscrizione), «Accedi o registrati» senza account. */
+function lockScreen(c){
+ const acc=!!account.user,O=offerteCorso(c.id),pl=P.pianeti(c),ns=pl.reduce((n,p)=>n+P.satelliti(p,c).length,0);
+ const chi=c.livello?`Il Livello ${c.livello}`:'Questo sistema';
+ const off=o=>{const st=(o.metodi||[]).find(m=>m.metodo==='stripe'),oc=st?{...o,prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:o,buy=o.immediato&&st;
+  return `<div class="card info lkoff"><div class="kick">Offerta</div><h3>${esc(o.nome)}${o.anno?' '+esc(o.anno):''}</h3>${o.descrizione?`<p class="mut">${esc(o.descrizione)}</p>`:''}
+   <p class="vprezzo">${prezzoHtml(buy?oc:o)}${o.rate>1&&!buy?` <span class="mut">· in ${o.rate} rate</span>`:''}</p>
+   <div class="vlink">${buy?`<button class="btn acc" data-p="lacq" data-id="${esc(o.id)}" data-c="${esc(c.id)}" data-t="${esc(c.nome)}">🛒 Acquista · ${esc(prezzoTxt(oc.prezzo_cent))}</button>`:''}
+   <button class="btn${buy?'':' acc'}" data-p="viscr" data-off="${esc(o.id)}">🎓 ${buy?'Iscriviti in un altro modo':'Chiedi l\'iscrizione'}</button></div></div>`;};
+ $('panel').innerHTML=`<div class="path pv-chiuso"><div class="card info studio"><div class="dxhd">${dexImg('curioso',64)}<div><div class="kick">${esc(c.icona||'🪐')} Sistema · 🔒 si acquista a parte</div><h2 id="lkh" tabindex="-1">${esc(c.nome)}</h2></div></div>
+  <p><b>${esc(chi)} si acquista a parte</b>: è un'aggiunta di questa galassia. ${acc?'Quando lo hai, si apre qui da solo.':'Accedi con il tuo account: se lo hai già, si apre da solo.'}</p>
+  <p class="mut">Contiene ${pl.length} ${pl.length===1?'pianeta':'pianeti'} e ${ns} satelliti:</p>
+  <ul class="sl lkpl">${pl.map(p=>`<li>🪐 <b>${esc(p.nome)}</b> <small class="mut">· ${P.satelliti(p,c).length} satelliti</small></li>`).join('')}</ul>
+  ${acc?'':'<button class="btn acc" data-p="vlogin">Accedi o registrati</button>'}
+  ${acc&&!O.length?'<p class="mut">Per acquistarlo chiedi alla segreteria del tuo ente.</p>':''}</div>
+  ${acc?O.map(off).join(''):''}
+  <button class="btn alt" data-p="lockx">‹ Torna alla galassia</button></div>`;
+ const h=document.getElementById('lkh');if(h)try{h.focus({preventScroll:true});}catch(e){}
+}
+const prezzoTxt=c=>c?(c/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'Gratuito';
 // v0.192.0: l'ente non offre nessuna galassia da aprire (sul suo dominio senza account, se l'ente non mostra nulla senza registrazione)
 function vuotoScreen(){
  const acc=!!account.user,nome=window.dexMarchioAttivo?.()?.nome||'';
@@ -548,11 +574,11 @@ function universeSvg(bw=ubox[0],bh=ubox[1]){
  const g=([X,Y],inner,c)=>`<g transform="translate(${X} ${Y}) scale(${(k*Math.min(1.6,RM/(Rout(c)+9))).toFixed(3)})">${inner}</g>`;
  // segni (v0.117.0, al posto del cerchio intorno al corso aperto): 🚀 sul corso che stai studiando ora, un segnalibro sui corsi
  // scelti in «Cosa studi?»; grandezza fissa, in alto a destra del sole
- const mark=(c,[X,Y])=>{const cur=c===C,my=P.isMine(c)&&S.studio?.corsi?.length;if(!cur&&!my)return '';
+ const mark=(c,[X,Y])=>{const lk=P.corsoChiuso(c),cur=c===C&&!lk,my=!lk&&P.isMine(c)&&S.studio?.corsi?.length;if(!cur&&!my&&!lk)return '';
   const d=+(RM*k*.62).toFixed(1),r=+(Math.max(11,fs*1.05)).toFixed(1),x=+(X+d).toFixed(1),y=+(Y-d).toFixed(1);
-  return `<g class="umark${cur?' ucur':''}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${(y+r*.36).toFixed(1)}" text-anchor="middle" style="font-size:${(r*1.05).toFixed(1)}px">${cur?'🚀':'🔖'}</text></g>`;};
+  return `<g class="umark${cur?' ucur':''}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${(y+r*.36).toFixed(1)}" text-anchor="middle" style="font-size:${(r*1.05).toFixed(1)}px">${lk?'🔒':cur?'🚀':'🔖'}</text></g>`;};
  const sys=(c,p)=>{const pl=P.pianeti(c),ss=P.satelliti(null,c),lit=ss.filter(s=>P.lit(s)).length;
-  return `<a href="#" data-p="corso" data-id="${esc(c.id)}" role="button" aria-label="Sistema ${esc(c.nome)}: ${pl.length} pianeti, ${ss.length} satelliti, ${lit} accesi${c===C?', aperto':''}${P.isMine(c)&&S.studio?.corsi?.length?', tra i tuoi sistemi':''}"${c===C?' aria-current="true"':''}>
+  return `<a href="#" data-p="corso" data-id="${esc(c.id)}" role="button" aria-label="Sistema ${esc(c.nome)}${P.corsoChiuso(c)?' (si acquista a parte)':''}: ${pl.length} pianeti, ${ss.length} satelliti, ${lit} accesi${c===C?', aperto':''}${P.isMine(c)&&S.studio?.corsi?.length?', tra i tuoi sistemi':''}"${c===C?' aria-current="true"':''}>
   ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+9}" class="hit"/>${disc(c,true)}${sun(0,0,21,c)}`,c)}${mark(c,p)}${lab(c,p,P.isMine(c)?'lab big':'lab big dim',`${pl.length} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`)}</a>`;};
  // corso in arrivo: pianeti spenti (senza luce: non ha passi), si tocca per vedere il programma
  const arr=(c,p)=>`<a href="#" data-p="arrivo" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: in arrivo, ${c.pianeti.length} pianeti. Tocca per vedere il programma"${ui.arr===c.id?' aria-current="true"':''}>
@@ -712,7 +738,10 @@ export function pathClick(e){
  if(a==='mode'){ui.mode=b.dataset.v;}
  else if(a==='lvl'){ui.lvl=b.dataset.lvl;if(ui.lvl==='pianeta')ui.p=b.dataset.id;if(ui.lvl==='satellite'&&b.dataset.id)ui.s=b.dataset.id;}
  else if(a==='planet'){ui.lvl='pianeta';ui.p=b.dataset.id;}
- else if(a==='corso'){ui.c=b.dataset.id;P.setCorso(ui.c);ui.lvl='sistema';ui.arr='';}
+ else if(a==='corso'){const c=P.corsi().find(x=>x.id===b.dataset.id);if(c&&P.corsoChiuso(c)){ui.lock=c.id;ui.arr='';loadSblocchi(true);}else{ui.c=b.dataset.id;P.setCorso(ui.c);ui.lvl='sistema';ui.arr='';}}
+ else if(a==='lockx'){ui.lock='';ui.lvl='universo';}
+ else if(a==='lacq'){const o=offerteCorso(b.dataset.c).find(x=>x.id===b.dataset.id);if(!o)return;const st=(o.metodi||[]).find(m=>m.metodo==='stripe');
+  openAcquisto(o.id,b.dataset.t||o.nome,{...o,...(st?{prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:{}),vetrina:true,corso:b.dataset.c});return;}
  else if(a==='arrivo'){ui.arr=ui.arr===b.dataset.id?'':b.dataset.id;}
  else if(a==='arrx'){ui.arr='';}
  else if(a==='vlogin'){dispatchEvent(new CustomEvent('dextera-login'));return;}

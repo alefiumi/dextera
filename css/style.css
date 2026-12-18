@@ -1532,3 +1532,10 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 .leggi .lgs h3{font-size:1rem;margin:0 0 4px}
 .leggi .lgs p{margin:0 0 6px;line-height:1.5}
 .leggi .lgs.lunga{border-left:3px solid var(--acc);padding-left:10px}
+/* v0.226.0 (Corso Standard ABA, fase 2): scheda di un sistema a pagamento a parte (lockScreen in js/path.js) */
+.pv-chiuso{max-width:640px;margin:0 auto}
+.pv-chiuso .lkpl{margin:6px 0 12px}.pv-chiuso .lkpl li{padding:4px 0}
+.pv-chiuso .lkoff h3{margin:2px 0 6px}
+.pv-chiuso .vlink{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.pv-chiuso .vlink>.btn{flex:1 1 220px;min-height:48px;margin:0}
+.pv-chiuso>.btn.alt{display:block;margin:14px auto 0}

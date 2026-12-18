@@ -1025,7 +1025,7 @@ document.addEventListener('submit',async e=>{
  if(lmsSubmit(f)){e.preventDefault();return;}
  if(iscrSubmit(f)){e.preventDefault();return;}
  if(f.id==='vdform'||f.id==='vdpagf'||f.id==='vdppf'||f.id==='vdspf'){e.preventDefault();await venditeSubmit(f);return;} // v0.217.0, v0.218.0, v0.219.0, v0.220.0
- if(['epform','escomm'].includes(f.id)){e.preventDefault();await prodottiSubmit(f);return;} // v0.215.0
+ if(['epform','escomm','prcform'].includes(f.id)){e.preventDefault();await prodottiSubmit(f);return;} // v0.215.0
  if(entiSubmit(f)){e.preventDefault();return;}
  if(docSubmit(f)){e.preventDefault();return;}
  if(f.id==='cerca'&&V.g2){e.preventDefault();const q=f.q.value.trim();if(q.length===1){status(HINT.dextera_ricerca,true);return;}utentiSubmit(f);return;}
@@ -1061,7 +1061,7 @@ document.addEventListener('click',async e=>{
  if(a.startsWith('is')){e.preventDefault();await iscrClick(a,b);return;}
  if(a.startsWith('vd')){e.preventDefault();await venditeClick(a,b);return;} // v0.217.0
  if((a==='esub'||a==='eopen')&&b.closest('#nav')){V.menu=false;if(V.tab!=='enti'){V.tab='enti';V.back=[];savePref();if(a==='esub')render();}} // v0.207.0: sezioni dell'ente nel menu
- if(['esconn','esagg','esscol','epedit','epdel','epcancel','prente'].includes(a)){e.preventDefault();await prodottiClick(a,b);return;} // v0.215.0
+ if(['esconn','esagg','esscol','epedit','epdel','epcancel','prente','prcorsi','prcclose'].includes(a)){e.preventDefault();await prodottiClick(a,b);return;} // v0.215.0
  if(/^e[a-z]/.test(a)&&await entiClick(a,b)){e.preventDefault();return;}
  if(a.startsWith('dc')){e.preventDefault();await docClick(a,b);return;}
  if(a.startsWith('sg')){e.preventDefault();if(await segrClick(a)===true&&V.g2)loadUtenti();return;}

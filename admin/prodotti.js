@@ -10,6 +10,7 @@
 let H=null; // {V, esc, render, status, say, errText, goTab}
 export const initProdotti=h=>{H=h;};
 export const SQL_PROD='supabase/migrations/20270202090000_dextera_enti_stripe_prodotti.sql';
+export const SQL_CORSI='supabase/migrations/20270209090000_dextera_corsi_prodotto.sql'; // v0.226.0: «Sblocca i sistemi»
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 const HINT={dextera_prodotto:'Prodotto non valido: nome da 1 a 80 caratteri.',dextera_prodotto_corso:'Il corso intero deve essere una materia dell\'ente.',
  dextera_prodotto_ente:'Questo prodotto è di un altro ente.',dextera_prodotto_usato:'Il prodotto è usato da un\'offerta: prima togli il prodotto dall\'offerta o archiviala.',
@@ -18,7 +19,7 @@ const HINT={dextera_prodotto:'Prodotto non valido: nome da 1 a 80 caratteri.',de
  dextera_stripe_chiave:'Sul server manca la chiave di Stripe: chiedi all\'autore di Dextera.',dextera_stripe_stato:'Il collegamento è scaduto o è stato aperto da un altro account: riprova con «Collega Stripe».',
  dextera_stripe_doppio:'Questo account Stripe è già collegato a un altro ente.',dextera_stripe_nessuno:'Nessun account Stripe collegato.',dextera_stripe:'Stripe non ha risposto come previsto: riprova tra poco.',
  dextera_commissione:'Commissione non valida: da 0 a 50 (%).',dextera_superadmin:'Lo può fare solo il super amministratore.',dextera_troppi:'Troppi tentativi: riprova tra un\'ora.',
- dextera_contratto_funzione:'Gli incassi sono spenti nel contratto dell\'ente.'};
+ dextera_contratto_funzione:'Gli incassi sono spenti nel contratto dell\'ente.',dextera_corsi_pagamento:'Sistemi non validi: al massimo 20.'};
 const errP=e=>missing(e)?'Sul server manca il file '+SQL_PROD+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.215.0).':HINT[e?.hint]||HINT[e?.errore]||H.errText(e);
 const slug=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const euro=n=>(Number(n)||0).toLocaleString('it-IT',{maximumFractionDigits:2});
@@ -29,6 +30,7 @@ export async function loadProdotti(loadStudia){
  V.stEnte=null;
  const [r]=await Promise.all([V.sb.rpc('dextera_admin_prodotti'),loadStudia().catch(()=>{})]);
  if(r.error)V.prod.err=errP(r.error);else{V.prod.err='';V.prod.list=r.data||[];V.prod.enti=Object.fromEntries((r.data||[]).map(p=>[p.id,p]));}
+ if(!V.prod.corsi)try{const m=await (await fetch('../content/mappa.json',{cache:'no-cache'})).json();V.prod.corsi=(m.corsi||[]).map(c=>({id:c.id,nome:c.nome,icona:c.icona||''}));}catch(e){V.prod.corsi=[];}
  if(V.tab==='prod')H.render();
 }
 export function prodottiHtml(prodHtml){
@@ -47,9 +49,26 @@ export function prodottiHtml(prodHtml){
   <p class="small mut">Un prodotto è ciò che si vende o si regala: sblocca i contenuti a pagamento che lo indicano (testi e video di 📚 Studia, pacchetti), oppure tutti quelli di un corso. Si usa nelle offerte di 🎓 Iscrizioni (con l'iscrizione pagata arriva l'accesso) o si dà a mano nella scheda della persona. Gli enti hanno i loro prodotti, per le loro offerte.</p>
   ${P.err?`<p class="msg err">${esc(P.err)}</p>`:''}${sel}</div>
  ${f==='tutti'||f==='dx'?prodHtml(p=>!E[p.id]?.ente):''}
+ ${sbloccaHtml(f)}
  ${(f==='tutti'&&enti.length)||(f!=='dx'&&f!=='tutti')?`<div class="box" aria-labelledby="pre-t"><h2 id="pre-t">Prodotti degli enti</h2>
   <p class="small mut">Li crea lo staff dell'ente (con il permesso dei pagamenti) nella sua scheda → 🏷 Prodotti; si usano solo nelle offerte del loro ente.</p>
   ${(f==='tutti'?enti:enti.filter(([id])=>id===f)).map(([id,g])=>`<h3>${esc(g.nome)}</h3>${lista(g.list)}<div class="row"><button class="btn" data-a="prente" data-id="${esc(id)}">🏢 Apri i prodotti dell'ente →</button></div>`).join('')}</div>`:''}`;
+}
+/* v0.226.0 (Corso Standard ABA, fase 2): «Sblocca i sistemi» di un prodotto (products.corsi). Un sistema scelto in una galassia come «a
+   pagamento a parte» (🌌 Universo → «A chi si offre…») si apre a chi ha un accesso valido a un prodotto che lo sblocca (es. il Livello 1 di
+   aba-test-docente: offerta «Livello 1» dell'ente con questo prodotto). Li sceglie il super amministratore. */
+function sbloccaHtml(f){
+ const V=H.V,esc=H.esc,P=V.prod,L=(P.list||[]).filter(p=>f==='tutti'||(f==='dx'?!p.ente:p.ente===f)),C=P.corsi||[],nome=id=>{const c=C.find(x=>x.id===id);return c?(c.icona?c.icona+' ':'')+c.nome:id;};
+ if(!P.list)return '';
+ if(P.list.length&&!P.list.some(p=>Array.isArray(p.corsi)))return `<div class="box"><h2>🔓 Sblocca i sistemi</h2><p class="small mut">Per scegliere i sistemi che un prodotto sblocca serve il file ${esc(SQL_CORSI)}: l'autore lo applica dallo SQL Editor dopo aver pubblicato l'app 0.226.0.</p></div>`;
+ return `<div class="box" aria-labelledby="prc-t"><h2 id="prc-t">🔓 Sblocca i sistemi</h2>
+  <p class="small mut">Un sistema di una galassia può essere «a pagamento a parte» (🌌 Universo → «A chi si offre…» della galassia): resta col lucchetto finché la persona non ha un accesso valido a un prodotto che lo sblocca. Qui scegli quali sistemi sblocca ogni prodotto; poi lo usi in un'offerta (🎓 Iscrizioni o 🎓 Offerte dell'ente). Lo staff vede sempre tutto.</p>
+  ${L.length?`<ul class="list">${L.map(p=>`<li class="item"><span><b>${esc(p.nome)}</b> <code class="small">${esc(p.id)}</code>${p.ente?' <span class="small mut">· '+esc(p.ente_nome||p.ente)+'</span>':''}<br><span class="small">${(p.corsi||[]).length?'Sblocca: '+p.corsi.map(c=>esc(nome(c))).join(', '):'<span class="mut">Nessun sistema</span>'}</span></span>
+   ${V.super?`<div class="row"><button class="btn" data-a="prcorsi" data-id="${esc(p.id)}" aria-expanded="${P.cedit===p.id}">Sblocca i sistemi…</button></div>`:''}</li>
+   ${P.cedit===p.id?`<li><form id="prcform" class="inset" data-id="${esc(p.id)}" novalidate><fieldset class="f"><legend>Sistemi che «${esc(p.nome)}» sblocca</legend>
+    <div class="prcck">${C.map(c=>`<label class="ck"><input type="checkbox" name="corsi" value="${esc(c.id)}"${(p.corsi||[]).includes(c.id)?' checked':''}> ${esc(nome(c.id))} <code class="small">${esc(c.id)}</code></label>`).join('')}</div></fieldset>
+    <div class="row"><button class="btn acc">Salva</button><button type="button" class="btn" data-a="prcclose">Annulla</button></div></form></li>`:''}`).join('')}</ul>`:'<p class="mut">Nessun prodotto.</p>'}
+  ${V.super?'':'<p class="small mut">I sistemi di un prodotto li sceglie il super amministratore.</p>'}</div>`;
 }
 export function prodottiChange(t){
  if(t.id!=='prodf')return false;
@@ -132,6 +151,8 @@ export async function stripeRitorno(){
 export async function prodottiClick(a,b){
  const V=H.V,id=b.dataset.id;
  if(a==='prente'){await H.goTab('enti',{ente:id,sub:'prod',link:true});return true;}
+ if(a==='prcorsi'){V.prod.cedit=V.prod.cedit===id?null:id;H.render();document.querySelector('#prcform input')?.focus();return true;}
+ if(a==='prcclose'){const was=V.prod.cedit;V.prod.cedit=null;H.render();document.querySelector(`[data-a=prcorsi][data-id="${CSS.escape(was||'')}"]`)?.focus();return true;}
  if(a==='esconn'){b.disabled=true;H.status('Apro Stripe…');
   const r=await invoca({azione:'inizia',ente:id,ritorno:location.href});
   if(r.err){b.disabled=false;H.status(r.err,true);return true;}
@@ -162,6 +183,13 @@ export async function prodottiSubmit(f){
   const {data,error}=await V.sb.rpc('dextera_ente_prodotto_salva',{p_ente:en,p_id:id,p_nome:nome,p_corso:f.corso.value||null});
   if(error){H.status(errP(error),true);return true;}
   EP()[en]={prodotti:[],materie:[],...data,edit:null};H.render();H.say('Prodotto «'+nome+'» salvato.');document.querySelector('#epform [name=nome]')?.focus();return true;
+ }
+ if(f.id==='prcform'){
+  const id=f.dataset.id,corsi=[...f.querySelectorAll('input[name=corsi]:checked')].map(i=>i.value);
+  const {data,error}=await V.sb.rpc('dextera_admin_prodotto_corsi',{p_id:id,p_corsi:corsi});
+  if(error){H.status(missing(error)?'Sul server manca il file '+SQL_CORSI+'.':errP(error),true);return true;}
+  V.prod.list=data||[];V.prod.enti=Object.fromEntries(V.prod.list.map(p=>[p.id,p]));V.prod.cedit=null;H.render();
+  H.say(corsi.length?`Salvato: il prodotto sblocca ${corsi.length} ${corsi.length===1?'sistema':'sistemi'}.`:'Salvato: il prodotto non sblocca sistemi.');document.querySelector(`[data-a=prcorsi][data-id="${CSS.escape(id)}"]`)?.focus();return true;
  }
  if(f.id==='escomm'){
   const en=f.dataset.ente,v=Number(f.pct.value.replace(',','.').replace('%','').trim());

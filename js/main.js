@@ -13,6 +13,7 @@ import {wireSet,refreshSet,setSetHooks} from './impostazioni.js';
 import {checkBadges} from './badges.js';
 import {applyStudio,setStudio,repairTor,legacyFlush,legacyText,percorsoId} from './percorso.js';
 import {startEnti,enteAttivo,loadEnti} from './enti.js';
+import {loadSblocchi,setSblocchiRedraw} from './sblocchi.js';
 import {setContestoBattute} from './dex-battute.js';
 import {wireSocial,socialAccountChanged,renderSocial} from './social.js';
 import {wireGruppi,setGruppiHooks} from './gruppi.js';
@@ -116,8 +117,13 @@ try{
  setOnPagato(async rata=>{let s=null;try{s=JSON.parse(localStorage.getItem(ACQ_SEGNO)||'null');}catch(e){}if(!s||s.rata!==rata)return;
   try{localStorage.removeItem(ACQ_SEGNO);}catch(e){}
   if(await refreshPacchetti(6000)&&app.MAPPA){applyPacchetti(app.UCBM,new Set(app.MAPPA.corsi.map(x=>x.id)));fillPacchetti();}
+  if(s.corso){await loadSblocchi(true);setTab('path');toast(`🔓 «${String(s.t||'').slice(0,80)}» è tuo: il sistema si è aperto nella galassia.`,8000);return;} // v0.226.0: sistema a pagamento a parte
   if(s.perc){await loadEnti(true);setTab('path');toast(`🔓 «${String(s.t||'').slice(0,80)}» è tuo: il corso si è aperto nell'Universo.`,8000);return;} // v0.217.0: galassia comprata dalla vetrina
   setTab('play');toast(`🔓 «${String(s.t||'').slice(0,80)}» è tuo: lo trovi qui nella Palestra.`,8000);});
+ // v0.226.0 (sblocchi.js): sistemi a pagamento a parte (Livello 1 del Corso Standard ABA); si rileggono con l'account, la rete e il ritorno in primo piano
+ setSblocchiRedraw(()=>{if(app.tab==='path'&&!app.L)renderPath();});loadSblocchi(true);
+ {let uid=account.user?.id||null;addAccountListener(()=>{const u=account.user?.id||null;if(u===uid)return;uid=u;loadSblocchi(true);if(app.tab==='path'&&!app.L)renderPath();});}
+ addEventListener('online',()=>loadSblocchi());document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadSblocchi();});
  // enti (v0.176.0, enti.js): percorsi riservati visibili e link d'ingresso ?ente=<codice>. Entrando in un ente con una sola galassia la si apre
  // v0.190.0: battute di DEX per galassia ed ente (le varianti valgono dopo che enti e galassia sono noti)
  setContestoBattute(()=>({gal:S.studio?.percorso?percorsoId():'',ente:enteAttivo()}));

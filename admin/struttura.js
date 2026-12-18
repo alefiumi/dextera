@@ -385,6 +385,7 @@ function leggi(form){
  const E=S().edit,f=E.f,el=form.elements;
  if(E.kind){dqLeggi(form);return;}
  if(E.amb==='catalogo'){if(el.nome)f.nome=el.nome.value;if(el.descrizione)f.descrizione=el.descrizione.value;if(el.bozza)f.bozza=el.bozza.checked;if(el.nascosto)f.nascosto=el.nascosto.checked;if(el.riservato)f.riservato=el.riservato.checked;if(el.solo_enti)f.solo_enti=el.solo_enti.checked;if(el.vetrina)f.vetrina=el.vetrina.checked;if(el.scheda)f.scheda=el.scheda.value;if(el.link_info)f.link_info=el.link_info.value;if(el.link_iscrizione)f.link_iscrizione=el.link_iscrizione.value;if(el.link_info_testo)f.link_info_testo=el.link_info_testo.value;if(el.link_iscrizione_testo)f.link_iscrizione_testo=el.link_iscrizione_testo.value;if(el.modello)f.modello=el.modello.checked;
+  if(form.querySelector('input[name=cpp]'))f.corsi_a_pagamento=[...form.querySelectorAll('input[name=cpp]:checked')].map(i=>i.value);
   if(el.part)f.part=el.part.value;if(el.s_nome)f.s_nome=el.s_nome.value;if(el.s_unita)f.s_unita=Number(el.s_unita.value);if(el.s_arg)f.s_arg=Number(el.s_arg.value);
   if(el.id){f.id=el.id.value.trim();}if(el.ente)f.ente=el.ente.value;if(el.gsrc)f.gsrc=el.gsrc.value;if(el.ordine)f.ordine=el.ordine.value===''?null:Number(el.ordine.value);return;}
  if(E.amb!=='mappa'){
@@ -757,15 +758,23 @@ function catForm(E,W){
  return `<form class="box" id="sxform" aria-labelledby="sxf-t" novalidate><h2 id="sxf-t" tabindex="-1">${E.copia?'Copia «'+esc(W.cat.find(c=>c.id===E.src)?.nome||E.src)+'» per un ente':E.nuovo?'Nuova galassia (percorso)':(uni?'Offerta di «':'Galassia «')+esc(f.nome||E.id)+'»'}</h2>
   <p class="small mut">${E.copia?'Nasce una galassia nuova dell\'ente, con le stesse materie, unità e argomenti; da lì in poi si cambia a parte. Le materie (corsi, domande) restano quelle della mappa, comuni alle due galassie.':E.nuovo?'Nasce vuota e nascosta a nessuno: dopo averla salvata, scegli le materie (Contenuti →), decidi a chi offrirla in 🌌 Universo e pubblica.':'Id '+esc(E.id)+(R?' · cambiata nella bozza':'')}</p>
   ${campi}
+  ${uni?pagamentoCampi(E,W):''}
   ${E.copia||E.id==='base'?'':vetrinaCampi(f)}
   <div class="row"><button class="btn acc" data-a="sxsave">Salva nella bozza</button><button type="button" class="btn" data-a="sxcancel">Annulla</button></div></form>`;
 }
+/* v0.226.0 (Corso Standard ABA, fase 2): sistemi della galassia che si comprano a parte (catalogo: corsi_a_pagamento). Nell'app restano col
+   lucchetto finché la persona non ha un accesso valido a un prodotto che li sblocca (🏷 Prodotti → «Sblocca i sistemi»); lo staff vede tutto. */
+function pagamentoCampi(E,W){const esc=H.esc,f=E.f,L=(W.p[E.id]?.nodi||[]).filter(n=>n.tipo==='corso'&&!n.genitore);
+ if(!L.length)return '';const on=f.corsi_a_pagamento||[];
+ return `<fieldset class="f"><legend>Sistemi a pagamento a parte</legend>
+  <p class="small mut">Chi apre la galassia vede questi sistemi con il lucchetto e l'invito ad acquistarli (per esempio il Livello 1 come aggiunta del corso). Si aprono con un prodotto che li sblocca (🏷 Prodotti → «Sblocca i sistemi») usato in un'offerta. Il Test di partenza resta aperto a tutti.</p>
+  ${L.map(n=>`<label class="ck"><input type="checkbox" name="cpp" value="${esc(n.id)}"${on.includes(n.id)?' checked':''}> ${esc(W.I.get(n.id)?.n.nome||n.id)}: a pagamento a parte</label>`).join('')}</fieldset>`;}
 const catF=x=>({ente:x?.ente||'',nome:x?.nome||'',descrizione:x?.descrizione||'',nascosto:!!x?.nascosto,riservato:!!x?.riservato,solo_enti:!!x?.solo_enti,vetrina:!!x?.vetrina,bozza:!!x?.bozza,ordine:x?.ordine??null,
- scheda:x?.scheda||'',link_info:x?.link_info||'',link_iscrizione:x?.link_iscrizione||'',link_info_testo:x?.link_info_testo||'',link_iscrizione_testo:x?.link_iscrizione_testo||'',modello:!!x?.modello});
+ scheda:x?.scheda||'',link_info:x?.link_info||'',link_iscrizione:x?.link_iscrizione||'',link_info_testo:x?.link_info_testo||'',link_iscrizione_testo:x?.link_iscrizione_testo||'',modello:!!x?.modello,corsi_a_pagamento:Array.isArray(x?.corsi_a_pagamento)?[...x.corsi_a_pagamento]:[]});
 // differenza dalla voce dei file: solo i campi cambiati (null = tolto); un percorso nuovo ha tutti i campi
 function catDati(id,f){
- const raw=F.catAll.find(x=>x.id===id),norm=(k,v)=>{if(typeof v==='string')v=v.trim();if(v===''||v==null||v===false)return undefined;return v;},d={};
- for(const k of ['nome','descrizione','nascosto','riservato','solo_enti','vetrina','bozza','ordine','ente','scheda','link_info','link_iscrizione','link_info_testo','link_iscrizione_testo','modello']){const v=norm(k,f[k]);if(raw){const r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))d[k]=v===undefined?null:v;}else if(v!==undefined)d[k]=v;}
+ const raw=F.catAll.find(x=>x.id===id),norm=(k,v)=>{if(typeof v==='string')v=v.trim();if(Array.isArray(v)&&!v.length)return undefined;if(v===''||v==null||v===false)return undefined;return v;},d={};
+ for(const k of ['nome','descrizione','nascosto','riservato','solo_enti','vetrina','bozza','ordine','ente','scheda','link_info','link_iscrizione','link_info_testo','link_iscrizione_testo','modello','corsi_a_pagamento']){const v=norm(k,f[k]);if(raw){const r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))d[k]=v===undefined?null:v;}else if(v!==undefined)d[k]=v;}
  return {raw,d};
 }
 async function catSave(id,f,msg){

@@ -11,13 +11,18 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 (da pubblicare; vedi «Corso Standard ABA»). Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione (vedi «Corso Standard ABA»). Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
 - Corso Standard ABA, fase 1 (v0.225.0, contenuti 54): dopo la pubblicazione, nel gestionale Struttura → «⬆ Importa galassie…» con
   `docs/corso-standard-aba/dextera-galassie-aba-test-docente.json` → «Sostituisci quella che c'è», poi «Pubblica»; controllare da un membro di
   ABA che la galassia mostri i 5 sistemi (vedi «Corso Standard ABA»).
+- Corso Standard ABA, fase 2 (v0.226.0): dopo la pubblicazione applicare `20270209090000_dextera_corsi_prodotto.sql`; nel gestionale
+  (super amministratore) 🏷 Prodotti → un prodotto del Livello 1 con «Sblocca i sistemi» → 🧠 Metodo di studio e memoria; offerta «Livello 1»
+  dell'ente 001 con quel prodotto (acquisto immediato o su richiesta); Universo → galassia `aba-test-docente` → «In Dextera…» / «A chi si
+  offre…» → «a pagamento a parte» su 🧠, poi «Pubblica». Da un membro di ABA con il solo Livello 2: 🧠 col lucchetto e «Acquista»; dopo il
+  pagamento si apre; da staff tutto aperto.
 - Pagamenti:
   1. Satispay in Sandbox: chiedere il codice di prova a Satispay, poi «Collega Satispay» e «Paga con Satispay» (passi sotto).
   2. PayPal in Sandbox: tutto pronto, manca solo la prova (passi sotto).
@@ -2264,6 +2269,20 @@ sessione «Revisione pedagogica e UX».
   nel passo giusto, tabella, 5 e 3 opzioni, «Leggi e guarda», Test di partenza, revisione).
   **Per l'autore, dopo la pubblicazione**: gestionale → Struttura → «⬆ Importa galassie…» → il file sopra → «Sostituisci quella che c'è» (toglie i
   13 nodi della copia della LUISS e mette i 58 nuovi; la casella delle materie può restare accesa: il file non ne ha) → «Pubblica».
+- **Fase 2, Livello 1 a pagamento a parte (v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql`, da applicare dopo la pubblicazione)**.
+  Il Livello 2 resta l'offerta che apre la galassia. Voce del catalogo: `corsi_a_pagamento` (sistemi che si comprano a parte; controllo aggiunto a
+  `private.nodo_valido` leggendone la definizione, `private.nodo_campi` riscritta: se si riapplica `20270204090000…` rieseguire questo); `products.corsi`
+  (text[], `corso` resta; vale anche per i contenuti di 📚 Studia, `private.sbloccato`); `dextera_miei_corsi_sbloccati()` (ponte su `interno`):
+  `{tutti, corsi, offerte}` (tutti = staff di Dextera o di un ente; corsi dagli accessi validi oggi; offerte aperte il cui prodotto sblocca sistemi);
+  `dextera_admin_prodotti` con `corsi`, `dextera_admin_prodotto_corsi(id, corsi)` (solo super). App: `js/sblocchi.js` (copia `dextera-sblocchi`
+  legata all'account; senza la funzione sul server nessun sistema chiuso, come la 0.225.0; ospite = chiuso), `P.aPagamento`/`P.corsoChiuso` in
+  `js/percorso.js` (un sistema chiuso non diventa il corso aperto), in `js/path.js` 🔒 sul sistema e `lockScreen()` («Il Livello 1 si acquista a
+  parte», contenuto, offerta con «🛒 Acquista» o «🎓 Chiedi l'iscrizione», «Accedi o registrati»; anche aprendo un suo satellite da fuori); dopo
+  l'acquisto `main.js` rilegge gli sblocchi (`corso` nel segno di `js/acquisti.js`). Il Test di partenza resta negli altri sistemi. Gestionale:
+  🏷 Prodotti → «🔓 Sblocca i sistemi» (`sbloccaHtml()` in `admin/prodotti.js`), «Sistemi a pagamento a parte» nel modulo «A chi si offre…» /
+  «In Dextera…» della galassia (`pagamentoCampi()` in `admin/struttura.js`). Prove nelle note della sessione: `corsi_prodotto_rls.mjs` (PGlite, 412,
+  sopra `satispay_rls.mjs`), `corsi_prodotto.mjs` (app, 22: ospite, solo L2, L2 + L1, staff, senza SQL, catalogo senza il campo),
+  `gestionale_corsi_prodotto.mjs` (12); `aba.mjs` della fase 1 passa (29).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

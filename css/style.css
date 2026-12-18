@@ -1539,3 +1539,20 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 .pv-chiuso .vlink{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .pv-chiuso .vlink>.btn{flex:1 1 220px;min-height:48px;margin:0}
 .pv-chiuso>.btn.alt{display:block;margin:14px auto 0}
+/* v0.228.0 (Corso Standard ABA, fase 4): riquadro «Prossima lezione» nella galassia e satelliti chiusi fino alla lezione dal vivo (js/path.js, js/calendario.js) */
+.lezcard h2{margin:2px 0 4px}
+.lezcard .lzq{font-weight:600;margin:0 0 8px}
+.lezcard>.btn,.lezcard .lzreg .btn,.lezcard .lzall>.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin:8px 0 0;text-decoration:none}
+.lezcard .lzreg{margin-top:12px;padding-top:10px;border-top:1px solid var(--line,rgba(127,127,127,.25))}
+.lezcard .lzreg p{margin:0 0 4px}
+.lezcard .lzall{margin-top:12px}
+.lezcard .lzall summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.lezcard .lzl{margin:4px 0 0;padding-left:0;list-style:none}
+.lezcard .lzl li{padding:6px 0;border-bottom:1px solid var(--line,rgba(127,127,127,.18));overflow-wrap:anywhere}
+.lezcard .lzl li.lz-live{font-weight:600}
+.lezcard .lzl .lzr{display:inline-flex;min-height:36px;padding:4px 10px;margin:4px 0 0;font-size:.85rem;text-decoration:none}
+.calsat{margin:8px 0;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--acc,#6c5ce7) 10%,transparent);font-size:.92rem}
+.calp{margin:4px 0 0}
+.srow.calchiuso .sn{opacity:.75}
+.lgchiuso p{margin:6px 0 0}
+.map text.calk{font-size:15px;pointer-events:none}

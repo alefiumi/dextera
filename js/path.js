@@ -9,7 +9,7 @@ import {ramiPubblicati,aggiornaContestoBattute} from './dex-battute.js';
 import {tourOpen} from './guida.js';
 import * as V from './dex-voce.js'; // DEX statico (Fase 1): segnaposto finché mancano i disegni
 import {$,toast} from './util.js';
-import {account} from './account.js';
+import {account,online} from './account.js';
 import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
 import {startLesson,startReview,startExam,renderLesson,lessonClick,lessonSubmit,setLessonExit,nomeStruttura} from './lezione.js';
@@ -18,6 +18,7 @@ import {startAmm,prove,ultima,setAmmExit,LINK_UFFICIALE} from './ammissione.js';
 import * as ST from './studia.js';
 import {VP,vpLoad,vpPer,prezzoHtml,openAcquisto,acqLoad} from './acquisti.js'; // v0.217.0: prezzi e acquisto nella vetrina
 import {offerteCorso,loadSblocchi} from './sblocchi.js'; // v0.226.0: sistemi a pagamento a parte
+import {lezioniDi,fase,apreTxt,quandoTxt,scaricaIcs,loadCalendario,ora} from './calendario.js'; // v0.228.0: lezioni dal vivo e sblocco per data
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -196,6 +197,8 @@ export function renderPath(){
  // nel satellite la mappa mostra il suo pianeta con il satellite evidenziato (sul telefono è nascosta: contano i passi)
  const mapBody=ui.mode==='elenco'?`<div class="lcard">${listHtml(g)}</div>`:`<div class="mapw">${ui.lvl==='universo'?universeSvg():ui.lvl==='sistema'?systemSvg(g):planetSvg(curP,g,ui.lvl==='satellite'?sat:null)}<div class="mapbar"><p class="maph" aria-hidden="true">${ui.lvl==='universo'?'Tocca un sistema per aprirlo':(ui.lvl==='sistema'?'Tocca un pianeta':'Tocca un satellite')+' · pizzica o trascina per esplorare'}</p>${zoomBar()}</div></div>`;
  const side=ui.lvl==='satellite'?satHtml(sat,g):infoHtml(g,curP);
+ // v0.228.0: «Prossima lezione» nella galassia e nel sistema; dalla vigilia (o durante la live) sopra «Continua»
+ const lz=ui.lvl==='universo'||ui.lvl==='sistema'?lezioneCard():{html:'',vicina:false};
  // pulsante Indietro: sale di un livello (nell'app installata su iPhone non c'è il tasto del browser)
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
  // v0.187.0 (chiesto dall'autore il 16/12/2026): sul telefono le briciole erano illeggibili («U… › Apparato mu… › Arto superi…»). Ora sul
@@ -210,7 +213,7 @@ export function renderPath(){
  // (CSS .pmain>.dxtalk): la mappa non si accorcia né scende. Nel satellite tutto resta nei riquadri a destra come prima.
  const dxAsk=V.parla()&&V.modo()==='copilota',dxBlock=dexGuida({...C,nome:ui.lvl==='universo'?galNome():ui.lvl==='pianeta'?curP.nome:ui.lvl==='satellite'?sat.nome:C.nome},dxAsk)+dxHtml,dxSide=ui.lvl==='satellite';
  $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa della galassia"><div class="phead">${back}${bc}${home}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
-  <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):topHtml(g)+side}${glossary()}</div></div>`;
+  <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):lz.vicina?lz.html+topHtml(g)+side:topHtml(g)+lz.html+side}${glossary()}</div></div>`;
  $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);dxVisto();
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
  // v0.137.0: in sistema e pianeta la riga sta sopra la mappa (sotto, sul telefono, restava fuori schermo); nel satellite in cima ai riquadri.
@@ -343,9 +346,41 @@ function arrSats(pl){
 // riquadro «Strategia» di un satellite (galassia LUISS): la procedura per quel tipo di quesito, con il metodo di eliminazione
 // Corso Standard ABA, fase 1: «Leggi e guarda» come riquadro semplice, schede una sotto l'altra (il carosello arriva nella fase 5 del piano)
 const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return '';const id='lg-'+esc(sat.id);
+ {const sc=P.satCal(sat);if(sc)return `<div class="card info strat leggi lgchiuso"><span class="kick">📖 Leggi e guarda</span><p class="mut">🔒 Si apre ${esc(apreTxt(sc))}, due giorni prima della lezione dal vivo: ${L.sezioni.length} schede da leggere prima della lezione.</p></div>`;} // v0.228.0
  return `<details class="card info strat leggi" open aria-labelledby="${id}"><summary><span class="kick" id="${id}">📖 Leggi e guarda</span> <small class="mut">${L.sezioni.length} schede · da verificare</small></summary>
   ${L.sezioni.map((z,i)=>`<section class="lgs${z.lunga?' lunga':''}" aria-label="Scheda ${i+1} di ${L.sezioni.length}"><h3>${esc(z.titolo)}</h3>${String(z.testo).split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</section>`).join('')}
   ${L.registrazione?`<p class="mut small">🎬 ${esc(L.registrazione)}: arriva dopo la lezione dal vivo.</p>`:''}</details>`;};
+/* v0.228.0 (Corso Standard ABA, fase 4, calendario.js): riquadro «Prossima lezione» nella galassia (livelli galassia e sistema), solo per chi è in
+   una classe della galassia aperta. «Collegati» quando il server dà il link (da 30 minuti prima alla fine), «Guarda la registrazione» dopo,
+   «Aggiungi al calendario» con un file .ics fatto nell'app (senza il link della live, che resta nell'app). */
+const shortTxt=t=>Number.isFinite(t)?apreTxt(t).replace(/ alle .*/,''):'quando sarà fissata la data';
+const satsLez=n=>{const o=[];for(const c of P.corsi())for(const p of P.pianeti(c))for(const s of P.satelliti(p,c))if(+s.lezione===n)o.push(s.nome);return o;};
+const titLez=l=>l.titolo||satsLez(l.numero).join(' · ');
+const extA=(u,t,cls)=>`<a class="btn ${cls||''}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t} <span aria-hidden="true">↗</span><span class="sr"> (si apre fuori dall'app)</span></a>`;
+function lezioneCard(){
+ const L=lezioniDi(P.percorsoId());if(!L.length)return {html:'',vicina:false};
+ const net=online(),lm=+P.R().calendario?.link_minuti_prima||30,doc=L.some(l=>l.docente);
+ const next=L.find(l=>{const f=fase(l);return f==='prima'||f==='live';}),past=L.filter(l=>fase(l)==='finita');
+ const reg=[...past].reverse().find(l=>l.registrazione||l.link_registrazione);
+ let b='';
+ if(next){const live=fase(next)==='live',t=titLez(next);
+  b+=`<h2 id="lzh">${live?'🔴 ':''}Lezione ${next.numero}${t?`: ${esc(t)}`:''}</h2><p class="lzq">📅 ${esc(quandoTxt(next))}</p>${next.nota?`<p class="mut">${esc(next.nota)}</p>`:''}`;
+  if(live)b+=next.link_live?extA(next.link_live,'🎥 Collegati alla lezione','acc'):!net?'<p class="mut">📶 Serve la connessione per collegarti.</p>':
+   `<p class="mut">${next.live?'Il link della lezione sta arrivando.':'Il docente non ha ancora inserito il link della lezione.'}</p><button class="btn alt" data-p="calr">↻ Aggiorna</button>`;
+  else b+=next.docente&&next.link_live?extA(next.link_live,'🎥 Link della lezione (lo vedi perché sei docente)','alt'):`<p class="mut">Il pulsante «Collegati» compare qui ${lm} minuti prima dell'inizio.</p>`;
+  b+=`<button class="btn alt" data-p="ics" data-id="${esc(next.classe+':'+next.numero)}">🗓 Aggiungi al calendario</button>`;
+ }else b+=`<h2 id="lzh">${past.length?'Le lezioni dal vivo sono finite':'Le date delle lezioni non sono ancora fissate'}</h2>`;
+ if(reg){const t=titLez(reg);b+=`<div class="lzreg"><p><b>🎬 Registrazione della lezione ${reg.numero}</b>${t?` · ${esc(t)}`:''}</p>${reg.link_registrazione?extA(reg.link_registrazione,'Guarda la registrazione'):`<p class="mut">${net?'La registrazione arriva qui dopo la lezione.':'📶 Serve la connessione per guardarla.'}</p>`}</div>`;}
+ const fut=L.filter(l=>fase(l)==='prima'||fase(l)==='live').length;
+ const row=l=>{const f=fase(l),t=titLez(l);return `<li class="lz-${f}"><b>${l.numero}.</b> ${esc(t||'Lezione')} <small class="mut">· ${esc(quandoTxt(l))}${f==='live'?' · in corso':f==='finita'?' · fatta':''}</small>${f==='finita'&&l.link_registrazione?` ${extA(l.link_registrazione,'Registrazione','alt lzr')}`:''}</li>`;};
+ const ni=next&&Date.parse(next.inizio),vicina=!!next&&(fase(next)==='live'||ni-ora()<864e5);
+ return {vicina,html:`<div class="card info lezcard" aria-labelledby="lzh"><div class="kick">${next?'Prossima lezione dal vivo':'Lezioni dal vivo'}${doc?' · sei docente: vedi sempre i link':''}</div>${b}
+  <details class="lzall"><summary>Tutte le lezioni (${L.length})</summary><ol class="lzl">${L.map(row).join('')}</ol>${fut>1?`<button class="btn alt" data-p="ics">🗓 Aggiungi tutte al calendario (${fut})</button>`:''}</details></div>`};
+}
+function calSatHtml(sat,ca){
+ const sc=P.satCal(sat),l=ca.lez;
+ return `<p class="calsat">🎓 <b>Lezione dal vivo ${l.numero}</b> · ${esc(quandoTxt(l))}${sc?`<br>🔒 Si apre ${esc(apreTxt(sc))}: due giorni prima della lezione il passo 1 e «Leggi e guarda», all'inizio della lezione i passi 2 e 3.`:''}</p>`;
+}
 const stratHtml=sat=>sat.strategia?`<details class="card info strat" open><summary><span class="kick">Strategia</span> <small class="mut">da verificare</small></summary>${String(sat.strategia).split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</details>`:'';
 // riga sulla luce del pianeta nel suo riquadro: a parole cosa dice il disegno
 function glowHtml(pl){
@@ -574,11 +609,11 @@ function universeSvg(bw=ubox[0],bh=ubox[1]){
  const g=([X,Y],inner,c)=>`<g transform="translate(${X} ${Y}) scale(${(k*Math.min(1.6,RM/(Rout(c)+9))).toFixed(3)})">${inner}</g>`;
  // segni (v0.117.0, al posto del cerchio intorno al corso aperto): 🚀 sul corso che stai studiando ora, un segnalibro sui corsi
  // scelti in «Cosa studi?»; grandezza fissa, in alto a destra del sole
- const mark=(c,[X,Y])=>{const lk=P.corsoChiuso(c),cur=c===C&&!lk,my=!lk&&P.isMine(c)&&S.studio?.corsi?.length;if(!cur&&!my&&!lk)return '';
+ const mark=(c,[X,Y])=>{const lk=P.corsoChiuso(c),cal=!lk&&P.corsoCal(c),cur=c===C&&!lk&&!cal,my=!lk&&!cal&&P.isMine(c)&&S.studio?.corsi?.length;if(!cur&&!my&&!lk&&!cal)return ''; // v0.228.0: 📅 = si apre con il calendario
   const d=+(RM*k*.62).toFixed(1),r=+(Math.max(11,fs*1.05)).toFixed(1),x=+(X+d).toFixed(1),y=+(Y-d).toFixed(1);
-  return `<g class="umark${cur?' ucur':''}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${(y+r*.36).toFixed(1)}" text-anchor="middle" style="font-size:${(r*1.05).toFixed(1)}px">${lk?'🔒':cur?'🚀':'🔖'}</text></g>`;};
+  return `<g class="umark${cur?' ucur':''}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${(y+r*.36).toFixed(1)}" text-anchor="middle" style="font-size:${(r*1.05).toFixed(1)}px">${lk?'🔒':cal?'📅':cur?'🚀':'🔖'}</text></g>`;};
  const sys=(c,p)=>{const pl=P.pianeti(c),ss=P.satelliti(null,c),lit=ss.filter(s=>P.lit(s)).length;
-  return `<a href="#" data-p="corso" data-id="${esc(c.id)}" role="button" aria-label="Sistema ${esc(c.nome)}${P.corsoChiuso(c)?' (si acquista a parte)':''}: ${pl.length} pianeti, ${ss.length} satelliti, ${lit} accesi${c===C?', aperto':''}${P.isMine(c)&&S.studio?.corsi?.length?', tra i tuoi sistemi':''}"${c===C?' aria-current="true"':''}>
+  return `<a href="#" data-p="corso" data-id="${esc(c.id)}" role="button" aria-label="Sistema ${esc(c.nome)}${P.corsoChiuso(c)?' (si acquista a parte)':P.corsoCal(c)?` (si apre ${esc(apreTxt(P.corsoCal(c)))})`:''}: ${pl.length} pianeti, ${ss.length} satelliti, ${lit} accesi${c===C?', aperto':''}${P.isMine(c)&&S.studio?.corsi?.length?', tra i tuoi sistemi':''}"${c===C?' aria-current="true"':''}>
   ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+9}" class="hit"/>${disc(c,true)}${sun(0,0,21,c)}`,c)}${mark(c,p)}${lab(c,p,P.isMine(c)?'lab big':'lab big dim',`${pl.length} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`)}</a>`;};
  // corso in arrivo: pianeti spenti (senza luce: non ha passi), si tocca per vedere il programma
  const arr=(c,p)=>`<a href="#" data-p="arrivo" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: in arrivo, ${c.pianeti.length} pianeti. Tocca per vedere il programma"${ui.arr===c.id?' aria-current="true"':''}>
@@ -598,9 +633,9 @@ function systemSvg(g){
  const orbits=L.map((p,i)=>ell(cx,cy,R(i)*EX,R(i)*EY,t)).join('');
  const bodies=L.map((p,i)=>{const [x,y]=onEll(cx,cy,R(i)*EX,R(i)*EY,t,a0+i*137.5),up=y<cy;
   const ss=P.satelliti(p),lit=ss.filter(s=>P.lit(s)).length,orb=ss.filter(s=>P.satState(s)!=='nuovo').length,rp=ss.filter(s=>P.look(s)==='ripassare').length,nl=lines(p.nome,16).length;
-  const gl=P.planetGlow(p),wd=`${glowTxt(gl)} · ${lit}/${ss.length} accesi${rp?` · ${rp} da ripassare`:''}`;
+  const gl=P.planetGlow(p),pc=P.pianetaCal(p),wd=pc?`🔒 si apre ${shortTxt(pc)}`:`${glowTxt(gl)} · ${lit}/${ss.length} accesi${rp?` · ${rp} da ripassare`:''}`;
   const lx=Math.min(W-62,Math.max(62,x)),ty=up?y-76-16*nl:y+80,wy=up?y-72:y+80+16*nl;
-  return `<a href="#" data-p="planet" data-id="${esc(p.id)}" role="button" aria-label="${esc(p.nome)}: ${glowTxt(gl)}, ${ss.length} satelliti, ${lit} accesi${orb>lit?`, ${orb-lit} in orbita`:''}${p===gp?', consigliato':''}">
+  return `<a href="#" data-p="planet" data-id="${esc(p.id)}" role="button" aria-label="${esc(p.nome)}${P.pianetaCal(p)?` (si apre ${esc(apreTxt(P.pianetaCal(p)))})`:''}: ${glowTxt(gl)}, ${ss.length} satelliti, ${lit} accesi${orb>lit?`, ${orb-lit} in orbita`:''}${p===gp?', consigliato':''}">
    <circle cx="${x}" cy="${y}" r="44" class="hit"/>${planetBody(p,x,y,22)}${p===gp?`<text x="${x+14}" y="${y-12}" class="star" aria-hidden="true">★</text>`:''}
    ${svgText(lx,ty,p.nome,'lab big',16,16)}<text x="${lx}" y="${wy}" text-anchor="middle" class="wd">${wd}</text></a>${moons(x,y,ss,40,hash(p.id)*360,g)}`;}).join('');
  mapFocus=null;
@@ -627,16 +662,16 @@ function planetSvg(pl,g,selSat){
  const top=Math.min(-60,...p0.map(([,y])=>y-40)),bot=Math.max(60,...p0.map(([,y],i)=>y+58+15*lines(L[i].nome,15).length));
  const cx=W/2,cy=Math.round(16-top),H=Math.round(bot-top+32),pos=p0.map(([x,y])=>[+(x+cx).toFixed(1),+(y+cy).toFixed(1)]);
  const links=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(shared(L[i],L[j]))links.push(`<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}" class="link"/>`);
- const bodies=L.map((s,i)=>{const [x,y]=pos[i],st=P.look(s),done=P.passi(s).filter(P.stepDone).length,tot=P.passi(s).length,lx=Math.min(W-58,Math.max(58,x)),nl=lines(s.nome,15).length;
-  return `<a href="#" data-p="sat" data-id="${esc(s.id)}" role="button"${s===selSat?' aria-current="true"':''} aria-label="${esc(s.nome)}: ${P.STATI[st]}, ${done} passi fatti su ${tot}${s===g.sat?', consigliato':''}">
+ const bodies=L.map((s,i)=>{const [x,y]=pos[i],st=P.look(s),done=P.passi(s).filter(P.stepDone).length,tot=P.passi(s).length,lx=Math.min(W-58,Math.max(58,x)),nl=lines(s.nome,15).length,sc=P.satCal(s);
+  return `<a href="#" data-p="sat" data-id="${esc(s.id)}" role="button"${s===selSat?' aria-current="true"':''} aria-label="${esc(s.nome)}: ${sc?`chiuso, si apre ${esc(apreTxt(sc))}`:`${P.STATI[st]}, ${done} passi fatti su ${tot}`}${s===g.sat?', consigliato':''}">
    <circle cx="${x}" cy="${y}" r="30" class="hit"/>${satBody(st,x,y,19,s===selSat)}${s===g.sat?`<text x="${x+16}" y="${y-15}" class="star" aria-hidden="true">★</text>`:''}
-   ${svgText(lx,y+38,s.nome,'lab',15,15)}<text x="${lx}" y="${y+38+15*nl}" text-anchor="middle" class="wd">${P.STATI[st]} · ${done}/${tot}</text></a>`;}).join('');
+   ${sc?`<text x="${x}" y="${y+6}" text-anchor="middle" class="calk" aria-hidden="true">🔒</text>`:''}${svgText(lx,y+38,s.nome,'lab',15,15)}<text x="${lx}" y="${y+38+15*nl}" text-anchor="middle" class="wd">${sc?`Si apre ${shortTxt(sc)}`:`${P.STATI[st]} · ${done}/${tot}`}</text></a>`;}).join('');
  const si=L.indexOf(selSat);mapFocus=si>=0?pos[si]:null;
  return `${svgOpen(H,'Pianeta '+pl.nome,W)}${galaxy(W,H,hash(pl.id),cx,cy)}<g class="enter">${rings.map(([R,k])=>ell(cx,cy,R*EX,R*k*EY,t)).join('')}${links.join('')}
   ${planetBody(pl,cx,cy,44)}${svgText(cx,cy+5-8*(lines(pl.nome,12).length-1),pl.nome,'lab in',12,16)}${bodies}</g></svg>`;
 }
-const srow=(s,g)=>{const st=P.look(s),done=P.passi(s).filter(P.stepDone).length,tot=P.passi(s).length;
- return `<li><button class="srow" data-p="sat" data-id="${esc(s.id)}">${symIcon(st)}<span class="sn">${esc(s.nome)}${s===g.sat?' <span class="star" aria-label="consigliato">★</span>':''}</span><small>${P.STATI[st]} · ${done}/${tot} passi</small><span class="sbar" aria-hidden="true"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></span></button></li>`;};
+const srow=(s,g)=>{const st=P.look(s),done=P.passi(s).filter(P.stepDone).length,tot=P.passi(s).length,sc=P.satCal(s);
+ return `<li><button class="srow${sc?' calchiuso':''}" data-p="sat" data-id="${esc(s.id)}">${symIcon(st)}<span class="sn">${esc(s.nome)}${s===g.sat?' <span class="star" aria-label="consigliato">★</span>':''}</span><small>${sc?`🔒 Si apre ${esc(apreTxt(sc))}`:`${P.STATI[st]} · ${done}/${tot} passi`}</small><span class="sbar" aria-hidden="true"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></span></button></li>`;};
 function listHtml(g){
  return P.pianeti().map(p=>`<h3 class="lp">🪐 ${esc(p.nome)} <span class="mut">· ${esc(glowTxt(P.planetGlow(p)))}</span>${P.examPassed(p)?` <span class="mut">· 🏅 ${esc(P.expertTitle(p))}</span>`:''}</h3><ul class="sl">`+P.satelliti(p).map(s=>srow(s,g)).join('')+'</ul>').join('');
 }
@@ -645,10 +680,11 @@ const STEPI={ossa:'🦴',reperi:'📍',muscoli:'💪',connessioni:'🔗',funzion
 function satHtml(sat,g){
  const st=P.look(sat),L=P.passi(sat),caso=P.casoOf(sat),pl=P.planetOf(sat),PR=probOf(P.corsoOf(sat)),host=P.hostOf(sat);
  const steps=L.map((ps,i)=>{
-  const open=P.stepOpen(sat,ps),done=P.stepDone(ps),nd=P.node(ps.id),use=P.usable(ps),stars=nd?.stelle||0,isG=ps===g.ps&&sat===g.sat;
+  const open=P.stepOpen(sat,ps),done=P.stepDone(ps),nd=P.node(ps.id),use=P.usable(ps),stars=nd?.stelle||0,isG=ps===g.ps&&sat===g.sat,pc=P.passoCal(sat,ps);
   const prev=L.slice(0,i).filter(p=>!P.stepDone(p)).pop();
-  let state=done?'Fatto':open?'Da fare':'Bloccato',act='';
-  if(ps.tipo==='progetto'){
+  let state=done?'Fatto':open?'Da fare':pc?'Chiuso fino alla lezione':'Bloccato',act='';
+  if(pc){act=`<p class="mut calp">🔒 Si apre ${esc(apreTxt(pc))}${i?' (all\'inizio della lezione dal vivo)':' (due giorni prima della lezione dal vivo)'}.</p>`;} // v0.228.0: calendario della classe
+  else if(ps.tipo==='progetto'){
    act=open?`<button class="btn" data-p="go" data-id="${esc(ps.id)}" data-k="${caso?'caso':'quiz'}">${done?'Rifai':'Inizia'} ${caso?'il caso clinico':'il quiz finale'}</button>`:`<p class="mut">Si apre dopo i passi 1–${L.length-1}.</p>`;
   }else if(!use.length){act=`<p class="mut">Nessuna domanda disponibile ora (dati in verifica).</p>`;}
   else{
@@ -664,9 +700,9 @@ function satHtml(sat,g){
    <div class="sb"><b>${ps.n}. ${esc(ps.nome)}${isG?' <span class="star" aria-label="consigliato">★</span>':''}</b><small>${PR[ps.tipo]||''}</small>
    <small class="mut">${state}${pct}${stars?` · <span aria-label="${stars} stelle su 3">${'⭐'.repeat(stars)}</span>`:''}</small>${act}</div></li>`;
  }).join('');
- const skip=sat.passi.filter(p=>p.salta).map(p=>p.nome).join(', '),nd=L.filter(P.stepDone).length;
+ const skip=sat.passi.filter(p=>p.salta).map(p=>p.nome).join(', '),nd=L.filter(P.stepDone).length,ca=P.calSat(sat);
  return `<div class="card info sat"><div class="kick">${host?`${esc(host.nome)} · ${esc(P.corsoOf(sat).nome)}`:`${esc(pl.nome)} · satellite`}</div><div class="sath"><h2>${esc(sat.nome)}</h2><span class="badge s-${st}">${symIcon(st)}${P.STATI[st]} · ${nd}/${L.length}</span></div>
-  ${pbar(nd,L.length)}${satRev(sat)}
+  ${pbar(nd,L.length)}${ca?calSatHtml(sat,ca):''}${satRev(sat)}
   ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${leggiHtml(sat)}${stratHtml(sat)}${ST.studiaCard([[sat.id,''],...L.map(ps=>[ps.id,'Passo '+ps.n+' · '+ps.nome])])}${ospitiHtml(sat,g)}`;
 }
 // satelliti ospiti (Test UCBM: l'anatomia dentro «Anatomia e fisiologia»), divisi per corso d'origine, con i passi scelti dal percorso
@@ -757,7 +793,9 @@ export function pathClick(e){
  else if(a==='esame'){const pl=P.pianeti().find(p=>p.id===ui.p);keep();if(!pl||!startExam(pl)){toast('L\'esame non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='3d'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);if(sat&&ps){keep();return hooks.play3d(ps.tipo,sat.id);}}
  else if(a==='studia'){keep();ST.openItem(b.dataset.id,{recall:it=>{const sl=ST.recallSlots(it);if(!startReview(sl,{sat:sl[0]?.sat||null,label:it.titolo})){toast('Nessuna domanda disponibile per questo contenuto.');return;}hooks.setTab('path');}});return;}
- else if(a==='go'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);keep();return go(sat,ps,b.dataset.k);}
+ else if(a==='go'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);keep();if(sat&&ps&&P.passoCal(sat,ps)){toast(`Questo passo si apre ${apreTxt(P.passoCal(sat,ps))}.`);renderPath();return;}return go(sat,ps,b.dataset.k);}
+ else if(a==='calr'){loadCalendario(true);return;}
+ else if(a==='ics'){const L=lezioniDi(P.percorsoId()),one=b.dataset.id?L.filter(l=>l.classe+':'+l.numero===b.dataset.id):L.filter(l=>fase(l)!=='finita'&&fase(l)!=='senza');if(L.length)scaricaIcs(one,galNome(),one.length===1?`lezione-${one[0].numero}.ics`:'lezioni.ics');return;}
  keep();renderPath();
  if(a==='lvl'||a==='planet'||a==='sat')$('panel').scrollTop=0;
  const f=$('panel').querySelector('.crumbs [aria-current]');f?.setAttribute('tabindex','-1');

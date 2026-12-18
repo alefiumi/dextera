@@ -11,7 +11,7 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
@@ -22,6 +22,10 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
   (super amministratore) 📅 Calendario → una classe dell'edizione → data, ora e link di una lezione di prova tra poco più di un'ora; con un
   account studente della classe controllare che arrivi il promemoria «Tra poco la lezione…» (pg_cron ogni 10 minuti; il giorno prima dalle 9).
   «Copia da un'altra classe», «Apri in anticipo», CSV. La vista dello studente arriva nella fase 4.
+- Corso Standard ABA, fase 4 (v0.228.0, vale solo dopo il file SQL della fase 3): con un account studente di una classe di `aba-test-docente`
+  e una lezione 11 tra 3 giorni nel 📅 Calendario: nella galassia il riquadro «Prossima lezione dal vivo» con data e ora e «🗓 Aggiungi al
+  calendario» (il file .ics si apre nel Calendario dell'iPhone?); il satellite «Regole, tempi e punteggio» chiuso con «Si apre il …»; con «Apri
+  in anticipo» si apre; 30 minuti prima della live compare «Collegati»; dopo la fine «Guarda la registrazione». Da staff o da docente nessun blocco.
 - Corso Standard ABA, fase 2 (v0.226.0): dopo la pubblicazione applicare `20270209090000_dextera_corsi_prodotto.sql`; nel gestionale
   (super amministratore) 🏷 Prodotti → un prodotto del Livello 1 con «Sblocca i sistemi» → 🧠 Metodo di studio e memoria; offerta «Livello 1»
   dell'ente 001 con quel prodotto (acquisto immediato o su richiesta); Universo → galassia `aba-test-docente` → «In Dextera…» / «A chi si
@@ -2303,6 +2307,28 @@ sessione «Revisione pedagogica e UX».
   lezioni con i titoli dei satelliti, modulo con data e ora italiane (`romaIso`/`romaParti`: regge l'ora legale), «🔓 Apri in anticipo…», «📋 Copia
   da un'altra classe…» con lo spostamento in giorni, CSV. Prove nelle note della sessione: `calendario_rls.mjs` (PGlite, 462, sopra
   `corsi_prodotto_rls.mjs`), `gestionale_calendario.mjs` (Chrome, 24); passano `corsi_prodotto.mjs` (22) e `aba.mjs` (29).
+- **Fase 4, calendario nell'app e sblocco per data (v0.228.0, contenuti 55, niente SQL)**. `js/calendario.js` legge `dextera_mio_calendario()`
+  (con l'account e la rete, al massimo ogni 2 minuti, all'accesso, al ritorno della rete e in primo piano) e salva in `dextera-calendario` una copia
+  legata all'account **senza** `link_live` e `link_registrazione` (restano solo in memoria: offline «Serve la connessione»); `ora()` corregge l'orologio
+  del telefono con `ora` del server se sbaglia di oltre 2 minuti; un orologio ogni 30 s ridisegna quando passa una soglia (apertura, inizio del link,
+  fine) e rilegge il server. Regola (`apertura()` in `js/calendario.js`; `calSat`, `passoCal`, `satCal`, `pianetaCal`, `corsoCal` in `js/percorso.js`):
+  un satellite con `lezione` N è chiuso solo per chi è **studente** in una classe della galassia aperta che ha la lezione N nel calendario; passo 1
+  e «Leggi e guarda» `regole.json → calendario.passo1_giorni` (2) giorni prima dell'inizio, passi 2–3 all'inizio (poi vale anche l'ordine dei passi);
+  `aperto_dal` apre tutto prima; lezione nel calendario senza data = chiusa. **Nessun blocco** (decisione di questa fase): senza account, senza la
+  funzione sul server (come la 0.227.0), senza classi della galassia (chi ha comprato senza classe), docente di una classe della galassia, staff di
+  Dextera o di un ente (`SB.tutti` di `js/sblocchi.js`, come la fase 2), **lezione non ancora inserita nel calendario della classe** (punto da far
+  decidere alla revisione pedagogica: se lo staff non inserisce tutte le 20 date, gli studenti trovano aperte le lezioni mancanti); con più classi
+  della stessa galassia vale l'apertura più presto. Pianeti e sistemi sono chiusi se lo sono tutti i loro satelliti (📅 sul sistema, «si apre il …»
+  sul pianeta). `guide()` («Continua») salta i satelliti chiusi; `stepOpen` e il clic su «Inizia»/«Lo so già» rifiutano i passi chiusi.
+  `js/path.js`: `lezioneCard()` nella galassia e nel sistema (prossima lezione con data e ora italiane e nota, «🎥 Collegati alla lezione» quando il
+  server dà il link, ↻ Aggiorna se manca, «Guarda la registrazione» dell'ultima lezione finita, «Tutte le lezioni» con le registrazioni, «🗓
+  Aggiungi al calendario» e «Aggiungi tutte»: file .ics fatto nell'app da `icsDi()`, orari UTC, promemoria 30 minuti prima, senza il link della
+  live); dalla vigilia o durante la live il riquadro sta sopra «Continua»; il docente vede sempre il link. Satellite: riga «🎓 Lezione dal vivo N ·
+  data» e «🔒 Si apre il 11/01 alle 15:30» (`calSatHtml()`), passi chiusi con la loro data, «Leggi e guarda» chiuso; lucchetto e «Si apre il …»
+  sulla mappa del pianeta e nell'elenco. `calendario.link_minuti_prima` (30) deve restare uguale al server: è fra le regole fisse del gestionale
+  (`FISSA` in `admin/admin.js`). Prova `calendario_app.mjs` (Chrome, 39: 3 giorni e 1 giorno prima, 20 minuti prima, durante, dopo, Apri in
+  anticipo, offline con la copia, senza la funzione, staff, docente, classe di un'altra galassia, .ics, LUISS invariata) nelle note della sessione
+  `local_bad18881-…`; passano `corsi_prodotto.mjs` (22) e `aba.mjs` (29).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

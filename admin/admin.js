@@ -826,7 +826,7 @@ async function entrateTutte(){
 // Bozza (una sola, sul server) → «Pubblica» → versione numerata che l'app legge con dextera_regole() a ogni apertura con la rete e
 // applica sopra content/regole.json e sui badge del codice (js/regole.js, js/badges.js). «Torna a questa versione» ne crea una uguale.
 // Le regole che il server controlla da solo non compaiono (stesso elenco di private.regola_fissa()).
-const FISSA=k=>['version','maestria.max','flotta.tetto_giorno','flotta.giorni','flotta.invio_giorni','flotta.equipaggio.min','flotta.equipaggio.max',
+const FISSA=k=>['version','calendario.link_minuti_prima','maestria.max','flotta.tetto_giorno','flotta.giorni','flotta.invio_giorni','flotta.equipaggio.min','flotta.equipaggio.max',
  'flotta.equipaggio.max_per_persona','flotta.equipaggio.per_membro','flotta.sfida.strutture','flotta.sfida.giorni','badge.ripassi_del_giorno'].includes(k)
  ||/^nota|\.nota$|^profilo\.viste/.test(k)||(k.startsWith('ucbm.simulazione.')&&k!=='ucbm.simulazione.xp_giusta');
 const isNum=v=>typeof v==='number'&&Number.isFinite(v);

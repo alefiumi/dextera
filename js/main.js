@@ -14,6 +14,7 @@ import {checkBadges} from './badges.js';
 import {applyStudio,setStudio,repairTor,legacyFlush,legacyText,percorsoId} from './percorso.js';
 import {startEnti,enteAttivo,loadEnti} from './enti.js';
 import {loadSblocchi,setSblocchiRedraw} from './sblocchi.js';
+import {loadCalendario,setCalendarioRedraw,avviaOrologio} from './calendario.js';
 import {setContestoBattute} from './dex-battute.js';
 import {wireSocial,socialAccountChanged,renderSocial} from './social.js';
 import {wireGruppi,setGruppiHooks} from './gruppi.js';
@@ -124,6 +125,10 @@ try{
  setSblocchiRedraw(()=>{if(app.tab==='path'&&!app.L)renderPath();});loadSblocchi(true);
  {let uid=account.user?.id||null;addAccountListener(()=>{const u=account.user?.id||null;if(u===uid)return;uid=u;loadSblocchi(true);if(app.tab==='path'&&!app.L)renderPath();});}
  addEventListener('online',()=>loadSblocchi());document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadSblocchi();});
+ // v0.228.0 (calendario.js, Corso Standard ABA fase 4): lezioni dal vivo e satelliti che si aprono alla data; stesse occasioni per rileggere
+ setCalendarioRedraw(()=>{if(app.tab==='path'&&!app.L)renderPath();});loadCalendario(true);avviaOrologio();
+ {let uid=account.user?.id||null;addAccountListener(()=>{const u=account.user?.id||null;if(u===uid)return;uid=u;loadCalendario(true);if(app.tab==='path'&&!app.L)renderPath();});}
+ addEventListener('online',()=>loadCalendario());document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadCalendario();});
  // enti (v0.176.0, enti.js): percorsi riservati visibili e link d'ingresso ?ente=<codice>. Entrando in un ente con una sola galassia la si apre
  // v0.190.0: battute di DEX per galassia ed ente (le varianti valgono dopo che enti e galassia sono noti)
  setContestoBattute(()=>({gal:S.studio?.percorso?percorsoId():'',ente:enteAttivo()}));

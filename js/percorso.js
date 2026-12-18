@@ -14,6 +14,7 @@ import {fleetGain,fleetContrib,fleetXp} from './flotta.js';
 import {flaggedIds} from './segnala.js';
 import {vedoRiservato,riservatoNo,aggiornaMarchio,vistaEnte} from './enti.js';
 import {corsoSbloccato} from './sblocchi.js';
+import {apertura,ora} from './calendario.js';
 
 export const R=()=>app.REGOLE;
 export const ready=()=>!!(app.MAPPA&&app.REGOLE&&app.PERCORSO&&app.LEZ&&app.MODS.corpo);
@@ -309,7 +310,17 @@ export function stepDone(ps){
  const L=usable(ps);if(!L.length)return false; // un passo senza strutture usabili non si fa da solo
  return L.every(sid=>mastery(key(sid,ps.aspetto))>=R().maestria.passo_fatto);
 }
-export const stepOpen=(sat,ps)=>{const L=passi(sat),i=L.indexOf(ps);return i<=0||L.slice(0,i).every(stepDone);};
+/* v0.228.0 (Corso Standard ABA, fase 4, calendario.js): un satellite con «lezione» N si apre con la lezione dal vivo della classe: passo 1 (e il
+   riquadro «Leggi e guarda») regole.json → calendario.passo1_giorni prima dell'inizio, passi 2 e 3 all'inizio; «Apri in anticipo» (aperto_dal)
+   apre tutto prima; chi arriva tardi trova aperto il passato. Chi non ha blocchi (staff, docente, nessuna classe della galassia, senza il file SQL):
+   vedi calendario.js. calSat = apertura o null; passoCal = 0 se il passo è aperto, altrimenti quando si apre (ms); satCal = quando si apre il
+   satellite (il suo passo 1); pianeti e sistemi sono chiusi se tutti i loro satelliti lo sono (pianetaCal, corsoCal: 0 = aperto). */
+export const calSat=sat=>{const n=+sat?.lezione;return n?apertura(percorsoId(),n):null;};
+export const passoCal=(sat,ps)=>{const a=calSat(sat);if(!a)return 0;const at=passi(sat).indexOf(ps)<=0?a.p1:a.p23;return ora()>=at?0:at;};
+export const satCal=sat=>{const a=calSat(sat);return a&&ora()<a.p1?a.p1:0;};
+export const pianetaCal=pl=>{const L=satelliti(pl);if(!L.length)return 0;const t=L.map(satCal);return t.every(x=>x>0)?Math.min(...t):0;};
+export const corsoCal=c=>{const L=pianeti(c);if(!L.length)return 0;const t=L.map(pianetaCal);return t.every(x=>x>0)?Math.min(...t):0;};
+export const stepOpen=(sat,ps)=>{if(passoCal(sat,ps))return false;const L=passi(sat),i=L.indexOf(ps);return i<=0||L.slice(0,i).every(stepDone);};
 // quota delle strutture del passo già a maestria 2 (per la barra del passo)
 export function stepPct(ps){const L=usable(ps);if(!L.length)return 1;return L.filter(sid=>mastery(key(sid,ps.aspetto))>=R().maestria.passo_fatto).length/L.length;}
 // stati di un satellite (sezione 4): da iniziare, in orbita, acceso. Brillante e da ripassare arrivano con il ripasso (fase 2).
@@ -358,7 +369,7 @@ export const plsOf=k=>[...(kidx().k.get(k)?.pls||[])];
 // prossimo passo consigliato: l'ultimo satellite usato se non è acceso, altrimenti il primo non acceso nell'ordine del percorso
 // (con dei ripassi da fare oggi la stella guida va prima sul «Ripasso del giorno»: lo decide path.js con dailyLeft())
 export function guide(){
- const L=satelliti();const last=L.find(s=>s.id===P().last);
+ const A=satelliti(),O=A.filter(s=>!satCal(s)),L=O.length?O:A;const last=L.find(s=>s.id===P().last); // v0.228.0: non un satellite chiuso dal calendario
  const sat=(last&&satState(last)!=='acceso')?last:L.find(s=>satState(s)!=='acceso')||L[0];
  const ps=passi(sat).find(p=>!stepDone(p))||passi(sat).at(-1);
  return {sat,ps};

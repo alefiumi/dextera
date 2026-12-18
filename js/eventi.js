@@ -6,7 +6,8 @@
    dopo 30 minuti senza eventi. Coda al massimo 2000 eventi (i più vecchi si buttano), eventi più vecchi di 29 giorni non si inviano
    (il server li rifiuta dopo 30). Verbi: risposto, visto, iniziato, finito, saltato, aperto, scritto. */
 const KEY='dextera-eventi',MAX=2000,PAUSA=30*6e4,VECCHI=29*864e5;
-let ctxFn=()=>({}),appV='';
+let ctxFn=()=>({}),appV='',hook=null;
+export const setEventiHook=f=>{hook=f;}; // v0.239.0: conti dell'attività (attivita.js)
 export const setEventiCtx=f=>{ctxFn=f;};
 export const setEventiApp=v=>{appV=String(v||'').slice(0,20);};
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
@@ -27,6 +28,7 @@ export function traccia(ev){
    satellite:corto(ev.satellite,60),passo:corto(ev.passo,80),risultato:pulito(ev.risultato),contesto:pulito(ev.contesto),app:appV||null});
   if(d.q.length>MAX)d.q=d.q.slice(-MAX);
   scrivi(d);
+  if(hook)try{hook(d.q[d.q.length-1],t);}catch(e){}
  }catch(e){}
 }
 export const inCoda=()=>leggi().q.length;

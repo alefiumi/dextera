@@ -3,6 +3,7 @@
    Gli id e i testi devono restare uguali a quelli in supabase/migrations/*_profilo_badge.sql (badge_classes); gli 8 della fase 5
    (f5: true) in supabase/migrations/20261124090000_dextera_badge.sql: finché quel file non è applicato restano sul telefono.
    title: il badge dà anche un titolo da scegliere nel profilo (vedi titoli() in progress.js). */
+import * as AT from './attivita.js';
 import {S,levelOf,setXpMondo} from './state.js';
 import * as P from './percorso.js';
 import {regoleCfg,regoleStamp} from './regole.js';
@@ -38,7 +39,9 @@ export const TIPI={
  ripassi:{f:()=>st().ripgiorni||0},
  prove:{f:()=>st().prove||0},
  stagioni:{f:()=>Object.keys(S.fleet?.vinte||{}).length},
- equipaggio:{f:()=>Object.keys(S.fleet?.premi||{}).length}
+ equipaggio:{f:()=>Object.keys(S.fleet?.premi||{}).length},
+ // v0.239.0 (fase G3): dall'attività registrata sul telefono (attivita.js)
+ minuti:{f:AT.minuti},minuti_fila:{f:AT.minutiFila},accessi:{f:AT.giorni},letti:{f:AT.letti},video:{f:AT.videoRisposti},live:{f:AT.lezioniLive},prove_intere:{f:AT.proveIntere}
 };
 for(const [k,n] of Object.entries(TIPI_NOMI))if(TIPI[k])TIPI[k].n=n;
 /* v0.200.0 (rilascio C2): ambito di ogni badge, per mostrarlo solo nel «mondo» giusto (Dextera o l'ente, docs/universo.md sezione 6):

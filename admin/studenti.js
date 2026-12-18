@@ -131,8 +131,19 @@ export function badgeHtml(d,ref){
   <p class="small mut">Si vedono solo nell'ente (nell'app, nel profilo degli studenti). Con «che cosa conta» e una soglia si prendono da soli: gli XP contano solo nelle galassie dell'ente (o nella galassia scelta); partite, serie, risposte giuste e maestria sono quelle di tutto lo studio. Senza, sono «a mano»: li dai tu a chi vuoi (per esempio «Miglior tutor del mese») e la persona riceve una notifica.</p>
   ${T.length?fil:''}
   ${L.length?`<ul class="mlist">${L.map(card).join('')}</ul>`:`<p class="mut">${T.length?'Nessun badge con questo filtro.':'L\'ente non ha ancora badge suoi.'}</p>`}
-  ${ref?(s.bedit?formHtml(d,G):'<div class="row"><button class="btn" data-a="sdbnew">＋ Nuovo badge</button></div>'):''}</div>`;
+  ${ref?(s.bedit?formHtml(d,G):`<div class="row"><button class="btn" data-a="sdbnew">＋ Nuovo badge</button>${baseMancanti(d.id,T).length?`<button class="btn" data-a="sdbbase">🏅 Aggiungi i badge di base (${baseMancanti(d.id,T).length})</button>`:''}</div>
+   ${baseMancanti(d.id,T).length?`<p class="small mut">I badge di base valgono in tutte le galassie dell'ente: giorni di fila e di studio, minuti di studio, risposte giuste, «Leggi e guarda», video e lezioni dal vivo. Si creano attivi; poi si cambiano o si spengono come gli altri.</p>`:''}`):''}</div>`;
 }
+/* v0.239.0 (fase G3): badge di base dell'ente, validi in tutte le sue galassie; si creano attivi e poi si cambiano come gli altri */
+export const BASE_ENTE=[
+ ['🔥','Tre di fila','Studia 3 giorni di seguito','serie',3,''],['📅','Una settimana','Studia 7 giorni di seguito','serie',7,''],
+ ['🗓️','Un mese costante','Studia 30 giorni di seguito','serie',30,'Costante'],['🚪','Sempre qui','Studia in 10 giorni diversi','accessi',10,''],
+ ['🏠','Di casa','Studia in 40 giorni diversi','accessi',40,'Di casa'],['⏱️','Concentrato','Studia 25 minuti di fila, senza pause oltre 5 minuti','minuti_fila',25,''],
+ ['🌊','In flusso','Studia 50 minuti di fila, senza pause oltre 5 minuti','minuti_fila',50,'Mente in flusso'],['⌛','Prima ora','Raggiungi 60 minuti di studio','minuti',60,''],
+ ['📚','Dieci ore','Raggiungi 600 minuti di studio','minuti',600,'Studioso'],['✅','Cento giuste','Dai 100 risposte giuste','giuste',100,''],
+ ['🎯','Cinquecento giuste','Dai 500 risposte giuste','giuste',500,'Preciso'],['📖','Lettore','Leggi fino in fondo 5 «Leggi e guarda»','letti',5,''],
+ ['🎬','Spettatore attento','Rispondi alla domanda di 5 video','video',5,''],['🎓','In aula','Collegati a 5 lezioni dal vivo','live',5,'']];
+const baseMancanti=(ente,T)=>BASE_ENTE.filter(b=>!T.some(x=>x.id===slug(ente,b[1])||x.nome===b[1]));
 function formHtml(d,G){
  const E=S().bedit,mano=!E.tipo;
  return `<form id="sdbform" class="box inset" aria-labelledby="sdbf-t"><h4 id="sdbf-t">${E.nuovo?'Nuovo badge':'Modifica «'+e_(E.nome)+'»'}</h4>
@@ -186,6 +197,12 @@ export async function studClick(a,b){
   case 'sdbnew':s.bedit={nuovo:true,attivo:true,percorso:s.bfil&&s.bfil!=='*'?s.bfil:null};H.render();H.$('sdbform')?.nome?.focus();return true;
   case 'sdbedit':{const x=(s.bad?.badge||[]).find(y=>y.id===b.dataset.id);if(x){s.bedit={...x,nuovo:false};H.render();H.$('sdbform')?.nome?.focus();}}return true;
   case 'sdbcancel':s.bedit=null;H.render();return true;
+  case 'sdbbase':{const M=baseMancanti(ente,s.bad?.badge||[]);if(!M.length)return true;
+   if(!confirm(`Aggiungere ${M.length} badge di base all'ente? Si prendono da soli nell'app; puoi cambiarli o spegnerli dopo.`))return true;
+   let n=0,last=null;for(const [i,b] of M.entries()){const [icona,nome,desc,tipo,soglia,titolo]=b;
+    const {data,error}=await H.V.sb.rpc('dextera_ente_badge_salva',{p_ente:ente,p_id:slug(ente,nome),p:{nome,desc,icona,tipo,soglia,percorso:null,titolo:titolo||null,attivo:true,ordine:100+BASE_ENTE.indexOf(b)},p_nuovo:true});
+    if(error){if(last)s.bad=last;H.render();H.status((n?`Aggiunti ${n}; poi: `:'')+err(error),true);return true;}last=data;n++;}
+   s.bad=last;H.render();H.say(`Aggiunti ${n} badge di base.`);}return true;
   case 'sdbgive':s.bgive=b.dataset.id||null;H.render();return true;
   case 'sdbdel':{if(!confirm(`Cancellare il badge «${b.dataset.n}»? Chi l'ha lo perde. Va nel cestino (🗄 Archivio dell'ente): da lì si ripristina, con chi l'aveva, finché non si cancella da solo. Per non darlo più basta spegnerlo.`))return true;
    const {data,error}=await H.V.sb.rpc('dextera_ente_badge_togli',{p_ente:ente,p_id:b.dataset.id});if(error){H.status(err(error),true);return true;}

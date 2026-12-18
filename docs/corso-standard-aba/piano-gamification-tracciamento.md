@@ -38,6 +38,8 @@ Richiesta dell'autore del 18/12/2026, dopo aver importato e pubblicato la galass
   galassia, satellite, prova, CSV; nel cruscotto dell'ente per ogni quesito le risposte scelte (quante volte ogni distrattore), tempi medi.
 
 ## Fase G3 – Tipi di traguardo nuovi e badge generali dell'ente
+Fatta come v0.239.0: il tipo delle prove intere si chiama `prove_intere` (`prove` era già «Lo so già»); `sistema`, `frequenza` e `punti_prova`,
+che hanno bisogno di un parametro (quale sistema, quale prova), passano alla G4.
 Tipi nuovi (calcolati sul telefono dal registro, come gli altri): `minuti` (minuti di studio in tutto), `minuti_fila` (la sessione più lunga
 senza pause oltre 5 minuti), `accessi` (giorni diversi in cui si è studiato), `letti` («Leggi e guarda» letti fino in fondo), `video` (video
 con la domanda risposta), `live` (lezioni dal vivo con «Collegati» aperto), `prove` intere finite, `sistema` (un sistema scelto completato),

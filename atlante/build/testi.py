@@ -354,6 +354,7 @@ def luiss():
     for t in sat_t:
         carica(t)
         for s_, d in (_cache[t].get('strategie') or {}).items():
+            if d.get('stato') == 'corretto' and not str(d.get('valore') or '').strip(): continue   # v0.230.0: tolta dal gestionale
             if d.get('stato') not in STATI or d.get('fonte') not in FONTI or not str(d.get('valore') or '').strip(): err.append(f'{t}: strategia di {s_} non valida')
             strategie[s_] = d['valore']
     prove = {}
@@ -373,7 +374,7 @@ def aba():
     trappola come LUISS; nel passo 1 il concetto è facoltativo: la spiegazione sta in «Leggi e guarda»). I quesiti LUISS riusati
     (satelliti → luiss) restano q.luiss.* in content/luiss.json: si aggiungono al passo 3 se nella LUISS erano nel passo 3, altrimenti al
     passo 2 (revisione pedagogica, 18/12/2026). In più: leggi (schede di «Leggi e guarda» di ogni satellite: registrazione, sezioni
-    [{titolo, testo, lunga}]), strategie e prove (il Test di partenza della LUISS, comune a tutta la galassia)."""
+    [{titolo, testo, lunga, misura}]), strategie e prove (il Test di partenza della LUISS, comune a tutta la galassia)."""
     if not ABA: return False
     M = json.load(open(os.path.join(ROOT, 'content/mappa.json')))
     corsi = [c for c in M['corsi'] if c.get('quiz') == 'aba.json']
@@ -383,6 +384,7 @@ def aba():
     for t in ABA:
         F = file_intero(t)
         for s_, d in (F.get('strategie') or {}).items():
+            if d.get('stato') == 'corretto' and not str(d.get('valore') or '').strip(): continue   # v0.230.0: tolta dal gestionale
             if d.get('stato') not in STATI or d.get('fonte') not in FONTI or not str(d.get('valore') or '').strip(): err.append(f'{t}: strategia di {s_} non valida')
             strategie[s_] = d['valore']
         for s_, L in (F.get('leggi') or {}).items():
@@ -392,8 +394,11 @@ def aba():
                 if not str(z.get('titolo') or '').strip() or not str(z.get('testo') or '').strip(): err.append(f'{t}: scheda vuota in {s_}')
                 y = {'titolo': z['titolo'], 'testo': z['testo']}
                 if z.get('lunga'): y['lunga'] = True
+                if z.get('misura') in ('piccolo', 'grande'): y['misura'] = z['misura']   # v0.230.0, editor delle schede (medio = niente)
                 sz.append(y)
-            if len(sz) > 10: err.append(f'{t}: {s_} ha {len(sz)} schede (al massimo 10)')
+            # v0.230.0: il server ne accetta fino a 20 (private.schede_ok); l'editor del gestionale avvisa sopra 10
+            if len(sz) > 20: err.append(f'{t}: {s_} ha {len(sz)} schede (al massimo 20)')
+            elif len(sz) > 10: print(f'  avviso: {t}: {s_} ha {len(sz)} schede (ne sono consigliate al massimo 10)')
             leggi[s_] = {'registrazione': L.get('registrazione') or '', 'sezioni': sz}
         for s_ in F.get('satelliti') or []:
             for q in s_.get('luiss') or []:

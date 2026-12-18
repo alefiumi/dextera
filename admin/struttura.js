@@ -5,6 +5,7 @@
    (atlante/build/importa_struttura.py). Domande e casi clinici (seconda parte) sono in admin/domande.js. */
 import {applica,indice,RISERVATI} from '../js/struttura.js';
 import {scambioHtml,scambioChange,scambioSubmit,leggiFile} from './scambio.js';
+import {schedeHtml,schedeClick,schedeInput,schedeChange,schedeDirty,lgBtn,lgPuo} from './schede.js'; // v0.230.0: editor delle schede di «Leggi e guarda»
 import {dcHtml,dqFormHtml,dqControlli,dqClick,dqChange,dqToggle,dqSubmit,dqLeggi,casiDi,nomeRiga,quizFiles,casiFiles} from './domande.js';
 import {copiaStruttura} from './archivio.js'; // v0.204.0: ciò che si elimina va nel cestino
 
@@ -22,7 +23,7 @@ export const errS=e=>missing(e)?'Sul server manca il file '+SQL6+': l\'autore de
  senzaCat(e)?'Sul server manca il file '+SQL8+' (catalogo dei percorsi): l\'autore deve applicarlo dallo SQL Editor di Supabase dopo aver pubblicato l\'app.':
  vecchio(e)?'Sul server manca il file '+SQL7+' (domande e casi): l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
 export const STRUTTURA_HINT={dextera_nodo:'Dati del nodo non validi.',dextera_nodo_id:'Id non valido: lettere minuscole, numeri e trattini (massimo 40); per un passo «<satellite>.<numero>».',
- dextera_nodo_campo:'Questo campo non si può cambiare dal gestionale.',dextera_nodo_nome:'Il nome va da 1 a 120 caratteri.',
+ dextera_nodo_campo:'Questo campo non si può cambiare dal gestionale.',dextera_schede:'Schede di «Leggi e guarda» non valide: da 1 a 20 schede con titolo (al massimo 120 caratteri) e testo (al massimo 2000), niente HTML. Se il problema resta, sul server manca il file 20270211090000_dextera_schede.sql.',dextera_strategia:'Strategia non valida: al massimo 2000 caratteri, niente HTML.',dextera_nodo_nome:'Il nome va da 1 a 120 caratteri.',
  dextera_nodo_nuovo:'Nodo nuovo incompleto: servono il nome e il genitore (per un passo anche numero e tipo, per un corso il modulo).',
  dextera_nodo_troppi:'La bozza ha già 3000 nodi: pubblica o togli qualcosa.',dextera_versione_struttura:'Questa versione non esiste.',
  dextera_domanda_id:'Id della domanda non valido.',dextera_opzioni:'Numero di opzioni non valido: da 2 a 6.',dextera_domanda:'Domanda incompleta: servono passo, domanda, da 2 a 6 opzioni diverse e la spiegazione.',
@@ -197,6 +198,7 @@ export function strutturaHtml(){
    <ul class="list">${Object.entries(PE).map(([e,n])=>`<li class="item"><span><b>${esc(enN(e))}</b> <span class="small mut">${n} ${n===1?'modifica':'modifiche'}</span></span><div class="row"><button class="btn" data-a="sxpubente" data-v="${esc(e)}">Pubblica le galassie di ${esc(enN(e))}</button></div></li>`).join('')}</ul></div>`:''}</div>
  ${scambioHtml()}
  ${X.edit?formHtml(X.edit):''}
+ ${schedeHtml()}
  <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
   <div class="seg tabs" role="group" aria-label="Galassie, mappa, percorso o domande"><button data-a="sxsel" data-v="uni" aria-pressed="${X.sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${X.sel==='mappa'}">Mappa dei corsi</button><button data-a="sxsel" data-v="dc" aria-pressed="${X.sel==='dc'}">Domande e casi</button></div>
   ${galSel(W0.cat,X.sel)}
@@ -213,6 +215,7 @@ function strutturaEnteHtml(X){
   <p>${D.length?`<b>${D.length} ${D.length===1?'modifica':'modifiche'}</b> non ancora ${D.length===1?'pubblicata':'pubblicate'}.`:'Le galassie dell\'ente nell\'app sono uguali alla bozza.'}</p>
   <div class="row"><button class="btn acc" data-a="sxpub"${D.length?'':' disabled'}>Pubblica…</button></div></div>
  ${X.edit?formHtml(X.edit):''}
+ ${schedeHtml()}
  <div class="box" aria-labelledby="sxv-t"><h2 id="sxv-t">Cosa modificare</h2>
   <div class="seg tabs" role="group" aria-label="Galassie, materie, domande e casi dell'ente"><button data-a="sxsel" data-v="uni" aria-pressed="${sel==='uni'}">🌀 Galassie</button><button data-a="sxsel" data-v="mappa" aria-pressed="${sel==='mappa'}">📚 Materie dell'ente</button><button data-a="sxsel" data-v="dc" aria-pressed="${sel==='dc'}">❓ Domande e casi</button></div>
   ${galSel(mie,sel)}
@@ -257,7 +260,7 @@ function mappaHtml(){
    <ul class="sxt">${(c.pianeti||[]).map(p=>`<li><div class="sxn"><span><b>${esc(p.nome)}</b> <span class="small mut">pianeta · ${esc(p.id)}</span> ${stato('mappa',p.id)}</span>
      <span class="row">${btn('sxedit','mappa',p.id,'Modifica')}<button class="btn" data-a="sxnew" data-tipo="satellite" data-par="${esc(p.id)}">+ Satellite</button></span></div>
      <ul class="sxt">${(p.satelliti||[]).map(s=>`<li><div class="sxn"><span>${esc(s.nome)} <span class="small mut">satellite · ${esc(s.id)}</span> ${stato('mappa',s.id)}</span>
-       <span class="row">${btn('sxedit','mappa',s.id,'Modifica')}${qf?'':`<button class="btn" data-a="sxnew" data-tipo="passo" data-par="${esc(s.id)}">+ Passo</button>`}</span></div>
+       <span class="row">${btn('sxedit','mappa',s.id,'Modifica')}${lgPuo(s.id)?lgBtn(s.id,esc):''}${qf?'':`<button class="btn" data-a="sxnew" data-tipo="passo" data-par="${esc(s.id)}">+ Passo</button>`}</span></div>
        ${qf?'<p class="small mut">Passi e domande dai file dei quesiti (le domande si cambiano in «Domande e casi»).</p>':`<ul class="sxt">${(s.passi||[]).map(ps=>`<li><div class="sxn"><span>Passo ${ps.n} · ${esc(ps.nome)} <span class="small mut">${esc(TNOME[ps.tipo]||ps.tipo)} · ${Array.isArray(ps.strutture)?ps.strutture.length+' strutture':'tutte le strutture'}${ps.salta?' · da saltare':''}</span> ${stato('mappa',ps.id)}</span>
          ${btn('sxedit','mappa',ps.id,'Modifica')}</div></li>`).join('')}</ul>`}</li>`).join('')}</ul></li>`).join('')}</ul></details>`;}).join('')}
   ${tolti.length?`<h3>Tolti nella bozza</h3><ul class="list">${tolti.map(r=>`<li class="item"><span>${esc(r.tipo)} «${esc(rawI().get(r.id)?.n.nome||r.id)}» (${esc(r.id)})</span><div class="row">${btn('sxdef','mappa',r.id,'Rimetti com\'è nei file')}</div></li>`).join('')}</ul>`:''}`;
@@ -414,11 +417,13 @@ function leggi(form){
 
 /* ---------- eventi ---------- */
 export function strutturaInput(t){
+ if(schedeInput(t))return;
  const E=S()?.edit;if(!E||!t.form||t.form.getAttribute('id')!=='sxform')return;
  if(t.name==='nome'&&E.nuovo&&!E.id&&E.tipo!=='passo'){const idI=t.form.elements.id;if(idI&&(!idI.value||idI.dataset.auto)){idI.value=slug(t.value).slice(0,E.amb==='catalogo'?30:40);idI.dataset.auto='1';}}
  if(t.name==='id')delete t.dataset.auto;
 }
 export function strutturaChange(t){
+ if(schedeChange(t))return;
  if(t.id==='sximpfile'){if(t.files?.[0])leggiFile(t.files[0]);return;}
  if(scambioChange(t))return;
  const X=S();if(!X)return;
@@ -438,6 +443,7 @@ export function strutturaToggle(d){const X=S();if(dqToggle(d))return;if(X&&d.dat
   if(!F.Q){H.say('Leggo domande e attività…');quizFiles().catch(()=>{}).then(()=>{H.say('');redraw();fo();});}else{redraw();fo();}}}
 export async function strutturaClick(a,b){
  const X=S(),V=H.V;if(!X)return;
+ if(a.startsWith('sxlg')){schedeClick(a,b);return;}
  if(a==='sxsel'){X.sel=b.dataset.v;X.edit=null;H.render();const fo=()=>document.querySelector(`.tabs [data-a=sxsel][data-v="${CSS.escape(X.sel)}"]`)?.focus();fo();
   if(X.sel==='uni'&&!F.Q){await quizFiles().catch(()=>{});H.render();fo();}
   if(X.sel==='dc'&&(!F.Q||!F.mod.corpo)){try{await Promise.all([quizFiles(),casiFiles()]);}catch(e){H.status('Non riesco a leggere i file dei quesiti: '+e.message,true);}H.render();fo();}return;}
@@ -507,6 +513,7 @@ export async function strutturaSubmit(form){
    for(const k of FL){const v=norm(k,f[k]),r=norm(k,raw[k]);if(JSON.stringify(v)!==JSON.stringify(r))dati[k]=v===undefined?null:v;}
    if((E.tipo==='pianeta'||E.tipo==='satellite')&&f.genitore&&f.genitore!==rx.par?.id)dati.genitore=f.genitore;
   }
+  {const pr=rowOf('mappa',id)?.dati||{};for(const k of ['leggi','strategia'])if(k in pr)dati[k]=pr[k];} // v0.230.0: le schede di «Leggi e guarda» restano
   if(raw&&!Object.keys(dati).length){
    if(rowOf('mappa',id)){const {error}=await rpcN('dextera_admin_nodo_togli',{p_ambito:'mappa',p_id:id});if(error){H.status(errS(error),true);return;}}
    X.edit=null;await loadStruttura();H.say('Nessuna differenza dai file: niente nella bozza.');return;
@@ -540,7 +547,7 @@ export async function strutturaSubmit(form){
  H.say('Salvato nella bozza: ricordati di pubblicare.');
  document.querySelector(`[data-a=sxedit][data-amb="${CSS.escape(row.p_ambito)}"][data-id="${CSS.escape(id)}"]`)?.focus();
 }
-export const strutturaDirty=()=>!!S()?.edit;
+export const strutturaDirty=()=>!!S()?.edit||schedeDirty();
 
 
 /* ---------- Universo: catalogo dei percorsi e albero dei contenuti (v0.175.0, file 20270103090000_dextera_catalogo.sql) ----------
@@ -588,7 +595,7 @@ function alberoHtml(pid,W){
  if(!T.length)return `<p class="small mut">Ancora vuoto: nessuna materia. Si riempie dalla scheda «${esc(catNome(pid,W))}» qui sopra (o dalla Mappa per materie nuove).</p>`;
  return `<ul class="utree">${T.map(C=>`<li>${det(`u:${pid}:${C.c.id}`,'ul1',lvHead('corso',C.c.nome,C.q?'a quiz':'',chips([numeri({...conta([C],SP),corsi:null})])),()=>`${studiaList(SP,C.c.id)}
   <ul class="utree">${C.pianeti.map(P=>`<li>${det(`u:${pid}:${P.p.id}`,'ul2',lvHead('pianeta',P.p.nome,'',chips([numeri({...conta([{...C,pianeti:[P]}],SP,false),corsi:null,pianeti:null})])),()=>`${studiaList(SP,P.p.id)}
-   <ul class="utree">${P.sats.map(X=>`<li>${det(`u:${pid}:${X.s.id}`,'ul3',lvHead('satellite',X.s.nome,X.n?.caso?'caso '+X.n.caso:'',chips([plur(X.passi.length,'attività','attività'),...(SP.get(X.s.id)||[]).length?['📚 '+(SP.get(X.s.id)||[]).length]:[]])),()=>`${studiaList(SP,X.s.id)}
+   <ul class="utree">${P.sats.map(X=>`<li>${det(`u:${pid}:${X.s.id}`,'ul3',lvHead('satellite',X.s.nome,X.n?.caso?'caso '+X.n.caso:'',chips([plur(X.passi.length,'attività','attività'),...(SP.get(X.s.id)||[]).length?['📚 '+(SP.get(X.s.id)||[]).length]:[]])),()=>`${studiaList(SP,X.s.id)}${lgPuo(X.s.id)?`<div class="row">${lgBtn(X.s.id,esc)}</div>`:''}
     ${X.ospiti.length?`<p class="small mut">Ospiti: ${X.ospiti.map(o=>esc(o.nome)).join(', ')}</p>`:''}
     <ul class="utree">${X.passi.map(ps=>{const nd=domDi(ps,C.q),q=(ps.strutture||[]).filter?.(x=>String(x).startsWith('q.')).length||0;
      return `<li><div class="sxc ul4">${lvHead('passo',(ps.n?ps.n+'. ':'')+ps.nome,TNOME[ps.tipo]||ps.tipo,chips([

@@ -17,6 +17,12 @@ Seconda parte (domande e casi clinici): le righe 'domande' vanno nei file di tes
 testi/ucbm-*.json o testi/mcb-*.json, una domanda scritta per un passo dell'anatomia (q.dx.…) in testi/domande.json (e il suo id tra
 le strutture del passo in content/mappa.json); le righe 'casi' in testi/casi.json. Un campo cambiato prende fonte «docente» e stato
 «corretto», con il valore di prima in verifica.prima; un quesito o un caso nuovo fonte «docente» e stato «da verificare».
+
+Schede di «Leggi e guarda» e strategie (v0.230.0, editor del gestionale admin/schede.js): campi «leggi» e «strategia» delle righe dei
+satelliti. Se il satellite le ha in un file di testi/ (Corso Standard ABA: testi/aba-*.json; LUISS: solo le strategie di testi/luiss-*.json)
+vanno lì, stato «corretto» (testi_schede); altrimenti in content/mappa.json. Le schede ABA nascono da docs/corso-standard-aba/ con
+importa_aba.py: rilanciandolo, una scheda corretta qui resta finché la fonte in docs/ non cambia (verifica.prima uguale alla fonte); se la
+fonte cambia, vince la fonte e lo script lo dice.
 """
 import json, os, sys, subprocess, copy, datetime
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -233,6 +239,68 @@ def testi_domande(righe, mappa, num, oggi, err):
         if ch: cambiati.add('casi'); out.append(f"  {'+' if nuovo else '~'} caso {r['id']}")
     return {t: T[t] for t in cambiati}, out
 
+# ---------------------------------------------------------------- schede di «Leggi e guarda» e strategia (v0.230.0, Corso Standard ABA fase 6)
+def norm_leggi(L):
+    """forma delle schede nei file di testi/ (come le scrive importa_aba.py): {registrazione, sezioni: [{titolo, testo, lunga?, misura?}]}"""
+    if not L: return {'registrazione': '', 'sezioni': []}
+    sz = []
+    for z in L.get('sezioni') or []:
+        y = {'titolo': z['titolo'], 'testo': z['testo']}
+        if z.get('lunga'): y['lunga'] = True
+        if z.get('misura') in ('piccolo', 'grande'): y['misura'] = z['misura']
+        sz.append(y)
+    return {'registrazione': L.get('registrazione') or '', 'sezioni': sz}
+
+def testi_schede(righe, num, oggi, err):
+    """Le righe della mappa sui satelliti con «leggi» o «strategia»: se il satellite ha le sue schede o la sua strategia in un file di testi/
+    (Corso Standard ABA: testi/aba-*.json, leggi e strategie; galassia LUISS: testi/luiss-*.json, solo strategie) il campo va lì, con fonte
+    «docente» e stato «corretto» e in verifica.prima il testo di prima (quello della fonte, che resta anche dopo più correzioni: importa_aba.py
+    lo confronta con docs/corso-standard-aba/ per non perdere la correzione); altrimenti resta nella riga e finisce in content/mappa.json.
+    null = tolte: nel file restano come «corretto» con sezioni vuote (strategia vuota), così importa_aba.py non le rimette.
+    Restituisce (righe senza i campi riportati in testi/, {tipo: oggetto del file} dei file cambiati, righe da stampare)."""
+    T, out, ch = {}, [], set()
+    def obj(t):
+        if t not in T: T[t] = copy.deepcopy(testi.file_intero(t))
+        return T[t]
+    def dove(sid, campo):
+        for t in testi.ABA:
+            if any(x['id'] == sid for x in obj(t).get('satelliti') or []): return t
+        if campo == 'strategia':
+            L = [t for t in testi.LUISS if t != 'luiss-partenza']   # il Test di partenza non ha satelliti suoi
+            for t in L:
+                if sid in (obj(t).get('strategie') or {}): return t
+            for t in L:
+                if any(v.get('sat') == sid for v in obj(t).get('voci') or []): return t
+        return None
+    def prima(old, valore):
+        v = old.get('verifica') or {}
+        return v['prima'] if old.get('stato') == 'corretto' and 'prima' in v else valore
+    nuove = []
+    for r in righe:
+        d = r.get('dati') or {}
+        if r.get('ambito') != 'mappa' or r.get('tipo') != 'satellite' or r.get('tolto') or not ('leggi' in d or 'strategia' in d):
+            nuove.append(r); continue
+        d = dict(d); sid = r['id']
+        if 'leggi' in d and (t := dove(sid, 'leggi')):
+            L = obj(t).setdefault('leggi', {}); old = L.get(sid) or {}
+            vecchio = norm_leggi(old) if old else {'registrazione': '', 'sezioni': []}
+            nuovo = norm_leggi(d['leggi'])
+            if nuovo != vecchio:
+                L[sid] = {'fonte': 'docente', 'stato': 'corretto', 'origine': old.get('origine', ''), **nuovo,
+                          'verifica': {'chi': 'gestionale', 'quando': oggi, 'nota': f'dal gestionale, versione {num}', 'prima': prima(old, vecchio)}}
+                ch.add(t); out.append(f"  ~ «Leggi e guarda» di {sid} ({t}): {len(nuovo['sezioni'])} schede" + (' (tolte)' if not nuovo['sezioni'] else ''))
+            del d['leggi']
+        if 'strategia' in d and (t := dove(sid, 'strategia')):
+            G = obj(t).setdefault('strategie', {}); old = G.get(sid) or {}
+            v = (d['strategia'] or '').strip()
+            if v != (old.get('valore') or ''):
+                G[sid] = {'valore': v, 'fonte': 'docente', 'stato': 'corretto',
+                          'verifica': {'chi': 'gestionale', 'quando': oggi, 'nota': f'dal gestionale, versione {num}', 'prima': prima(old, old.get('valore') or '')}}
+                ch.add(t); out.append(f"  ~ strategia di {sid} ({t})" + (' (tolta)' if not v else ''))
+            del d['strategia']
+        if d or r.get('nuovo'): nuove.append({**r, 'dati': d})   # senza altri campi la riga non tocca content/mappa.json
+    return nuove, {t: T[t] for t in ch}, out
+
 # content/mappa.json è scritta con un rientro di uno spazio e le foglie (elenchi di valori, oggetti di soli valori) su una riga
 def _leaf(v): return not isinstance(v, (dict, list))
 def _flat(v):
@@ -304,10 +372,15 @@ def main():
     for k in [k for k in files if k not in {x['id'] for x in idx['percorsi']}]: del files[k]; perc.pop(k, None); p0.pop(k, None)
     altri = sorted({r.get('ambito') for r in righe} - {'mappa', 'catalogo'} - set(files))
     altri = [a for a in altri if a not in ('domande', 'casi')]
-    err = errc + applica(mappa, perc, righe)
     oggi = (V.get('il') or datetime.date.today().isoformat())[:10]
+    righe, TS, txs = testi_schede(righe, V.get('numero', '?'), oggi, errc)   # v0.230.0: schede e strategie che stanno in testi/
+    err = errc + applica(mappa, perc, righe)
     TX, txt = testi_domande(righe, mappa, V.get('numero', '?'), oggi, err)
-    print(f"Versione {V.get('numero', '?')} del gestionale ({V.get('il', '')[:10]}): {len(righe)} righe.")
+    for t, o in TS.items():
+        if t in TX: err.append(f'testi/{t}.json cambia sia per le schede sia per le domande: rilancia lo script dopo il primo --applica')
+        else: TX[t] = o
+    txt = txs + txt
+    print(f"Versione {V.get('numero', '?')} del gestionale ({V.get('il', '')[:10]}): {len(V['struttura'])} righe.")
     for e in err: print('  ! ' + e)
     for a in altri: print(f'  ! percorso «{a}» non è nel catalogo di content/index.json: righe saltate')
     cambiati = []

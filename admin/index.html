@@ -262,6 +262,28 @@ details.dxramo{border:1px solid var(--line);border-radius:14px;padding:8px 12px;
 .dxgl{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
 .dxgiro{display:flex;align-items:center;gap:8px}.dxgiro .dxvp{display:inline-flex}
 .dxgsl{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:8px}.dxgs>details{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+/* v0.230.0: editor delle schede di «Leggi e guarda» (admin/schede.js) e anteprima come nel carosello del telefono */
+.lgcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22rem);gap:16px;align-items:start}
+@media(max-width:900px){.lgcols{grid-template-columns:minmax(0,1fr)}}
+.lgsx,.lgdx,.lgform{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lged label.f{flex:none} /* in colonna la base di 12rem diventerebbe un'altezza */
+.lgdel{color:var(--bad)}
+.lgdx{position:sticky;top:8px}
+.lgl1{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lgl1 li{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:4px 6px}
+.lgl1 li.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.lgsel{flex:1 1 12rem;min-height:44px;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:4px;overflow-wrap:anywhere;cursor:pointer}
+.lgmv .btn{min-width:44px;padding:8px}
+.lged .warn{color:var(--warn);font-weight:600}.lged .bad{color:var(--bad);font-weight:700}
+.lged textarea{width:100%;font:inherit}
+.lgph{width:100%;max-width:22rem;border:10px solid #1f2a30;border-radius:28px;background:var(--card);padding:14px 14px 18px;min-height:26rem;display:flex;flex-direction:column;gap:8px;box-shadow:var(--sh)}
+.lgk{font-size:.78rem;font-weight:700;letter-spacing:.04em;color:var(--mut);text-transform:uppercase}.lgh{font-weight:700;font-size:1.05rem}
+.lgbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.lgbar i{display:block;height:100%;background:var(--acc)}
+.lgn{font-size:.85rem;color:var(--mut)}
+.lgs{overflow-y:auto;max-height:24rem}.lgs h3{font-size:1.4rem;line-height:1.25;margin:4px 0 10px;overflow-wrap:anywhere}
+.lgs .lgb{font-size:1.15rem;line-height:1.6;overflow-wrap:anywhere}.lgs .lgb p{margin:0 0 .8em}.lgs .lgb :is(ul,ol){margin:0 0 .8em;padding-left:1.3em}
+.lgs.lunga .lgb{font-size:1.05rem}.lgs.m-piccolo .lgb{font-size:1rem}.lgs.m-grande .lgb{font-size:1.3rem}.lgs.lunga.m-piccolo .lgb{font-size:.95rem}.lgs.lunga.m-grande .lgb{font-size:1.2rem}
+.lgl{font-size:.85em;color:var(--mut);margin:8px 0 0}
 </style>
 </head>
 <body>

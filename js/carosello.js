@@ -10,8 +10,9 @@ import {esc,md} from './studia-testo.js';
 
 let dlg=null,cur=null,opener=null;
 const nTot=()=>cur.schede.length+1; // le schede più la chiusura
+const MIS={piccolo:1,grande:1};
 
-/* opt: {titolo (nome del satellite), kick, schede:[{titolo,testo,lunga}], nota (es. «da verificare»), registrazione:{testo, url, nota},
+/* opt: {titolo (nome del satellite), kick, schede:[{titolo,testo,lunga,misura}] (misura: 'piccolo' | 'medio' | 'grande', v0.230.0), nota (es. «da verificare»), registrazione:{testo, url, nota},
    avvio:{testo, ok, nota} (pulsante finale), onAvvio(), fine() (arrivati in fondo, una volta), close() } */
 export function openCarosello(opt){
  if(!opt||!(opt.schede||[]).length)return false;
@@ -39,7 +40,8 @@ function frame(){
 function slideHtml(i){
  const n=nTot(),lab=`${i+1} di ${n}`;
  if(i<cur.schede.length){const z=cur.schede[i];
-  return `<section class="cars${z.lunga?' lunga':''}" role="group" aria-roledescription="scheda" aria-label="${lab}">
+  const ms=MIS[z.misura]?' m-'+z.misura:''; // v0.230.0: misura del carattere scelta nell'editor delle schede (medio = come prima)
+  return `<section class="cars${z.lunga?' lunga':''}${ms}" role="group" aria-roledescription="scheda" aria-label="${lab}">
    <h3 tabindex="-1">${esc(z.titolo)}</h3><div class="carb">${md(z.testo)}</div>${z.lunga?'<p class="mut carlg" aria-hidden="true">↕ Scheda lunga: scorri per leggerla tutta</p>':''}</section>`;}
  const r=cur.registrazione,a=cur.avvio;
  return `<section class="cars carend" role="group" aria-roledescription="scheda" aria-label="${lab}">

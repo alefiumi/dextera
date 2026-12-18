@@ -16,7 +16,9 @@ Poi va lanciato python3 atlante/build/testi.py, che scrive content/aba.json.
 
 I quesiti LUISS riusati (campo «luiss» dei satelliti) non si copiano: restano q.luiss.* in content/luiss.json e testi.py li mette nel passo 3
 se nella LUISS erano nel passo 3, altrimenti nel passo 2 (revisione pedagogica, 18/12/2026).
-Si può rifare quante volte si vuole: il risultato dipende solo dai file di docs/corso-standard-aba/.
+Si può rifare quante volte si vuole: il risultato dipende solo dai file di docs/corso-standard-aba/, salvo le schede di «Leggi e guarda» e le
+strategie corrette dal gestionale (v0.230.0, editor delle schede; riportate in testi/ da importa_struttura.py, stato «corretto»): restano
+finché la loro fonte in docs/ non cambia (tieni_corrette). Per farle diventare la fonte, copiarle a mano in docs/corso-standard-aba/.
 Uso:  python3 atlante/build/importa_aba.py
 """
 import json, os, re, sys
@@ -86,12 +88,33 @@ def testo_file(f, D, err):
         ids = {i for p in s.get('passi', {}).values() for i in p}
         mine = {v['id'] for v in D['voci'] if v['sat'] == s['id']}
         if ids != mine: err.append(f"{s['id']}: passi della sorgente diversi dalle voci")
+    tieni_corrette(tipo, strategie, leggi)
     liv = f", Livello {sis['livello']}" if sis.get('livello') else ', Livello 2'
     obj = {'version': D.get('version', 1), 'tipo': tipo, 'nota': NOTA.format(nome=sis['nome'], liv=liv, file=f), 'campi': CAMPI,
            'sistema': {'id': tipo, 'nome': sis['nome'], 'icona': sis.get('icona', ''), 'livello': sis.get('livello', 2)},
            'pianeti': [{'id': p['id'], 'nome': p['nome'], 'lezioni': p.get('lezioni', []), 'satelliti': p['satelliti']} for p in D['pianeti']],
            'satelliti': sats, 'strategie': strategie, 'leggi': leggi, 'voci': voci}
     return tipo, obj
+
+
+def tieni_corrette(tipo, strategie, leggi):
+    """v0.230.0 (editor delle schede del gestionale): schede e strategie corrette dal gestionale e riportate in testi/ da importa_struttura.py
+    (stato «corretto», verifica.prima = il testo della fonte prima della correzione). Se la fonte di docs/corso-standard-aba/ è ancora quella
+    (uguale a verifica.prima) la correzione resta; se la fonte è cambiata vince la fonte, e lo script lo dice."""
+    try: F = testi.file_intero(tipo)
+    except Exception: return
+    def forma(L): return {'registrazione': L.get('registrazione') or '', 'sezioni': L.get('sezioni') or []}
+    for sid, old in (F.get('leggi') or {}).items():
+        if old.get('stato') != 'corretto': continue
+        pr = (old.get('verifica') or {}).get('prima')
+        if sid in leggi and pr is not None and forma(pr) == forma(leggi[sid]): leggi[sid] = old
+        elif sid not in leggi and pr == {'registrazione': '', 'sezioni': []}: leggi[sid] = old
+        else: print(f'  ! {tipo}: «Leggi e guarda» di {sid} corretto dal gestionale, ma la fonte in docs/ è cambiata: vale la fonte')
+    for sid, old in (F.get('strategie') or {}).items():
+        if old.get('stato') != 'corretto': continue
+        pr = (old.get('verifica') or {}).get('prima')
+        if (strategie.get(sid) or {}).get('valore', '') == pr: strategie[sid] = old
+        else: print(f'  ! {tipo}: strategia di {sid} corretta dal gestionale, ma la fonte in docs/ è cambiata: vale la fonte')
 
 
 def programma(s, L):

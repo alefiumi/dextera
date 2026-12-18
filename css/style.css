@@ -1586,6 +1586,9 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 .cars.lunga .carb{font-size:1.05rem}
 .cars .carlg{font-size:.85em;margin:8px 0 0}
 @supports (font:-apple-system-body){.cars h3{font-size:1.4em}.cars .carb{font-size:1.15em}.cars.lunga .carb{font-size:1.05em}}
+/* v0.230.0: misura del carattere della scheda (editor del gestionale): piccolo e grande; medio = come sopra */
+.cars.m-piccolo .carb{font-size:1rem}.cars.m-grande .carb{font-size:1.3rem}.cars.lunga.m-piccolo .carb{font-size:.95rem}.cars.lunga.m-grande .carb{font-size:1.2rem}
+@supports (font:-apple-system-body){.cars.m-piccolo .carb{font-size:1em}.cars.m-grande .carb{font-size:1.3em}.cars.lunga.m-piccolo .carb{font-size:.95em}.cars.lunga.m-grande .carb{font-size:1.2em}}
 .carend{cursor:auto}
 .carend>.btn,.carend .carreg .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin:10px 0 0;text-decoration:none}
 .carend .carreg{margin:12px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,transparent)}

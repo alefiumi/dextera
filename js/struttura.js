@@ -4,7 +4,10 @@
    i campi di un nodo nuovo; in un percorso è il nodo intero. Seconda parte: ambito 'domande' (tipo 'domanda', id del quesito, dati = il
    quesito intero con il passo dove sta: {passo, d, o, x, c?, s?, u?}) e ambito 'casi' (tipo 'caso', id '<modulo>.<caso>', dati = il caso
    intero: {clues, a, opts, r, mid?, bid?}); tolto = esce dal suo passo / non si usa più. Copia sul telefono in localStorage (dextera-struttura), così vale anche
-   offline. applica() non ha dipendenze: la usa anche il gestionale (admin/struttura.js) per l'anteprima e i controlli. Le stesse regole
+   offline. v0.230.0 (Corso Standard ABA, fase 6): una riga di un satellite della mappa può avere «leggi» ({sezioni: [{titolo, testo, lunga,
+   misura}], registrazione}, schede di «Leggi e guarda» scritte nell'editor del gestionale, admin/schede.js) e «strategia» (testo): put()
+   li mette sul satellite sopra quelli dei file (content.js applica la struttura dopo mergeQuiz, che li prende da content/aba.json e
+   content/luiss.json); null = tolti. applica() non ha dipendenze: la usa anche il gestionale (admin/struttura.js) per l'anteprima e i controlli. Le stesse regole
    sono in atlante/build/importa_struttura.py, che riporta una versione nei file: tenerle uguali. */
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
 

@@ -11,7 +11,7 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 Dove questo file e la specifica differiscono, vale la specifica.
 
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
-Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
+Stato al 18/12/2026: Corso Standard ABA, fase 1 pronta come v0.225.0 e fase 2 (Livello 1 a pagamento a parte) come v0.226.0, file SQL `20270209090000_dextera_corsi_prodotto.sql` da applicare dopo la pubblicazione, fase 3 (calendario delle lezioni nel gestionale) come v0.227.0, file SQL `20270210090000_dextera_calendario.sql` da applicare dopo (vedi «Corso Standard ABA»). Fase 4 (calendario nell'app e sblocco per data, niente SQL) come v0.228.0, contenuti 55 (`regole.json` v10). Fase 5 (carosello «Leggi e guarda», niente SQL) come v0.229.0. Fase 6 (editor delle schede nel gestionale) come v0.230.0, file SQL `20270211090000_dextera_schede.sql` da applicare dopo. Stato al 17/12/2026: online v0.224.0; tutti i file SQL fino a `20270208090000_dextera_satispay.sql` risultano applicati (controllato nel
 database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» dal dominio dell'ente (edu.aba2020.it) provato dall'autore: funziona.
 
 **Prove da fare (solo l'autore, sull'app vera; togliere le voci man mano che le conferma)**
@@ -29,6 +29,10 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
 - Corso Standard ABA, fase 5 (v0.229.0): sull'iPhone, in un satellite aperto della galassia ABA, «📖 Leggi e guarda»: swipe tra le schede, tocco
   sulle due metà, «☰ Indice», una scheda lunga (es. «Ricordare liste…») che scorre senza cambiare scheda; con Impostazioni → Schermo → Dimensioni
   testo più grande il testo cresce; in fondo «Inizia il passo 1» e, dopo una lezione con la registrazione, «Guarda la registrazione»; poi «✓ letto».
+- Corso Standard ABA, fase 6 (v0.230.0): dopo la pubblicazione applicare `20270211090000_dextera_schede.sql`; nel gestionale Struttura →
+  Mappa dei corsi → un satellite ABA → «📖 Leggi e guarda»: cambiare il testo di una scheda (grassetto ed elenco dalla barra), misura «Grande»,
+  spostare e aggiungere una scheda, cambiare la strategia, «Salva nella bozza», «Pubblica»; sull'iPhone, riaperta l'app con la rete, il
+  satellite mostra le schede nuove nel carosello (la scheda «Grande» con il carattere più grande) e la strategia nuova; poi «Come nei file».
 - Corso Standard ABA, fase 2 (v0.226.0): dopo la pubblicazione applicare `20270209090000_dextera_corsi_prodotto.sql`; nel gestionale
   (super amministratore) 🏷 Prodotti → un prodotto del Livello 1 con «Sblocca i sistemi» → 🧠 Metodo di studio e memoria; offerta «Livello 1»
   dell'ente 001 con quel prodotto (acquisto immediato o su richiesta); Universo → galassia `aba-test-docente` → «In Dextera…» / «A chi si
@@ -2349,6 +2353,32 @@ sessione «Revisione pedagogica e UX».
   40: 375×812 con tocchi emulati, swipe, tocco sulle metà, trascinamento corto e verticale senza cambio, tastiera, indice, chiusura con registrazione
   e «Inizia il passo 1», `S.visti`, XP invariati, Rileggi, Esc, scheda lunga al 200% che scorre, riduci movimento, satellite chiuso, senza calendario,
   1280×800) nelle note della sessione `local_cea17d6c-…`, con `aba.mjs` adattata al carosello (30); passano `calendario_app.mjs` (39) e `corsi_prodotto.mjs` (22).
+- **Fase 6, editor delle schede nel gestionale (v0.230.0, file SQL `20270211090000_dextera_schede.sql`, da applicare dopo la pubblicazione)**.
+  Righe della bozza della struttura sui satelliti della mappa con due campi in più: `leggi` = `{sezioni:[{titolo, testo, lunga?, misura?}],
+  registrazione?}` (1–20 schede, titolo ≤ 120, testo ≤ 2000 caratteri, `misura` piccolo | medio | grande, registrazione ≤ 200; null = nessuna
+  scheda) e `strategia` (testo ≤ 2000; null = nessuna). Il file SQL riscrive `private.nodo_campi` (copia di `20270209…` con i due campi) e
+  aggiunge il controllo a `private.nodo_valido` leggendone la definizione (`private.schede_ok`, `private.senza_html`: rifiuta «<» seguito da
+  lettera, «/», «!», «?»; «x < 5» resta ammesso); se si riapplica `20270204…` o `20270209…` va rieseguito questo. App: nessun codice nuovo
+  per applicarle (`put()` di `applica()` in `js/struttura.js` mette i campi sul satellite sopra quelli di `content/aba.json`/`luiss.json`,
+  perché content.js applica la struttura dopo `mergeQuiz`; offline vale la copia `dextera-struttura`); `js/carosello.js` rispetta `misura`
+  (classi `m-piccolo`/`m-grande`, in fondo a `css/style.css`, medio = come prima). Gestionale: `admin/schede.js`, «📖 Leggi e guarda (N)» su
+  ogni satellite della Mappa dei corsi e dell'albero delle galassie (lo staff dell'ente solo sulle materie del suo ente, `lgPuo()`): elenco
+  delle schede (aggiungi, ↑ ↓, ✕), titolo, barra (grassetto, corsivo, elenchi), «Scheda lunga», «Misura del carattere», contatore delle parole
+  (avviso sopra 60, «troppe» sopra 70 se non è lunga), avviso oltre 10 schede, errori (titolo o testo vuoti, HTML) che disabilitano «Salva»,
+  registrazione e strategia, anteprima come nel carosello del telefono con ‹ ›, «Come nei file». Salva una riga del satellite (unita agli
+  altri campi della riga; ciò che è uguale ai file esce dalla riga); salvando il modulo «Modifica» del satellite le schede restano.
+  File: `importa_struttura.py` (`testi_schede()`) porta `leggi`/`strategia` in `testi/aba-*.json` (e le strategie LUISS in
+  `testi/luiss-*.json`) con fonte «docente», stato «corretto» e in `verifica.prima` il testo della fonte (resta quello anche dopo più
+  correzioni; tolte = sezioni vuote o strategia vuota, che `testi.py` salta); negli altri satelliti restano in `content/mappa.json`.
+  **Correzioni ABA e `docs/`**: `importa_aba.py` (`tieni_corrette()`) tiene le schede e le strategie «corrette» finché la fonte in
+  `docs/corso-standard-aba/` è uguale a `verifica.prima`; se la fonte cambia vince la fonte e lo script lo dice. Per far diventare fonte una
+  correzione, copiarla a mano in `docs/`. `testi.py`: fino a 20 schede (avviso sopra 10), `misura` passata in `content/aba.json`.
+  Prove nelle note della sessione `local_bcb80ae9-…`: `schede_rls.mjs` (PGlite su tutti i file, 32: campi ammessi, 20 sì e 21 no, HTML
+  rifiutato in titolo, testo, registrazione e strategia, campi solo sui satelliti della mappa, utente normale, pubblica, file rieseguibile),
+  `schede.mjs` (Chrome, 51: editor, contatore, misura, barra, aggiungi/sposta/togli, oltre 10, HTML, salva, «Modifica» del satellite, corpo,
+  senza file SQL, pubblica, 375 px, «Come nei file»; app con 7 schede nel carosello, misura grande, strategia nuova, offline),
+  `importa_schede.sh` (file e `importa_aba.py`); passano `carosello.mjs` (40), `aba.mjs` (30), `calendario_app.mjs` (39),
+  `corsi_prodotto.mjs` (22), `gestionale_corsi_prodotto.mjs` (12).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

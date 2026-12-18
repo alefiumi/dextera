@@ -65,6 +65,8 @@ dell'ente):
 | 🎓 | In aula | 5 lezioni dal vivo | |
 
 ## Fase G4 – Badge e titoli del Corso Standard ABA nel file d'importazione
+Fatta come v0.240.0: tipi `prova_finita`, `punti_prova`, `sistema`, `livello_accesi` (con il parametro «quale») e `frequenza`; i badge del
+file si creano subito importando, non nella bozza.
 Il file `dextera-galassie` ha una sezione nuova `badge` per galassia (e `badge_ente` per quelli di base); «⬆ Importa galassie…» li crea o li
 aggiorna nei badge dell'ente proprietario della galassia (`admin/scambio.js`). Badge del corso proposti (galassia `aba-test-docente`):
 

@@ -193,14 +193,53 @@ def main():
          'nota': ("Corso Standard ABA, fase 1: nodi del percorso aba-test-docente (5 sistemi, pianeti e satelliti) scritti da atlante/build/importa_aba.py. "
                   "Si importa dal gestionale: Struttura → «⬆ Importa galassie…» → «Sostituisci quella che c'è» (toglie la copia della LUISS), poi «Pubblica». "
                   "Materie, quesiti e casi non ci sono: le materie aba-* arrivano con content/mappa.json (rilascio dell'app). La voce del catalogo ripete "
-                  "quella di oggi (nome, ente, solo_enti), così non cambia."),
+                  "quella di oggi (nome, ente, solo_enti), così non cambia. «badge» (badge e titoli del corso, solo in questa galassia) e «badge_ente» "
+                  "(badge di base dell'ente 001, in tutte le sue galassie) si creano o si aggiornano subito importando (v0.240.0, fase G4)."),
          'galassie': [{'id': GALASSIA, 'catalogo': {'nome': 'Test di ammissione LUISS con Docente', 'ente': '001', 'solo_enti': True},
-                       'nodi': nodi_percorso(Ds), 'materie': [], 'domande': {}, 'casi': {}}],
+                       'nodi': nodi_percorso(Ds), 'materie': [], 'domande': {}, 'casi': {},
+                       'badge': BADGE_CORSO, 'badge_ente': BADGE_BASE}],
          'struttura': []}
     gp = os.path.join(SRC, 'dextera-galassie-aba-test-docente.json')
     json.dump(g, open(gp, 'w'), ensure_ascii=False, indent=1); open(gp, 'a').write('\n')
     print('scritto', os.path.relpath(gp, ROOT), f"({len(g['galassie'][0]['nodi'])} nodi)")
 
+
+# v0.240.0 (fase G4 di docs/corso-standard-aba/piano-gamification-tracciamento.md): badge e titoli del corso, proposti dall'AI e da rivedere
+# (le soglie di punteggio 30 e 35 su 50 sono indicative: il test non pubblica una soglia di superamento), e badge di base dell'ente
+# (gli stessi di BASE_ENTE in admin/studenti.js: tenerli uguali). Tipi in private.badge_tipi() e TIPI di js/badges.js.
+def _b(i, ic, n, d, t, s, par=None, tit=None, o=0):
+    x = {'id': i, 'icona': ic, 'nome': n, 'desc': d, 'tipo': t, 'soglia': s, 'attivo': True, 'ordine': o}
+    if par: x['parametro'] = par
+    if tit: x['titolo'] = tit
+    return x
+BADGE_CORSO = [
+    _b('punto-di-partenza', '🧭', 'Punto di partenza', 'Finisci il Test di partenza', 'prova_finita', 1, 'partenza', o=1),
+    _b('memoria-allenata', '🧠', 'Memoria allenata', 'Completa il sistema «Metodo di studio e memoria»', 'sistema', 1, 'aba-metodo', "Memoria d'acciaio", 2),
+    _b('lettore-attento', '📖', 'Lettore attento', 'Completa il sistema «Ragionamento verbale»', 'sistema', 1, 'aba-verbale', 'Lettore attento', 3),
+    _b('mente-numerica', '🔢', 'Mente numerica', 'Completa il sistema «Ragionamento quantitativo»', 'sistema', 1, 'aba-quantitativo', 'Mente numerica', 4),
+    _b('logico', '🧩', 'Logico', 'Completa il sistema «Deduzione logica»', 'sistema', 1, 'aba-logica', 'Logico', 5),
+    _b('analista', '📊', 'Analista', 'Completa il sistema «Interpretazione dei dati»', 'sistema', 1, 'aba-dati', 'Analista dei dati', 6),
+    _b('prima-simulazione', '🏁', 'Prima simulazione', 'Finisci la simulazione 1', 'prova_finita', 1, 'sim1', o=7),
+    _b('oltre-meta', '📈', 'Oltre metà', 'Fai almeno 30 punti nella simulazione 2', 'punti_prova', 30, 'sim2', o=8),
+    _b('prova-finale', '🎖️', 'Prova finale', 'Finisci la prova finale', 'prova_finita', 1, 'finale', o=9),
+    _b('pronto-per-il-test', '🏆', 'Pronto per il test', 'Fai almeno 35 punti nella prova finale', 'punti_prova', 35, 'finale', 'Pronto per il test', 10),
+    _b('tutto-acceso', '🛰️', 'Tutto acceso', 'Accendi tutti i satelliti del Livello 2', 'livello_accesi', 1, '2', o=11),
+    _b('sempre-presente', '🎓', 'Sempre presente', 'Leggi almeno l\'80% dei «Leggi e guarda» già aperti', 'frequenza', 80, None, 'Sempre presente', 12)]
+BADGE_BASE = [_b(i, ic, n, d, t, s, None, tit or None, 100 + k) for k, (i, ic, n, d, t, s, tit) in enumerate([
+    ('tre-di-fila', '🔥', 'Tre di fila', 'Studia 3 giorni di seguito', 'serie', 3, ''),
+    ('una-settimana', '📅', 'Una settimana', 'Studia 7 giorni di seguito', 'serie', 7, ''),
+    ('un-mese-costante', '🗓️', 'Un mese costante', 'Studia 30 giorni di seguito', 'serie', 30, 'Costante'),
+    ('sempre-qui', '🚪', 'Sempre qui', 'Studia in 10 giorni diversi', 'accessi', 10, ''),
+    ('di-casa', '🏠', 'Di casa', 'Studia in 40 giorni diversi', 'accessi', 40, 'Di casa'),
+    ('concentrato', '⏱️', 'Concentrato', 'Studia 25 minuti di fila, senza pause oltre 5 minuti', 'minuti_fila', 25, ''),
+    ('in-flusso', '🌊', 'In flusso', 'Studia 50 minuti di fila, senza pause oltre 5 minuti', 'minuti_fila', 50, 'Mente in flusso'),
+    ('prima-ora', '⌛', 'Prima ora', 'Raggiungi 60 minuti di studio', 'minuti', 60, ''),
+    ('dieci-ore', '📚', 'Dieci ore', 'Raggiungi 600 minuti di studio', 'minuti', 600, 'Studioso'),
+    ('cento-giuste', '✅', 'Cento giuste', 'Dai 100 risposte giuste', 'giuste', 100, ''),
+    ('cinquecento-giuste', '🎯', 'Cinquecento giuste', 'Dai 500 risposte giuste', 'giuste', 500, 'Preciso'),
+    ('lettore', '📖', 'Lettore', 'Leggi fino in fondo 5 «Leggi e guarda»', 'letti', 5, ''),
+    ('spettatore-attento', '🎬', 'Spettatore attento', 'Rispondi alla domanda di 5 video', 'video', 5, ''),
+    ('in-aula', '🎓', 'In aula', 'Collegati a 5 lezioni dal vivo', 'live', 5, '')])]
 
 if __name__ == '__main__':
     main()

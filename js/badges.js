@@ -3,6 +3,7 @@
    Gli id e i testi devono restare uguali a quelli in supabase/migrations/*_profilo_badge.sql (badge_classes); gli 8 della fase 5
    (f5: true) in supabase/migrations/20261124090000_dextera_badge.sql: finché quel file non è applicato restano sul telefono.
    title: il badge dà anche un titolo da scegliere nel profilo (vedi titoli() in progress.js). */
+import {frequenza} from './frequenza.js';
 import * as AT from './attivita.js';
 import {S,levelOf,setXpMondo} from './state.js';
 import * as P from './percorso.js';
@@ -41,9 +42,18 @@ export const TIPI={
  stagioni:{f:()=>Object.keys(S.fleet?.vinte||{}).length},
  equipaggio:{f:()=>Object.keys(S.fleet?.premi||{}).length},
  // v0.239.0 (fase G3): dall'attività registrata sul telefono (attivita.js)
+ // v0.240.0 (fase G4): tipi con un parametro (par), per i badge dei corsi; contano nella galassia del badge
+ prova_finita:{f:par=>AT.provaFinita(par),par:1},punti_prova:{f:par=>AT.puntiProva(par),par:1},
+ sistema:{f:par=>sistemaFatto(par),par:1},livello_accesi:{f:par=>livelloFatto(par),par:1},frequenza:{f:()=>freqPct()},
  minuti:{f:AT.minuti},minuti_fila:{f:AT.minutiFila},accessi:{f:AT.giorni},letti:{f:AT.letti},video:{f:AT.videoRisposti},live:{f:AT.lezioniLive},prove_intere:{f:AT.proveIntere}
 };
 for(const [k,n] of Object.entries(TIPI_NOMI))if(TIPI[k])TIPI[k].n=n;
+// v0.240.0: sistema completato (tutti i satelliti accesi), tutti i satelliti dei sistemi di un livello accesi, frequenza della galassia aperta
+const tuttiAccesi=cs=>{const L=cs.flatMap(c=>P.pianeti(c).flatMap(p=>P.satelliti(p,c)));return L.length&&L.every(P.lit)?1:0;};
+function sistemaFatto(id){if(!ready()||!id)return 0;const c=P.corsi().find(x=>x.id===id);return c?tuttiAccesi([c]):0;}
+function livelloFatto(n){if(!ready()||!n)return 0;const cs=P.corsi().filter(c=>String(c.livello??'')===String(n));return cs.length?tuttiAccesi(cs):0;}
+function freqPct(){if(!ready())return 0;const L=P.tuttiSat().filter(s=>(s.leggi?.sezioni||[]).length&&!P.corsoChiuso(P.corsoOf(s)));if(!L.length)return 0;
+ const f=frequenza(L.map(s=>({id:s.id,apre:P.satCal(s)||0})),new Set(Object.keys(S.visti||{})),Date.now());return f.pct||0;}
 /* v0.200.0 (rilascio C2): ambito di ogni badge, per mostrarlo solo nel «mondo» giusto (Dextera o l'ente, docs/universo.md sezione 6):
    'generale' (di serie), 'anatomia' (solo dove una galassia ha corsi di anatomia: maestria, 3D, casi clinici, Giramondo), 'galassia:<id>',
    'corso:<id>'. Il gestionale lo cambia (campo «ambito» delle regole). Le varianti per percorso valgono nella loro galassia. */
@@ -102,7 +112,7 @@ function enteBadges(){
  const e=enteAttivo();if(!e||EN.uid!==(A.user?.id||null))return [];
  const r=(EN.badge||[]).find(x=>x&&x.ente===e);if(!r)return [];
  return (r.badge||[]).filter(b=>b&&/^en-[a-z0-9-]{3,70}$/.test(b.id)).map(b=>({id:b.id,icon:String(b.icona||'🏅'),name:String(b.nome||''),desc:String(b.desc||''),tipo:b.tipo||null,
-  soglia:+b.soglia||0,pid:b.percorso||null,title:b.titolo||undefined,ente:e,enteNome:r.nome,off:b.attivo===false,mano:!b.tipo}));
+  soglia:+b.soglia||0,pid:b.percorso||null,par:b.parametro||null,title:b.titolo||undefined,ente:e,enteNome:r.nome,off:b.attivo===false,mano:!b.tipo}));
 }
 // badge dell'ente presi: quelli del server più quelli presi qui e non ancora inviati (S.ebadges)
 const ebGot=()=>{const g={...(S.ebadges||{})};for(const r of EN.badge||[])for(const [k,v] of Object.entries(r?.miei||{}))if(!g[k]||g[k]>v)g[k]=v;return g;};
@@ -111,8 +121,9 @@ export const badgeDate=b=>b.ente?ebGot()[b.id]||null:S.badges?.[b.id]||null;
 // conto di un badge dell'ente: XP delle sole galassie dell'ente (o della sua galassia); gli altri tipi come per i badge di Dextera
 function enteConto(b){
  if(b.tipo==='xp'||b.tipo==='livello'){const xp=b.pid?P.xpOf(b.pid):xpEnte();return b.tipo==='xp'?xp:levelOf(xp);}
- if(b.pid&&['satelliti','pianeti','corsi','sistemi'].includes(b.tipo)&&P.percorsoId()!==b.pid)return 0;
- return TIPI[b.tipo]?.f()||0;
+ if(b.pid&&['satelliti','pianeti','corsi','sistemi','sistema','livello_accesi','frequenza'].includes(b.tipo)&&P.percorsoId()!==b.pid)return 0;
+ if(TIPI[b.tipo]?.par&&!b.par)return 0;
+ return TIPI[b.tipo]?.f(b.par)||0;
 }
 // invio dei badge dell'ente presi qui (si riprova al prossimo controllo se non riesce)
 let inviando=false;

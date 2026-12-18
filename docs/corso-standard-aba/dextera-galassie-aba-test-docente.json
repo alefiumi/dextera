@@ -4,7 +4,7 @@
  "esportato_il": "2026-12-18T00:00:00.000Z",
  "numero": 0,
  "il": "2026-12-18T00:00:00.000Z",
- "nota": "Corso Standard ABA, fase 1: nodi del percorso aba-test-docente (5 sistemi, pianeti e satelliti) scritti da atlante/build/importa_aba.py. Si importa dal gestionale: Struttura → «⬆ Importa galassie…» → «Sostituisci quella che c'è» (toglie la copia della LUISS), poi «Pubblica». Materie, quesiti e casi non ci sono: le materie aba-* arrivano con content/mappa.json (rilascio dell'app). La voce del catalogo ripete quella di oggi (nome, ente, solo_enti), così non cambia.",
+ "nota": "Corso Standard ABA, fase 1: nodi del percorso aba-test-docente (5 sistemi, pianeti e satelliti) scritti da atlante/build/importa_aba.py. Si importa dal gestionale: Struttura → «⬆ Importa galassie…» → «Sostituisci quella che c'è» (toglie la copia della LUISS), poi «Pubblica». Materie, quesiti e casi non ci sono: le materie aba-* arrivano con content/mappa.json (rilascio dell'app). La voce del catalogo ripete quella di oggi (nome, ente, solo_enti), così non cambia. «badge» (badge e titoli del corso, solo in questa galassia) e «badge_ente» (badge di base dell'ente 001, in tutte le sue galassie) si creano o si aggiornano subito importando (v0.240.0, fase G4).",
  "galassie": [
   {
    "id": "aba-test-docente",
@@ -365,7 +365,294 @@
    ],
    "materie": [],
    "domande": {},
-   "casi": {}
+   "casi": {},
+   "badge": [
+    {
+     "id": "punto-di-partenza",
+     "icona": "🧭",
+     "nome": "Punto di partenza",
+     "desc": "Finisci il Test di partenza",
+     "tipo": "prova_finita",
+     "soglia": 1,
+     "attivo": true,
+     "ordine": 1,
+     "parametro": "partenza"
+    },
+    {
+     "id": "memoria-allenata",
+     "icona": "🧠",
+     "nome": "Memoria allenata",
+     "desc": "Completa il sistema «Metodo di studio e memoria»",
+     "tipo": "sistema",
+     "soglia": 1,
+     "attivo": true,
+     "ordine": 2,
+     "parametro": "aba-metodo",
+     "titolo": "Memoria d'acciaio"
+    },
+    {
+     "id": "lettore-attento",
+     "icona": "📖",
+     "nome": "Lettore attento",
+     "desc": "Completa il sistema «Ragionamento verbale»",
+     "tipo": "sistema",
+     "soglia": 1,
+     "attivo": true,
+     "ordine": 3,
+     "parametro": "aba-verbale",
+     "titolo": "Lettore attento"
+    },
+    {
+     "id": "mente-numerica",
+     "icona": "🔢",
+     "nome": "Mente numerica",
+     "desc": "Completa il sistema «Ragionamento quantitativo»",
+     "tipo": "sistema",
+     "soglia": 1,
+     "attivo": true,
+     "ordine": 4,
+     "parametro": "aba-quantitativo",
+     "titolo": "Mente numerica"
+    },
+    {
+     "id": "logico",
+     "icona": "🧩",
+     "nome": "Logico",
+     "desc": "Completa il sistema «Deduzione logica»",
+     "tipo": "sistema",
+     "soglia": 1,
+     "attivo": true,
+     "ordine": 5,
+     "parametro": "aba-logica",
+     "titolo": "Logico"
+    },
+    {
+     "id": "analista",
+     "icona": "📊",
+     "nome": "Analista",
+     "desc": "Completa il sistema «Interpretazione dei dati»",
+     "tipo": "sistema",
+     "soglia": 1,
+     "attivo": true,
+     "ordine": 6,
+     "parametro": "aba-dati",
+     "titolo": "Analista dei dati"
+    },
+    {
+     "id": "prima-simulazione",
+     "icona": "🏁",
+     "nome": "Prima simulazione",
+     "desc": "Finisci la simulazione 1",
+     "tipo": "prova_finita",
+     "soglia": 1,
+     "attivo": true,
+     "ordine": 7,
+     "parametro": "sim1"
+    },
+    {
+     "id": "oltre-meta",
+     "icona": "📈",
+     "nome": "Oltre metà",
+     "desc": "Fai almeno 30 punti nella simulazione 2",
+     "tipo": "punti_prova",
+     "soglia": 30,
+     "attivo": true,
+     "ordine": 8,
+     "parametro": "sim2"
+    },
+    {
+     "id": "prova-finale",
+     "icona": "🎖️",
+     "nome": "Prova finale",
+     "desc": "Finisci la prova finale",
+     "tipo": "prova_finita",
+     "soglia": 1,
+     "attivo": true,
+     "ordine": 9,
+     "parametro": "finale"
+    },
+    {
+     "id": "pronto-per-il-test",
+     "icona": "🏆",
+     "nome": "Pronto per il test",
+     "desc": "Fai almeno 35 punti nella prova finale",
+     "tipo": "punti_prova",
+     "soglia": 35,
+     "attivo": true,
+     "ordine": 10,
+     "parametro": "finale",
+     "titolo": "Pronto per il test"
+    },
+    {
+     "id": "tutto-acceso",
+     "icona": "🛰️",
+     "nome": "Tutto acceso",
+     "desc": "Accendi tutti i satelliti del Livello 2",
+     "tipo": "livello_accesi",
+     "soglia": 1,
+     "attivo": true,
+     "ordine": 11,
+     "parametro": "2"
+    },
+    {
+     "id": "sempre-presente",
+     "icona": "🎓",
+     "nome": "Sempre presente",
+     "desc": "Leggi almeno l'80% dei «Leggi e guarda» già aperti",
+     "tipo": "frequenza",
+     "soglia": 80,
+     "attivo": true,
+     "ordine": 12,
+     "titolo": "Sempre presente"
+    }
+   ],
+   "badge_ente": [
+    {
+     "id": "tre-di-fila",
+     "icona": "🔥",
+     "nome": "Tre di fila",
+     "desc": "Studia 3 giorni di seguito",
+     "tipo": "serie",
+     "soglia": 3,
+     "attivo": true,
+     "ordine": 100
+    },
+    {
+     "id": "una-settimana",
+     "icona": "📅",
+     "nome": "Una settimana",
+     "desc": "Studia 7 giorni di seguito",
+     "tipo": "serie",
+     "soglia": 7,
+     "attivo": true,
+     "ordine": 101
+    },
+    {
+     "id": "un-mese-costante",
+     "icona": "🗓️",
+     "nome": "Un mese costante",
+     "desc": "Studia 30 giorni di seguito",
+     "tipo": "serie",
+     "soglia": 30,
+     "attivo": true,
+     "ordine": 102,
+     "titolo": "Costante"
+    },
+    {
+     "id": "sempre-qui",
+     "icona": "🚪",
+     "nome": "Sempre qui",
+     "desc": "Studia in 10 giorni diversi",
+     "tipo": "accessi",
+     "soglia": 10,
+     "attivo": true,
+     "ordine": 103
+    },
+    {
+     "id": "di-casa",
+     "icona": "🏠",
+     "nome": "Di casa",
+     "desc": "Studia in 40 giorni diversi",
+     "tipo": "accessi",
+     "soglia": 40,
+     "attivo": true,
+     "ordine": 104,
+     "titolo": "Di casa"
+    },
+    {
+     "id": "concentrato",
+     "icona": "⏱️",
+     "nome": "Concentrato",
+     "desc": "Studia 25 minuti di fila, senza pause oltre 5 minuti",
+     "tipo": "minuti_fila",
+     "soglia": 25,
+     "attivo": true,
+     "ordine": 105
+    },
+    {
+     "id": "in-flusso",
+     "icona": "🌊",
+     "nome": "In flusso",
+     "desc": "Studia 50 minuti di fila, senza pause oltre 5 minuti",
+     "tipo": "minuti_fila",
+     "soglia": 50,
+     "attivo": true,
+     "ordine": 106,
+     "titolo": "Mente in flusso"
+    },
+    {
+     "id": "prima-ora",
+     "icona": "⌛",
+     "nome": "Prima ora",
+     "desc": "Raggiungi 60 minuti di studio",
+     "tipo": "minuti",
+     "soglia": 60,
+     "attivo": true,
+     "ordine": 107
+    },
+    {
+     "id": "dieci-ore",
+     "icona": "📚",
+     "nome": "Dieci ore",
+     "desc": "Raggiungi 600 minuti di studio",
+     "tipo": "minuti",
+     "soglia": 600,
+     "attivo": true,
+     "ordine": 108,
+     "titolo": "Studioso"
+    },
+    {
+     "id": "cento-giuste",
+     "icona": "✅",
+     "nome": "Cento giuste",
+     "desc": "Dai 100 risposte giuste",
+     "tipo": "giuste",
+     "soglia": 100,
+     "attivo": true,
+     "ordine": 109
+    },
+    {
+     "id": "cinquecento-giuste",
+     "icona": "🎯",
+     "nome": "Cinquecento giuste",
+     "desc": "Dai 500 risposte giuste",
+     "tipo": "giuste",
+     "soglia": 500,
+     "attivo": true,
+     "ordine": 110,
+     "titolo": "Preciso"
+    },
+    {
+     "id": "lettore",
+     "icona": "📖",
+     "nome": "Lettore",
+     "desc": "Leggi fino in fondo 5 «Leggi e guarda»",
+     "tipo": "letti",
+     "soglia": 5,
+     "attivo": true,
+     "ordine": 111
+    },
+    {
+     "id": "spettatore-attento",
+     "icona": "🎬",
+     "nome": "Spettatore attento",
+     "desc": "Rispondi alla domanda di 5 video",
+     "tipo": "video",
+     "soglia": 5,
+     "attivo": true,
+     "ordine": 112
+    },
+    {
+     "id": "in-aula",
+     "icona": "🎓",
+     "nome": "In aula",
+     "desc": "Collegati a 5 lezioni dal vivo",
+     "tipo": "live",
+     "soglia": 5,
+     "attivo": true,
+     "ordine": 113
+    }
+   ]
   }
  ],
  "struttura": []

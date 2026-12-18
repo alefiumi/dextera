@@ -8,7 +8,11 @@
    Importando, per ogni galassia del file che c'è già si sceglie «Sostituisci» o «Galassia nuova» (con un id nuovo). Tutto va nella bozza
    (vale dopo «Pubblica»), scrivendo solo le differenze. Materie, quesiti e casi sono comuni a tutte le galassie che li usano: si importano
    solo se la casella è accesa, e il modulo dice quanti ne cambiano. Campi che il server non conosce (tabelle e trappole dei quesiti LUISS…)
-   restano quelli dei file. Stato in S().xch {modo:'exp'|'imp', file, nome, scelte, materie}. */
+   restano quelli dei file. Stato in S().xch {modo:'exp'|'imp', file, nome, scelte, materie, bad}.
+   v0.240.0 (fase G4): per le galassie di un ente il file porta anche «badge» (badge dell'ente della galassia: valgono solo lì) e
+   «badge_ente» (badge dell'ente per tutte le sue galassie, es. i badge di base): {id, icona, nome, desc, tipo, soglia, parametro, titolo,
+   attivo}. Importando si creano o si aggiornano subito nei badge dell'ente proprietario (non nella bozza: i badge non hanno versioni);
+   id = en-<ente>-<id del file> (con una galassia nuova: en-<ente>-<id nuovo>-<id del file>). */
 import {F,S,rowsOf,rowOf,clone,canon,isQuiz,loadStruttura,errS,vistaSx,rawNodi,rawI,RISERVATI_ID} from './struttura.js';
 import {vistaDQ,quizFiles,casiFiles,casoMod,fileCasi} from './domande.js';
 let H=null;
@@ -22,6 +26,26 @@ const pick=(o,K)=>{const r={};for(const k of K)if(o&&o[k]!=null)r[k]=clone(o[k])
 const nq=q=>q?pick({...q,passo:q.passo||(q.sat!=null?q.sat+'.'+q.p:undefined)},QK):null;
 const norm=v=>{if(typeof v==='string')v=v.trim();return v===''||v==null||v===false?undefined:v;};
 const plur=(n,a,b)=>n+' '+(n===1?a:b);
+/* ---------- badge dell'ente nel file (v0.240.0) ---------- */
+const BK=['icona','nome','desc','tipo','soglia','parametro','titolo','attivo'];
+const bOk=b=>b&&/^[a-z0-9-]{1,50}$/.test(b.id||'')&&typeof b.nome==='string'&&b.nome.trim()&&typeof b.desc==='string'&&b.desc.trim();
+const enteDi=(g,T,W)=>g.catalogo?.ente||W.cat.find(x=>x.id===T)?.ente||null;
+const bid=(ente,T,g,id)=>('en-'+ente+'-'+(T===g.id?'':T+'-')+id).slice(0,73);
+const bSame=(a,b)=>BK.every(k=>String(a?.[k]??'')===String(b?.[k]??'')||(k==='attivo'&&(a?.[k]??true)===(b?.[k]??true)));
+async function badgeEnti(enti){const out={};for(const e of new Set(enti.filter(Boolean))){const {data,error}=await H.V.sb.rpc('dextera_ente_badge_lista',{p_ente:e});out[e]=error?{err:errS(error)}:(data?.badge||[]);}return out;}
+// badge da scrivere per le galassie scelte: [{g, ente, p_id, p, nuovo}]
+export function pianoBadge(f,scelte,W,bad){
+ const ops=[],viste=new Set();
+ for(const g of f.galassie){const s=scelte[g.id];if(!s?.on)continue;const T=s.modo==='nuova'?s.id:g.id,ente=enteDi(g,T,W);
+  if(!ente||!Array.isArray(bad?.[ente]))continue;
+  const add=(b,perc,id)=>{if(!bOk(b)||viste.has(id))return;viste.add(id);const cur=bad[ente].find(x=>x.id===id);
+   const p={nome:b.nome.trim(),desc:b.desc.trim(),icona:String(b.icona||'🏅').trim(),tipo:b.tipo||null,soglia:b.tipo?+b.soglia||1:null,parametro:b.parametro||null,
+    percorso:perc,titolo:b.titolo||null,attivo:b.attivo!==false,ordine:Number.isInteger(b.ordine)?b.ordine:undefined};
+   if(cur&&bSame({...cur,desc:cur.desc},p)&&(cur.percorso||null)===perc)return;ops.push({g:g.id,ente,p_id:id,p,nuovo:!cur});};
+  for(const b of g.badge||[])add(b,T,bid(ente,T,g,b.id));
+  for(const b of g.badge_ente||[])add(b,null,('en-'+ente+'-'+b.id).slice(0,73));}
+ return ops;
+}
 
 async function dati(){await quizFiles();await casiFiles().catch(()=>{});return {D:vistaDQ(),W:vistaSx()};}
 // tutto di una galassia, come la vede il gestionale
@@ -48,6 +72,12 @@ export async function esportaGalassie(ids){
  const out={formato:'dextera-galassie',versione:1,esportato_il:new Date().toISOString(),numero:U?.numero||0,il:new Date().toISOString(),
   nota:'Galassie esportate dal gestionale di Dextera: «galassie» per reimportarle dal gestionale, «struttura» per atlante/build/importa_struttura.py.',
   galassie:G.map(g=>({id:g.id,catalogo:g.catalogo,nodi:g.nodi,materie:g.materie,domande:g.domande,casi:g.casi})),struttura:righe};
+ // v0.240.0: badge dell'ente della galassia («badge») e dell'ente per tutte le sue galassie («badge_ente»)
+ const bad=await badgeEnti(G.map(g=>g.catalogo.ente));
+ for(const g of out.galassie){const e=g.catalogo.ente,L=Array.isArray(bad[e])?bad[e]:[];if(!e||!L.length)continue;
+  const m=b=>{const o={id:b.id.replace('en-'+e+'-','')};for(const k of BK)if(b[k]!=null&&b[k]!=='')o[k]=b[k];if(b.ordine)o.ordine=b.ordine;return o;};
+  const mie=L.filter(b=>b.percorso===g.id).map(m);if(mie.length)g.badge=mie.map(b=>({...b,id:b.id.replace(g.id+'-','')}));
+  const tutte=L.filter(b=>!b.percorso).map(m);if(tutte.length)g.badge_ente=tutte;}
  const a=document.createElement('a'),oggi=new Date().toISOString().slice(0,10);
  a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));
  a.download=`dextera-galassie-${ids.length>3?ids.length+'-galassie':ids.join('-')}-${oggi}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
@@ -115,7 +145,8 @@ export async function leggiFile(file){
  const W=vistaSx(),scelte={};
  for(const g of f.galassie){const c=W.cat.some(x=>x.id===g.id);let id=g.id+'-2',i=2;while(W.cat.some(x=>x.id===id)||f.galassie.some(y=>y.id===id))id=g.id+'-'+(++i);
   scelte[g.id]={on:true,modo:c?'sost':'agg',id:c?id.slice(0,30):g.id};}
- S().xch={modo:'imp',file:f,nome:file.name,scelte,materie:true};H.render();document.getElementById('sxx-t')?.focus();
+ const bad=await badgeEnti(f.galassie.flatMap(g=>(g.badge||g.badge_ente)?[enteDi(g,g.id,W)]:[]));
+ S().xch={modo:'imp',file:f,nome:file.name,scelte,materie:true,bad};H.render();document.getElementById('sxx-t')?.focus();
 }
 
 export function scambioHtml(){
@@ -129,16 +160,20 @@ export function scambioHtml(){
    ${W.cat.map(x=>`<label class="ck"><input type="checkbox" name="g" value="${esc(x.id)}"> ${esc(x.nome)} <span class="small mut">${esc(x.id)}${x.ente?' · di un ente':''}</span></label>`).join('')}</fieldset>
   <div class="row"><button class="btn acc">Esporta</button><button type="button" class="btn" data-a="sxxchiudi">Annulla</button>
    ${S().versioni?.[0]?'<button type="button" class="btn" data-a="sxexp">Tutta la versione pubblicata (per i file)</button>':''}</div></form>`;
- const f=X.file,P=piano(f,X.scelte,X.materie,vistaDQ(),W),tot=P.ops.length;
+ const f=X.file,P=piano(f,X.scelte,X.materie,vistaDQ(),W),B=pianoBadge(f,X.scelte,W,X.bad||{}),tot=P.ops.length+B.length;
  const riga=g=>{const s=X.scelte[g.id],c=W.cat.find(x=>x.id===g.id),n=P.conta[g.id]||{},id=esc(g.id);
   const cosa=[n.cat?'scheda della galassia':'',n.perc?plur(n.perc,'nodo del percorso','nodi del percorso'):'',n.mat?plur(n.mat,'nodo delle materie','nodi delle materie'):'',
    n.dom?plur(n.dom,'quesito','quesiti'):'',n.casi?plur(n.casi,'caso','casi'):''].filter(Boolean);
+  const nb=B.filter(o=>o.g===g.id).length,hasB=(g.badge||[]).length+(g.badge_ente||[]).length,en=enteDi(g,s.modo==='nuova'?s.id:g.id,W);
+  const bTxt=!hasB?'':!en?`<p class="small mut">Il file ha ${plur(hasB,'badge','badge')}: valgono solo per le galassie di un ente, qui non si importano.</p>`
+   :X.bad?.[en]?.err?`<p class="small msg err">Badge dell'ente non letti: ${esc(X.bad[en].err)}</p>`
+   :`<p class="small mut">${s.on?(nb?`E ${plur(nb,'badge','badge')} dell'ente ${esc(en)} da creare o aggiornare: subito, non nella bozza.`:'Badge dell\'ente: già uguali.'):''}</p>`;
   return `<li class="item sxximp"><label class="ck"><input type="checkbox" name="on" value="${id}"${s.on?' checked':''}> <b>${esc(g.catalogo?.nome||g.id)}</b> <span class="small mut">${id} · ${plur((g.nodi||[]).length,'nodo','nodi')}, ${plur((g.materie||[]).length,'materia','materie')}, ${plur(Object.keys(g.domande||{}).length,'quesito','quesiti')}</span></label>
    ${c?`<fieldset class="f"><legend>C'è già «${esc(c.nome)}»</legend>
     <label class="ck"><input type="radio" name="modo-${id}" value="sost"${s.modo==='sost'?' checked':''}> Sostituisci quella che c'è</label>
     <label class="ck"><input type="radio" name="modo-${id}" value="nuova"${s.modo==='nuova'?' checked':''}> Galassia nuova con id</label>
     <input type="text" name="id-${id}" value="${esc(s.id)}" maxlength="30" pattern="[a-z0-9-]{1,30}" aria-label="Id della galassia nuova" autocomplete="off"${s.modo==='nuova'?'':' disabled'}></fieldset>`:'<p class="small">Galassia nuova.</p>'}
-   <p class="small mut">${s.on?(cosa.length?'Cambia nella bozza: '+esc(cosa.join(', '))+'.':'Niente da cambiare: è uguale.'):'Non si importa.'}</p></li>`;};
+   <p class="small mut">${s.on?(cosa.length?'Cambia nella bozza: '+esc(cosa.join(', '))+'.':'Niente da cambiare nella bozza.'):'Non si importa.'}</p>${bTxt}</li>`;};
  return `<form class="box" id="sximpf" aria-labelledby="sxx-t"><h2 id="sxx-t" tabindex="-1">⬆ Importa galassie</h2>
   <p class="small mut">File «${esc(X.nome)}»${f.esportato_il?' del '+esc(H.day(f.esportato_il)):''}: ${plur(f.galassie.length,'galassia','galassie')}. Va nella bozza: vale dopo «Pubblica».</p>
   <ul class="list">${f.galassie.map(riga).join('')}</ul>
@@ -167,14 +202,17 @@ async function importa(){
   if(s.modo==='nuova'){if(!/^[a-z0-9-]{1,30}$/.test(T)){H.status(`Id non valido per «${g.id}»: lettere minuscole, numeri e trattini (massimo 30).`,true);document.querySelector(`#sximpf [name="id-${CSS.escape(g.id)}"]`)?.focus();return;}
    if(W.cat.some(x=>x.id===T)||RISERVATI_ID.has(T)){H.status(`L'id «${T}» c'è già o è riservato: scegline un altro.`,true);document.querySelector(`#sximpf [name="id-${CSS.escape(g.id)}"]`)?.focus();return;}}
   if(usati.has(T)){H.status(`Due galassie del file finirebbero nello stesso id «${T}».`,true);return;}usati.add(T);}
- const {ops}=piano(X.file,X.scelte,X.materie,vistaDQ(),W);
- if(!ops.length){H.say('Niente da cambiare.');return;}
- if(!confirm(`Scrivere ${plur(ops.length,'modifica','modifiche')} nella bozza? Valgono dopo «Pubblica».`))return;
+ const {ops}=piano(X.file,X.scelte,X.materie,vistaDQ(),W),B=pianoBadge(X.file,X.scelte,W,X.bad||{});
+ if(!ops.length&&!B.length){H.say('Niente da cambiare.');return;}
+ if(!confirm([ops.length?`Scrivere ${plur(ops.length,'modifica','modifiche')} nella bozza (valgono dopo «Pubblica»)`:'',B.length?`${ops.length?'e c':'C'}reare o aggiornare subito ${plur(B.length,'badge','badge')} dell'ente`:''].join(' ')+'?'))return;
  let fatti=0,err=null;H.say('Importo…');
  for(const {r} of ops){const q=r.togli?H.V.sb.rpc('dextera_admin_nodo_togli',{p_ambito:r.p_ambito,p_id:r.p_id}):H.V.sb.rpc('dextera_admin_nodo_salva',r);
   const {error}=await q;if(error){err=`${r.p_ambito} · ${r.p_id}: `+errS(error);break;}fatti++;}
+ let bf=0;
+ if(!err)for(const o of B){const {error}=await H.V.sb.rpc('dextera_ente_badge_salva',{p_ente:o.ente,p_id:o.p_id,p:o.p,p_nuovo:o.nuovo});
+  if(error){err=`badge ${o.p_id}: `+errS(error);break;}bf++;}
  S().xch=null;await loadStruttura();
- if(err)H.status(`Importate ${fatti} modifiche su ${ops.length}, poi un errore: ${err}`,true);
- else H.say(`Importato nella bozza: ${plur(fatti,'modifica','modifiche')}. Controlla e pubblica.`);
+ if(err)H.status(`Importate ${fatti} modifiche su ${ops.length}${B.length?` e ${bf} badge su ${B.length}`:''}, poi un errore: ${err}`,true);
+ else H.say(`Importato${ops.length?` nella bozza: ${plur(fatti,'modifica','modifiche')}. Controlla e pubblica`:''}${B.length?`${ops.length?'; ':': '}${plur(bf,'badge','badge')} dell'ente creati o aggiornati`:''}.`);
  document.querySelector('[data-a=sximp]')?.focus();
 }

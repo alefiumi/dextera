@@ -10,7 +10,7 @@ import {captcha} from '../js/captcha.js';
 import {qr} from '../js/qr.js';
 import {NOMI} from '../js/nomi.js';
 import {startTour,tourOpen} from '../js/guida.js';
-import {BADGE_DATI,TIPI_NOMI,AMBITO_ANATOMIA} from '../js/badge-dati.js';
+import {BADGE_DATI,TIPI_NOMI,AMBITO_ANATOMIA,TIPI_PARAM} from '../js/badge-dati.js';
 import {initStudia,STUDIA_HINT,loadStudia,studiaHtml,sblHtml,loadSbl,studiaChange,studiaInput,studiaSubmit,studiaClick,prodHtml} from './studia.js';
 import {initAccount,loadAccount,accountHtml,accountSubmit,accountInput,accountChange,accountClick} from './account.js';
 import {initMessaggi,loadMessaggi,messaggiHtml,messaggiInput,messaggiSubmit,messaggiClick,messaggioA} from './messaggi.js';
@@ -903,7 +903,7 @@ function regHtml(){
     <form id="rgnuovo" class="col" style="display:flex;flex-direction:column;gap:8px">
      <label class="f">Nome<input type="text" name="name" maxlength="60" required></label>
      <label class="f">Icona (un'emoji)<input type="text" name="icon" maxlength="16" required placeholder="🏅"></label>
-     <label class="f">Che cosa conta<select name="tipo">${Object.entries(TIPI_NOMI).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
+     <label class="f">Che cosa conta<select name="tipo">${Object.entries(TIPI_NOMI).filter(([k])=>!TIPI_PARAM.includes(k)).map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
      <label class="f">Soglia (numero intero)<input type="text" name="soglia" inputmode="numeric" required></label>
      <label class="f">Descrizione (quello che si deve fare)<input type="text" name="desc" maxlength="200" required></label>
      <label class="f">Titolo per il profilo (facoltativo)<input type="text" name="title" maxlength="60"></label>
@@ -925,7 +925,7 @@ function badgeItem(id,pb){
   <form class="bform" data-bid="${esc(id)}" style="display:flex;flex-direction:column;gap:8px">
    <p class="small mut"><code>${esc(id)}</code>${d?' · nel codice: '+esc(d.icon)+' «'+esc(d.name)+'», '+esc(TIPI_NOMI[d.tipo])+' ≥ '+N(d.soglia):''}</p>
    ${f('icon','Icona','maxlength="16"')}${f('name','Nome','maxlength="60"')}${f('desc','Descrizione','maxlength="200"')}
-   ${dx?`<label class="f">Che cosa conta<select name="tipo">${Object.entries(TIPI_NOMI).map(([k,t])=>`<option value="${k}"${b.tipo===k?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`:''}
+   ${dx?`<label class="f">Che cosa conta<select name="tipo">${Object.entries(TIPI_NOMI).filter(([k])=>!TIPI_PARAM.includes(k)||b.tipo===k).map(([k,t])=>`<option value="${k}"${b.tipo===k?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`:''}
    ${f('soglia','Soglia','inputmode="numeric"')}${f('title','Titolo per il profilo (facoltativo)','maxlength="60"')}
    ${ambSel(b.ambito||(d&&AMBITO_ANATOMIA.includes(id)?'anatomia':'generale'))}
    <label class="ck"><input type="checkbox" name="attivo"${off?'':' checked'}> Attivo (si può ancora guadagnare)</label>

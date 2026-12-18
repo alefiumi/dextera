@@ -7,7 +7,7 @@
      Li creano, modificano e cancellano referente, amministratori e segreteria; i collaboratori li vedono.
    - «🔒 Privacy»: informativa dell'ente (testo libero del referente); chi è nell'ente la legge nell'app e dichiara di averla letta.
    - «Aggiungi con l'email»: il referente mette nell'ente una persona che ha già l'account. */
-import {TIPI_NOMI} from '../js/badge-dati.js';
+import {TIPI_NOMI,TIPI_PARAM} from '../js/badge-dati.js';
 import {percorsoInfo} from './lms.js';
 import {evHtml} from './eventi.js';
 let H=null;
@@ -18,7 +18,7 @@ const SQL='supabase/migrations/20270121090000_dextera_ente_c2.sql';
 const missing=e=>/PGRST202|Could not find the function|does not exist/i.test(((e&&e.code)||'')+' '+((e&&e.message)||''));
 const ERR={dextera_ente_email:'Nessun account con questa email. La persona deve prima registrarsi (o entrare con il codice dell\'ente).',
  dextera_ente_gia:'Questa persona è già nell\'ente.',dextera_ente_pieno:'I posti dell\'ente sono finiti.',dextera_max_enti:'Questa persona è già in 10 enti.',
- dextera_badge_doppio:'Esiste già un badge con questo nome: cambialo.',dextera_badge_tipo:'Che cosa conta: scegli dall\'elenco.',dextera_soglia:'La soglia è un numero intero da 1 in su.',
+ dextera_badge_doppio:'Esiste già un badge con questo nome: cambialo.',dextera_badge_parametro:'«Quale» manca o non va bene (lettere minuscole, numeri, punto e trattino); per la frequenza la soglia va da 1 a 100.',dextera_badge_tipo:'Che cosa conta: scegli dall\'elenco.',dextera_soglia:'La soglia è un numero intero da 1 in su.',
  dextera_badge_testo:'Nome (fino a 60 caratteri), descrizione (fino a 200) e icona sono obbligatori.',dextera_badge_auto:'Questo badge si prende da solo nell\'app: non si dà a mano.',
  dextera_privacy_lunga:'Informativa troppo lunga (massimo 20.000 caratteri).'};
 const err=e=>missing(e)?'Sul server manca il file '+SQL+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.200.0).':ERR[e?.hint]||H.errText(e);
@@ -123,7 +123,7 @@ export function badgeHtml(d,ref){
  const nG=g=>T.filter(b=>b.percorso===g).length;
  const fil=`<label class="f">Mostra<select id="sdbfil">${[['','Tutti i badge ('+T.length+')'],['*','Globali: tutte le galassie dell\'ente ('+T.filter(b=>!b.percorso).length+')'],...G.map(g=>[g,'Galassia '+pn(g)+' ('+nG(g)+')'])].map(([k,t])=>`<option value="${e_(k)}"${s.bfil===k?' selected':''}>${e_(t)}</option>`).join('')}</select></label>`;
  const card=b=>`<li class="item"><div class="row sp"><span><span aria-hidden="true">${e_(b.icona)}</span> <b>${e_(b.nome)}</b>${b.attivo?'':' <span class="pill">spento</span>'}<br>
-   <span class="small">${e_(b.desc)}</span><br><span class="small mut">${b.tipo?`${e_(TIPI_NOMI[b.tipo]||b.tipo)} ≥ ${H.N(b.soglia)} (si prende da solo nell'app)`:'A mano: lo dà il referente'}${b.percorso?' · solo '+e_(pn(b.percorso)):''}${b.titolo?' · titolo «'+e_(b.titolo)+'»':''} · ${H.N((b.persone||[]).length)} ${(b.persone||[]).length===1?'persona':'persone'}</span></span>
+   <span class="small">${e_(b.desc)}</span><br><span class="small mut">${b.tipo?`${e_(TIPI_NOMI[b.tipo]||b.tipo)}${b.parametro?' «'+e_(b.parametro)+'»':''} ≥ ${H.N(b.soglia)} (si prende da solo nell'app)`:'A mano: lo dà il referente'}${b.percorso?' · solo '+e_(pn(b.percorso)):''}${b.titolo?' · titolo «'+e_(b.titolo)+'»':''} · ${H.N((b.persone||[]).length)} ${(b.persone||[]).length===1?'persona':'persone'}</span></span>
    ${ref?`<span class="row">${b.tipo?'':`<button class="btn mini" data-a="sdbgive" data-id="${e_(b.id)}">🎁 Dai o togli</button>`}<button class="btn mini" data-a="sdbedit" data-id="${e_(b.id)}">✏️ Modifica</button><button class="btn mini" data-a="sdbdel" data-id="${e_(b.id)}" data-n="${e_(b.nome)}">🗑 Cancella</button></span>`:''}</div>
    ${(b.persone||[]).length?`<p class="small mut">${b.persone.slice(0,30).map(p=>e_(p.nome||'?')).join(', ')}${b.persone.length>30?'…':''}</p>`:''}
    ${s.bgive===b.id?giveHtml(b):''}</li>`;
@@ -154,7 +154,9 @@ function formHtml(d,G){
    <label class="chk"><input type="radio" name="modo" value="mano"${mano?' checked':''}> A mano: lo do io a chi voglio</label>
    <label class="chk"><input type="radio" name="modo" value="soglia"${mano?'':' checked'}> Da solo, quando un conto arriva a una soglia</label>
    <div class="row"><label class="f">Che cosa conta<select name="tipo">${Object.entries(TIPI_NOMI).map(([k,t])=>`<option value="${k}"${E.tipo===k?' selected':''}>${e_(t)}</option>`).join('')}</select></label>
-    <label class="f">Soglia<input type="number" name="soglia" min="1" max="1000000" value="${E.soglia||10}"></label></div></fieldset>
+    <label class="f">Soglia<input type="number" name="soglia" min="1" max="1000000" value="${E.soglia||10}"></label>
+    <label class="f">Quale (per i tipi che lo chiedono)<input name="parametro" maxlength="60" value="${e_(E.parametro||'')}" placeholder="es. sim1, aba-verbale, 2" autocomplete="off"></label></div>
+   <p class="small mut">«Quale»: per una prova intera l'id della prova (partenza, sim1, sim2, finale), per un sistema il suo id (es. aba-verbale), per un livello il numero. Per la frequenza la soglia è la percentuale (es. 80) e conta nella galassia scelta qui sotto.</p></fieldset>
   <label class="f">Galassia (facoltativa)<select name="percorso"><option value="">tutte le galassie dell'ente</option>${G.map(g=>`<option value="${e_(g)}"${E.percorso===g?' selected':''}>${e_(pn(g))}</option>`).join('')}</select></label>
   <label class="f">Titolo da scegliere nel profilo (facoltativo)<input name="titolo" maxlength="60" value="${e_(E.titolo||'')}"></label>
   <label class="chk"><input type="checkbox" name="attivo"${E.attivo===false?'':' checked'}> Attivo (spento: non si prende più, chi l'ha lo tiene)</label>
@@ -220,7 +222,8 @@ export function studSubmit(f){
  const id=f.getAttribute('id'),s=S(),ente=H.V.en?.open;
  if(id==='sdbform'){const F=f.elements,E=s.bedit||{},soglia=F.modo.value==='soglia';
   const p={nome:F.nome.value.trim(),desc:F.desc.value.trim(),icona:F.icona.value.trim(),tipo:soglia?F.tipo.value:null,soglia:soglia?Number(F.soglia.value):null,
-   percorso:F.percorso.value||null,titolo:F.titolo.value.trim()||null,attivo:F.attivo.checked};
+   percorso:F.percorso.value||null,titolo:F.titolo.value.trim()||null,attivo:F.attivo.checked,parametro:soglia?F.parametro.value.trim()||null:null};
+  if(soglia&&TIPI_PARAM.includes(p.tipo)&&!p.parametro){H.status('Questo tipo vuole «Quale»: l\'id della prova, del sistema o il numero del livello.',true);F.parametro.focus();return true;}
   const bid=E.nuovo?slug(ente,p.nome):E.id;
   H.V.sb.rpc('dextera_ente_badge_salva',{p_ente:ente,p_id:bid,p,p_nuovo:!!E.nuovo}).then(({data,error})=>{if(error){H.status(err(error),true);return;}
    s.bad=data;s.bedit=null;H.render();H.say(E.nuovo?'Badge creato.':'Badge salvato.');});return true;}

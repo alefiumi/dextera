@@ -5,7 +5,7 @@
    la modifica arriva con E2).
    Dati: quelli della Struttura (V.sx, loadStruttura in admin/struttura.js: file del repository + righe della bozza) e vistaSx().
    Stato: V.ed {gal, lvl: 'galassia'|'sistema'|'pianeta'|'satellite', c, p, s, mode: 'mappa'|'elenco', sel: id dell'elemento scelto}. */
-import {F,S,loadStruttura,rowsOf,rowOf,isQuiz,clone,canon,rawNodi,rawI,vistaSx,rpcN,errS,formHtml,openEdit,openNew} from './struttura.js';
+import {F,S,loadStruttura,rowsOf,rowOf,isQuiz,quizOpt,clone,canon,rawNodi,rawI,vistaSx,rpcN,errS,formHtml,openEdit,openNew} from './struttura.js';
 import {quizFiles,casiFiles,vistaDQ,CMODS,setPrimaDQ,dqClick} from './domande.js';
 import {apriSchede,schedeHtml,schedeClick} from './schede.js';
 import {applica,indice,copiaOrigine} from '../js/struttura.js';
@@ -635,15 +635,16 @@ function posti(){
  return out;
 }
 function dove(t){
- const esc=H.esc,P=posti().filter(x=>t.k==='quesito'?x.passi.length:t.dove==='satellite'?(x.mio||['reel'].includes(t.k)):true);
- if(t.dove!=='modulo'&&!P.length){H.status(t.k==='quesito'?'In questa galassia non ci sono passi in cui scrivere quesiti che puoi cambiare.':'In questa galassia non ci sono satelliti che puoi cambiare.',true);return Promise.resolve(null);}
+ const esc=H.esc,qk=t.dove==='passo',test=c=>{if(!isQuiz(c))return false;const o=quizOpt(c);return !(o.length===1&&o[0]===5);};
+ const P=posti().map(x=>t.test?{...x,passi:test(x.c)?x.passi:[]}:x).filter(x=>qk?x.passi.length:t.dove==='satellite'?(x.mio||['reel'].includes(t.k)):true);
+ if(t.dove!=='modulo'&&!P.length){H.status(t.test?'In questa galassia non ci sono passi di corsi come i test d\'ammissione (LUISS, ABA) che puoi cambiare.':qk?'In questa galassia non ci sono passi in cui scrivere quesiti che puoi cambiare.':'In questa galassia non ci sono satelliti che puoi cambiare.',true);return Promise.resolve(null);}
  const opz=t.dove==='modulo'?CMODS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')
-  :t.k==='quesito'?P.map(x=>`<optgroup label="${esc(x.c.nome+' › '+x.p.nome+' › '+x.s.nome)}">${x.passi.map(ps=>`<option value="${esc(ps.id)}">Passo ${ps.n} · ${esc(ps.nome)}</option>`).join('')}</optgroup>`).join('')
+  :qk?P.map(x=>`<optgroup label="${esc(x.c.nome+' › '+x.p.nome+' › '+x.s.nome)}">${x.passi.map(ps=>`<option value="${esc(ps.id)}">Passo ${ps.n} · ${esc(ps.nome)}</option>`).join('')}</optgroup>`).join('')
   :P.map(x=>`<option value="${esc(x.s.id)}"${x.s.id===E().s?' selected':''}>${esc(x.c.nome+' › '+x.p.nome+' › '+x.s.nome)}</option>`).join('');
  return new Promise(res=>{
   const d=document.createElement('dialog');d.className='edlg';d.setAttribute('aria-labelledby','gxw-t');
   d.innerHTML=`<h3 id="gxw-t" tabindex="-1">${esc(t.ic+' '+t.nome)}: dove lo metti?</h3>
-   <label class="f">${t.dove==='modulo'?'Modulo del caso clinico':t.k==='quesito'?'Passo':'Satellite'}<select id="gxw-s">${opz}</select></label>
+   <label class="f">${t.dove==='modulo'?'Modulo del caso clinico':qk?'Passo':'Satellite'}<select id="gxw-s">${opz}</select></label>
    <div class="edlgb"><button type="button" class="btn acc" data-d="ok">Continua</button><button type="button" class="btn" data-d="no">Annulla</button></div>`;
   let fatto=false;const fine=v=>{if(fatto)return;fatto=true;d.close();d.remove();res(v);};
   d.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;fine(b.dataset.d==='ok'?d.querySelector('#gxw-s').value:null);});
@@ -656,9 +657,9 @@ async function creaTipo(k){
  const v=await dove(t);if(!v){document.querySelector(`[data-a=gxtnew][data-k="${k}"]`)?.focus();return;}
  const e=E();e.vista='';
  if(t.dove==='modulo'){const X=S();X.dq=X.dq||{cm:v,open:{}};X.dq.cm=v;await dqClick('sxdcnew',{dataset:{}});return;}
- const sid=t.k==='quesito'?v.replace(/\.\d+$/,''):v,x=W.I.get(sid);if(!x)return;
- e.c=radice(sid)?.id||e.c;e.p=x.par?.id||e.p;e.s=sid;e.lvl='satellite';e.sel=t.k==='quesito'?v:sid;
- if(t.k==='quesito'){H.render();await dqClick('sxdqnew',{dataset:{v}});return;}
+ const qk=t.dove==='passo',sid=qk?v.replace(/\.\d+$/,''):v,x=W.I.get(sid);if(!x)return;
+ e.c=radice(sid)?.id||e.c;e.p=x.par?.id||e.p;e.s=sid;e.lvl='satellite';e.sel=qk?v:sid;
+ if(qk){H.render();await dqClick('sxdqnew',{dataset:{v,vf:k==='vf'?'1':'',tab:k==='quesito-tabella'?'1':''}});return;}
  if(TAV.some(([q])=>q===k)){await aggiungiBlocco(sid,k,(x.n.leggi?.sezioni||[]).length);return;}
  if(k==='presentazione'||k==='strategia'){const L=await apriBlocchi(sid);if(!L)return;H.render();document.getElementById(k==='strategia'?'lgstr':'lgtit')?.focus();return;}
  if(k==='reel'){H.render();if(reelStato().edit!=='nuovo')await reelClick('reelmod',{dataset:{id:'nuovo'}});document.querySelector('#reelform input')?.focus();return;}
@@ -697,7 +698,7 @@ async function copiaMateria(sid){
   await salva('mappa',nid,'satellite',ds);
   for(const p of n.passi||[]){const pid=nid+'.'+p.n,dp={};for(const f of CAMPI.passo)if(p[f]!=null)dp[f]=clone(p[f]);dp.genitore=nid;dp.origine=p.origine||p.id;
    if(Array.isArray(dp.strutture))dp.strutture=dp.strutture.map(x=>{const v=Q[x];if(!/^q\./.test(x)||!v||!v.d||!Array.isArray(v.o))return x;
-    const id='q.dx.'+nid+'.'+String(q++).padStart(2,'0'),dq={passo:pid,d:v.d,o:clone(v.o),x:v.x||'—'};for(const f of ['c','s','u'])if(v[f]!=null)dq[f]=clone(v[f]);dom.push([id,dq]);return id;});
+    const id='q.dx.'+nid+'.'+String(q++).padStart(2,'0'),dq={passo:pid,d:v.d,o:clone(v.o),x:v.x||'—'};for(const f of ['c','s','u','tb','t','ty','f'])if(v[f]!=null)dq[f]=clone(v[f]);dom.push([id,dq]);return id;});
    await salva('mappa',pid,'passo',dp);passi.push(pid);}
   for(const [id,dq] of dom)await salva('domande',id,'domanda',dq);
   // nella galassia: materia e pianeta se mancano, poi la copia al posto dell'originale

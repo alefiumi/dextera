@@ -2804,6 +2804,22 @@ T8 grafici, T9 chiusura. Piano in `tipi-contenuto-piano.md` nelle note della ses
   `private.editor_conf_ok` con le chiavi nuove (se si riesegue `20270223090000…`, rieseguire questo); senza il file il server accetta
   solo i 5 blocchi delle schede e il salvataggio lo dice. Fumetto nuovo nella guida dell'editor. Prove `t4/catalogo.mjs` (Chrome, 20) e
   `t4/conf_tipi_rls.mjs` (PGlite, 23); `e5/conf.mjs` aggiornata (19 righe); rilanciate T1–T3, E1–E6, menu della fase 9.
+- **T5 (v0.253.0, file SQL `20270225090000_dextera_quesiti_campi.sql`, da applicare dopo la pubblicazione): quiz e domande.** I quesiti
+  della bozza accettano anche `tb` (tabella o grafico {titolo?, colonne 1–8, righe 1–40 con lo stesso numero di celle, ≤ 80 caratteri, niente
+  HTML}), `t` trappola (≤ 600), `ty` tipo (≤ 80) e `f` ordine fisso (indici di `o`, tutti una volta); null = tolto. Il file riscrive
+  `private.nodo_campi` (copia di `20270221…` con i quattro campi) e aggiunge `private.quesito_extra_ok` dentro `private.nodo_valido`
+  (hint `dextera_quesito_extra`; se si riapplica `20270204…`, `20270209…`, `20270211…` o `20270221…`, rieseguire questo). App (`applica()` in
+  `js/struttura.js`): i campi della riga vincono su quelli dei file, null li toglie, l'ordine fisso vale solo se le risposte sono quante sono
+  gli indici. `importa_struttura.py` cerca i quesiti anche in `testi/luiss-*` e `testi/aba-*` e scrive `tabella` e `trappola` (dati
+  verificabili) e `tipo` e `ordine` (campi della voce); per ABA vale ancora la regola di `importa_aba.py` (la fonte è in
+  `docs/corso-standard-aba/`). Gestionale (`admin/domande.js`): nei corsi come i test d'ammissione (opzioni diverse dalle 5 fisse, `stileTest`)
+  il riquadro «Come nei test d'ammissione» con tipo (suggeriti dai quesiti che ci sono), trappola, «Risposte sempre nello stesso ordine» con la
+  posizione di ogni risposta, «Con una tabella o un grafico» (righe con «|», la prima è l'intestazione); quesito «Vero, falso o non
+  ricavabile» con le tre risposte fisse (`VF`) e la scelta della giusta; in ogni quesito «Come lo vede lo studente», aggiornata mentre si
+  scrive (`dqInput`), con la tabella o il grafico disegnati da `js/grafici.js` come `qBody` dell'app. Le copie dei quesiti (T1) tengono i
+  campi. Catalogo: «Quesito con tabella e trappola» e «Vero, falso o non ricavabile» pronti (`test: true`: solo passi dei corsi come i test).
+  Senza il file SQL il salvataggio di questi campi dice quale file manca. Prove `t5/quesiti.mjs` (Chrome, 20) e `t5/quesiti_rls.mjs`
+  (PGlite, 18); `t4/catalogo.mjs` aggiornata; rilanciate T1–T4, E1–E6, schede (51), aba (1 errore come prima).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

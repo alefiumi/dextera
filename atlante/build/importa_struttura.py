@@ -181,7 +181,7 @@ def testi_domande(righe, mappa, num, oggi, err):
             T[t] = copy.deepcopy(testi.file_intero(t)) if t in testi.TIPI else copy.deepcopy(DOM_TESTA)
         return T[t]
     quizsat = {s['id']: c for c in mappa.get('corsi', []) if c.get('quiz') or c['id'] == 'ucbm' for p in c.get('pianeti', []) for s in p.get('satelliti', [])}
-    QF = testi.UCBM + testi.MCB
+    QF = testi.UCBM + testi.MCB + testi.LUISS + testi.ABA  # v0.253.0: anche i quesiti dei test d'ammissione
     def trova(q):
         for t in QF:
             for v in obj(t)['voci']:
@@ -217,6 +217,14 @@ def testi_domande(righe, mappa, num, oggi, err):
         u = d.get('u')
         if u and v.get('unita') != u: v['unita'] = u; ch = True
         if not u and 'unita' in v: v.pop('unita'); ch = True
+        # v0.253.0: tabella e trappola (dati verificabili), tipo e ordine fisso (campi della voce); una chiave assente lascia com'è
+        for k, campo in (('tb', 'tabella'), ('t', 'trappola')):
+            if k in d: ch = metti(v, campo, d.get(k), nuovo, num, oggi) or ch
+        for k, campo in (('ty', 'tipo'), ('f', 'ordine')):
+            if k in d:
+                if d.get(k) is None:
+                    if campo in v: v.pop(campo); ch = True
+                elif v.get(campo) != d[k]: v[campo] = d[k]; ch = True
         ordina(v, [c for _, c in QCAMPI])
         if ch: cambiati.add(t); out.append(f"  {'+' if nuovo else '~'} domanda {q} ({t}, passo {dest})")
     # casi clinici

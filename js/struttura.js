@@ -105,9 +105,10 @@ export function applica(mappa,PERC,righe,{quiz=false,Q=null,casi=null,cat=null}=
    if(!gia)for(const x of steps){if(x.par?.origine&&!r.tolto)continue;const i=x.n.strutture.indexOf(r.id);if(i>=0)x.n.strutture.splice(i,1);}
    if(r.tolto){delete Q[r.id];continue;}
    const q={sat:st.par.id,p:st.n.n};for(const k of ['d','o','x','c','s','u'])if(d[k]!=null)q[k]=JSON.parse(JSON.stringify(d[k]));
-   // galassia LUISS: tabella, trappola, tipo e ordine fisso stanno solo nei file (il server non li conosce): restano quelli del quesito dei file;
+   // tabella, trappola, tipo e ordine fisso (LUISS, ABA): dalla riga se li ha (v0.253.0, null = tolto), altrimenti quelli del quesito dei file;
    // l'ordine fisso vale solo se le opzioni sono ancora quante erano
-   const old=Q[r.id];if(old){for(const k of ['tb','t','ty'])if(old[k]!=null)q[k]=old[k];if(Array.isArray(old.f)&&old.f.length===(q.o||[]).length)q.f=old.f;}
+   const old=Q[r.id]||{};for(const k of ['tb','t','ty','f']){const v=k in d?d[k]:old[k];if(v!=null)q[k]=JSON.parse(JSON.stringify(v));}
+   if(q.f&&!(Array.isArray(q.f)&&q.f.length===(q.o||[]).length))delete q.f;
    Q[r.id]=q;if(!gia)st.n.strutture.push(r.id);
   }
  }

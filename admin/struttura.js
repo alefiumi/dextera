@@ -6,7 +6,7 @@
 import {applica,indice,RISERVATI} from '../js/struttura.js';
 import {scambioHtml,scambioChange,scambioSubmit,leggiFile} from './scambio.js';
 import {schedeHtml,schedeClick,schedeInput,schedeChange,schedeDirty,lgBtn,lgPuo} from './schede.js'; // v0.230.0: editor delle schede di «Leggi e guarda»
-import {dcHtml,dqFormHtml,dqControlli,dqClick,dqChange,dqToggle,dqSubmit,dqLeggi,casiDi,nomeRiga,quizFiles,casiFiles} from './domande.js';
+import {dcHtml,dqFormHtml,dqControlli,dqClick,dqChange,dqToggle,dqSubmit,dqLeggi,dqInput,casiDi,nomeRiga,quizFiles,casiFiles} from './domande.js';
 import {copiaStruttura} from './archivio.js'; // v0.204.0: ciò che si elimina va nel cestino
 
 export const SQL_CORSO='supabase/migrations/20270214090000_dextera_permessi_corso.sql'; // v0.233.0
@@ -426,6 +426,7 @@ function leggi(form){
 /* ---------- eventi ---------- */
 export function strutturaInput(t){
  if(schedeInput(t))return;
+ if(dqInput(t))return; // v0.253.0: anteprima del quesito
  const E=S()?.edit;if(!E||!t.form||t.form.getAttribute('id')!=='sxform')return;
  if(t.name==='nome'&&E.nuovo&&!E.id&&E.tipo!=='passo'){const idI=t.form.elements.id;if(idI&&(!idI.value||idI.dataset.auto)){idI.value=slug(t.value).slice(0,E.amb==='catalogo'?30:40);idI.dataset.auto='1';}}
  if(t.name==='id')delete t.dataset.auto;

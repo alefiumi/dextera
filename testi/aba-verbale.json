@@ -57,15 +57,15 @@
   }},
   {"id": "aba.reg.09", "sat": "aba-regole", "passo": 2, "tipo": "Regole e punteggio", "dati": {
    "domanda": {"valore": "Luca risponde a 40 domande e ne lascia 10 in bianco. Ottiene 35 punti. Quante risposte giuste ha dato?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["36", "35", "37", "38"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Chiama g le giuste: le sbagliate sono 40 − g. Punti = g − 0,25 × (40 − g) = 1,25 × g − 10. Da 1,25 × g − 10 = 35 viene 1,25 × g = 45 e g = 36. Controllo: 36 giuste e 4 sbagliate danno 36 − 1 = 35.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Pensare che i punti siano uguali alle risposte giuste.", "fonte": "AI", "stato": "da verificare"}
+   "opzioni": {"valore": ["36", "35", "37", "34"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Chiama g le giuste: le sbagliate sono 40 − g. Punti = g − 0,25 × (40 − g) = 1,25 × g − 10. Da 1,25 × g − 10 = 35 viene 1,25 × g = 45 e g = 36. Controllo: 36 giuste e 4 sbagliate danno 36 − 1 = 35. 34 viene dal contare le 10 bianche dentro le 40 risposte (30 risposte date).", "fonte": "AI", "stato": "da verificare"},
+   "trappola": {"valore": "Pensare che i punti siano uguali alle risposte giuste, o togliere le bianche dalle 40 risposte date.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.reg.10", "sat": "aba-regole", "passo": 2, "tipo": "Regole e punteggio", "dati": {
    "domanda": {"valore": "Una domanda ha 5 opzioni e non hai nessuna idea di quale sia giusta. Rispondendo a caso, quanto guadagni in media?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["0 punti", "+0,2 punti", "−0,25 punti", "+1 punto"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["0 punti", "+0,2 punti", "−0,25 punti", "−0,2 punti"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Una volta su 5 indovini (+1), quattro volte su 5 sbagli (−0,25). In media: 1/5 × 1 − 4/5 × 0,25 = 0,2 − 0,2 = 0.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Contare solo la probabilità di indovinare (1/5 = 0,2) e dimenticare la penalità.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Contare solo la probabilità di indovinare (1/5 = 0,2) e dimenticare la penalità, o contare solo la penalità (−0,2) e dimenticare il guadagno.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.reg.11", "sat": "aba-regole", "passo": 2, "tipo": "Regole e punteggio", "dati": {
    "domanda": {"valore": "Stessa domanda a 5 opzioni, ma ne hai esclusa una con certezza e scegli a caso tra le altre 4. Quanto guadagni in media?", "fonte": "AI", "stato": "da verificare"},
@@ -81,7 +81,7 @@
   }},
   {"id": "aba.reg.13", "sat": "aba-regole", "passo": 3, "tipo": "Regole e punteggio", "dati": {
    "domanda": {"valore": "Quanto tempo hai in media per ogni domanda?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["1 minuto e 30 secondi", "1 minuto", "2 minuti", "1 minuto e 15 secondi"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["1 minuto e 30 secondi", "1 minuto", "1 minuto e 50 secondi", "1 minuto e 15 secondi"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "75 minuti : 50 domande = 1,5 minuti = 1 minuto e 30 secondi.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Leggere 1,5 minuti come 1 minuto e 50 secondi.", "fonte": "AI", "stato": "da verificare"}
   }},
@@ -121,8 +121,8 @@
   }},
   {"id": "aba.reg.20", "sat": "aba-regole", "passo": 3, "tipo": "Regole e punteggio", "dati": {
    "domanda": {"valore": "Hai 10 domande davanti e 12 minuti rimasti. Qual è la scelta migliore?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Tenere un ritmo di poco più di un minuto a domanda, rispondendo dove escludi almeno un'opzione", "Fermarti sulla prima finché non la risolvi", "Lasciare tutto in bianco per non perdere punti", "Rispondere a caso a tutte senza leggerle"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "12 minuti per 10 domande sono 72 secondi a domanda. Una domanda difficile non deve consumare il tempo delle altre; dove escludi almeno un'opzione, rispondere conviene.", "fonte": "AI", "stato": "da verificare"}
+   "opzioni": {"valore": ["Tenere un ritmo di poco più di un minuto a domanda, rispondendo dove escludi almeno un'opzione", "Fermarti sulla prima finché non la risolvi", "Lasciare tutto in bianco per non perdere punti", "Dedicare 2 minuti a ciascuna delle prime 6 domande e lasciare in bianco le altre 4"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "12 minuti per 10 domande sono 72 secondi a domanda. Una domanda difficile non deve consumare il tempo delle altre (fermarsi sulla prima o dare 2 minuti alle prime sei lascia domande senza tempo); dove escludi almeno un'opzione, rispondere conviene.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.comp.01", "sat": "aba-comprendere", "passo": 1, "tipo": "Vero / falso / non ricavabile", "ordine": [1, 0, 2], "origine": "Lezione 12, slide 15–16", "dati": {
    "concetto": {"valore": "Un'affermazione con «soltanto», «tutti», «mai» va controllata parola per parola: basta un caso contrario nel brano per renderla falsa.", "fonte": "lezione", "stato": "da verificare"},
@@ -160,20 +160,20 @@
   }},
   {"id": "aba.tema.03", "sat": "aba-tema", "passo": 2, "tipo": "Tema centrale e titolo", "dati": {
    "domanda": {"valore": "Chi pensa che leggere sullo schermo sia uguale a leggere sulla carta dovrebbe ricredersi. Diversi studi indicano che, sui testi lunghi, chi legge su carta ricorda meglio l'ordine degli argomenti. È ora che le scuole smettano di sostituire i libri con i tablet e ritrovino il coraggio della carta.\nQual è lo scopo principale dell'autore?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Convincere le scuole a non sostituire i libri di carta con i tablet", "Descrivere in modo neutrale i risultati di alcuni studi sulla lettura", "Spiegare come funzionano i tablet usati nelle scuole", "Raccontare la storia del libro di carta"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Il brano usa dati («diversi studi indicano») per sostenere una tesi e chiude con un invito: «È ora che le scuole smettano…». Il tono è persuasivo, non neutrale: lo scopo è convincere.", "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["Convincere le scuole a non sostituire i libri di carta con i tablet", "Descrivere in modo neutrale i risultati di alcuni studi sulla lettura", "Dimostrare che leggere sullo schermo non serve a nulla", "Invitare i lettori a comprare più libri di carta"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Il brano usa dati («diversi studi indicano») per sostenere una tesi e chiude con un invito: «È ora che le scuole smettano…». Il tono è persuasivo, non neutrale: lo scopo è convincere. L'invito è rivolto alle scuole, non ai lettori, e il brano non dice che lo schermo non serva a nulla: dice che sui testi lunghi la carta aiuta a ricordare meglio.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Fermarsi al dato degli studi e scegliere «descrivere in modo neutrale».", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.tema.04", "sat": "aba-tema", "passo": 2, "tipo": "Tema centrale e titolo", "dati": {
    "domanda": {"valore": "Il fiume Lenta attraversa tre province e per secoli ha mosso mulini e segherie. Nel Novecento, con la costruzione di due dighe, la sua portata si è ridotta e molti mulini sono stati abbandonati. Oggi alcuni sono stati restaurati e ospitano un museo e una scuola di cucina; un percorso ciclabile lungo l'argine li collega tutti.\nQuale titolo riassume meglio il brano?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["I mulini del fiume Lenta, dal lavoro all'abbandono alla nuova vita", "Le dighe del Novecento", "Una pista ciclabile lungo il fiume", "Come si costruisce un mulino ad acqua"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Il brano segue i mulini nel tempo: lavoro, abbandono dopo le dighe, restauro. Le dighe e la pista sono parti della storia; la costruzione dei mulini non è trattata.", "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["I mulini del fiume Lenta, dal lavoro all'abbandono alla nuova vita", "Le dighe del Novecento", "Una pista ciclabile lungo il fiume", "Le dighe del Novecento hanno salvato i mulini del Lenta"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Il brano segue i mulini nel tempo: lavoro, abbandono dopo le dighe, restauro. Le dighe e la pista sono parti della storia; dire che le dighe hanno salvato i mulini rovescia il brano: con le dighe molti mulini sono stati abbandonati.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Scegliere un titolo che riprende un solo dettaglio.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.tema.05", "sat": "aba-tema", "passo": 2, "tipo": "Tema centrale e titolo", "dati": {
    "domanda": {"valore": "Nel 2025 il servizio di biblioteca mobile di Valcreta ha percorso 12.000 chilometri e raggiunto 40 frazioni di montagna. I prestiti sono stati 8.300, un terzo dei quali a ragazzi sotto i 14 anni. Il furgone si ferma in ogni frazione due volte al mese.\nCon quale scopo è scritto il brano?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Informare sui risultati del servizio di biblioteca mobile", "Convincere i lettori a usare la biblioteca mobile", "Criticare il comune per i pochi passaggi del furgone", "Spiegare perché i ragazzi leggono poco"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Il brano riporta solo dati (chilometri, frazioni, prestiti, frequenza) senza giudizi né inviti: informa.", "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["Informare sui risultati del servizio di biblioteca mobile", "Convincere i lettori a usare la biblioteca mobile", "Criticare il comune per i pochi passaggi del furgone", "Confrontare i prestiti del 2025 con quelli degli anni precedenti"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Il brano riporta solo dati (chilometri, frazioni, prestiti, frequenza) senza giudizi né inviti: informa. Non ci sono dati degli anni precedenti, quindi nessun confronto.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Attribuire al brano un'intenzione (convincere, criticare) che le parole non mostrano.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.tema.06", "sat": "aba-tema", "passo": 3, "tipo": "Tema centrale e titolo", "dati": {
@@ -184,13 +184,13 @@
   }},
   {"id": "aba.tema.07", "sat": "aba-tema", "passo": 3, "tipo": "Tema centrale e titolo", "dati": {
    "domanda": {"valore": "Ogni anno migliaia di rondini tornano a nidificare sotto i portici di Ferralba. I nidi però sporcano facciate e marciapiedi, e alcuni commercianti li hanno rimossi. La legge protegge i nidi occupati; il comune ha proposto di installare sotto i portici delle mensole che raccolgono lo sporco senza toccare i nidi.\nQuale titolo riassume meglio il brano?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Rondini e portici a Ferralba: un problema e una proposta", "Le rondini migrano ogni anno", "Commercianti contro la legge", "Come si costruisce un nido di rondine"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Il brano presenta un conflitto (nidi e sporcizia) e una soluzione (le mensole). Le altre opzioni prendono un solo aspetto o parlano d'altro.", "fonte": "AI", "stato": "da verificare"}
+   "opzioni": {"valore": ["Rondini e portici a Ferralba: un problema e una proposta", "Rondini sotto i portici: i commercianti hanno risolto il problema", "Commercianti contro la legge", "Ferralba, il comune vieta di rimuovere i nidi delle rondini"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Il brano presenta un conflitto (nidi e sporcizia) e una proposta (le mensole). Il problema non è risolto: le mensole sono solo proposte; a proteggere i nidi occupati è la legge, non un divieto del comune; «Commercianti contro la legge» prende un solo aspetto.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.tema.08", "sat": "aba-tema", "passo": 3, "tipo": "Tema centrale e titolo", "dati": {
    "domanda": {"valore": "Nel quartiere Borgo Nuovo il mercato coperto, chiuso da dieci anni, riaprirà a marzo dopo i lavori di restauro. Al piano terra torneranno i banchi di frutta, pesce e formaggi; al primo piano ci saranno una sala per i corsi di cucina e una biblioteca per ragazzi. Il comune ha scelto i commercianti con un bando che dava punti a chi vende prodotti della zona.\nCon quale scopo è scritto il brano?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Informare sulla riapertura del mercato coperto e su che cosa conterrà", "Convincere i commercianti a partecipare al bando", "Criticare il comune per i dieci anni di chiusura", "Spiegare come si restaura un edificio storico"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Il brano dà notizie (quando riapre, che cosa ci sarà, come sono stati scelti i commercianti) senza giudizi né inviti: informa. I dieci anni di chiusura sono detti, non criticati.", "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["Informare sulla riapertura del mercato coperto e su che cosa conterrà", "Convincere i commercianti a partecipare al bando", "Criticare il comune per i dieci anni di chiusura", "Presentare i commercianti che hanno vinto il bando"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Il brano dà notizie (quando riapre, che cosa ci sarà, come sono stati scelti i commercianti) senza giudizi né inviti: informa. I dieci anni di chiusura sono detti, non criticati; i commercianti scelti non sono nominati.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Leggere una critica nei «dieci anni» che il brano riporta solo come fatto.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.canc.01", "sat": "aba-cancellazioni", "passo": 1, "tipo": "Quale affermazione NON è corretta", "origine": "Lezione 13, slide 9", "dati": {
@@ -214,14 +214,14 @@
   }},
   {"id": "aba.canc.04", "sat": "aba-cancellazioni", "passo": 2, "tipo": "Cancellazioni e distorsioni", "dati": {
    "domanda": {"valore": "«I ragazzi di oggi leggono meno.»\nChe cosa manca a questa frase per poterla verificare?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Il termine di paragone: meno di chi, o di quando", "Il verbo", "Il soggetto", "Niente: è una frase completa e verificabile"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "È un paragone senza termine: «meno» rispetto a che cosa? Ai ragazzi di vent'anni fa, agli adulti, all'anno scorso? Senza il termine la frase non si può confermare né smentire.", "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["Il termine di paragone: meno di chi, o di quando", "Un esempio concreto di ragazzo che legge poco", "Il tempo verbale: dovrebbe essere al passato", "Niente: è una frase completa e verificabile"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "È un paragone senza termine: «meno» rispetto a che cosa? Ai ragazzi di vent'anni fa, agli adulti, all'anno scorso? Senza il termine la frase non si può confermare né smentire. Un esempio non basta a verificare un paragone, e il tempo verbale non c'entra.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Pensare che una frase grammaticalmente completa sia anche completa nel significato.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.canc.05", "sat": "aba-cancellazioni", "passo": 2, "tipo": "Cancellazioni e distorsioni", "dati": {
    "domanda": {"valore": "«È risaputo che il caffè fa male al cuore.»\nChe cosa rende debole questa frase come informazione?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Non dice chi lo sostiene né su quali prove", "Contiene un quantificatore universale", "È al tempo futuro", "Parla di salute"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "«È risaputo» è un nome non specificato: chi lo dice? Uno studio, un medico, il sentito dire? La frase presenta come certo ciò di cui non indica la fonte.", "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["Non dice chi lo sostiene né su quali prove", "Contiene un quantificatore universale", "Contiene una doppia negazione", "Contiene un'equivalenza complessa"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "«È risaputo» è un nome non specificato: chi lo dice? Uno studio, un medico, il sentito dire? La frase presenta come certo ciò di cui non indica la fonte. Non ci sono negazioni, e non mette un uguale tra due idee diverse.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Accettare «è risaputo» come una prova.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.canc.06", "sat": "aba-cancellazioni", "passo": 3, "tipo": "Vero / falso / non ricavabile", "ordine": [1, 2, 0], "dati": {
@@ -339,13 +339,13 @@
   }},
   {"id": "aba.det.14", "sat": "aba-dettagli", "passo": 2, "tipo": "Contesto e fonte", "dati": {
    "domanda": {"valore": "Il paziente, maschio di 58 anni, giunge all'osservazione per dispnea da sforzo insorta da circa tre settimane. All'esame obiettivo si rilevano edemi declivi bilaterali; la saturazione a riposo è del 94%. Si richiedono ecocardiogramma e dosaggio del peptide natriuretico.\nDa quale fonte è più probabilmente tratto il brano?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["La cartella clinica di un ospedale", "Un romanzo", "Un articolo di cronaca", "Un volantino pubblicitario"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Termini tecnici (dispnea, edemi declivi, saturazione), frasi impersonali, esami richiesti: è il linguaggio di una cartella clinica.", "fonte": "AI", "stato": "da verificare"}
+   "opzioni": {"valore": ["La cartella clinica di un ospedale", "Un articolo divulgativo sulla salute", "Un articolo di cronaca", "Un opuscolo informativo per i pazienti"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Termini tecnici (dispnea, edemi declivi, saturazione), frasi impersonali, esami richiesti per un paziente preciso: è il linguaggio di una cartella clinica. Un articolo divulgativo o un opuscolo per i pazienti spiegherebbero i termini e non descriverebbero un singolo caso.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.det.15", "sat": "aba-dettagli", "passo": 2, "tipo": "Contesto e fonte", "dati": {
    "domanda": {"valore": "Ragazzi, oggi vi racconto il mio weekend a Lisbona: tre giorni, zero programmi e un sacco di pastéis de nata! Il consiglio numero uno? Lasciate perdere il tram 28 all'ora di punta, a meno che non vi piaccia viaggiare schiacciati come sardine 😅\nDa quale fonte è più probabilmente tratto il brano?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Il blog personale di un viaggiatore", "Una guida turistica ufficiale del comune di Lisbona", "Un saggio di storia del Portogallo", "Un regolamento dei trasporti"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Prima persona, tono colloquiale, rivolto ai lettori («ragazzi»), un'emoji: un blog personale. Una guida ufficiale avrebbe un tono neutro.", "fonte": "AI", "stato": "da verificare"}
+   "opzioni": {"valore": ["Il blog personale di un viaggiatore", "Una guida turistica ufficiale del comune di Lisbona", "La pubblicità di un'agenzia di viaggi", "Un articolo di un quotidiano nazionale"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Prima persona, tono colloquiale, rivolto ai lettori («ragazzi»), un'emoji: un blog personale. Una guida ufficiale o un quotidiano avrebbero un tono neutro; una pubblicità non sconsiglierebbe un mezzo né racconterebbe «il mio weekend».", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.det.16", "sat": "aba-dettagli", "passo": 2, "tipo": "Dettagli del brano", "dati": {
    "domanda": {"valore": "Il festival di Monte Aria si tiene ogni anno a fine luglio. L'edizione 2025 ha avuto 18.000 spettatori in quattro serate, contro i 15.000 del 2024 in tre serate. Il biglietto per una serata costava 25 euro; l'abbonamento a tutte le serate 80.\nQuanti spettatori ha avuto in media ogni serata del 2025?", "fonte": "AI", "stato": "da verificare"},
@@ -361,8 +361,8 @@
   }},
   {"id": "aba.det.18", "sat": "aba-dettagli", "passo": 3, "tipo": "Contesto e fonte", "dati": {
    "domanda": {"valore": "Art. 4. Il richiedente deve presentare la domanda entro trenta giorni dalla pubblicazione del presente avviso, allegando copia di un documento di identità in corso di validità. Le domande pervenute oltre il termine non saranno prese in considerazione.\nDa quale fonte è più probabilmente tratto il brano?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Un bando pubblico", "Una lettera tra amici", "Un articolo scientifico", "Il diario di uno studente"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Articoli numerati, termini perentori, linguaggio amministrativo («il richiedente», «presente avviso»): un bando pubblico.", "fonte": "AI", "stato": "da verificare"}
+   "opzioni": {"valore": ["Un bando pubblico", "Il regolamento di un condominio", "Un articolo scientifico", "Un articolo di giornale su un concorso"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Articoli numerati, termini perentori, linguaggio amministrativo («il richiedente», «presente avviso»): un bando pubblico. Anche un regolamento ha articoli, ma non chiede domande entro un termine dalla pubblicazione; un articolo di giornale racconterebbe il bando, non direbbe «il presente avviso».", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.val.01", "sat": "aba-valutazioni", "passo": 1, "tipo": "Convinzione + nuova informazione", "ordine": [0, 1, 2], "origine": "Lezione 20, slide 6", "dati": {
    "concetto": {"valore": "Conferma un'informazione specifica e pertinente (parola chiave o termine di relazione coerente). Un indizio generico, con altre spiegazioni ovvie, non ha influenza.", "fonte": "lezione", "stato": "da verificare"},
@@ -683,9 +683,9 @@
   }},
   {"id": "aba.distr.04", "sat": "aba-distrattori", "passo": 2, "tipo": "Dati superflui e distrattori", "dati": {
    "domanda": {"valore": "Un negozio di biciclette fondato da tre fratelli vende una bici a 480 euro. A novembre la offre con uno sconto del 25%. Il negozio è aperto dal martedì al sabato.\nQuanto costa la bici scontata?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["360 euro", "455 euro", "120 euro", "380 euro"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Sconto: 25% di 480 = 120. Prezzo: 480 − 120 = 360. Fondatori e giorni di apertura non servono; 120 è lo sconto, non il prezzo.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Rispondere con lo sconto invece che con il prezzo.", "fonte": "AI", "stato": "da verificare"}
+   "opzioni": {"valore": ["360 euro", "455 euro", "120 euro", "600 euro"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Sconto: 25% di 480 = 120. Prezzo: 480 − 120 = 360. Fondatori e giorni di apertura non servono; 120 è lo sconto, non il prezzo; 455 viene da 480 − 25 (euro al posto della percentuale); 600 da 480 + 120 (sconto sommato).", "fonte": "AI", "stato": "da verificare"},
+   "trappola": {"valore": "Rispondere con lo sconto invece che con il prezzo, o sommarlo invece di toglierlo.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.distr.05", "sat": "aba-distrattori", "passo": 2, "tipo": "Dati superflui e distrattori", "dati": {
    "domanda": {"valore": "Anna ha 3 fratelli e 2 sorelle. Suo fratello Marco ha 17 anni, cioè 4 più di Anna e 2 meno di Luca.\nQuanti anni ha Anna?", "fonte": "AI", "stato": "da verificare"},
@@ -695,9 +695,9 @@
   }},
   {"id": "aba.distr.06", "sat": "aba-distrattori", "passo": 2, "tipo": "Dati superflui e distrattori", "dati": {
    "domanda": {"valore": "Il parcheggio della stazione ha 320 posti, 20 dei quali per persone con disabilità. Il costo è di 1,20 euro all'ora, con un massimo di 8 euro al giorno.\nQuanto paga chi lascia l'auto per 9 ore?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["8 euro", "10,80 euro", "9,60 euro", "1,20 euro"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "9 ore × 1,20 = 10,80 euro, ma il massimo giornaliero è 8 euro: si pagano 8. Posti e posti riservati non servono.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Dimenticare il tetto massimo.", "fonte": "AI", "stato": "da verificare"}
+   "opzioni": {"valore": ["8 euro", "10,80 euro", "9,60 euro", "2,80 euro"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "9 ore × 1,20 = 10,80 euro, ma il massimo giornaliero è 8 euro: si pagano 8. Posti e posti riservati non servono; 9,60 è il prezzo di 8 ore, 2,80 la differenza tra 10,80 e il tetto.", "fonte": "AI", "stato": "da verificare"},
+   "trappola": {"valore": "Dimenticare il tetto massimo, o pagare solo la parte che lo supera.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.distr.07", "sat": "aba-distrattori", "passo": 2, "tipo": "Dati superflui e distrattori", "dati": {
    "domanda": {"valore": "In una classe di 25 studenti, 15 sono ragazze. In matematica 20 studenti hanno la sufficienza, e tra questi 12 sono ragazze.\nQuanti ragazzi hanno la sufficienza in matematica?", "fonte": "AI", "stato": "da verificare"},
@@ -731,8 +731,8 @@
   }},
   {"id": "aba.distr.12", "sat": "aba-distrattori", "passo": 2, "tipo": "Dati superflui e distrattori", "dati": {
    "domanda": {"valore": "Il brano dice: «Il 70% dei soci del circolo ha votato a favore del nuovo statuto; i soci sono 200 e l'assemblea è durata tre ore».\nQuale delle seguenti informazioni serve per sapere quanti soci hanno votato a favore?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Solo la percentuale e il numero dei soci", "La percentuale, il numero dei soci e la durata dell'assemblea", "Solo la durata dell'assemblea", "Solo la percentuale"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Servono il 70% e i 200 soci: 70% di 200 = 140. La durata dell'assemblea è un dato superfluo; la sola percentuale non basta.", "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["Solo la percentuale e il numero dei soci", "La percentuale, il numero dei soci e la durata dell'assemblea", "Solo il numero dei soci", "Solo la percentuale"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Servono il 70% e i 200 soci: 70% di 200 = 140. La durata dell'assemblea è un dato superfluo; la sola percentuale o il solo numero dei soci non bastano.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Pensare che ogni numero del brano serva al calcolo.", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.distr.13", "sat": "aba-distrattori", "passo": 3, "tipo": "Dati superflui e distrattori", "dati": {

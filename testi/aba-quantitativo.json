@@ -116,21 +116,21 @@
   }},
   {"id": "aba.equ.12", "sat": "aba-equivalenze", "passo": 2, "tipo": "Equivalenze e proporzioni", "dati": {
    "domanda": {"valore": "0,6 km² = ___ m²", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["600.000", "6.000", "60.000", "6.000.000"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["600.000", "6.000", "600", "6.000.000"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Da km² a m² tre gradini da 100: × 1.000.000. 0,6 × 1.000.000 = 600.000.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Usare × 1.000 come per la lunghezza.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Usare × 1.000 come per la lunghezza (600); fare solo due gradini da 100 invece di tre (6.000); moltiplicare per 1.000.000 il 6 invece di 0,6, perdendo la virgola (6.000.000).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.equ.13", "sat": "aba-equivalenze", "passo": 3, "tipo": "Equivalenze e proporzioni", "dati": {
    "domanda": {"valore": "Una vasca contiene 1,8 m³ d'acqua. Quanti litri sono?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["1.800", "180", "18.000", "18"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["1.800", "180", "1.800.000", "18"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "1 m³ = 1.000 dm³ = 1.000 litri. 1,8 × 1.000 = 1.800 litri.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Dimenticare che 1 dm³ = 1 litro.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Usare × 100 come per le superfici (180); convertire in cm³, cioè millilitri, invece che in litri (1.800.000); fare un solo gradino × 10 come per le lunghezze (18).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.equ.14", "sat": "aba-equivalenze", "passo": 3, "tipo": "Equivalenze e proporzioni", "dati": {
    "domanda": {"valore": "Su una mappa 4 cm corrispondono a 10 km. A quanti km corrispondono 14 cm?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["35", "40", "28", "56"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["35", "5,6", "20", "140"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "4 : 10 = 14 : x, quindi x = 10 × 14 / 4 = 35 km.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Impostare la proporzione al contrario (4 × 14 / 10).", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Impostare la proporzione al contrario, 4 × 14 / 10 (5,6); ragionare per differenza: 14 cm sono 10 cm in più, quindi 10 + 10 km (20); moltiplicare 10 × 14 dimenticando di dividere per 4 (140).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.perc.01", "sat": "aba-percentuali", "passo": 1, "tipo": "Percentuali e media", "ordine": [1, 0, 2, 3], "origine": "Slide V0 «Matematica e logica matematica», quiz 9; Lezione 14, slide 14", "dati": {
    "concetto": {"valore": "Percentuale di un numero: numero × percentuale / 100.", "fonte": "AI", "stato": "da verificare"},
@@ -242,9 +242,9 @@
   }},
   {"id": "aba.eqz.10", "sat": "aba-equazioni", "passo": 2, "tipo": "Equazioni e sistemi", "dati": {
    "domanda": {"valore": "Risolvi: 2(x + 3) = 2x + 5", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Impossibile", "0", "1", "Indeterminata"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["Impossibile", "x = −1", "Indeterminata", "x = −1/4"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "2x + 6 = 2x + 5 diventa 0 = −1: falso per ogni x. Nessuna soluzione: impossibile.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Confondere impossibile e indeterminata.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Leggere 0x = −1 come x = −1; confondere impossibile e indeterminata; portare 2x dall'altra parte senza cambiare segno (4x = −1, x = −1/4).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.eqz.11", "sat": "aba-equazioni", "passo": 2, "tipo": "Equazioni e sistemi", "dati": {
    "domanda": {"valore": "Risolvi: 3(x − 1) = 3x − 3", "fonte": "AI", "stato": "da verificare"},
@@ -259,15 +259,15 @@
   }},
   {"id": "aba.eqz.13", "sat": "aba-equazioni", "passo": 3, "tipo": "Equazioni e sistemi", "dati": {
    "domanda": {"valore": "Risolvi: (x + 1)² − x² = 7", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["3", "−3", "4", "7"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["3", "6", "4", "Impossibile"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "(x + 1)² = x² + 2x + 1. Tolto x²: 2x + 1 = 7, x = 3.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Pensare che (x + 1)² = x² + 1.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Pensare che (x + 1)² = x² + 1: si arriva a 1 = 7 e la si crede impossibile; dimenticare il 2 del doppio prodotto (x + 1 = 7, x = 6); sbagliare il segno spostando l'1 (2x = 8, x = 4).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.eqz.14", "sat": "aba-equazioni", "passo": 3, "tipo": "Equazioni e sistemi", "dati": {
    "domanda": {"valore": "Se x − y = 2 e x² + y² = 20, quanto vale xy?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["8", "16", "10", "4"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["8", "16", "10", "−8"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "(x − y)² = x² − 2xy + y² = 4. Quindi 20 − 2xy = 4, 2xy = 16, xy = 8.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Fermarsi a 2xy = 16.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Fermarsi a 2xy = 16 (16); dimezzare x² + y² (10); sviluppare (x − y)² con + 2xy invece di − 2xy (−8).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.pbe.01", "sat": "aba-pbequazioni", "passo": 1, "tipo": "Problemi con le equazioni", "ordine": [0, 1, 2, 3, 4], "origine": "Lezione 15, slide 13", "dati": {
    "concetto": {"valore": "Problemi con le equazioni: traduci il testo in equazione, oppure prova le opzioni nel testo.", "fonte": "AI", "stato": "da verificare"},
@@ -317,9 +317,9 @@
   }},
   {"id": "aba.pbe.09", "sat": "aba-pbequazioni", "passo": 3, "tipo": "Problemi con le equazioni", "dati": {
    "domanda": {"valore": "Una madre ha 36 anni e la figlia 8. Fra quanti anni l'età della madre sarà il triplo di quella della figlia?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["6", "4", "8", "12"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["6", "14", "12", "4"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "36 + x = 3(8 + x): 36 + x = 24 + 3x, 2x = 12, x = 6. Controllo: 42 e 14.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Calcolare l'età della figlia invece degli anni da aspettare.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Rispondere con l'età della figlia fra 6 anni (14); fermarsi a 2x = 12 (12); far invecchiare solo la figlia, 36 = 3(8 + x) (4).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.lav.01", "sat": "aba-lavoro", "passo": 1, "tipo": "Problemi di lavoro", "ordine": [0, 1, 2, 3, 4], "origine": "Lezione 15, slide 9", "dati": {
    "concetto": {"valore": "Ritmo uguale: lavoro totale = lavoratori × tempo; il tempo è inversamente proporzionale ai lavoratori.", "fonte": "AI", "stato": "da verificare"},
@@ -452,32 +452,33 @@
   }},
   {"id": "aba.cos.09", "sat": "aba-costi", "passo": 2, "tipo": "Costi e scaglioni", "dati": {
    "domanda": {"valore": "Un gelataio spende 600 € al mese di affitto e 1,20 € per ogni cono; vende ogni cono a 2,70 €. Quanti coni deve vendere in un mese per non andare in perdita?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["400", "500", "223", "300"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["400", "500", "223", "154"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Margine per cono 2,70 − 1,20 = 1,50 €. 600 : 1,50 = 400 coni.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Dividere 600 per il prezzo di vendita.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Dividere 600 per il costo del cono (500) o per il prezzo di vendita (223) invece che per il margine; sommare costo e prezzo invece di sottrarli, 600 : 3,90 (154).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.cos.10", "sat": "aba-costi", "passo": 2, "tipo": "Costi e scaglioni", "dati": {
    "domanda": {"valore": "Una bolletta dell'acqua costa 0,80 € al m³ per i primi 50 m³ e 1,50 € al m³ oltre i 50. Una famiglia consuma 70 m³. Quanto paga?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["70 €", "56 €", "105 €", "75 €"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["70 €", "56 €", "105 €", "80,50 €"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "50 × 0,80 = 40 €; 20 × 1,50 = 30 €; totale 70 €.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Applicare 1,50 € a tutti i 70 m³.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Applicare 0,80 € a tutti i 70 m³ (56 €) o 1,50 € a tutti (105 €); usare la media semplice delle due tariffe, 1,15 € × 70 (80,50 €).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.cos.11", "sat": "aba-costi", "passo": 3, "tipo": "Costi e scaglioni", "dati": {
    "domanda": {"valore": "Un parcheggio costa 2 € per la prima ora e 1,50 € per ogni ora successiva o frazione di ora. Quanto si paga per 4 ore e 10 minuti?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["8 €", "6,50 €", "7,25 €", "9,50 €"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["8 €", "6,50 €", "6,75 €", "9,50 €"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Prima ora 2 €; poi 3 ore intere e 10 minuti, cioè 4 ore o frazioni: 4 × 1,50 = 6 €. Totale 8 €.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Non contare la frazione di ora.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Non contare la frazione di ora (6,50 €); pagare i 10 minuti in proporzione invece che come un'ora intera (6,75 €); contare la prima ora anche fra le successive, 2 + 5 × 1,50 (9,50 €).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.cos.12", "sat": "aba-costi", "passo": 3, "tipo": "Costi e scaglioni", "dati": {
    "domanda": {"valore": "Una tipografia chiede 150 € fissi più 0,40 € a copia; un'altra 90 € fissi più 0,60 € a copia. Da quante copie in su la prima conviene?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["Più di 300", "Più di 150", "Più di 225", "Più di 600"], "fonte": "AI", "stato": "da verificare"},
-   "spiegazione": {"valore": "Costi uguali quando 150 + 0,40n = 90 + 0,60n: 60 = 0,20n, n = 300. Sopra le 300 copie la prima costa meno.", "fonte": "AI", "stato": "da verificare"}
+   "opzioni": {"valore": ["Più di 300", "Meno di 300", "Più di 150", "Più di 600"], "fonte": "AI", "stato": "da verificare"},
+   "spiegazione": {"valore": "Costi uguali quando 150 + 0,40n = 90 + 0,60n: 60 = 0,20n, n = 300. Sopra le 300 copie la prima costa meno.", "fonte": "AI", "stato": "da verificare"},
+   "trappola": {"valore": "Invertire la conclusione: sotto le 300 copie conviene la seconda (Meno di 300); dividere 60 per 0,40 invece che per la differenza 0,20 (Più di 150); sbagliare la differenza dei prezzi, 0,10 invece di 0,20 (Più di 600).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.cos.13", "sat": "aba-costi", "passo": 3, "tipo": "Costi e scaglioni", "dati": {
    "domanda": {"valore": "Un corso costa 40 € a lezione oppure 300 € per un pacchetto da 10 lezioni. Quanto si risparmia in percentuale con il pacchetto?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["25%", "30%", "33%", "10%"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["25%", "33%", "75%", "10%"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "10 lezioni singole costano 400 €; il pacchetto 300 €: si risparmiano 100 € su 400, il 25%.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Calcolare 100 su 300 (33%).", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Calcolare 100 su 300 invece che su 400 (33%); prendere il rapporto 300 su 400 come risparmio (75%); leggere i 10 € risparmiati a lezione come 10% (10%).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.cos.14", "sat": "aba-costi", "passo": 2, "tipo": "Costi e scaglioni", "dati": {
    "domanda": {"valore": "Un noleggio di biciclette costa 5 € per la prima ora e 3 € per ogni ora successiva. Luca ha pagato 20 €. Per quante ore ha noleggiato la bici?", "fonte": "AI", "stato": "da verificare"},
@@ -487,9 +488,9 @@
   }},
   {"id": "aba.cos.15", "sat": "aba-costi", "passo": 3, "tipo": "Costi e scaglioni", "dati": {
    "domanda": {"valore": "Un artigiano vende braccialetti a 12 € l'uno; il materiale costa 4 € a braccialetto e il banco al mercato 90 € al giorno. Quanti braccialetti deve vendere in un giorno per guadagnare 70 €?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["20", "12", "14", "18"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["20", "12", "14", "9"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Margine 12 − 4 = 8 € a braccialetto. Deve coprire 90 € di banco più 70 € di guadagno: 160 : 8 = 20.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Coprire solo il banco (90 : 8).", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Coprire solo il banco, 90 : 8 arrotondato (12); dividere 160 per il prezzo invece che per il margine (14); contare solo il guadagno, 70 : 8 arrotondato (9).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.cnt.01", "sat": "aba-conteggi", "passo": 1, "tipo": "Conteggi e somme", "ordine": [1, 0, 2, 3], "origine": "Lezione 15, slide 23", "dati": {
    "concetto": {"valore": "Gruppi diversi: si moltiplica. Stesso gruppo: n × (n − 1) : 2.", "fonte": "AI", "stato": "da verificare"},
@@ -519,9 +520,9 @@
   }},
   {"id": "aba.cnt.05", "sat": "aba-conteggi", "passo": 2, "tipo": "Conteggi e somme", "dati": {
    "domanda": {"valore": "A una riunione 6 persone si stringono la mano, ognuna una sola volta con ciascuna delle altre. Quante strette di mano?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["15", "30", "36", "12"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["15", "30", "36", "21"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "6 × 5 : 2 = 15.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Contare 6 × 5 = 30.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Contare 6 × 5 = 30 senza dividere per 2 (30); contare 6 × 6 (36); includere anche la stretta di mano con sé stessi, 6 × 7 : 2 (21).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.cnt.06", "sat": "aba-conteggi", "passo": 2, "tipo": "Conteggi e somme", "dati": {
    "domanda": {"valore": "Quanto fa 1 + 2 + 3 + … + 100?", "fonte": "AI", "stato": "da verificare"},
@@ -531,9 +532,9 @@
   }},
   {"id": "aba.cnt.07", "sat": "aba-conteggi", "passo": 2, "tipo": "Conteggi e somme", "dati": {
    "domanda": {"valore": "Quanto fa la somma dei numeri pari da 2 a 40?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["420", "400", "820", "440"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["420", "400", "820", "840"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Sono 20 numeri; (2 + 40) × 20 : 2 = 420.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Contare 40 addendi.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Usare 20 × 20 (400); sommare tutti i numeri da 1 a 40 (820); contare 40 addendi invece di 20 (840).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.cnt.08", "sat": "aba-conteggi", "passo": 2, "tipo": "Conteggi e somme", "dati": {
    "domanda": {"valore": "Un campionato di calcio ha 10 squadre; ognuna gioca con ogni altra due volte (andata e ritorno). Quante partite in tutto?", "fonte": "AI", "stato": "da verificare"},
@@ -543,9 +544,9 @@
   }},
   {"id": "aba.cnt.09", "sat": "aba-conteggi", "passo": 3, "tipo": "Conteggi e somme", "dati": {
    "domanda": {"valore": "Una sala ha 15 file di poltrone: 10 nella prima fila e 2 in più in ogni fila successiva. Quante poltrone ci sono?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["360", "300", "390", "330"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["360", "375", "390", "720"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "L'ultima fila ha 10 + 14 × 2 = 38. (10 + 38) × 15 : 2 = 360.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Sbagliare l'ultima fila (10 + 15 × 2).", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Sbagliare l'ultima fila, 10 + 15 × 2 = 40 (375); aggiungere 2 poltrone anche alla prima fila (390); dimenticare di dividere per 2 (720).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.cnt.10", "sat": "aba-conteggi", "passo": 3, "tipo": "Conteggi e somme", "dati": {
    "domanda": {"valore": "Un'agenzia ha 4 impiegati e 3 dirigenti. Ogni impiegato deve fare un colloquio con ogni dirigente, e i dirigenti fanno anche una riunione a due a due. Quanti incontri in tutto?", "fonte": "AI", "stato": "da verificare"},
@@ -554,9 +555,9 @@
   }},
   {"id": "aba.cnt.11", "sat": "aba-conteggi", "passo": 3, "tipo": "Conteggi e somme", "dati": {
    "domanda": {"valore": "Marta mette da parte 1 € la prima settimana, 2 € la seconda, 3 € la terza e così via. Dopo quante settimane avrà messo da parte 210 €?", "fonte": "AI", "stato": "da verificare"},
-   "opzioni": {"valore": ["20", "21", "15", "30"], "fonte": "AI", "stato": "da verificare"},
+   "opzioni": {"valore": ["20", "21", "14", "15"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "n × (n + 1) : 2 = 210, cioè n × (n + 1) = 420 = 20 × 21: n = 20.", "fonte": "AI", "stato": "da verificare"},
-   "trappola": {"valore": "Fermarsi a n = 21 per approssimazione.", "fonte": "AI", "stato": "da verificare"}
+   "trappola": {"valore": "Usare n × (n − 1) : 2 come nelle partite (21); dimenticare di dividere per 2, n × (n + 1) = 210 (14); approssimare la somma con n² = 210 (15).", "fonte": "AI", "stato": "da verificare"}
   }},
   {"id": "aba.cnt.12", "sat": "aba-conteggi", "passo": 3, "tipo": "Conteggi e somme", "dati": {
    "domanda": {"valore": "In un girone ogni squadra gioca una volta con ogni altra e in tutto si giocano 15 partite. Quante squadre ci sono?", "fonte": "AI", "stato": "da verificare"},

@@ -10,7 +10,9 @@ import {placeAttempt,freeDrop} from './puzzle.js';
 import {renderProg} from './progress.js';
 import {renderSet} from './impostazioni.js';
 import {renderSocial,loadSocial,setSocialOpen,setSocialNav} from './social.js';
-import {renderPath,initPath,pathClick,pathChange,pathSubmit} from './path.js';
+import {renderPath,initPath,pathClick,pathChange,pathSubmit,cambiaGalassia} from './path.js';
+import {panSync,puoiAprire,togglePannello,setPanHooks} from './pannello.js'; // v0.270.0: pannello delle galassie
+import {renderShop,shopClick,setNegozioHooks} from './negozio.js'; // v0.270.0: negozio (scheda nascosta «shop»)
 import {lessonTap,lessonClick,lessonSubmit,leaveZone,startPack,packMod,setPlayExit,startLeggi} from './lezione.js';
 import {pkGet,pkScarica} from './pacchetti.js';
 import {openHtmlGame} from './giocohtml.js';
@@ -166,9 +168,9 @@ export function setTab(t){
  // DexAtlante 2D: figura sul modulo del corso (useMod ridisegna e torna qui)
  if(atl&&ax&&!empty&&!gatl&&app.av==='2d'&&!ax.mods.includes(app.MOD?.id)){app.tab=t;useMod(ax.mods[0]);return;}
  $('fig').querySelectorAll('[data-mm]').forEach(b=>{b.hidden=atl&&!!ax&&!empty&&!ax.mods.includes(b.dataset.mm)&&b.dataset.mm!==app.MOD.id;});
- app.tab=t;document.body.classList.toggle('pg',t==='prog'||t==='set'||t==='soc'||(t==='path'&&!app.L)||empty); // percorso (fuori dalla lezione), profilo, flotta, DexAtlante e Palestra senza contenuti: tutto lo schermo, senza figura
+ app.tab=t;if(t!=='path')panSync();document.body.classList.toggle('pg',t==='prog'||t==='set'||t==='shop'||t==='soc'||(t==='path'&&!app.L)||empty); // percorso (fuori dalla lezione), profilo, flotta, DexAtlante e Palestra senza contenuti: tutto lo schermo, senza figura
  document.querySelectorAll('body>nav button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t);});
- if(t!=='prog'&&t!=='set')$('pw').setAttribute('aria-labelledby','tab-'+t);
+ if(t!=='prog'&&t!=='set'&&t!=='shop')$('pw').setAttribute('aria-labelledby','tab-'+t);
  $('me').classList.toggle('on',t==='prog');$('set').classList.toggle('on',t==='set');$('set').setAttribute('aria-expanded',String(t==='set'));closeNotif(false);closeMus(false);setMusicTab(t);
  $('asw').hidden=t!=='atlas'||empty;$('asw').querySelectorAll('[data-av]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.av===app.av));
  if(empty){showAtlas(false);app.G=null;clearGhosts();clearMarks();if(gymNo)gymEmpty();else atlasEmpty(ax);return;}
@@ -180,7 +182,7 @@ export function setTab(t){
  const a3=t==='atlas'&&app.av==='3d';showAtlas(a3);
  if(a3&&ax&&syn3!==ax.c.id){syn3=ax.c.id;toAtlas({type:'corso',sys:ax.d3,corso:ax.c.id});} // atlante 3D sull'apparato del corso
  if(a3)return;
- clearGhosts();clearMarks();baseView();resetZoom(false);refreshMastery();({path:renderPath,atlas:renderExplore,play:renderMenu,prog:renderProg,set:renderSet,soc:renderSocial})[t]();if(t==='soc')loadSocial();
+ clearGhosts();clearMarks();baseView();resetZoom(false);refreshMastery();({path:renderPath,atlas:renderExplore,play:renderMenu,prog:renderProg,set:renderSet,shop:renderShop,soc:renderSocial})[t]();if(t==='soc')loadSocial();
 }
 $('me').addEventListener('click',()=>setTab('prog'));
 // ⚙️ in alto: Impostazioni e aiuto (impostazioni.js); toccato di nuovo torna al Percorso
@@ -195,7 +197,10 @@ function setFold(f){$('pw').classList.toggle('fold',f);const t=f?'Rialza la sche
 try{setFold(!!localStorage.getItem(FOLD));}catch(e){setFold(false);}
 $('fold').addEventListener('click',()=>setFold(!$('pw').classList.contains('fold')));
 document.addEventListener('click',e=>{if(!e.target.closest('#vmenu,[data-mm]'))closeViewMenu();});
-document.querySelector('body>nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t);});
+// v0.270.0: toccato di nuovo quando si è già nella galassia (e nessuna finestra è aperta), «🪐 Galassia» apre il pannello delle galassie
+document.querySelector('body>nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t==='path'&&puoiAprire()){togglePannello(b);return;}
+ setTab(b.dataset.t);});
 $('fig').addEventListener('click',e=>{
  const zb=e.target.closest('.zc button');
  if(zb){const k=zb.dataset.z,VB=app.VB;if(k==='reset')resetZoom(true);else zoomAt(k==='in'?1.5:1/1.5,VB.x+VB.w/2,VB.y+VB.h/2);return;}
@@ -238,6 +243,7 @@ function tapAt(x,y){
 }
 $('panel').addEventListener('click',e=>{
  if(app.tab==='path'){pathClick(e);return;} // scheda Percorso e lezioni: path.js e lezione.js
+ if(app.tab==='shop'){shopClick(e);return;} // v0.270.0: negozio
  if(app.tab==='play'&&app.GX){gxClick(e);return;} // giochi del percorso LUISS (giochi.js)
  if(app.tab==='play'&&app.L?.tab==='play'){if(!e.target.closest('form'))lessonClick(e);return;} // allenamento per zone
  const zb=e.target.closest('[data-z]');if(zb&&app.tab==='play'){zoneClick(zb);return;}
@@ -277,4 +283,5 @@ $('panel').addEventListener('change',e=>{if(app.tab==='path')pathChange(e);});
 $('panel').addEventListener('keydown',e=>{const a=(e.key==='Enter'||e.key===' ')&&e.target.closest?.('svg a[role=button]');if(a){e.preventDefault();a.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
 $('panel').addEventListener('submit',e=>{if(app.tab==='path')pathSubmit(e);else if(app.tab==='play'&&app.L?.tab==='play')lessonSubmit(e);});
 initPath({useMod,setTab,play3d});
+setPanHooks({setTab,cambia:id=>{if(app.tab!=='path')setTab('path');cambiaGalassia(id);}});setNegozioHooks({setTab});
 setSocialNav({useMod,setTab}); // sfide d'equipaggio: si giocano nella Palestra e si torna alla Flotta

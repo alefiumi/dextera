@@ -16,7 +16,7 @@ import {aggiornaContestoBattute,contesto} from './dex-battute.js';
 import {DIALOGHI,TOUR} from './dex-dialoghi.js';
 import {parla} from './dex-voce.js';
 
-const KEY='dextera-tour',VER=3; // v0.168.0: 3 = tour guidato da DEX
+const KEY='dextera-tour',VER=4; // v0.168.0: 3 = tour guidato da DEX; v0.270.0: 4 = pannello delle galassie
 const $=id=>document.getElementById(id);
 
 export const STEPS=[
@@ -28,6 +28,8 @@ export const STEPS=[
  {k:'musica',ic:'🎵',t:'Musica e suoni',el:'#mus',x:'Musica da studio o da gioco, volume e suoni delle risposte. Si spegne quando vuoi.'},
  {k:'impostazioni',ic:'⚙️',t:'Impostazioni e aiuto',el:'#set',x:'Account, sfondo chiaro o scuro, uso offline, privacy e domande frequenti. Da qui puoi anche <b>rivedere questo tour</b>.'},
  {k:'universo',ic:'🪐',t:'Galassia',el:'#tab-path',x:'Ogni <b>galassia</b> è un percorso di studio e ogni <b>sistema</b> solare una materia: <b>sistema → pianeta</b> (un\'unità) <b>→ satellite</b> (un argomento). Ogni satellite ha 6 passi: ossa, reperi, muscoli, connessioni, funzione e caso clinico. Finiti i passi il satellite si accende ✨.'},
+ {k:'galassie',ic:'🪐',t:'Cambia galassia',el:'#panel .gpanbtn',nuovo:4,x:'Tocca il <b>nome della galassia ▾</b> per aprire il pannello: le tue galassie, la vetrina e il <b>negozio 🛍</b>. Scorciatoia: quando sei già nella Galassia, tocca di nuovo <b>🪐</b> nella barra in basso.',
+  nt:'Novità: il pannello delle galassie',nx:'Tocca il <b>nome della galassia ▾</b> (o di nuovo <b>🪐</b> nella barra) per cambiare galassia, vedere la vetrina e aprire il <b>negozio 🛍</b>. «Cosa studi?» ora serve solo a scegliere i sistemi.'},
  {k:'ripasso',ic:'📅',t:'Ripasso del giorno',el:'#panel [data-p="rip"]',x:'Quello che hai imparato torna dopo 1, 3, 7… giorni, così non lo dimentichi. Ogni giorno al massimo 10 domande, in cima alla Galassia: finirlo vale un giorno di serie.'},
  {k:'palestra',ic:'🏋️',t:'Palestra',el:'#tab-play',x:'Giochi liberi in 2D e sul modello 3D. Sul corpo tocca una zona della figura per allenarti proprio lì.'},
  {k:'atlante',ic:dexImg('icona',28),t:NOMI.atlante,el:'#tab-atlas',nuovo:2,x:'Il tuo <b>atlante anatomico</b>: la figura <b>2D</b> o il modello <b>3D</b> da ruotare, a strati. Mostra le strutture del sistema che stai studiando nella Galassia.'},

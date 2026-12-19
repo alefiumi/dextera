@@ -6,6 +6,7 @@
    Struttura (🧭) resta il laboratorio: si creano galassie, sistemi, pianeti, satelliti e attività. Solo per gli amministratori. */
 import {loadStruttura,sxPronta,sxErr,bozzaCat,catEditHtml,catalogoHtml,galassie,galassiaCard} from './struttura.js';
 import {loadOfferta,offertaDi,offertaHtml} from './offerta.js';
+import {ngHtml} from './negozio.js'; // v0.270.0
 import {ammassiSvg} from '../js/mappa-disegno.js';
 import {wireMap,zoomBar,forgetMap} from '../js/mapnav.js';
 let H=null; // {V, esc, render, status, say, go(tab), N}
@@ -117,7 +118,8 @@ export function universoHtml(){
    <div class="row"><button class="btn acc" data-a="sxpub"${b.err?' disabled':''}>Pubblica…</button></div>`:'<p class="small">Le galassie di Dextera sono come nella versione pubblicata.</p>'}</div>
  ${catEditHtml()}
  ${mp?mappaHtml():`<div class="box" aria-labelledby="uvd-t"><h2 id="uvd-t">🪐 Dextera · app madre</h2>
-  <p class="small mut">Chi apre Dextera (alefiumi.github.io/dextera) vede in «Cosa studi?» le galassie visibili a tutti, quelle riservate se ne fa parte, e la vetrina. Valgono dopo «Pubblica».</p>
+  <p class="small mut">Chi apre Dextera (alefiumi.github.io/dextera) vede nel pannello delle galassie quelle visibili a tutti, quelle riservate se ne fa parte, e la vetrina. Valgono dopo «Pubblica».</p>
+  ${ngHtml('dextera')}
   ${catalogoHtml({enti:entiPer(),dex:!!V.super,senza:x=>!!x.ente,dai:(u.enti||[]).length>0,extra:x=>u.dai===x.id?daiHtml(x):''})}
   ${galassie().some(x=>x.ente)?`<p class="small mut">Le galassie degli enti (${galassie().filter(x=>x.ente).map(x=>esc(x.nome)).join(', ')}) sono nei riquadri dei loro enti, qui sotto; «In Dextera…» decide se e come si offrono anche nell'app madre.</p>`:''}</div>
  <div class="box" aria-labelledby="uve-t"><h2 id="uve-t">🏢 Enti</h2>

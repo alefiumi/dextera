@@ -17,6 +17,7 @@ piano chiuso, online (push del 18/12/2026, v0.257.0); i tre file SQL `2027022409
 vedi la sezione «Editor dei tipi di contenuto». **Editor delle galassie, seconda passata** (19/12/2026): U1 (v0.258.0), U2 (v0.259.0), U3 (v0.260.0), niente SQL, vedi la sezione.
 **Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta e pubblicata come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); fase 3 fatta e pubblicata come v0.265.0 («Smonta il «se… allora»», niente SQL, pacchetto `luiss-se-allora.zip`); fase 4 fatta e pubblicata come v0.266.0 («Calcolo a mente», niente SQL, pacchetto `luiss-calcolo.zip`); fase 5 fatta e pubblicata come v0.267.0 («Metti in fila», niente SQL, pacchetto `luiss-metti-in-fila.zip`); fase 6 fatta e pubblicata come v0.268.0 («Trova l'errore», niente SQL, pacchetto `luiss-trova-errore.zip`): piano chiuso, vedi la sezione.
 **Gestione centralizzata degli errori** (19/12/2026, chiesta dall'autore dopo «number 10 is not iterable» con `luiss-calcolo.zip`): fatta come v0.269.0, niente SQL, vedi la sezione «Gestione degli errori»; `dextera-admin-account` da ripubblicare.
+**Pannello delle galassie e negozio** (19/12/2026, approvato dall'autore con la revisione pedagogica, piano `docs/pannello-negozio/piano.md`): fase 1 (pannello) fatta come v0.270.0, SQL `20270228090000_dextera_pannello.sql` da applicare dopo la pubblicazione; fase 2 (negozio con le sezioni) da fare; fase 3 (scambio di prodotti tra Dextera ed enti) ferma in attesa di Stripe Connect e del contratto. Vedi la sezione «Pannello delle galassie».
 **Revisione dei distrattori del corso «Test di ammissione LUISS con Docente»** (notte del 19/12/2026, chiesta dall'autore, contenuti 58):
 159 quesiti su 783 con distrattori nuovi (11 brani, 11 numeri, 16 logica, 5 Test di partenza della LUISS; 82 Livello 1, 17 verbale, 17
 quantitativo del corso ABA), solo opzioni sbagliate, trappole e spiegazioni; risposta giusta, numero di opzioni e ordine fissi invariati;
@@ -3089,6 +3090,41 @@ gestionale (📦 Pacchetti → «Scrivi un'attività», blocco «🎮 Attività�
   giusta con +10 XP e padronanza 1 sul quesito legato `q.luiss.prob.19`) e 375×812 (problema sopra i passaggi, risultato per esercizio,
   «Torna al satellite», niente scorrimento di lato); editor con un H finto (scelta del passaggio sbagliato, controllo senza errori, giro senza
   perdite del pacchetto). Non su un telefono vero né con un lettore di schermo vero.
+
+## Pannello delle galassie (v0.270.0, file SQL `20270228090000_dextera_pannello.sql`, 19/12/2026)
+Specifica, sezione 7 («Pannello delle galassie e negozio»); piano e scelte in `docs/pannello-negozio/piano.md` (approvato dall'autore; la
+proposta 2 cambiata: prima apertura com'è). Una casa per ogni funzione: pannello = dove sono e dove vado; negozio = che cosa posso avere; centro di DEX = account e app.
+- **Pannello** (`js/pannello.js`, logica senza DOM in `js/pannello-logica.js`, prova `tests/unit/pannello.test.mjs`): si apre con «Nome
+  galassia ▾» (`data-p="gpan"`: in cima alla mappa della galassia su ogni schermo, prima briciola su computer ai livelli più bassi) o con un
+  secondo tocco su «🪐 Galassia» della barra quando si è già nella galassia, fuori dalle lezioni e senza finestre aperte (`puoiAprire()`;
+  click della barra in `js/ui.js`; segno ▾ `.gdn` sul pulsante, `gsec`). Contenuto: galassia attuale evidenziata (`.gcur`, tocco = mappa della
+  galassia), altre galassie di `percorsiCat()` (spente «in arrivo» o, offline, «serve la rete»), vetrina corta (`vetrinaCorta(3)` di
+  `js/vetrina.js`) con «Vedi tutto nel negozio», icona 🛍 in basso a destra. Finestra (`#gpan` role=dialog aria-modal, velo `#gpanv`) fra
+  intestazione e barra (`--gpt`/`--gpb`), il resto `inert` tranne la barra; si chiude con velo, swipe a sinistra (anche col mouse), Esc, ✕,
+  Indietro (`history.pushState({gpan:1})`, `popstate`) e cambio di scheda. Da 1200 px nella scheda Galassia fuori dalle lezioni resta aperto
+  di lato (`panSync()` all'inizio di `renderPath` e in `setTab`; `body.gpin`, `#pw` con margine di 280 px; role=navigation).
+- **Cambio di galassia**: `cambiaGalassia(pid)` in `js/path.js` (mappa della galassia nuova, sistemi scelti tenuti se ci sono anche lì);
+  alla prima apertura cambia solo la scelta in corso di «Cosa studi?». **«Cosa studi?» ora sceglie solo i sistemi**: niente più menu della
+  galassia né vetrina dopo la prima apertura. Alla prima apertura (scelta dell'autore del 19/12/2026, «prima apertura com'è») resta l'elenco
+  delle galassie di oggi (`details.pmenu`, radio `spercorso`), saltato quando c'è una sola galassia possibile. La vetrina resta anche in
+  «Nessun corso aperto per te» (`vuotoScreen`).
+- **Vetrina** in un modulo a sé (`js/vetrina.js`: `vetrinaHtml`, `vcardHtml`, `vetrinaCorta`, `vetrinaAzione` per `vlogin`/`viscr`/`vacq`),
+  usato da galassia, pannello e negozio.
+- **Negozio, fase 1** (`js/negozio.js`, scheda nascosta `shop` come `set`, `renderShop`/`shopClick`): per ora la vetrina intera e «‹ Torna
+  alla galassia». Negozio dove ci si trova = ente del dominio, altrimenti ente della galassia aperta (`enteAttivo()`), altrimenti Dextera.
+- **Vetrina nascosta** (`dextera_negozio_conf`, ambiti `dextera`, `e:<ente>`, `c:<classe>`; colonna `sezioni_nascoste` già pronta per la fase
+  2): `dextera_negozio_conf(p_ente)` anche senza account (con l'account vale anche una classe non archiviata dello studente con la vetrina
+  nascosta), copia in `dextera-negozio`; senza il file la vetrina si vede sempre. Gestionale (`admin/negozio.js`, `ngHtml(ambito)`, la
+  casella salva subito): Universo → riquadro di Dextera (amministratori), scheda dell'ente → «Cosa si vede» (chi cambia l'offerta), modulo
+  della classe di Dextera (`admin/lms.js`) e classi dell'ente (`admin/enti-ruoli.js`). Permessi sul server in `private.negozio_puo`; registro,
+  azione `negozio`.
+- **Tour**: `VER = 4`, passo `galassie` sul pulsante «Nome ▾» (battute `TOUR.galassie` in `js/dex-dialoghi.js`); chi aveva visto la 3 vede solo
+  questo passo.
+- Prove: `pannello_rls.mjs` (PGlite su tutti i file, 20) nelle note della sessione `local_179cbc13-…/pannello`; `tests/unit/pannello.test.mjs`
+  (5, in `make test`); browser a 375×812 e 1280×800/1440×900 con tocchi veri (prima apertura con la scelta dall'elenco, secondo tocco
+  su 🪐, Esc, Indietro, velo, swipe, ✕, fuoco che torna, pannello fisso, cambio di galassia, vetrina corta con 3 voci e «Vedi tutto», negozio,
+  lezione e Palestra senza pannello, tour «Novità»). Non provati: gli interruttori del gestionale con un account vero (serve l'accesso) e un
+  telefono vero. **Nelle prove Chrome vecchie** che cambiano galassia con `details.pmenu` dopo la prima apertura: ora si passa dal pannello.
 
 ## Gestione degli errori (v0.269.0, niente SQL, chiesta dall'autore il 19/12/2026)
 Nata dal bug «number 10 is not iterable» caricando `luiss-calcolo.zip`: nel gestionale la raccolta dei file usati percorreva

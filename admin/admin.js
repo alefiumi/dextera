@@ -23,6 +23,7 @@ import {setRuoliPersonali} from './enti-ruoli.js'; // v0.209.0
 import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange,enteMenu} from './enti.js';
 import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit,universoDopo} from './universo.js';
 import {initOfferta} from './offerta.js';
+import {initNegozio} from './negozio.js'; // v0.270.0: vetrina nascosta nel pannello delle galassie
 import {initCalendario,loadCalendario,calendarioHtml,calendarioChange,calendarioClick,calendarioSubmit,isCalForm} from './calendario.js'; // v0.227.0
 import {initReel,loadReel,reelHtml,reelChange,reelClick,reelSubmit,isReelForm} from './reel.js'; // v0.232.0
 import {initEditor,loadEditor,editorHtml,editorDopo,editorClick,editorChange,editorMapClick,editorDrag} from './editor.js'; // v0.242.0: editor delle galassie
@@ -1180,6 +1181,7 @@ async function indietro(){
 }
 initUniverso({V,esc,render:()=>render(),status,say,errText,go:goTab,N:x=>Number(x||0).toLocaleString('it-IT')});
 initOfferta({V,esc,render:()=>render(),status,say,errText});
+initNegozio({V,esc,say,errText});
 initCalendario({V,esc,render:()=>render(),status,say,errText}); // v0.227.0
 initReel({V,esc,render:()=>render(),status,say,errText}); // v0.232.0
 initCorsoSchede({V,esc,render:()=>render(),status,say,errText}); // v0.233.0

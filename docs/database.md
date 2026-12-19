@@ -478,7 +478,7 @@ Generato da `ls supabase/migrations/`. Le date nel nome sono l'ordine di applica
 - `20270228_pannello` · `20270301_negozio` (dopo quello del pannello)
 
 **Correzioni**
-- `20270302_eventi_ente_membri` (l'ente degli eventi solo per i membri; da applicare dopo `20270216` e `20270217`)
+- `20270302_eventi_ente_membri` (l'ente degli eventi solo per i membri; dopo `20270216` e `20270217`; applicato il 19/12/2026)
 
 (Nei nomi abbreviati qui sopra manca `090000_dextera`: il nome vero è per esempio `20261121090000_dextera_percorso.sql`.)
 

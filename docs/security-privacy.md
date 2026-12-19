@@ -259,7 +259,7 @@ Solo per **nome**, mai per valore. Si salvano tra i segreti delle Edge Functions
    Corretto (19/12/2026) da `20270302090000_dextera_eventi_ente_membri.sql`: il trigger azzera l'ente dei non membri, una
    pulizia una volta lo toglie agli eventi già salvati (anche agli anonimi, non più riconducibili), e
    `dextera_eventi_statistiche` conta gli eventi personali solo di chi è oggi membro dell'ente. Prova:
-   `tests/sql/eventi-ente.test.mjs` (`make test-sql`). TODO / DA VERIFICARE: file da applicare sul server dopo la pubblicazione.
+   `tests/sql/eventi-ente.test.mjs` (`make test-sql`). Applicato sul server dall'autore il 19/12/2026.
 4. Nessun limite di tentativi su `dextera_ente_entra` (codice dell'ente).
 5. Sui domini degli enti intestazioni HTTP, certificato e aggiornamento della copia dipendono dal provider.
 6. PayPal e Satispay mai provati con i servizi veri.

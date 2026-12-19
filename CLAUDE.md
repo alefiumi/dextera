@@ -2914,6 +2914,20 @@ computer; Universo da vedere anche come mappa con gli ammassi di galassie (Dexte
   Struttura» e «A chi si offre…»; toccando il nome di un ammasso (`a:<ammasso>`) i dati dell'ente e le sue galassie. Nell'editor, modo
   «dx», le briciole partono da «🌌 Universo» (`ugmapda`), che torna alla mappa con la galassia scelta. Prova `u3/universo.mjs` (Chrome, 17,
   con due enti finti); `e1/identita.mjs`: mappa dell'app identica; rilanciate U1, U2, E1–E6, T1–T9.
+- **Ritocchi di UI/UX (v0.261.0, niente SQL, chiesti dall'autore il 19/12/2026)**. Scheda dell'ente: le 14 schede non sono più etichette
+  con le emoji su tre righe irregolari ma righe per gruppo (Ente, Persone, Vendite, Contenuti, Altro; `GRUPPI_SUB`/`gruppiSub()` in
+  `admin/enti.js`, stile `.esubs .esg .esgt .esgb` in `admin/index.html`), riquadri della scheda staccati fra loro (`#endet` e colonne di
+  `.cols` a colonna con 14 px di spazio), «Offerte» a tutta larghezza senza il modulo aperto (`cols uno` in `admin/vendite.js`), staff
+  dell'ente come righe con ruolo, «Scheda» e ✕ sulla stessa riga (`.estaff li` a griglia), pulsanti dentro gli elenchi non più a tutta
+  larghezza (`.list>li>button`), pulsanti da soli in un riquadro allineati a sinistra, pulsanti rossi negli elenchi bordati (pieni solo nelle
+  finestre di conferma, `.warnbox` e `.btn.bad.pieno`). **Meno emoji**: nel gestionale `senzaEmoji()` di `admin/admin.js` (dopo ogni
+  `render()` e con un MutationObserver su `#vista`) toglie l'emoji iniziale da titoli, pulsanti, etichette, `summary`, `.tag` e `th`, tranne
+  nel menu laterale, nella mappa, nella tavolozza dell'editor e negli esiti ✅ ❌ ⚠️ (che dicono com'è andata); nelle prove Chrome cercare i
+  testi senza l'emoji. App: spazio prima dell'ultima briciola, pulsanti dei passi tutti della stessa larghezza, glossario della colonna in un
+  riquadro. Prove `ux/foto_enti.mjs` (gestionale, 1280 px, schede dell'ente per amministratore e referente) e `ux/foto_app.mjs` (app da
+  ospite a 1280 e 375 px) nella cartella delle note `local_0ab77b4c-…`; rilanciate U1–U3, E1–E6, T1–T9, aba, carosello, calendario, schede,
+  permessi della fase 9, studente della fase 12. Le prove vecchie `gestionale_menu`, `gestionale_universo`, `gestionale_ruoli` e
+  `gestionale_c2` (sessione `local_85db5e72-…`) si aspettano l'ordine delle schede di prima e senza «Offerte»: errori attesi.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

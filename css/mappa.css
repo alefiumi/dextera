@@ -21,7 +21,7 @@
 .map .selr{fill:none;stroke:#fff;stroke-width:2}
 .map .lab{fill:#eef1ff;font:600 13px system-ui,sans-serif;paint-order:stroke;stroke:#0c1029;stroke-width:3px;stroke-linejoin:round}
 .map .lab.in{fill:#0c1029;stroke:none;font-size:12.5px;font-weight:700}
-.map .lab.big{font-size:15px;font-weight:700}.map .lab.sm{font-size:8.5px;stroke-width:2px}
+.map .lab.big{font-size:16.5px;font-weight:700}.map .lab.sm{font-size:8.5px;stroke-width:2px}
 /* galassia (v0.105.0): bracci a spirale e nebulose sul fondo; lune con il nome che si legge ingrandendo */
 .map .galaxy .arms circle{fill:#dfe4ff}.map .zl{opacity:0;transition:opacity .2s}.map.z2 .zl{opacity:1}
 .map a.mo{pointer-events:none}.map.z2 a.mo{pointer-events:auto}
@@ -36,8 +36,8 @@
 .sy.rip{fill:#d9822b;stroke:#f3b46b;stroke-width:1.5}.clk{stroke:#121833;stroke-width:2;stroke-linecap:round}
 .rays line{stroke:#fde68a;stroke-width:1.6;stroke-linecap:round}.rays.big line{stroke-width:2.4}
 .si{flex:none;background:#121833;border-radius:50%}
-.map .enter{animation:orbIn .6s ease-out;transform-origin:180px 200px}
-@keyframes orbIn{from{opacity:0;transform:rotate(-12deg) scale(.96)}to{opacity:1;transform:none}}
+.map .enter{animation:orbIn .35s ease-out;transform-origin:180px 200px}
+@keyframes orbIn{from{transform:scale(.97)}to{transform:none}} /* v0.262.0: niente dissolvenza né rotazione (il primo fotogramma, se l'animazione tardava, lasciava pianeti e scritte sbiaditi e storti) */
 @media (prefers-reduced-motion:reduce){.map .enter{animation:none}}
 /* ===== v0.117.0: segni dei corsi nell'universo (🚀 corso aperto, 🔖 corsi scelti) al posto del cerchio bianco ===== */
 .map .umark circle{fill:#0b1030;stroke:#fbbf24;stroke-width:1.5;opacity:.92}
@@ -52,3 +52,11 @@
 .uvmap .uvsel{fill:none;stroke:#fde047;stroke-width:3}.uvmap .uvg.off{opacity:.5}
 .uvmap a:focus-visible .uvhit{stroke:#fde047;stroke-width:3}.uvmap a:focus-visible .uval{text-decoration:underline}
 .uvmap a:hover .uvgl{fill:#fff;text-decoration:underline}
+/* v0.262.0: passi intorno ai satelliti (si vedono ingrandendo, classe z3 da mapnav.js) e scritte del sistema più leggibili */
+.map .zp{opacity:0;pointer-events:none;transition:opacity .2s}.map.z3 .zp{opacity:1;pointer-events:auto}
+.map .psd{fill:#1e2650;stroke:#c7d2fe;stroke-width:1}.map .psd.fatto{fill:#f0c75e;stroke:#f0c75e}
+.map .psn{fill:#eef1ff;font:700 5.2px system-ui,sans-serif}.map .psd.fatto+.psn{fill:#3b2a05}
+.map .psl{fill:#eef1ff;font:600 5px system-ui,sans-serif;paint-order:stroke;stroke:#0c1029;stroke-width:1.4px;stroke-linejoin:round}
+.map a.ps:focus-visible .hit{stroke:#fde047;stroke-width:1.5}
+@media (prefers-reduced-motion:reduce){.map .zp{transition:none}}
+.map .wd{fill:#dfe4ff;font-size:12.5px}

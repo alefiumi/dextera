@@ -68,7 +68,7 @@ export function planetBody(pl,x,y,r){
  const g=D.planetGlow(pl),v=g.v,f=n=>n.toFixed(2),i=pcol(pl);
  const halo=v>0?`<circle cx="${x}" cy="${y}" r="${f(r*(1.35+.75*v))}" fill="url(#gh${i})" opacity="${f(.25+.75*v)}"/>`:'';
  const body=`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#gp${i})"/>`;
- const veil=g.st==='nuovo'?.32:.4*(1-v),vl=veil>.01?`<circle cx="${x}" cy="${y}" r="${r}" fill="#05071a" opacity="${f(veil)}"/>`:'';
+ const veil=g.st==='nuovo'?.18:.28*(1-v),vl=veil>.01?`<circle cx="${x}" cy="${y}" r="${r}" fill="#05071a" opacity="${f(veil)}"/>`:'';
  const ring=g.st==='esperto'&&v>.9?`<circle cx="${x}" cy="${y}" r="${f(r+3)}" fill="none" stroke="#fde68a" stroke-opacity=".7" stroke-width="1.2"/>`:'';
  const cr=Math.max(5,r*.32),cx=f(x+r*.72),cy=f(y-r*.72);
  const clk=g.st==='ripassare'&&r>=10?`<circle cx="${cx}" cy="${cy}" r="${f(cr)}" class="sy rip"/>${CLOCK(+cx,+cy,cr-1)}`:'';
@@ -85,7 +85,7 @@ export function moons(x,y,ss,rr,a0,g){
  return ss.map((s,k)=>{const a=(a0+k*360/ss.length)*Math.PI/180,mx=+(x+rr*Math.cos(a)).toFixed(1),my=+(y+rr*Math.sin(a)).toFixed(1),st=D.look(s);
   const dot=st==='ripassare'?`<circle cx="${mx}" cy="${my}" r="6.5" class="sy rip"/>`:st==='acceso'||st==='brillante'?`<circle cx="${mx}" cy="${my}" r="6.5" fill="url(#glit)"/>`:st==='orbita'?`<circle cx="${mx}" cy="${my}" r="5.2" class="sy orb" stroke-width="2.6"/>`:`<circle cx="${mx}" cy="${my}" r="6" class="moon"/>`;
   const below=Math.sin(a)>-.2,ly=below?my+15:my-11-9*(lines(s.nome,14).length-1);
-  return `<a href="#" class="mo" data-p="sat" data-id="${esc(s.id)}" data-z="1" role="button" aria-label="${esc(s.nome)}: ${D.STATI[st]}${s===g.sat?', consigliato':''}"><circle cx="${mx}" cy="${my}" r="11" class="hit"/>${dot}
+  return `<a href="#" class="mo" data-p="sat" data-id="${esc(s.id)}" data-z="1" data-deep="0" role="button" aria-label="${esc(s.nome)}: ${D.STATI[st]}${s===g.sat?', consigliato':''}"><circle cx="${mx}" cy="${my}" r="11" class="hit"/>${dot}
    <g class="zl">${lines(s.nome,14).map((l,i)=>`<text x="${mx}" y="${ly+i*9}" text-anchor="middle" class="lab sm">${esc(l)}</text>`).join('')}</g></a>`;}).join('');
 }
 /* Galassia: i corpi celesti non stanno in fila. Posizioni sempre uguali per lo stesso corso o pianeta (hash dell'id), su orbite ellittiche
@@ -170,7 +170,7 @@ export function universeSvg(bw=ubox[0],bh=ubox[1]){
   const d=+(RM*k*.62).toFixed(1),r=+(Math.max(11,fs*1.05)).toFixed(1),x=+(X+d).toFixed(1),y=+(Y-d).toFixed(1);
   return `<g class="umark${cur?' ucur':''}" aria-hidden="true"><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${(y+r*.36).toFixed(1)}" text-anchor="middle" style="font-size:${(r*1.05).toFixed(1)}px">${lk?'🔒':cal?'📅':cur?'🚀':'🔖'}</text></g>`;};
  const sys=(c,p)=>{const pl=D.pianeti(c),ss=D.satelliti(null,c),lit=ss.filter(s=>D.lit(s)).length;
-  return `<a href="#" data-p="corso" data-id="${esc(c.id)}" role="button" aria-label="Sistema ${esc(c.nome)}${D.corsoChiuso(c)?' (si acquista a parte)':D.corsoCal(c)?` (si apre ${esc(D.apreTxt(D.corsoCal(c)))})`:''}: ${pl.length} pianeti, ${ss.length} satelliti${D.senzaAccesi?'':`, ${lit} accesi`}${c===C?', aperto':''}${D.isMine(c)&&D.mieiCorsi()?', tra i tuoi sistemi':''}"${c===C?' aria-current="true"':''}>
+  return `<a href="#" data-p="corso" data-id="${esc(c.id)}" data-deep="40" role="button" aria-label="Sistema ${esc(c.nome)}${D.corsoChiuso(c)?' (si acquista a parte)':D.corsoCal(c)?` (si apre ${esc(D.apreTxt(D.corsoCal(c)))})`:''}: ${pl.length} pianeti, ${ss.length} satelliti${D.senzaAccesi?'':`, ${lit} accesi`}${c===C?', aperto':''}${D.isMine(c)&&D.mieiCorsi()?', tra i tuoi sistemi':''}"${c===C?' aria-current="true"':''}>
   ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+9}" class="hit"/>${disc(c,true)}${sun(0,0,21,c)}`,c)}${mark(c,p)}${lab(c,p,D.isMine(c)?'lab big':'lab big dim',`${pl.length} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`)}</a>`;};
  // corso in arrivo: pianeti spenti (senza luce: non ha passi), si tocca per vedere il programma
  const arr=(c,p)=>`<a href="#" data-p="arrivo" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: in arrivo, ${c.pianeti.length} pianeti. Tocca per vedere il programma"${D.arr()===c.id?' aria-current="true"':''}>
@@ -192,8 +192,8 @@ export function systemSvg(g){
   const ss=D.satelliti(p),lit=ss.filter(s=>D.lit(s)).length,orb=ss.filter(s=>D.satState(s)!=='nuovo').length,rp=ss.filter(s=>D.look(s)==='ripassare').length,nl=lines(p.nome,16).length;
   const gl=D.planetGlow(p),pc=D.pianetaCal(p),wd=pc?`🔒 si apre ${shortTxt(pc)}`:`${glowTxt(gl)} · ${D.senzaAccesi?ss.length+' satelliti':`${lit}/${ss.length} accesi`}${rp?` · ${rp} da ripassare`:''}`;
   const lx=Math.min(W-62,Math.max(62,x)),ty=up?y-76-16*nl:y+80,wy=up?y-72:y+80+16*nl;
-  return `<a href="#" data-p="planet" data-id="${esc(p.id)}" role="button" aria-label="${esc(p.nome)}${D.pianetaCal(p)?` (si apre ${esc(D.apreTxt(D.pianetaCal(p)))})`:''}: ${glowTxt(gl)}, ${ss.length} satelliti${D.senzaAccesi?'':`, ${lit} accesi`}${orb>lit&&!D.senzaAccesi?`, ${orb-lit} in orbita`:''}${p===gp?', consigliato':''}">
-   <circle cx="${x}" cy="${y}" r="44" class="hit"/>${planetBody(p,x,y,22)}${p===gp?`<text x="${x+14}" y="${y-12}" class="star" aria-hidden="true">★</text>`:''}
+  return `<a href="#" data-p="planet" data-id="${esc(p.id)}" data-deep="30" role="button" aria-label="${esc(p.nome)}${D.pianetaCal(p)?` (si apre ${esc(D.apreTxt(D.pianetaCal(p)))})`:''}: ${glowTxt(gl)}, ${ss.length} satelliti${D.senzaAccesi?'':`, ${lit} accesi`}${orb>lit&&!D.senzaAccesi?`, ${orb-lit} in orbita`:''}${p===gp?', consigliato':''}">
+   <circle cx="${x}" cy="${y}" r="44" class="hit"/>${planetBody(p,x,y,27)}${p===gp?`<text x="${x+14}" y="${y-12}" class="star" aria-hidden="true">★</text>`:''}
    ${svgText(lx,ty,p.nome,'lab big',16,16)}<text x="${lx}" y="${wy}" text-anchor="middle" class="wd">${wd}</text></a>${moons(x,y,ss,40,hash(p.id)*360,g)}`;}).join('');
  mapFocus=null;
  return `${svgOpen(H,'Sistema: '+C.nome,W)}${galaxy(W,H,hash(C.id),cx,cy)}<g class="enter">${orbits}${sun(cx,cy,28,C)}${bodies}</g></svg>`;
@@ -209,6 +209,17 @@ function satBody(st,x,y,r,sel){
  if(st==='orbita')return `${ring}<circle cx="${x}" cy="${y}" r="${r}" fill="#121833"/><circle cx="${x}" cy="${y}" r="${r-2}" class="sy orb" stroke-width="4"/>`;
  return `${ring}<circle cx="${x}" cy="${y}" r="${r-2}" fill="url(#goff)" stroke="#9aa5cf" stroke-width="1.5"/>`;
 }
+/* v0.262.0: passi intorno al satellite, ad arco sopra di lui (il nome sta sotto), con il numero; si vedono e si toccano ingrandendo (z3),
+   con il nome scritto a raggiera. Toccandone uno (o continuando a ingrandire) si apre il satellite su quel passo (data-p="step"). */
+function passiOrb(s,x,y){
+ const L=D.passi(s);if(!L.length)return '';
+ const n=L.length,span=Math.min(200,30*(n-1)),R=34;
+ return `<g class="zp">${L.map((ps,i)=>{const a=(-90-span/2+(n>1?span*i/(n-1):0))*Math.PI/180,px=+(x+R*Math.cos(a)).toFixed(1),py=+(y+R*Math.sin(a)).toFixed(1),dg=a*180/Math.PI,
+  fl=dg<-90,tx=+(x+(R+8)*Math.cos(a)).toFixed(1),ty=+(y+(R+8)*Math.sin(a)).toFixed(1),done=!D.senzaAccesi&&D.stepDone(ps),num=ps.n||i+1;
+  return `<a href="#" class="ps" data-p="step" data-id="${esc(s.id)}" data-step="${esc(ps.id)}" data-deep="0" role="button" aria-label="Passo ${num}: ${esc(ps.nome||'')}${done?', fatto':''} (${esc(s.nome)})">
+   <circle cx="${px}" cy="${py}" r="6.5" class="hit"/><circle cx="${px}" cy="${py}" r="4.6" class="psd${done?' fatto':''}"/><text x="${px}" y="${py+1.9}" text-anchor="middle" class="psn">${done?'✓':num}</text>
+   <text x="${tx}" y="${ty}" transform="rotate(${(fl?dg+180:dg).toFixed(1)} ${tx} ${ty})" text-anchor="${fl?'end':'start'}" dominant-baseline="middle" class="psl">${esc(ps.nome||'')}</text></a>`;}).join('')}</g>`;
+}
 export function planetSvg(pl,g,selSat){
  // satelliti su una o due orbite ellittiche inclinate (due da 7 satelliti in su), non in fila: angolo di partenza e piccoli scarti dal pianeta
  const L=D.satelliti(pl),n=L.length,two=n>6,WD=wide(),W=WD?560:380,EX=WD?1.2:.82,EY=WD?.85:1,t=-12+hash(pl.id+'t')*24,a0=hash(pl.id)*360,jit=rnd(hash(pl.id+'j'));
@@ -220,9 +231,9 @@ export function planetSvg(pl,g,selSat){
  const cx=W/2,cy=Math.round(16-top),H=Math.round(bot-top+32),pos=p0.map(([x,y])=>[+(x+cx).toFixed(1),+(y+cy).toFixed(1)]);
  const links=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(shared(L[i],L[j]))links.push(`<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}" class="link"/>`);
  const bodies=L.map((s,i)=>{const [x,y]=pos[i],st=D.look(s),done=D.passi(s).filter(D.stepDone).length,tot=D.passi(s).length,lx=Math.min(W-58,Math.max(58,x)),nl=lines(s.nome,15).length,sc=D.satCal(s);
-  return `<a href="#" data-p="sat" data-id="${esc(s.id)}" role="button"${s===selSat?' aria-current="true"':''} aria-label="${esc(s.nome)}: ${sc?`chiuso, si apre ${esc(D.apreTxt(sc))}`:`${D.STATI[st]}, ${D.senzaAccesi?`${tot} passi`:`${done} passi fatti su ${tot}`}`}${s===g.sat?', consigliato':''}">
+  return `<a href="#" data-p="sat" data-id="${esc(s.id)}" data-deep="20" role="button"${s===selSat?' aria-current="true"':''} aria-label="${esc(s.nome)}: ${sc?`chiuso, si apre ${esc(D.apreTxt(sc))}`:`${D.STATI[st]}, ${D.senzaAccesi?`${tot} passi`:`${done} passi fatti su ${tot}`}`}${s===g.sat?', consigliato':''}">
    <circle cx="${x}" cy="${y}" r="30" class="hit"/>${satBody(st,x,y,19,s===selSat)}${s===g.sat?`<text x="${x+16}" y="${y-15}" class="star" aria-hidden="true">★</text>`:''}
-   ${sc?`<text x="${x}" y="${y+6}" text-anchor="middle" class="calk" aria-hidden="true">🔒</text>`:''}${svgText(lx,y+38,s.nome,'lab',15,15)}<text x="${lx}" y="${y+38+15*nl}" text-anchor="middle" class="wd">${sc?`Si apre ${shortTxt(sc)}`:`${D.STATI[st]} · ${D.senzaAccesi?`${tot} passi`:`${done}/${tot}`}`}</text></a>`;}).join('');
+   ${sc?`<text x="${x}" y="${y+6}" text-anchor="middle" class="calk" aria-hidden="true">🔒</text>`:''}${svgText(lx,y+38,s.nome,'lab',15,15)}<text x="${lx}" y="${y+38+15*nl}" text-anchor="middle" class="wd">${sc?`Si apre ${shortTxt(sc)}`:`${D.STATI[st]} · ${D.senzaAccesi?`${tot} passi`:`${done}/${tot}`}`}</text></a>${passiOrb(s,x,y)}`;}).join('');
  const si=L.indexOf(selSat);mapFocus=si>=0?pos[si]:null;
  return `${svgOpen(H,'Pianeta '+pl.nome,W)}${galaxy(W,H,hash(pl.id),cx,cy)}<g class="enter">${rings.map(([R,k])=>ell(cx,cy,R*EX,R*k*EY,t)).join('')}${links.join('')}
   ${planetBody(pl,cx,cy,44)}${svgText(cx,cy+5-8*(lines(pl.nome,12).length-1),pl.nome,'lab in',12,16)}${bodies}</g></svg>`;
@@ -248,7 +259,7 @@ export function ammassiSvg(ammassi,{sel='',asp=1}={}){
  const corpo=pos.map(({a,cx,cy})=>{const n=a.galassie.length,sa=sel==='a:'+a.id;
   const gs=a.galassie.map((g,i)=>{const t=i*137.508*Math.PI/180,rr=n===1?0:a.R*.68*Math.sqrt((i+.6)/n),x=cx+rr*Math.cos(t),y=cy+rr*Math.sin(t)*.82,c=pal[Math.floor(hash(g.id)*pal.length)];
    const on=sel===`g:${a.id}:${g.id}`;
-   return `<a href="#" class="uvg${g.nascosta?' off':''}${on?' on':''}" data-a="ugmsel" data-id="g:${esc(a.id)}:${esc(g.id)}" role="button" aria-label="Galassia ${esc(g.nome)}, ${esc(a.nome)}${g.etichetta?': '+esc(g.etichetta):''}"${on?' aria-current="true"':''}>
+   return `<a href="#" class="uvg${g.nascosta?' off':''}${on?' on':''}" data-deep="10" data-a="ugmsel" data-id="g:${esc(a.id)}:${esc(g.id)}" role="button" aria-label="Galassia ${esc(g.nome)}, ${esc(a.nome)}${g.etichetta?': '+esc(g.etichetta):''}"${on?' aria-current="true"':''}>
     <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="36" class="uvhit"/>${g.tratteggio?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="31" class="uvcomp"/>`:''}${on?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="34" class="uvsel"/>`:''}
     ${spirale(x,y,21,c,g.id)}${svgText(x,y+44,g.nome,'uvgl',16,15)}${g.segni?`<text x="${(x+24).toFixed(1)}" y="${(y-18).toFixed(1)}" class="uvseg" aria-hidden="true">${esc(g.segni)}</text>`:''}</a>`;}).join('');
   return `<g class="uva" data-am="${esc(a.id)}"><circle cx="${cx}" cy="${cy}" r="${a.R}" fill="url(#uvneb${Math.floor(hash(a.id)*3)})" class="uvneb"/><circle cx="${cx}" cy="${cy}" r="${a.R}" class="uvring${sa?' on':''}"/>

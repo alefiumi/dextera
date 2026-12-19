@@ -20,22 +20,44 @@ const SQL_PAG='supabase/migrations/20261226090000_dextera_pacchetti_pagamento.sq
 /* Pacchetti a pagamento (v0.162.0): il prodotto di Studia si sceglie sul pacchetto (tutte le versioni); i suoi file stanno nell'archivio
    privato (PRIV), quelli dei gratuiti nell'archivio pubblico. Cambiando prodotto i file si copiano nell'altro archivio, poi si cambia il
    prodotto sul server e solo alla fine si tolgono dal primo: se qualcosa va storto i file restano dove erano. */
+/**
+ * @param {string} id Id del pacchetto.
+ * @returns {string|null} Prodotto di Studia che lo rende a pagamento (da H.V.pk.list), null se gratuito.
+ */
 const prodDi=id=>((H.V.pk&&H.V.pk.list)||[]).find(x=>x.id===id&&x.prodotto)?.prodotto||null;
 /* Quesiti privati delle galassie riservate (v0.177.0, enti rilascio 2, file 20270107090000_dextera_quesiti_privati.sql): un pacchetto legato a una
    galassia arriva solo a chi la vede (membri e staff dell'ente, classi, iscrizioni, staff di Dextera); i suoi file stanno nell'archivio privato.
    Si carica come ogni pacchetto oppure si scrive qui con «Scrivi un quiz» (editor: un'attività quiz, senza file). */
 const SQL_GAL='supabase/migrations/20270107090000_dextera_quesiti_privati.sql';
+/**
+ * @param {string} id Id del pacchetto.
+ * @returns {string|null} Galassia riservata a cui è legato (H.V.pk.gal), null se per tutti.
+ */
 const galDi=id=>(H.V.pk&&H.V.pk.gal&&H.V.pk.gal[id])||null;
 const privato=id=>!!(prodDi(id)||galDi(id));
+/**
+ * @param {string} id Id del pacchetto.
+ * @returns {string} Archivio di Storage dei suoi file: privato (PRIV) se a pagamento o legato a una galassia, altrimenti pubblico (BUCKET).
+ */
 const bk=id=>privato(id)?PRIV:BUCKET;
 const via=p=>p.split('/').map(encodeURIComponent).join('/');
 // un file di un pacchetto caricato, dall'archivio giusto (il privato con l'accesso da amministratore)
+/**
+ * @param {string} id Id del pacchetto (decide l'archivio con bk()).
+ * @param {string} path Percorso nell'archivio.
+ * @returns {Promise<ArrayBuffer|null>} Il file (Storage download dal privato, fetch dell'indirizzo pubblico altrimenti); null se non si legge.
+ */
 async function leggiFile(id,path){
  if(bk(id)===PRIV){const {data,error}=await H.V.sb.storage.from(PRIV).download(path);if(error||!data)return null;return await data.arrayBuffer();}
  const r=await fetch(SUPABASE_URL+'/storage/v1/object/public/'+BUCKET+'/'+via(path),{cache:'no-store'}).catch(()=>null);
  return r&&r.ok?await r.arrayBuffer():null;
 }
 let H=null; // {V, $, esc, day, status, say, errText, render}
+/**
+ * Collega il modulo al gestionale.
+ * @param {object} h {V, $, esc, day, status, say, errText, render}.
+ * @returns {void}
+ */
 export const initPacchetti=h=>{H=h;};
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 export const PK_HINT={dextera_pk:'Il manifesto non è valido: controlla id, versione, tipo, titolo e licenza.',dextera_pk_formato:'Formato del pacchetto sconosciuto: deve essere 1.',
@@ -45,6 +67,11 @@ export const PK_HINT={dextera_pk:'Il manifesto non è valido: controlla id, vers
  dextera_pk_bozza:'La versione in uso non si elimina da sola: ritirala prima, oppure elimina il pacchetto intero.',
  dextera_pk_prodotto:'Prodotto inesistente: ricarica la pagina.',dextera_pk_galassia:'Galassia non valida (la galassia di base è per tutti).'};
 const SQL_EL='supabase/migrations/20261223090000_dextera_pacchetti_elimina.sql';
+/**
+ * @param {*} e Errore di una RPC dei pacchetti.
+ * @param {string} [f=SQL_PK] File SQL da nominare se la funzione manca sul server.
+ * @returns {string} Testo dell'errore.
+ */
 const errP=(e,f=SQL_PK)=>missing(e)?'Sul server manca il file '+f+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':H.errText(e);
 const fmtB=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB';
 
@@ -53,6 +80,11 @@ const J=f=>fetch('../content/'+f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new
 let CTX=null;
 const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); // come SEL_ID dell'atlante
 const baseOf=n=>n.replace(/\.(?:[oe]\d*[rl]|[rl]|[a-z])$/,'');
+/**
+ * Contesto per controllare le attività, letto una volta e tenuto in CTX: strutture dei moduli 2D, reperi e voci di neurologia (content/), corsi
+ * della mappa, strutture dell'atlante 3D (atlante/dati.json) con i nomi italiani. Gli errori di lettura lasciano gli elenchi vuoti (ok/atlOk false).
+ * @returns {Promise<{lista:Array,atlL:object,modulo:Function,nome:Function,corsi:Set,ok:boolean,atl:object,atlOk:boolean,atlante:Function}>}
+ */
 async function ctx(){
  if(CTX)return CTX;
  const mod=new Map(),nome=new Map(),atl={ossa:new Set(),muscoli:new Set(),reperi:new Set()};let corsi=new Set();
@@ -77,6 +109,12 @@ async function ctx(){
 }
 
 /* ---------- .zip (senza librerie: «stored» e «deflate» con DecompressionStream) ---------- */
+/**
+ * Estrae uno .zip senza librerie (metodi «stored» e «deflate» con DecompressionStream); salta cartelle, __MACOSX e file nascosti.
+ * @param {ArrayBuffer} buf Contenuto dello .zip.
+ * @returns {Promise<Object<string,ArrayBuffer>>} {percorso: contenuto}.
+ * @throws {object} Errore PACCHETTO_FILE_ILLEGGIBILE (js/errori.js) se non è uno .zip, l'indice è rovinato o la compressione non è supportata.
+ */
 async function unzip(buf){
  const dv=new DataView(buf),u8=new Uint8Array(buf),out={};
  let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
@@ -95,6 +133,11 @@ async function unzip(buf){
  return out;
 }
 // file scelti → {percorso relativo: ArrayBuffer}; la cartella che contiene dextera-pack.json diventa la radice
+/**
+ * @param {Iterable<File>} files File scelti (.zip, cartella o file sciolti).
+ * @returns {Promise<Object<string,ArrayBuffer>>} File con i percorsi relativi alla cartella del manifesto.
+ * @throws {object} PACCHETTO_VALIDAZIONE_MANIFESTO se manca dextera-pack.json; gli errori di unzip().
+ */
 async function leggi(files){
  let raw={};
  for(const f of files){
@@ -109,6 +152,12 @@ async function leggi(files){
 }
 
 /* ---------- modello .glb: intestazione glTF 2.0, estensioni richieste, triangoli, nomi delle parti ---------- */
+/**
+ * Legge l'intestazione di un modello .glb (glTF 2.0 binario).
+ * @param {ArrayBuffer} buf Contenuto del file.
+ * @returns {{nodi:string[],ext:string[],tri:number,multi:number}} Nomi delle parti, estensioni richieste, triangoli, parti con più materiali.
+ * @throws {Error} Se non è un .glb, non è glTF 2.0 o l'intestazione JSON è rovinata.
+ */
 function glbInfo(buf){
  const dv=new DataView(buf);
  if(buf.byteLength<20||dv.getUint32(0,true)!==0x46546C67)throw new Error('non è un modello .glb (glTF binario)');
@@ -122,6 +171,12 @@ function glbInfo(buf){
 }
 
 /* ---------- caricamento e controllo ---------- */
+/**
+ * Legge pacchetti, prodotti, galassie dei pacchetti ed enti con le RPC dextera_admin_pacchetti, dextera_admin_prodotti,
+ * dextera_admin_pacchetti_galassie e dextera_admin_enti (le galassie sceglibili sono quelle comprate dagli enti).
+ * @returns {Promise<void>}
+ * Effetti: H.V.pk (list o err, prodotti, pagOk, gal, galOk, galErr, galassie); H.render() se la sezione è Pacchetti.
+ */
 export async function loadPacchetti(){
  const V=H.V;
  const [{data,error},pr,gl,en]=await Promise.all([V.sb.rpc('dextera_admin_pacchetti'),V.sb.rpc('dextera_admin_prodotti'),
@@ -133,6 +188,13 @@ export async function loadPacchetti(){
  if(V.tab==='pk')H.render();
 }
 const nomeScelto=files=>{const f=[...(files||[])];if(!f.length)return undefined;const r=f[0].webkitRelativePath;return r?r.split('/')[0]+'/':f.length===1?f[0].name:f.length+' file';};
+/**
+ * Legge e controlla un pacchetto caricato: manifesto, impronte dei file, modelli .glb, strutture e corsi (valida di js/pacchetto.js), versione
+ * rispetto a quelle già caricate; aggiunge i file al manifesto se non li elencava. Niente va sul server.
+ * @param {File[]} files File scelti.
+ * @returns {Promise<void>}
+ * Effetti: H.V.pk.up {m, F, v, esito, urls (blob: da liberare), glb, nome, pub, sost} oppure {fail}; registra l'esito; H.render() e fuoco su #pk-esito.
+ */
 async function prepara(files){
  const V=H.V,P=V.pk||(V.pk={});
  P.up={busy:true};H.render();
@@ -166,6 +228,13 @@ async function prepara(files){
  }catch(e){const x=normalizza(e,{modulo:'Pacchetti',operazione:'Lettura del pacchetto',file:nomeScelto(files)});registra(x);P.up={fail:contratto(x)};}
  H.render();document.querySelector('#pk-esito')?.focus();
 }
+/**
+ * «Salva come bozza» del pacchetto controllato (senza errori): RPC dextera_admin_pacchetto_salva (rifiuta una versione già pubblicata), poi
+ * caricamento dei file in Storage (archivio di bk()). Dall'editor: galassia scelta (cambiaGalassia) e, nell'editor delle galassie (U.dopo),
+ * pubblicazione subito con dextera_admin_pacchetto_pubblica e richiamo di U.dopo(id, attività).
+ * @returns {Promise<void>}
+ * Effetti: scritture sul database e su Storage; libera gli indirizzi blob:; H.V.pk.up/ed/open; loadPacchetti().
+ */
 async function salva(){
  const V=H.V,U=V.pk.up;if(!U||!U.m||U.v.err.length)return;
  U.busy=true;H.render();H.say('Salvo la bozza…');
@@ -188,6 +257,10 @@ async function salva(){
  V.pk.up=null;V.pk.open=id;await loadPacchetti();H.status(`Bozza «${id}» ${ver} salvata. Controlla e poi «Pubblica».`+gmsg,!!gmsg);
 }
 // prima di pubblicare: ogni file del manifesto è nell'archivio ed è quello giusto
+/**
+ * @param {object} m Manifesto.
+ * @returns {Promise<string>} '' se ogni file è nell'archivio con dimensione e sha256 giusti, altrimenti il problema.
+ */
 async function fileOk(m){
  for(const [p,f] of Object.entries(m.file||{})){
   const b=await leggiFile(m.id,percorso(m,p));
@@ -195,6 +268,11 @@ async function fileOk(m){
  }
  return '';
 }
+/**
+ * Pubblica una versione: ricontrolla i file nell'archivio (fileOk), poi RPC dextera_admin_pacchetto_pubblica con la nota.
+ * @param {HTMLFormElement} f Modulo con data-id e data-v (campo nota).
+ * @returns {Promise<void>}
+ */
 async function pubblica(f){
  const V=H.V,id=f.dataset.id,ver=f.dataset.v,row=(V.pk.list||[]).find(x=>x.id===id&&x.versione===ver);if(!row)return;
  const b=f.querySelector('button[type=submit]');b.disabled=true;H.say('Controllo i file nell\'archivio…');
@@ -208,6 +286,13 @@ async function pubblica(f){
 /* ---------- scelta delle strutture sul modello 3D (v0.255.0, T7) ----------
    DexAtlante in una finestra (come «🧊 Guarda in 3D»), in modalità scelta (avviaScelta in atlante.js): ogni tocco aggiunge o toglie
    l'osso, il muscolo o il repere dall'elenco dell'attività; l'elenco qui sotto la finestra si aggiorna subito. */
+/**
+ * Apre DexAtlante in una finestra in modalità scelta (messaggi postMessage 'scegli'/'scelto' con la stessa origine): ogni tocco aggiunge o
+ * toglie una struttura in H.V.pk.ed.str.
+ * @param {HTMLElement} b Pulsante che l'ha aperta.
+ * @returns {void}
+ * Effetti: crea il dialog #pk3s se manca; ascoltatore di «message» tolto alla chiusura; H.render() alla chiusura.
+ */
 function scegli3d(b){
  const V=H.V,E=V.pk.ed,esc=H.esc;if(!E)return;
  let dlg=document.getElementById('pk3s');if(!dlg){dlg=document.createElement('dialog');dlg.id='pk3s';dlg.className='pk3d';dlg.setAttribute('aria-labelledby','pk3s-t');document.body.appendChild(dlg);}
@@ -238,6 +323,13 @@ function scegli3d(b){
    Lo stesso isolamento dell'app (../gioco/index.html: CSP senza rete, il codice in un iframe interno con sandbox); qui i messaggi del
    gioco non danno XP: si elencano, per vedere che risposte e fine arrivano come devono. */
 let GH=null;
+/**
+ * Prova un gioco HTML del pacchetto caricato o di una versione salvata (file scaricati dall'archivio) nella pagina ../gioco/ isolata, in una
+ * finestra; elenca i messaggi del gioco (risposte, fine, errori) senza dare XP.
+ * @param {HTMLElement} b Pulsante (data-src 'up' oppure data-id, data-v; data-act = attività).
+ * @returns {Promise<void>}
+ * Effetti: crea il dialog #pkgh; ascoltatore di «message» in GH.
+ */
 async function provaGioco(b){
  const V=H.V,esc=H.esc;let m,files={};
  if(b.dataset.src==='up'){const U=V.pk.up;m=U&&U.m;if(m)for(const p of Object.keys(m.file||{}))if(U.F[p]&&!p.endsWith('.glb'))files[p]={type:EST[p.split('.').pop()],buf:U.F[p].slice(0)};}
@@ -267,6 +359,12 @@ async function provaGioco(b){
 /* ---------- anteprima 3D ----------
    DexAtlante in una finestra (atlante/index.html?anteprima, stessa origine): riceve manifesto e .glb con un messaggio, accende lo strato
    sopra lo scheletro e lo inquadra; risponde con parti, parti senza nome, misure e se tocca lo scheletro. Il modello non va sul server. */
+/**
+ * Anteprima 3D del modello del pacchetto (caricato o scaricato dall'archivio) in DexAtlante (?anteprima): manda manifesto e .glb con
+ * postMessage e mostra parti, misure e avvisi (unità, posizione rispetto allo scheletro, pezzi senza nome). Il modello non va sul server.
+ * @param {HTMLElement} b Pulsante (data-src 'up' oppure data-id e data-v).
+ * @returns {Promise<void>}
+ */
 async function guarda3d(b){
  const V=H.V,esc=H.esc;let m,buf;
  if(b.dataset.src==='up'){const U=V.pk.up;m=U&&U.m;buf=m&&U.F[m.modello.file];}
@@ -303,6 +401,13 @@ async function guarda3d(b){
 
 /* ---------- disegno ---------- */
 const STATO={bozza:'Bozza',pubblicato:'✅ Pubblicato',superato:'Superato',ritirato:'Ritirato'};
+/**
+ * @param {object} m Manifesto.
+ * @param {Object<string,string>} urls Indirizzi blob: delle immagini.
+ * @param {Function} nome Nome italiano di una struttura dal suo id.
+ * @param {object} glb Info dei modelli .glb (glbInfo).
+ * @returns {string} HTML dell'anteprima del modello e di ogni attività, secondo il motore.
+ */
 function anteprima(m,urls,nome,glb){
  const esc=H.esc,img=(p,alt)=>p&&urls[p]?`<img class="pkth" src="${urls[p]}" alt="${esc(alt||'')}">`:'';
  const MO=m.modello,g=MO&&glb&&glb[MO.file],parti=MO?Object.entries(MO.parti||{}):[];
@@ -332,6 +437,10 @@ function anteprima(m,urls,nome,glb){
   return `<details class="pka tex"><summary>${esc(a.icona||'')} <b>${esc(a.titolo||a.id)}</b> <span class="tag">${esc(MOTORI[a.motore]||a.motore)}</span></summary>${body}</details>`;
  }).join('');
 }
+/**
+ * @param {object|null} U H.V.pk.up.
+ * @returns {string} HTML dell'esito del controllo (errori, avvisi, anteprima, «Salva come bozza») oppure l'errore della lettura.
+ */
 function upHtml(U){
  const esc=H.esc;if(!U)return '';
  if(U.busy&&!U.m)return '<p class="mut" role="status">Leggo e controllo il pacchetto…</p>';
@@ -344,6 +453,9 @@ function upHtml(U){
   ${v.err.length?'':`<h4>Anteprima dei contenuti</h4>${anteprima(m,U.urls||{},U.nome||(s=>s),U.glb)}`}
   <div class="row"><button class="btn acc" data-a="pksave"${v.err.length||U.busy?' disabled':''}>${U.dopo?'Salva e pubblica':'Salva come bozza'}</button><button class="btn" data-a="pkannulla">Annulla</button></div></div>`;
 }
+/**
+ * @returns {string} HTML della sezione Pacchetti: caricamento, editor, esito e ogni pacchetto con versioni, prodotto, galassia e azioni.
+ */
 export function pacchettiHtml(){
  const V=H.V,P=V.pk,esc=H.esc;
  if(P==null)return '<div class="box"><h2>Pacchetti</h2><p class="mut">Carico…</p></div>';
@@ -379,6 +491,12 @@ export function pacchettiHtml(){
 }
 
 /* ---------- eventi (delegati da admin.js) ---------- */
+/**
+ * Cambi nella sezione: tipo di grafico e «Con un grafico» nell'editor, scelte di Calcolo a mente, posto sbagliato di Trova l'errore, vincoli
+ * di Metti in fila, tipi di domanda, serie 3D, motore (ridisegnano il modulo); file o cartella scelti (prepara()).
+ * @param {HTMLElement} t Elemento cambiato.
+ * @returns {boolean} true se gestito qui.
+ */
 export function pacchettiChange(t){
  if(t.form?.classList.contains('pked')&&(/tipo$/.test(t.name)&&t.closest('.pkgr')||/^gon\d+$/.test(t.name))){const n=t.name,E=H.V.pk.ed,gp=p=>grDi(E,p),vec=/tipo$/.test(n)?gp(n.slice(0,-4))?.tipo:null;edLeggi(t.form);
   if(/tipo$/.test(n)){const p=n.slice(0,-4),g=gp(p);if(g&&vec!==t.value){const ng=t.value==='funzione'?grVuoto():t.value==='torta'?{tipo:'torta',fette:[{n:'A',v:60},{n:'B',v:40}]}:{tipo:t.value,cat:['A','B','C'],serie:[{n:'',v:[1,2,3]}]};if(g.titolo)ng.titolo=g.titolo;grSet(E,p,ng);}}
@@ -393,8 +511,17 @@ export function pacchettiChange(t){
  if(t.id!=='pkfile'&&t.id!=='pkdir')return false;
  const fs=[...(t.files||[])];t.value='';if(fs.length)prepara(fs);return true;
 }
+/**
+ * @param {HTMLFormElement} f Modulo inviato: editor (.pked), galassia (.pkgal), prodotto (.pkprod) o pubblicazione.
+ * @returns {boolean} true se il modulo è di questo modulo.
+ */
 export function pacchettiSubmit(f){if(f.classList.contains('pked')){edPrepara(f);return true;}if(f.classList.contains('pkgal')){galassia(f);return true;}if(f.classList.contains('pkprod')){prodotto(f);return true;}if(!f.classList.contains('pkpub'))return false;pubblica(f);return true;}
 // scelta del prodotto di un pacchetto (gratuito o un prodotto di Studia)
+/**
+ * @param {string} id Id del pacchetto.
+ * @param {string|null} pr Prodotto attuale.
+ * @returns {string} HTML del modulo .pkprod (gratuito o un prodotto), o la riga che dice che manca il file SQL o i prodotti.
+ */
 function prodHtml(id,pr){
  const P=H.V.pk,esc=H.esc;
  if(!P.pagOk)return `<p class="small mut">Pacchetti a pagamento: sul server manca il file ${SQL_PAG}.</p>`;
@@ -402,6 +529,11 @@ function prodHtml(id,pr){
  return `<form class="pkprod row" data-id="${esc(id)}"><label class="f">Accesso<select name="prodotto"><option value="">Gratuito (per tutti)</option>${P.prodotti.map(x=>`<option value="${esc(x.id)}"${x.id===pr?' selected':''}>🔒 ${esc(x.nome)}${x.corso?' · corso '+esc(x.corso):''}</option>`).join('')}</select></label>
   <button class="btn" type="submit">Salva l'accesso</button><span class="small mut">${P.prodotti.length?'Vale per tutte le versioni. Gli accessi si danno nella scheda della persona o con le iscrizioni.':'Nessun prodotto: crealo in 🏷 Prodotti.'}</span></form>`;
 }
+/**
+ * Rende un pacchetto a pagamento o gratuito: con conferma, sposta i file fra gli archivi intorno alla RPC dextera_admin_pacchetto_prodotto (sposta()).
+ * @param {HTMLFormElement} f Modulo .pkprod (data-id, prodotto).
+ * @returns {Promise<void>}
+ */
 async function prodotto(f){
  const V=H.V,id=f.dataset.id,nuovo=f.prodotto.value||null,prima=prodDi(id);
  if((nuovo||null)===(prima||null)){H.status('Nessun cambiamento.');return;}
@@ -417,6 +549,15 @@ async function prodotto(f){
 }
 /* Sposta i file di tutte le versioni del pacchetto da un archivio all'altro intorno a una chiamata al server (fai): prima li copia, poi chiama,
    poi li toglie dal primo; se qualcosa va storto prima della chiamata non cambia niente. → {err} oppure {rimasti} */
+/**
+ * @param {string} id Id del pacchetto.
+ * @param {string} da Archivio di adesso.
+ * @param {string} a Archivio di destinazione.
+ * @param {Function} fai Chiamata al server, () => Promise<{error}>.
+ * @param {string} sql File SQL da nominare se la funzione manca.
+ * @returns {Promise<{err?:string,rimasti?:number}>}
+ * Effetti: Storage upload nell'archivio nuovo e remove dal vecchio (a gruppi di 100); messaggi di avanzamento.
+ */
 async function sposta(id,da,a,fai,sql){
  const V=H.V,paths=(V.pk.list||[]).filter(r=>r.id===id).flatMap(r=>Object.keys(r.manifesto.file||{}).map(p=>percorso(r.manifesto,p)));
  if(da!==a){
@@ -437,6 +578,12 @@ async function sposta(id,da,a,fai,sql){
  return {rimasti};
 }
 // galassia del pacchetto: con la galassia i file vanno nell'archivio privato. → testo d'errore o ''
+/**
+ * @param {string} id Id del pacchetto.
+ * @param {string|null} nuova Galassia riservata; null = per tutti.
+ * @returns {Promise<string>} Errore ('Non cambio…') o avviso sui file rimasti, '' se tutto bene.
+ * Effetti: RPC dextera_admin_pacchetto_galassia con lo spostamento dei file (sposta()); aggiorna H.V.pk.gal.
+ */
 async function cambiaGalassia(id,nuova){
  const V=H.V,prima=galDi(id),pr=prodDi(id);
  const da=(pr||prima)?PRIV:BUCKET,a=(pr||nuova)?PRIV:BUCKET;
@@ -450,12 +597,22 @@ function galOpts(sel){
  const gs=Object.keys(H.V.pk.galassie||{});if(sel&&!gs.includes(sel))gs.push(sel);
  return `<option value="">Nessuna: per tutti</option>${gs.sort().map(g=>`<option value="${H.esc(g)}"${g===sel?' selected':''}>🔒 ${H.esc(galNome(g))}</option>`).join('')}`;
 }
+/**
+ * @param {string} id Id del pacchetto.
+ * @param {string|null} g Galassia attuale.
+ * @returns {string} HTML del modulo .pkgal (galassia riservata) o la riga sul file SQL mancante.
+ */
 function galHtml(id,g){
  const P=H.V.pk,esc=H.esc;
  if(!P.galOk)return `<p class="small mut">Quesiti delle galassie riservate: ${P.galErr?esc(P.galErr):'sul server manca il file '+SQL_GAL+'.'}</p>`;
  return `<form class="pkgal row" data-id="${esc(id)}"><label class="f">Galassia riservata<select name="gal">${galOpts(g)}</select></label>
   <button class="btn" type="submit">Salva la galassia</button><span class="small mut">Con una galassia il pacchetto arriva solo a chi la vede (membri e staff dell'ente, classi e iscrizioni del percorso): gli altri non lo vedono neppure chiuso. I file passano all'archivio privato.</span></form>`;
 }
+/**
+ * Cambia la galassia riservata di un pacchetto dopo la conferma (cambiaGalassia), poi ricarica.
+ * @param {HTMLFormElement} f Modulo .pkgal (data-id, gal).
+ * @returns {Promise<void>}
+ */
 async function galassia(f){
  const id=f.dataset.id,nuova=f.gal.value||null;
  if((nuova||null)===galDi(id)){H.status('Nessun cambiamento.');return;}
@@ -501,10 +658,21 @@ export const SERIE_ED={trova3d:['ossa','muscoli','reperi'],ricomponi3d:['ossa'],
 const SERIE_N={ossa:'Ossa',muscoli:'Muscoli',reperi:'Reperi'};
 const is3=m=>m in SERIE_ED;
 // si può modificare qui: una sola attività quiz, trova o caso, nessun file, domande senza immagini né grafici
+/**
+ * @param {object} m Manifesto.
+ * @returns {boolean} true se si può aprire nell'editor: una sola attività di un motore di MOT_ED, nessun file, serie 3D ammessa, niente immagini.
+ */
 export const editabile=m=>!!m&&Array.isArray(m.attivita)&&m.attivita.length===1&&m.attivita[0].motore in MOT_ED&&!Object.keys(m.file||{}).length
  &&(!is3(m.attivita[0].motore)||(SERIE_ED[m.attivita[0].motore]||[]).includes(m.attivita[0].serie))
  &&(m.attivita[0].domande||[]).every(q=>!q.img)&&!m.attivita[0].img;
 const casoVuoto=()=>({indizi:['','',''],risposta:'',sbagliate:['','',''],spiegazione:'',fonte:'',stato:'da verificare'});
+/**
+ * Apre l'editor delle attività: da una versione salvata (ne copia l'attività nei campi dell'editor) o vuoto.
+ * @param {object|null} r Riga del pacchetto (manifesto) o null per un'attività nuova.
+ * @param {object} [o] Per una nuova: id, titolo, motore; dopo = richiamo dell'editor delle galassie dopo la pubblicazione (con annulla facoltativo).
+ * @returns {Promise<void>}
+ * Effetti: H.V.pk.ed, H.V.pk.str e atl (da ctx()); H.render() e fuoco sul titolo.
+ */
 export async function edApri(r,o={}){
  const V=H.V,m=r&&r.manifesto,a=m?.attivita?.[0];
  const C=await ctx();V.pk.str=C.lista||[];V.pk.atl=C.atlL||{};
@@ -524,6 +692,11 @@ export async function edApri(r,o={}){
  H.render();document.querySelector('#pked-t')?.focus();
 }
 // legge il modulo nell'editor (prima di aggiungere o togliere domande e opzioni, e al «Controlla»)
+/**
+ * Copia i campi del modulo dell'editor in H.V.pk.ed, secondo il motore.
+ * @param {HTMLFormElement} f Modulo .pked.
+ * @returns {object} H.V.pk.ed aggiornato (o undefined senza editor).
+ */
 function edLeggi(f){
  const E=H.V.pk.ed;if(!E||!f)return E;const v=n=>(f.elements[n]?.value??'');
  if(E.nuovo)E.id=v('id').trim().toLowerCase();E.titolo=v('titolo').trim();E.descrizione=v('descrizione').trim();E.gal=v('gal');
@@ -547,6 +720,12 @@ function edLeggi(f){
   if(f.elements['gon'+i]){if(f.elements['gon'+i].checked)q.grafico=grLeggi(f,`q${i}_`,q.grafico||grVuoto());else delete q.grafico;}});
  return E;
 }
+/**
+ * @param {HTMLFormElement} f Modulo dell'editor.
+ * @param {object} g Grafico i-esimo di «Leggi il grafico» (cambiato sul posto).
+ * @param {number} i Indice.
+ * @returns {object} g.
+ */
 function lgLeggi(f,g,i){
  const v=n=>(f.elements[n]?.value??''),k='l'+i;
  g.titolo=v(k+'t').trim();g.fonte=v(k+'f').trim();g.come=LG_COME.includes(v(k+'c'))?v(k+'c'):'grafico';g.rif=v(k+'k').trim();g.stato=v(k+'s')||'da verificare';
@@ -555,6 +734,10 @@ function lgLeggi(f,g,i){
  g.domande.forEach((q,j)=>{const p=`${k}d${j}`;q.d=v(p+'d').trim();q.o=q.o.map((_,o)=>v(`${p}o${o}`).trim());q.x=v(p+'x').trim();q.rif=v(p+'k').trim();q.stato=v(p+'s')||'da verificare';});
  return g;
 }
+/**
+ * @param {object} E Stato dell'editor (H.V.pk.ed).
+ * @returns {string} HTML del modulo .pked: id, titolo, descrizione, galassia, motore e il corpo del motore scelto.
+ */
 function edHtml(E){
  const esc=H.esc,P=H.V.pk;
  return `<form class="pked box" aria-labelledby="pked-t"><h3 id="pked-t" tabindex="-1">✏️ ${E.nuovo?'Scrivi un\'attività':'Modifica «'+esc(E.id)+'»'}</h3>
@@ -587,6 +770,13 @@ const TESTO3={trova3d:'Lo studente tocca ognuna sul modello 3D (restano solo que
    Le espressioni si scrivono come «a*x^2 + b» (le legge il lettore di js/grafici.js, mai eval). I punti (grafico.punti) restano se c'erano. */
 const grVuoto=()=>({tipo:'funzione',titolo:'',x:[-5,5],curve:[{f:'x^2',n:''}]});
 const nT=v=>{const t=String(v??'').trim().replace(/\s/g,'').replace(',','.');return t===''?NaN:Number(t);};
+/**
+ * Legge dal modulo un grafico (funzione, barre, linee o torta) con i campi che cominciano per p.
+ * @param {HTMLFormElement} f Modulo.
+ * @param {string} p Prefisso ('g_', 'q<i>_', 'l<i>_').
+ * @param {object} [prima] Grafico di prima (tipo predefinito e punti tenuti).
+ * @returns {object} Grafico nel formato di js/grafici.js (prima se il modulo non ha il campo del tipo).
+ */
 function grLeggi(f,p,prima){
  const el=n=>f.elements[p+n],v=n=>String(el(n)?.value??'').trim(),righe=n=>v(n).split('\n').map(l=>l.split('|').map(c=>c.trim())).filter(r=>r.some(Boolean));
  const tipo=TIPI_GRAFICO.includes(v('tipo'))?v('tipo'):(prima?.tipo||'funzione'),g={tipo};if(v('tit'))g.titolo=v('tit');
@@ -602,7 +792,17 @@ function grLeggi(f,p,prima){
  return g;
 }
 function grErr(g){const e=[];validaGrafico(g,'Grafico',t=>e.push(t));return e;}
+/**
+ * @param {object} g Grafico.
+ * @returns {string} SVG dell'anteprima, oppure gli errori di validaGrafico.
+ */
 function grPrev(g){const e=grErr(g);if(e.length)return `<p class="small msg err">${e.map(H.esc).join('<br>')}</p>`;try{return graficoSvg(g);}catch(x){return `<p class="small msg err">${H.esc(x.message||String(x))}</p>`;}}
+/**
+ * @param {object} g Grafico.
+ * @param {string} p Prefisso dei campi.
+ * @param {string[]} [tipi] Tipi offerti.
+ * @returns {string} HTML del fieldset del grafico con l'anteprima.
+ */
 function grForm(g,p,tipi=TIPI_GRAFICO){
  const esc=H.esc,t=g.tipo,inp=(n,l,val,ex='')=>`<label class="f">${l}<input name="${p}${n}" value="${esc(val??'')}" autocomplete="off"${ex}></label>`;
  const ta=(n,l,val,rows=3)=>`<label class="f">${l}<textarea name="${p}${n}" rows="${rows}">${esc(val)}</textarea></label>`;
@@ -629,6 +829,10 @@ function graficoHtml(E){
   <p class="small mut">Niente punteggio: lo studente esplora il grafico e muove i cursori dei parametri.</p>`;
 }
 // v0.256.0: mentre si scrive il grafico si ridisegna l'anteprima; tipo e «Con un grafico» ridisegnano il modulo
+/**
+ * @param {HTMLElement} t Campo in cui si scrive.
+ * @returns {boolean} true se ha aggiornato un'anteprima dell'editor (Trova l'errore, Metti in fila, Leggi il grafico, grafico).
+ */
 export function pacchettiInput(t){
  const f=t.form;if(!f||!f.classList.contains('pked'))return false;
  const er=t.closest('.pker');
@@ -643,6 +847,10 @@ export function pacchettiInput(t){
  const prima=grDi(E,p);const g=grLeggi(f,p,prima);
  const d=box.querySelector('[data-gprev]');if(d)d.innerHTML=grPrev(g);return true;
 }
+/**
+ * @param {object} E Stato dell'editor.
+ * @returns {string} HTML delle strutture da trovare (figura 2D o atlante 3D) con aggiunta per nome e «Scegli sul modello 3D».
+ */
 function trovaHtml(E){
  const esc=H.esc,L=listaDi(E),nm=new Map(L.map(x=>[x[0],x])),mods=is3(E.motore)?[]:[...new Set(E.str.map(s=>nm.get(s)?.[2]).filter(Boolean))];
  return `<fieldset class="pkedq"><legend>${is3(E.motore)?'Strutture sul modello 3D':'Strutture da trovare sulla figura'}</legend>
@@ -659,6 +867,10 @@ const vfnPrev=(b,esc)=>`<div class="pkvfprev" aria-label="Come lo vede lo studen
  <div class="stim">${b.titolo?`<b>${esc(b.titolo)}</b>`:''}${String(b.testo||'').split(/\n+/).filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')||'<p class="mut">Il brano…</p>'}</div>
  <p class="small">Secondo il brano, questa frase è…</p><blockquote>${esc(b.frasi[0]?.f||'La frase…')}</blockquote>
  <div class="row">${VFN_R.map(r=>`<span class="tag${b.frasi[0]?.r===r?' ok':''}">${VFN_N[r]}</span>`).join(' ')}</div></div>`;
+/**
+ * @param {object} E Stato dell'editor.
+ * @returns {string} HTML dei brani e delle frasi di «Vero, falso o non ricavabile».
+ */
 function vfnHtml(E){
  const esc=H.esc;
  return `<p class="small mut">Ogni brano è breve (qualche riga); lo studente legge il brano e risponde a una frase alla volta: <b>Vero</b>, <b>Falso</b> o <b>Non ricavabile</b> (il brano non lo dice). La spiegazione si legge dopo la risposta: scrivi perché, citando la parola del brano che decide.
@@ -686,6 +898,10 @@ function lgPrev(g){
   return `<li><b>${esc(LG_MOD[m].n)}</b>: ${q?`${esc(q.d)}<br><span class="small">${q.opts.map(o=>o.ok?`<b>✔ ${esc(o.t)}</b>`:esc(o.t)).join(' · ')}</span>`:'<span class="msg err small">non si può usare con questi dati</span>'}</li>`;});
  return Q.length?`<p class="small mut">Domande di esempio (a ogni partita l'app sceglie altri valori):</p><ol class="small">${Q.join('')}</ol>`:'<p class="small mut">Nessun modello scelto.</p>';
 }
+/**
+ * @param {object} E Stato dell'editor.
+ * @returns {string} HTML dei grafici di «Leggi il grafico» con modelli, domande di esempio e domande scritte.
+ */
 function lgHtml(E){
  const esc=H.esc,ST=s=>STATI.map(x=>`<option${x===(s||'da verificare')?' selected':''}>${x}</option>`).join('');
  return `<p class="small mut">Ogni grafico ha i suoi dati (barre, linee o torta: dati verosimili scritti a mano, mai presentati come veri). Scegli i <b>modelli di domanda</b>: l'app calcola da sola la risposta giusta e prende le sbagliate dagli errori tipici (base sbagliata della percentuale, punti percentuali, verso della variazione, serie scambiata), ognuna con il suo «perché». Puoi aggiungere anche domande scritte a mano (la prima risposta è la giusta).</p>`+
@@ -715,6 +931,10 @@ function caPrev(c){
   return `<li><b>${esc(CA_MOD[m].n)}</b>: ${q?`${esc(q.d)}<br><span class="small">${q.opts.map(o=>o.ok?`<b>✔ ${esc(o.t)}</b>`:esc(o.t)).join(' · ')}</span>`:'<span class="msg err small">niente stima per questo modello</span>'}</li>`;});
  return L.length?`<p class="small mut">Domande di esempio (a ogni partita altri numeri):</p><ol class="small">${L.join('')}</ol>`:'<p class="small mut">Scegli almeno un modello.</p>';
 }
+/**
+ * @param {object} E Stato dell'editor.
+ * @returns {string} HTML delle scelte di «Calcolo a mente» (modalità, livello, domande, modelli, quesiti legati) con le domande di esempio.
+ */
 function caHtml(E){
  const esc=H.esc,c=E.ca;
  return `<p class="small mut">I conti li fa l'app: scegli i modelli, il livello e quante domande. I numeri sono scelti perché il conto torni, le risposte sbagliate vengono dagli errori tipici di ogni modello (per esempio sommare due percentuali invece di applicarle una dopo l'altra), ognuna con il suo «perché». In <b>stima</b> i numeri sono meno tondi e le risposte lontane fra loro: si sceglie la più vicina senza fare il conto esatto.</p>
@@ -726,6 +946,12 @@ function caHtml(E){
   ${c.modelli.length?`<details class="f"><summary>Quesiti legati (facoltativi)</summary>${c.modelli.map(m=>`<label class="f">${esc(CA_MOD[m].n)}<input name="car_${m}" maxlength="110" value="${esc(c.rif[m]||'')}" placeholder="es. q.luiss.calc.05"></label>`).join('')}</details>`:''}
   <div class="pklgprev" data-caprev aria-live="polite">${caPrev(c)}</div></fieldset>`;
 }
+/**
+ * @param {HTMLFormElement} f Modulo dell'editor.
+ * @param {object} x Esercizio i-esimo di «Trova l'errore» (cambiato sul posto; sbagliato resta tra 1 e il numero di passaggi).
+ * @param {number} i Indice.
+ * @returns {void}
+ */
 function erLeggi(f,x,i){
  const v=n=>(f.elements[n]?.value??''),k='r'+i;
  x.titolo=v(k+'t').trim();x.testo=v(k+'te').trim();
@@ -740,6 +966,10 @@ function erPrev(x){
  if(P.length>ER_MAX)return `<p class="msg err small">Al massimo ${ER_MAX} passaggi.</p>`;
  return `<p class="small mut">Come lo vede lo studente dopo la risposta</p><ol class="small">${P.map((t,k)=>k+1===x.sbagliato?`<li><s>${esc(t)}</s> <b>✘</b><br><b>✔ ${esc(x.corretto||'…')}</b></li>`:`<li>${esc(t)}</li>`).join('')}</ol>${x.corretto&&x.corretto===P[x.sbagliato-1]?'<p class="msg err small">Il passaggio scritto giusto è uguale a quello sbagliato.</p>':''}`;
 }
+/**
+ * @param {object} E Stato dell'editor.
+ * @returns {string} HTML degli esercizi di «Trova l'errore».
+ */
 function erHtml(E){
  const esc=H.esc,ST=s=>STATI.map(y=>`<option${y===(s||'da verificare')?' selected':''}>${y}</option>`).join('');
  return `<p class="small mut">Scrivi un calcolo o un ragionamento in <b>passaggi</b>, uno per riga (da 3 a ${ER_MAX}), con un errore. Lo studente tocca il <b>primo passaggio sbagliato</b> (quelli dopo possono portarsi dietro l'errore); poi legge la spiegazione e il passaggio scritto giusto.</p>`+
@@ -757,6 +987,12 @@ function erHtml(E){
   ${E.er.length>1?`<div class="row"><button type="button" class="btn bad" data-a="pkederdel" data-i="${i}" aria-label="Togli l'esercizio ${i+1}">Togli l'esercizio</button></div>`:''}</fieldset>`;}).join('')+
  `<div class="row"><button type="button" class="btn" data-a="pkederadd"${E.er.length>=60?' disabled':''}>+ Aggiungi un esercizio</button></div>`;
 }
+/**
+ * @param {HTMLFormElement} f Modulo dell'editor.
+ * @param {object} x Fila i-esima di «Metti in fila» (cambiata sul posto).
+ * @param {number} i Indice.
+ * @returns {void}
+ */
 function orLeggi(f,x,i){
  const v=n=>(f.elements[n]?.value??''),k='o'+i,righe=t=>t.split('\n').map(r=>r.trim()).filter(Boolean);
  x.consegna=v(k+'c').trim();x.estremi=[v(k+'e0').trim()||'primo',v(k+'e1').trim()||'ultimo'];
@@ -776,6 +1012,10 @@ function orPrev(x){
  if(!c.ok)return `<p class="msg err small">La fila non è l'unica: va bene anche ${esc([...Array(n).keys()].map(k=>El[c.altra.indexOf(k)]).join(', '))}. Aggiungi un indizio.</p>`;
  return '<p class="msg ok small">✔ Soluzione unica: è la fila scritta.</p>';
 }
+/**
+ * @param {object} E Stato dell'editor.
+ * @returns {string} HTML delle file di «Metti in fila» con vincoli ed esito del controllo della soluzione.
+ */
 function orHtml(E){
  const esc=H.esc,ST=s=>STATI.map(y=>`<option${y===(s||'da verificare')?' selected':''}>${y}</option>`).join('');
  return `<p class="small mut">Scrivi gli <b>elementi nell'ordine giusto</b>, uno per riga (da 3 a ${OR_MAX}): l'app li mescola. Gli <b>indizi</b> sono quello che legge lo studente; i <b>vincoli</b> sono gli stessi indizi detti all'app, che così controlla che la fila sia l'unica possibile. Lo studente sposta gli elementi trascinando, con ↑ ↓ o toccando un elemento e poi il posto; ha due tentativi.</p>`+
@@ -802,6 +1042,10 @@ function orHtml(E){
 const saPrev=(x,esc)=>{const q=x.domande[0];return `<div class="pkvfprev" aria-label="Come lo vede lo studente"><p class="small mut">Come lo vede lo studente</p>
  <div class="stim"><b>${esc(x.f||'La frase…')}</b></div><p class="small">${esc(q?.d||SA_TIPI[q?.tipo]||'')}</p>
  <div class="row">${(q?.o||[]).filter(Boolean).map((o,i)=>`<span class="tag${i===0?' ok':''}">${esc(o)}</span>`).join(' ')}</div></div>`;};
+/**
+ * @param {object} E Stato dell'editor.
+ * @returns {string} HTML delle frasi e domande di «Smonta il «se… allora»».
+ */
 function saHtml(E){
  const esc=H.esc,ST=s=>STATI.map(x=>`<option${x===(s||'da verificare')?' selected':''}>${x}</option>`).join('');
  return `<p class="small mut">Ogni frase («se… allora», «tutti», «nessuno», «solo se», «a meno che») resta in vista mentre lo studente risponde alle sue domande, una dopo l'altra: <b>che cosa ne segue</b> (scrivi il fatto in più nella domanda), <b>la negazione</b>, <b>la contronominale</b> e <b>che cosa NON segue</b> (la giusta è quella che non segue: l'inverso o il contrario). In ogni domanda la <b>prima risposta è la giusta</b>. Lo «schema» si legge dopo la risposta (es. «Se A allora B. Ne segue: se non B allora non A»).</p>`+
@@ -822,6 +1066,10 @@ function saHtml(E){
   ${saPrev(x,esc)}</fieldset>`;}).join('')+
  `<div class="row"><button type="button" class="btn" data-a="pkedsaadd"${E.sa.length>=30?' disabled':''}>+ Aggiungi una frase</button></div>`;
 }
+/**
+ * @param {object} E Stato dell'editor.
+ * @returns {string} HTML del caso clinico (indizi, risposta, sbagliate, spiegazione, fonte, stato).
+ */
 function casoHtml(E){
  const esc=H.esc,c=E.caso;
  return `<fieldset class="pkedq"><legend>Caso clinico</legend>
@@ -833,6 +1081,10 @@ function casoHtml(E){
    <label class="f">Stato<select name="cs">${STATI.map(s=>`<option${s===c.stato?' selected':''}>${s}</option>`).join('')}</select></label></div></fieldset>`;
 }
 // dall'editor al controllo di sempre (valida + anteprima + «Salva come bozza»)
+/**
+ * @param {object} E Stato dell'editor.
+ * @returns {object} Campi dell'attività nel formato del manifesto per il motore E.motore (campi vuoti tolti).
+ */
 function corpoAtt(E){
  if(E.motore==='trova')return {strutture:[...E.str]};
  if(is3(E.motore))return {serie:E.serie,strutture:[...E.str]};
@@ -853,6 +1105,13 @@ function corpoAtt(E){
   if(c.fonte)r.fonte=c.fonte;if(c.stato)r.stato=c.stato;return r;}
  return {domande:E.qs.map((q,i)=>{const o=q.o.filter(Boolean),r={...q,id:q.id||'d'+(i+1),d:q.d,o};if(!r.x)delete r.x;if(!r.fonte)delete r.fonte;return r;})};
 }
+/**
+ * Dall'editor al controllo di sempre: costruisce il manifesto (versione minore successiva all'ultima, o 1.0.0) e lo valida; con errori l'editor
+ * resta aperto. Niente va sul server: si salva poi con «Salva come bozza».
+ * @param {HTMLFormElement} f Modulo .pked.
+ * @returns {void}
+ * Effetti: H.V.pk.up (con gal e dopo), H.V.pk.ed; H.render() e fuoco su #pk-esito.
+ */
 function edPrepara(f){
  const V=H.V,P=V.pk,E=edLeggi(f);
  const vs=(P.list||[]).filter(x=>x.id===E.id).map(x=>x.versione).sort(cmpVer),ult=vs[vs.length-1];
@@ -869,6 +1128,14 @@ function edPrepara(f){
  P.ed=v.err.length?P.ed:null; // con errori l'editor resta aperto per correggere
  H.render();document.querySelector('#pk-esito')?.focus();
 }
+/**
+ * Clic con data-a 'pk…': editor (apri, chiudi, strutture, brani, esercizi, file, frasi, grafici, domande e opzioni), salva, scegli file,
+ * annulla, anteprima 3D, prova del gioco, manifesto JSON, ritira (RPC dextera_admin_pacchetto_ritira), elimina una versione
+ * (dextera_admin_pacchetto_elimina più i file in Storage) o il pacchetto intero (dextera_admin_pacchetto_cancella, file tolti a gruppi di 100).
+ * @param {string} a Azione.
+ * @param {HTMLElement} b Elemento cliccato.
+ * @returns {Promise<void>}
+ */
 export async function pacchettiClick(a,b){
  const V=H.V;
  if(a==='pkednuovo'){edApri(null);return;}
@@ -944,5 +1211,11 @@ export async function pacchettiClick(a,b){
   document.querySelector('[data-a=pkpick]')?.focus();return;}
 }
 // v0.254.0: l'editor delle attività dentro l'editor delle galassie (al posto della mappa)
+/**
+ * @returns {string} HTML dell'editor delle attività e dell'esito, per l'editor delle galassie ('' se non è aperto).
+ */
 export const pkEditorHtml=()=>{const P=H.V.pk;return P&&(P.ed||P.up)?`<div class="box">${P.ed?edHtml(P.ed):''}${upHtml(P.up)}</div>`:'';};
+/**
+ * @returns {boolean} true se l'editor delle attività o un esito da salvare per l'editor delle galassie è aperto.
+ */
 export const pkEditorAperto=()=>!!(H.V.pk&&(H.V.pk.ed||H.V.pk.up?.dopo));

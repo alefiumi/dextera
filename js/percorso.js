@@ -17,6 +17,9 @@ import {corsoSbloccato} from './sblocchi.js';
 import {apertura,aperturaProva,ora} from './calendario.js';
 
 export const R=()=>app.REGOLE;
+/**
+ * @returns {boolean} true quando mappa, regole, percorso, dati delle lezioni e modulo 2D del corpo sono caricati
+ */
 export const ready=()=>!!(app.MAPPA&&app.REGOLE&&app.PERCORSO&&app.LEZ&&app.MODS.corpo);
 const corpo=()=>app.MODS.corpo;
 export const today=()=>ymd(new Date());
@@ -30,10 +33,17 @@ const byOrd=(a,b)=>(pnode(a.id).ordine??99)-(pnode(b.id).ordine??99);
 // corsi giocabili del percorso aperto; i corsi «in arrivo» (fase 6: test UCBM) sono solo la struttura e non entrano nei conti
 export const corsi=()=>app.MAPPA.corsi.filter(c=>pnode(c.id)&&!c.in_arrivo).sort(byOrd);
 export const corsiArrivo=()=>app.MAPPA.corsi.filter(c=>pnode(c.id)&&c.in_arrivo).sort(byOrd);
+/**
+ * @returns {object} il corso della mappa con modulo 'corpo' (altrimenti il primo corso)
+ */
 export const corpoCorso=()=>app.MAPPA.corsi.find(c=>c.modulo==='corpo')||app.MAPPA.corsi[0];
 let CUR='';
 // evento dextera-corso: il corso aperto può essere cambiato (DexAtlante aperto si aggiorna, ui.js)
 const corsoEv=()=>{try{window.dispatchEvent(new Event('dextera-corso'));}catch(e){}};
+/**
+ * Sceglie il corso aperto; se cambia manda l'evento 'dextera-corso' su window.
+ * @param {string} id id del corso ('' = nessuna scelta)
+ */
 export const setCorso=id=>{const was=CUR;CUR=id||'';if(was!==CUR)corsoEv();};
 // corso aperto: quello scelto nella scheda Percorso, altrimenti il primo dei corsi scelti in «Cosa studi?», poi quello del percorso
 // v0.226.0: un sistema a pagamento a parte non ancora sbloccato (corsoChiuso) non diventa il corso aperto: si apre la sua scheda d'acquisto (path.js)
@@ -43,6 +53,9 @@ export const corso=()=>{const T=corsi(),A=T.filter(c=>!corsoChiuso(c)),L=A.lengt
    S.studio {percorso, corsi: [id], t, u} (u = da inviare alla tabella dextera_studio). Il percorso scelto (un file di content/percorsi/,
    elencato in index.json → percorsi) diventa app.PERCORSO; i corsi scelti vengono prima nell'universo e da loro partono Continua,
    stella guida e Ripasso del giorno. corsi vuoto = tutti. I progressi valgono in tutti i percorsi (stessi nodi e chiavi). */
+/**
+ * @returns {string} id della galassia (percorso) aperta, 'base' se non è caricata
+ */
 export const percorsoId=()=>app.PERCORSO?.id||'base';
 // anche la scelta arrivata dal server (syncStudio) può cambiare il corso aperto: l'evento parte sempre
 // v0.176.0: un percorso riservato (enti.js) non si apre più a chi non lo vede (uscito dall'ente, contratto finito): torna il percorso completo
@@ -58,9 +71,26 @@ const fuoriEnte=id=>{const V=vistaEnte();return !!V&&!apre(V,catDi(id));};
 // madre, galassia per galassia): una galassia nascosta o riservata in Dextera si apre se l'ente la apre
 // v0.216.0: un modello di Dextera (dati.modello) non si offre mai: è solo un punto di partenza per le galassie degli enti
 const offerta=x=>{if(x.modello)return false;const V=vistaEnte();if(V)return apre(V,x);return !x.nascosto&&(!x.riservato||vedoRiservato(x.id))&&(!x.solo_enti&&!x.ente||vedoRiservato(x.id));}; // galassia di un ente: in Dextera solo a chi la vede (o in vetrina)
+/**
+ * @returns {string} 'base' se il percorso completo si apre nella vista dell'ente (o non c'è un ente), altrimenti la prima galassia
+ *   offerta e con i nodi sul telefono, o 'base'
+ */
 export function galassiaIniziale(){if(!fuoriEnte('base'))return 'base';return (app.PCAT||[]).find(x=>offerta(x)&&pieno(x.id))?.id||'base';}
+/**
+ * Mette in app.PERCORSO la galassia scelta in S.studio (o la prima dell'ente se quella è fuori; il percorso completo se non ha nodi o
+ * è riservata e non si vede), poi manda 'dextera-corso' e aggiorna il marchio dell'ente (aggiornaMarchio). S.studio non cambia.
+ */
 export function applyStudio(){let id=S.studio?.percorso;if(fuoriEnte(id||'base'))id=galassiaIniziale();app.PERCORSO=(id&&app.PERCORSI?.[id]?.nodi?.length&&!vietato(id)&&app.PERCORSI[id])||app.PBASE||app.PERCORSO;corsoEv();aggiornaMarchio();}
+/**
+ * Salva la scelta di «Cosa studi?» in S.studio (u = da inviare a dextera_studio) e la applica. Non chiama save().
+ * @param {string} percorso id della galassia ('' = 'base')
+ * @param {string[]} [ids] corsi scelti (vuoto = tutti); i doppioni si tolgono
+ */
 export function setStudio(percorso,ids){S.studio={percorso:percorso||'base',corsi:[...new Set(ids||[])],t:Date.now(),u:1};applyStudio();}
+/**
+ * @param {object} c corso della mappa
+ * @returns {boolean} true se è fra i corsi scelti in «Cosa studi?» (o se non se ne è scelto nessuno)
+ */
 export const isMine=c=>!S.studio?.corsi?.length||S.studio.corsi.includes(c.id);
 // percorsi del catalogo: {id, nome, file, bozza, ok (il file c'è sul telefono)}; senza file = «in arrivo»
 // v0.175.0: il catalogo si cambia dal gestionale (js/struttura.js, applicaCatalogo): un percorso nascosto non si offre, salvo a chi l'ha già scelto;
@@ -72,6 +102,11 @@ const pieno=id=>!!app.PERCORSI?.[id]?.nodi?.length;
 // v0.216.2: la descrizione dell'offerta dell'ente vale solo per le galassie comprate; quelle dell'ente usano la loro (Struttura → Modifica)
 const conTesti=(L,V)=>{const T=V?.testi||{};if(!Object.keys(T).length)return L;
  return L.map((x,i)=>({x:T[x.id]?.descrizione&&!x.ente?{...x,descrizione:T[x.id].descrizione}:x,o:T[x.id]?.ordine??99,i})).sort((a,b)=>a.o-b.o||a.i-b.i).map(y=>y.x);};
+/**
+ * Galassie da offrire in «Cosa studi?».
+ * @returns {object[]} voci del catalogo offerte (filtro offerta), più quella aperta se serve; ordine e descrizioni dell'ente se ci sono;
+ *   ogni voce con ok = true se la galassia ha i nodi sul telefono
+ */
 export const percorsiCat=()=>{const C=app.PCAT||[{id:'base',nome:'Percorso completo'}],L=C.filter(offerta),cur=percorsoId(),V=vistaEnte();
  return conTesti((L.some(x=>x.id===cur)||V?L:C.filter(x=>L.includes(x)||x.id===cur)),V).map(x=>({...x,ok:pieno(x.id)}));};
 /* v0.192.0: vetrina (docs/universo.md sezione 6): galassie da mostrare con il lucchetto a chi non le può aprire. Con un ente quelle della sua
@@ -84,6 +119,10 @@ export const nessunaGalassia=()=>!!vistaEnte()&&!percorsiCat().some(x=>x.ok);
 /* v0.226.0 (Corso Standard ABA, fase 2): sistemi della galassia aperta che si comprano a parte (voce del catalogo «corsi_a_pagamento»,
    es. il Livello 1 di aba-test-docente). Chiusi finché il server non dice che sono sbloccati (sblocchi.js); lo staff vede tutto. */
 export const aPagamento=c=>{const L=catDi(percorsoId()).corsi_a_pagamento;return !!c&&Array.isArray(L)&&L.includes(c.id);};
+/**
+ * @param {object} c corso della mappa
+ * @returns {boolean} true se il sistema si compra a parte nella galassia aperta e il server non lo dà sbloccato (sblocchi.js)
+ */
 export const corsoChiuso=c=>aPagamento(c)&&!corsoSbloccato(c.id);
 export const nomeGalassia=id=>app.PCAT?.find(x=>x.id===id)?.nome||(id==='base'?'Percorso completo':id);
 // corsi giocabili di un percorso qualsiasi (per la scelta, prima di aprirlo)
@@ -97,6 +136,11 @@ export function arrivoDi(pid){const P0=app.PERCORSI?.[pid];if(!P0)return [];cons
 // file 20261126090000_dextera_percorsi.sql). Fino alla v0.91 stavano solo sul telefono in S.path.loc {'<percorso>:<nodo>': data}.
 const fullSat=sat=>{const inc=pnode(sat.id)?.passi;return !inc||sat.passi.filter(p=>!p.salta).every(p=>inc.includes(p.id));};
 const fullPl=pl=>pl.satelliti.every(s=>pnode(s.id)&&fullSat(s));
+/**
+ * Progressi dei percorsi parziali S.path.pp {percorso: {nodo: {stato, fatto_il, u}}}; la prima volta porta lì i dati di S.path.loc
+ * (v0.91) e cancella loc. Crea S.path e S.path.pp se mancano. Non chiama save().
+ * @returns {object} S.path.pp
+ */
 export function ppAll(){
  const p=P();
  if(p.loc){for(const [k,v] of Object.entries(p.loc)){const i=k.indexOf(':');if(i<1)continue;const m=(p.pp||(p.pp={}))[k.slice(0,i)]||(p.pp[k.slice(0,i)]={});
@@ -115,6 +159,9 @@ export function pianeti(c=corso()){
  const ord=id=>pnode(id)?.ordine??99,inP=!!pnode(c.id);
  return c.pianeti.filter(p=>(inP?pnode(p.id):p.satelliti.some(s=>pnode(s.id)?.ospite_di))&&!p.in_arrivo).slice().sort((a,b)=>ord(a.id)-ord(b.id));
 }
+/**
+ * @returns {object[]} corsi che non sono nella galassia aperta ma hanno satelliti ospiti dentro i suoi satelliti
+ */
 export const corsiOspiti=()=>app.MAPPA.corsi.filter(c=>!pnode(c.id)&&!c.in_arrivo&&pianeti(c).length);
 export const pianetiArrivo=(c=corso())=>c.pianeti.filter(p=>pnode(p.id)&&p.in_arrivo);
 // un satellite «in arrivo» (corso a quiz, satellite ancora senza passi: galassia LUISS) non entra nei conti: satellitiArrivo()
@@ -134,10 +181,18 @@ const ownSats=()=>allPl().flatMap(p=>satelliti(p));
 const allSats=()=>{const o=ownSats();return [...o,...o.flatMap(ospiti)];};
 // completamento del percorso aperto: satelliti accesi (ospiti compresi) ed esami superati dei suoi pianeti
 export function completamento(){const ss=allSats(),pl=allPl();return {lit:ss.filter(lit).length,n:ss.length,esami:pl.filter(examPassed).length,pianeti:pl.length};}
+/**
+ * @param {string} id id del satellite
+ * @returns {object|undefined} satellite della galassia aperta, ospiti compresi
+ */
 export const satById=id=>allSats().find(s=>s.id===id);
 export const tuttiSat=()=>allSats(); // satelliti del percorso aperto, ospiti compresi
 // satellite che ospita (null se il satellite è del suo corso)
 export const hostOf=sat=>{const h=sat&&pnode(sat.id)?.ospite_di;return h?ownSats().find(s=>s.id===h)||null:null;};
+/**
+ * @param {object} sat satellite (per un ospite vale il satellite che lo ospita)
+ * @returns {object|undefined} pianeta della galassia aperta che lo contiene
+ */
 export const planetOf=sat=>{const t=hostOf(sat)||sat;return allPl().find(p=>p.satelliti.includes(t));};
 // corso della mappa del percorso in cui si trova un satellite o un pianeta (per un ospite: quello del satellite che lo ospita);
 // corsoOf() resta il corso dei contenuti (modulo, casi, nomi dei problemi)
@@ -195,18 +250,31 @@ export function neuro3d(sats){
 // corso del corpo sul modello 3D: ossa, reperi e muscoli da toccare dei passi dei satelliti dati (solo strutture usabili). L'atlante
 // riconosce le parti dal nome inglese della fonte (o.<slug>, r.<slug>, <slug> del muscolo) e rimanda la risposta sulla chiave del corso
 export const T3D={ossa:'ossa',reperi:'reperi',muscoli:'muscoli'};
+/**
+ * @param {object[]} sats satelliti
+ * @param {'ossa'|'reperi'|'muscoli'} tipo tipo di passo (altri tipi: elenco vuoto)
+ * @returns {{id: string, key: string}[]} strutture usabili dei passi di quel tipo, senza doppioni, con la chiave della maestria
+ */
 export function corpo3d(sats,tipo){
  const out=[],seen=new Set();
  for(const sat of sats)for(const ps of passi(sat)){if(ps.tipo!==tipo||!T3D[tipo])continue;
   for(const sid of usable(ps)){if(seen.has(sid))continue;seen.add(sid);out.push({id:sid,key:key(sid,ps.aspetto)});}}
  return out;
 }
+/**
+ * @param {string} sid voce di neurologia ('n.<voce>')
+ * @returns {string[]} id delle parti del cervello 2D della voce (i gruppi 'g:<gruppo>' diventano i loro membri), solo quelle che esistono
+ */
 export function nfig(sid){
  const M=app.MODS.cervello;if(!M)return [];
  return [...new Set((neuro(sid)?.fig||[]).flatMap(x=>x.startsWith('g:')?(M.byId[x.slice(2)]?.m||[]):[x]))].filter(id=>M.byId[id]);
 }
 // passi del satellite inclusi nel percorso (i passi 'salta' della mappa non ci sono)
 export const passi=sat=>{const inc=pnode(sat.id)?.passi;return sat.passi.filter(ps=>!ps.salta&&(!inc||inc.includes(ps.id)));};
+/**
+ * @param {object} sat satellite
+ * @returns {object|null} caso clinico scelto per il satellite nel percorso pubblicato (anche di un ente), null se non c'è
+ */
 export const casoOf=sat=>{const c=pnode(sat.id)?.caso;return c?caseIn(corsoOf(sat),c):null;};
 // caso clinico dell'esame del pianeta (fase 2): quello scelto nel percorso pubblicato (esame.caso, dal gestionale), altrimenti
 // in automatico i casi la cui risposta è un muscolo (o una struttura del corso di neurologia) del pianeta, contando solo i satelliti
@@ -242,6 +310,11 @@ export const TCAMPI={strutture:['nome','descrizione'],descrizione:['descrizione'
 export const QCAMPI=sid=>{const q=qz(sid);return q?[...(q.c?['concetto']:[]),'domanda',...(q.tb?['tabella']:[]),'opzioni',...(q.s?['scritta']:[]),'spiegazione',...(q.t?['trappola']:[])]:[];};
 export const NCAMPO={strutture:'n',dove:'d',funzione:'f',lesione:'le',connessioni:'c'};
 export const voce=sid=>app.LEZ.voci[sid]||null;
+/**
+ * @param {string} sid struttura o quesito
+ * @param {string} tipo tipo di passo
+ * @returns {string[]} id dei dati di testi/ usati dalla domanda ('<voce>.<campo>'), vuoto se la struttura non ha una voce
+ */
 export const dataIds=(sid,tipo)=>{const v=voce(sid);if(!v)return [];if(isQ(sid))return QCAMPI(sid).map(c=>v+'.'+c);return ((isNeuro(sid)?NCAMPI:isTor(sid)?TCAMPI:CAMPI)[tipo]||[]).map(c=>v+'.'+c);};
 const stato=d=>app.LEZ.stati[d]||['da verificare'];
 // «Verificato il …» solo se tutti i dati della domanda sono verificati o corretti da un docente; altrimenti «da verificare»
@@ -251,6 +324,10 @@ export function verifica(ids){
  if(st.every(s=>s[0]==='verificato'||s[0]==='corretto')){const q=st.map(s=>s[1]||'').sort().pop();return {ok:true,txt:q?'Verificato il '+itDate(q):'Verificato'};}
  return {ok:false,txt:'da verificare'};
 }
+/**
+ * @param {string} s data 'AAAA-MM-GG…'
+ * @returns {string} 'G/M/AAAA' (il testo così com'è se non si legge)
+ */
 export const itDate=s=>{const [y,m,d]=String(s).slice(0,10).split('-');return d&&m&&y?`${+d}/${+m}/${y}`:s;};
 // Struttura fuori dalle lezioni: un suo dato è «segnalato» in testi/ oppure è stato segnalato da due persone dopo l'ultima verifica
 export function excluded(sid,tipo){
@@ -323,6 +400,11 @@ export const provaCal=p=>{const n=+p?.lezione;if(!n)return 0;const t=aperturaPro
 export const satCal=sat=>{const a=calSat(sat);return a&&ora()<a.p1?a.p1:0;};
 export const pianetaCal=pl=>{const L=satelliti(pl);if(!L.length)return 0;const t=L.map(satCal);return t.every(x=>x>0)?Math.min(...t):0;};
 export const corsoCal=c=>{const L=pianeti(c);if(!L.length)return 0;const t=L.map(pianetaCal);return t.every(x=>x>0)?Math.min(...t):0;};
+/**
+ * @param {object} sat satellite
+ * @param {object} ps passo del satellite
+ * @returns {boolean} true se il calendario lo apre e tutti i passi prima sono fatti (il primo passo sempre, se aperto)
+ */
 export const stepOpen=(sat,ps)=>{if(passoCal(sat,ps))return false;const L=passi(sat),i=L.indexOf(ps);return i<=0||L.slice(0,i).every(stepDone);};
 // quota delle strutture del passo già a maestria 2 (per la barra del passo)
 export function stepPct(ps){const L=usable(ps);if(!L.length)return 1;return L.filter(sid=>mastery(key(sid,ps.aspetto))>=R().maestria.passo_fatto).length/L.length;}
@@ -342,6 +424,10 @@ export function look(sat){
  if(!n&&ks.every(k=>RV()[k]&&INT()[RV()[k].i]>=Rr.brillante_giorni))return 'brillante';
  return st;
 }
+/**
+ * @param {object} sat satellite
+ * @returns {number} luce 0–1: quota delle sue chiavi non scadute nei ripassi di oggi (1 se non ha chiavi)
+ */
 export const light=sat=>{const ks=satKeys(sat);if(!ks.length)return 1;const od=overdue();return 1-ks.filter(k=>od.has(k)).length/ks.length;};
 // Controlla i passi che sono diventati fatti (anche con la Palestra) e dà gli XP di progresso una volta sola. Ritorna i premi.
 export function checkProgress(){
@@ -366,6 +452,10 @@ const rwHooks=[];export const onRewards=f=>{rwHooks.push(f);};
 // Ogni XP ricorda il percorso in cui è stato guadagnato (S.xpBy {percorso: XP}, in dayTick: vale anche per i giochi della Palestra);
 // la Flotta conta i punti per percorso (fleetGain).
 export function gain(n,progress,pls){S.xp+=n;if(progress){S.pxp=(S.pxp||0)+n;fleetGain(n,pls);}}
+/**
+ * @param {string} k chiave della maestria
+ * @returns {string[]} id dei pianeti della galassia aperta in cui la chiave compare
+ */
 export const plsOf=k=>[...(kidx().k.get(k)?.pls||[])];
 
 /* ---------- stella guida e «Continua» ---------- */
@@ -384,10 +474,20 @@ export const prio=id=>P().prio[id]||[];
 export const setPrio=(id,l)=>{if(l&&l.length)P().prio[id]=l;else delete P().prio[id];};
 
 /* ---------- giorno: XP del giorno, obiettivo e serie con gli scudi (sezione 6) ---------- */
+/**
+ * @returns {number} obiettivo di XP del giorno: quello scelto se è fra regole.obiettivo.scelte, altrimenti il predefinito (60)
+ */
 export const goal=()=>{const s=S.set||{},sc=R()?.obiettivo;return (s.obiettivo&&sc&&sc.scelte.includes(s.obiettivo))?s.obiettivo:(sc?.predefinito||60);};
+/**
+ * @param {number} v nuovo obiettivo di XP del giorno; segna S.set da inviare a dextera_settings (u). Non chiama save().
+ */
 export function setGoal(v){S.set={...(S.set||{}),obiettivo:v,t:Date.now(),u:1};}
 // XP al percorso aperto (S.xpU = da inviare a dextera_percorsi_xp)
 function xpTo(n){const id=percorsoId();S.xpBy[id]=(S.xpBy[id]||0)+n;S.xpU=1;}
+/**
+ * @param {string} id id della galassia
+ * @returns {number} XP guadagnati in quella galassia (S.xpBy; senza, tutti gli XP valgono per 'base')
+ */
 export const xpOf=id=>(S.xpBy||{base:S.xp})[id]||0;
 const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5);};
 // Prima di ogni salvataggio: gli XP guadagnati da allora vanno al giorno di oggi; con l'obiettivo raggiunto +10 XP una volta;
@@ -442,6 +542,11 @@ function kidx(){
 // una chiave del Percorso non scende mai. Le ossa singole 'o.<slug>' hanno già la stessa chiave e restano come sono.
 const slugOf=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const L3D={ossa:'o.',ricomponi:'o.',muscoli:'m.',reperi:'r.',oi:'oi.',ponte:'oi.'};
+/**
+ * Chiavi del Percorso corrispondenti a una chiave dei giochi liberi (vedi il commento sopra).
+ * @param {string} k chiave di BodyMania o della Palestra libera ('3d:<serie>:<nome>', 'b.<id>', gruppo del 2D)
+ * @returns {string[]} chiavi del Percorso ('o.', 'm.', 'r.', 'oi.', 'n.'), vuoto se non ce ne sono
+ */
 export function legacyTargets(k){
  const m=/^3d:([a-z]+):(.+)$/.exec(k);
  if(m){const pre=L3D[m[1]];return pre?[pre+slugOf(m[2].split('|')[0])]:[];}
@@ -461,11 +566,20 @@ export function fromLegacy(keys){
   if(!done.has(t)&&!(S.mastery[t]>0)&&pathKey(t)){S.mastery[t]=1;done.add(t);n++;}
  return n;
 }
+/**
+ * Converte le chiavi di BodyMania rimaste in attesa (S.legacyQ) quando i contenuti sono pronti; aggiunge il numero a S.legacy.
+ * Non chiama save().
+ * @returns {number} chiavi del Percorso diventate «viste»
+ */
 export function legacyFlush(){const q=S.legacyQ;if(!q?.length||!ready())return 0;delete S.legacyQ;const n=fromLegacy(q);if(n)S.legacy=(S.legacy||0)+n;return n;}
 export const legacyText=n=>`🧭 Dai tuoi progressi di BodyMania: ${n} ${n===1?'struttura segnata come vista':'strutture segnate come viste'} nella Galassia.`;
 // chiavi di un satellite con dati usabili (le strutture con un dato segnalato non contano)
 export function satKeys(sat){const L=kidx().s.get(sat.id)||[],seen=new Set();
  return L.filter(([k,sid,ps])=>!seen.has(k)&&seen.add(k)&&usable({...ps,strutture:[sid]}).length).map(x=>x[0]);}
+/**
+ * @param {string} k chiave della maestria
+ * @returns {{sid: string, ps: object, sat: object, pls: Set<string>}|null} dove sta la chiave nella galassia aperta
+ */
 export const revEntry=k=>kidx().k.get(k)||null;
 export const rev=k=>RV()[k]||null;
 // date d'esame per pianeta {id: 'AAAA-MM-GG'}, giorni che mancano all'esame più vicino dei pianeti della chiave (null = nessuno)
@@ -488,6 +602,15 @@ function ensureRev(){
 // mostra le domande più sbagliate dai membri. Contano tutte le risposte, anche prima che la voce entri nel ripasso.
 const ANS_ID=/^[a-z]{1,2}\.[a-z0-9._-]{1,100}$/;
 function countAnswer(k,ok){if(!ANS_ID.test(k))return;const A=S.ans||(S.ans={}),a=A[k]||(A[k]={e:0,g:0});if(ok)a.g++;else a.e++;a.u=1;}
+/**
+ * Registra una risposta per il ripasso: conta giuste e sbagliate (S.ans, per answer_counts); sbagliata = la voce torna domani;
+ * giusta di richiamo su una voce che scade entro regole.ripasso.entro_giorni = intervallo successivo e contributo agli equipaggi
+ * (fleetContrib). Cambia S.rev (u = da inviare a review_items). Non chiama save().
+ * @param {string} k chiave della maestria
+ * @param {boolean} ok risposta giusta
+ * @param {boolean} [recall=true] false per le risposte a scelta (non valgono come ripasso)
+ * @returns {boolean} true se vale come ripasso fatto (per i +2 XP)
+ */
 export function reviewAnswer(k,ok,recall=true){
  countAnswer(k,ok);
  if(!ready())return false;const r=RV()[k];if(!r)return false;const t=tdn();
@@ -512,9 +635,15 @@ export function daily(){
  return S.revDay;
 }
 const overdue=()=>{const t=tdn();return new Set(daily().keys.filter(k=>RV()[k]&&dueDay(RV()[k])<=t));};
+/**
+ * @returns {string[]} chiavi dei ripassi di oggi ancora scadute
+ */
 export const dailyLeft=()=>[...overdue()];
 // «Altre 10»: aggiunge ai ripassi di oggi le prossime scadute
 export function moreDaily(){const d=daily(),add=dueKeys(new Set(d.keys)).slice(0,R().ripasso.altre);d.keys.push(...add);return add;}
+/**
+ * @returns {number} quante altre chiavi scadute si potrebbero aggiungere ai ripassi di oggi
+ */
 export const moreAvail=()=>dueKeys(new Set(daily().keys)).length;
 // posti {sid, ps} per una lezione di ripasso
 export const slotsOf=ks=>ks.map(k=>revEntry(k)).filter(Boolean).map(e=>({sid:e.sid,ps:e.ps}));
@@ -531,6 +660,10 @@ export function setExam(pid,d){
  if(!d)return;const t=tdn();
  for(const [k,r] of Object.entries(RV())){const left=examLeft(k);if(left===null)continue;const lim=t+Math.max(1,Math.floor(left/2));if(dueDay(r)>lim){r.due=isoDay(lim);stamp(r);}}
 }
+/**
+ * @param {string} d giorno 'AAAA-MM-GG'
+ * @returns {number} giorni da oggi (negativo se passato)
+ */
 export const daysTo=d=>dayNum(d)-tdn();
 
 /* ---------- esame del pianeta (fase 2, sezione 4) ----------
@@ -541,6 +674,10 @@ export const daysTo=d=>dayNum(d)-tdn();
 const EX=()=>P().esami||(P().esami={});
 export const examMissing=pl=>satelliti(pl).filter(s=>!lit(s)).length;
 export const examOpen=pl=>satelliti(pl).length>0&&examMissing(pl)===0;
+/**
+ * @param {object} pl pianeta
+ * @returns {boolean} true se l'esame è superato: nodo 'acceso' in path_progress, o in S.path.pp se il pianeta è parziale nella galassia
+ */
 export const examPassed=pl=>fullPl(pl)?node(pl.id)?.stato==='acceso':!!ppNode(pl.id);
 export const examDate=pl=>fullPl(pl)?node(pl.id)?.fatto_il:ppNode(pl.id)?.fatto_il;
 export const examLast=pl=>EX()[pl.id]||null;
@@ -575,6 +712,10 @@ export function caseSat(pl,c){
 export function examStart(pl,slots,caso){
  const o=examLast(pl)||{};EX()[pl.id]={...o,keys:slots.map(s=>key(s.sid,s.ps.aspetto)),caso:caso?.id||null,n:(o.n||0)+1,t:Date.now()};
 }
+/**
+ * @param {object} pl pianeta
+ * @param {number} ok risposte giuste del tentativo: aggiorna il miglior punteggio in S.path.esami
+ */
 export function examDone(pl,ok){const o=EX()[pl.id];if(o)o.best=Math.max(o.best||0,ok);}
 // superato: titolo e XP solo la prima volta (ritorna true se è la prima)
 export function examPass(pl,stelle){
@@ -632,6 +773,12 @@ export function planetFresh(pl){
   sum+=Math.max(0,Math.min(1,left/(I*(1-m)||1)));n++;}
  return n?sum/n:1;
 }
+/**
+ * Luce del pianeta sulla mappa (vedi il commento della sezione).
+ * @param {object} pl pianeta
+ * @returns {{st: 'nuovo'|'corso'|'pronto'|'esperto'|'ripassare', v: number, p: number, f?: number, lit: number, n: number}}
+ *   stato, intensità della luce 0–1, avanzamento medio dei passi, freschezza (dopo l'esame), satelliti accesi e totali
+ */
 export function planetGlow(pl){
  const G=LG(),ss=satelliti(pl),ps=ss.flatMap(passi);
  const p=ps.length?ps.reduce((a,x)=>a+(stepDone(x)?1:x.tipo==='progetto'?0:stepPct(x)),0)/ps.length:0;

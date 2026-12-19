@@ -43,7 +43,17 @@ const MODEL_BASE = [
 const MODEL_LAYERS = ['muscoli', 'legamenti', 'inserzioni', 'encefalo', 'meningi', 'midollo', 'nervi', 'sensi', 'vasi', 'visceri']
   .map(f => 'atlante/' + f + '.glb');
 const MODEL_DONE = 'atlante/.offline-completo'; // segno nella cache dei modelli: c'è tutto (lo legge install.js)
+/**
+ * File del motore 3D o modello .glb, serviti dalla cache MODEL_CACHE invece che da quella dell'app.
+ * @param {string} rel percorso relativo allo scope del service worker (senza «/» iniziale)
+ * @returns {boolean} true per atlante/vendor/… e per atlante/*.glb
+ */
 const isModel = rel => rel.startsWith('atlante/vendor/') || (rel.startsWith('atlante/') && rel.endsWith('.glb'));
+/**
+ * Indirizzo assoluto di un file dell'app, relativo allo scope del service worker (funziona anche sotto /dextera/ e sui domini degli enti).
+ * @param {string} p percorso relativo (es. 'content/index.json')
+ * @returns {string} URL assoluto
+ */
 const abs = p => new URL(p, self.registration.scope).href;
 
 /* ---------- contenuti ---------- */
@@ -51,11 +61,19 @@ const abs = p => new URL(p, self.registration.scope).href;
 // aperta prima dell'aggiornamento continua a chiedere i file della sua versione (parametro ?v=).
 const contentVersions = async () => (await caches.keys()).filter(k => k.startsWith(CONTENT_PREFIX))
   .map(k => k.slice(CONTENT_PREFIX.length)).sort((a, b) => Number(b) - Number(a));
+/**
+ * Nome della cache dei contenuti da usare per una richiesta.
+ * @param {string|null} [v] versione chiesta dalla pagina (parametro ?v=); se non è in cache si usa la più recente
+ * @returns {Promise<string|null>} 'dextera-content-<versione>' oppure null se non c'è nessuna cache dei contenuti
+ */
 const contentCacheName = async v => {
   const vs = await contentVersions();
   const pick = v != null && vs.includes(v) ? v : vs[0];
   return pick == null ? null : CONTENT_PREFIX + pick;
 };
+/**
+ * @returns {Promise<string|null>} versione dei contenuti più recente in cache (come stringa), null se non ce n'è
+ */
 const cachedVersion = async () => (await contentVersions())[0] ?? null;
 
 // Scarica tutti i file dei contenuti; li mette in cache solo se arrivano tutti (mai un set a metà).
@@ -72,6 +90,11 @@ async function downloadContent(idx) {
   await Promise.all(res.map(([f, r]) => cache.put(abs('content/' + f), r)));
   for (const v of (await contentVersions()).slice(2)) await caches.delete(CONTENT_PREFIX + v);
 }
+/**
+ * Legge content/index.json dalla rete, senza cache HTTP.
+ * @returns {Promise<object>} indice dei contenuti ({version, modules, nc, files, app_min, …})
+ * @throws {Error} se la risposta non è 2xx (o se manca la rete: errore di fetch)
+ */
 const fetchIndex = async () => {
   const r = await fetch(abs('content/index.json'), {cache: 'no-store'});
   if (!r.ok) throw new Error('content/index.json: HTTP ' + r.status);
@@ -80,6 +103,12 @@ const fetchIndex = async () => {
 // Scarica gli strati 3D che mancano, uno alla volta (non occupa tutte le connessioni). Senza rete si ferma e
 // riprova al prossimo avvio. Gli strati già in cache non si riscaricano.
 let filling = null;
+/**
+ * Avvia (una sola volta alla volta: la promessa in corso è in «filling») il download in sottofondo di base e strati 3D mancanti.
+ * Effetti: scrive in Cache Storage 'dextera-3d-<MODEL_VERSION>'; a lavoro finito salva il segno MODEL_DONE e manda
+ * {type:'models-ready'} a tutte le pagine aperte. Non lancia mai: gli errori (offline) si ignorano.
+ * @returns {Promise<void>}
+ */
 function fillModels() {
   return filling ||= (async () => {
     try {
@@ -100,6 +129,10 @@ function fillModels() {
 // Contenuti che chiedono un'app più nuova (app_min in content/index.json): non si scaricano con questa versione, li scarica
 // all'installazione la versione nuova del service worker. Così un'app vecchia non apre mai contenuti di un formato che non conosce.
 const ver = v => String(v || '0').split('.').map(Number);
+/**
+ * @param {{app_min?: string}} idx indice dei contenuti
+ * @returns {boolean} true se idx.app_min è più nuova di APP_VERSION (confronto MAGGIORE.MINORE.CORREZIONE)
+ */
 const tooNew = idx => { const a = ver(APP_VERSION), b = ver(idx.app_min); for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) < (b[i] || 0); } return false; };
 let checking = null;
 // Controllo delle versioni (solo con rete). Se scarica un set nuovo, avvisa le pagine aperte.
@@ -116,6 +149,12 @@ function checkContent() {
 }
 
 /* ---------- ciclo di vita ---------- */
+/**
+ * Installazione: copia APP_FILES nella cache 'dextera-app-<APP_VERSION>' (sempre dalla rete), scarica i contenuti se la versione
+ * è cambiata e l'app li accetta (tooNew), aggiunge i file mancanti della base 3D in 'dextera-3d-…', poi skipWaiting().
+ * Invariante: senza rete l'installazione fallisce solo se non c'è nessuna cache dei contenuti da usare.
+ * @throws {Error} (dentro waitUntil) se un file dell'app non si scarica o se mancano del tutto i contenuti
+ */
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const cache = await caches.open(APP_CACHE);
@@ -132,6 +171,10 @@ self.addEventListener('install', e => {
     await self.skipWaiting();
   })());
 });
+/**
+ * Attivazione: cancella le vecchie cache 'dextera-app-…' e 'dextera-3d-…' (mai cache senza prefisso 'dextera-': quelle di
+ * BodyMania sulla stessa origine restano), poi prende il controllo delle pagine aperte (clients.claim).
+ */
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys())
@@ -141,6 +184,11 @@ self.addEventListener('activate', e => {
 });
 
 /* ---------- richieste ---------- */
+/**
+ * Richieste GET dentro lo scope: content/ dalla cache della versione chiesta (?v=), e la richiesta di content/index.json avvia anche
+ * checkContent() e fillModels(); motore e modelli 3D dalla cache dei modelli (scaricati e salvati se mancano); tutto il resto dalla
+ * cache dell'app (la navigazione verso la radice serve index.html), altrimenti dalla rete. Le altre richieste non si toccano.
+ */
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;

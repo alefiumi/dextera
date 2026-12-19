@@ -9,10 +9,29 @@
 import { corsEnte, ritornoBase, rpc, type Env } from '../_shared/stripe.ts';
 import { contoFirma, controlla, ID_SP, sp } from '../_shared/satispay.ts';
 
+/**
+ * Edge Function `dextera-satispay-checkout`: pagamento di una rata con Satispay sul conto dell'ente (vedi il commento di testa).
+ * @module
+ */
 const APP = 'https://alefiumi.github.io/dextera/';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PAGINA = /^https:\/\/([a-z0-9-]+\.)?online\.satispay\.com\//;
 
+/**
+ * Handler HTTP: `POST {rata, ritorno}` (crea il pagamento) oppure `POST {rata, verifica: true}` (rilegge l'ultimo); `OPTIONS` per CORS.
+ * Autenticazione: `Authorization: Bearer <token dello studente>`; la rata la legge `dextera_rata_satispay` con quel token.
+ * @param req Richiesta HTTP.
+ * @param env Lettore dei segreti: `PAYPAL_CHIAVE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, facoltativo `APP_URL`.
+ * @param fetchFn `fetch` da usare.
+ * @returns Response JSON: 200 `{url}` (pagina di Satispay, controllata con `PAGINA`), 200 `{url, riusata: true}`,
+ *   200 `{stato: pagato | in_attesa | annullato | nessuno, ricevuta?}` o 409 `{errore}` con `verifica`;
+ *   errori `{errore}`: 405 `metodo`, 401 `dextera_accesso` o token rifiutato, 400 `dextera_trovata` o hint della rata,
+ *   503 errori del conto (`dextera_satispay_chiave`, `dextera_satispay_scollegato`), 409 `dextera_stripe_modalita`, 502 `dextera_satispay`.
+ * Effetti collaterali: RPC `dextera_rata_satispay` (token), `dextera_satispay_conto` e `dextera_stripe_sessione` (chiave di servizio;
+ *   un errore della registrazione va solo nei log); Satispay: `POST /g_business/v1/payments` firmata (flusso MATCH_CODE, callback verso
+ *   dextera-satispay-webhook, `Idempotency-Key` per rata, importo e minuto) o lettura del pagamento con `controlla`.
+ * @throws Errori di rete di `fetchFn`.
+ */
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
   const app = env('APP_URL') || APP;
   const { cors, origine } = await corsEnte(req, env, fetchFn, app);

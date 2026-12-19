@@ -6,8 +6,28 @@
 import { rpc, type Env } from '../_shared/stripe.ts';
 import { cattura, contoToken, ENTE, ID_PP, pagato, pp } from '../_shared/paypal.ts';
 
+/**
+ * Edge Function `dextera-paypal-webhook`: avvisi di PayPal dal conto di un ente (vedi il commento di testa).
+ * Autenticazione: nessun token; la firma la verifica PayPal stesso con le credenziali e il `webhook_id` dell'ente.
+ * @module
+ */
+/** Risposta JSON con lo stato dato (senza CORS: la chiama solo PayPal). */
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
+/**
+ * Handler HTTP: `POST ?ente=<id>` con l'evento di PayPal nel corpo.
+ * Invariante: 2xx = evento accettato o da ignorare (PayPal non riprova); 5xx = errore temporaneo (PayPal riprova).
+ * @param req Richiesta HTTP (intestazioni `paypal-auth-algo`, `paypal-cert-url`, `paypal-transmission-id`, `-sig`, `-time`).
+ * @param env Lettore dei segreti: `PAYPAL_CHIAVE`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+ * @param fetchFn `fetch` da usare.
+ * @returns 200 JSON con il risultato del database o della cattura, 200 `{ignorato: …}` (ente scollegato, id non valido, rimborso
+ *   parziale, evento non gestito); testo semplice 405 `metodo`, 400 `ente` / `corpo non valido` / `firma non valida`,
+ *   500 per errori del conto, di PayPal o del database.
+ * Effetti collaterali: PayPal `POST /v1/notifications/verify-webhook-signature`; per CHECKOUT.ORDER.APPROVED la cattura (`cattura`);
+ *   COMPLETED → RPC `dextera_stripe_evento` `pagato`; DENIED → `scaduto`; REFUNDED/REVERSED completi (cattura riletta con
+ *   `GET /v2/payments/captures/<id>`) → `rimborsato`. RPC con la chiave di servizio.
+ * @throws Errori di rete di `fetchFn`.
+ */
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
   if (req.method !== 'POST') return new Response('metodo', { status: 405 });
   const ente = new URL(req.url).searchParams.get('ente') || '';

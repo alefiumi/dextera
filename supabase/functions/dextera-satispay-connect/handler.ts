@@ -9,8 +9,27 @@ import { corsEnte, ritornoBase, rpc, tokenSub, type Env } from '../_shared/strip
 import { chiaveOk, ENTE } from '../_shared/paypal.ts';
 import { CODICE, cifraChiave, KEY_ID, nuoveChiavi, sp } from '../_shared/satispay.ts';
 
+/**
+ * Edge Function `dextera-satispay-connect`: collega o scollega il conto Satispay Business di un ente (vedi il commento di testa).
+ * @module
+ */
 const APP = 'https://alefiumi.github.io/dextera/';
 
+/**
+ * Handler HTTP: `POST {ente, codice, live}` (collega) o `POST {ente, scollega: true}`; `OPTIONS` per CORS.
+ * Autenticazione: `Authorization: Bearer <token>` di chi ha il permesso dei pagamenti dell'ente (`dextera_ente_pagamenti`).
+ * Invariante: la chiave privata si salva solo cifrata (AES-GCM con `PAYPAL_CHIAVE`, dato aggiuntivo `satispay:<ente>`).
+ * @param req Richiesta HTTP.
+ * @param env Lettore dei segreti: `PAYPAL_CHIAVE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, facoltativo `APP_URL`.
+ * @param fetchFn `fetch` da usare.
+ * @param chiavi Generatore della coppia di chiavi (predefinito `nuoveChiavi()` a 4096 bit; iniettabile nelle prove).
+ * @returns 200 con lo stato dei metodi di pagamento dell'ente; errori `{errore}`: 405 `metodo`, 401 `dextera_accesso` o token rifiutato,
+ *   400 `dextera_trovata`, 403 hint del permesso, 503 `dextera_satispay_chiave`, 409 `dextera_satispay_non_incassa`,
+ *   400 `dextera_satispay_codice` / `dextera_satispay_codice_rifiutato`, 502 `dextera_satispay`, 500 `dextera_errore` o hint del salvataggio.
+ * Effetti collaterali: RPC `dextera_ente_pagamenti` (token), `dextera_satispay_salva` (chiave di servizio, anche con `tolto: true`);
+ *   Satispay: `POST /g_business/v1/authentication_keys` non firmata con la chiave pubblica e il codice di attivazione (vale una volta).
+ * @throws Errori di rete di `fetchFn`.
+ */
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch,
   chiavi: () => Promise<{ pubblica: string; privata: string }> = () => nuoveChiavi()): Promise<Response> {
   const { cors } = await corsEnte(req, env, fetchFn, env('APP_URL') || APP);

@@ -7,9 +7,30 @@
 import { corsEnte, ritornoBase, rpc, type Env } from '../_shared/stripe.ts';
 import { cattura, contoToken, ID_PP, pp } from '../_shared/paypal.ts';
 
+/**
+ * Edge Function `dextera-paypal-checkout`: pagamento di una rata con PayPal sul conto dell'ente (vedi il commento di testa).
+ * @module
+ */
 const APP = 'https://alefiumi.github.io/dextera/';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * Handler HTTP: `POST {rata, ritorno}` (crea l'ordine) oppure `POST {rata, ordine}` (cattura al ritorno); `OPTIONS` per CORS
+ * (app, server locale o dominio di un ente, vedi `corsEnte`).
+ * Autenticazione: `Authorization: Bearer <token dello studente>`; la rata la legge `dextera_rata_paypal` con quel token.
+ * @param req Richiesta HTTP.
+ * @param env Lettore dei segreti: `PAYPAL_CHIAVE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, facoltativo `APP_URL`.
+ * @param fetchFn `fetch` da usare.
+ * @returns Response JSON: 200 `{url}` (pagina di PayPal), 200 `{url, riusata: true}` (ordine ancora aperto), 200 `{stato, ricevuta?}` o
+ *   409 `{errore}` dalla cattura, 200 `{stato: 'pagato'}` se la rata risulta già pagata al ritorno;
+ *   errori `{errore}`: 405 `metodo`, 401 `dextera_accesso` o token rifiutato, 400 `dextera_trovata` o hint della rata,
+ *   502 `dextera_paypal_credenziali` / `dextera_paypal`, 503 altri errori del conto (`dextera_paypal_chiave`, `dextera_paypal_scollegato`),
+ *   409 `dextera_stripe_modalita` (Sandbox/Live diverso da prova/vero).
+ * Effetti collaterali: RPC `dextera_rata_paypal` (token dello studente), `dextera_paypal_conto` e `dextera_stripe_sessione` (chiave di
+ *   servizio; un errore della registrazione va solo nei log); PayPal: OAuth, `POST /v2/checkout/orders` (`PayPal-Request-Id` per rata,
+ *   importo e minuto) o cattura; con la cattura RPC `dextera_stripe_evento` (rata pagata e ricevuta).
+ * @throws Errori di rete di `fetchFn`.
+ */
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
   const app = env('APP_URL') || APP;
   const { cors, origine } = await corsEnte(req, env, fetchFn, app);

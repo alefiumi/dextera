@@ -16,7 +16,16 @@ export const configured=!!(SUPABASE_URL&&SUPABASE_KEY);
 const A={sb:null,user:null,profile:null,busy:false,msg:'',err:'',warn:'',view:'',lastSync:null,syncing:false};
 const listeners=[];
 const onChange=()=>listeners.forEach(f=>f());
+/**
+ * Stato dell'account condiviso con gate.js, impostazioni e gli altri moduli: sb (client Supabase), user, profile, busy, msg, err,
+ * warn, view, lastSync, syncing, più i segni aggiunti strada facendo (recovery, first, conflict, choice, recMfa, unconfirmed,
+ * *Missing per i file SQL mancanti, azzMsg…). Si legge; i cambiamenti passano dalle funzioni di questo file.
+ * @type {object}
+ */
 export const account=A;
+/**
+ * @param {function(): void} f chiamata a ogni cambiamento dello stato dell'account (onChange)
+ */
 export const addAccountListener=f=>{listeners.push(f);};
 
 // la sessione salvata da supabase-js: se c'è (o si torna dal login con Google) si carica subito la libreria.
@@ -24,6 +33,9 @@ export const addAccountListener=f=>{listeners.push(f);};
 // con una chiave diversa le due app non si leggono né si cancellano la sessione a vicenda (uscire da una non esce dall'altra).
 const AUTH_KEY='dextera-auth';
 export const hasSession=()=>{try{return !!localStorage.getItem(AUTH_KEY);}catch(e){return false;}};
+/**
+ * @returns {boolean} true se l'indirizzo contiene il ritorno di un accesso (code, access_token o error_description)
+ */
 export const backFromOAuth=()=>/[?&#](code|access_token|error_description)=/.test(location.search+location.hash);
 
 /* Ultimo account usato su questo dispositivo: {uid, email, dirty}. dirty = progressi salvati qui e non ancora inviati
@@ -33,10 +45,21 @@ export const lastAccount=()=>{try{return JSON.parse(localStorage.getItem(AKEY)||
 const setLast=v=>{try{v?localStorage.setItem(AKEY,JSON.stringify(v)):localStorage.removeItem(AKEY);}catch(e){}};
 const markDirty=d=>{const a=lastAccount();if(a&&a.dirty!==d){a.dirty=d;setLast(a);}};
 
+/**
+ * Carica una volta vendor/supabase.js con un tag script (niente se window.supabase c'è già).
+ * @returns {Promise<void>} rifiutata con Error('libreria non caricata') se lo script non si carica
+ */
 function loadLib(){
  if(window.supabase)return Promise.resolve();
  return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/supabase.js';s.onload=ok;s.onerror=()=>ko(new Error('libreria non caricata'));document.head.appendChild(s);});
 }
+/**
+ * Client Supabase unico (A.sb), creato al primo uso: sessione in localStorage 'dextera-auth' (mai la chiave di BodyMania), flusso PKCE.
+ * Registra onAuthStateChange (recupero password, primo accesso con password temporanea, cambio di utente: aggiorna 'dextera-acct'
+ * e programma sync(true)). Con un link «implicit» (#access_token…) apre la sessione con setSession e poi pulisce l'indirizzo.
+ * @returns {Promise<object>} il client supabase-js
+ * @throws {Error} se la libreria non si carica
+ */
 async function client(){
  if(A.sb)return A.sb;
  await loadLib();
@@ -74,6 +97,11 @@ let started=false;
    quando lo dice si prova davvero a raggiungere Supabase, e se risponde si considera la rete presente. */
 let netOk=false;
 export const online=()=>navigator.onLine||netOk;
+/**
+ * Controllo vero della rete quando navigator.onLine dice «senza rete»: richiesta no-cors a SUPABASE_URL/auth/v1/health (4 s al massimo).
+ * Aggiorna netOk, letto da online().
+ * @returns {Promise<boolean>} true se la rete c'è
+ */
 export async function checkNet(){
  if(navigator.onLine){netOk=false;return true;}
  if(!configured)return false;
@@ -83,6 +111,12 @@ export async function checkNet(){
 }
 addEventListener('offline',()=>checkNet().then(()=>onChange()));
 addEventListener('online',()=>{netOk=false;onChange();});
+/**
+ * Avvio dell'account (vedi il commento sopra per gli esiti). La prima volta aggancia onSave (segna 'dextera-acct' dirty e programma
+ * l'invio) e l'evento 'online'. Con una sessione valida e la rete chiama auth.getUser() e sync(true); una sessione revocata si
+ * chiude solo in locale.
+ * @returns {Promise<'ok'|'offline'|'expired'|'none'>}
+ */
 export async function startAccount(){
  if(!configured)return 'none';
  if(!started){started=true;onSave(()=>{if(lastAccount())markDirty(true);syncSoon();});addEventListener('online',()=>syncSoon(0));}
@@ -106,7 +140,16 @@ export async function startAccount(){
 export const CONTATTO='alessandro.fiumicelli@gmail.com';
 const ERR={'Invalid login credentials':'Email o password sbagliate.','User is banned':'Questo account è in cancellazione. Entro 30 giorni dalla richiesta puoi chiederne il ripristino scrivendo a '+CONTATTO+'.','Email not confirmed':'Conferma prima l\'email: ti abbiamo mandato un link.',
  'User already registered':'Questa email è già registrata: accedi.','Password should be at least 6 characters.':'La password deve avere almeno 6 caratteri.'};
+/**
+ * @param {*} e errore di Supabase Auth o di rete
+ * @returns {string} messaggio in italiano per la persona
+ */
 const it=e=>ERR[e&&e.message]||(/captcha/i.test(e&&(e.code||e.message)||'')&&!/anti-robot/.test(e.message)?'Controllo anti-robot non riuscito: riprova.':'')||(!online()?'Serve la connessione.':/fetch|network|load failed/i.test(e&&e.message||'')?'Server non raggiungibile: riprova tra poco.':(e&&e.message)||'Errore');
+/**
+ * Esegue un'azione dell'account con A.busy acceso; un errore diventa A.err (tradotto con it). Avvisa i listener prima e dopo.
+ * @param {function(): Promise<void>} f azione
+ * @returns {Promise<void>} non viene mai rifiutata
+ */
 async function run(f){A.busy=true;A.err='';A.msg='';onChange();try{await f();}catch(e){A.err=it(e);}A.busy=false;onChange();}
 // A.unconfirmed: email registrata ma non ancora confermata; nella vista Accedi compare "Rimanda l'email di conferma"
 export const signIn=(email,pw)=>run(async()=>{const {error}=await (await client()).auth.signInWithPassword({email,password:pw,options:{captchaToken:await captcha()}});
@@ -122,11 +165,18 @@ export const resendConfirm=email=>run(async()=>{
 // Chiavi con il prefisso dx_ (v0.221.0): privacy_v e terms_v nei metadati sono anche di BodyMania (stesso account), che ha la sua informativa.
 // Quando cambia privacy.html o termini.html si aggiorna qui la data: chi ha accettato una versione diversa la riaccetta all'accesso (needTerms).
 export const PRIVACY_V='2026-12-18.2',TERMS_V='2026-12-03'; // versioni in vigore: le date stampate nelle due pagine (.2 = seconda revisione dello stesso giorno)
+/**
+ * @returns {{dx_privacy_v: string, dx_terms_v: string, dx_privacy_at: string}} metadati dell'accettazione delle versioni in vigore
+ */
 const consenso=()=>({dx_privacy_v:PRIVACY_V,dx_terms_v:TERMS_V,dx_privacy_at:new Date().toISOString()});
 // informativa e termini in vigore non ancora accettati con questo account: accesso con Google, account nati in BodyMania, versioni nuove
 export const needTerms=()=>{const m=A.user&&A.user.user_metadata||{};return !!A.user&&(m.dx_privacy_v!==PRIVACY_V||m.dx_terms_v!==TERMS_V);};
 // v0.223.0: rilegge l'utente dal server (metadati aggiornati, per esempio informativa accettata altrove o versione nuova) e avvisa
 export async function refreshUser(){if(!A.sb||!A.user||!online())return;try{const {data}=await A.sb.auth.getUser();if(data&&data.user){A.user=data.user;onChange();}}catch(e){}}
+/**
+ * Salva nei metadati dell'utente (auth.updateUser) l'accettazione di informativa e termini in vigore; errori in A.err (run).
+ * @returns {Promise<void>}
+ */
 export const acceptTerms=()=>run(async()=>{const {data,error}=await A.sb.auth.updateUser({data:consenso()});if(error)throw error;if(data&&data.user)A.user=data.user;});
 // an: nome, cognome e telefono facoltativi (anagrafica): restano nei metadati dell'account finché non c'è la sessione, poi
 // anagDaIscrizione() li porta in dextera_anagrafica e li toglie dai metadati
@@ -138,6 +188,11 @@ export const signUp=(email,pw,an)=>run(async()=>{
 });
 // prompt=select_account: Google mostra sempre l'elenco degli account invece di rientrare da solo nell'ultimo usato
 export const google=()=>run(async()=>{const {error}=await (await client()).auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});if(error)throw error;});
+/**
+ * Manda l'email per una nuova password (resetPasswordForEmail con il gettone anti-robot); ritorno all'app. Esito in A.msg o A.err.
+ * @param {string} email
+ * @returns {Promise<void>}
+ */
 export const resetPw=email=>run(async()=>{const {error}=await (await client()).auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname,captchaToken:await captcha()});if(error)throw error;A.msg='Se l\'email è registrata, ti arriva un link per scegliere una nuova password.';A.view='login';});
 // uscendo i progressi restano sul dispositivo; si dimentica l'account, così all'avvio non si chiede più di accedere
 export const signOut=()=>run(async()=>{
@@ -149,10 +204,19 @@ export const signOut=()=>run(async()=>{
 // Password: nuova dal link di recupero (recover), cambio dal profilo (serve quella attuale, verificata con un client a parte che
 // non tocca la sessione) o aggiunta per chi è entrato con Google. Dopo il cambio si chiudono le sessioni sugli altri dispositivi.
 const PWERR={'New password should be different from the old password.':'La nuova password deve essere diversa da quella di prima.'};
+/**
+ * Chiude le sessioni dell'account sugli altri dispositivi (signOut scope 'others'); errori ignorati.
+ * @returns {Promise<void>}
+ */
 async function closeOthers(){try{await A.sb.auth.signOut({scope:'others'});}catch(e){}}
 // Account con la verifica in due passaggi (referenti e amministratori): Supabase cambia la password solo in una sessione aal2, quindi la
 // schermata chiede il codice dell'app di autenticazione (A.recMfa) e lo verifica prima di salvare (v0.216.4).
 const MFA_CODE='Scrivi il codice di 6 cifre dell\'app di autenticazione (verifica in due passaggi).';
+/**
+ * Decide se la schermata della nuova password deve chiedere il codice della verifica in due passaggi (sessione aal1 con un fattore
+ * aal2): imposta A.recMfa una volta per sessione e avvisa i listener se cambia. Errori ignorati.
+ * @returns {Promise<void>}
+ */
 export async function recMfa(){
  const u=A.user;if(!A.sb||!u||A.recMfaU===u)return;A.recMfaU=u; // di nuovo a ogni sessione nuova (A.user cambia oggetto)
  let need=false;try{const {data}=await A.sb.auth.mfa.getAuthenticatorAssuranceLevel();need=!!(data&&data.nextLevel==='aal2'&&data.currentLevel!=='aal2');}catch(e){}
@@ -160,6 +224,12 @@ export async function recMfa(){
  A.recMfa=need;
  const was=A.recMfaShown;A.recMfaShown=A.recMfa;if(was!==A.recMfa)onChange();
 }
+/**
+ * Verifica il codice TOTP sul primo fattore verificato (challengeAndVerify): la sessione passa ad aal2.
+ * @param {string} code 6 cifre
+ * @returns {Promise<void>}
+ * @throws {Error} codice mal scritto, nessun fattore, codice sbagliato o scaduto (messaggi in italiano)
+ */
 async function mfaVerify(code){
  if(!/^[0-9]{6}$/.test(code||''))throw new Error(MFA_CODE);
  const {data:fs,error:ef}=await A.sb.auth.mfa.listFactors();if(ef)throw ef;
@@ -168,6 +238,13 @@ async function mfaVerify(code){
  if(error)throw new Error(/invalid|expired|code/i.test(error.message||'')?'Il codice non è giusto o è scaduto: scrivi quello che vedi adesso nell\'app.':error.message);
  A.recMfa=false;
 }
+/**
+ * Salva la password scelta dal link di recupero o al primo accesso (con il codice MFA se serve). Al primo accesso toglie dx_cambia_pw
+ * e dx_invito dai metadati e salva l'accettazione dei termini. Poi chiude le altre sessioni e programma sync(true). Esito in A.msg o A.err.
+ * @param {string} pw nuova password
+ * @param {string} [code] codice della verifica in due passaggi, se A.recMfa
+ * @returns {Promise<void>}
+ */
 export const recoverPassword=(pw,code)=>run(async()=>{
  if(A.recMfa)await mfaVerify(code);
  // primo accesso di un account creato dal gestionale: con la password si tolgono i segni e si salvano informativa e termini accettati
@@ -179,6 +256,13 @@ export const recoverPassword=(pw,code)=>run(async()=>{
  if(first){A.first=false;A.firstDone=A.user&&A.user.id;A.msg='Password salvata: da ora entri con la tua email e questa password.';}
  else A.msg='Password cambiata. Le sessioni aperte su altri dispositivi sono state chiuse.';
 });
+/**
+ * Cambia (verificando prima quella attuale con un client a parte, storageKey 'dextera-verifica', senza sessione salvata) o aggiunge
+ * la password dell'account in uso; dopo un cambio chiude le sessioni sugli altri dispositivi. Esito in A.msg o A.err.
+ * @param {string} pw nuova password
+ * @param {string} [cur] password attuale (obbligatoria se l'account ne ha già una)
+ * @returns {Promise<void>}
+ */
 export const setNewPassword=(pw,cur)=>run(async()=>{const had=hasPassword();
  if(had){
   if(!cur)throw new Error('Scrivi la password attuale.');
@@ -190,6 +274,9 @@ export const setNewPassword=(pw,cur)=>run(async()=>{const had=hasPassword();
  const {data,error}=await A.sb.auth.updateUser({password:pw});if(error)throw new Error(PWERR[error.message]||error.message);if(data&&data.user)A.user=data.user;
  if(had)await closeOthers();
  A.msg=had?'Password cambiata. Le sessioni aperte su altri dispositivi sono state chiuse.':'Password aggiunta: ora puoi entrare anche con '+(A.user.email||'la tua email')+' e questa password.';A.view='';});
+/**
+ * @param {string} v vista del riquadro o della schermata di accesso ('', 'login', 'pw'…): azzera messaggi ed errori e avvisa i listener
+ */
 export const setView=v=>{A.view=v;A.err='';A.msg='';onChange();};
 // scelta per i progressi di un altro account sul dispositivo (vedi sync)
 export function resolveOwner(choice){A.choice=choice;A.conflict=null;sync(true);}
@@ -215,6 +302,10 @@ export async function importDevice({pw,oldEmail,oldPw}){
 }
 // collega Google all'account in uso: poi si entra con Google nello stesso account (serve "manual linking" su Supabase)
 export const hasGoogle=()=>!!(A.user&&(A.user.identities||[]).some(i=>i.provider==='google'));
+/**
+ * Collega Google all'account in uso (auth.linkIdentity, rimanda a Google); errori tradotti in A.err.
+ * @returns {Promise<void>}
+ */
 export const linkGoogle=()=>run(async()=>{
  const {error}=await A.sb.auth.linkIdentity({provider:'google',options:{redirectTo:location.origin+location.pathname}});
  if(error)throw new Error(/manual linking/i.test(error.message||'')?'Su Supabase va attivato il collegamento manuale degli accessi (Authentication → Sign In / Providers → "Allow manual linking").'
@@ -290,6 +381,11 @@ export const saveProfile=f=>run(async()=>{
  if(A.user)await pushProfile();
  A.msg='Profilo salvato.';
 });
+/**
+ * Invia a profiles ruolo, presentazione, foto e profile_at di S.prof (solo con account e rete); se la colonna manca sul server
+ * lascia un avviso in A.warn.
+ * @returns {Promise<void>}
+ */
 async function pushProfile(){
  if(!A.user||!online())return;
  const p=S.prof,row={role:p.role||null,bio:p.bio||null,avatar:p.avatar||null,profile_at:new Date(p.t||Date.now()).toISOString()};
@@ -307,7 +403,15 @@ async function ownProfile(sb,uid){
  return r;
 }
 let timer=null;
+/**
+ * Programma una sync(false) dopo ms millisecondi, annullando quella già programmata (solo con un utente).
+ * @param {number} [ms=3000]
+ */
 export function syncSoon(ms=3000){if(!A.user)return;clearTimeout(timer);timer=setTimeout(()=>sync(false),ms);}
+/**
+ * @param {string} s giorno 'AAAA-M-G' (state.js) o 'AAAA-MM-GG'
+ * @returns {string|null} 'AAAA-MM-GG' per il server, null se vuoto
+ */
 const ymdIso=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;};
 const ymdApp=s=>{if(!s)return '';const [y,m,d]=s.split('-').map(Number);return `${y}-${m}-${d}`;}; // formato di state.js
 const sentBadges=new Set();
@@ -326,6 +430,16 @@ async function anagDaIscrizione(sb){
  }
  await sb.auth.updateUser({data:{dx_anag:null}}).catch(()=>{});
 }
+/**
+ * Sincronizzazione con Supabase (una alla volta, mai durante «Scegli la password»). Con full (o senza profilo letto): controlla i
+ * progressi di un altro account (A.conflict, si ferma e chiede), unisce dal server profilo, maestria, badge e XP per galassia
+ * tenendo il valore più alto e converte le chiavi di BodyMania (toast e notifica). Poi invia profiles, dextera_percorsi_xp,
+ * mastery, game_results (svuota 'dextera-queue'), badge_assertions e chiama syncCard, syncStudio, syncPercorso, syncRipasso,
+ * syncRisposte, syncVisti, inviaEventi e syncFlotta: un file SQL mancante lascia un avviso e non blocca il resto.
+ * Effetti: scrive S in localStorage 'dextera-v1' senza save(), aggiorna 'dextera-acct' (dirty), A.lastSync, A.err, A.warn, head().
+ * @param {boolean} full true all'accesso (legge e unisce), false per il solo invio
+ * @returns {Promise<void>} non viene mai rifiutata: un errore va in A.err
+ */
 export async function sync(full){
  if(!A.user||A.syncing||A.recovery)return; // v0.216.4: durante «Scegli la password» no (sessione del link non ancora pronta)
  if(!navigator.onLine&&!await checkNet()){onChange();return;}
@@ -442,6 +556,12 @@ export async function sync(full){
 // più alto) rimanderebbe tutto al server. Progressi da ospite o di un altro account (S.owner diverso) non si toccano: si segna solo la data.
 // Senza il file SQL del gestionale la tabella non c'è e non succede niente.
 export const ADMIN_SQL='supabase/migrations/20261130090000_dextera_gestionale.sql';
+/**
+ * @param {object} sb client Supabase
+ * @param {string} uid id dell'utente
+ * @returns {Promise<void>} legge dextera_azzeramenti; con progressi di questo account chiama clearPart() e scrive A.azzMsg; aggiorna
+ *   S.azz e localStorage 'dextera-v1'. Un errore del server (tabella mancante) si ignora.
+ */
 async function checkResets(sb,uid){
  const z=S.azz&&S.azz.uid===uid?S.azz:null;
  let q=sb.from('dextera_azzeramenti').select('id,ambito,creato_il').eq('user_id',uid);
@@ -485,6 +605,14 @@ const BADGE_WARN='I badge nuovi della galassia e della Flotta restano su questo 
 // e la foto resta qui (S.prof.bu = da mandare quando arriva il file). Una foto nascosta da un amministratore torna vuota dal server.
 let CIMG=null; // la colonna copertina_img c'è? (null = non ancora provato)
 const noCol=e=>/copertina_img|42703|PGRST204/i.test((e.message||'')+' '+(e.code||''));
+/**
+ * Copertina, vetrina e titolo ↔ dextera_profili (vedi il commento sopra).
+ * @param {object} sb client Supabase
+ * @param {string} uid id dell'utente
+ * @param {boolean} full true = legge anche il server
+ * @returns {Promise<void>} scrive S.prof e localStorage 'dextera-v1'
+ * @throws errore di Supabase (sync lo trasforma in avviso)
+ */
 async function syncCard(sb,uid,full){
  const p=S.prof;
  if(full){
@@ -516,6 +644,14 @@ async function syncCard(sb,uid,full){
 export const PX_WARN='Punti, satelliti accesi ed esami delle galassie diverse da quella completa, ed equipaggi per galassia, restano su questo telefono finché sul server non c\'è il file '+PX_SQL+'.';
 export const STUDIO_SQL='supabase/migrations/20261125090000_dextera_studio.sql';
 const PID=/^[a-z0-9-]{1,40}$/;
+/**
+ * «Cosa studi?» ↔ dextera_studio (vedi il commento sopra); una scelta più recente dal server chiama applyStudio().
+ * @param {object} sb client Supabase
+ * @param {string} uid id dell'utente
+ * @param {boolean} full true = legge anche il server
+ * @returns {Promise<void>} scrive S.studio e localStorage 'dextera-v1'
+ * @throws errore di Supabase (sync lo trasforma in avviso)
+ */
 async function syncStudio(sb,uid,full){
  const st=S.studio;
  if(full){
@@ -536,6 +672,15 @@ async function syncStudio(sb,uid,full){
 // Percorso (fase 1): stato dei nodi in path_progress, obiettivo e scudi in dextera_settings, segnalazioni in error_reports,
 // dati segnalati da almeno due persone da error_report_flags (al massimo una volta all'ora). All'accesso vale il valore più avanzato.
 const RANK={'':0,iniziato:1,fatto:2,acceso:3};
+/**
+ * Nodi del percorso ↔ path_progress (prima cancella i nodi in S.path.del; percorsi parziali con la colonna percorso), impostazioni
+ * ↔ dextera_settings, segnalazioni della coda → error_reports, dati segnalati ← error_report_flags (setFlagged).
+ * @param {object} sb client Supabase
+ * @param {string} uid id dell'utente
+ * @param {boolean} full true = legge anche il server
+ * @returns {Promise<void>} scrive S.path, S.set, S.shields e localStorage 'dextera-v1'
+ * @throws errore di Supabase (sync lo trasforma in avviso)
+ */
 async function syncPercorso(sb,uid,full){
  const P=S.path||(S.path={nodes:{},last:'',prova:{},prio:{}});
  // passi tolti dalla riparazione di v0.89.1 (repairTor in percorso.js): si cancellano prima di leggere il server, che terrebbe lo stato più alto
@@ -605,6 +750,14 @@ const okDates=o=>Object.fromEntries(Object.entries(o&&typeof o==='object'?o:{}).
 
 // Ripasso (fase 2): S.rev {chiave: {i, due, t, u}} ↔ review_items. Vale il ripasso più recente (t ↔ ripassato_il), anche sul server.
 const RV_ID=/^[a-z]{1,2}\.[a-z0-9._-]{1,100}$/;
+/**
+ * Calendario del ripasso S.rev ↔ review_items (invio a blocchi di 500; una voce ripassata di nuovo nel frattempo resta da inviare).
+ * @param {object} sb client Supabase
+ * @param {string} uid id dell'utente
+ * @param {boolean} full true = legge anche il server
+ * @returns {Promise<void>} scrive S.rev e localStorage 'dextera-v1'
+ * @throws errore di Supabase (sync lo trasforma in avviso)
+ */
 async function syncRipasso(sb,uid,full){
  const R=S.rev||(S.rev={});
  if(full){
@@ -655,6 +808,13 @@ async function syncRisposte(sb,uid,full){
 // (righe per persona, galassia e satellite; vale il primo «visto»: sul server non si modificano). Servono alla frequenza per l'attestato.
 const VS_ID=/^[a-z0-9-]{1,40}$/;
 export const VISTI_SQL='supabase/migrations/20270215090000_dextera_visti.sql';
+/**
+ * @param {object} sb client Supabase
+ * @param {string} uid id dell'utente
+ * @param {boolean} full true = copia anche le righe del server che mancano qui
+ * @returns {Promise<void>} invia a dextera_visti i «visti» senza s (ignora i doppioni) e li segna s:1; scrive localStorage 'dextera-v1'
+ * @throws errore di Supabase (sync lo ignora)
+ */
 async function syncVisti(sb,uid,full){
  const V=S.visti||(S.visti={});let ch=false;
  if(full){
@@ -676,8 +836,17 @@ async function syncVisti(sb,uid,full){
 }
 
 /* ---------- riquadro Account nel profilo ---------- */
+/**
+ * @param {*} t testo qualsiasi (null e undefined = '')
+ * @returns {string} testo con & < > " ' sostituiti dalle entità HTML
+ */
 export const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hm=d=>d.toLocaleTimeString('it',{hour:'2-digit',minute:'2-digit'});
+/**
+ * HTML del riquadro Account delle Impostazioni: stato della sincronizzazione, messaggi e avvisi (testo sempre passato da esc), modulo
+ * della password e pulsanti (data-acc), oppure l'invito ad accedere. Nessun effetto.
+ * @returns {string} HTML ('' se Supabase non è configurato)
+ */
 export function accountHtml(){
  if(!configured)return '';
  const note=(A.err?`<p class="err">${esc(A.err)}</p>`:'')+(A.msg?`<p class="okm">${esc(A.msg)}</p>`:'')+(A.azzMsg?`<p class="note">${esc(A.azzMsg)}</p>`:'')+(A.warn?`<p class="note">${esc(A.warn)}</p>`:'')+(A.studioMissing&&A.studioMissing!==A.warn?`<p class="note">${esc(A.studioMissing)}</p>`:'')+(A.pxMissing&&A.pxMissing!==A.warn?`<p class="note">${esc(A.pxMissing)}</p>`:'');

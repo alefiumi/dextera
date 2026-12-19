@@ -30,7 +30,16 @@ export const SQL_AVVIO='supabase/migrations/20270116090000_dextera_enti_avvio.sq
 export const SQL_ACCESSO='supabase/migrations/20270115090000_dextera_enti_accesso.sql';
 export const SQL_VETRINA='supabase/migrations/20270118090000_dextera_enti_vetrina.sql';
 let H=null; // {V, $, esc, day, dt, status, say, errText, render, N, loadUser}
+/**
+ * Collega il modulo al gestionale: riceve gli aiuti di admin/admin.js e li passa a enti-ruoli.js e ente-cruscotto.js.
+ * @param {object} h {V, $, esc, day, dt, status, say, errText, render, N, loadUser}.
+ * @returns {void}
+ */
 export const initEnti=h=>{H=h;initRuoli(h,{E,pn,errT});initCruscotto(h,{pn});};
+/**
+ * @param {*} e Errore di una RPC.
+ * @returns {boolean} true se la funzione non c'è sul server (file SQL non applicato: PGRST202 o schema cache).
+ */
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 const HINT={dextera_ente_id:'Id non valido: da 2 a 30 caratteri tra lettere minuscole, numeri e trattini (per esempio «atm» o «aba2020»).',
  dextera_ente_doppio:'Esiste già un ente con questo id.',
@@ -38,15 +47,36 @@ const HINT={dextera_ente_id:'Id non valido: da 2 a 30 caratteri tra lettere minu
  dextera_ente_doppio_dato:'Sigla o dominio già usati da un altro ente.',dextera_ente_sigla:'La sigla non si cambia più: ci sono già ricevute con questa numerazione.',
  dextera_metodo:'Scegli come ha pagato.',dextera_data:'Data non valida (non nel futuro).',dextera_pagata:'Questa rata risulta già pagata: ricarica.',
  dextera_stato:'L\'iscrizione non è attiva.',dextera_trovata:'Rata non trovata: ricarica.',dextera_ente:'Dati dell\'ente non validi: controlla nome, posti (da 1 a 100000) e date (la fine non prima dell\'inizio).'};
+/**
+ * @param {*} e Errore di una RPC del marchio, dell'intestazione o dei pagamenti dell'ente.
+ * @returns {string} «Manca il file» del marchio (SQL_MARCHIO) oppure errT(e).
+ */
 const errM=e=>missing(e)?'Sul server manca il file '+SQL_MARCHIO+': l\'autore deve applicarlo dallo SQL Editor (dopo aver pubblicato l\'app 0.177.0).':errT(e);
+/**
+ * @param {*} e Errore di una RPC degli enti.
+ * @returns {string} Testo di HINT per l'hint dextera_*, «manca il file» SQL_ENTI, oppure H.errText(e).
+ */
 const errT=e=>HINT[e?.hint]||(missing(e)?'Sul server manca il file '+SQL_ENTI+': l\'autore deve applicarlo dallo SQL Editor di Supabase (dopo aver pubblicato l\'app 0.176.0).':H.errText(e));
 const e_=s=>H.esc(s);
+/**
+ * Stato della sezione Enti in H.V.en, creato vuoto alla prima chiamata.
+ * @returns {object} {list, classi, offerte, open, det, edit, find, err, missing, sub, …} (più logo, logoS, mdraft, app, ad, vista, paga della scheda aperta).
+ */
 const E=()=>H.V.en||(H.V.en={list:null,classi:[],offerte:[],open:null,det:null,edit:null,find:null,err:'',missing:false,sub:'gen'});
 const pn=id=>H.V.percorsi?.[id]||id;
 // persona dello staff: nome utente, nome e cognome o (solo per amministratori e segreteria) email
 const chi=s=>s.nome||s.email||'(senza nome utente)';
 // link d'ingresso: la cartella dell'app accanto a /admin/
+/**
+ * @param {string} c Codice dell'ente.
+ * @returns {string} Indirizzo assoluto …/?ente=<codice> dell'app.
+ */
 export const linkEnte=c=>new URL('../?ente='+encodeURIComponent(c),location.href).href;
+/**
+ * @param {string} text Testo da codificare (il link d'ingresso).
+ * @returns {string} SVG 160×160 del QR con aria-label.
+ * @throws {Error} Se js/qr.js non riesce a codificare (il chiamante lo intercetta).
+ */
 function qrSvg(text){
  const m=qr(text),n=m.length,q=4,w=n+2*q;let d='';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
@@ -54,6 +84,12 @@ function qrSvg(text){
 }
 
 /* ---------- dati ---------- */
+/**
+ * Legge l'elenco degli enti. Per lo staff dell'ente (non amministratore né segreteria) l'elenco è V.enteStaff e, con un solo ente, lo apre.
+ * Per amministratori e segreteria la RPC dextera_admin_enti dà enti, classi e offerte.
+ * @returns {Promise<void>}
+ * Effetti: E().list, classi, offerte, err, missing; H.render().
+ */
 export async function loadEnti(){
  const en=E(),V=H.V;
  if(V.enteStaff&&!V.segrOrAdmin){en.list=V.enteStaff.map(x=>({id:x.id,nome:x.nome,ruolo:x.ruolo}));if(!en.open&&en.list.length===1)await openEnte(en.list[0].id);H.render();return;}
@@ -62,6 +98,15 @@ export async function loadEnti(){
  en.err='';en.missing=false;en.list=data?.enti||[];en.classi=data?.classi||[];en.offerte=data?.offerte||[];
  H.render();
 }
+/**
+ * Apre la scheda di un ente: RPC dextera_ente_scheda e offerta (loadOfferta); per amministratori e segreteria anche dextera_admin_ente_app e
+ * dextera_admin_ente_vista. Poi carica i dati della parte aperta (casate, studenti, badge, archivio, classi, cruscotto, Struttura, Studia).
+ * Una risposta arrivata dopo l'apertura di un altro ente si scarta.
+ * @param {string} id Id dell'ente.
+ * @param {string} [sub] Parte della scheda da aprire; senza, 'gen' per lo staff dell'ente e 'dati' per gli altri (se cambia ente).
+ * @returns {Promise<void>}
+ * Effetti: azzera le bozze della scheda in E() (logo, mdraft, ad, paga…) e H.V.eofEdit; aggiorna posti e stato dell'ente nell'elenco; H.render().
+ */
 export async function openEnte(id,sub){
  const en=E();if(sub||en.open!==id)en.sub=sub||(solo()?'gen':'dati');en.open=id;en.det=null;en.find=null;en.logo=undefined;en.logoS=undefined;en.mdraft=null;en.paga=null;en.app=null;en.ad=null;en.vista=null;H.render();
  H.V.eofEdit=null;
@@ -86,12 +131,19 @@ export async function openEnte(id,sub){
  H.render();
 }
 // gli enti di cui chi entra è nello staff (dal rilascio D anche amministrazione, LDM, docente): [] se il file SQL non c'è
+/**
+ * @param {object} sb Client Supabase.
+ * @returns {Promise<Array<{id:string,nome:string,ruolo:string}>>} Risposta della RPC dextera_enti_staff_miei, [] in caso di errore.
+ */
 export async function entiStaffMiei(sb){
  const {data,error}=await sb.rpc('dextera_enti_staff_miei');
  return error||!Array.isArray(data)?[]:data;
 }
 
 /* ---------- disegno ---------- */
+/**
+ * @returns {boolean} true per chi lavora nell'ente senza essere amministratore o segreteria (vista con il menu dell'ente).
+ */
 const solo=()=>!!H.V.enteStaff&&!H.V.segrOrAdmin;
 /* v0.207.0 (scelte dell'autore del 16/12/2026): un solo elenco delle sezioni dell'ente, per ruolo e funzioni del contratto. Per chi lavora
    nell'ente le sezioni sono le voci del menu a sinistra (enteMenu); per amministratori e segreteria le linguette della scheda.
@@ -99,17 +151,38 @@ const solo=()=>!!H.V.enteStaff&&!H.V.segrOrAdmin;
    collaboratore: panoramica e studenti in sola lettura. Il server controlla comunque ogni funzione (private.ente_puo). */
 // v0.211.1: sel = galassia da aprire in Struttura (dai pulsanti dell'Universo dell'ente)
 // v0.212.0: Studia dell'ente (con la Struttura dell'ente per i nomi e le materie delle galassie)
+/**
+ * Apre Studia per le galassie dell'ente (H.V.stEnte) e, se manca, la Struttura dell'ente per nomi e materie.
+ * @param {string} id Id dell'ente.
+ * @returns {void}
+ */
 function loadStuEnte(id){const V=H.V;if(V.stEnte!==id){V.stEnte=id;V.st=null;}loadStudia();if(V.sxEnte!==id||!V.sx)loadStrEnte(id);}
+/**
+ * Carica la Struttura in modalità ente (H.V.sxEnte), facoltativamente con una galassia scelta (H.V.sxSel).
+ * @param {string} id Id dell'ente.
+ * @param {string} [sel] Galassia da aprire.
+ * @returns {void}
+ */
 function loadStrEnte(id,sel){const V=H.V;if(V.sxEnte!==id){V.sxEnte=id;V.sx=null;}if(sel){V.sxSel=sel;if(V.sx&&!V.sx.err){V.sx.sel=sel;V.sx.edit=null;}}loadStruttura();}
 /* v0.261.0 (chiesto dall'autore: «quella serie di etichette è brutta»): le parti della scheda dell'ente in quattro gruppi con il
    titolo, come piccole linguette senza emoji, invece di 14 pulsanti con l'icona su tre righe irregolari */
 const GRUPPI_SUB=[['Ente',['dati','gen','vista','marchio']],['Persone',['pers','stud','cls','cas','badge','priv']],['Vendite',['soldi','prod','vend']],['Contenuti',['str','stu','arc']]];
+/**
+ * @param {Array<[string,string]>} SUB Parti della scheda permesse [chiave, titolo].
+ * @param {string} sub Parte aperta.
+ * @returns {string} HTML delle linguette raggruppate (GRUPPI_SUB più «Altro»), con aria-pressed sulla parte aperta.
+ */
 function gruppiSub(SUB,sub){
  const by=new Map(SUB),usati=new Set(),esc=e_;
  const riga=(t,L)=>{const x=L.filter(k=>by.has(k));x.forEach(k=>usati.add(k));return x.length?`<div class="esg" role="group" aria-label="${esc(t)}"><span class="esgt" aria-hidden="true">${esc(t)}</span><span class="esgb">${x.map(k=>`<button type="button" data-a="esub" data-v="${k}" aria-pressed="${sub===k}">${esc(by.get(k))}</button>`).join('')}</span></div>`:'';};
  const righe=GRUPPI_SUB.map(([t,L])=>riga(t,L)).join('')+riga('Altro',SUB.map(x=>x[0]).filter(k=>!usati.has(k)));
  return `<nav class="esubs" aria-label="Parti della scheda dell'ente">${righe}</nav>`;
 }
+/**
+ * Parti della scheda dell'ente che chi guarda può aprire, per ruolo (mio_ruolo), permessi (puo) e voci nascoste dal super amministratore.
+ * @param {object} d Scheda dell'ente (dextera_ente_scheda).
+ * @returns {Array<[string,string,string]>} [chiave, icona, titolo].
+ */
 export function sezioniEnte(d){
  const adm=d?.mio_ruolo==='admin',ref=adm||d?.mio_ruolo==='referente',P=p=>puo(d,p),N=solo()?nascosteDi(H.V,d?.mio_ruolo):[];
   // v0.210.0: «gen» è il cruscotto (Panoramica); i dati dell'ente (codice, link, contratto) sono «dati»
@@ -122,11 +195,17 @@ export function sezioniEnte(d){
   ...(!S1&&(ref||P('offerta'))?[['vista','🌐','Cosa si vede']]:[]),...(adm?[['marchio','🎨','Marchio e app']]:[]),...(adm||d?.incassa&&P('pagamenti')?[['soldi','🧾','Incassi']]:[]),...(adm||P('pagamenti')?[['prod','🏷','Prodotti'],['vend','🎓','Offerte']]:[]),...(solo()?[['dati','🏢','Dati dell\'ente']]:[])].filter(x=>x[0]==='gen'||x[0]==='dati'||!N.includes(x[0]));
 }
 // menu di chi lavora nell'ente: i suoi enti e le sezioni di quello aperto (null finché l'elenco non c'è)
+/**
+ * @returns {{list:Array,open:string,nome:string,items:Array,sub:string}|null} Enti e sezioni dell'ente aperto per il menu laterale; null senza elenco.
+ */
 export function enteMenu(){
  const en=H.V.en;if(!en||!en.list)return null;
  const d=en.det&&!en.det.err&&en.det.id===en.open?en.det:null,items=d?sezioniEnte(d):[];
  return {list:en.list,open:en.open,nome:d?.nome||en.list.find(x=>x.id===en.open)?.nome||'',items,sub:items.some(x=>x[0]===en.sub)?en.sub:'gen'};
 }
+/**
+ * @returns {string} HTML della sezione: elenco degli enti con «＋ Nuovo ente» (non per lo staff dell'ente), modulo aperto e scheda dell'ente.
+ */
 export function entiHtml(){
  const V=H.V,en=E();
  const titolo=solo()?(en.list?.length===1?'Il mio ente':'I miei enti'):'Enti';
@@ -141,6 +220,10 @@ export function entiHtml(){
   ${en.list.length?`<ul class="list">${en.list.filter(x=>!inCestino('ente',x.id)).map(x=>`<li><button data-a="eopen" data-id="${e_(x.id)}" aria-current="${en.open===x.id}"><span><b>${e_(x.nome)}</b>${x.archiviato?' · archiviato':x.valido===false?' · contratto non attivo':''}<br><span class="small mut">${x.ruolo?e_(x.ruolo==='referente'?'Referente':'Collaboratore'):(x.percorsi||[]).map(p=>e_(pn(p))).join(', ')||'Nessuna galassia'}</span></span>${x.usati!=null?`<span class="small mut num">${H.N(x.usati)}${x.posti?' / '+H.N(x.posti):''} posti</span>`:''}</button></li>`).join('')}</ul>`:`<p class="mut">${solo()?'Non sei nello staff di nessun ente.':'Nessun ente.'}</p>`}
  </div>`}<div id="endet">${en.open?enteDet():solo()?'<div class="box"><h2>I miei enti</h2><p class="mut">Scegli l\'ente nel menu.</p></div>':''}</div></div>`;
 }
+/**
+ * @param {object} x Ente da modificare ({} = nuovo).
+ * @returns {string} HTML del modulo #eform: nome, id (solo nuovo), galassie comprate, posti, contratto, nota, archiviato.
+ */
 function enteForm(x){
  const V=H.V,sel=new Set(x.percorsi||[]);
  const perc=Object.entries(V.percorsi||{}).filter(([k])=>k!=='tutto');
@@ -157,6 +240,9 @@ function enteForm(x){
   ${x.id?`<label class="ck"><input type="checkbox" name="arch"${x.archiviato?' checked':''}> Archiviato (il codice non vale più e le galassie riservate non si vedono più)</label>`:''}
   <div class="row"><button class="btn acc">Salva</button><button type="button" class="btn" data-a="ecancel">Annulla</button></div></form>`;
 }
+/**
+ * @returns {string} HTML della scheda dell'ente aperto (E().det) con la parte scelta (E().sub); ogni parte compare solo con il suo permesso.
+ */
 function enteDet(){
  const V=H.V,en=E(),d=en.det;
  if(!d)return '<div class="box"><p class="mut">Carico…</p></div>';
@@ -209,6 +295,13 @@ function enteDet(){
  ${sub==='stud'?studentiHtml(d,P('leggi_studenti')):''}${sub==='badge'?badgeHtml(d,P('badge')):''}${sub==='priv'?privacyHtml(d,ref):''}${sub==='arc'?archivioHtml(d.id):''}
  ${sub==='vista'?(offertaManca(d.id)&&adm?vistaHtml(d):`<div class="box" aria-labelledby="eo-t"><h3 id="eo-t">${solo()?'🌌 Universo':'🌐 Cosa si vede'}</h3><p class="small mut">Le galassie dell'ente e a chi si offrono sul suo dominio e a chi ne fa parte: lo stesso menu dell'app madre. Valgono subito.${solo()&&P('contenuti')?' Per crearle o cambiarne il contenuto: <button class="btn" data-a="estr" data-v="uni">🧭 Apri la Struttura →</button>':''}${P('offerta')?'':funz(d,'offerta')?' Le cambia il referente, l\'LDM o l\'amministrazione di Dextera.':' Spenta nel contratto: la cambia l\'amministrazione di Dextera.'}</p>${offertaHtml(d.id,{puo:P('offerta'),dove:'ente',str:solo()&&P('contenuti')})}</div>`):''}${sub==='marchio'?marchioHtml(d)+appHtml(d):''}${sub==='soldi'?soldi:''}`;
 }
+/**
+ * @param {object} d Scheda dell'ente.
+ * @param {boolean} ref Può togliere membri (permesso 'studenti').
+ * @param {boolean} adm Amministratore o segreteria (vede le schede e collega classi e offerte).
+ * @param {Array} m Membri.
+ * @returns {string} HTML di membri, CSV, classi e offerte collegate.
+ */
 function personeHtml(d,ref,adm,m){
  return `<div class="box"><h3>Membri <span class="pill">${m.length}</span></h3>
   <p class="small mut">Posti: ${H.N(d.usati)} usati${d.posti?' su '+H.N(d.posti):' (senza limite)'}${d.posti&&d.usati>=d.posti?' · <b>finiti</b>':''}.</p>
@@ -226,8 +319,16 @@ function personeHtml(d,ref,adm,m){
 /* ---------- marchio, dominio, intestazione, pagamenti (v0.177.0) ---------- */
 const appNome=d=>d.marchio&&d.marchio.nome!==d.nome?d.marchio.nome:'';
 // testo leggibile sopra il colore (bianco o nero, il contrasto più alto): stesso calcolo di js/marchio.js
+/**
+ * @param {string} h Colore '#rrggbb'.
+ * @returns {number} Luminanza relativa (WCAG).
+ */
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];};
 const suAcc=h=>/^#[0-9a-f]{6}$/i.test(h||'')&&(lum(h)+0.05)/0.05>1.05/(lum(h)+0.05)?'#111111':'#ffffff';
+/**
+ * @param {object} d Scheda dell'ente (marchio, dominio).
+ * @returns {string} HTML del modulo #emarchf (nome dell'app, colori chiaro e scuro, loghi con la dimensione, dominio) con l'anteprima; usa la bozza E().mdraft.
+ */
 function marchioHtml(d){
  const en=E(),m=d.marchio||{},lg=en.logo!==undefined?en.logo:(m.logo||null),ls=en.logoS!==undefined?en.logoS:(m.logo_scuro||null),dr=en.mdraft||{};
  // dr: quanto scritto nel modulo prima di scegliere o togliere il logo (che ridisegna la scheda)
@@ -272,6 +373,11 @@ function marchioHtml(d){
    quella in uso ora, se non c'è) e della bozza. en.ad: bozza {src (canvas dell'immagine scelta), fsrc (favicon), icona, icona_m, favicon, sfondo,
    dim, ffondo, ftrasp, breve, senza, acc, accS, usa} finché non si salva. */
 const ICON_DIM=80;
+/**
+ * @param {object} d Scheda dell'ente.
+ * @returns {string} HTML del modulo #eappf: nome breve, icona, favicon, immagini della schermata d'accesso, «Nascondi con Dextera» e del caricamento,
+ * con le anteprime di salvato, bozza (E().ad) o in uso ora.
+ */
 function appHtml(d){
  const en=E(),a=en.app,T='📱 App installata e schermata d\'accesso';
  if(!a)return `<div class="box"><h3>${T}</h3><p class="mut">Carico…</p></div>`;
@@ -338,6 +444,10 @@ function appHtml(d){
  </div>`;
 }
 // immagine scelta → icone. Toglie i bordi trasparenti, la mette al centro di un quadrato col fondo
+/**
+ * @param {CanvasImageSource} img Immagine.
+ * @returns {number[]} [x, y, larghezza, altezza] della parte non trasparente (tutta l'immagine se non si leggono i pixel).
+ */
 function bordi(img){
  const w=img.width,h=img.height,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0);
  let d;try{d=x.getImageData(0,0,w,h).data;}catch(e){return [0,0,w,h];}
@@ -345,6 +455,14 @@ function bordi(img){
  for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(d[(y*w+i)*4+3]>16){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y;}
  return x1<0?[0,0,w,h]:[x0,y0,x1-x0+1,y1-y0+1];
 }
+/**
+ * @param {CanvasImageSource} img Immagine.
+ * @param {number} size Lato del quadrato in px.
+ * @param {number} frac Quota del lato occupata dall'immagine (0–1).
+ * @param {string|null} fondo Colore del fondo; null = trasparente.
+ * @param {boolean} [tondo] Fondo con gli angoli arrotondati.
+ * @returns {HTMLCanvasElement} Immagine senza bordi trasparenti, centrata.
+ */
 function quadrato(img,size,frac,fondo,tondo){
  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.imageSmoothingQuality='high';
  if(fondo){x.fillStyle=fondo;if(tondo){const r=size*0.22;x.beginPath();x.roundRect(0,0,size,size,r);x.fill();}else x.fillRect(0,0,size,size);}
@@ -352,8 +470,20 @@ function quadrato(img,size,frac,fondo,tondo){
  x.drawImage(img,sx,sy,sw,sh,(size-dw)/2,(size-dh)/2,dw,dh);
  return c;
 }
+/**
+ * @param {HTMLCanvasElement} c Canvas.
+ * @param {number} max Lunghezza massima dell'indirizzo data:.
+ * @returns {string} PNG, o JPEG 0,9 / 0,75 se il PNG è troppo lungo.
+ * @throws {Error} Se è troppo pesante anche in JPEG 0,75.
+ */
 const comeDato=(c,max)=>{let u=c.toDataURL('image/png');if(u.length>max)u=c.toDataURL('image/jpeg',0.9);if(u.length>max)u=c.toDataURL('image/jpeg',0.75);
  if(u.length>max)throw new Error('immagine troppo pesante anche ridotta');return u;};
+/**
+ * Prepara le icone della bozza: icona 512 sul fondo, icona maskable (immagine al massimo al 56%) e favicon 64×64.
+ * @param {object} b Bozza E().ad (src, fsrc, sfondo, dim, ffondo, ftrasp).
+ * @returns {object} La stessa bozza con icona, icona_m, favicon.
+ * @throws {Error} Da comeDato() se un'immagine è troppo pesante.
+ */
 function iconeDa(b){
  if(b.src){const s=b.sfondo||'#ffffff',f=(b.dim||ICON_DIM)/100;
   b.icona=comeDato(quadrato(b.src,512,f,s),380000);
@@ -362,9 +492,19 @@ function iconeDa(b){
  if(b.fsrc){const c=quadrato(b.fsrc,64,b.ftrasp?1:0.8,b.ftrasp?null:(b.ffondo||'#0f766e'),true);b.favicon=c.toDataURL('image/png');}
  return b;
 }
+/**
+ * Copia nella bozza E().ad i campi del modulo #eappf, prima di ridisegnare la scheda.
+ * @returns {void}
+ */
 const bozzaApp=()=>{const f=H.$('eappf');if(!f)return;const F=f.elements,b=E().ad||(E().ad={});
  b.breve=F.breve.value;b.senza=F.senza.checked;b.neutro=F.neutro.checked;if(F.usa&&F.usa.value)b.usa=F.usa.value;if(F.sfondo&&b.src)b.sfondo=F.sfondo.value;if(F.dim)b.dim=+F.dim.value;
  if(F.ffondo)b.ffondo=F.ffondo.value;if(F.ftrasp)b.ftrasp=F.ftrasp.checked;};
+/**
+ * Salva app installata e accesso con la RPC dextera_admin_ente_app_salva (solo i campi cambiati della bozza).
+ * @param {HTMLFormElement} f Modulo #eappf.
+ * @returns {Promise<void>}
+ * Effetti: E().app, azzera E().ad; H.render(); avvisa se il server non conosce avvio_neutro (file SQL_AVVIO mancante).
+ */
 async function salvaApp(f){
  const en=E(),F=f.elements,b=en.ad||{},p={breve:F.breve.value.trim(),senza_dextera:F.senza.checked};
  // spunta del caricamento: si manda solo se cambiata. Senza il file 20270116090000 il server ignora la chiave: lo si dice dopo il salvataggio
@@ -381,6 +521,10 @@ async function salvaApp(f){
  H.say('App e accesso salvati: chi apre il dominio dell\'ente vede nome e icona nuovi (chi l\'ha già installata quando il browser ricontrolla).');
 }
 /* ---------- cosa si vede: galassie gratuite e vetrina (v0.192.0, docs/universo.md sezione 6) ---------- */
+/**
+ * @param {object} d Scheda dell'ente.
+ * @returns {string} HTML del modulo #evistaf «Cosa si vede» (galassie gratuite, vetrina, senza account) dalla vecchia vista E().vista.
+ */
 function vistaHtml(d){
  const v=E().vista,T='🌐 Cosa si vede';
  if(!v)return `<div class="box"><h3>${T}</h3><p class="mut">Carico…</p></div>`;
@@ -399,6 +543,12 @@ function vistaHtml(d){
    <div class="row"><button class="btn acc">Salva cosa si vede</button></div>
   </form></div>`;
 }
+/**
+ * Salva galassie gratuite e vetrina con la RPC dextera_admin_ente_vista_salva (amministratori e segreteria).
+ * @param {HTMLFormElement} f Modulo #evistaf.
+ * @returns {Promise<void>}
+ * Effetti: E().vista; H.render().
+ */
 async function salvaVista(f){
  const en=E(),F=f.elements,val=n=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(i=>i.value);
  const p={gratis:val('gratis'),gratis_ospiti:F.gratis_ospiti.checked,vetrina:F.vetrina.checked,vetrina_ospiti:F.vetrina_ospiti.checked,vetrina_percorsi:val('vetr')};
@@ -408,6 +558,10 @@ async function salvaVista(f){
  if(error){H.status(missing(error)?'Sul server manca il file '+SQL_VETRINA+'.':error.hint==='dextera_ente_vista'?'Dati non validi.':errT(error),true);return;}
  en.vista=data||{};H.render();H.say('Salvato: chi apre l\'app la vede così alla prossima apertura con la rete.');
 }
+/**
+ * @param {object} d Scheda dell'ente (intestazione, sigla, incassa).
+ * @returns {string} HTML del modulo #eintf «Intestazione e incassi» con «Ricevuta di prova».
+ */
 function intestHtml(d){
  const i=d.intestazione||{};
  return `<div class="box" aria-labelledby="ei-t"><h3 id="ei-t">🧾 Intestazione e incassi</h3>
@@ -425,6 +579,11 @@ function intestHtml(d){
 const bozzaMarchio=()=>{const f=H.$('emarchf');if(!f)return;const F=f.elements;E().mdraft={app_nome:F.app_nome.value,colore:F.colore.value,nocol:F.nocol.checked,
  colore_scuro:F.colore_scuro.value,auto:F.auto.checked,scala:F.scala?+F.scala.value:100,scalas:F.scalas?+F.scalas.value:100,dominio:F.dominio.value};};
 const day=x=>x?e_(H.day(String(x).slice(0,10))):'—';
+/**
+ * @param {object} d Scheda dell'ente con le rate delle sue offerte.
+ * @param {boolean} ref Può registrare i pagamenti (permesso 'pagamenti').
+ * @returns {string} HTML delle rate da pagare e pagate, con il modulo di pagamento (#epagaf) e le ricevute.
+ */
 function rateHtml(d,ref){
  const en=E(),r=d.rate||[],da=r.filter(x=>!x.pagata_il),pg=r.filter(x=>x.pagata_il);
  const riga=x=>`<tr><th scope="row">${e_(x.persona)}</th><td>${e_(x.offerta)}${x.tot>1?` <span class="small mut">rata ${x.n} di ${x.tot}</span>`:''}</td><td class="n">${euro(x.importo_cent)}</td>
@@ -451,6 +610,11 @@ async function leggiAccesso(file){
  let u=c.toDataURL('image/png');if(u.length>150000)u=c.toDataURL('image/webp',0.85);if(u.length>150000)u=c.toDataURL('image/jpeg',0.8);
  if(u.length>190000)throw new Error('immagine troppo pesante anche ridotta');return u;
 }
+/**
+ * @param {File} file Immagine scelta.
+ * @returns {Promise<string>} Logo ridotto a 256 px come data: PNG (WebP o JPEG se troppo pesante).
+ * @throws {Error} Se resta oltre 190000 caratteri.
+ */
 async function leggiLogo(file){
  const img=await createImageBitmap(file),k=Math.min(1,256/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
@@ -458,6 +622,12 @@ async function leggiLogo(file){
  if(u.length>190000)throw new Error('logo troppo pesante anche ridotto');
  return u;
 }
+/**
+ * Cambi nei moduli della scheda: colori e dimensioni del marchio (anteprima dal vivo), fondo e dimensione delle icone, immagini scelte per
+ * icona, favicon, accesso e loghi (lette, ridotte e messe nella bozza).
+ * @param {HTMLElement} t Elemento cambiato.
+ * @returns {boolean} true se l'evento è di questo modulo.
+ */
 export function entiChange(t){
  if(ruoliChange(t))return true;
  // scegliere un colore toglie «Senza colore» (prima restava spuntata e il colore non si salvava)
@@ -481,12 +651,23 @@ export function entiChange(t){
  leggiLogo(f).then(u=>{bozzaMarchio();E()[neg?'logoS':'logo']=u;H.render();H.say((neg?'Logo negativo pronto':'Logo pronto')+': «Salva marchio e dominio» per tenerlo.');}).catch(e=>H.status('Logo non letto: '+(e.message||e)+'.',true));
  return true;
 }
+/**
+ * Salva marchio, dominio o intestazione con la RPC dextera_admin_ente_dati, poi ricarica l'elenco.
+ * @param {object} p Campi da salvare.
+ * @param {string} ok Messaggio di riuscita.
+ * @returns {Promise<void>}
+ * Effetti: E().det, azzera loghi e bozza del marchio; H.render().
+ */
 async function salvaDati(p,ok){
  const en=E();H.say('Salvo…');
  const {data,error}=await H.V.sb.rpc('dextera_admin_ente_dati',{p_ente:en.open,p});
  if(error){H.status(errM(error),true);return;}
  en.det=data;en.logo=undefined;en.logoS=undefined;en.mdraft=null;H.render();H.say(ok);loadEnti();
 }
+/**
+ * @param {object} d Ente aperto.
+ * @returns {string} HTML del modulo #ecollf per collegare all'ente una classe o un'offerta ('' se non ce ne sono da collegare).
+ */
 function collegaHtml(d){
  const en=E(),cl=en.classi.filter(c=>c.ente!==d.id),of=en.offerte.filter(o=>o.ente!==d.id);
  if(!cl.length&&!of.length)return '';
@@ -498,6 +679,11 @@ function collegaHtml(d){
 }
 
 /* ---------- azioni ---------- */
+/**
+ * Crea o modifica un ente con la RPC dextera_admin_ente_salva (conferma se nessuna galassia o se si archivia), poi riapre la scheda.
+ * @param {HTMLFormElement} f Modulo #eform.
+ * @returns {Promise<void>}
+ */
 async function salva(f){
  const en=E(),x=en.edit||{},F=f.elements;
  const posti=F.posti.value.trim(),p={id:x.id||F.id.value.trim(),nome:F.nome.value.trim(),posti:posti?Number(posti):null,dal:F.dal.value||null,al:F.al.value||null,
@@ -509,6 +695,10 @@ async function salva(f){
  if(error){H.status(errT(error),true);return;}
  en.edit=null;await loadEnti();await openEnte(data?.id||p.id);H.say(p.nuovo?'Ente creato: il codice è '+(data?.codice||'')+'.':'Ente salvato.');
 }
+/**
+ * Scarica il CSV dei membri dell'ente aperto (punto e virgola, BOM); l'email solo se il server l'ha data.
+ * @returns {void}
+ */
 function csv(){
  const d=E().det;if(!d)return;
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -516,6 +706,12 @@ function csv(){
  const rows=[['nome utente','nome e cognome',...(em?['email']:[]),'entrato il','via','xp','ultima attività'].map(q).join(';'),...(d.membri||[]).map(x=>[x.nome,x.nome_vero,...(em?[x.email]:[]),String(x.entrato_il||'').slice(0,10),x.via,x.xp,x.ultimo].map(q).join(';'))];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\n')],{type:'text/csv'}));a.download=`ente-${d.id}-membri.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
+/**
+ * Invio dei moduli della sezione: offerta e ruoli (moduli collegati), ente, ricerca di persone (RPC dextera_admin_cerca), collegamento,
+ * marchio, intestazione, pagamento, app e accesso, cosa si vede.
+ * @param {HTMLFormElement} f Modulo inviato.
+ * @returns {boolean} true se il modulo è di questo modulo (il chiamante fa preventDefault).
+ */
 export function entiSubmit(f){
  if(offertaSubmit(f))return true;
  if(ruoliSubmit(f))return true;
@@ -540,6 +736,12 @@ export function entiSubmit(f){
  if(id==='evistaf'){salvaVista(f);return true;}
  return false;
 }
+/**
+ * Registra il pagamento di una rata di un'offerta dell'ente con la RPC dextera_ente_rata_paga (referente con il permesso dei pagamenti).
+ * @param {HTMLFormElement} f Modulo #epagaf (data-id della rata, data, metodo, rif).
+ * @returns {Promise<void>}
+ * Effetti: E().det dalla risposta, E().paga; H.render(); annuncia il numero della ricevuta.
+ */
 async function paga(f){
  const en=E(),b=f.querySelector('button.acc');b.disabled=true;H.say('Registro…');
  const {data,error}=await H.V.sb.rpc('dextera_ente_rata_paga',{p_rata:f.dataset.id,p_data:f.data.value,p_metodo:f.metodo.value,p_riferimento:f.rif.value.trim()||null});
@@ -547,11 +749,26 @@ async function paga(f){
  const x=(data?.rate||[]).find(r=>r.id===f.dataset.id);
  en.det=data;en.paga=null;H.render();H.say('Pagamento registrato'+(x?.ricevuta?': ricevuta '+x.ricevuta.numero+'.':'.'));
 }
+/**
+ * Collega o scollega una classe o un'offerta con la RPC dextera_admin_ente_collega, poi ricarica elenco e scheda.
+ * @param {'classe'|'offerta'} t Tipo.
+ * @param {string} x Id.
+ * @param {string|null} ente Ente; null scollega.
+ * @returns {Promise<void>}
+ */
 async function coll(t,x,ente){
  const {error}=await H.V.sb.rpc('dextera_admin_ente_collega',{p_tipo:t,p_id:x,p_ente:ente||null});
  if(error){H.status(errT(error),true);return;}
  const en=E(),o=E().open;await loadEnti();await openEnte(o);H.say(ente?'Collegata all\'ente.':'Scollegata dall\'ente.');
 }
+/**
+ * Clic con data-a della sezione Enti (prefissi 'ex' ai ruoli, 'eo…' all'offerta): apri, nuovo, modifica, parti della scheda, copia, codice
+ * nuovo (RPC dextera_admin_ente_codice), membri (dextera_admin_ente_membro), staff (dextera_admin_ente_staff), scollega, CSV, loghi, icone,
+ * immagini dell'accesso, pagamenti, ricevute e ricevuta di prova.
+ * @param {string} a Azione.
+ * @param {HTMLElement} b Elemento cliccato.
+ * @returns {Promise<boolean>} true se l'azione è stata gestita.
+ */
 export async function entiClick(a,b){
  const en=E(),V=H.V;
  if(/^ex/.test(a))return ruoliClick(a,b);

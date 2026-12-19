@@ -1552,7 +1552,7 @@
      "valore": [
       "600.000",
       "6.000",
-      "60.000",
+      "600",
       "6.000.000"
      ],
      "fonte": "AI",
@@ -1564,7 +1564,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Usare × 1.000 come per la lunghezza.",
+     "valore": "Usare × 1.000 come per la lunghezza (600); fare solo due gradini da 100 invece di tre (6.000); moltiplicare per 1.000.000 il 6 invece di 0,6, perdendo la virgola (6.000.000).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1585,7 +1585,7 @@
      "valore": [
       "1.800",
       "180",
-      "18.000",
+      "1.800.000",
       "18"
      ],
      "fonte": "AI",
@@ -1597,7 +1597,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Dimenticare che 1 dm³ = 1 litro.",
+     "valore": "Usare × 100 come per le superfici (180); convertire in cm³, cioè millilitri, invece che in litri (1.800.000); fare un solo gradino × 10 come per le lunghezze (18).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1617,9 +1617,9 @@
     "opzioni": {
      "valore": [
       "35",
-      "40",
-      "28",
-      "56"
+      "5,6",
+      "20",
+      "140"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -1630,7 +1630,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Impostare la proporzione al contrario (4 × 14 / 10).",
+     "valore": "Impostare la proporzione al contrario, 4 × 14 / 10 (5,6); ragionare per differenza: 14 cm sono 10 cm in più, quindi 10 + 10 km (20); moltiplicare 10 × 14 dimenticando di dividere per 4 (140).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2370,9 +2370,9 @@
     "opzioni": {
      "valore": [
       "Impossibile",
-      "0",
-      "1",
-      "Indeterminata"
+      "x = −1",
+      "Indeterminata",
+      "x = −1/4"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -2383,7 +2383,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Confondere impossibile e indeterminata.",
+     "valore": "Leggere 0x = −1 come x = −1; confondere impossibile e indeterminata; portare 2x dall'altra parte senza cambiare segno (4x = −1, x = −1/4).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2464,9 +2464,9 @@
     "opzioni": {
      "valore": [
       "3",
-      "−3",
+      "6",
       "4",
-      "7"
+      "Impossibile"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -2477,7 +2477,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Pensare che (x + 1)² = x² + 1.",
+     "valore": "Pensare che (x + 1)² = x² + 1: si arriva a 1 = 7 e la si crede impossibile; dimenticare il 2 del doppio prodotto (x + 1 = 7, x = 6); sbagliare il segno spostando l'1 (2x = 8, x = 4).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2499,7 +2499,7 @@
       "8",
       "16",
       "10",
-      "4"
+      "−8"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -2510,7 +2510,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Fermarsi a 2xy = 16.",
+     "valore": "Fermarsi a 2xy = 16 (16); dimezzare x² + y² (10); sviluppare (x − y)² con + 2xy invece di − 2xy (−8).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2839,9 +2839,9 @@
     "opzioni": {
      "valore": [
       "6",
-      "4",
-      "8",
-      "12"
+      "14",
+      "12",
+      "4"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -2852,7 +2852,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Calcolare l'età della figlia invece degli anni da aspettare.",
+     "valore": "Rispondere con l'età della figlia fra 6 anni (14); fermarsi a 2x = 12 (12); far invecchiare solo la figlia, 36 = 3(8 + x) (4).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3751,7 +3751,7 @@
       "400",
       "500",
       "223",
-      "300"
+      "154"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3762,7 +3762,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Dividere 600 per il prezzo di vendita.",
+     "valore": "Dividere 600 per il costo del cono (500) o per il prezzo di vendita (223) invece che per il margine; sommare costo e prezzo invece di sottrarli, 600 : 3,90 (154).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3784,7 +3784,7 @@
       "70 €",
       "56 €",
       "105 €",
-      "75 €"
+      "80,50 €"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3795,7 +3795,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Applicare 1,50 € a tutti i 70 m³.",
+     "valore": "Applicare 0,80 € a tutti i 70 m³ (56 €) o 1,50 € a tutti (105 €); usare la media semplice delle due tariffe, 1,15 € × 70 (80,50 €).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3816,7 +3816,7 @@
      "valore": [
       "8 €",
       "6,50 €",
-      "7,25 €",
+      "6,75 €",
       "9,50 €"
      ],
      "fonte": "AI",
@@ -3828,7 +3828,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Non contare la frazione di ora.",
+     "valore": "Non contare la frazione di ora (6,50 €); pagare i 10 minuti in proporzione invece che come un'ora intera (6,75 €); contare la prima ora anche fra le successive, 2 + 5 × 1,50 (9,50 €).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3848,8 +3848,8 @@
     "opzioni": {
      "valore": [
       "Più di 300",
+      "Meno di 300",
       "Più di 150",
-      "Più di 225",
       "Più di 600"
      ],
      "fonte": "AI",
@@ -3857,6 +3857,11 @@
     },
     "spiegazione": {
      "valore": "Costi uguali quando 150 + 0,40n = 90 + 0,60n: 60 = 0,20n, n = 300. Sopra le 300 copie la prima costa meno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire la conclusione: sotto le 300 copie conviene la seconda (Meno di 300); dividere 60 per 0,40 invece che per la differenza 0,20 (Più di 150); sbagliare la differenza dei prezzi, 0,10 invece di 0,20 (Più di 600).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3876,8 +3881,8 @@
     "opzioni": {
      "valore": [
       "25%",
-      "30%",
       "33%",
+      "75%",
       "10%"
      ],
      "fonte": "AI",
@@ -3889,7 +3894,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Calcolare 100 su 300 (33%).",
+     "valore": "Calcolare 100 su 300 invece che su 400 (33%); prendere il rapporto 300 su 400 come risparmio (75%); leggere i 10 € risparmiati a lezione come 10% (10%).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3944,7 +3949,7 @@
       "20",
       "12",
       "14",
-      "18"
+      "9"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3955,7 +3960,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Coprire solo il banco (90 : 8).",
+     "valore": "Coprire solo il banco, 90 : 8 arrotondato (12); dividere 160 per il prezzo invece che per il margine (14); contare solo il guadagno, 70 : 8 arrotondato (9).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -4142,7 +4147,7 @@
       "15",
       "30",
       "36",
-      "12"
+      "21"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -4153,7 +4158,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Contare 6 × 5 = 30.",
+     "valore": "Contare 6 × 5 = 30 senza dividere per 2 (30); contare 6 × 6 (36); includere anche la stretta di mano con sé stessi, 6 × 7 : 2 (21).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -4208,7 +4213,7 @@
       "420",
       "400",
       "820",
-      "440"
+      "840"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -4219,7 +4224,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Contare 40 addendi.",
+     "valore": "Usare 20 × 20 (400); sommare tutti i numeri da 1 a 40 (820); contare 40 addendi invece di 20 (840).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -4272,9 +4277,9 @@
     "opzioni": {
      "valore": [
       "360",
-      "300",
+      "375",
       "390",
-      "330"
+      "720"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -4285,7 +4290,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Sbagliare l'ultima fila (10 + 15 × 2).",
+     "valore": "Sbagliare l'ultima fila, 10 + 15 × 2 = 40 (375); aggiungere 2 poltrone anche alla prima fila (390); dimenticare di dividere per 2 (720).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -4334,8 +4339,8 @@
      "valore": [
       "20",
       "21",
-      "15",
-      "30"
+      "14",
+      "15"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -4346,7 +4351,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Fermarsi a n = 21 per approssimazione.",
+     "valore": "Usare n × (n − 1) : 2 come nelle partite (21); dimenticare di dividere per 2, n × (n + 1) = 210 (14); approssimare la somma con n² = 210 (15).",
      "fonte": "AI",
      "stato": "da verificare"
     }

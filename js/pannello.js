@@ -9,7 +9,7 @@ import {app,S} from './state.js';
 import * as P from './percorso.js';
 import {online} from './account.js';
 import {vetrinaCorta,vetrinaAzione} from './vetrina.js';
-import {vetrinaNascosta,loadNegozioConf} from './negozio.js';
+import {vetrinaNascosta,loadNegozioConf} from './negozio-dati.js';
 import {tourOpen} from './guida.js';
 import {esc} from './studia-testo.js';
 import {vociPannello,VETRINA_MAX} from './pannello-logica.js';

@@ -1,6 +1,6 @@
 # Pannello delle galassie e negozio: piano del codice
 
-Scritto il 19/12/2026. **Stato**: piano approvato dall'autore il 19/12/2026 (proposte 1, 3 e 4 così; la 2 cambiata: alla prima apertura resta l'elenco delle galassie di oggi, saltato con una sola galassia possibile); fase 1 fatta come v0.270.0 (vedi «Pannello delle galassie» in `CLAUDE.md`), fase 2 da fare. Decisioni dell'autore con la revisione pedagogica: specifica, sezione 7, «Pannello delle galassie e negozio
+Scritto il 19/12/2026. **Stato**: piano approvato dall'autore il 19/12/2026 (proposte 1, 3 e 4 così; la 2 cambiata: alla prima apertura resta l'elenco delle galassie di oggi, saltato con una sola galassia possibile); fase 1 fatta come v0.270.0 (vedi «Pannello delle galassie» in `CLAUDE.md`), fase 2 fatta come v0.271.0 (vedi «Negozio» in `CLAUDE.md`; file SQL `20270301090000_dextera_negozio.sql`, non più `20270229…`). Decisioni dell'autore con la revisione pedagogica: specifica, sezione 7, «Pannello delle galassie e negozio
 (deciso il 19/12/2026)». Due fasi, una versione per fase: **fase 1 = v0.270.0**, **fase 2 = v0.271.0**. La fase 3 (prodotti di Dextera
 nel negozio dell'ente e viceversa, con il contratto da promotore) **non si fa**: aspetta il controllo su Stripe Connect e la decisione
 sul contratto.

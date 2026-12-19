@@ -1,70 +1,42 @@
-/* Negozio (v0.270.0, docs/pannello-negozio/piano.md).
-   Fase 1: impostazioni del negozio dove ci si trova (vetrina nascosta per l'ente o per una classe dello studente) e la pagina del negozio,
-   che per ora mostra la vetrina intera delle galassie a pagamento o su iscrizione. Nella fase 2 diventa il negozio con le sezioni.
-   Il negozio dove ci si trova: quello dell'ente sul suo dominio, altrimenti quello dell'ente della galassia aperta, altrimenti Dextera.
-   Impostazioni dal server (dextera_negozio_conf, file 20270228090000_dextera_pannello.sql), anche senza account; copia in «dextera-negozio»
-   per l'uso offline. Senza il file SQL la vetrina si vede sempre, come prima. */
-import {account as A,online} from './account.js';
-import {EN,enteAttivo} from './enti.js';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
-import {vetrinaHtml,vetrinaAzione} from './vetrina.js';
+/* Pagina del negozio (scheda nascosta «shop», a tutto schermo come le Impostazioni; v0.270.0 fase 1, v0.271.0 fase 2;
+   docs/pannello-negozio/piano.md). Negozio = che cosa posso avere.
+   Fase 2: sezioni fisse Corsi, Pacchetti di giochi, Materiali, Altro (js/negozio-logica.js), con i prodotti del negozio dove ci si trova
+   (js/negozio-dati.js); una sezione vuota non si vede, una sezione nascosta dal gestionale neppure. Le galassie in vetrina senza un prodotto
+   del negozio stanno in Corsi. Acquisti e richieste d'iscrizione con i flussi di sempre (js/vetrina.js → js/acquisti.js, Impostazioni →
+   Iscrizioni e pagamenti con Stripe, PayPal, Satispay, bonifico). Senza il file SQL della fase 2: la vetrina intera delle galassie (fase 1). */
+import {account} from './account.js';
+import * as P from './percorso.js';
+import {vetrinaHtml,vetrinaAzione,vcardHtml,prodottoHtml,vetrinaPrezzi} from './vetrina.js';
+import {prodottiNegozio,sezioniNascoste,loadNegozio} from './negozio-dati.js';
+import {sezioniNegozio,galassieSenzaProdotto} from './negozio-logica.js';
 import {dexImg} from './dex.js';
 import {esc} from './studia-testo.js';
 import {$} from './util.js';
+export {negozioEnte,vetrinaNascosta,loadNegozio,loadNegozioConf} from './negozio-dati.js';
 
-const KEY='dextera-negozio';
-// c: {<negozio>: {vetrina_nascosta, sezioni_nascoste, uid}}; t: quando si è letto per ogni negozio
-const NG={c:{},t:{},loading:null};
-try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'&&o.c&&typeof o.c==='object')NG.c=o.c;}catch(e){}
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({c:NG.c}));}catch(e){}};
-
-/**
- * Ente del negozio dove ci si trova.
- * @returns {string|null} id dell'ente, null = negozio di Dextera
- */
-export function negozioEnte(){return EN.dom?.id||enteAttivo()||null;}
-const chiave=()=>(negozioEnte()||'dextera')+'|'+(A.user?.id||'');
-
-/**
- * La vetrina del pannello è nascosta nel negozio dove ci si trova (per l'ente o per una classe dello studente)?
- * @returns {boolean}
- */
-export function vetrinaNascosta(){return !!NG.c[chiave()]?.vetrina_nascosta;}
-
-/**
- * Legge dal server le impostazioni del negozio dove ci si trova (al massimo ogni 2 minuti, solo con la rete).
- * @param {boolean} [force] rilegge anche se la copia è recente
- * @returns {Promise<boolean>} true se qualcosa è cambiato
- */
-export async function loadNegozioConf(force){
- const k=chiave();
- if(!online()||(!force&&NG.t[k]&&Date.now()-NG.t[k]<120000))return false;
- if(NG.loading)return NG.loading;
- NG.loading=(async()=>{try{
-  const ente=negozioEnte();let d;
-  if(A.sb){const {data,error}=await A.sb.rpc('dextera_negozio_conf',{p_ente:ente});if(error)throw error;d=data;}
-  else{if(!SUPABASE_URL||!SUPABASE_KEY)return false;const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/dextera_negozio_conf',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_ente:ente})});if(!r.ok)throw new Error(String(r.status));d=await r.json();}
-  NG.t[k]=Date.now();
-  const nuovo={vetrina_nascosta:!!d?.vetrina_nascosta,sezioni_nascoste:Array.isArray(d?.sezioni_nascoste)?d.sezioni_nascoste:[]};
-  const prima=JSON.stringify(NG.c[k]||null);NG.c[k]=nuovo;store();return JSON.stringify(nuovo)!==prima;
- }catch(e){NG.t[k]=Date.now();return false;}finally{NG.loading=null;}})(); // senza il file SQL: niente impostazioni, vetrina visibile
- return NG.loading;
-}
-
-/* ---------- pagina del negozio (scheda nascosta «shop», a tutto schermo come le Impostazioni) ---------- */
 let H={setTab:()=>{}};
 /** @param {{setTab:Function}} h funzioni di ui.js (niente import circolari) */
 export const setNegozioHooks=h=>{H={...H,...h};};
 
+function corpo(){
+ const PN=prodottiNegozio(),acc=!!account.user;
+ if(!PN){const v=vetrinaHtml();return v||'<p class="mut shopvuoto">Per ora qui non c\'è niente da acquistare.</p>';} // fase 1 (senza il file SQL della fase 2)
+ const G=galassieSenzaProdotto(P.vetrinaCat(),PN),S=sezioniNegozio(PN,sezioniNascoste(),G);
+ if(!S.length)return '<p class="mut shopvuoto">Per ora qui non c\'è niente da acquistare.</p>';
+ if(G.length)vetrinaPrezzi(acc);
+ return S.map(s=>`<section class="shsez" aria-labelledby="shs-${s.id}"><h3 id="shs-${s.id}"><span aria-hidden="true">${s.ic}</span> ${esc(s.nome)}</h3>${s.sotto?`<p class="mut shsotto">${esc(s.sotto)}</p>`:''}
+  ${s.prodotti.map(p=>prodottoHtml(p,acc)).join('')}${s.galassie.map(g=>vcardHtml(g,acc)).join('')}</section>`).join('');
+}
+
 /** Disegna la pagina del negozio in #panel. */
 export function renderShop(){
- const nome=window.dexMarchioAttivo?.()?.nome||'Dextera',v=vetrinaHtml();
+ const nome=window.dexMarchioAttivo?.()?.nome||'Dextera';
  $('panel').innerHTML=`<div class="path pv-studio shop"><div class="card info studio"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">${esc(nome)}</div><h2 id="shoph" tabindex="-1">🛍 Negozio</h2></div></div>
-  <p class="mut">Che cosa puoi avere: corsi a pagamento o su iscrizione. Gli acquisti e le richieste d'iscrizione restano in ⚙️ Impostazioni → Iscrizioni e pagamenti.</p>
-  ${v||'<p class="mut shopvuoto">Per ora qui non c\'è niente da acquistare.</p>'}
+  <p class="mut">Che cosa puoi avere: corsi, giochi e materiali. Gli acquisti e le richieste d'iscrizione li ritrovi in ⚙️ Impostazioni → Iscrizioni e pagamenti.</p>
+  <div class="shcorpo">${corpo()}</div>
   <button class="btn alt" data-p="shopx">‹ Torna alla galassia</button></div></div>`;
  try{$('shoph').focus({preventScroll:true});}catch(e){}
- loadNegozioConf().catch(()=>{});
+ loadNegozio().then(c=>{const b=document.querySelector('#panel .shop .shcorpo');if(c&&b)b.innerHTML=corpo();}).catch(()=>{});
 }
 /** Clic nella pagina del negozio. @param {MouseEvent} e */
 export function shopClick(e){

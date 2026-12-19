@@ -1740,3 +1740,8 @@ body.gpin>nav #tab-path .gdn{display:none}
 .shop .shopvuoto{margin:14px 0}
 #gpan .vcard .vlink{flex-direction:column}
 .gcur .tag{background:color-mix(in srgb,var(--on-acc) 20%,transparent);color:inherit}
+/* negozio con le sezioni (v0.271.0) */
+.shop .shsez{margin-top:18px}
+.shop .shsez h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:17px}
+.shop .shsotto{margin:0 0 8px;font-size:13px}
+.vcard .vho{margin:10px 0 0;font-weight:700;color:var(--ok)}

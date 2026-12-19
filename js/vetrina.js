@@ -5,6 +5,8 @@ import * as P from './percorso.js';
 import {account} from './account.js';
 import {VP,vpLoad,vpPer,prezzoHtml,openAcquisto,acqLoad} from './acquisti.js';
 import {esc} from './studia-testo.js';
+import {prodottiNegozio,sezioniNascoste} from './negozio-dati.js';
+import {inEvidenza} from './negozio-logica.js';
 
 /* v0.192.0: vetrina (docs/universo.md sezione 6): galassie a pagamento o su iscrizione, con il lucchetto. Con l'account «Chiedi l'iscrizione»
    apre Impostazioni → Iscrizioni e pagamenti; senza, «Accedi o registrati». */
@@ -49,12 +51,35 @@ export function schedaHtml(t){if(typeof t!=='string'||!t.trim())return '';const 
  return `<div class="vscheda">${out.join('')}</div>`;}
 
 /**
- * Vetrina corta del pannello delle galassie.
+ * Scheda di un prodotto del negozio (v0.271.0): nome, descrizione, prezzo dell'offerta meno cara e i pulsanti dei flussi di sempre
+ * (🛒 Acquista con l'acquisto immediato, altrimenti 🎓 Chiedi l'iscrizione; «Accedi o registrati» senza account; «Ce l'hai già»).
+ * @param {object} p prodotto di dextera_negozio
+ * @param {boolean} acc c'è un account
+ * @returns {string} HTML
+ */
+export function prodottoHtml(p,acc){
+ const O=p.offerte||[],o=O[0]||null,st=o&&(o.metodi||[]).find(m=>m.metodo==='stripe'),buy=acc&&o&&o.immediato&&st;
+ const oc=o&&st?{...o,prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:o;
+ const altri=o?(o.metodi||[]).filter(m=>m.metodo!=='stripe'&&m.cent<(buy?oc.prezzo_cent:o.prezzo_cent)):[];
+ const btn=p.ho?'<p class="vho">✓ Ce l\'hai già</p>'
+  :!acc?`<button class="btn" data-p="vlogin">Accedi o registrati</button>`
+  :buy?`<button class="btn" data-p="nacq" data-id="${esc(o.id)}" data-pr="${esc(p.id)}">🛒 Acquista · ${esc(oc.prezzo_cent?(oc.prezzo_cent/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'Gratuito')}</button>`
+  :o?`<button class="btn" data-p="viscr" data-id="${esc(o.percorso||'')}" data-off="${esc(o.id)}">🎓 Chiedi l'iscrizione</button>`:'';
+ const pr=o&&!p.ho?`<p class="vprezzo">${O.length>1?'Da ':''}${prezzoHtml(buy?oc:o)}${o.rate>1&&!buy?` <span class="mut">· in ${o.rate} rate</span>`:''}</p>${altri.map(m=>`<p class="vprezzo vmet">${m.metodo==='bonifico'?'🏦 Con il bonifico':esc(m.metodo)}: ${prezzoHtml({...o,prezzo_cent:m.cent,promo:m.nome,promo_al:m.al})}</p>`).join('')}`:'';
+ return `<details class="mat vcard vprod" data-np="${esc(p.id)}"><summary><span>${p.ho?'✓':'🔒'} <b>${esc(p.nome)}</b></span>${o&&o.promo&&!p.ho?'<small class="tag vtag">🏷 '+esc(o.promo)+'</small>':''}</summary>
+  ${p.descrizione?`<p class="mut">${esc(p.descrizione)}</p>`:''}${pr}<div class="vlink">${btn}${buy&&altri.some(m=>m.metodo==='bonifico')?`<button class="btn" data-p="viscr" data-id="${esc(o.percorso||'')}" data-off="${esc(o.id)}">🏦 Iscriviti con il bonifico</button>`:''}</div></details>`;
+}
+
+/**
+ * Vetrina corta del pannello delle galassie: i prodotti «in evidenza» del negozio dove ci si trova (v0.271.0); finché il negozio non ne
+ * ha (o senza il file SQL della fase 2) le galassie in vetrina, come nella fase 1.
  * @param {number} n quante voci al massimo
  * @returns {{html:string,tot:number}} le prime n schede e quante sono in tutto
  */
 export function vetrinaCorta(n){
- const L=P.vetrinaCat(),acc=!!account.user;if(!L.length)return {html:'',tot:0};
+ const acc=!!account.user,PN=prodottiNegozio(),E=PN?inEvidenza(PN,9,sezioniNascoste()):[];
+ if(E.length)return {html:E.slice(0,n).map(p=>prodottoHtml(p,acc)).join(''),tot:E.length};
+ const L=P.vetrinaCat();if(!L.length)return {html:'',tot:0};
  vetrinaPrezzi(acc);
  return {html:L.slice(0,n).map(x=>vcardHtml(x,acc)).join(''),tot:L.length};
 }
@@ -67,6 +92,8 @@ export function vetrinaAzione(b){
  const a=b.dataset.p;
  if(a==='vlogin'){dispatchEvent(new CustomEvent('dextera-login'));return true;}
  if(a==='viscr'){dispatchEvent(new CustomEvent('dextera-iscrizioni',{detail:{percorso:b.dataset.id||'',offerta:b.dataset.off||''}}));return true;}
+ if(a==='nacq'){const p=(prodottiNegozio()||[]).find(x=>x.id===b.dataset.pr),o=p&&(p.offerte||[]).find(x=>x.id===b.dataset.id);if(!o)return true;const st=(o.metodi||[]).find(m=>m.metodo==='stripe');
+  openAcquisto(o.id,p.nome,{...o,prodotto:p.id,...(st?{prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:{}),vetrina:true});return true;}
  if(a==='vacq'){const o=(VP.list||[]).find(x=>x.id===b.dataset.id);if(!o)return true;const st=(o.metodi||[]).find(m=>m.metodo==='stripe');
   openAcquisto(o.id,b.dataset.t||o.nome,{...o,...(st?{prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:{}),vetrina:true});return true;}
  return false;

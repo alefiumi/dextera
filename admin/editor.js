@@ -300,7 +300,11 @@ export function editorDopo(){
  wire(m);
 }
 function wire(m){const e=E();m.dataset.w=m.dataset.w||String(Math.round(m.getBoundingClientRect().width));
- wireMap(m,'ed:'+e.gal+':'+e.lvl+':'+(e.lvl==='galassia'?'':e.lvl==='sistema'?e.c:e.p),mapFocus);
+ // v0.262.0: zoom che attraversa i livelli fino al passo; rimpicciolendo si sale (dalla galassia all'Universo, per chi lo vede)
+ wireMap(m,'ed:'+e.gal+':'+e.lvl+':'+(e.lvl==='galassia'?'':e.lvl==='sistema'?e.c:e.p),mapFocus,{maxz:e.lvl==='pianeta'||e.lvl==='satellite'?4:3,
+  deeper:a=>{const k=a.dataset.p,id=a.dataset.id,pl=k==='sat'||k==='step'?D.planetOf(trovaNodo(id)):null;
+   forgetMap('ed:'+e.gal+':'+(k==='corso'?'sistema:'+id:k==='planet'?'pianeta:'+id:'satellite:'+(pl?.id||'')));a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));},
+  up:()=>[...document.querySelectorAll('.edcr button')].at(-1)?.click()});
  m.closest('.mapw')?.classList.toggle('fit',m.viewBox.baseVal.height<=m.getBoundingClientRect().height+1);}
 
 /* ---------- clic ---------- */
@@ -311,6 +315,7 @@ export function editorMapClick(ev){
  if(k==='corso'){e.c=id;e.lvl='sistema';e.p='';e.s='';e.sel=id;}
  else if(k==='planet'){e.p=id;e.lvl='pianeta';e.s='';e.sel=id;}
  else if(k==='sat'){const pl=D.planetOf(trovaNodo(id));if(pl)e.p=pl.id;e.s=id;e.lvl='satellite';e.sel=id;}
+ else if(k==='step'){vaiA(a.dataset.step);return true;} // v0.262.0: passo sulla mappa
  H.render();H.say(`${NOMI_T[tipoNodo(id)]||'Elemento'}: ${trovaNodo(id)?.nome||id}.`);return true;
 }
 export async function editorClick(a,b){

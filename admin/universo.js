@@ -173,7 +173,8 @@ function pannelloUni(A){
 }
 export function universoDopo(){
  const m=document.querySelector('.uvw .map');if(!m)return;
- wireMap(m,'uv:'+(matchMedia('(min-width:900px)').matches?'l':'s'));
+ // v0.262.0: continuando a ingrandire su una galassia si entra nell'editor delle galassie, e lì si scende fino al passo
+ wireMap(m,'uv:'+(matchMedia('(min-width:900px)').matches?'l':'s'),null,{maxz:4,deeper:a=>{const id=(a.dataset.id||'').split(':').slice(2).join(':');if(id)universoClick('ugmed',{dataset:{id},closest:()=>null});}});
  m.closest('.mapw')?.classList.toggle('fit',m.viewBox.baseVal.height<=m.getBoundingClientRect().height+1);
 }
 

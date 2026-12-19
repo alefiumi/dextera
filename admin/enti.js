@@ -101,6 +101,15 @@ const solo=()=>!!H.V.enteStaff&&!H.V.segrOrAdmin;
 // v0.212.0: Studia dell'ente (con la Struttura dell'ente per i nomi e le materie delle galassie)
 function loadStuEnte(id){const V=H.V;if(V.stEnte!==id){V.stEnte=id;V.st=null;}loadStudia();if(V.sxEnte!==id||!V.sx)loadStrEnte(id);}
 function loadStrEnte(id,sel){const V=H.V;if(V.sxEnte!==id){V.sxEnte=id;V.sx=null;}if(sel){V.sxSel=sel;if(V.sx&&!V.sx.err){V.sx.sel=sel;V.sx.edit=null;}}loadStruttura();}
+/* v0.261.0 (chiesto dall'autore: «quella serie di etichette è brutta»): le parti della scheda dell'ente in quattro gruppi con il
+   titolo, come piccole linguette senza emoji, invece di 14 pulsanti con l'icona su tre righe irregolari */
+const GRUPPI_SUB=[['Ente',['dati','gen','vista','marchio']],['Persone',['pers','stud','cls','cas','badge','priv']],['Vendite',['soldi','prod','vend']],['Contenuti',['str','stu','arc']]];
+function gruppiSub(SUB,sub){
+ const by=new Map(SUB),usati=new Set(),esc=e_;
+ const riga=(t,L)=>{const x=L.filter(k=>by.has(k));x.forEach(k=>usati.add(k));return x.length?`<div class="esg" role="group" aria-label="${esc(t)}"><span class="esgt" aria-hidden="true">${esc(t)}</span><span class="esgb">${x.map(k=>`<button type="button" data-a="esub" data-v="${k}" aria-pressed="${sub===k}">${esc(by.get(k))}</button>`).join('')}</span></div>`:'';};
+ const righe=GRUPPI_SUB.map(([t,L])=>riga(t,L)).join('')+riga('Altro',SUB.map(x=>x[0]).filter(k=>!usati.has(k)));
+ return `<nav class="esubs" aria-label="Parti della scheda dell'ente">${righe}</nav>`;
+}
 export function sezioniEnte(d){
  const adm=d?.mio_ruolo==='admin',ref=adm||d?.mio_ruolo==='referente',P=p=>puo(d,p),N=solo()?nascosteDi(H.V,d?.mio_ruolo):[];
   // v0.210.0: «gen» è il cruscotto (Panoramica); i dati dell'ente (codice, link, contratto) sono «dati»
@@ -180,14 +189,14 @@ function enteDet(){
    ${find.res?find.res.length?`<ul class="mlist">${find.res.map(p=>`<li class="row sp"><span><b>${e_(p.nome||'(senza nome)')}</b> <span class="small mut">${e_(p.email||'')}</span></span><span class="row"><button class="btn" data-a="emembro" data-id="${e_(p.id)}">Membro</button><button class="btn" data-a="estaff" data-r="referente" data-id="${e_(p.id)}">Referente</button><button class="btn" data-a="estaff" data-r="collaboratore" data-id="${e_(p.id)}">Collaboratore</button></span></li>`).join('')}</ul>`:'<p class="mut">Nessuno trovato.</p>':''}
    <p class="small mut">Membro: occupa un posto (qui si può superare il numero di posti). Referente e collaboratore: entrano nel gestionale con la sola voce «Il mio ente» (il referente toglie membri e cambia il codice).</p></div>`:''}`;
  // v0.193.0: la scheda è divisa in schede (scelta dell'autore del 16/12/2026: prima era un'unica pagina lunghissima)
- const SUB=sezioniEnte(d).map(([k,ic,t])=>[k,ic+' '+t]);
+ const SUB=sezioniEnte(d).map(([k,ic,t])=>[k,t]);
  const sub=SUB.some(x=>x[0]===en.sub)?en.sub:'gen';
  const pers=personeHtml(d,P('studenti'),adm,m);
  const isc=(d.iscrizioni||[]).length?`<div class="box"><h3>Iscrizioni alle offerte dell'ente</h3><div class="tw"><table><thead><tr><th scope="col">Persona</th><th scope="col">Offerta</th><th scope="col">Stato</th><th scope="col">Aggiornata</th></tr></thead>
   <tbody>${d.iscrizioni.map(i=>`<tr><th scope="row">${e_(i.nome||'—')}</th><td>${e_(i.offerta)}</td><td>${e_(i.stato)}</td><td>${e_(H.dt(i.il))}</td></tr>`).join('')}</tbody></table></div></div>`:'';
  const soldi=`${adm?intestHtml(d):''}${sub==='soldi'&&(adm||P('pagamenti'))?stripeHtml(d,true):''}${d.incassa&&(d.rate||[]).length?rateHtml(d,P('pagamenti')):d.incassa?'<div class="box"><h3>💶 Pagamenti</h3><p class="mut">Nessuna rata: collega un\'offerta all\'ente e conferma le iscrizioni.</p></div>':''}`;
  return `${top}
-  ${solo()?'':`<div class="seg tabs" role="group" aria-label="Parti della scheda dell'ente">${SUB.map(([k,t])=>`<button type="button" data-a="esub" data-v="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div>`}</div>
+  ${solo()?'':gruppiSub(SUB,sub)}</div>
  ${sub==='dati'?`<div class="box">${kv}${qrH}${modH}</div>`+contrattoHtml(d):''}
  ${sub==='gen'?cruscottoHtml(d):''}
  ${sub==='str'?strutturaHtml():''}

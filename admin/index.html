@@ -36,7 +36,7 @@ button{cursor:pointer}
 .btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:600}
 .btn.acc{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 .mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.mlist li{border-top:1px solid var(--line);padding-top:8px;overflow-wrap:anywhere}
-.btn.bad{background:var(--bad);border-color:var(--bad);color:var(--on-bad)} /* v0.248.0: nel tema scuro testo scuro sul rosso chiaro (prima bianco, 2,77:1) */
+.btn.bad{background:var(--card);border-color:var(--bad);color:var(--bad)}dialog .btn.bad,.warnbox .btn.bad,.btn.bad.pieno{background:var(--bad);color:var(--on-bad)} /* v0.261.0: negli elenchi i pulsanti che tolgono sono bordati di rosso, pieni solo nelle conferme */ /* v0.248.0: nel tema scuro testo scuro sul rosso chiaro (prima bianco, 2,77:1) */
 .btn:disabled{opacity:.55;cursor:not-allowed}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--mut);flex:1 1 12rem;min-width:0}
 .box>label.f,.item>label.f,dialog label.f{flex:none} /* in colonna la base di 12rem diventerebbe un'altezza */
@@ -52,8 +52,8 @@ label.ck input{width:20px;height:20px}
 .pill{display:inline-block;min-width:1.6em;padding:0 6px;border-radius:9px;background:var(--chip);color:var(--ink);font-size:.8rem;text-align:center}
 .seg button[aria-pressed=true] .pill{background:var(--on-acc);color:var(--acc)}
 .list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
-.list button{width:100%;text-align:left;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between}
-.list button[aria-current=true]{border-color:var(--acc);box-shadow:inset 3px 0 var(--acc)}
+.list>li>button{width:100%;text-align:left;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between}
+.list>li>button[aria-current=true]{border-color:var(--acc);box-shadow:inset 3px 0 var(--acc)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
 .kv dt{color:var(--mut);font-size:.9rem}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .tw{overflow-x:auto;position:relative} /* v0.217.0: position perché il testo per i lettori di schermo (.sr, assoluto) resti dentro e non allarghi la pagina */
@@ -123,6 +123,17 @@ details.sxc.ul2{border-left-color:var(--ind)}details.sxc.ul3{border-left-color:v
 fieldset{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0;min-width:0}
 legend{font-size:.875rem;color:var(--mut);padding:0 4px}
 input[type=number]{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);width:100%;color:var(--ink)}
+/* v0.261.0: i contenitori di una colonna mettono lo stesso spazio fra i riquadri (prima nella scheda dell'ente si toccavano) */
+.cols>div:not(.box),#endet{display:flex;flex-direction:column;gap:14px;min-width:0}.cols>*{min-width:0}
+.esubs{display:flex;flex-direction:column;gap:6px;padding:8px 0 2px;border-top:1px solid var(--line)}
+.esg{display:grid;grid-template-columns:6rem minmax(0,1fr);align-items:start;gap:6px}.esgb{display:flex;flex-wrap:wrap;gap:6px}.esgt{padding-top:10px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.esg button{min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.esg button:hover{border-color:var(--acc)}.esg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+@media(max-width:600px){.esg{grid-template-columns:1fr}.esgt{padding-top:0}}
+.box>.btn,.box>button{align-self:flex-start}
+.estaff li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.estaff li .row{flex-wrap:nowrap}.estaff select{width:auto;min-width:10rem;min-height:40px}
+@media(max-width:600px){.estaff li{grid-template-columns:1fr}.estaff li .row{flex-wrap:wrap}}
 @media(min-width:900px){.cols{display:grid;grid-template-columns:minmax(16rem,22rem) 1fr;gap:14px;align-items:start}.cols.uno{display:block}}
 /* ===== v0.118.0: aspetto dell'app, menu laterale e sezioni nuove ===== */
 body{font-size:15.5px}
@@ -136,7 +147,7 @@ body{font-size:15.5px}
 input[type=text],input[type=search],input[type=email],input[type=password],input[type=tel],input[type=date],input[type=number],select,textarea{border-color:var(--edge);border-radius:12px;background:var(--card)}
 input:not([type]){min-height:44px;padding:8px 10px;border:1px solid var(--edge);border-radius:12px;background:var(--card);width:100%;color:var(--ink);font:inherit} /* v0.257.0: campi senza type (editor delle attività dei pacchetti) come gli altri */
 input[type=date]{min-height:44px;padding:8px 10px;border:1px solid var(--edge);width:100%;color:var(--ink);font:inherit}
-.list button{border-radius:14px;background:var(--card)}
+.list>li>button{border-radius:14px;background:var(--card)}
 .item{border-radius:16px}
 .pill{background:var(--acc);color:var(--on-acc);font-weight:700}
 .lnk{border:0;background:none;padding:0;color:var(--acc);font-weight:600;text-decoration:underline;cursor:pointer;min-height:24px}

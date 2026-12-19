@@ -61,7 +61,7 @@ export function venditeHtml(d,puo){
    ${puo?`<div class="row"><button class="btn acc" data-a="vdok" data-id="${esc(r.id)}">Conferma</button><button class="btn bad" data-a="vdno" data-id="${esc(r.id)}">Rifiuta…</button></div>`:''}</li>`).join('')}</ul>
    <p class="small mut">Confermando, la persona è iscritta: si apre la galassia dell'offerta, riceve una notifica e trova le rate in ⚙️ Impostazioni → Iscrizioni e pagamenti, al prezzo del giorno della richiesta.</p>`
    :'<p class="mut">Nessuna richiesta in attesa.</p>'}</div>
- <div class="cols"><div class="box" aria-labelledby="vd-t"><h3 id="vd-t">🎓 Offerte dell'ente</h3>
+ <div class="cols${x.edit&&puo?'':' uno'}"><div class="box" aria-labelledby="vd-t"><h3 id="vd-t">🎓 Offerte dell'ente</h3>
   <p class="small mut">Un'offerta è ciò che lo studente compra: una galassia dell'ente (sua o comprata) da aprire, un prodotto da sbloccare, un prezzo con le rate e, se vuoi, prezzi speciali con le date. Con «Aperta» si vede nell'app e nella vetrina della galassia. ${esc(pag)}</p>
   ${puo?'<div class="row"><button class="btn acc" data-a="vdnew">＋ Nuova offerta</button></div>':''}
   ${D.offerte.length?`<ul class="list">${D.offerte.map(o=>`<li class="item"><span><b>${esc(o.nome)}${o.anno?' '+esc(o.anno):''}</b>${o.archiviata?' · archiviata':o.aperta?' · 📨 aperta':' · chiusa'}${o.immediato?' · 🛒 acquisto immediato':''}<br>

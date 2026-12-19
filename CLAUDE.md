@@ -15,7 +15,7 @@ Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-a
 piano chiuso, online (push del 18/12/2026, v0.257.0); i tre file SQL `20270224090000_dextera_editor_tipi.sql` (T4),
 `20270225090000_dextera_quesiti_campi.sql` (T5) e `20270226090000_dextera_satellite_attivita.sql` (T6) applicati dall'autore il 19/12/2026;
 vedi la sezione «Editor dei tipi di contenuto». **Editor delle galassie, seconda passata** (19/12/2026): U1 (v0.258.0), U2 (v0.259.0), U3 (v0.260.0), niente SQL, vedi la sezione.
-**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta e pubblicata come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); fase 3 fatta e pubblicata come v0.265.0 («Smonta il «se… allora»», niente SQL, pacchetto `luiss-se-allora.zip`); fase 4 fatta come v0.266.0 («Calcolo a mente», niente SQL, pacchetto `luiss-calcolo.zip`); restano le fasi 5–6, vedi la sezione.
+**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta e pubblicata come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); fase 3 fatta e pubblicata come v0.265.0 («Smonta il «se… allora»», niente SQL, pacchetto `luiss-se-allora.zip`); fase 4 fatta e pubblicata come v0.266.0 («Calcolo a mente», niente SQL, pacchetto `luiss-calcolo.zip`); fase 5 fatta come v0.267.0 («Metti in fila», niente SQL, pacchetto `luiss-metti-in-fila.zip`); resta la fase 6, vedi la sezione.
 **Revisione dei distrattori del corso «Test di ammissione LUISS con Docente»** (notte del 19/12/2026, chiesta dall'autore, contenuti 58):
 159 quesiti su 783 con distrattori nuovi (11 brani, 11 numeri, 16 logica, 5 Test di partenza della LUISS; 82 Livello 1, 17 verbale, 17
 quantitativo del corso ABA), solo opzioni sbagliate, trappole e spiegazioni; risposta giusta, numero di opzioni e ordine fissi invariati;
@@ -116,7 +116,7 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
 
 **Lavori chiesti dall'autore il 15/12/2026 e non ancora iniziati** (dettagli in «Da fare» in fondo a questo file)
 - ~~Accettazione di informativa e termini~~: verificata il 17/12 e corretta nella v0.221.0 (vedi le versioni).
-- Giochi del percorso LUISS da completare (la priorità indicata dall'autore): in corso, piano `docs/giochi-luiss/piano.md`, fasi 1 (v0.263.0), 2 (v0.264.0), 3 (v0.265.0) e 4 (v0.266.0) fatte.
+- Giochi del percorso LUISS da completare (la priorità indicata dall'autore): in corso, piano `docs/giochi-luiss/piano.md`, fasi 1 (v0.263.0), 2 (v0.264.0), 3 (v0.265.0), 4 (v0.266.0) e 5 (v0.267.0) fatte.
 - Giochi su computer con la disposizione delle domande di anatomia (cosa guardare a sinistra, domanda e opzioni a destra).
 - Informativa e regolamento per ogni ente.
 - Centro di gestione dal fumetto di DEX, con il selettore a ruota.
@@ -3046,6 +3046,28 @@ gestionale (📦 Pacchetti → «Scrivi un'attività», blocco «🎮 Attività�
   conto vero e le altre lontane). Provato nel browser a 1280×800 (Palestra, sbagliata con il perché, giusta +10 XP, quesito legato
   `q.luiss.calc.11` a 1) e 375×812 (dal blocco «🎮 Attività» del satellite «Aritmetica e algebra», Escludi, stima giusta, risultato, «Torna
   al satellite»); editor con un H finto (Stima spegne i modelli senza stima, controllo senza errori). Non su un telefono vero.
+- **Fase 5 (v0.267.0, niente SQL)**. «Metti in fila», motore `ordina`: `esercizi:[{id, consegna, indizi:[…], elementi:[…] (3–8, nell'ordine
+  giusto), vincoli?:[{t, a, b?, n?}], estremi?:[capo in alto, capo in basso], x, rif?, stato, fonte?}]`. I **vincoli** sono gli indizi detti
+  al codice (`js/ordina.js`, senza DOM né import: `prima`, `subito`, `vicini`, `non_vicini`, `posto`, `non_posto`, `distanza` = posti in
+  mezzo, `non_estremi`; a e b sono posti in «elementi»): il validatore controlla che la fila scritta li rispetti e che sia l'unica possibile
+  (permutazioni contate, al massimo 8! = 40320), e lo dice con l'altra fila trovata; senza vincoli solo un avviso. Gioco (`ENG.ordina` e
+  `ordScreen`/`ordFb` in `js/giochi.js`): indizi come stimolo (a sinistra su computer, sopra sul telefono), fila partita mescolata mai giusta
+  (`mescolaFila`), tre modi per spostare tutti attivi: trascinamento (puntatore ascoltato sulla finestra, `ordDrag`; un tocco senza
+  movimento resta un clic), ↑ ↓ su ogni riga, tocca un elemento e poi il posto; ogni spostamento annunciato in `#gxlive` («Teo ora è al posto
+  1 di 4») con il fuoco che segue l'elemento. «Controlla»: tutta giusta = esatto; altrimenti i posti giusti diventano verdi (riquadro
+  `role=status`) e c'è un secondo tentativo, poi la soluzione con «La tua fila» (✔ ✘). Niente «Escludi» (non ci sono risposte da scartare).
+  Chiave `q.pk.<p>.<a>.o-<esercizio>`; per partita 4 file, le più deboli prima; `esito()` è il nucleo comune delle risposte. Editor `orHtml`
+  in `admin/pacchetti.js`: consegna, capi, elementi e indizi uno per riga, vincoli a righe (elemento, tipo, elemento o posto, «Togli»),
+  esito del controllo della soluzione aggiornato mentre si scrive; catalogo `g-ordina`. Esercizi: `docs/giochi-luiss/pacchetti/luiss-metti-in-fila/`
+  (e `.zip`): 12 ordinamenti (altezze, gare, palazzo, panchina, prezzi, voti, età, settimana, classifica, scaffale, corsa campestre) scritti
+  con l'AI, «da verificare», con il ragionamento passo per passo, `dove.corsi` luiss e aba-logica, legati ai quesiti «Relazioni d'ordine» di
+  `luiss-negazioni`; generatore `or_pack.py` nello scratchpad della sessione. Prove: `node --test docs/giochi-luiss/ordina.test.mjs`
+  (soluzione unica ricontata a forza bruta per ogni esercizio, elementi dei vincoli nominati negli indizi, solutore, mescolamento,
+  validatore). Provato nel browser a 1280×800 (dal blocco «🎮 Attività» di «Negazioni, analogie, ordinamenti»: trascinamento con annuncio,
+  primo «Controlla» con il verde, tocca-e-tocca, esatto al secondo tentativo +10 XP, quesito legato `q.luiss.neg.26` a 1) e 375×812 (indizi
+  sopra la fila, ↑, due tentativi sbagliati con la soluzione, trascinamento, «Indietro» al satellite, niente scorrimento di lato); editor con
+  un H finto (togliendo un vincolo dice l'altra fila possibile, giro senza perdite del pacchetto). Non su un telefono vero né con un lettore
+  di schermo vero.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

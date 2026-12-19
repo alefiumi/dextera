@@ -4,8 +4,8 @@ Prima serie di giochi approvata dall'autore il 19/12/2026 con la revisione pedag
 Sei fasi, una versione dell'app per fase, nell'ordine deciso. Approvato dall'autore il 19/12/2026 con le proposte D1–D4.
 
 **Stato**: fase 1 fatta e pubblicata (v0.263.0; restano il file SQL e il caricamento del pacchetto). Fase 2 fatta e pubblicata (v0.264.0, «Leggi il
-grafico», pacchetto `luiss-leggi-grafico`). Fase 3 fatta e pubblicata (v0.265.0, «Smonta il «se… allora»», pacchetto `luiss-se-allora`). Fase 4 fatta (v0.266.0, «Calcolo a mente»,
-11 modelli in `js/calcolo.js`, pacchetto `luiss-calcolo`). Fasi 5–6 da fare.
+grafico», pacchetto `luiss-leggi-grafico`). Fase 3 fatta e pubblicata (v0.265.0, «Smonta il «se… allora»», pacchetto `luiss-se-allora`). Fase 4 fatta e pubblicata (v0.266.0, «Calcolo a mente»,
+11 modelli in `js/calcolo.js`, pacchetto `luiss-calcolo`). Fase 5 fatta (v0.267.0, «Metti in fila», pacchetto `luiss-metti-in-fila`). Fase 6 da fare.
 Dextera non è prodotta né approvata da LUISS: la frase resta in ogni gioco del percorso.
 
 ## In breve: come è fatto

@@ -21,6 +21,7 @@ import {pkVerificato} from './pacchetti.js';
 import {graficoSvg} from './grafici.js';
 import {SA_TIPI} from './pacchetto.js';
 import {domanda as caDomanda,MODELLI as CA_MOD} from './calcolo.js';
+import {mescolaFila} from './ordina.js';
 import {domanda as lgDomanda,possibili as lgPossibili,datiDi,numTxt as lgNum} from './leggigrafico.js';
 
 const LUISS_NO='Dextera non è prodotta né approvata da LUISS.';
@@ -90,6 +91,20 @@ ENG.calcolo={
     rif:(a.rif&&a.rif[k])||null,stato:null,rispTxt:q.opts.find(o=>o.ok).t};}).filter(Boolean);
  }
 };
+// Metti in fila: indizi a sinistra (sopra sul telefono), la fila a destra; si sposta trascinando, con ↑ ↓ o toccando un elemento e poi il
+// suo posto; «Controlla» colora di verde i posti giusti e dà un secondo tentativo, poi la soluzione. Niente «Escludi» (non ci sono risposte da scartare)
+const FILE=4; // esercizi per partita
+ENG.ordina={
+ nome:'Metti in fila',stimNome:'Gli indizi',
+ chiavi:(m,a)=>(a.esercizi||[]).map(x=>vfKey(m.id,a.id,'o',x.id)),
+ round(m,a){
+  const K=x=>vfKey(m.id,a.id,'o',x.id);
+  return shuffle(a.esercizi||[]).sort((x,y)=>P.mastery(K(x))-P.mastery(K(y))).slice(0,FILE).map((x,i)=>({tipo:'ordina',stim:x.id,stimTit:'Fila '+(i+1),
+   stimHtml:`<p class="stt">Gli indizi</p><ul class="ordind">${x.indizi.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${x.fonte?`<p class="small mut">Fonte: ${esc(x.fonte)}</p>`:''}`,
+   kick:'Metti in fila',prompt:x.consegna,d:'',opts:[],el:x.elementi,ord:mescolaFila(x.elementi.length),estremi:x.estremi||['primo','ultimo'],tent:0,verdi:new Set(),sel:null,
+   x:x.x||'',key:K(x),rif:x.rif||null,stato:x.stato||'da verificare',rispTxt:x.elementi.join(' · ')}));
+ }
+};
 ENG.leggigrafico={
  nome:'Leggi il grafico',stimNome:'Grafico',
  chiavi:(m,a)=>(a.grafici||[]).flatMap(g=>lgVoci(g).map(v=>vfKey(m.id,a.id,g.id,v.id))),
@@ -132,7 +147,7 @@ const esci=()=>{const sat=app.GX?.sat;chiudiGioco();exitFn(sat);};
 /* ---------- disegno ---------- */
 const backTxt=G=>G.sat?'al satellite':'alla Palestra';
 const headG=G=>`<div class="lh gxh"><button class="lback" data-gx="quit" aria-label="Indietro: torna ${backTxt(G)}" title="Torna ${backTxt(G)}"><span aria-hidden="true">‹</span> Indietro</button>
- <div class="gxt">${G.a.titolo!==G.E.nome?`<small>${esc(G.E.nome)}</small>`:'<small>Palestra</small>'}<b>${esc(G.a.titolo)}</b></div>${G.screen==='q'||G.screen==='fb'?`<span class="gxn" aria-label="Domanda ${G.i+1} di ${G.R.length}">${G.i+1}/${G.R.length}</span>`:''}</div>`+
+ <div class="gxt">${G.a.titolo!==G.E.nome?`<small>${esc(G.E.nome)}</small>`:'<small>Palestra</small>'}<b>${esc(G.a.titolo)}</b></div>${G.screen==='q'||G.screen==='fb'?`<span class="gxn" aria-label="${G.a.motore==='ordina'?'Fila':'Domanda'} ${G.i+1} di ${G.R.length}">${G.i+1}/${G.R.length}</span>`:''}</div>`+
  (G.screen==='q'||G.screen==='fb'?`<div class="gxbar" aria-hidden="true"><i style="width:${Math.round(100*(G.i+(G.screen==='fb'?1:0))/G.R.length)}%"></i></div>`:'');
 const foot=()=>luissStile()?`<p class="gxno mut small">${LUISS_NO}</p>`:'';
 const vtag=q=>{if(q.stato===null)return '';const ok=pkVerificato({stato:q.stato});return `<div class="lfoot"><span class="vtag${ok?' ok':''}">${ok?'✔ Verificato':'da verificare'}</span></div>`;};
@@ -159,8 +174,9 @@ function introScreen(G,p){
  const K=G.E.chiavi(G.m,G.a),avg=mediaChiavi(K),cron=avg>=2,rec=(S.giochi||{})[recK(G.m,G.a)];
  p.innerHTML=headG(G)+`<div class="card gxintro"><h2 id="gxf" tabindex="-1">${esc(G.a.icona||'🎮')} ${esc(G.a.titolo)}</h2>
   ${G.a.descrizione?`<p>${esc(G.a.descrizione)}</p>`:''}
-  <p class="mut">${G.R.length} domande. Facoltativo: dà XP per ogni risposta giusta e fa salire la padronanza; non serve per accendere i satelliti.</p>
-  <p class="mut small">Con <b>✂️ Escludi</b> puoi scartare le risposte che di sicuro non sono giuste, prima di scegliere.</p>
+  ${G.a.motore==='ordina'?`<p class="mut">${G.R.length} file da ordinare, con due tentativi ciascuna. Facoltativo: dà XP per ogni fila giusta e fa salire la padronanza; non serve per accendere i satelliti.</p>`:
+  `<p class="mut">${G.R.length} domande. Facoltativo: dà XP per ogni risposta giusta e fa salire la padronanza; non serve per accendere i satelliti.</p>
+  <p class="mut small">Con <b>✂️ Escludi</b> puoi scartare le risposte che di sicuro non sono giuste, prima di scegliere.</p>`}
   <button class="btn wide" data-gx="go">Inizia</button>
   ${cron?`<button class="btn alt wide" data-gx="go" data-t="1">⏱ Prova a tempo</button><p class="mut small">Il tempo non si vede mentre giochi: lo trovi alla fine${rec?`, con il tuo record (${secTxt(rec.best)} a domanda)`:''}. Non dà XP e non va in classifica.</p>`:''}
  </div>`+foot();
@@ -171,6 +187,7 @@ function optsHtml(G,q){
 }
 function qScreen(G,p){
  const q=G.R[G.i];if(!q.t0)q.t0=Date.now();
+ if(q.tipo==='ordina'){ordScreen(G,p,q);return;}
  const st=stimoloDi(G,q);
  p.innerHTML=headG(G)+st+`<div class="q qz gxq"><small>${q.kick}</small><p class="gxp" id="gxf" tabindex="-1">${esc(q.prompt)}</p>${q.d?`<blockquote class="gxd">${esc(q.d)}</blockquote>`:''}</div>
   <div class="gxescw"><button class="gxesc" data-gx="esc" aria-pressed="${G.esc}">✂️ Escludi</button><span class="mut small" id="gxesct">${G.esc?'Tocca le risposte da scartare, poi spegni «Escludi» e rispondi.':'Scarta le risposte che di sicuro non sono giuste.'}</span></div>
@@ -178,6 +195,7 @@ function qScreen(G,p){
 }
 function fbScreen(G,p){
  const q=G.R[G.i],ok=q.ok,last=G.i===G.R.length-1,pk=q.opts.find(o=>o.id===q.picked);
+ if(q.tipo==='ordina'){ordFb(G,p,q,last);return;}
  const st=stimoloDi(G,q);
  p.innerHTML=headG(G)+st+`<div class="h fbh ${ok?'okh':'koh'}" id="gxf" tabindex="-1">${ok?'✅ Esatto!':'❌ Non è giusto'}</div>
   <div class="q qz gxq"><small>${q.kick}</small>${q.d?`<blockquote class="gxd">${esc(q.d)}</blockquote>`:`<p class="gxp">${esc(q.prompt)}</p>`}
@@ -203,10 +221,82 @@ function endScreen(G,p){
   <button class="btn wide" data-gx="again">Ancora</button><button class="btn alt wide" data-gx="quit">Torna ${backTxt(G)}</button></div>`+foot();
 }
 
+/* ---------- Metti in fila ---------- */
+const ordNome=(q,k)=>q.el[q.ord[k]];
+const ordVerde=(q,k)=>q.tent>0&&q.ord[k]===k&&q.verdi.has(k);
+function ordLi(q,k){
+ const n=q.el.length,nm=esc(ordNome(q,k)),sel=q.sel===k,v=ordVerde(q,k);
+ return `<li class="ordi${sel?' sel':''}${v?' ok':''}" data-p="${k}">
+  <button class="ordh" data-gx="osel" data-p="${k}" aria-pressed="${sel}" aria-label="${nm}, posto ${k+1} di ${n}${v?', al posto giusto':''}. ${q.sel!=null&&!sel?'Tocca per metterci '+esc(ordNome(q,q.sel)):sel?'Scelto: ora tocca il posto':'Tocca per spostarlo'}"><span class="ordn" aria-hidden="true">${k+1}</span><span class="ordt">${nm}</span>${v?'<span class="ordok" aria-hidden="true">✔</span>':''}<span class="ordg" aria-hidden="true">⠿</span></button>
+  <button class="ordm" data-gx="osu" data-p="${k}" aria-label="Sposta ${nm} su"${k===0?' disabled':''}>↑</button><button class="ordm" data-gx="ogiu" data-p="${k}" aria-label="Sposta ${nm} giù"${k===n-1?' disabled':''}>↓</button></li>`;
+}
+function ordScreen(G,p,q){
+ const st=stimoloDi(G,q),n=q.el.length,ok=q.tent>0?[...Array(n).keys()].filter(k=>ordVerde(q,k)).length:0;
+ p.innerHTML=headG(G)+st+`<div class="q qz gxq"><small>${q.kick}</small><p class="gxp" id="gxf" tabindex="-1">${esc(q.prompt)}</p>
+  <p class="mut small">Trascina, usa ↑ ↓, oppure tocca un elemento e poi il posto dove va.</p></div>
+  ${q.tent>0?`<p class="ordmsg" role="status">${ok} su ${n} al posto giusto (in verde). Sposta gli altri e controlla di nuovo: è l'ultimo tentativo.</p>`:''}
+  <p class="ordcapo mut small">↑ ${esc(q.estremi[0])}</p>
+  <ol class="ordl" aria-label="La fila, da «${esc(q.estremi[0])}» a «${esc(q.estremi[1])}»">${q.ord.map((_,k)=>ordLi(q,k)).join('')}</ol>
+  <p class="ordcapo mut small">↓ ${esc(q.estremi[1])}</p>
+  <button class="btn wide" data-gx="octl">Controlla</button><p class="sr" aria-live="assertive" id="gxlive"></p>`+foot();
+ ordDrag(G,p,q);
+}
+function ordFb(G,p,q,last){
+ const st=stimoloDi(G,q),mia=q.ord.slice();
+ p.innerHTML=headG(G)+st+`<div class="h fbh ${q.ok?'okh':'koh'}" id="gxf" tabindex="-1">${q.ok?(q.tent?'✅ Esatto, al secondo tentativo!':'✅ Esatto!'):'❌ Non è la fila giusta'}</div>
+  <div class="q qz gxq"><small>${q.kick}</small><p class="gxp">${esc(q.prompt)}</p>
+  <p><b>La fila giusta</b> (da «${esc(q.estremi[0])}» a «${esc(q.estremi[1])}»):</p><ol class="ordsol">${q.el.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+  ${q.ok?'':`<p><b>La tua fila:</b></p><ol class="ordsol mia">${mia.map((e,k)=>`<li class="${e===k?'ok':'ko'}">${esc(q.el[e])} <span aria-hidden="true">${e===k?'✔':'✘'}</span><span class="sr">${e===k?' (giusto)':' (posto sbagliato)'}</span></li>`).join('')}</ol>`}
+  ${q.x?`<p class="gxx">${esc(q.x)}</p>`:''}</div>
+  <button class="btn wide" data-gx="next">${last?'Vedi il risultato':'Avanti'}</button>`+vtag(q)+foot();
+}
+// sposta l'elemento dal posto «da» al posto «a» e ridisegna, con il fuoco sul pulsante giusto e l'annuncio
+function ordSposta(G,q,da,a,foc){
+ const n=q.el.length;if(a<0||a>=n||da===a){q.sel=null;return ordRidisegna(G,q,foc,a,null);}
+ const [e]=q.ord.splice(da,1);q.ord.splice(a,0,e);q.sel=null;
+ ordRidisegna(G,q,foc,a,`${q.el[e]} ora è al posto ${a+1} di ${n}.`);
+}
+function ordRidisegna(G,q,foc,k,msg){
+ const p=$('panel'),pos=p.scrollTop;ordScreen(G,p,q);p.scrollTop=pos;
+ if(foc&&k!=null){const b=p.querySelector(`[data-gx="${foc}"][data-p="${k}"]`);(b&&!b.disabled?b:p.querySelector(`[data-gx="osel"][data-p="${k}"]`))?.focus({preventScroll:true});}
+ const l=$('gxlive');if(l&&msg)l.textContent=msg;
+}
+function ordControlla(G,q){
+ const n=q.el.length,giusti=[...Array(n).keys()].filter(k=>q.ord[k]===k);
+ if(giusti.length===n){esito(G,q,true,ordRis(q));return;}
+ if(q.tent>=1){esito(G,q,false,ordRis(q));return;}
+ q.tent=1;q.verdi=new Set(giusti);q.sel=null;
+ ordRidisegna(G,q,null,null,null); // il riquadro .ordmsg (role=status) lo legge il lettore di schermo
+ $('panel').querySelector('[data-gx="osel"]')?.focus({preventScroll:true});
+}
+const ordRis=q=>({tipo:'ordina',ordine:q.ord.map(e=>q.el[e]),tentativi:q.tent+1});
+// trascinamento con il puntatore (dito o mouse) sulla riga; il tocco senza movimento resta un clic («tocca per scegliere»)
+function ordDrag(G,p,q){
+ const L=p.querySelector('.ordl');if(!L)return;
+ L.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.ordh');if(!h||e.button>0)return;
+  const li=h.closest('.ordi'),da=+li.dataset.p,y0=e.clientY,R=[...L.children].map(x=>x.getBoundingClientRect());
+  let su=false,a=da;
+  const mv=ev=>{const dy=ev.clientY-y0;if(!su&&Math.abs(dy)<8)return;
+   if(ev.pointerId!==e.pointerId)return;
+   if(!su){su=true;li.classList.add('drag');}
+   ev.preventDefault();li.style.transform=`translateY(${dy}px)`;
+   const c=R[da].top+R[da].height/2+dy;a=R.findIndex(r=>c<r.bottom);if(a<0)a=R.length-1;
+   [...L.children].forEach((x,k)=>{x.classList.toggle('dove',su&&k===a&&k!==da);});};
+  const up=ev=>{if(ev.pointerId!==e.pointerId)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+   if(!su)return;G.noClick=Date.now();li.style.transform='';ordSposta(G,q,da,a,'osel');};
+  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up); // sulla finestra: il puntatore lascia subito la riga
+ });
+}
+
 /* ---------- risposte ---------- */
 function rispondi(G,id){
- const q=G.R[G.i],ok=id===q.giusta,ms=Date.now()-(q.t0||Date.now());
- q.picked=id;q.ok=ok;G.n++;G.ms+=ms;
+ const q=G.R[G.i],ok=id===q.giusta;q.picked=id;
+ esito(G,q,ok,{tipo:'scelta',risposta:id,testo:q.opts.find(o=>o.id===id)?.t||null,opzioni:q.opts.map(o=>o.id),escluse:[...G.excl]});
+}
+function esito(G,q,ok,ris){
+ const ms=Date.now()-(q.t0||Date.now());
+ q.ok=ok;G.n++;G.ms+=ms;
  const M=P.R().maestria,X=P.R().xp,m=P.mastery(q.key);
  const nm=ok?Math.min(M.max,m+1):Math.max(0,m+M.errore);
  S.mastery[q.key]=nm;(S.seen||(S.seen={}))[q.key]=Date.now();
@@ -215,8 +305,7 @@ function rispondi(G,id){
  ding(ok);
  if(ok){const x=m>=M.max?X.giusta_gia_3:X.giusta;S.ok++;G.ok++;G.xpG+=x;P.gain(x,false);}else S.ko++;
  try{traccia({verbo:'risposto',attivita:'gioco',oggetto:q.key,satellite:G.sat,
-  risultato:{tipo:'scelta',risposta:id,testo:q.opts.find(o=>o.id===id)?.t||null,opzioni:q.opts.map(o=>o.id),giusta:ok,ms,maestria_prima:m,maestria_dopo:nm,
-   escluse:[...G.excl],rif:rif?rif.k:null},contesto:{kind:'gioco',motore:G.a.motore,pacchetto:G.m.id,a_tempo:!!G.tempo,n:G.n}});}catch(e){}
+  risultato:{...ris,giusta:ok,ms,maestria_prima:m,maestria_dopo:nm,rif:rif?rif.k:null},contesto:{kind:'gioco',motore:G.a.motore,pacchetto:G.m.id,a_tempo:!!G.tempo,n:G.n}});}catch(e){}
  save();head();
  G.screen='fb';render();
 }
@@ -244,6 +333,15 @@ export function gxClick(e){
    const l=$('gxlive');if(l)l.textContent=`${q.opts.find(o=>o.id===id)?.t}: ${G.excl.has(id)?'esclusa':'di nuovo possibile'}.`;return;}
   if(G.excl.has(id)){const l=$('gxlive');if(l)l.textContent='Questa risposta è esclusa: accendi «Escludi» per riattivarla.';return;}
   rispondi(G,id);return;}
+ if(a==='osel'||a==='osu'||a==='ogiu'||a==='octl'){const q=G.R[G.i];if(G.screen!=='q'||q.tipo!=='ordina')return;
+  if(a==='octl'){ordControlla(G,q);return;}
+  if(G.noClick&&Date.now()-G.noClick<400)return; // clic che chiude un trascinamento
+  const k=+b.dataset.p;
+  if(a==='osu'){ordSposta(G,q,k,k-1,'osu');return;}
+  if(a==='ogiu'){ordSposta(G,q,k,k+1,'ogiu');return;}
+  if(q.sel==null){q.sel=k;ordRidisegna(G,q,'osel',k,`${ordNome(q,k)} scelto: ora tocca il posto dove va.`);return;}
+  if(q.sel===k){q.sel=null;ordRidisegna(G,q,'osel',k,'Scelta annullata.');return;}
+  ordSposta(G,q,q.sel,k,'osel');return;}
  if(a==='next'){G.excl=new Set();G.esc=false;if(G.i>=G.R.length-1){fine(G);return;}G.i++;G.screen='q';render();return;}
  if(a==='again'){const {m,a:act,sat}=G;chiudiGioco();startGioco(m,act,{sat});}
 }

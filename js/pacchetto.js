@@ -5,15 +5,16 @@
 import {validaGrafico} from './grafici.js';
 import {MODELLI as MOD_LG,possibili} from './leggigrafico.js';
 import {MODELLI as MOD_CA,conStima} from './calcolo.js';
+import {MAX_EL as OR_MAX,vincoloErr,controlla as orControlla,vincoloTxt} from './ordina.js';
 
 export const FORMATO=1;
 export const MANIFESTO='dextera-pack.json';
 // motori dell'app: quiz a scelta o con risposta scritta, «tocca sulla figura» con strutture esistenti, caso clinico (rilascio 1);
 // «tocca sul modello 3D» con ossa, muscoli e reperi dell'atlante o con le parti del modello del pacchetto (rilascio 2)
 export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D',grafico:'Grafico da esplorare',
- ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML',vfn:'Vero, falso o non ricavabile',leggigrafico:'Leggi il grafico',seallora:'Smonta il «se… allora»',calcolo:'Calcolo a mente'};
+ ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML',vfn:'Vero, falso o non ricavabile',leggigrafico:'Leggi il grafico',seallora:'Smonta il «se… allora»',calcolo:'Calcolo a mente',ordina:'Metti in fila'};
 // giochi del percorso LUISS (v0.263.0, docs/giochi-luiss/piano.md): si giocano con js/giochi.js (stimolo, «Escludi», cronometro)
-export const MOTORI_GX=['vfn','leggigrafico','seallora','calcolo'];
+export const MOTORI_GX=['vfn','leggigrafico','seallora','calcolo','ordina'];
 // tipi di domanda di «Smonta il «se… allora»» (v0.265.0) e il testo che l'app mostra se l'autore non ne scrive uno
 export const SA_TIPI={segue:'Che cosa ne segue con certezza?',negazione:'Qual è la negazione della frase?',contronominale:'Quale frase dice la stessa cosa (contronominale)?',non_segue:'Quale di queste frasi NON segue dalla frase?'};
 export const LG_COME=['grafico','tabella'];
@@ -61,8 +62,10 @@ const CAMPI_ATT={quiz:['id','motore','titolo','descrizione','icona','domande'],t
  vfn:['id','motore','titolo','descrizione','icona','brani'],
  leggigrafico:['id','motore','titolo','descrizione','icona','grafici'],
  seallora:['id','motore','titolo','descrizione','icona','frasi'],
- calcolo:['id','motore','titolo','descrizione','icona','modelli','livello','domande','modo','rif']};
+ calcolo:['id','motore','titolo','descrizione','icona','modelli','livello','domande','modo','rif'],
+ ordina:['id','motore','titolo','descrizione','icona','esercizi']};
 const CAMPI_LG=['id','titolo','grafico','come','modelli','domande','rif','fonte','stato'],CAMPI_LGD=['id','d','o','x','rif','stato'];
+const CAMPI_OR=['id','consegna','indizi','elementi','vincoli','estremi','x','rif','stato','fonte'];
 const CAMPI_SA=['id','f','schema','domande','fonte'],CAMPI_SAD=['tipo','d','o','x','rif','stato'];
 const CAMPI_BRANO=['id','titolo','testo','frasi','fonte'],CAMPI_FRASE=['id','f','r','x','rif','stato'];
 const BID=/^[a-z0-9][a-z0-9-]{0,11}$/,RIF=/^q\.[a-z0-9._-]{1,100}$/;
@@ -343,6 +346,34 @@ export function valida(m,ctx={}){
    if(a.modo==='stima'&&Array.isArray(Mo))for(const m of Mo)if(m in MOD_CA&&!conStima(m))E(`${dove}: il modello «${MOD_CA[m].n}» non ha la stima (i suoi numeri sono già tondi): toglilo o usa la modalità «esatto».`);
    if(a.rif!=null){if(!isObj(a.rif))E(dove+': «rif» è {modello: id del quesito del satellite}.');
     else for(const [k,v] of Object.entries(a.rif)){if(!Array.isArray(Mo)||!Mo.includes(k))E(`${dove}: «rif.${k}»: il modello non è tra quelli scelti.`);else if(typeof v!=='string'||!RIF.test(v))E(`${dove}: «rif.${k}» è l'id di un quesito del satellite (es. «q.luiss.calc.05»).`);}}
+  }
+  else if(a.motore==='ordina'){
+   // v0.267.0: Metti in fila. «elementi» nell'ordine giusto (3–8); «indizi» per lo studente; «vincoli» gli stessi indizi per il codice:
+   // se ci sono, la fila scritta deve rispettarli ed essere l'unica possibile (js/ordina.js); «estremi» le parole dei due capi della fila
+   const X=a.esercizi;
+   if(!Array.isArray(X)||!X.length||X.length>60){E(dove+': «esercizi» da 1 a 60.');return;}
+   const eid=new Set();
+   X.forEach((x,j)=>{const de=`${dove}, esercizio ${j+1}`;
+    if(!isObj(x)){E(de+': non è un oggetto.');return;}
+    for(const k of Object.keys(x))if(!CAMPI_OR.includes(k))A(`${de}: campo «${k}» sconosciuto.`);
+    if(typeof x.id!=='string'||!BID.test(x.id))E(de+': «id» da 1 a 12 caratteri, minuscole, cifre e trattini.');else if(eid.has(x.id))E(de+': «id» ripetuto.');else eid.add(x.id);
+    if(!str(x.consegna,8,200))E(de+': «consegna» da 8 a 200 caratteri (es. «Metti in fila i cinque amici, dal primo all\'ultimo»).');
+    if(!Array.isArray(x.indizi)||!x.indizi.length||x.indizi.length>10||x.indizi.some(t=>!str(t,3,200)))E(de+': «indizi» da 1 a 10, ognuno da 3 a 200 caratteri.');
+    const El=x.elementi,n=Array.isArray(El)?El.length:0;
+    if(!Array.isArray(El)||n<3||n>OR_MAX||El.some(t=>!str(t,1,60))){E(`${de}: «elementi» da 3 a ${OR_MAX}, nell'ordine giusto, al massimo 60 caratteri.`);return;}
+    if(new Set(El.map(t=>t.trim().toLowerCase())).size!==n)E(de+': elementi ripetuti.');
+    if(x.estremi!=null&&(!Array.isArray(x.estremi)||x.estremi.length!==2||x.estremi.some(t=>!str(t,1,24))))E(de+': «estremi» sono due parole per i capi della fila (es. ["davanti", "in fondo"]), al massimo 24 caratteri.');
+    if(x.vincoli==null)A(de+': senza «vincoli» non si controlla che la soluzione sia unica.');
+    else if(!Array.isArray(x.vincoli)||x.vincoli.length>20)E(de+': «vincoli» al massimo 20.');
+    else{let forma=true;x.vincoli.forEach((v,i)=>{const e=vincoloErr(v,n);if(e.length){forma=false;E(`${de}, vincolo ${i+1}: ${e.join('; ')}.`);}});
+     if(forma){const c=orControlla(n,x.vincoli);
+      if(c.rotti.length)E(`${de}: la fila scritta non rispetta ${c.rotti.map(i=>`il vincolo ${i+1} («${vincoloTxt(x.vincoli[i],El)}»)`).join(', ')}.`);
+      else if(!c.ok)E(`${de}: con questi vincoli la fila non è unica (va bene anche: ${[...Array(n).keys()].map(k=>El[c.altra.indexOf(k)]).join(', ')}): aggiungi un indizio.`);}}
+    if(x.x==null)A(de+': senza «x» (la spiegazione), chi sbaglia non sa come si ragiona.');else if(!str(x.x,0,800))E(de+': «x» al massimo 800 caratteri.');
+    if(x.rif!=null&&(typeof x.rif!=='string'||!RIF.test(x.rif)))E(de+': «rif» è l\'id di un quesito del satellite (es. «q.luiss.neg.21»).');
+    if(x.stato!=null&&!STATI.includes(x.stato))E(`${de}: «stato» è uno di ${STATI.join(', ')}.`);
+    if(x.fonte!=null&&!str(x.fonte,0,120))E(de+': «fonte» al massimo 120 caratteri.');
+   });
   }
   else if(a.motore==='seallora'){
    // v0.265.0: Smonta il «se… allora». Ogni frase condizionale con 1–4 domande, una per tipo (che cosa segue, negazione, contronominale,

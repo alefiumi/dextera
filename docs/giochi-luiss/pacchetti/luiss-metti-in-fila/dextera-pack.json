@@ -1,0 +1,581 @@
+{
+ "formato": 1,
+ "id": "luiss-metti-in-fila",
+ "versione": "1.0.0",
+ "tipo": "esercizi",
+ "ambito": "matematica",
+ "titolo": "Metti in fila",
+ "descrizione": "Ordinamenti con indizi: persone in fila, classifiche, piani e giorni della settimana, con il ragionamento passo per passo.",
+ "app_min": "0.267.0",
+ "dove": {
+  "palestra": "quiz",
+  "corsi": [
+   "luiss",
+   "aba-logica"
+  ]
+ },
+ "licenza": "Tutti i diritti riservati",
+ "crediti": "Dextera (esercizi scritti con l'AI, soluzioni uniche controllate dal codice)",
+ "attivita": [
+  {
+   "id": "fila",
+   "motore": "ordina",
+   "titolo": "Metti in fila",
+   "icona": "🔢",
+   "descrizione": "Leggi gli indizi e ordina gli elementi: trascina, usa le frecce o tocca e poi tocca il posto.",
+   "esercizi": [
+    {
+     "id": "altezze",
+     "consegna": "Metti in fila i quattro amici dal più alto al più basso.",
+     "estremi": [
+      "più alto",
+      "più basso"
+     ],
+     "elementi": [
+      "Irene",
+      "Luca",
+      "Marta",
+      "Nico"
+     ],
+     "indizi": [
+      "Luca è più alto di Marta.",
+      "Nico è il più basso.",
+      "Irene è più alta di Luca."
+     ],
+     "vincoli": [
+      {
+       "t": "prima",
+       "a": 1,
+       "b": 2
+      },
+      {
+       "t": "posto",
+       "a": 3,
+       "n": 4
+      },
+      {
+       "t": "prima",
+       "a": 0,
+       "b": 1
+      }
+     ],
+     "x": "Parti dall'indizio sicuro: Nico è ultimo. Poi metti in catena gli altri: Irene è più alta di Luca, Luca più alto di Marta, quindi Irene, Luca, Marta.",
+     "rif": "q.luiss.neg.08",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "gara5",
+     "consegna": "Metti in fila i cinque corridori nell'ordine di arrivo.",
+     "estremi": [
+      "primo arrivato",
+      "ultimo arrivato"
+     ],
+     "elementi": [
+      "Giada",
+      "Elena",
+      "Fabio",
+      "Sara",
+      "Teo"
+     ],
+     "indizi": [
+      "Giada arriva prima di Elena.",
+      "Elena arriva subito prima di Fabio.",
+      "Teo arriva ultimo.",
+      "Sara arriva dopo Fabio."
+     ],
+     "vincoli": [
+      {
+       "t": "prima",
+       "a": 0,
+       "b": 1
+      },
+      {
+       "t": "subito",
+       "a": 1,
+       "b": 2
+      },
+      {
+       "t": "posto",
+       "a": 4,
+       "n": 5
+      },
+      {
+       "t": "prima",
+       "a": 2,
+       "b": 3
+      }
+     ],
+     "x": "Teo è quinto, quindi Sara (dopo Fabio) può essere solo quarta. Elena e Fabio stanno attaccati e prima di Sara, e Giada viene prima di Elena: Giada, Elena, Fabio.",
+     "rif": "q.luiss.neg.18",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "palazzo",
+     "consegna": "Metti le famiglie in ordine di piano, dall'alto al basso.",
+     "estremi": [
+      "4° piano",
+      "1° piano"
+     ],
+     "elementi": [
+      "Verdi",
+      "Rossi",
+      "Neri",
+      "Bianchi"
+     ],
+     "indizi": [
+      "I Bianchi abitano al 1° piano.",
+      "I Rossi abitano subito sopra i Neri.",
+      "I Verdi non abitano subito sopra i Bianchi."
+     ],
+     "vincoli": [
+      {
+       "t": "posto",
+       "a": 3,
+       "n": 4
+      },
+      {
+       "t": "subito",
+       "a": 1,
+       "b": 2
+      },
+      {
+       "t": "non_vicini",
+       "a": 0,
+       "b": 3
+      }
+     ],
+     "x": "I Bianchi sono al 1° piano, quindi i Verdi non possono stare al 2° (sarebbero subito sopra di loro). Rossi e Neri sono una coppia attaccata: se fossero al 4° e al 3°, ai Verdi resterebbe il 2°, vietato. Quindi Rossi al 3°, Neri al 2° e Verdi al 4°.",
+     "rif": "q.luiss.neg.20",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "panchina",
+     "consegna": "Quattro amici sono seduti su una panchina: mettili in fila da sinistra a destra.",
+     "estremi": [
+      "sinistra",
+      "destra"
+     ],
+     "elementi": [
+      "Teo",
+      "Ugo",
+      "Luca",
+      "Vera"
+     ],
+     "indizi": [
+      "Teo è all'estrema sinistra.",
+      "Luca non è seduto vicino a Teo.",
+      "Vera è alla destra di Luca."
+     ],
+     "vincoli": [
+      {
+       "t": "posto",
+       "a": 0,
+       "n": 1
+      },
+      {
+       "t": "non_vicini",
+       "a": 2,
+       "b": 0
+      },
+      {
+       "t": "prima",
+       "a": 2,
+       "b": 3
+      }
+     ],
+     "x": "Teo è primo. Luca non gli è vicino, quindi è terzo o quarto; Vera sta alla sua destra, quindi Luca non può essere quarto: Luca terzo, Vera quarta, Ugo secondo.",
+     "rif": "q.luiss.neg.26",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "bar",
+     "consegna": "Metti in fila le bevande dalla più cara alla meno cara.",
+     "estremi": [
+      "più cara",
+      "meno cara"
+     ],
+     "elementi": [
+      "Cappuccino",
+      "Caffè",
+      "Tè",
+      "Succo",
+      "Acqua"
+     ],
+     "indizi": [
+      "Il caffè costa più del tè.",
+      "Il succo costa meno del tè, ma più dell'acqua.",
+      "Il cappuccino è la bevanda più cara."
+     ],
+     "vincoli": [
+      {
+       "t": "prima",
+       "a": 1,
+       "b": 2
+      },
+      {
+       "t": "prima",
+       "a": 2,
+       "b": 3
+      },
+      {
+       "t": "prima",
+       "a": 3,
+       "b": 4
+      },
+      {
+       "t": "posto",
+       "a": 0,
+       "n": 1
+      }
+     ],
+     "x": "Gli indizi formano una catena: caffè più del tè, tè più del succo, succo più dell'acqua. Il cappuccino sta in cima.",
+     "rif": "q.luiss.neg.27",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "voti",
+     "consegna": "Metti in fila i quattro studenti dal voto più alto al più basso.",
+     "estremi": [
+      "voto più alto",
+      "voto più basso"
+     ],
+     "elementi": [
+      "Gaia",
+      "Elisa",
+      "Hiro",
+      "Fabio"
+     ],
+     "indizi": [
+      "Elisa ha un voto più alto di Fabio, ma più basso di Gaia.",
+      "Hiro ha un voto più basso di Elisa.",
+      "Fabio ha il voto più basso."
+     ],
+     "vincoli": [
+      {
+       "t": "prima",
+       "a": 1,
+       "b": 3
+      },
+      {
+       "t": "prima",
+       "a": 0,
+       "b": 1
+      },
+      {
+       "t": "prima",
+       "a": 1,
+       "b": 2
+      },
+      {
+       "t": "posto",
+       "a": 3,
+       "n": 4
+      }
+     ],
+     "x": "Fabio è ultimo. Elisa è sopra Hiro e sotto Gaia: Gaia, Elisa, Hiro, Fabio. Attenzione al «ma»: la stessa frase dice due cose.",
+     "rif": "q.luiss.neg.28",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "gara-ada",
+     "consegna": "Metti in fila i cinque corridori nell'ordine di arrivo.",
+     "estremi": [
+      "primo arrivato",
+      "ultimo arrivato"
+     ],
+     "elementi": [
+      "Caio",
+      "Ada",
+      "Dino",
+      "Bruno",
+      "Elio"
+     ],
+     "indizi": [
+      "Ada arriva prima di Bruno e dopo Caio.",
+      "Dino arriva subito dopo Ada.",
+      "Elio arriva ultimo."
+     ],
+     "vincoli": [
+      {
+       "t": "prima",
+       "a": 0,
+       "b": 1
+      },
+      {
+       "t": "prima",
+       "a": 1,
+       "b": 3
+      },
+      {
+       "t": "subito",
+       "a": 1,
+       "b": 2
+      },
+      {
+       "t": "posto",
+       "a": 4,
+       "n": 5
+      }
+     ],
+     "x": "Elio è quinto. Caio viene prima di Ada, Ada è subito seguita da Dino, e Bruno viene dopo Ada (quindi dopo Dino): Caio, Ada, Dino, Bruno.",
+     "rif": "q.luiss.neg.30",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "settimana",
+     "consegna": "Cinque appuntamenti, uno al giorno da lunedì a venerdì: mettili in ordine.",
+     "estremi": [
+      "lunedì",
+      "venerdì"
+     ],
+     "elementi": [
+      "Dentista",
+      "Palestra",
+      "Cena",
+      "Spesa",
+      "Cinema"
+     ],
+     "indizi": [
+      "Il dentista è lunedì.",
+      "La cena è il giorno dopo la palestra.",
+      "Il cinema è dopo la cena.",
+      "La spesa non è martedì.",
+      "La spesa è prima del cinema."
+     ],
+     "vincoli": [
+      {
+       "t": "posto",
+       "a": 0,
+       "n": 1
+      },
+      {
+       "t": "subito",
+       "a": 1,
+       "b": 2
+      },
+      {
+       "t": "prima",
+       "a": 2,
+       "b": 4
+      },
+      {
+       "t": "non_posto",
+       "a": 3,
+       "n": 2
+      },
+      {
+       "t": "prima",
+       "a": 3,
+       "b": 4
+      }
+     ],
+     "x": "Lunedì il dentista. Palestra e cena sono attaccate e il cinema viene dopo la cena. Se palestra e cena fossero mercoledì e giovedì, il cinema sarebbe venerdì e la spesa martedì: vietato. Quindi palestra martedì, cena mercoledì, e poi spesa prima del cinema.",
+     "rif": "q.luiss.neg.18",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "eta",
+     "consegna": "Metti in fila i quattro cugini dal più giovane al più vecchio.",
+     "estremi": [
+      "più giovane",
+      "più vecchio"
+     ],
+     "elementi": [
+      "Pia",
+      "Rino",
+      "Sofia",
+      "Tommaso"
+     ],
+     "indizi": [
+      "Rino è più vecchio di Pia ma più giovane di Sofia.",
+      "Tommaso è il più vecchio."
+     ],
+     "vincoli": [
+      {
+       "t": "prima",
+       "a": 0,
+       "b": 1
+      },
+      {
+       "t": "prima",
+       "a": 1,
+       "b": 2
+      },
+      {
+       "t": "posto",
+       "a": 3,
+       "n": 4
+      }
+     ],
+     "x": "Tommaso va in fondo (il più vecchio). La prima frase dà la catena Pia, Rino, Sofia.",
+     "rif": "q.luiss.neg.08",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "classifica",
+     "consegna": "Metti in fila le sei squadre dalla prima all'ultima in classifica.",
+     "estremi": [
+      "prima",
+      "ultima"
+     ],
+     "elementi": [
+      "Leoni",
+      "Aquile",
+      "Delfini",
+      "Falchi",
+      "Orsi",
+      "Lupi"
+     ],
+     "indizi": [
+      "Le Aquile sono subito dietro ai Leoni.",
+      "I Delfini sono terzi.",
+      "I Lupi sono ultimi.",
+      "Gli Orsi sono dietro ai Falchi.",
+      "I Leoni hanno più punti dei Delfini."
+     ],
+     "vincoli": [
+      {
+       "t": "subito",
+       "a": 0,
+       "b": 1
+      },
+      {
+       "t": "posto",
+       "a": 2,
+       "n": 3
+      },
+      {
+       "t": "posto",
+       "a": 5,
+       "n": 6
+      },
+      {
+       "t": "prima",
+       "a": 3,
+       "b": 4
+      },
+      {
+       "t": "prima",
+       "a": 0,
+       "b": 2
+      }
+     ],
+     "x": "Delfini terzi e Lupi sesti. I Leoni sono davanti ai Delfini, quindi primi o secondi; le Aquile subito dietro: Leoni primi, Aquile seconde. Restano quarto e quinto posto: Falchi davanti agli Orsi.",
+     "rif": "q.luiss.neg.18",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "scaffale",
+     "consegna": "Cinque libri sono su uno scaffale: mettili in fila da sinistra a destra.",
+     "estremi": [
+      "sinistra",
+      "destra"
+     ],
+     "elementi": [
+      "Rosso",
+      "Blu",
+      "Verde",
+      "Giallo",
+      "Nero"
+     ],
+     "indizi": [
+      "Il libro nero è all'estrema destra.",
+      "Il verde sta esattamente in mezzo.",
+      "Il blu è vicino sia al rosso sia al verde."
+     ],
+     "vincoli": [
+      {
+       "t": "posto",
+       "a": 4,
+       "n": 5
+      },
+      {
+       "t": "posto",
+       "a": 2,
+       "n": 3
+      },
+      {
+       "t": "vicini",
+       "a": 1,
+       "b": 0
+      },
+      {
+       "t": "vicini",
+       "a": 1,
+       "b": 2
+      }
+     ],
+     "x": "Nero quinto, verde terzo. Il blu tocca il verde, quindi è secondo o quarto; se fosse quarto, il rosso dovrebbe stare al terzo o al quinto, già presi. Quindi blu secondo, rosso primo, giallo quarto.",
+     "rif": "q.luiss.neg.26",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "campestre",
+     "consegna": "Metti in fila i sei ragazzi della corsa campestre nell'ordine di arrivo.",
+     "estremi": [
+      "primo arrivato",
+      "ultimo arrivato"
+     ],
+     "elementi": [
+      "Ezio",
+      "Alba",
+      "Fede",
+      "Ciro",
+      "Dafne",
+      "Bruno"
+     ],
+     "indizi": [
+      "Bruno arriva ultimo.",
+      "Fra Ezio e Ciro arrivano esattamente due ragazzi.",
+      "Ezio arriva prima di Ciro.",
+      "Alba arriva subito dopo Ezio.",
+      "Dafne arriva dopo Ciro."
+     ],
+     "vincoli": [
+      {
+       "t": "posto",
+       "a": 5,
+       "n": 6
+      },
+      {
+       "t": "distanza",
+       "a": 0,
+       "b": 3,
+       "n": 2
+      },
+      {
+       "t": "prima",
+       "a": 0,
+       "b": 3
+      },
+      {
+       "t": "subito",
+       "a": 0,
+       "b": 1
+      },
+      {
+       "t": "prima",
+       "a": 3,
+       "b": 4
+      }
+     ],
+     "x": "Bruno è sesto. Ezio viene prima di Ciro con due ragazzi in mezzo: Ezio 1° e Ciro 4°, oppure Ezio 2° e Ciro 5°. Nel secondo caso Dafne, dopo Ciro, dovrebbe essere sesta: vietato. Quindi Ezio 1°, Alba 2°, Ciro 4°, Dafne 5° e Fede 3°.",
+     "rif": "q.luiss.neg.30",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    }
+   ]
+  }
+ ]
+}

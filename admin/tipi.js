@@ -51,6 +51,8 @@ export const TIPI=[
   desc:'Una frase condizionale («se… allora», «tutti», «nessuno», «solo se», «a meno che») resta in vista; a destra 3–4 domande: che cosa ne segue, la negazione, la contronominale, che cosa non segue. Dopo la risposta lo schema della frase.',uso:'Blocco «🎮 Attività» del satellite e Palestra (LUISS, ABA, enti).'},
  {k:'g-calcolo',g:'giochi',ic:'🧮',nome:'Calcolo a mente',dove:'satellite',modi:['dx'],pronto:true,
   desc:'Domande di calcolo fatte dall\'app con modelli controllati (percentuali, sconti, frazioni, proporzioni, media, velocità, scala…): si scelgono modelli, livello e numero di domande, anche in modalità «stima». Le risposte sbagliate vengono dagli errori tipici, ognuna con il suo perché.',uso:'Blocco «🎮 Attività» del satellite e Palestra (LUISS, ABA, enti).'},
+ {k:'g-ordina',g:'giochi',ic:'🔢',nome:'Metti in fila',dove:'satellite',modi:['dx'],pronto:true,
+  desc:'Ordinamenti con indizi (persone in fila, classifiche, giorni): lo studente sposta gli elementi trascinando, con ↑ ↓ o toccando l\'elemento e poi il posto, e ha due tentativi. I vincoli fanno controllare all\'app che la soluzione sia unica.',uso:'Blocco «🎮 Attività» del satellite e Palestra (LUISS, ABA, enti).'},
  {k:'html',g:'giochi',ic:'🕹',nome:'Gioco HTML',dove:null,modi:['dx'],pronto:false,zip:true,
   desc:'Un gioco fatto a parte (codice HTML), che gira isolato nell\'app. È codice: si carica come pacchetto, solo dagli amministratori.',uso:'Palestra.'}];
 export const TIPI_K=TIPI.map(t=>t.k);

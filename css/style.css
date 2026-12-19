@@ -1655,6 +1655,27 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 #panel .gxschema{font-weight:400;padding:8px 12px;border-radius:10px;border:1px dashed var(--line)}
 .stim .gfx{margin:0}.stim .gfx svg{width:100%;height:auto}
 #lav .stim .gfx{max-width:760px;margin-inline:auto}
+/* «Metti in fila» (v0.267.0) */
+.stim .ordind{margin:4px 0 0;padding-left:1.2em;display:grid;gap:6px;font-size:1.05em;line-height:1.45}
+#lav .stim .ordind{font-size:clamp(17px,1.4vw,21px)}
+#panel .ordl{list-style:none;margin:4px 0;padding:0;display:grid;gap:8px;touch-action:pan-y}
+#panel .ordi{display:flex;gap:6px;align-items:stretch;border-radius:14px;transition:transform .12s}
+#panel .ordi.drag{position:relative;z-index:2;transition:none;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+#panel .ordi.dove{outline:3px dashed var(--acc);outline-offset:2px}
+#panel .ordh{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:inherit;font:600 16px system-ui,sans-serif;text-align:left;cursor:grab;touch-action:none}
+#panel .ordi.sel .ordh{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+#panel .ordi.ok .ordh{border-color:var(--ok);background:color-mix(in srgb,#16a34a 12%,var(--card))}
+#panel .ordn{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+#panel .ordt{flex:1;min-width:0;overflow-wrap:anywhere}
+#panel .ordok{color:var(--ok);font-weight:800}
+#panel .ordg{flex:none;opacity:.45;font-size:18px}
+#panel .ordm{flex:none;width:44px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:inherit;font:800 18px system-ui,sans-serif;cursor:pointer}
+#panel .ordm:disabled{opacity:.35;cursor:default}
+#panel .ordcapo{margin:2px 0;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:12px}
+#panel .ordmsg{padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#16a34a 10%,var(--card));font-weight:600}
+#panel .ordsol{margin:4px 0 8px;padding-left:1.6em;display:grid;gap:4px}
+#panel .ordsol.mia .ok span{color:var(--ok);font-weight:800}#panel .ordsol.mia .ko span{color:var(--bad);font-weight:800}
+@media (prefers-reduced-motion:reduce){#panel .ordi{transition:none}}
 /* «✂️ Escludi» */
 .gxescw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
 .gxesc{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:inherit;font:700 15px system-ui,sans-serif;cursor:pointer}

@@ -109,7 +109,7 @@ export function renderMenu(){
 }
 // pacchetti di contenuto pubblicati dal gestionale (js/pacchetti.js): una sezione per pacchetto, nel posto scelto (dove.palestra: «2D»
 // dopo i puzzle, «quiz» dopo i quiz), solo nei corsi di dove.corsi (vuoto = tutti) e solo le attività con qualcosa da giocare
-const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',grafico:'📈',ricomponi3d:'🧩',ponte3d:'🌉',html:'🕹️',vfn:'⚖️',leggigrafico:'📊',seallora:'🔀',calcolo:'🧮'};
+const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',grafico:'📈',ricomponi3d:'🧩',ponte3d:'🌉',html:'🕹️',vfn:'⚖️',leggigrafico:'📊',seallora:'🔀',calcolo:'🧮',ordina:'🔢'};
 // senza figura (Palestra delle galassie senza giochi, gymEmpty in ui.js): solo i pacchetti scritti per il sistema aperto, solo quiz e casi
 export function pkSecs(dove,senzaFigura=false){
  const C=P.ready()?P.corso():null,c=C?.id||null,A=P.ambitiCorso(C);

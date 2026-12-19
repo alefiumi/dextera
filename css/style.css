@@ -1621,3 +1621,8 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 .carlke{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;color:var(--mut);margin-top:6px}
 .carta{width:100%;max-width:38rem;font:inherit;font-size:1rem;padding:10px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--card);color:var(--ink);box-sizing:border-box}
 .carop{max-width:38rem;margin:0 0 10px;padding:10px 14px;border-left:4px solid var(--acc);background:var(--card);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+/* v0.261.0, finezze chieste dall'autore: spazio prima dell'ultima briciola (era attaccata a «›»), pulsanti dei passi tutti della stessa
+   larghezza, glossario in un riquadro come gli altri della colonna */
+.crumbs [aria-current]{padding-left:4px}
+.step .sb .btn{align-self:stretch;justify-content:center;text-align:center}
+.pside .gloss{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2px 16px 6px;box-shadow:0 1px 2px #0000000a,0 8px 24px #0000000d}

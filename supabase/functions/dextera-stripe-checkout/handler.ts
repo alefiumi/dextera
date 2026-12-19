@@ -6,9 +6,28 @@
 // SUPABASE_URL, SUPABASE_ANON_KEY e SUPABASE_SERVICE_ROLE_KEY li dà Supabase.
 import { corsEnte, ritornoBase, form, keyMode, rpc, type Env } from '../_shared/stripe.ts';
 
+/**
+ * Edge Function `dextera-stripe-checkout`: sessione di Stripe Checkout per una rata (vedi il commento di testa).
+ * @module
+ */
 const APP = 'https://alefiumi.github.io/dextera/';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * Handler HTTP: `POST {rata, ritorno}`; `OPTIONS` per CORS (app, server locale o dominio di un ente, vedi `corsEnte`).
+ * Autenticazione: `Authorization: Bearer <token dello studente>`; la rata la legge `dextera_rata_online` con quel token.
+ * Invarianti: la modalità del gestionale (prova/vero) deve essere quella della chiave di Stripe, e per un ente anche quella del suo
+ *   account; la commissione di Dextera vale solo sugli account degli enti ed è minore dell'importo; la sessione scade dopo 31 minuti.
+ * @param req Richiesta HTTP.
+ * @param env Lettore dei segreti: `STRIPE_SECRET_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, facoltativo `APP_URL`.
+ * @param fetchFn `fetch` da usare.
+ * @returns Response JSON: 200 `{url}` (pagina di Stripe), 200 `{url, riusata: true}` (sessione ancora aperta); errori `{errore}`:
+ *   405 `metodo`, 503 `dextera_stripe_chiave`, 401 `dextera_accesso` o token rifiutato, 400 `dextera_trovata` o hint della rata,
+ *   409 `dextera_stripe_modalita`, 502 `dextera_stripe`.
+ * Effetti collaterali: RPC `dextera_rata_online` (token) e `dextera_stripe_sessione` (chiave di servizio; un errore va solo nei log);
+ *   Stripe `POST /v1/checkout/sessions` (con `Stripe-Account` e `application_fee_amount` per gli enti, `Idempotency-Key` per minuto).
+ * @throws Errori di rete di `fetchFn`.
+ */
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
   const app = env('APP_URL') || APP;
   const { cors, origine } = await corsEnte(req, env, fetchFn, app);

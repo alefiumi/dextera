@@ -7,6 +7,23 @@
 // degli enti arrivano da lì (la sessione è sul loro account), lo stato dell'account aggiorna il gestionale.
 import { rpc, verifyAny, type Env } from '../_shared/stripe.ts';
 
+/**
+ * Edge Function `dextera-stripe-webhook`: avvisi di Stripe dell'account di Dextera e degli account collegati (vedi il commento di testa).
+ * @module
+ */
+/**
+ * Handler HTTP: `POST` con l'evento di Stripe e l'intestazione `Stripe-Signature`.
+ * Autenticazione: firma verificata con `STRIPE_WEBHOOK_SECRET` o `STRIPE_CONNECT_WEBHOOK_SECRET` (tolleranza 5 minuti).
+ * Invariante: 2xx = niente da riprovare; 500 = errore del database (Stripe riprova).
+ * @param req Richiesta HTTP.
+ * @param env Lettore dei segreti: `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_WEBHOOK_SECRET`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+ * @param fetchFn `fetch` da usare.
+ * @returns 200 JSON con il risultato del database, 200 `{ignorato: <tipo>}` per eventi non gestiti o non pagati; testo semplice
+ *   405 `metodo`, 400 `firma non valida` / `corpo non valido`, 500 `errore del database`.
+ * Effetti collaterali (chiave di servizio): `account.updated` e `account.application.deauthorized` → RPC `dextera_ente_stripe_salva`;
+ *   sessione completata e pagata o `async_payment_succeeded` → `dextera_stripe_evento` `pagato`; `expired` / `async_payment_failed` →
+ *   `scaduto`; `charge.refunded` completo → `rimborsato`.
+ */
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
   if (req.method !== 'POST') return new Response('metodo', { status: 405 });
   const body = await req.text();

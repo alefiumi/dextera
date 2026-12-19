@@ -28,7 +28,15 @@ import {videoInfo,refreshVideo,videoFresco} from './video.js'; // v0.231.0: vide
 import {reelInfo,refreshReel,reelFresco,openReel,setReelChange} from './reel.js'; // v0.232.0: reel verticali della galassia
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/**
+ * Chiave di localStorage delle scelte dell'interfaccia del Percorso: ui = {lvl: universo|sistema|pianeta|satellite, p: pianeta,
+ * s: satellite, mode: mappa|elenco, c: corso aperto, arr: corso «in arrivo» aperto, lock: sistema a pagamento mostrato}.
+ */
 const UK='dextera-percorso-ui';
+/**
+ * @param {number} n giorni della serie.
+ * @returns {string} «1 giorno di fila» / «N giorni di fila».
+ */
 export const giorni=n=>(n||0)===1?'1 giorno di fila':`${n||0} giorni di fila`;
 let ui={lvl:'sistema',p:'',s:'',mode:'mappa',c:''};
 try{ui={...ui,...JSON.parse(localStorage.getItem(UK)||'{}')};}catch(e){}
@@ -36,9 +44,17 @@ P.setCorso(ui.c); // corso aperto (ui.c, '' = quello del percorso pubblicato)
 export {sym};
 // fonte del disegno della mappa (mappa-disegno.js): percorso.js con il calendario e le scelte di «Cosa studi?»
 usaFonte({__proto__:P,apreTxt,mieiCorsi:()=>S.studio?.corsi?.length,arr:()=>ui.arr,mappaCorsi:()=>app.MAPPA.corsi});
+/**
+ * Salva ui in localStorage «dextera-percorso-ui» (errori ignorati).
+ */
 const keep=()=>{try{localStorage.setItem(UK,JSON.stringify(ui));}catch(e){}};
 let hooks={useMod:()=>{},setTab:()=>{},play3d:()=>{}};
 // ui.js passa useMod e setTab (niente import circolari)
+/**
+ * Collega il Percorso a ui.js e imposta le uscite di lezioni, simulazione UCBM e prove LUISS (aprono il satellite indicato e la scheda path).
+ * @param {{useMod:Function, setTab:Function, play3d:Function}} h agganci di ui.js. Scrive ui in «dextera-percorso-ui» quando apre un satellite.
+ * @returns {void}
+ */
 export function initPath(h){
  hooks=h;
  setLessonExit((mod,go)=>{
@@ -53,6 +69,10 @@ export function initPath(h){
 }
 
 // apre un satellite nella scheda Percorso (dal foglio della zona della Palestra)
+/**
+ * @param {string} id id del satellite. Effetti: ui e «dextera-percorso-ui», hooks.setTab('path') (ridisegno).
+ * @returns {void}
+ */
 export function openSat(id){ui.lvl='satellite';ui.s=id;keep();hooks.setTab('path');}
 
 const PROB={ossa:'Riconoscerle sulla figura',reperi:'Riconoscerli e trovare il loro osso',muscoli:'Riconoscerli',connessioni:'Da dove partono e dove arrivano',funzione:'Cosa fanno',progetto:'Il caso clinico della regione'};
@@ -67,10 +87,22 @@ const PROBQ={concetti:'Le idee chiave: prima una spiegazione, poi le domande',ap
 const PROBM={concetti:'Le idee chiave: prima una spiegazione, poi le domande',applicazione:'Casi pratici del massaggiatore',test:'Quesiti come quelli dell\'esame, con il tempo'};
 // passi della galassia «Test di ammissione LUISS»
 const PROBL={concetti:'La regola con un esempio svolto, poi le domande',applicazione:'Esercizi con la spiegazione dopo ogni risposta',test:'Quesiti come nel test, con il tempo'};
+/**
+ * @param {Object} c corso (sistema).
+ * @returns {Object<string,string>} descrizioni dei tipi di passo adatte al corso (UCBM, LUISS, quiz MCB, neurologia, cuore/polmoni, corpo).
+ */
 const probOf=c=>P.isUcbm(c)?PROBQ:P.stileLuiss(c)?PROBL:P.isQuizC(c)?PROBM:c.modulo==='cervello'?PROBN:c.modulo==='cuore'||c.modulo==='polmoni'?PROBT:PROB;
 const ICO={corpo:'🦴',cervello:'🧠',cuore:'🫀',polmoni:'🫁'};
+/**
+ * @param {Object} [c] corso.
+ * @returns {string} emoji del modulo del corso (🎓 di ripiego).
+ */
 export const icoOf=c=>ICO[c?.modulo]||'🎓';
 // test UCBM: riquadro della simulazione (sempre aperta) e materie ancora in arrivo, nel sistema del corso
+/**
+ * @param {Object} C corso aperto.
+ * @returns {string} HTML dei riquadri della simulazione UCBM e delle materie in arrivo ('' fuori da UCBM).
+ */
 function simCard(C){
  if(!P.isUcbm(C))return '';
  const I=simInfo(),arr=P.pianetiArrivo(C),u=S.ucbm?.sim||[],last=u.at(-1);
@@ -83,6 +115,11 @@ function simCard(C){
   <button class="btn" data-p="sim">Inizia la simulazione</button></div>`+ar;
 }
 // galassia LUISS: prove intere (Test di partenza; poi le simulazioni complete) e avviso che Dextera non è di LUISS, nel sistema del corso
+/**
+ * @param {Object} C corso aperto.
+ * @returns {string} HTML dei riquadri delle prove intere (Test di partenza, simulazioni, prova finale con l'apertura per data) e
+ * dell'avviso «non prodotta né approvata da LUISS»; '' se il corso non è in stile LUISS.
+ */
 function ammCard(C){
  if(!P.stileLuiss(C))return '';
  const pr=prove(),Rs={minuti:75,domande:50,...(P.R().luiss?.simulazione||{})};
@@ -105,11 +142,22 @@ const pName=()=>(P.percorsiCat().find(x=>x.id===P.percorsoId())||{nome:app.PERCO
    Telefono: una sotto l'altra, la mappa intera nello schermo. Computer in orizzontale: mappa a sinistra, riquadro a destra. */
 
 // avviso dei passi fatti e dei satelliti accesi: uno o due per nome, di più in un riassunto breve
+/**
+ * @param {{t:string, sat:Object, ps?:Object, xp:number}[]} rw premi di P.checkProgress().
+ * @returns {string} testo dell'avviso.
+ */
 function rwText(rw){
  if(rw.length<=2)return rw.map(r=>r.t==='satellite'?`🌟 ${r.sat.nome} acceso! +${r.xp} XP`:`🎉 ${r.ps.nome} (${r.sat.nome}) fatto! +${r.xp} XP`).join(' · ');
  const ns=rw.filter(r=>r.t==='satellite').length,np=rw.length-ns,xp=rw.reduce((a,r)=>a+r.xp,0);
  return `🎉 ${[np?`${np} ${np===1?'passo fatto':'passi fatti'}`:'',ns?`${ns} ${ns===1?'satellite acceso':'satelliti accesi'}`:''].filter(Boolean).join(' e ')}! +${xp} XP`;
 }
+/**
+ * Disegna la scheda Percorso in #panel secondo ui.lvl: lezione aperta (renderLesson), schermata vuota, «Cosa studi?», scheda d'acquisto
+ * di un sistema chiuso (lockScreen), altrimenti intestazione con briciole, riga di DEX, mappa o elenco e riquadri laterali.
+ * Effetti: P.checkProgress() con save(), head() e toast dei premi; può cambiare il corso aperto (P.setCorso) e ui («dextera-percorso-ui»);
+ * aggiorna il contesto delle battute di DEX, avvia la metamorfosi di DEX, collega la mappa (wireMap) e ridisegna l'universo con le misure vere.
+ * @returns {void}
+ */
 export function renderPath(){
  if(!P.ready()){$('panel').innerHTML=`<div class="path"><div class="h">La tua galassia</div><p class="mut">I contenuti della galassia non sono ancora su questo telefono: apri l'app una volta con la connessione.</p></div>`;return;}
  if(app.L){renderLesson();return;} // renderLesson cambia figura se la domanda è di un altro corso
@@ -172,6 +220,10 @@ export function renderPath(){
 }
 /* v0.262.0: zoom che attraversa i livelli (mapnav.js). Ingrandendo oltre il massimo si apre il corpo celeste più vicino (come un tocco: la
    nuova mappa parte dalla sua vista iniziale); rimpicciolendo con tutto in vista si sale come con «‹». */
+/**
+ * @returns {{maxz:number, deeper:Function, up:Function|null}} opzioni di wireMap: deeper simula il clic sul corpo celeste (dimenticando
+ * la vista della mappa d'arrivo), up preme «‹».
+ */
 function mapOpt(){
  return {maxz:ui.lvl==='pianeta'||ui.lvl==='satellite'?4:3,
   // la mappa d'arrivo parte da tutta in vista; quella che si lascia resta ingrandita (tornando su si ritrova lì e si continua a rimpicciolire)
@@ -179,6 +231,12 @@ function mapOpt(){
    forgetMap(k==='corso'?'s:'+id:k==='planet'?'p:'+id:pl&&pl.id!==ui.p?'p:'+pl.id:'');/* dal pianeta al satellite la mappa è la stessa: resta com'è */a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));},
   up:ui.lvl==='universo'?null:()=>$('panel').querySelector('.pback')?.click()};
 }
+/**
+ * Porta in vista e mette il fuoco sul passo id della scheda del satellite (classe .psflash per 1,6 s; scorrimento dolce salvo
+ * «riduci movimento»).
+ * @param {string} id id del passo.
+ * @returns {void}
+ */
 function vaiPasso(id){
  const li=$('panel').querySelector(`li.step[data-ps="${CSS.escape(id||'')}"]`);if(!li)return;
  li.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
@@ -187,6 +245,9 @@ function vaiPasso(id){
 }
 // «Ripasso del giorno» (fase 2): accanto a Continua; con dei ripassi da fare oggi ha lui la stella guida
 const ripDue=()=>P.dailyLeft().length;
+/**
+ * @returns {string} HTML del pulsante «Ripasso del giorno» ('' se non c'è mai stato niente da ripassare).
+ */
 function ripHtml(){
  const n=ripDue(),more=P.moreAvail(),done=S.day&&S.day.d===P.today()&&S.day.rip;
  if(!n&&!more&&!Object.keys(S.rev||{}).length)return '';
@@ -200,6 +261,11 @@ let dxSaluto=null,dxHtml='',dxNuovo={id:'',h:''},dxCi=0;
 /* v0.167.0: il saluto conta come visto dopo 2 s davvero sullo schermo: schermata di avvio chiusa, niente tour, pagina in primo piano,
    fumetto presente e non chiuso. Chiuderlo con ✕ (o «›» nel dialogo) lo segna subito. */
 let dxTimer=0;
+/**
+ * Segna il saluto di DEX come visto dopo 2 s davvero sullo schermo (controllo ogni 400 ms) o subito all'evento window «dex-letto».
+ * Chiama dxSaluto.segna() una volta (salva lo stato in dex-voce.js / dex-anim.js / dex-rami.js).
+ * @returns {void}
+ */
 function dxVisto(){
  if(!dxSaluto||!dxSaluto.segna||dxTimer)return;
  const k=(/data-dxk="(\d+)"/.exec(dxSaluto.h)||[])[1];if(!k)return;
@@ -216,6 +282,10 @@ function dxVisto(){
 const galNome=()=>P.percorsiCat().find(g=>g.id===P.percorsoId())?.nome||'Galassia';
 // v0.145.1: un saluto di notte e uno di giorno (prima uno solo al giorno: dopo il saluto delle 2 quello del mattino non arrivava, e viceversa)
 /* v0.170.0 (DEX fase 4): i dati per i consigli, solo quelli che l'app ha già (sistemi scelti in «Cosa studi?»). Niente rete, niente stime. */
+/**
+ * @returns {{esame:Object|null, ripasso:number, pianeta:Object|null, satellite:Object|null, incerta:Object|null, spegne:Object|null,
+ * assenza:number, obiettivo:Object|null}} dati per i consigli di DEX, solo da ciò che è sul dispositivo (niente rete).
+ */
 function datiConsiglio(){
  const mine=P.corsi().filter(P.isMine),pls=mine.flatMap(c=>P.pianeti(c)),sats=pls.flatMap(p=>P.satelliti(p));
  let esame=null;for(const p of pls){const d=P.exams()[p.id];if(!d||P.examPassed(p))continue;const g=P.daysTo(d);if(g>=1&&g<=7&&(!esame||g<esame.g))esame={g,nome:p.nome,id:p.id};}
@@ -230,6 +300,13 @@ function datiConsiglio(){
  return {esame,ripasso:P.dailyLeft().length,pianeta:pr?{nome:pr.nome,id:pr.id}:null,satellite:sq?{nome:sq.nome,id:sq.id}:null,incerta:inc,
   spegne:sp?{nome:sp.nome,id:sp.id}:null,assenza:S.last?Math.max(0,-P.daysTo(String(S.last))):0,obiettivo:goal?{mancano:Math.max(0,goal-xp),pct:xp/goal}:null};
 }
+/**
+ * Sceglie che cosa dice DEX sopra la mappa: ingresso nella galassia, diramazione del gestionale, saluto e consiglio del giorno,
+ * presentazione di un pianeta nuovo. Aggiorna dxSaluto e dxNuovo (le funzioni segna() si chiamano quando il fumetto è visto);
+ * una diramazione del pianeta si segna subito (segnaRamo).
+ * @param {Object|null} pl pianeta aperto (solo al livello pianeta).
+ * @returns {string} HTML del contenitore .dxtalk ('' se non c'è niente da dire né il copilota).
+ */
 function dexTalk(pl){
  // v0.167.0: presentazione e saluto si segnano come visti solo quando lo sono davvero (dxVisto), non quando si disegnano
  const slot=P.today()+(V.notte()?'-notte':'');
@@ -268,6 +345,10 @@ function dexTalk(pl){
  const h=(dxSaluto&&dxSaluto.h)||dxNuovo.h||'';
  return h||ask?`<div class="dxtalk">${h}</div>`:'';
 }
+/**
+ * @param {{sat:Object, ps:Object}} g passo guida di P.guide().
+ * @returns {string} HTML di «Continua», del Ripasso del giorno e della riga del giorno (anello dell'obiettivo, serie, scelta dell'obiettivo).
+ */
 function topHtml(g){
  const day=S.day&&S.day.d===P.today()?S.day:{xp:0},goal=P.goal(),pct=Math.min(1,(day.xp||0)/goal);
  const ring=`<div class="ring" role="img" aria-label="Obiettivo del giorno: ${day.xp||0} XP su ${goal}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rb"/><circle cx="18" cy="18" r="15" class="rf" stroke-dasharray="${(pct*94.2).toFixed(1)} 94.2"/></svg><span>${day.xp||0}/${goal}</span></div>`;
@@ -279,6 +360,12 @@ function topHtml(g){
 }
 const legend=()=>`<ul class="legend" aria-label="Legenda">${Object.entries(P.STATI).filter(([k])=>k!=='brillante'&&k!=='ripassare'||Object.keys(S.rev||{}).length).map(([k,v])=>`<li>${symIcon(k)}${esc(v)}</li>`).join('')}<li><span class="star" aria-hidden="true">★</span>Consigliato</li></ul>`;
 const pbar=(n,t)=>`<div class="pbar" role="img" aria-label="${n} su ${t}"><i style="width:${t?Math.round(100*n/t):0}%"></i></div>`;
+/**
+ * @param {Object} g passo guida.
+ * @param {Object} [pl] pianeta aperto.
+ * @returns {string} HTML dei riquadri laterali del livello: pianeta (satelliti, luce, esame, data d'esame), universo («Cosa studi?»)
+ * o sistema (prove, Studia, simulazione).
+ */
 function infoHtml(g,pl){
  const C=P.corso(),all=P.satelliti(),lit=all.filter(s=>P.lit(s)).length;
  if(ui.lvl==='pianeta'){
@@ -297,6 +384,10 @@ function infoHtml(g,pl){
   ${pbar(lit,all.length)}<p class="pn">${lit} satelliti accesi su ${all.length}</p>${legend()}</div>${ammCard(C)}${ST.studiaCard([[C.id,'']])}${simCard(C)}`;
 }
 // satelliti ancora senza domande di un pianeta pronto (galassia LUISS): solo il nome e il programma, fuori dai conti
+/**
+ * @param {Object} pl pianeta.
+ * @returns {string} HTML dell'elenco dei satelliti «in arrivo» ('' se nessuno).
+ */
 function arrSats(pl){
  const A=P.satellitiArrivo(pl);if(!A.length)return '';
  return `<p class="kick">In arrivo</p><ul class="sl arr">${A.map(s=>`<li><b>${esc(s.nome)}</b>${s.programma?`<br><small class="mut">${esc(s.programma)}</small>`:''}</li>`).join('')}</ul>`;
@@ -311,11 +402,22 @@ const lgMin=L=>Math.max(1,Math.round(L.sezioni.reduce((n,z)=>n+(z.tipo==='video'
    (js/video.js); offline «Serve la connessione». La risposta alla domanda sul video dà gli XP di una risposta giusta (regole → xp.giusta) la
    prima volta (S.vidq {id del video: data}) e conta fra giuste e sbagliate; niente maestria né ripasso: la domanda vive solo nel carosello
    (dietro un video che offline non si guarda), non è una struttura del passo. Guardare il video non dà XP. */
+/**
+ * @param {{video:number}} z scheda video del carosello.
+ * @returns {{stato:'manca'|'chiuso'|'ok'|'rete'}} stato per il carosello, con i dati del video (id di YouTube solo da js/video.js).
+ */
 function statoVideo(z){
  const v=videoInfo(z.video);if(!v)return {stato:'manca'};
  if(!v.sbloccato)return {stato:'chiuso',minuti:v.minuti};
  return {...v,stato:v.yt&&online()?'ok':'rete'};
 }
+/**
+ * Risposta alla domanda dopo un video delle schede: suono, S.ok/S.ko, XP (regole → xp.giusta, P.gain) solo la prima risposta giusta
+ * per video (S.vidq), poi save(). Niente maestria né ripasso.
+ * @param {{video:number}} z scheda video.
+ * @param {boolean} ok risposta giusta.
+ * @returns {number} XP dati.
+ */
 function rispostaVideo(z,ok){
  ding(ok);if(ok)S.ok=(S.ok||0)+1;else S.ko=(S.ko||0)+1;
  let xp=0;const k=String(z.video);S.vidq=S.vidq||{};
@@ -326,17 +428,32 @@ function rispostaVideo(z,ok){
    con i motori della Palestra (ui.js, evento «dextera-pk»): XP e maestria come lì; non contano per accendere il satellite. Solo quelle che ci sono
    in questa app (pacchetto pubblicato e non chiuso). */
 const ICA={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹',vfn:'⚖️',leggigrafico:'📊',seallora:'🔀',calcolo:'🧮',ordina:'🔢',errore:'🔍'};
+/**
+ * @param {Object} sat satellite (campo attivita: ['<pacchetto>/<attività>']).
+ * @returns {string} HTML del riquadro «🎮 Attività» con le sole attività presenti (pkGet); '' se nessuna.
+ */
 const attHtml=sat=>{
  const L=(sat.attivita||[]).map(k=>{const [p,a]=String(k).split('/');const x=pkGet(p,a);return x&&x.a?{p,a:x.a}:null;}).filter(Boolean);
  if(!L.length)return '';
  return `<div class="card info attv"><span class="kick">🎮 Attività</span><p class="mut">Facoltative: danno XP e maestria, non servono per accendere il satellite.</p>
   <div class="tiles">${L.map(({p,a})=>`<button class="mode tile" data-p="pk" data-pk="${esc(p)}" data-act="${esc(a.id)}" data-sat="${esc(sat.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||ICA[a.motore]||'🎮')}</span><b>${esc(a.titolo)}</b>${a.descrizione?`<small>${esc(a.descrizione)}</small>`:''}</button>`).join('')}</div></div>`;
 };
+/**
+ * @param {Object} sat satellite con leggi.sezioni.
+ * @returns {string} HTML del riquadro «Leggi e guarda» (chiuso con la data se il calendario non lo apre, «✓ letto» da S.visti).
+ */
 const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return '';const n=L.sezioni.length;
  {const sc=P.satCal(sat);if(sc)return `<div class="card info leggi lgchiuso"><span class="kick">📖 Leggi e guarda</span><p class="mut">🔒 Si apre ${esc(apreTxt(sc))}, due giorni prima della lezione dal vivo: ${n} schede da leggere prima della lezione.</p></div>`;} // v0.228.0
  const v=(S.visti||{})[sat.id];
  return `<div class="card info leggi"><span class="kick">📖 Leggi e guarda</span><p class="mut">${n} schede · circa ${lgMin(L)} min · da verificare${v?` · <b class="lgok">✓ letto${v.t?' il '+esc(new Date(v.t).toLocaleDateString('it',{day:'numeric',month:'numeric'})):''}</b>`:''}</p>
   <button class="btn${v?' alt':''}" data-p="leggi">${v?'📖 Rileggi «Leggi e guarda»':'📖 Leggi e guarda'}</button></div>`;};
+/**
+ * Apre il carosello «Leggi e guarda» del satellite (openCarosello). Con schede video rilegge prima i video dal server (al massimo 2 s).
+ * Arrivati in fondo segna S.visti[sat.id] = {g, t} e salva (va al server con la sincronizzazione); «Inizia il passo 1» apre la lezione.
+ * Alla chiusura ridisegna il Percorso e rimette il fuoco sul pulsante.
+ * @param {Object} sat satellite.
+ * @returns {Promise<void>}
+ */
 async function apriLeggi(sat){
  const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return;
  // v0.231.0: con schede video si rilegge dal server (al massimo 2 s) per avere gli id di YouTube di questa apertura
@@ -361,6 +478,10 @@ async function apriLeggi(sat){
    sbagliate, come la domanda dei video delle schede; niente maestria né ripasso. Guardare non dà XP. */
 setReelChange(()=>{if(app.tab==='path'&&!app.L&&ui.lvl==='universo')renderPath();});
 const satRipasso=()=>{const s=new Set();for(const k of P.daily().keys){const e=P.revEntry(k);if(e&&e.sat)s.add(e.sat.id);}return s;};
+/**
+ * @returns {string} HTML del riquadro «🎬 Reel» della galassia aperta ('' se spenti per lo studente o senza reel); se i dati sono vecchi
+ * e c'è rete avvia refreshReel (che ridisegna tramite setReelChange).
+ */
 function reelCard(){
  const g=P.percorsoId();if(!reelFresco(g)&&online())refreshReel(g);
  const d=reelInfo(g);if(!d||!(d.acceso||d.staff)||!(d.items.length||d.chiusi))return '';
@@ -369,12 +490,23 @@ function reelCard(){
   <p class="mut">${n?`${n} video brevi da scorrere${nr?` · ${nr} sugli argomenti da ripassare oggi`:''}`:'Nessun video ancora aperto'}${d.chiusi?` · altri ${d.chiusi} si aprono più avanti`:''}.</p>
   ${n?'<button class="btn" data-p="reel">🎬 Guarda i reel</button>':''}</div>`;
 }
+/**
+ * Come rispostaVideo per i reel: suono, S.ok/S.ko, XP alla prima giusta per reel (S.reelq), save().
+ * @param {{id:number}} r reel.
+ * @param {boolean} ok risposta giusta.
+ * @returns {number} XP dati.
+ */
 function rispostaReel(r,ok){
  ding(ok);if(ok)S.ok=(S.ok||0)+1;else S.ko=(S.ko||0)+1;
  let xp=0;const k=String(r.id);S.reelq=S.reelq||{};
  if(ok&&!S.reelq[k]){xp=P.R().xp.giusta;P.gain(xp,false);S.reelq[k]=new Date().toISOString();}
  save();return xp;
 }
+/**
+ * Apre i reel della galassia (openReel), rileggendoli prima dal server se vecchi (al massimo 2 s): in cima quelli dei satelliti del
+ * Ripasso del giorno. Senza reel: toast e ridisegno.
+ * @returns {Promise<void>}
+ */
 async function apriReel(){
  const g=P.percorsoId();
  if(!reelFresco(g)&&online())await Promise.race([refreshReel(g,true),new Promise(r=>setTimeout(r,2000))]);
@@ -390,6 +522,10 @@ async function apriReel(){
 const satsLez=n=>{const o=[];for(const c of P.corsi())for(const p of P.pianeti(c))for(const s of P.satelliti(p,c))if(+s.lezione===n)o.push(s.nome);return o;};
 const titLez=l=>l.titolo||satsLez(l.numero).join(' · ');
 const extA=(u,t,cls,tr)=>`<a class="btn ${cls||''}" href="${esc(u)}"${tr?` data-tr="${esc(tr)}"`:''} target="_blank" rel="noopener noreferrer">${t} <span aria-hidden="true">↗</span><span class="sr"> (si apre fuori dall'app)</span></a>`;
+/**
+ * @returns {{html:string, vicina:boolean}} riquadro «Prossima lezione dal vivo» (link «Collegati» solo quando lo dà il server,
+ * registrazioni, «Aggiungi al calendario», elenco delle lezioni); vicina = live in corso o entro 24 ore. Vuoto senza lezioni.
+ */
 function lezioneCard(){
  const L=lezioniDi(P.percorsoId());if(!L.length)return {html:'',vicina:false};
  const net=online(),lm=+P.R().calendario?.link_minuti_prima||30,doc=L.some(l=>l.docente);
@@ -410,12 +546,21 @@ function lezioneCard(){
  return {vicina,html:`<div class="card info lezcard" aria-labelledby="lzh"><div class="kick">${next?'Prossima lezione dal vivo':'Lezioni dal vivo'}${doc?' · sei docente: vedi sempre i link':''}</div>${b}
   <details class="lzall"><summary>Tutte le lezioni (${L.length})</summary><ol class="lzl">${L.map(row).join('')}</ol>${fut>1?`<button class="btn alt" data-p="ics">🗓 Aggiungi tutte al calendario (${fut})</button>`:''}</details></div>`};
 }
+/**
+ * @param {Object} sat satellite.
+ * @param {{lez:Object}} ca risultato di P.calSat(sat).
+ * @returns {string} HTML della riga della lezione dal vivo del satellite e della sua apertura.
+ */
 function calSatHtml(sat,ca){
  const sc=P.satCal(sat),l=ca.lez;
  return `<p class="calsat">🎓 <b>Lezione dal vivo ${l.numero}</b> · ${esc(quandoTxt(l))}${sc?`<br>🔒 Si apre ${esc(apreTxt(sc))}: due giorni prima della lezione il passo 1 e «Leggi e guarda», all'inizio della lezione i passi 2 e 3.`:''}</p>`;
 }
 const stratHtml=sat=>sat.strategia?`<details class="card info strat" open><summary><span class="kick">Strategia</span> <small class="mut">da verificare</small></summary>${String(sat.strategia).split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}</details>`:'';
 // riga sulla luce del pianeta nel suo riquadro: a parole cosa dice il disegno
+/**
+ * @param {Object} pl pianeta.
+ * @returns {string} HTML della riga sullo stato di luce del pianeta.
+ */
 function glowHtml(pl){
  const g=P.planetGlow(pl);
  const t={nuovo:'Il pianeta è spento: si accende man mano che fai i passi dei suoi satelliti.',
@@ -431,6 +576,9 @@ function glowHtml(pl){
 let draft=null; // scelta in corso nella schermata della prima apertura {percorso, corsi}
 /* v0.192.0: vetrina (docs/universo.md sezione 6): galassie a pagamento o su iscrizione, con il lucchetto. Con l'account «Chiedi l'iscrizione»
    apre Impostazioni → Iscrizioni e pagamenti; senza, «Accedi o registrati». */
+/**
+ * @returns {string} HTML della vetrina (galassie con il lucchetto) o ''. Avvia il caricamento dei prezzi (vetrinaPrezzi).
+ */
 function vetrinaHtml(){
  const L=P.vetrinaCat();if(!L.length)return '';const acc=!!account.user;
  vetrinaPrezzi(acc);
@@ -438,6 +586,11 @@ function vetrinaHtml(){
   ${L.map(x=>vcardHtml(x,acc)).join('')}</fieldset>`;
 }
 // v0.217.0: l'offerta della galassia (la meno cara, con il prezzo speciale del giorno); 🛒 Acquista se è ad acquisto immediato
+/**
+ * @param {Object} x voce del catalogo in vetrina.
+ * @param {boolean} acc c'è un account collegato.
+ * @returns {string} HTML della scheda della galassia: prezzo (anche per metodo), «Acquista», «Chiedi l'iscrizione» o «Accedi», link esterni.
+ */
 function vcardHtml(x,acc){
  const O=vpPer(x.id),o=O[0]||null,buy=acc&&o&&o.immediato;
  // v0.218.0: prezzo con la carta (acquisto) e, sotto, gli altri metodi più convenienti (per esempio il bonifico scontato)
@@ -451,6 +604,12 @@ function vcardHtml(x,acc){
    <div class="vlink">${btn}${buy&&altri.some(m=>m.metodo==='bonifico')?`<button class="btn" data-p="viscr" data-id="${esc(x.id)}" data-off="${esc(o.id)}">🏦 Iscriviti con il bonifico</button>`:''}${linkHtml(x.link_info,x.link_info_testo,'Scopri di più')}${linkHtml(x.link_iscrizione,x.link_iscrizione_testo,'Iscriviti')}</div></details>`;
 }
 // i prezzi arrivano dopo il disegno: si ridisegnano le sole schede della vetrina (restano aperte quelle aperte)
+/**
+ * Carica i prezzi della vetrina (vpLoad, e acqLoad con l'account) e, se cambiati, sostituisce nel DOM le schede .vcard tenendo aperte
+ * quelle aperte.
+ * @param {boolean} acc c'è un account collegato.
+ * @returns {void}
+ */
 function vetrinaPrezzi(acc){
  if(acc)acqLoad();
  vpLoad().then(cambiati=>{if(!cambiati)return;const L=P.vetrinaCat();
@@ -461,9 +620,19 @@ function vetrinaPrezzi(acc){
    solo https (stessa regola del gestionale e del server); si aprono in una scheda nuova senza dire da dove si arriva */
 const LINK_RE=/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:[0-9]{1,5})?(\/[^\s<>"'\\`]*)?$/;
 // v0.216.1: il testo del pulsante si sceglie nel gestionale (al massimo 40 caratteri), altrimenti quello di serie; ↗ = si apre fuori dall'app
+/**
+ * @param {string} u indirizzo (solo https, ≤ 300 caratteri, LINK_RE).
+ * @param {string} [t] testo scelto nel gestionale (≤ 40 caratteri).
+ * @param {string} serie testo di serie.
+ * @returns {string} HTML del link esterno (target _blank, noopener noreferrer) o '' se l'indirizzo non va.
+ */
 function linkHtml(u,t,serie){u=typeof u==='string'?u.trim():'';if(!u||u.length>300||!LINK_RE.test(u))return '';
  t=typeof t==='string'&&t.trim()?t.trim().slice(0,40):serie;
  return `<a class="btn vbtn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`;}
+/**
+ * @param {string} t testo della scheda della vetrina (al massimo 1500 caratteri; righe «- » in elenco).
+ * @returns {string} HTML con paragrafi ed elenchi, tutto passato da esc().
+ */
 function schedaHtml(t){if(typeof t!=='string'||!t.trim())return '';const out=[];let ul=null;
  for(const r of t.slice(0,1500).split(/\r?\n/)){const l=r.trim();
   if(/^[-•*]\s+/.test(l)){(ul||(ul=[])).push(`<li>${esc(l.replace(/^[-•*]\s+/,''))}</li>`);continue;}
@@ -472,6 +641,12 @@ function schedaHtml(t){if(typeof t!=='string'||!t.trim())return '';const out=[];
  return `<div class="vscheda">${out.join('')}</div>`;}
 /* v0.226.0 (Corso Standard ABA, fase 2): sistema a pagamento a parte (es. il Livello 1) non ancora sbloccato. Che cosa contiene, l'offerta che
    lo vende (🛒 Acquista se è ad acquisto immediato, altrimenti 🎓 Chiedi l'iscrizione), «Accedi o registrati» senza account. */
+/**
+ * Scrive in #panel la scheda di un sistema a pagamento non sbloccato (contenuto, offerte con «Acquista» o «Chiedi l'iscrizione»,
+ * «Accedi o registrati») e mette il fuoco sul titolo #lkh.
+ * @param {Object} c corso chiuso.
+ * @returns {void}
+ */
 function lockScreen(c){
  const acc=!!account.user,O=offerteCorso(c.id),pl=P.pianeti(c),ns=pl.reduce((n,p)=>n+P.satelliti(p,c).length,0);
  const chi=c.livello?`Il Livello ${c.livello}`:'Questo sistema';
@@ -490,14 +665,28 @@ function lockScreen(c){
   <button class="btn alt" data-p="lockx">‹ Torna alla galassia</button></div>`;
  const h=document.getElementById('lkh');if(h)try{h.focus({preventScroll:true});}catch(e){}
 }
+/**
+ * @param {number} c prezzo in centesimi.
+ * @returns {string} prezzo in euro all'italiana o «Gratuito».
+ */
 const prezzoTxt=c=>c?(c/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'Gratuito';
 // v0.192.0: l'ente non offre nessuna galassia da aprire (sul suo dominio senza account, se l'ente non mostra nulla senza registrazione)
+/**
+ * Scrive in #panel la schermata «nessun corso aperto» (con invito ad accedere senza account e la vetrina).
+ * @returns {void}
+ */
 function vuotoScreen(){
  const acc=!!account.user,nome=window.dexMarchioAttivo?.()?.nome||'';
  $('panel').innerHTML=`<div class="path pv-studio"><div class="card info studio"><div class="dxhd">${dexImg('curioso',64)}<div><div class="kick">${esc(nome||'Galassia')}</div><h2 id="sth" tabindex="-1">${acc?'Nessun corso aperto per te':'Accedi per iniziare'}</h2></div></div>
   <p class="mut">${acc?'Qui non ci sono ancora corsi aperti per il tuo account. Se hai un codice dell\'ente, inseriscilo nelle Impostazioni (sezione Enti).':'Per vedere i corsi accedi con il tuo account o registrati.'}</p>
   ${acc?'':'<button class="btn" data-p="vlogin">Accedi o registrati</button>'}${vetrinaHtml()}</div></div>`;
 }
+/**
+ * @param {string} pid galassia scelta.
+ * @param {string[]} sel sistemi scelti ([] = tutti).
+ * @param {boolean} first prima apertura (schermata intera).
+ * @returns {string} HTML del menu delle galassie, delle materie del test e delle caselle dei sistemi.
+ */
 function studioForm(pid,sel,first){
  const cat=P.percorsiCat(),cs=P.corsiDi(pid),on=c=>!sel.length||sel.includes(c.id);
  // percorso: menu a scomparsa (v0.107.0) con il percorso scelto in vista; dentro le scelte (radio). Scegliendo si richiude
@@ -515,6 +704,10 @@ const MICO={'ucbm-biologia':'🧬','ucbm-chimica':'⚗️','ucbm-fisica':'🧲',
 const testDi=pid=>[...P.arrivoDi(pid),...P.corsiDi(pid).filter(c=>P.isUcbm(c)||P.isLuiss(c))]; // anche LUISS (v0.131.0): senza domande per materia, nessuna ripartizione ufficiale
 // «A», «A e B», «A, B e C»
 const elenco=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1];
+/**
+ * @param {string} pid galassia.
+ * @returns {string} HTML del riquadro «Le materie del test» per i corsi dei test d'ingresso (UCBM, LUISS) della galassia.
+ */
 function materieHtml(pid){
  return testDi(pid).map(c=>{const ok=c.in_arrivo?[]:c.pianeti.filter(pl=>!pl.in_arrivo),no=c.pianeti.filter(pl=>c.in_arrivo||pl.in_arrivo);
   return `<fieldset class="pstudio materie"><legend class="kick">Le materie del test</legend>
@@ -523,6 +716,10 @@ function materieHtml(pid){
    <ul class="sl arr">${pl.satelliti.map(s=>`<li><b>${esc(s.nome)}</b>${s.programma?`<br><small class="mut">${esc(s.programma)}</small>`:''}</li>`).join('')}</ul></details>`).join('')}
   ${c.fonte?`<p class="mut"><small>${esc(c.fonte)}</small></p>`:''}</fieldset>`;}).join('');
 }
+/**
+ * Scrive in #panel «Cosa studi?» a tutto schermo (prima apertura) usando la bozza draft, e mette il fuoco sul titolo.
+ * @returns {void}
+ */
 function studioScreen(){
  const d=draft||(draft={percorso:P.galassiaIniziale(),corsi:[]}); // chi è in un ente parte dalla sua galassia (v0.181.0)
  if(!P.percorsiCat().some(x=>x.id===d.percorso&&x.ok))d.percorso=P.galassiaIniziale(); // la lista può cambiare dopo (enti arrivati dal server)
@@ -533,6 +730,10 @@ function studioScreen(){
  try{$('sth').focus({preventScroll:true});}catch(e){}
 }
 // riquadro di un corso «in arrivo» (test UCBM): pianeti e satelliti con il programma, senza domande
+/**
+ * @param {string} id id di un corso «in arrivo».
+ * @returns {string} HTML del suo programma (pianeti e satelliti) o ''.
+ */
 function arrivoHtml(id){
  const c=P.corsiArrivo().find(x=>x.id===id);if(!c)return '';
  return `<div class="card info arrivo"><div class="kick">In arrivo · ${esc(pName())}</div><h2>${esc(c.nome)}</h2>${c.nota?`<p class="mut">${esc(c.nota)}</p>`:''}
@@ -542,6 +743,11 @@ function arrivoHtml(id){
 // v0.180.0: arrivano i file delle animazioni di DEX (prima volta con la rete): si ridisegna per mostrarle subito
 addEventListener('dex-immagini',()=>{if(app.tab==='path'&&!app.L)renderPath();});
 try{matchMedia(WIDEQ).addEventListener('change',()=>{if(app.tab==='path'&&!app.L&&$('panel').querySelector('.map'))renderPath();});}catch(e){}
+/**
+ * Misura il riquadro della mappa dell'universo; se le misure sono cambiate aggiorna ubox, dimentica la vista ricordata e ridisegna l'SVG.
+ * Mette .fit sul contenitore quando tutto è in vista.
+ * @returns {boolean} true se ha ridisegnato.
+ */
 function fitUniverse(){
  const m=$('panel').querySelector('.map');if(!m)return false;
  const r=m.getBoundingClientRect();if(r.width<50||r.height<50)return false;
@@ -555,13 +761,28 @@ function fitUniverse(){
 {let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
  if(app.tab!=='path'||app.L||ui.lvl!=='universo'||ui.mode==='elenco')return;const m=$('panel').querySelector('.map');if(!m)return;
  const r=m.getBoundingClientRect();if(Math.abs(r.width-ubox[0])>8||Math.abs(r.height-ubox[1])>8){forgetMap('u');renderPath();}},250);});}
+/**
+ * @param {Object} s satellite.
+ * @param {Object} g passo guida.
+ * @returns {string} HTML della riga del satellite (stato, consigliato, barra dei passi, chiusura per data).
+ */
 const srow=(s,g)=>{const st=P.look(s),done=P.passi(s).filter(P.stepDone).length,tot=P.passi(s).length,sc=P.satCal(s);
  return `<li><button class="srow${sc?' calchiuso':''}" data-p="sat" data-id="${esc(s.id)}">${symIcon(st)}<span class="sn">${esc(s.nome)}${s===g.sat?' <span class="star" aria-label="consigliato">★</span>':''}</span><small>${sc?`🔒 Si apre ${esc(apreTxt(sc))}`:`${P.STATI[st]} · ${done}/${tot} passi`}</small><span class="sbar" aria-hidden="true"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></span></button></li>`;};
+/**
+ * @param {Object} g passo guida.
+ * @returns {string} HTML della vista Elenco: pianeti del corso aperto con i loro satelliti.
+ */
 function listHtml(g){
  return P.pianeti().map(p=>`<h3 class="lp">🪐 ${esc(p.nome)} <span class="mut">· ${esc(glowTxt(P.planetGlow(p)))}</span>${P.examPassed(p)?` <span class="mut">· 🏅 ${esc(P.expertTitle(p))}</span>`:''}</h3><ul class="sl">`+P.satelliti(p).map(s=>srow(s,g)).join('')+'</ul>').join('');
 }
 // icona di ogni tipo di passo (v0.112.0), nel cerchio del passo
 const STEPI={ossa:'🦴',reperi:'📍',muscoli:'💪',connessioni:'🔗',funzione:'⚙️',progetto:'🩺',strutture:'🧩',dove:'📍',lesione:'⚠️',descrizione:'📝',concetti:'💡',applicazione:'🧪',test:'📝'};
+/**
+ * @param {Object} sat satellite aperto.
+ * @param {Object} g passo guida.
+ * @returns {string} HTML della scheda del satellite: passi con i pulsanti (lezione, prova «Lo so già», caso o quiz finale, 3D,
+ * chiusura per data), ripasso, Leggi e guarda, Attività, Strategia, Studia e ospiti.
+ */
 function satHtml(sat,g){
  const st=P.look(sat),L=P.passi(sat),caso=P.casoOf(sat),pl=P.planetOf(sat),PR=probOf(P.corsoOf(sat)),host=P.hostOf(sat);
  const steps=L.map((ps,i)=>{
@@ -591,6 +812,11 @@ function satHtml(sat,g){
   ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${leggiHtml(sat)}${attHtml(sat)}${stratHtml(sat)}${ST.studiaCard([[sat.id,''],...L.map(ps=>[ps.id,'Passo '+ps.n+' · '+ps.nome])])}${ospitiHtml(sat,g)}`;
 }
 // satelliti ospiti (Test UCBM: l'anatomia dentro «Anatomia e fisiologia»), divisi per corso d'origine, con i passi scelti dal percorso
+/**
+ * @param {Object} sat satellite che ospita altri satelliti.
+ * @param {Object} g passo guida.
+ * @returns {string} HTML di «Anatomia da studiare» diviso per corso d'origine ('' senza ospiti).
+ */
 function ospitiHtml(sat,g){
  const O=P.ospiti(sat);if(!O.length)return '';
  const by=new Map();for(const s of O){const c=P.corsoOf(s);if(!by.has(c))by.set(c,[]);by.get(c).push(s);}
@@ -602,6 +828,10 @@ function ospitiHtml(sat,g){
    return `<h3 class="lp">${esc(c.nome)}${ps.length<=2?` <span class="mut">· ${esc(ps.join(', '))}</span>`:''}</h3><ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>`;}).join('')}</div>`;
 }
 // luce del satellite e «Ripassa questo satellite» (solo con strutture nel calendario del ripasso)
+/**
+ * @param {Object} sat satellite.
+ * @returns {string} HTML della luce e di «Ripassa questo satellite» ('' senza strutture nel ripasso).
+ */
 function satRev(sat){
  const ks=P.satReview(sat);if(!ks.length)return '';
  const lt=P.lit(sat)?Math.round(P.light(sat)*100):null,od=ks.filter(k=>P.daysTo(P.rev(k).due)<=0).length;
@@ -609,6 +839,10 @@ function satRev(sat){
   <button class="btn alt" data-p="ripsat">↻ Ripassa questo satellite</button><small class="mut">${ks.length} domande sulle strutture più deboli${od?` · ${od} da ripassare oggi`:''}</small></div>`;
 }
 // esame del pianeta (fase 2): si apre con tutti i satelliti accesi; superato dà il titolo «Esperto di…»
+/**
+ * @param {Object} pl pianeta.
+ * @returns {string} HTML del riquadro dell'esame del pianeta (mancano satelliti, superato o pronto).
+ */
 function examCard(pl){
  const E=P.R().esame,miss=P.examMissing(pl),pass=P.examPassed(pl),last=P.examLast(pl),T=P.expertTitle(pl);
  const head=`<div class="kick">Esame del pianeta</div>`;
@@ -622,11 +856,18 @@ function examCard(pl){
   ${tries}<button class="btn" data-p="esame">Inizia l'esame</button></div>`;
 }
 // data d'esame del pianeta (facoltativa): i ripassi delle sue strutture si avvicinano
+/**
+ * @param {Object} pl pianeta.
+ * @returns {string} HTML del campo della data d'esame (da domani in poi) con la spiegazione.
+ */
 function examHtml(pl){
  const d=P.exams()[pl.id]||'',left=d?P.daysTo(d):null,min=new Date(Date.now()+864e5).toISOString().slice(0,10);
  return `<label class="exd"><span class="kick">Data dell'esame (facoltativa)</span><input type="date" data-p="exam" data-id="${esc(pl.id)}" value="${esc(d)}" min="${min}"></label>
   <p class="mut">${d&&left>0?`Esame tra ${left===1?'1 giorno':left+' giorni'}: i ripassi di questo pianeta si avvicinano, così ogni struttura si ripassa almeno 2 volte prima.`:d?'La data dell\'esame è passata: i ripassi tornano normali.':'Con una data, i ripassi di questo pianeta si accorciano per arrivare pronti all\'esame.'}</p>`;
 }
+/**
+ * @returns {string} HTML del glossario chiuso con le parole dell'app.
+ */
 function glossary(){
  const G=[['Pianeta','una regione del corpo (arto inferiore, colonna e tronco…) o una grande parte della materia (encefalo, midollo…)'],['Satellite','una zona da studiare in 6 passi, come un piccolo progetto'],
   ['Passo','un problema piccolo: ossa, reperi, muscoli, connessioni, funzione, caso clinico'],['Maestria','quanto conosci una struttura, da 0 a 3, separata per nome, origine e inserzione, funzione'],
@@ -644,6 +885,14 @@ function glossary(){
 }
 
 /* ---------- clic e scelte ---------- */
+/**
+ * Gestore dei clic della scheda Percorso (elementi con data-p; link con data-tr tracciati con traccia()). Con una lezione aperta passa
+ * a lessonClick. Cambia ui (livello, modo, corso, satellite…), avvia lezioni, ripassi, simulazioni, prove ed esami, apre carosello,
+ * reel, acquisti (openAcquisto), file .ics; manda gli eventi window «dextera-login», «dextera-iscrizioni» e «dextera-pk».
+ * Effetti: «dextera-percorso-ui», save() dove cambia lo stato (ultimo satellite, ripasso), ridisegno con renderPath().
+ * @param {MouseEvent} e
+ * @returns {void}
+ */
 export function pathClick(e){
  {const tr=e.target.closest('a[data-tr]');if(tr){const [k,n]=tr.dataset.tr.split(':');traccia({verbo:'aperto',attivita:k==='live'?'live':'registrazione',oggetto:'lezione:'+n});return;}} // v0.237.0: link della live e della registrazione
  if(app.L){const f=e.target.closest('form');if(!f)lessonClick(e);return;}
@@ -691,10 +940,22 @@ export function pathClick(e){
  if(a==='lvl'||a==='planet'||a==='sat')$('panel').scrollTop=0;
  const f=$('panel').querySelector('.crumbs [aria-current]');f?.setAttribute('tabindex','-1');
 }
+/**
+ * @param {Object} sat satellite.
+ * @param {Object} ps passo.
+ * @param {'lezione'|'prova'|'caso'|'quiz'} kind tipo di lezione.
+ * @returns {void} avvia la lezione (startLesson) e passa alla scheda; senza domande toast e ridisegno.
+ */
 function go(sat,ps,kind){
  if(!startLesson(sat,ps,kind)){toast('Nessuna domanda disponibile per questo passo.');renderPath();return;}
  hooks.setTab('path');
 }
+/**
+ * Gestore dei cambi: «Cosa studi?» (bozza alla prima apertura, altrimenti P.setStudio subito), data d'esame del pianeta (P.setExam),
+ * obiettivo del giorno (P.setGoal). Effetti: save(), «dextera-percorso-ui», toast, renderPath().
+ * @param {Event} e
+ * @returns {void}
+ */
 export function pathChange(e){
  // «Cosa studi?»: nella prima apertura cambia la bozza, nell'universo vale subito
  const sp=e.target.closest('input[data-p=spercorso]'),sc=e.target.closest('input[data-p=scorso]');
@@ -713,4 +974,7 @@ export function pathChange(e){
  const s=e.target.closest('select[data-p=goal]');if(!s)return;
  P.setGoal(+s.value);save();renderPath();
 }
+/**
+ * @param {SubmitEvent} e invio di un modulo: va alla lezione aperta (risposte scritte), altrimenti ignorato.
+ */
 export function pathSubmit(e){if(app.L)lessonSubmit(e);}

@@ -45,14 +45,34 @@ import {initStruttura,STRUTTURA_HINT,loadStruttura,strutturaHtml,strutturaChange
 
 const SQL='supabase/migrations/20261130090000_dextera_gestionale.sql',SQL2='supabase/migrations/20261201090000_dextera_revisioni.sql',SQL3='supabase/migrations/20261202090000_dextera_accesso.sql',SQL4='supabase/migrations/20261203090000_dextera_regole.sql';
 const $=id=>document.getElementById(id);
+/**
+ * Rende un valore sicuro da mettere in HTML (sostituisce & < > " ').
+ * @param {*} t Valore qualsiasi; null e undefined diventano ''.
+ * @returns {string} Testo con le entità HTML.
+ */
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/**
+ * Data e ora in italiano (es. «3 dic 2026, 14:05»), già sicura per l'HTML.
+ * @param {string|null|undefined} s Data ISO.
+ * @returns {string} '—' se manca; il testo stesso (con esc) se non è una data valida.
+ */
 const dt=s=>{if(!s)return '—';const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString('it',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});};
+/**
+ * Solo la data in italiano (es. «3 dic 2026»); una data 'AAAA-MM-GG' si legge a mezzogiorno per non cambiare giorno col fuso.
+ * @param {string|null|undefined} s Data ISO o 'AAAA-MM-GG'.
+ * @returns {string} '—' se manca; il testo stesso (con esc) se non è una data valida.
+ */
 const day=s=>{if(!s)return '—';const d=new Date(s.length===10?s+'T12:00:00':s);return isNaN(d)?esc(s):d.toLocaleDateString('it',{day:'numeric',month:'short',year:'numeric'});};
 const N=n=>Number(n||0).toLocaleString('it');
 
 // scelte comode di chi usa la pagina (scheda e filtro): solo in questo browser
 const PK='dextera-admin';
 const pref=(()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}');}catch(e){return {};}})();
+/**
+ * Ricorda in localStorage «dextera-admin» la sezione aperta (V.tab) e i filtri di segnalazioni (V.filt) e revisioni (V.rf).
+ * Solo comodità di questo browser: gli errori di localStorage si ignorano.
+ * @returns {void}
+ */
 const savePref=()=>{try{localStorage.setItem(PK,JSON.stringify({tab:V.tab,filt:V.filt,rf:V.rf}));}catch(e){}};
 
 const TABS=['perm','dash','uni','cal','reel','sch','ed','utenti','nacc','classi','enti','isc','doc','att','cas','stag','segn','rev','str','studia','pk','prod','dex','reg','msg','log','arc'];
@@ -78,16 +98,41 @@ const HINT={dextera_admin:'Solo gli amministratori possono farlo.',dextera_super
  ...LMS_HINT,...SEGR_HINT,...STUDIA_HINT,...STRUTTURA_HINT,...PK_HINT,...DEX_HINT,dextera_bozza:'Non c\'è una bozza da pubblicare.',dextera_uguale:'Niente da pubblicare: la bozza è uguale all\'ultima versione pubblicata.',dextera_versione_regole:'Questa versione non esiste.'};
 // v0.269.0: un solo punto di traduzione (js/errori.js). errText resta per i moduli che lo usano: dà la spiegazione dell'esito
 // normalizzato (hint del database con i testi di HINT, Supabase Auth, rete, file SQL mancante, bug), e lo scrive nel registro.
+/**
+ * Normalizza un errore con js/errori.js usando i testi di HINT (e il caso particolare del prodotto usato da un pacchetto a pagamento).
+ * @param {*} e Errore di Supabase (con hint dextera_*), di rete, Error o altro.
+ * @param {object} [ctx] Contesto per l'esito (modulo, operazione…).
+ * @returns {object} Esito normalizzato (vedi docs/errori.md).
+ */
 function errEsito(e,ctx){
  const m=(e&&e.message)||'';
  if(/dextera_pacchetti_prodotto/.test(m))return normalizza({hint:'dextera_pacchetti_prodotto'},ctx,{hints:{dextera_pacchetti_prodotto:'Questo prodotto è usato da un pacchetto a pagamento: prima rendi gratuito il pacchetto o scegli un altro prodotto (Contenuti → Pacchetti).'}});
  return normalizza(e,ctx,{hints:HINT,sql:SQL});
 }
+/**
+ * Testo breve dell'errore da mostrare nel gestionale; lo scrive anche nel registro locale degli errori (sessionStorage «dextera-errori»), in console se è tecnico.
+ * Usata da tutti i moduli del gestionale (passata in initX come errText).
+ * @param {*} e Errore qualsiasi.
+ * @param {object} [ctx] Contesto in più (modulo e operazione predefiniti: «Gestionale» e V.tab).
+ * @returns {string} Spiegazione in italiano.
+ */
 function errText(e,ctx){const x=errEsito(e,{modulo:'Gestionale',operazione:V.tab||undefined,...(ctx||{})});registra(x,{console:x.definizione.cat==='tecnico'});return testoBreve(x);}
+/**
+ * Scrive il messaggio nella riga di stato #stato (role=status), rosso se è un errore.
+ * @param {string} [t] Testo; vuoto pulisce.
+ * @param {boolean} [err] true = errore.
+ * @returns {void}
+ */
 const status=(t,err)=>{const s=$('stato');s.textContent=t||'';s.className=err?'msg err':t?'mut':'mut';};
 const say=t=>status(t,false); // annuncio per chi usa il lettore di schermo (role=status)
 
 /* ---------- avvio e accesso ---------- */
+/**
+ * Avvio della pagina: crea il client Supabase (V.sb) con la stessa sessione dell'app (storageKey «dextera-auth», PKCE), poi accesso o gate().
+ * Senza configurazione o senza la libreria scrive l'errore nello stato e si ferma.
+ * @returns {Promise<void>}
+ * Effetti: imposta V.sb e V.user; disegna il modulo di accesso se non c'è una sessione.
+ */
 async function start(){
  if(!SUPABASE_URL||!SUPABASE_KEY){status('Il progetto Supabase non è configurato (js/config.js).',true);return;}
  if(!window.supabase){status('Libreria di Supabase non caricata: ricarica la pagina.',true);return;}
@@ -98,6 +143,11 @@ async function start(){
  V.user=session.user;
  await gate();
 }
+/**
+ * Disegna in #vista il modulo di accesso con email e password (inviato all'handler «submit» con id «login»).
+ * @param {string} [err] Errore da mostrare sopra i campi.
+ * @returns {void}
+ */
 function showLogin(err){
  say('');
  $('vista').innerHTML=`<form class="box" id="login" aria-labelledby="login-t">
@@ -113,6 +163,12 @@ function showLogin(err){
    secondo passaggio (aal2, codice di 6 cifre di un'app di autenticazione: TOTP di Supabase Auth). La sessione è la stessa dell'app
    (dextera-auth): dopo il codice qui, anche l'app e la revisione in questo browser hanno i poteri, dalla prossima apertura.
    Senza il file SQL dextera_mfa_stato non c'è: si va avanti come prima. */
+/**
+ * Chiama la RPC dextera_mfa_stato: un amministratore o una persona della segreteria senza sessione aal2 passa da showMfa(); altrimenti checkStaff().
+ * Se la RPC manca (file SQL non applicato) si va avanti come prima.
+ * @returns {Promise<void>}
+ * Effetti: imposta V.mfaChi.
+ */
 async function gate(){
  const {data,error}=await V.sb.rpc('dextera_mfa_stato');
  if(!error&&data&&(data.admin||data.segreteria)&&data.aal!=='aal2'){V.mfaChi=data.admin?'amministratore':'nella segreteria';await showMfa();return;}
@@ -120,12 +176,24 @@ async function gate(){
 }
 const MFA_APPS='un\'app di autenticazione sul telefono (Google Authenticator, Microsoft Authenticator, Authy o le Password di iPhone)';
 // QR in SVG (moduli neri su fondo bianco, margine di 4 moduli)
+/**
+ * @param {string} text Indirizzo otpauth:// della verifica in due passaggi.
+ * @returns {string} SVG del QR (200×200), '' se il testo non è un otpauth://.
+ * @throws {Error} Se js/qr.js non riesce a codificare il testo (il chiamante lo intercetta).
+ */
 function qrSvgOf(text){
  if(!/^otpauth:\/\//.test(text))return '';
  const m=qr(text),n=m.length,q=4,w=n+2*q;let d='';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(m[y][x])d+=`M${x+q} ${y+q}h1v1h-1z`;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${w}" width="200" height="200" shape-rendering="crispEdges" aria-hidden="true"><rect width="${w}" height="${w}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
+/**
+ * Schermata della verifica in due passaggi (TOTP di Supabase Auth): con un fattore verificato chiede solo il codice; altrimenti toglie
+ * le attivazioni lasciate a metà (mfa.unenroll), ne crea una nuova (mfa.enroll) e mostra QR, link otpauth:// e chiave.
+ * @param {string} [err] Errore da mostrare.
+ * @returns {Promise<void>}
+ * Effetti: imposta V.mfa = {id, nuovo}; ridisegna #vista; in caso di errore chiama showNo().
+ */
 async function showMfa(err){
  say('Controllo la verifica in due passaggi…');
  const {data:f,error}=await V.sb.auth.mfa.listFactors();
@@ -163,6 +231,12 @@ async function showMfa(err){
   <p class="small mut">Account: ${esc(V.user&&V.user.email||'')}</p></form>`;
  $('vista').querySelector('input[name=code]').focus();
 }
+/**
+ * Controlla il codice di 6 cifre con mfa.challengeAndVerify; se va bene la sessione diventa aal2 e si passa a checkStaff().
+ * @param {HTMLFormElement} f Modulo #mfa (campo code).
+ * @returns {Promise<void>}
+ * Effetti: aggiorna V.user, azzera V.mfa; un codice sbagliato si mostra con showMfaErr() senza rifare l'attivazione.
+ */
 async function mfaSubmit(f){
  const code=f.code.value.replace(/\D/g,''),b=f.querySelector('button');
  if(code.length!==6){showMfaErr('Il codice ha 6 cifre.');return;}
@@ -176,6 +250,15 @@ async function mfaSubmit(f){
 function showMfaErr(t){const f=$('mfa');if(!f)return;let m=f.querySelector('.msg.err');if(!m){m=document.createElement('p');m.className='msg err';m.setAttribute('role','alert');f.querySelector('label.f').before(m);}m.textContent=t;const i=f.querySelector('input[name=code]');i.select();i.focus();}
 // versione dell'app sotto «Esci»: dal service worker (APP_VERSION in sw.js), la stessa che l'app mostra nel Profilo
 fetch('../sw.js',{cache:'no-cache'}).then(r=>r.text()).then(t=>{const m=/APP_VERSION\s*=\s*'([^']+)'/.exec(t);if(m){V.aver=m[1];const p=document.querySelector('#nav .nver');if(p)p.textContent='Dextera alpha v'+m[1];}}).catch(()=>{});
+/**
+ * Decide che cosa vede chi è entrato. Legge con le RPC dextera_staff (ruolo, super, profilo), dextera_gestionale_conf (voci nascoste e
+ * ruoli nuovi) e dextera_corso_permessi (calendario, schede, reel, editor). Amministratori e segreteria: menu completo per ruolo e caricamento
+ * della sezione aperta. Altrimenti, con dextera_classi_docente e dextera_enti_staff_miei: docente («Le mie classi»), staff dell'ente («Il mio ente»)
+ * o permessi del corso; nessuno di questi = «Accesso non consentito» (revisore: rimando alla pagina di revisione).
+ * @returns {Promise<void>}
+ * Effetti: imposta V.segr, V.super, V.segrOrAdmin, V.gconf, V.profilo, V.cp, V.teacher, V.enteStaff, V.cls, V.tab, V.cver; chiama i load* della
+ * sezione aperta, render(), autoGuida() e stripeRitorno(). La protezione vera resta sul server.
+ */
 async function checkStaff(){
  say('Controllo il ruolo…');
  const {data,error}=await V.sb.rpc('dextera_staff');
@@ -224,6 +307,11 @@ async function checkStaff(){
  if(V.tab==='ed')loadEditor();
  if(V.tab==='dex')loadDex();
 }
+/**
+ * Disegna «Accesso non consentito» con il motivo, il link alla pagina di revisione ed «Esci».
+ * @param {string} t Motivo.
+ * @returns {void}
+ */
 function showNo(t){
  say('');
  $('vista').innerHTML=`<div class="box"><h2>Accesso non consentito</h2><p>${esc(t)}</p>
@@ -234,6 +322,11 @@ function showNo(t){
 /* ---------- disegno ---------- */
 // nomi dei percorsi (classi, offerte, utenti): quelli dei file più il catalogo pubblicato dal gestionale (v0.175.0: percorsi nuovi e rinominati;
 // quelli eliminati restano con il loro nome per i dati di prima)
+/**
+ * @returns {Promise<object>} content/index.json (il chiamante ne usa version).
+ * @throws {Error} Se content/index.json non si scarica o non è JSON.
+ * Effetti: riempie V.percorsi {id: nome} con il catalogo dei file e, se la RPC dextera_struttura risponde, con il catalogo pubblicato (applicaCatalogo).
+ */
 async function nomiPercorsi(){
  const d=await (await fetch('../content/index.json',{cache:'no-cache'})).json(),cat=(d.percorsi||[]).filter(x=>x&&x.id);
  for(const p of cat)V.percorsi[p.id]=p.nome;
@@ -246,6 +339,13 @@ const pName=id=>id==='tutto'?'Tutto':V.percorsi[id]||id;
    riassunti. Un'emoji in un elemento a sé (<span aria-hidden>) è un'icona e resta; un pulsante fatto solo di un'emoji (✏️, ✕) resta. */
 const EMO=/^\s*(?:(?:\p{Extended_Pictographic}|\p{Regional_Indicator})\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*\s*)+/u;
 const SENZA_EMOJI='#pan :is(h1,h2,h3,h4,h5,summary,button,.btn,legend,.kick,.edgl,label,.tag,th),.mbar button';
+/**
+ * Toglie l'emoji iniziale dal primo nodo di testo di titoli, pulsanti, etichette, summary, .tag e th del pannello (SENZA_EMOJI).
+ * Restano: menu laterale, mappe, tavolozza dell'editor, esiti ✅ ❌ ⚠️ e i pulsanti fatti della sola icona.
+ * @param {ParentNode} [root=document] Dove cercare.
+ * @returns {void}
+ * Effetti: cambia il DOM (solo testo).
+ */
 export function senzaEmoji(root=document){
  for(const el of root.querySelectorAll(SENZA_EMOJI)){
   if(el.closest('.edmap,.uvmap,.side,.edtav,.dxt,.lgprev,.qrbox'))continue;
@@ -257,10 +357,20 @@ export function senzaEmoji(root=document){
  }
 }
 let senzaEmojiOn=false;
+/**
+ * Installa una volta un MutationObserver su #vista che richiama senzaEmoji() (al massimo una volta per fotogramma) quando i moduli
+ * ridisegnano parti della pagina senza passare da render().
+ * @returns {void}
+ */
 function osservaEmoji(){
  if(senzaEmojiOn)return;senzaEmojiOn=true;let k=0;
  new MutationObserver(()=>{if(k)return;k=requestAnimationFrame(()=>{k=0;senzaEmoji();});}).observe(document.getElementById('vista')||document.body,{childList:true,subtree:true});
 }
+/**
+ * Ridisegna la pagina (draw), toglie le emoji, poi gli agganci dell'editor (editorDopo) e dell'Universo (universoDopo).
+ * Invariante: il fuoco torna sull'elemento con lo stesso id (o sul titolo h2 del pannello) se il ridisegno lo ha perso.
+ * @returns {void}
+ */
 function render(){
  // i riquadri che arrivano dopo (accesso, accessi ai contenuti…) ridisegnano la pagina: il fuoco torna dove era
  const ae=document.activeElement,fid=ae&&ae!==document.body&&$('vista').contains(ae)?ae.id:'',h2=!fid&&ae&&ae.tagName==='H2'&&$('pan')?.querySelector('h2')===ae;
@@ -285,18 +395,44 @@ const SUPER_TABS=['dex','perm']; // v0.227.0–v0.232.0 anche 📅 Calendario e 
 // v0.233.0: 📅 Calendario, 📖 Schede e 🎬 Reel compaiono a chi ha il permesso (dextera_corso_permessi, dato dal super in «Ruoli e permessi»)
 const CORSO_TABS={cal:'calendario',sch:'schede',reel:'reel',ed:'editor'};
 // v0.246.0: senza il file SQL dell'editor (V.cp senza «editor») l'editor resta degli amministratori di Dextera, come nella 0.245.0
+/**
+ * Se chi è entrato vede una sezione del corso (calendario, schede, reel, editor) per i permessi di V.cp; il super sempre.
+ * @param {'cal'|'sch'|'reel'|'ed'} k Sezione.
+ * @returns {boolean}
+ */
 const haCorso=k=>V.super||(k==='ed'&&!V.cp?.editor?V.segrOrAdmin&&!V.segr:!!V.cp?.[CORSO_TABS[k]]?.ha);
 const ruoloDx=()=>V.super?null:V.profilo||(V.segr?'segreteria':V.segrOrAdmin?'admin':null); // v0.209.0: ruolo di Dextera nuovo (staff_role.profilo)
+/**
+ * Se la sezione k compare nel menu di amministratori e segreteria: super sempre; sezioni del corso con haCorso(); niente SUPER_TABS; la segreteria
+ * solo SEGR_TABS; tolte le voci nascoste per il ruolo da «Ruoli e permessi» (il cruscotto non si toglie). Solo il menu: i permessi veri sono sul server.
+ * @param {string} k Chiave della sezione (vedi TABS).
+ * @returns {boolean}
+ */
 const vede=k=>V.super||(CORSO_TABS[k]?haCorso(k):!SUPER_TABS.includes(k)&&(!V.segr||SEGR_TABS.includes(k))&&(k==='dash'||!nascosteDi(V,ruoloDx()).includes(k)));
+/**
+ * @returns {boolean} true per chi non è amministratore né segreteria ma docente o staff di un ente: menu ridotto.
+ */
 const ridotto=()=>(V.teacher||!!V.enteStaff)&&!V.segrOrAdmin;
 // v0.207.0: chi lavora nell'ente ha nel menu i suoi enti (se più d'uno) e le sezioni di quello aperto ('eo:<id>', 'es:<sezione>')
+/**
+ * @returns {Array} Gruppi del menu ridotto per lo staff dell'ente: [titolo, [[chiave, icona, testo]…]] (chiavi 'eo:<ente>' ed 'es:<sezione>').
+ */
 function enteNav(){
  const M=enteMenu();if(!M)return [['Ente',[['enti','🏢',V.enteStaff.length===1?'Il mio ente':'I miei enti']]]];
  return [...(M.list.length>1?[['I miei enti',M.list.map(x=>['eo:'+x.id,'🏢',x.nome])]]:[]),...(M.open&&M.items.length?[[M.nome||'Ente',M.items.map(([k,ic,t])=>['es:'+k,ic,t])]]:[])];
 }
 const corsoNav=()=>{const it=[['cal','📅','Calendario'],['sch','📖','Schede'],['reel','🎬','Reel'],['ed','🪄','Editor delle galassie']].filter(x=>haCorso(x[0]));return it.length?[['Corso',it]]:[];};
+/**
+ * @returns {Array} Gruppi del menu laterale per chi è entrato: menu ridotto (docente, ente, corso) oppure NAV filtrato con vede().
+ */
 const navList=()=>ridotto()?[...(V.teacher?[['Docente',[['classi','🏫','Le mie classi']]]]:[]),...(V.enteStaff?enteNav():[]),...corsoNav()]:NAV.map(([g,it])=>[g,it.filter(x=>vede(x[0]))]).filter(g=>g[1].length);
 const TNAME=Object.fromEntries(NAV.flatMap(g=>g[1].map(([k,ic,t])=>[k,ic+' '+t])));
+/**
+ * Contatore accanto a una voce del menu (richieste di iscrizione, documenti da controllare, segnalazioni aperte, revisioni in attesa) o «•» per
+ * modifiche non salvate (regole, DEX, struttura).
+ * @param {string} k Chiave della sezione.
+ * @returns {string} HTML ('' se non c'è niente da segnalare).
+ */
 function navExtra(k){
  const c=V.conta||{},n=(c.errori||0)+(c.gruppi||0);
  if(k==='isc'&&V.isc&&V.isc.off&&V.isc.off.richieste)return ` <span class="pill" aria-label="${V.isc.off.richieste} richieste da confermare">${V.isc.off.richieste}</span>`;
@@ -350,7 +486,17 @@ const GUIDA_DOC=[
  {ic:'✅',t:'Fatto!',el:'#nav [data-a=guida]',x:'Per rivedere questa spiegazione tocca <b>❓ Guida</b>.'}
 ];
 const guidaKey=()=>ridotto()?'dextera-guida-docente':V.segr?'dextera-guida-segreteria':'dextera-guida-admin';
+/**
+ * @returns {boolean} true se in questo browser la guida a fumetti del ruolo (chiave di guidaKey()) è già stata vista alla versione GUIDA_V.
+ */
 function guidaVista(){try{const v=JSON.parse(localStorage.getItem(guidaKey())||'null');return !!v&&v.v>=GUIDA_V;}catch(e){return false;}}
+/**
+ * Avvia la guida a fumetti del gestionale (js/guida.js) con i passi del ruolo (GUIDA, versione per la segreteria, GUIDA_DOC).
+ * Sul telefono apre il menu e alla fine lo rimette com'era.
+ * @param {'prima'|'rivista'} come Prima apertura automatica o «❓ Guida».
+ * @returns {void}
+ * Effetti: alla fine scrive in localStorage (dextera-guida-admin / -segreteria / -docente) {v, t, come}.
+ */
 function runGuida(come){
  if(tourOpen()||!V.user)return;
  const menu0=V.menu,openMenu=()=>{if(innerWidth<900&&!V.menu){V.menu=true;render();}};
@@ -389,6 +535,11 @@ const GLOSS=[['Struttura dello studio',[
  ['Segreteria','Amministrazione','utenti, classi, iscrizioni, documenti, attestati, messaggi a una persona'],
  ['Docente revisore','Docente revisore','segna i dati della sua area nella pagina di revisione'],
  ['Docente di classe','Docente di classe','vede solo «Le mie classi»']],['Ruolo','Nome semplice','Cosa può fare']]];
+/**
+ * Apre nella finestra #conferma il glossario dei nomi a tema e dei ruoli (GLOSS); alla chiusura il fuoco torna sul pulsante.
+ * @param {HTMLElement} [b] Pulsante che l'ha aperto.
+ * @returns {void}
+ */
 function glossario(b){
  const dlg=$('conferma');
  dlg.innerHTML=`<form method="dialog" class="gloss"><h2 id="conf-t">📖 Glossario</h2>
@@ -399,12 +550,24 @@ function glossario(b){
  dlg.onclose=()=>{dlg.onclose=null;b&&b.isConnected&&b.focus();};
  dlg.returnValue='';dlg.showModal();dlg.querySelector('h2').tabIndex=-1;dlg.querySelector('h2').focus();
 }
+/**
+ * Alla prima apertura (guida non vista) avvia runGuida('prima') dopo 700 ms, se c'è ancora un utente e nessuna finestra aperta.
+ * @returns {void}
+ */
 function autoGuida(){
  if(guidaVista())return;
  setTimeout(()=>{if(!guidaVista()&&V.user&&$('nav')&&!document.querySelector('dialog[open]'))runGuida('prima');},700);
 }
 
+/**
+ * @returns {string} HTML del pulsante «← Torna a …» se l'ultima voce di V.back è un'altra sezione, altrimenti ''.
+ */
 const backBar=()=>{const b=(V.back||[]).at(-1);return b&&b.tab!==V.tab?`<div class="row backbar"><button type="button" class="btn" data-a="back">← Torna a ${esc((TNAME[b.tab]||b.tab).replace(/^\S+ /,''))}</button></div>`:'';};
+/**
+ * Scrive in #vista menu laterale (navList, con contatori di navExtra) e il corpo della sezione aperta (V.tab), scelto tra gli *Html() dei moduli.
+ * @returns {void}
+ * Effetti: sostituisce tutto l'HTML di #vista.
+ */
 function draw(){
  const nav=navList();
  const em=ridotto()&&V.tab==='enti'?enteMenu():null,es=em?.open?em.items.find(x=>x[0]===em.sub):null;
@@ -419,6 +582,10 @@ function draw(){
    <p class="nver small mut">${V.aver?'Dextera alpha v'+esc(V.aver):''}</p></nav>
   <div id="pan">${backBar()}${body}</div></div>`;
 }
+/**
+ * Apertura della sezione Utenti con il file del gestionale nuovo (V.g2): carica elenco, casate (non per la segreteria) e classi se mancano.
+ * @returns {void}
+ */
 function openUtenti(){
  if(!V.g2)return;
  if(!V.ul||V.ul.res==null)loadUtenti();
@@ -427,6 +594,10 @@ function openUtenti(){
 }
 
 /* Utenti */
+/**
+ * @returns {string} HTML della sezione Utenti: con V.g2 elenco con filtri, importazione dell'anagrafica e staff; senza, la ricerca della v0.96 (V.res).
+ * Accanto la scheda della persona (#det) se ce n'è una scelta.
+ */
 function usersHtml(){
  const res=V.res;
  if(V.g2)return `<div class="cols"><div class="ucol">${impHtml()}${utentiListHtml()}${V.segr?'':staffHtml()}</div>
@@ -445,6 +616,12 @@ function usersHtml(){
   ${staffHtml()}
   <div id="det" tabindex="-1">${V.det?detHtml(V.det):V.sel?'<div class="box"><p class="mut">Carico…</p></div>':''}</div></div>`;
 }
+/**
+ * Scheda di una persona: profilo, anagrafica, iscrizioni, documenti, accesso, accessi ai contenuti, risposte, progressi per percorso e in comune,
+ * azzeramenti fatti, ruolo (non per la segreteria) e «Azzera i progressi» (solo il super amministratore).
+ * @param {object} d Risposta di dextera_admin_utente {profilo, comuni, percorsi, azzeramenti}.
+ * @returns {string} HTML.
+ */
 function detHtml(d){
  const p=d.profilo||{},c=d.comuni||{},pc=d.percorsi||[];
  const opts=[...new Set([...Object.keys(V.percorsi).filter(id=>!['fisioterapia','medicina'].includes(id)||pc.some(x=>x.percorso===id)),...pc.map(x=>x.percorso)])];
@@ -477,6 +654,13 @@ function detHtml(d){
    <button class="btn bad" data-a="reset">Azzera…</button></div></div>`}
  </div>`;
 }
+/**
+ * Finestra di conferma dell'azzeramento (bisogna scrivere AZZERA); confermata chiama la RPC dextera_admin_azzera e ricarica la scheda.
+ * Il pulsante compare solo al super amministratore; il server lo ricontrolla.
+ * @param {string} amb Id del percorso oppure 'tutto'.
+ * @returns {void}
+ * Effetti: scrittura sul server (progressi cancellati, anche di BodyMania con 'tutto'); ricarica con loadUser().
+ */
 function resetDialog(amb){
  const p=V.det.profilo||{},who=p.nome||p.email||'questo utente',tutto=amb==='tutto';
  const dlg=$('conferma');
@@ -503,6 +687,9 @@ function resetDialog(amb){
 }
 
 /* Segnalazioni */
+/**
+ * @returns {string} HTML della sezione Segnalazioni: filtro per stato (V.filt) ed elenchi di V.seg.errori e V.seg.gruppi.
+ */
 function segHtml(){
  const s=V.seg;
  return `<div class="box"><h2>Segnalazioni</h2>
@@ -517,6 +704,10 @@ function segHtml(){
 }
 const noteHtml=x=>`<label class="f">Nota (la vedono solo gli amministratori)<textarea name="nota" maxlength="1000">${esc(x.nota_admin||'')}</textarea></label>
  ${x.nota_admin?`<p class="small mut">Nota di ${esc(x.nota_da||'?')} · ${dt(x.nota_il)}</p>`:''}`;
+/**
+ * @param {object} e Segnalazione di un errore nei contenuti (da dextera_admin_segnalazioni).
+ * @returns {string} Modulo (data-f="errore") con stato, «anche le altre aperte sullo stesso dato» e nota.
+ */
 function errHtml(e){
  return `<form class="item" data-f="errore" data-id="${esc(e.id)}" aria-labelledby="e-${esc(e.id)}">
   <header><code id="e-${esc(e.id)}">${esc(e.dato)}</code><span class="tag ${esc(e.stato)}">${esc(STATI[e.stato]||e.stato)}</span></header>
@@ -529,6 +720,10 @@ function errHtml(e){
   <div class="row"><button class="btn acc">Salva</button></div></form>`;
 }
 const isImg=s=>/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(s||'');
+/**
+ * @param {object} g Segnalazione di un annuncio, banner o copertina della Flotta.
+ * @returns {string} Modulo (data-f="gruppi") con il contenuto (testo o immagine data:), «Risolta»/«Scartata» se aperta, e nota.
+ */
 function grHtml(g){
  const open=g.stato==='aperta',mot=(g.motivi||[]).filter(Boolean);
  return `<form class="item" data-f="gruppi" data-id="${esc(g.id)}" aria-labelledby="g-${esc(g.id)}">
@@ -544,6 +739,12 @@ function grHtml(g){
 }
 
 /* ---------- dati ---------- */
+/**
+ * Ricerca della v0.96 (senza il gestionale nuovo) con la RPC dextera_admin_cerca.
+ * @param {string} q Testo cercato (almeno 2 caratteri, controllato dal chiamante).
+ * @returns {Promise<void>}
+ * Effetti: V.q, V.res, V.busy; render() e annuncio a voce.
+ */
 async function search(q){
  V.q=q;V.busy=true;say('Cerco…');
  const {data,error}=await V.sb.rpc('dextera_admin_cerca',{p_q:q});
@@ -552,6 +753,14 @@ async function search(q){
  V.res=data||[];render();say(V.res.length?V.res.length+(V.res.length===1?' utente trovato.':' utenti trovati.'):'Nessun utente trovato.');
  document.querySelector('#cerca input')?.focus();
 }
+/**
+ * Apre la scheda di una persona: avvia i caricamenti dei riquadri (accesso, accessi ai contenuti, anagrafica, iscrizioni, documenti) e legge
+ * il dettaglio con la RPC dextera_admin_utente.
+ * @param {string} id Uuid della persona.
+ * @param {boolean} [keep] true = tiene i riquadri già letti e non sposta il fuoco (ricarica dopo un'azione).
+ * @returns {Promise<void>}
+ * Effetti: V.sel, V.det (e azzera V.acc, V.sbl, V.anag se !keep); render().
+ */
 async function loadUser(id,keep){
  V.sel=id;if(!keep){V.det=null;V.acc=null;V.sbl=null;V.anag=null;}render();
  loadAcc(id);loadSbl(id);loadAnag(id);loadUserIscr(id);loadUserDoc(id);
@@ -560,16 +769,32 @@ async function loadUser(id,keep){
  V.det=data;render();
  if(!keep){const t=$('det-t');if(t){t.tabIndex=-1;t.focus();}}
 }
+/**
+ * Legge con dextera_admin_segnalazioni('aperta') solo il conteggio per il menu.
+ * @returns {Promise<void>}
+ * Effetti: V.conta; render(). Errori ignorati.
+ */
 async function loadConta(){
  const {data,error}=await V.sb.rpc('dextera_admin_segnalazioni',{p_stato:'aperta'});
  if(!error&&data){V.conta=data.conta;render();}
 }
+/**
+ * Legge le segnalazioni del filtro V.filt con la RPC dextera_admin_segnalazioni.
+ * @returns {Promise<void>}
+ * Effetti: V.seg {errori, gruppi}, V.conta; render(). In errore V.seg resta vuoto e lo stato mostra l'errore.
+ */
 async function loadSeg(){
  V.seg=null;render();
  const {data,error}=await V.sb.rpc('dextera_admin_segnalazioni',{p_stato:V.filt});
  if(error){status(errText(error),true);V.seg={errori:[],gruppi:[]};render();return;}
  V.seg={errori:data.errori||[],gruppi:data.gruppi||[]};V.conta=data.conta;render();
 }
+/**
+ * Salva stato e/o nota di una segnalazione con la RPC dextera_admin_segnalazione (manda solo ciò che è cambiato), poi ricarica.
+ * @param {HTMLFormElement} form Modulo con data-f ('errore'|'gruppi') e data-id.
+ * @param {string} [stato] Stato deciso dai pulsanti dei gruppi ('risolta'|'scartata'); senza, quello del campo stato.
+ * @returns {Promise<void>}
+ */
 async function saveReport(form,stato){
  const tipo=form.dataset.f,id=form.dataset.id,item=(V.seg[tipo==='errore'?'errori':'gruppi']||[]).find(x=>x.id===id)||{};
  const nota=form.elements.nota.value,st=stato||(form.elements.stato?form.elements.stato.value:null);
@@ -581,6 +806,12 @@ async function saveReport(form,stato){
  await loadSeg();
  say('Salvato'+(args.p_stato?': segnalazione '+STATI[args.p_stato].toLowerCase():'')+'.');
 }
+/**
+ * Conferma una decisione definitiva su un contenuto dei gruppi (rimuovi o approva), poi saveReport().
+ * @param {HTMLFormElement} form Modulo della segnalazione.
+ * @param {'risolta'|'scartata'} stato Decisione.
+ * @returns {void}
+ */
 function decideDialog(form,stato){
  const dlg=$('conferma'),rim=stato==='risolta';
  dlg.innerHTML=`<form method="dialog"><h2 id="conf-t">${rim?'Rimuovere per sempre questo contenuto?':'Approvare questo contenuto?'}</h2>
@@ -596,6 +827,9 @@ const NOMI_T={ossa:'Ossa',reperi:'Reperi',muscoli:'Muscoli',encefalo:'Encefalo',
  'ucbm-biologia':'UCBM Biologia','ucbm-chimica':'UCBM Chimica','ucbm-fisica':'UCBM Fisica','mcb-patologia':'MCB Patologia',
  'mcb-terapie':'MCB Terapie','mcb-scienze':'MCB Scienze','mcb-igiene':'MCB Igiene','mcb-apparati':'MCB Altri apparati',domande:'Domande del gestionale'};
 const RUOLI={admin:'Amministratore',revisore:'Docente revisore',segreteria:'Segreteria'};
+/**
+ * @returns {string} HTML del riquadro «Docenti e amministratori» da V.staff ('' finché non c'è).
+ */
 function staffHtml(){
  const st=V.staff;
  if(st==null)return '';
@@ -607,6 +841,12 @@ function staffHtml(){
    <span class="small mut num">${x.aperte?N(x.aperte)+' in attesa':''}</span></button></li>`).join('')}</ul></div>`;
 }
 const ruoliDxNuovi=()=>(V.gconf?.ruoli||[]).filter(r=>r.tipo==='dextera');
+/**
+ * Modulo «Ruolo nel gestionale» della persona. Bloccato sul proprio account e, per chi non è super, sugli amministratori; il ruolo
+ * Amministratore lo offre solo al super. Aree che il docente revisore può segnare (NOMI_T).
+ * @param {object} p Profilo della persona (id).
+ * @returns {string} HTML ('' se lo staff non si è letto).
+ */
 function ruoloHtml(p){
  if(V.staff&&V.staff.err)return '';
  const cur=(V.staff||[]).find(x=>x.id===p.id)||{},lock=cur.ruolo==='admin'&&!V.super,me=V.user&&p.id===V.user.id||lock;
@@ -620,11 +860,23 @@ function ruoloHtml(p){
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:0 12px">${Object.entries(NOMI_T).map(([k,t])=>`<label class="ck"><input type="checkbox" name="aree" value="${k}"${(cur.aree||[]).includes(k)?' checked':''}> ${esc(t)}</label>`).join('')}</div></fieldset>
   <div class="row"><button class="btn acc"${me?' disabled':''}>Salva il ruolo</button></div></form>`;
 }
+/**
+ * Legge docenti e amministratori con la RPC dextera_admin_staff.
+ * @returns {Promise<void>}
+ * Effetti: V.staff (elenco, o {err} con il file SQL mancante); render() se la sezione è Utenti.
+ */
 async function loadStaff(){
  const {data,error}=await V.sb.rpc('dextera_admin_staff');
  V.staff=error?{err:/PGRST202|Could not find the function|schema cache/i.test((error.message||'')+' '+(error.code||''))?'Sul server manca il file '+SQL2+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':errText(error)}:data||[];
  if(V.tab==='utenti')render();
 }
+/**
+ * Salva il ruolo con la RPC dextera_admin_ruolo (chiede conferma per revisore senza aree, segreteria, amministratore); per il super anche
+ * il ruolo nuovo di Dextera con dextera_admin_profilo.
+ * @param {HTMLFormElement} f Modulo #ruolo (data-id, ruolo, nome, area, aree).
+ * @returns {Promise<void>}
+ * Effetti: scrittura sul server; ricarica staff e scheda.
+ */
 async function saveRuolo(f){
  const pv=f.ruolo.value||'',pr=pv.startsWith('p:')?ruoliDxNuovi().find(r=>r.id===pv.slice(2)):null; // v0.209.0
  const ruolo=pr?pr.base:pv||null,aree=[...f.querySelectorAll('[name=aree]:checked')].map(x=>x.value);
@@ -647,12 +899,21 @@ async function saveRuolo(f){
 // link non funzionerebbe sul telefono della persona. Il link porta all'app (../), che riconosce l'accesso nell'indirizzo.
 const AZIONI={conferma_email:'Email confermata a mano',email_password:'Mandata l\'email per la password',email_conferma:'Rimandata l\'email di conferma',
  scollega:'Scollegata da tutti i dispositivi',ripristina:'Account ripristinato'};
+/**
+ * @param {string} ua User agent di una sessione.
+ * @returns {string} Nome leggibile del dispositivo (es. «iPhone · Safari»).
+ */
 function devName(ua){
  ua=String(ua||'');if(!ua)return 'Dispositivo sconosciuto';
  const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Macintosh|Mac OS X/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':/Linux/.test(ua)?'Linux':'';
  const br=/EdgiOS|Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/CriOS|Chrome\//.test(ua)?'Chrome':/FxiOS|Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'';
  return [os,br].filter(Boolean).join(' · ')||ua.slice(0,60);
 }
+/**
+ * Riquadro «Accesso» della scheda: email confermata, come entra, password, ultimo accesso, cancellazione o blocco, dispositivi, registro e
+ * azioni. Ripristina e «Scollega da tutti i dispositivi» solo per il super amministratore.
+ * @returns {string} HTML da V.acc.
+ */
 function accHtml(){
  const a=V.acc;
  if(a==null)return '<h3>Accesso</h3><p class="mut small">Carico…</p>';
@@ -681,6 +942,12 @@ function accHtml(){
   ${(a.registro||[]).length?`<h4 style="margin:.6em 0 .2em">Azioni sull'account</h4><ul class="small">${a.registro.map(r=>`<li>${esc(AZIONI[r.azione]||r.azione)}${r.esito?' ('+esc(r.esito)+')':''} · ${dt(r.il)}${r.da?' · '+esc(r.da):''}</li>`).join('')}</ul>`:''}
  </section>`;
 }
+/**
+ * Legge lo stato d'accesso con la RPC dextera_admin_accesso; ignora la risposta se nel frattempo è stata aperta un'altra persona.
+ * @param {string} id Uuid della persona.
+ * @returns {Promise<void>}
+ * Effetti: V.acc; render().
+ */
 async function loadAcc(id){
  const {data,error}=await V.sb.rpc('dextera_admin_accesso',{p_id:id});
  if(V.sel!==id)return;
@@ -688,10 +955,27 @@ async function loadAcc(id){
  if(V.tab==='utenti'&&V.det)render();
 }
 let mailer=null;
+/**
+ * Client Supabase a parte per le email (flowType 'implicit', senza sessione salvata, storageKey «dextera-invio»): con PKCE il link non
+ * funzionerebbe su un altro dispositivo.
+ * @returns {object} Client creato alla prima chiamata e poi riusato.
+ */
 const mail=()=>mailer||(mailer=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,flowType:'implicit',storageKey:'dextera-invio'}}));
 const appUrl=()=>new URL('../',location.href).href;
+/**
+ * @param {*} e Errore dell'invio di un'email.
+ * @returns {string} Testo: troppe email (limite del piano gratuito) oppure errText().
+ */
 function mailErr(e){const m=(e&&(e.code||'')+' '+(e.message||''))||'';
  return /rate|429|too many/i.test(m+' '+(e&&e.status))?'Troppe email in poco tempo: Supabase ne manda poche all\'ora con il piano gratuito. Riprova più tardi.':errText(e);}
+/**
+ * Azioni del riquadro Accesso, ognuna con conferma: 'aconf' (RPC dextera_admin_conferma_email), 'aout' (dextera_admin_scollega),
+ * 'arip' (dextera_admin_ripristina), 'apw' e 'aresend' (email con mail().auth.resetPasswordForEmail / resend con il controllo anti-robot, poi
+ * dextera_admin_registra). Il server controlla chi può farle.
+ * @param {'aconf'|'aout'|'arip'|'apw'|'aresend'} act Azione.
+ * @returns {Promise<void>}
+ * Effetti: scritture su Supabase Auth e sul registro; ricarica il riquadro (o la scheda dopo il ripristino).
+ */
 async function accAction(act){
  const a=V.acc,id=V.sel,p=(V.det&&V.det.profilo)||{},who=p.nome||a.email;
  const focus=()=>{const e=document.querySelector(`[data-a=${act}]`)||document.getElementById('acc-t');if(e){if(e.id==='acc-t')e.tabIndex=-1;e.focus();}};
@@ -726,10 +1010,18 @@ const ESITI={verificato:'Verificato',corretto:'Corretto',segnalato:'Segnalato (t
 const SEP=' | ',testo=v=>Array.isArray(v)?v.join(SEP):v==null?'':String(v);
 const TESTI={},FONTI={d:null};
 // voce e campo di un dato: l'ultimo pezzo dell'id è il campo (le correzioni alla fonte non hanno campi)
+/**
+ * @param {string} tipo Nome del file di testi/ (es. 'muscoli').
+ * @returns {Promise<object|null>} Il file letto una volta e tenuto in TESTI; null se non si legge.
+ */
 async function testi(tipo){
  TESTI[tipo]??=fetch('../testi/'+tipo+'.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);
  return TESTI[tipo];
 }
+/**
+ * @param {object} r Revisione (tipo, dato).
+ * @returns {Promise<{voce?:string,campo?:string,c?:string,d?:object}>} Voce, campo e dato attuale in testi/ ({} se non c'è più).
+ */
 async function datoInfo(r){
  const F=await testi(r.tipo);if(!F)return {};
  const i=r.dato.lastIndexOf('.'),vid=r.dato.slice(0,i),c=r.dato.slice(i+1);
@@ -738,10 +1030,16 @@ async function datoInfo(r){
  if(w)return {voce:w.id,campo:'Motivo',c:'motivo',d:{valore:w.motivo,fonte:w.fonte,stato:w.stato}};
  return {};
 }
+/**
+ * @returns {Promise<object|null>} content/fonti.json (dove finisce ogni dato nei file), letto una volta; null se non si legge.
+ */
 async function fonti(){
  FONTI.d??=fetch('../content/fonti.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);
  return FONTI.d;
 }
+/**
+ * @returns {string} HTML della sezione Revisioni: filtro per stato (V.rf), ricerca, esportazione delle accettate e le proposte (V.rev).
+ */
 function revHtml(){
  const L=V.rev;
  return `<div class="box"><h2>Revisioni dei docenti</h2>
@@ -752,6 +1050,10 @@ function revHtml(){
    <p class="small mut">Quando vuoi fissarle nei file del repository: esporta il CSV e passalo all'autore (o a Claude) per <code>importa_revisione.py</code>; dopo la pubblicazione dei contenuti nuovi segnale «entrate» con quella versione.</p>`:''}</div>
   ${L==null?'<p class="mut">Carico…</p>':L.err?`<p class="msg err">${esc(L.err)}</p>`:!L.length?'<p class="mut">Nessuna revisione.</p>':L.map(revItem).join('')}`;
 }
+/**
+ * @param {object} r Revisione con r.info (da datoInfo).
+ * @returns {string} HTML della proposta con valore attuale, avviso se è cambiato, decisione e pulsanti (Accetta, Respingi, Annulla, Segna entrata).
+ */
 function revItem(r){
  const I=r.info||{},cur=I.d?testo(I.d.valore):'',cambiato=I.d&&r.prima!=null&&JSON.stringify(r.prima)!==JSON.stringify(I.d.valore);
  const st=r.stato==='accettata'&&r.versione?'entrata':r.stato,TAG={proposta:'aperta',accettata:'risolta',entrata:'risolta',respinta:'scartata',annullata:'scartata'};
@@ -768,10 +1070,20 @@ function revItem(r){
   <div class="row">${r.stato==='proposta'?`<button class="btn acc" data-a="racc" data-id="${esc(r.id)}">Accetta…</button><button class="btn" data-a="rresp" data-id="${esc(r.id)}">Respingi…</button>`
    :r.stato==='accettata'&&!r.versione?`<button class="btn" data-a="rann" data-id="${esc(r.id)}">Annulla…</button><button class="btn" data-a="rent" data-id="${esc(r.id)}">Segna entrata…</button>`:''}</div></article>`;
 }
+/**
+ * Legge con la RPC dextera_admin_revisioni il solo conteggio per il menu.
+ * @returns {Promise<void>}
+ * Effetti: V.rconta; render(). Errori ignorati.
+ */
 async function loadRconta(){
  const {data,error}=await V.sb.rpc('dextera_admin_revisioni',{p_stato:'proposta',p_q:null});
  if(!error&&data){V.rconta=data.conta;render();}
 }
+/**
+ * Legge le revisioni del filtro V.rf e della ricerca V.rq con la RPC dextera_admin_revisioni e aggiunge a ognuna il dato attuale (datoInfo).
+ * @returns {Promise<void>}
+ * Effetti: V.rev (o {err}), V.rconta; render().
+ */
 async function loadRev(){
  V.rev=null;render();
  const {data,error}=await V.sb.rpc('dextera_admin_revisioni',{p_stato:V.rf,p_q:V.rq||null});
@@ -781,6 +1093,11 @@ async function loadRev(){
  V.rev=L;render();
 }
 // valore scritto nella finestra: gli elenchi a «|», nelle risposte scritte dei quesiti i numeri restano numeri
+/**
+ * @param {object} I Info del dato (da datoInfo).
+ * @param {string} t Testo scritto nella finestra.
+ * @returns {string|Array} Il testo, o l'elenco separato da «|» se il dato è un elenco.
+ */
 function valoreDi(I,t){
  if(!Array.isArray(I.d?.valore))return t.trim();
  let l=t.split('|').map(x=>x.trim()).filter(Boolean);
@@ -788,6 +1105,15 @@ function valoreDi(I,t){
  return l;
 }
 const oggi=()=>new Date().toISOString().slice(0,10);
+/**
+ * Calcola i punti dei contenuti da cambiare quando si accetta: lo stato in content/lezioni.json e, se corretto, ogni posto di
+ * content/fonti.json con il valore di prima e quello nuovo.
+ * @param {object} r Revisione.
+ * @param {'verificato'|'corretto'|'segnalato'} esito
+ * @param {*} finale Valore da pubblicare (solo con 'corretto').
+ * @returns {Promise<{ops:Array,fuori:boolean}>} fuori = il dato non compare in nessun file dell'app.
+ * @throws {Error} Se content/fonti.json non si legge.
+ */
 async function opsDi(r,esito,finale){
  const ops=[{f:'content/lezioni.json',p:['stati',r.dato],v:esito==='segnalato'?['segnalato']:[esito,oggi()]}];
  let fuori=false;
@@ -798,6 +1124,14 @@ async function opsDi(r,esito,finale){
  }
  return {ops,fuori};
 }
+/**
+ * Finestra della decisione su una proposta; inviata chiama la RPC dextera_admin_revisione (accetta con esito, valore finale e ops; respingi;
+ * annulla; entrata con la versione dei contenuti) e ricarica.
+ * @param {object} r Revisione.
+ * @param {'racc'|'rresp'|'rann'|'rent'} az Azione.
+ * @returns {void}
+ * Effetti: scrittura sul server; una correzione accettata vale nell'app dalla prossima apertura con la rete.
+ */
 function revDialog(r,az){
  const dlg=$('conferma'),I=r.info||{},lista=Array.isArray(I.d?.valore);
  const acc=az==='racc',def=r.azione==='verificato'?'verificato':r.azione==='correzione'?'corretto':'';
@@ -840,6 +1174,10 @@ function revDialog(r,az){
  });
  dlg.returnValue='';dlg.showModal();(f.querySelector('input:checked')||f.querySelector('textarea,input'))?.focus();
 }
+/**
+ * Scarica il CSV delle revisioni accettate (V.rev) nel formato di importa_revisione.py (punto e virgola, BOM).
+ * @returns {void}
+ */
 function csvAccettate(){
  const q=s=>{s=String(s??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
  const L=['id;tipo;voce;campo;valore;fonte;stato;esito;correzione;nota;revisore;data'];
@@ -850,6 +1188,10 @@ function csvAccettate(){
  a.download='dextera-revisioni-accettate-'+oggi()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
  say('Esportate '+(L.length-1)+' revisioni.');
 }
+/**
+ * Chiede la versione dei contenuti e segna «entrata» tutte le revisioni di V.rev con la RPC dextera_admin_revisione (si ferma al primo errore).
+ * @returns {Promise<void>}
+ */
 async function entrateTutte(){
  const n=prompt('Versione dei contenuti in cui sono entrate tutte le '+V.rev.length+' revisioni accettate:',V.cver||'');
  if(n==null)return;const v=+n;if(!(v>0)){status('Versione non valida.',true);return;}
@@ -871,6 +1213,13 @@ const SEZ={lezione:'Lezione',stelle:'Stelle',maestria:'Maestria',xp:'XP',prova:'
  serie:'Serie di giorni',ripasso:'Ripasso',luce_pianeta:'Luce dei pianeti',esame:'Esame del pianeta',palestra:'Palestra per zone',profilo:'Profilo',flotta:'Flotta',ucbm:'Test UCBM'};
 const BDEF=Object.fromEntries(BADGE_DATI.map(([id,icon,name,desc,tipo,soglia,title])=>[id,{id,icon,name,desc,tipo,soglia,title:title||''}]));
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+/**
+ * Appiattisce content/regole.json nelle regole modificabili: numeri ed elenchi di numeri, esclusi quelli fissi (FISSA).
+ * @param {object} o Oggetto delle regole.
+ * @param {string} [p] Prefisso della chiave.
+ * @param {Array} [out] Accumulatore.
+ * @returns {Array<{k:string,v:number|number[]}>}
+ */
 function flatRules(o,p='',out=[]){
  for(const [k,v] of Object.entries(o||{})){const key=p?p+'.'+k:k;
   if(v&&typeof v==='object'&&!Array.isArray(v))flatRules(v,key,out);
@@ -878,6 +1227,13 @@ function flatRules(o,p='',out=[]){
  return out;
 }
 const fmt=v=>Array.isArray(v)?v.join(', '):String(v).replace('.',',');
+/**
+ * Legge il valore scritto per una regola con i vincoli del valore del file: intero se era intero, non negativo se era positivo, da 0 a 1 se
+ * era una quota, tra -1000 e 1000000; elenco di al massimo 20 numeri.
+ * @param {number|number[]} def Valore del file.
+ * @param {string} txt Testo scritto (virgola decimale ammessa).
+ * @returns {number|number[]|null} null se non valido.
+ */
 function parseRule(def,txt){
  const d0=Array.isArray(def)?def[0]:def;
  const one=t=>{t=String(t).trim().replace(',','.');if(!/^-?\d+(\.\d+)?$/.test(t))return null;const n=Number(t);
@@ -891,6 +1247,9 @@ function parseRule(def,txt){
  if(!parts.length||parts.length>20)return null;
  const vals=parts.map(one);return vals.some(v=>v==null)?null:vals;
 }
+/**
+ * @returns {string} HTML della sezione Regole e badge da V.rg: regole per sezione con ricerca, badge del codice e nuovi, bozza, Pubblica, versioni.
+ */
 function regHtml(){
  const R=V.rg;
  if(R==null)return '<div class="box"><h2>Regole e badge</h2><p class="mut">Carico…</p></div>';
@@ -934,12 +1293,21 @@ function regHtml(){
   <section class="box" aria-labelledby="rg-v"><h2 id="rg-v">Versioni pubblicate</h2>${vHtml}</section>`;
 }
 // v0.200.0: dove si vede il badge (Dextera o un ente, secondo le galassie di quel mondo)
+/**
+ * @param {string} [v] Ambito scelto ('generale', 'anatomia', 'galassia:<id>' o altro).
+ * @returns {string} HTML della scelta «Dove si vede» di un badge.
+ */
 function ambSel(v){
  const G=Object.entries(V.percorsi||{}),o=[['generale','Ovunque (generale)'],['anatomia','Solo dove ci sono corsi di anatomia'],...G.map(([id,n])=>['galassia:'+id,'Solo nella galassia '+n])];
  if(v&&!o.some(x=>x[0]===v))o.push([v,v]);
  return `<label class="f">Dove si vede<select name="ambito">${o.map(([k,t])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
    <p class="small mut">Nell'app di Dextera e in ogni ente si vedono solo i badge delle galassie di quel mondo (nei profili e negli avvisi).</p>`;
 }
+/**
+ * @param {string} id Id del badge (del codice in BADGE_DATI o nuovo 'dx-…').
+ * @param {object} pb Badge dell'ultima versione pubblicata.
+ * @returns {string} HTML del badge apribile con il suo modulo (.bform).
+ */
 function badgeItem(id,pb){
  const R=V.rg,d=BDEF[id],o=R.badge[id]||{},dx=!d,b={...(d||{}),...o},pubHas=id in pb,mod=dx?!same(o,pb[id]||null):Object.keys(o).length>0;
  const off=b.attivo===false,f=(n,label,extra='')=>`<label class="f">${label}<input type="text" name="${n}" value="${esc(b[n]??'')}" ${extra}></label>`;
@@ -955,6 +1323,11 @@ function badgeItem(id,pb){
    <div class="row">${d&&Object.keys(o).length?'<button type="button" class="btn" data-a="rgbdef">Rimetti come nel codice</button>':''}${dx&&!pubHas?'<button type="button" class="btn bad" data-a="rgbdel">Togli dalla bozza</button>':''}</div>
    ${dx&&pubHas?'<p class="small mut">È già pubblicato: per non darlo più spegnilo (chi l\'ha preso lo tiene).</p>':''}</form></details>`;
 }
+/**
+ * Legge bozza e versioni con la RPC dextera_admin_regole e content/regole.json.
+ * @returns {Promise<void>}
+ * Effetti: V.rg {flat, regole, badge, bil, bda, versioni, dirty, q, openB} o {err}; render() se la sezione è aperta.
+ */
 async function loadReg(){
  const [r,f]=await Promise.all([V.sb.rpc('dextera_admin_regole'),fetch('../content/regole.json',{cache:'no-cache'}).then(x=>x.json()).catch(()=>null)]);
  if(r.error){V.rg={err:/PGRST202|Could not find the function|schema cache/i.test((r.error.message||'')+' '+(r.error.code||''))?'Sul server manca il file '+SQL4+': l\'autore deve applicarlo dallo SQL Editor di Supabase.':errText(r.error)};}
@@ -963,6 +1336,12 @@ async function loadReg(){
  if(V.tab==='reg')render();
 }
 const dirty=()=>{V.rg.dirty=true;};
+/**
+ * Applica alla bozza (V.rg.regole) il valore di un campo regola; uguale al file = tolto dalla bozza. Valore non valido: aria-invalid ed errore.
+ * @param {HTMLInputElement} inp Campo con data-rk.
+ * @returns {void}
+ * Effetti: V.rg.dirty; render() con il fuoco di nuovo sul campo.
+ */
 function ruleInput(inp){
  const R=V.rg,k=inp.dataset.rk,e=R.flat.find(x=>x.k===k);if(!e)return;
  const v=parseRule(e.v,inp.value);
@@ -971,6 +1350,14 @@ function ruleInput(inp){
  if(same(v,e.v))delete R.regole[k];else R.regole[k]=v;
  dirty();const pos=inp.id;render();const el=document.getElementById(pos);el?.focus();say('«'+k+'» '+(k in R.regole?'cambiata in '+fmt(v):'come nel file')+': ricordati di salvare la bozza.');
 }
+/**
+ * Aggiorna nella bozza (V.rg.badge) il badge del modulo: per i badge del codice solo le differenze, per i nuovi tutto. Se cambia la soglia e la
+ * descrizione conteneva quella di prima, aggiorna anche il numero nel testo.
+ * @param {HTMLFormElement} form Modulo .bform (data-bid).
+ * @param {string} changed Nome del campo cambiato.
+ * @returns {void}
+ * Effetti: V.rg.dirty, V.rg.openB; render().
+ */
 function badgeForm(form,changed){
  const R=V.rg,id=form.dataset.bid,d=BDEF[id],prev={...(d||{}),...(R.badge[id]||{})};
  const val=n=>form[n]?form[n].value.trim():undefined,soglia=Number(val('soglia'));
@@ -989,6 +1376,11 @@ function badgeForm(form,changed){
  const nf=document.querySelector(`.bform[data-bid="${CSS.escape(id)}"]`);nf?.[fo]?.focus();
  say('Badge «'+cur.name+'» cambiato'+(desc!==val('desc')?' (descrizione aggiornata con la nuova soglia)':'')+': ricordati di salvare la bozza.');
 }
+/**
+ * Aggiunge alla bozza un badge nuovo con id 'dx-<nome>' unico.
+ * @param {HTMLFormElement} f Modulo #rgnuovo (name, icon, desc, tipo, soglia ≥ 1, title).
+ * @returns {void}
+ */
 function newBadge(f){
  const R=V.rg,name=f.name.value.trim(),soglia=Number(f.soglia.value.trim());
  if(!name||!f.icon.value.trim()||!f.desc.value.trim()){status('Servono nome, icona e descrizione.',true);return;}
@@ -999,12 +1391,20 @@ function newBadge(f){
  R.badge[id]=o;R.openB=id;dirty();render();document.querySelector(`.bform[data-bid="${CSS.escape(id)}"]`)?.closest('details')?.querySelector('summary')?.focus();
  say('Badge «'+name+'» aggiunto alla bozza: ricordati di salvare.');
 }
+/**
+ * Salva la bozza con la RPC dextera_admin_regole_salva.
+ * @param {boolean} [quiet] true = nessun messaggio di riuscita.
+ * @returns {Promise<boolean>} true se salvata.
+ */
 async function saveReg(quiet){
  const R=V.rg;say('Salvo la bozza…');
  const {data,error}=await V.sb.rpc('dextera_admin_regole_salva',{p_regole:R.regole,p_badge:R.badge});
  if(error){status(errText(error),true);return false;}
  R.dirty=false;R.bil=data?.il||new Date().toISOString();R.bda=null;render();if(!quiet)say('Bozza salvata. Per farla arrivare nell\'app premi «Pubblica».');return true;
 }
+/**
+ * @returns {string[]} Differenze tra la bozza e l'ultima versione pubblicata (regole e badge), in testo leggibile.
+ */
 function diffList(){
  const R=V.rg,pub=R.versioni[0]||{},pr=pub.regole||{},pb=pub.badge||{},out=[];
  const keys=new Set([...Object.keys(R.regole),...Object.keys(pr)]);
@@ -1015,6 +1415,11 @@ function diffList(){
   out.push((BDEF[id]?'Badge':id in pb?'Badge nuovo':'Badge nuovo (prima volta)')+' «'+n+'»'+(!(id in R.badge)?(BDEF[id]?': di nuovo come nel codice':': tolto'):''));}
  return out;
 }
+/**
+ * Finestra «Pubblicare la bozza?» con le differenze e una nota; confermata salva la bozza se serve e chiama la RPC dextera_admin_regole_pubblica.
+ * @returns {void}
+ * Effetti: versione nuova sul server, che l'app usa dalla prossima apertura con la rete; ricarica con loadReg().
+ */
 function pubDialog(){
  const L=diffList(),dlg=$('conferma');
  dlg.innerHTML=`<form method="dialog"><h2>Pubblicare la bozza?</h2>
@@ -1030,6 +1435,11 @@ function pubDialog(){
   await loadReg();say('Pubblicata la versione '+data+': l\'app la usa dalla prossima apertura con la rete.');document.querySelector('[data-a=rgpub]')?.focus();};
  dlg.returnValue='';dlg.showModal();
 }
+/**
+ * Torna a una versione delle regole (crea una versione nuova uguale) con la RPC dextera_admin_regole_ripristina, dopo le conferme.
+ * @param {string|number} v Numero della versione.
+ * @returns {Promise<void>}
+ */
 async function ripristina(v){
  if(V.rg.dirty&&!confirm('Hai modifiche non salvate nella bozza: tornando alla versione '+v+' si perdono. Continuare?'))return;
  if(!confirm('Tornare alla versione '+v+'? Si crea una versione nuova uguale alla '+v+' (anche la bozza diventa così) e l\'app la usa dalla prossima apertura con la rete.'))return;
@@ -1038,6 +1448,14 @@ async function ripristina(v){
  if(error){status(errText(error),true);return;}
  await loadReg();say('Fatto: la versione '+data+' è uguale alla '+v+' ed è quella in uso.');
 }
+/**
+ * Ascoltatori globali delegati (la pagina si ridisegna spesso, quindi niente ascoltatori sugli elementi):
+ * - beforeunload: avvisa se regole, struttura o DEX hanno modifiche non salvate;
+ * - change, toggle, input: girati ai moduli della sezione aperta (V.tab), il primo che risponde true ferma il giro;
+ * - submit: accesso (signInWithPassword con il controllo anti-robot, poi gate()), codice della verifica e moduli delle sezioni;
+ * - click: azioni data-a, per prefisso al modulo giusto (ks casate, cz archivio, pm permessi, gx editor, e… enti, pk pacchetti, dx DEX…);
+ *   'out' esce (auth.signOut locale, quindi anche dall'app in questo browser) e svuota lo stato.
+ */
 addEventListener('beforeunload',e=>{if(V.rg&&V.rg.dirty||strutturaDirty()||dexDirty()){e.preventDefault();e.returnValue='';}});
 document.addEventListener('change',e=>{
  const t=e.target;if(!V.rg||V.tab!=='reg')return;
@@ -1144,6 +1562,15 @@ document.addEventListener('click',async e=>{
 
 // cambio di sezione (menu, e dall'Universo verso enti, struttura e DEX con o: {ente, sub, nuovo, scope})
 // v0.194.0: chi passa da una sezione all'altra con un link (non dal menu) trova «← Torna a …» (V.back: sezione, scorrimento, pulsante da cui era partito)
+/**
+ * Cambia sezione: controlla che sia permessa (haCorso/vede), aggiorna la pila «← Torna» e carica i dati che servono.
+ * @param {string} t Chiave della sezione (vedi TABS).
+ * @param {object} [o] Opzioni: link (arrivo da un link: aggiunge a V.back), from (selettore del pulsante di partenza), indietro (dal pulsante
+ *  «← Torna»), ente e sub (apre la scheda di un ente), nuovo (modulo del nuovo ente), scope (ambito delle battute di DEX), dove (selettore su cui
+ *  portare lo schermo, aspettato fino a 5 s).
+ * @returns {Promise<void>}
+ * Effetti: V.tab, V.chosen, V.menu, V.back; savePref() (localStorage «dextera-admin»); render() e caricamenti della sezione.
+ */
 async function goTab(t,o={}){
  if(ridotto()&&CORSO_TABS[t]&&!haCorso(t)){status('Per questa sezione serve un permesso che dà il super amministratore in «Ruoli e permessi».',true);return;}
  if(V.segrOrAdmin&&!vede(t)){status(SUPER_TABS.includes(t)?'Questa sezione la vede solo il super amministratore.':'Questa sezione non è tra quelle del tuo ruolo: la sceglie il super amministratore in «Ruoli e permessi».',true);return;} // v0.207.0, v0.208.0
@@ -1167,6 +1594,11 @@ async function goTab(t,o={}){
  }
  if(t==='enti'&&o.nuovo)$('eform')?.nome?.focus();
 }
+/**
+ * «← Torna»: toglie l'ultima voce di V.back, riapre quella sezione e rimette il pulsante di partenza nello stesso punto dello schermo
+ * (o lo scorrimento di prima), con il fuoco su di lui.
+ * @returns {Promise<void>}
+ */
 async function indietro(){
  const b=(V.back||[]).pop();if(!b)return;
  await goTab(b.tab,{indietro:true});

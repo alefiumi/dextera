@@ -65,6 +65,10 @@ export const CODICI = {
 };
 
 const CODE_RE = /^[A-Z][A-Z0-9]*(_[A-Z0-9]+){2,}$/;
+/**
+ * @param {string} c codice d'errore
+ * @returns {boolean} true se ha la forma DOMINIO_CATEGORIA_MOTIVO ed è definito in CODICI
+ */
 export const codiceValido = c => CODE_RE.test(c || '') && !!CODICI[c];
 
 // id per collegare quello che vede l'utente con il registro (e con i log delle Edge Functions, che rimandano lo stesso formato)
@@ -85,7 +89,18 @@ export function oscura(s){
 // prima riga, senza stacktrace, al massimo 200 caratteri
 const primaRiga = s => oscura(String(s || '').split('\n')[0]).slice(0, 200);
 
+/**
+ * Errore normalizzato di Dextera: porta codice, testi per le persone, contesto, punti (issues) e trace_id.
+ * Un codice sconosciuto diventa APP_BUG_INATTESO. La causa tecnica è oscurata e ridotta a una riga; lo stack resta solo per il
+ * registro locale (stackInterno), mai nel contratto.
+ */
 export class DxErrore extends Error {
+ /**
+  * @param {string} codice chiave di CODICI
+  * @param {{titolo?: string, spiega?: string, azione?: string, contesto?: object, issues?: object[], motivo?: string,
+  *   causa?: string, stack?: string, trace_id?: string, timestamp?: string, gravita?: 'blocking'|'warning'|'info'}} [o]
+  *   testi che sostituiscono quelli del codice e dati tecnici; gravita forza la gravità del contratto
+  */
  constructor(codice, o = {}){
   const d = CODICI[codice] || CODICI.APP_BUG_INATTESO;
   super(o.spiega || d.spiega);
@@ -190,6 +205,12 @@ export function normalizza(e, ctx = {}, opt = {}){
 
 // Contratto JSON (docs/errori.schema.json): quello che si mostra, si copia e (dalle Edge Functions) si manda. Mai lo stack.
 const CTX = ['modulo', 'operazione', 'file', 'riga', 'campo'];
+/**
+ * @param {DxErrore} x errore normalizzato
+ * @returns {object} contratto JSON (docs/errori.schema.json): error_code, categoria, gravita (da issues se ci sono, salvo gravità
+ *   forzata), retry, http, testi, contesto filtrato sulle chiavi CTX (riga come numero), trace_id, timestamp, issues, motivo e causa
+ *   se presenti. Mai lo stack.
+ */
 export function contratto(x){
  const d = x.definizione || CODICI[x.error_code] || CODICI.APP_BUG_INATTESO;
  const iss = (x.issues || []);
@@ -217,6 +238,13 @@ export function dettagliTesto(c){
 // registro locale strutturato (console + sessionStorage «dextera-errori», ultimi 30): qui, e solo qui, c'è anche lo stack
 const REG = 'dextera-errori', REG_MAX = 30;
 let memoria = [];
+/**
+ * Scrive l'errore nel registro locale: memoria e sessionStorage 'dextera-errori' (ultimi REG_MAX, con lo stack oscurato e il percorso
+ * della pagina) e, se con è vero, una riga in console (error per i tecnici, warn per gli operativi).
+ * @param {DxErrore} x errore normalizzato
+ * @param {{console?: boolean}} [opzioni]
+ * @returns {object} il contratto dell'errore
+ */
 export function registra(x, {console: con = true} = {}){
  const c = contratto(x);
  const riga = {...c, stack: x.stackInterno ? oscura(x.stackInterno).slice(0, 2000) : null, url: typeof location !== 'undefined' ? location.pathname : null};
@@ -225,10 +253,16 @@ export function registra(x, {console: con = true} = {}){
  if (con && typeof console !== 'undefined') (c.categoria === 'tecnico' ? console.error : console.warn)('[dextera:errore]', JSON.stringify({error_code: c.error_code, trace_id: c.trace_id, contesto: c.contesto, causa: c.causa}));
  return c;
 }
+/**
+ * @returns {object[]} righe del registro locale (dalla memoria, altrimenti da sessionStorage 'dextera-errori'), dalla più recente
+ */
 export function registro(){
  if (memoria.length) return memoria;
  try { return JSON.parse(sessionStorage.getItem(REG) || '[]'); } catch (_) { return []; }
 }
+/**
+ * Svuota il registro locale (memoria e sessionStorage 'dextera-errori').
+ */
 export function svuotaRegistro(){ memoria = []; try { sessionStorage.removeItem(REG); } catch (_) {} }
 
 // Esegue fn e trasforma l'eccezione in un esito: const r = await prova(() => …, {modulo, operazione}); if (r.errore) mostra(r.errore)
@@ -241,6 +275,12 @@ export function dati(r, ctx, opt){ if (r && r.error) throw normalizza(r.error, c
 
 // Confine globale: errori non gestiti (window.error, promesse rifiutate). Filtra il rumore dei browser e delle estensioni.
 const RUMORE = /ResizeObserver loop|^Script error\.?$|chrome-extension:|moz-extension:|safari-web-extension:|AbortError: The play\(\) request/;
+/**
+ * Installa una volta per pagina (window.__dxConfine) i listener 'error' e 'unhandledrejection' di window: ogni errore non filtrato
+ * (RUMORE, script di altre origini) passa da normalizza() e registra(); mostra(contratto) al massimo una volta ogni «ogni» ms.
+ * In Node (senza window) non fa niente.
+ * @param {{mostra?: function(object): void, contesto?: object, ogni?: number}} [o] funzione che mostra l'avviso, contesto di base, intervallo minimo in ms
+ */
 export function installaConfine({mostra, contesto = {modulo: 'Applicazione'}, ogni = 8000} = {}){
  if (typeof window === 'undefined' || window.__dxConfine) return;
  window.__dxConfine = true;

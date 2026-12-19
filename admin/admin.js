@@ -242,10 +242,30 @@ async function nomiPercorsi(){
  return d;
 }
 const pName=id=>id==='tutto'?'Tutto':V.percorsi[id]||id;
+/* v0.261.0 (chiesto dall'autore: «troppe emoji accanto al nome delle cose»): nel gestionale le emoji restano solo dove fanno da icona
+   voluta (menu laterale, tipi di blocco e figli nell'editor, mappe, esiti ✅ ❌ ⚠️): via dall'inizio di titoli, pulsanti, linguette e
+   riassunti. Un'emoji in un elemento a sé (<span aria-hidden>) è un'icona e resta; un pulsante fatto solo di un'emoji (✏️, ✕) resta. */
+const EMO=/^\s*(?:(?:\p{Extended_Pictographic}|\p{Regional_Indicator})\uFE0F?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*\s*)+/u;
+const SENZA_EMOJI='#pan :is(h1,h2,h3,h4,h5,summary,button,.btn,legend,.kick,.edgl,label,.tag,th),.mbar button';
+export function senzaEmoji(root=document){
+ for(const el of root.querySelectorAll(SENZA_EMOJI)){
+  if(el.closest('.edmap,.uvmap,.side,.edtav,.dxt,.lgprev,.qrbox'))continue;
+  const t=el.firstChild;if(!t||t.nodeType!==3)continue;
+  const m=t.data.match(EMO);if(!m||/^\s*(✅|❌|⚠️?)/u.test(m[0]))continue; // esiti e avvisi restano: dicono com'è andata
+  const resto=t.data.slice(m[0].length)+[...el.childNodes].slice(1).map(n=>n.textContent).join('');
+  if(!/[\p{L}\p{N}]/u.test(resto))continue; // pulsante fatto solo dell'icona
+  t.data=(m[0].match(/^\s*/)[0])+t.data.slice(m[0].length);
+ }
+}
+let senzaEmojiOn=false;
+function osservaEmoji(){
+ if(senzaEmojiOn)return;senzaEmojiOn=true;let k=0;
+ new MutationObserver(()=>{if(k)return;k=requestAnimationFrame(()=>{k=0;senzaEmoji();});}).observe(document.getElementById('vista')||document.body,{childList:true,subtree:true});
+}
 function render(){
  // i riquadri che arrivano dopo (accesso, accessi ai contenuti…) ridisegnano la pagina: il fuoco torna dove era
  const ae=document.activeElement,fid=ae&&ae!==document.body&&$('vista').contains(ae)?ae.id:'',h2=!fid&&ae&&ae.tagName==='H2'&&$('pan')?.querySelector('h2')===ae;
- draw();if(V.tab==='ed')editorDopo();if(V.tab==='uni')universoDopo(); // v0.242.0: navigazione della mappa dell'editor
+ draw();senzaEmoji();osservaEmoji();if(V.tab==='ed')editorDopo();if(V.tab==='uni')universoDopo(); // v0.242.0: navigazione della mappa dell'editor
  if(h2){const h=$('pan')?.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}return;}
  if(fid&&(!document.activeElement||document.activeElement===document.body)){const e=$(fid);if(e){if(!e.hasAttribute('tabindex')&&e.tabIndex<0)e.tabIndex=-1;e.focus({preventScroll:true});}}
 }

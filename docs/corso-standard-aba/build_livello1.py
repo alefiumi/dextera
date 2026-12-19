@@ -2,7 +2,8 @@
 """Scrive docs/corso-standard-aba/livello1.json: sistema «Metodo di studio e memoria» (Livello 1, lezioni 1–10) della galassia «Test di ammissione
 LUISS con Docente» (aba-test-docente). Stesso formato di logica.json. Fonte: materiale docente delle lezioni 1–10 (kb/Livello1), riscritto con
 parole nostre, con le correzioni scientifiche decise il 17/12/2026 (niente stato Alpha, musica barocca, «canale dominante», emisfero logico e
-creativo) e nomi descrittivi al posto dei nomi registrati. Il Livello 1 non ha quiz: tutti i quesiti sono nuovi («AI»). Tutto «da verificare».
+creativo) e nomi descrittivi al posto dei nomi registrati. «Capire prima di memorizzare» (approvato dall'autore il 19/12/2026): schede e
+quesiti nei satelliti 6, 9 e 10. Il Livello 1 non ha quiz: tutti i quesiti sono nuovi («AI»). Tutto «da verificare».
 Uso: python3 docs/corso-standard-aba/build_livello1.py"""
 import json, os, re
 
@@ -100,6 +101,7 @@ SCHEDE = {
   ("Immagini precise", "Le immagini devono essere chiare e definite. Non «una donna qualsiasi», ma una persona che conosci; non «un animale», ma una specie precisa, con un colore preciso. Le immagini vaghe si confondono tra loro e si perdono."),
   ("Le parole astratte: parti dal suono", "Un cognome, un termine tecnico, un luogo straniero non hanno un'immagine propria. Invece del significato usa il suono: cerca dentro la parola una parola nota che un'immagine ce l'ha già."),
   ("Esempi svolti: Gronchi e Kanchenjunga", "Gronchi suona quasi come «granchio»: immagini un granchio.\nKanchenjunga, una delle montagne più alte del mondo, si divide in «kanche» → cancello e «njunga» → ninja: un ninja che salta un cancello in cima a una montagna innevata.\nIl suono dà l'immagine; la montagna ricorda che cos'è.", True),
+  ("Solo per i dati, dopo aver capito", "Le immagini assurde non servono per tutto. Ciò che ha una logica si capisce: perché succede, come funziona. L'immagine serve per i dati che non hanno una logica: un nome, una data, una sigla, una formula, un elenco. Trasformare in immagine ogni frase stanca e fa perdere il filo del discorso."),
   ("E poi?", "Trasformare in immagini è solo il primo passo. Perché le immagini servano davvero, vanno messe in ordine per ritrovarle (satelliti 8 e 9) e ripassate per tenerle nel tempo (satellite 10)."),
  ],
  'aba-flessibile': [
@@ -128,6 +130,9 @@ SCHEDE = {
   ("Due informazioni per posizione", "Se a ogni posizione servono due cose, per esempio un personaggio e la sua data, fai due scene in fila: immagine del numero → immagine del personaggio (dal suono del nome) → immagine della data (con il codice fonetico)."),
   ("Le date tonde", "Per un anno tondo, se il secolo è chiaro dal contesto, puoi togliere gli zeri finali.\n1800 → 18 → T-F → «tuffo», che è anche l'immagine del 18.\n1500 → 15 → T-L → «tela».\nAttenzione al codice: «tassa» ha i suoni T-S e vale 10, non 18.", True),
   ("Le mappe mentali", "Per avere la visione d'insieme di un argomento: l'argomento al centro del foglio, i sottoargomenti come rami, poi rami più piccoli. Usa parole chiave, colori e piccoli disegni, non frasi intere: la struttura si vede a colpo d'occhio."),
+  ("Capire prima di memorizzare", "Quattro passaggi per studiare un paragrafo:\n1) Capisci: perché succede? Come funziona nella realtà? Trova un'analogia con qualcosa che conosci.\n2) Filtra i dati: nomi, date, sigle, formule, elenchi senza logica. Solo a quelli dai un'immagine assurda, agganciata al concetto appena capito.\n3) Spiega a libro chiuso, con parole tue, come se lo insegnassi.\n4) Nei giorni dopo ricostruisci a mente invece di rileggere (satellite 10).", True),
+  ("Capire o ancorare?", "Prima di costruire un'immagine chiediti: questo ha una logica che so spiegare? Se sì, capiscilo e spiegalo. Se è un dato che potrebbe essere diverso senza cambiare il senso, come un nome, un numero o una sigla, ancoralo con un'immagine. Bastano pochi secondi, di solito una quindicina: è un'indicazione, non una regola."),
+  ("Esempio svolto: l'azione revocatoria", "Il problema: un debitore, prima che i creditori si muovano, vende o regala i suoi beni per farli sparire. L'azione revocatoria permette al creditore di rendere quegli atti inefficaci verso di lui, così può ancora rivalersi su quei beni.\nQuesto si capisce: nessuna immagine.\nI dati senza logica sono il nome e il numero dell'articolo, il 2901 del codice civile. Il nome: un giudice che «revoca», strappando una valigia di soldi dalle mani del debitore in fuga. Il numero, con il codice fonetico: 29 = N-B → «nube», 01 = S-T → «seta». La valigia è avvolta in una nube di seta.", True),
   ("Quale strumento usare", "Un elenco preciso in cui l'ordine conta, come tappe, elementi o date: le 100 immagini dei numeri. Un argomento con parti collegate tra loro: la mappa mentale. Spesso si usano insieme, la mappa per la struttura e le immagini per i dettagli in ordine."),
  ],
  'aba-ripasso': [
@@ -136,6 +141,8 @@ SCHEDE = {
   ("I ripassi a intervalli", "Uno schema pratico: un ripasso dopo circa 10 minuti, uno dopo un giorno, uno dopo una settimana, uno dopo un mese. L'idea è ripassare prima che il ricordo svanisca. I ripassi sono brevi e via via più corti, perché ogni volta il ricordo si rafforza."),
   ("Ripassare provando a ricordare", "Il modo migliore di ripassare è provare a ricordare senza guardare: dire, scrivere, rifare la scena. Poi controlli che cosa mancava. Funziona più che rileggere, che dà la sensazione di sapere senza allenare il richiamo."),
   ("Il diario dei ripassi", "Appena memorizzi qualcosa di importante, segna subito le quattro date dei ripassi: tra 10 minuti, domani, tra una settimana, tra un mese. Se ne salti uno, fallo appena puoi e riprendi lo schema da lì."),
+  ("Spiegalo a libro chiuso", "Dopo aver studiato, chiudi il libro e spiega l'argomento con parole tue, come se lo insegnassi a qualcuno, anche a voce alta e con i gesti. Dove ti blocchi, lì non avevi capito o non ricordavi. Mentre spieghi, le immagini che hai costruito fanno tornare i dettagli al momento giusto."),
+  ("Il richiamo mirato", "Nei giorni dopo non rileggere tutto: prova a ricostruire il discorso a mente. Se ti blocchi su un passaggio logico, torna a capirlo e rifai l'esempio. Se ti sfugge un nome o un numero, l'immagine era debole: rendila più assurda e più vivida. Poi controlla sul libro che cosa mancava."),
   ("L'impegno con sé stessi", "Un autocontratto è un impegno scritto con te stesso. Un obiettivo concreto, con quando e come, si mantiene più facilmente di un buon proposito generico come «studierò di più». Scriverlo ti obbliga a renderlo preciso."),
   ("Le tre domande dell'autocontratto", "Quando userò le tecniche: quali materie, quali giorni, a che ora? Come terrò il diario dei ripassi? Che cosa farò se in una settimana non rispetto l'impegno? Scrivi le risposte in poche righe e rileggile una volta a settimana."),
   ("La prova finale", "Alla fine del livello c'è una prova: 10 elementi, 20 secondi ciascuno, da ricordare con le immagini dei numeri e le scene assurde. Confronta il risultato con il test di partenza, e poi ripassa anche questa lista con lo schema a intervalli."),
@@ -447,6 +454,13 @@ for p, dom, opz, g, sp, tr in [
     (3, "Hai trasformato in immagini dieci termini di biologia. Hai finito?",
      ["Sì: le immagini restano per sempre", "Sì, se le immagini erano belle", "No: ora vanno ordinate e ripassate, altrimenti si perdono", "No: vanno riscritte a parole"], 2,
      "Trasformare è il primo passo: servono un ordine per ritrovarle e i ripassi per tenerle.", "Credere che un'immagine da sola basti per sempre."),
+    (2, "Stai studiando perché il ghiaccio galleggia sull'acqua. Che cosa conviene trasformare in un'immagine assurda?",
+     ["Ogni frase del paragrafo", "Niente, se il motivo è chiaro: si capisce e si spiega con il ragionamento", "Solo la parola «acqua»", "Tutto, perché le immagini si ricordano sempre meglio"], 1,
+     "Un meccanismo che ha una logica si ricorda capendolo; l'immagine serve per i dati che una logica non ce l'hanno.", "Trasformare tutto in immagini."),
+    (3, "Leggi: «La fotosintesi avviene nei cloroplasti, grazie alla clorofilla». Che cosa conviene fare?",
+     ["Un'immagine assurda per ogni parola della frase", "Ripetere la frase dieci volte", "Capire che cosa fa la fotosintesi e perché serve la luce; poi, solo se i nomi non restano, un'immagine per «cloroplasti»",
+      "Fare subito le immagini e capire dopo"], 2,
+     "Prima il significato; l'immagine solo per il termine che non resta da solo.", None),
 ]:
     q(A, S, p, T, dom, opz, g, sp, tr)
 
@@ -577,6 +591,16 @@ for p, dom, opz, g, sp, tr in [
     (3, "Uno studente collega ogni elemento della lista a quello prima, a catena. Che rischio corre?",
      ["Nessuno", "Ricorda solo i primi tre", "Se ne dimentica uno, perde anche tutti quelli dopo", "Le scene diventano troppo vivide"], 2,
      "Con le immagini dei numeri ogni posizione ha un aggancio proprio: un vuoto non trascina via gli altri.", None),
+    (2, "Un paragrafo di storia spiega le cause di una guerra e dice in che anno è cominciata. Che cosa trasformi in immagine?",
+     ["Le cause", "Tutto il paragrafo", "Niente: basta rileggerlo", "Solo l'anno: le cause hanno una logica e si spiegano"], 3,
+     "Le cause si capiscono e si raccontano; l'anno è un dato senza logica, da ancorare con il codice fonetico.", None),
+    (3, "Studi l'azione revocatoria (art. 2901 del codice civile). In che ordine procedi?",
+     ["Un'immagine per ogni parola della norma, poi la rileggi", "Capisci il problema che risolve, dai un'immagine al nome e al numero dell'articolo, poi la spieghi a libro chiuso",
+      "Impari a memoria il testo dell'articolo", "Fai subito l'immagine del numero e la capisci dopo"], 1,
+     "Prima la comprensione, poi l'immagine solo sui dati arbitrari, poi la spiegazione con parole tue.", None),
+    (3, "All'esame uno studente ricorda il nome di un istituto grazie a un'immagine, ma non sa spiegare a che cosa serve. Che cosa ha saltato?",
+     ["Il codice fonetico", "Il ripasso del giorno prima", "La comprensione: l'immagine riporta la parola, non il ragionamento", "Niente: il nome basta"], 2,
+     "L'immagine aggancia il dato; il ragionamento si costruisce capendo e spiegando.", "Credere che l'immagine sostituisca la comprensione."),
 ]:
     q(A, S, p, T, dom, opz, g, sp, tr)
 
@@ -629,6 +653,12 @@ for p, dom, opz, g, sp, tr in [
      ["Ha una cattiva memoria", "Ha riletto troppo poco", "Rileggere dà la sensazione di conoscere il testo, ma non allena a richiamarlo: doveva provare a ricordare senza guardare",
       "Il capitolo era troppo lungo"], 2,
      "Riconoscere un testo non vuol dire saperlo richiamare: l'autoverifica allena proprio questo.", "Credere che rileggere equivalga a ricordare."),
+    (2, "Ricostruendo a mente l'argomento, il ragionamento c'è ma ti sfugge il nome di un autore. Che cosa fai?",
+     ["Rileggi tutto il capitolo", "Rendi più assurda e vivida l'immagine legata al nome, poi controlli sul libro", "Ricominci lo schema dei ripassi da capo", "Lasci perdere il nome"], 1,
+     "Se manca un dato, era debole l'immagine: si rafforza quella, senza rileggere tutto.", None),
+    (3, "Ricostruendo a mente, ricordi il nome di una legge ma non sai spiegare perché funziona così. Che cosa fai?",
+     ["Rendi più vivida l'immagine del nome", "Ripeti il nome dieci volte", "Passi all'argomento dopo", "Torni a capire il passaggio: rifai l'esempio e lo spieghi a voce, a libro chiuso"], 3,
+     "Se manca un passaggio logico non serve un'immagine: serve capire di nuovo.", None),
 ]:
     q(A, S, p, T, dom, opz, g, sp, tr)
 

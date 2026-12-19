@@ -445,6 +445,10 @@
       "lunga": true
      },
      {
+      "titolo": "Solo per i dati, dopo aver capito",
+      "testo": "Le immagini assurde non servono per tutto. Ciò che ha una logica si capisce: perché succede, come funziona. L'immagine serve per i dati che non hanno una logica: un nome, una data, una sigla, una formula, un elenco. Trasformare in immagine ogni frase stanca e fa perdere il filo del discorso."
+     },
+     {
       "titolo": "E poi?",
       "testo": "Trasformare in immagini è solo il primo passo. Perché le immagini servano davvero, vanno messe in ordine per ritrovarle (satelliti 8 e 9) e ripassate per tenerle nel tempo (satellite 10)."
      }
@@ -472,16 +476,18 @@
      "aba.sce.07",
      "aba.sce.08",
      "aba.sce.09",
-     "aba.sce.10"
+     "aba.sce.10",
+     "aba.sce.15"
     ],
     "3": [
      "aba.sce.11",
      "aba.sce.12",
      "aba.sce.13",
-     "aba.sce.14"
+     "aba.sce.14",
+     "aba.sce.16"
     ]
    },
-   "quesiti_passi_2_3": 10
+   "quesiti_passi_2_3": 12
   },
   {
    "id": "aba-flessibile",
@@ -668,6 +674,20 @@
       "testo": "Per avere la visione d'insieme di un argomento: l'argomento al centro del foglio, i sottoargomenti come rami, poi rami più piccoli. Usa parole chiave, colori e piccoli disegni, non frasi intere: la struttura si vede a colpo d'occhio."
      },
      {
+      "titolo": "Capire prima di memorizzare",
+      "testo": "Quattro passaggi per studiare un paragrafo:\n1) Capisci: perché succede? Come funziona nella realtà? Trova un'analogia con qualcosa che conosci.\n2) Filtra i dati: nomi, date, sigle, formule, elenchi senza logica. Solo a quelli dai un'immagine assurda, agganciata al concetto appena capito.\n3) Spiega a libro chiuso, con parole tue, come se lo insegnassi.\n4) Nei giorni dopo ricostruisci a mente invece di rileggere (satellite 10).",
+      "lunga": true
+     },
+     {
+      "titolo": "Capire o ancorare?",
+      "testo": "Prima di costruire un'immagine chiediti: questo ha una logica che so spiegare? Se sì, capiscilo e spiegalo. Se è un dato che potrebbe essere diverso senza cambiare il senso, come un nome, un numero o una sigla, ancoralo con un'immagine. Bastano pochi secondi, di solito una quindicina: è un'indicazione, non una regola."
+     },
+     {
+      "titolo": "Esempio svolto: l'azione revocatoria",
+      "testo": "Il problema: un debitore, prima che i creditori si muovano, vende o regala i suoi beni per farli sparire. L'azione revocatoria permette al creditore di rendere quegli atti inefficaci verso di lui, così può ancora rivalersi su quei beni.\nQuesto si capisce: nessuna immagine.\nI dati senza logica sono il nome e il numero dell'articolo, il 2901 del codice civile. Il nome: un giudice che «revoca», strappando una valigia di soldi dalle mani del debitore in fuga. Il numero, con il codice fonetico: 29 = N-B → «nube», 01 = S-T → «seta». La valigia è avvolta in una nube di seta.",
+      "lunga": true
+     },
+     {
       "titolo": "Quale strumento usare",
       "testo": "Un elenco preciso in cui l'ordine conta, come tappe, elementi o date: le 100 immagini dei numeri. Un argomento con parti collegate tra loro: la mappa mentale. Spesso si usano insieme, la mappa per la struttura e le immagini per i dettagli in ordine."
      }
@@ -695,16 +715,19 @@
      "aba.lis.07",
      "aba.lis.08",
      "aba.lis.09",
-     "aba.lis.10"
+     "aba.lis.10",
+     "aba.lis.15"
     ],
     "3": [
      "aba.lis.11",
      "aba.lis.12",
      "aba.lis.13",
-     "aba.lis.14"
+     "aba.lis.14",
+     "aba.lis.16",
+     "aba.lis.17"
     ]
    },
-   "quesiti_passi_2_3": 10
+   "quesiti_passi_2_3": 13
   },
   {
    "id": "aba-ripasso",
@@ -734,6 +757,14 @@
      {
       "titolo": "Il diario dei ripassi",
       "testo": "Appena memorizzi qualcosa di importante, segna subito le quattro date dei ripassi: tra 10 minuti, domani, tra una settimana, tra un mese. Se ne salti uno, fallo appena puoi e riprendi lo schema da lì."
+     },
+     {
+      "titolo": "Spiegalo a libro chiuso",
+      "testo": "Dopo aver studiato, chiudi il libro e spiega l'argomento con parole tue, come se lo insegnassi a qualcuno, anche a voce alta e con i gesti. Dove ti blocchi, lì non avevi capito o non ricordavi. Mentre spieghi, le immagini che hai costruito fanno tornare i dettagli al momento giusto."
+     },
+     {
+      "titolo": "Il richiamo mirato",
+      "testo": "Nei giorni dopo non rileggere tutto: prova a ricostruire il discorso a mente. Se ti blocchi su un passaggio logico, torna a capirlo e rifai l'esempio. Se ti sfugge un nome o un numero, l'immagine era debole: rendila più assurda e più vivida. Poi controlla sul libro che cosa mancava."
      },
      {
       "titolo": "L'impegno con sé stessi",
@@ -770,16 +801,18 @@
      "aba.rip.06",
      "aba.rip.07",
      "aba.rip.08",
-     "aba.rip.09"
+     "aba.rip.09",
+     "aba.rip.14"
     ],
     "3": [
      "aba.rip.10",
      "aba.rip.11",
      "aba.rip.12",
-     "aba.rip.13"
+     "aba.rip.13",
+     "aba.rip.15"
     ]
    },
-   "quesiti_passi_2_3": 10
+   "quesiti_passi_2_3": 12
   }
  ],
  "voci": [
@@ -810,14 +843,14 @@
      "valore": [
       "Immaginare una mela gigante, viola, che rotola giù da una scala facendo un tonfo a ogni gradino",
       "Ripetere «mela» dieci volte a voce alta",
-      "Immaginare una mela qualsiasi, ferma, senza colore né dettagli",
+      "Scrivere la parola in stampatello",
       "Pensare alla definizione «frutto del melo»"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Passo 1: la parola da sola è astratta.\nPasso 2: la terza la trasforma in qualcosa da vedere (gigante, viola) e da sentire (i tonfi).\nPasso 3: le altre restano parole, definizioni o un'immagine generica senza dettagli.",
+     "valore": "Passo 1: la parola da sola è astratta.\nPasso 2: la terza la trasforma in qualcosa da vedere (gigante, viola) e da sentire (i tonfi).\nPasso 3: le altre restano parole o definizioni.",
      "fonte": "AI",
      "stato": "da verificare"
     },
@@ -851,13 +884,13 @@
       "Un cane che apre un ombrello con la bocca e ci si ripara sotto mentre diluvia",
       "Un cane e un ombrello uno accanto all'altro",
       "La parola «cane» scritta sull'ombrello",
-      "Immaginare un cane bagnato e, in un'altra scena, un ombrello aperto"
+      "Notare che le due parole hanno cinque e otto lettere"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Passo 1: le due immagini devono essere collegate.\nPasso 2: il collegamento è forte quando una agisce sull'altra: il cane usa l'ombrello.\nPasso 3: accostarle, scriverle o tenerle in due scene separate non crea un legame.",
+     "valore": "Passo 1: le due immagini devono essere collegate.\nPasso 2: il collegamento è forte quando una agisce sull'altra: il cane usa l'ombrello.\nPasso 3: accostarle o scriverle non crea un legame.",
      "fonte": "AI",
      "stato": "da verificare"
     },
@@ -889,15 +922,15 @@
     "opzioni": {
      "valore": [
       "Un'immagine, un collegamento con ciò che sai e un'emozione",
-      "Rileggere più volte lo stesso testo finché scorre liscio",
-      "Un'immagine molto dettagliata, anche senza collegarla a nulla",
-      "Un collegamento logico con ciò che sai, senza immagini né emozioni"
+      "Rileggere più volte lo stesso testo",
+      "Studiare a lungo senza pause",
+      "Copiare la pagina due volte"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "È la formula delle tre basi: sensi, associazioni, emozioni insieme. Un ingrediente da solo aiuta meno; rileggere lavora solo sulle parole.",
+     "valore": "È la formula delle tre basi: sensi, associazioni, emozioni insieme. Rileggere e copiare lavorano solo sulle parole.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -924,14 +957,14 @@
      "valore": [
       "Immaginare un canguro che entra in una «camera» (Canberra suona simile) e ci trova una festa a sorpresa che lo fa saltare dalla gioia",
       "Ripetere «Australia, Canberra» finché non la sai",
-      "Immaginare un canguro fermo accanto a una cartina con scritto «Canberra»",
-      "Notare che «canguro» e «Canberra» cominciano tutti e due con «Can» e ripeterli insieme"
+      "Scriverla venti volte sul quaderno",
+      "Leggere la voce dell'enciclopedia"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il canguro è l'immagine dell'Australia (sensi), la camera viene dal suono di Canberra (associazione), la festa a sorpresa aggiunge l'emozione. Le altre usano al massimo una o due basi.",
+     "valore": "Il canguro è l'immagine dell'Australia (sensi), la camera viene dal suono di Canberra (associazione), la festa a sorpresa aggiunge l'emozione.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -992,14 +1025,14 @@
      "valore": [
       "Immagina il latte che schizza su un mazzo di rose inchiodato alla porta",
       "Legge la lista tre volte",
-      "Immagina il latte, poi i chiodi, poi le rose, ognuno da solo",
+      "Conta le lettere di ogni parola",
       "Mette le parole in ordine alfabetico"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Le tre cose sono unite in una sola scena in cui agiscono una sull'altra. Immaginarle una per una, separate, non le collega.",
+     "valore": "Le tre cose sono unite in una sola scena in cui agiscono una sull'altra.",
      "fonte": "AI",
      "stato": "da verificare"
     },
@@ -1025,14 +1058,14 @@
      "valore": [
       "Le emozioni rendono il ricordo più saldo e più facile da ritrovare",
       "Il cervello registra solo ciò che fa ridere",
-      "Perché una scena esagerata non ha più bisogno di ripassi",
-      "Perché si ricorda meglio ciò su cui si spende più tempo"
+      "Si ricorda solo ciò che si vede",
+      "Le scene esagerate sono più brevi"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "È la terza base: l'emozione rafforza il ricordo. Non vuol dire che si ricordi solo ciò che fa ridere, né che la scena non vada più ripassata.",
+     "valore": "È la terza base: l'emozione rafforza il ricordo. Non vuol dire che si ricordi solo ciò che fa ridere.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1059,8 +1092,8 @@
      "valore": [
       "Conta come metti le informazioni in memoria, per poterle ritrovare",
       "La memoria è quasi piena e va svuotata",
-      "Bisogna studiare meno cose per non sovraccaricare la memoria",
-      "Conta quante ore studi, più che come studi"
+      "Chi ha poca memoria non può migliorare",
+      "Basta studiare più ore"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -1131,15 +1164,15 @@
     "opzioni": {
      "valore": [
       "Un eroe di un mito greco che porta batterie cariche in un condominio per accendere tutte le luci",
-      "Un mitocondrio disegnato come nel libro, a forma di fagiolo, fermo sulla pagina",
-      "Una batteria carica, senza nulla che ricordi il suono della parola",
-      "Un eroe greco in un condominio, senza nessun richiamo all'energia"
+      "La parola scritta in rosso",
+      "La definizione ripetuta a voce alta",
+      "Una cellula qualsiasi, senza dettagli"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il suono dà l'immagine (mito + condominio) e l'azione ricorda la funzione (portare energia). Sensi, associazione e un tocco di assurdo. Le altre danno solo la forma, solo la funzione o solo il suono.",
+     "valore": "Il suono dà l'immagine (mito + condominio) e l'azione ricorda la funzione (portare energia). Sensi, associazione e un tocco di assurdo.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1166,14 +1199,14 @@
      "valore": [
       "Un libro enorme che si apre come un ombrello e ti ripara da una pioggia di gocce colorate che ti fanno ridere",
       "Un libro bagnato sotto la pioggia",
-      "Pensare che si legge più volentieri quando piove",
-      "La parola «pioggia» scritta sulla copertina di un libro"
+      "La parola «pioggia» dentro un libro",
+      "Pensare che libro e pioggia si trovano tutti e due in città"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "L'ultima ha l'immagine (libro enorme, gocce colorate), l'azione che collega (si apre e ripara) e l'emozione (ridere). Le altre sono collegamenti deboli, solo logici o solo scritti, e senza emozione.",
+     "valore": "L'ultima ha l'immagine (libro enorme, gocce colorate), l'azione che collega (si apre e ripara) e l'emozione (ridere). La prima è un collegamento debole e senza emozione.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1201,7 +1234,7 @@
       "Un modo per fissarla (immagini, collegamenti, emozione) e poi i ripassi",
       "Niente: capire basta",
       "Rileggerla tutta la sera prima",
-      "Riascoltare la lezione registrata finché non gli suona familiare"
+      "Studiarla con la musica alta"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -1239,14 +1272,14 @@
      "valore": [
       "Inventare una scena buffa in cui le cinque cose agiscono una sull'altra",
       "Ripeterle in ordine finché non ti stanchi",
-      "Metterle in ordine alfabetico e ripeterle",
-      "Creare un'immagine vivida per ciascuna, senza collegarle tra loro"
+      "Scriverle una volta e non pensarci più",
+      "Ricordarle una per una, separate"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Una scena unica con azione ed emozione collega tutte e cinque le parole. Cinque immagini separate restano cinque ricordi isolati.",
+     "valore": "Una scena unica con azione ed emozione collega tutte e cinque le parole.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1279,14 +1312,14 @@
      "valore": [
       "Tre blocchi da circa 35 minuti, con 5–10 minuti di pausa tra uno e l'altro",
       "Due ore di fila senza fermarsi",
-      "Un blocco da 90 minuti e una pausa di mezz'ora alla fine",
-      "Quattro blocchi da 30 minuti uno dopo l'altro, con la pausa solo alla fine"
+      "Dodici blocchi da 5 minuti",
+      "Un'ora di studio e un'ora di pausa sui social"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Passo 1: 120 minuti.\nPasso 2: blocchi da 20–40 minuti con pause brevi: 3 × 35 = 105, più due pause da 7–8 minuti.\nPasso 3: due ore di fila o un blocco da 90 minuti superano di molto la durata utile; blocchi giusti senza pause in mezzo non danno all'attenzione il tempo di recuperare.",
+     "valore": "Passo 1: 120 minuti.\nPasso 2: blocchi da 20–40 minuti con pause brevi: 3 × 35 = 105, più due pause da 7–8 minuti.\nPasso 3: due ore di fila superano di molto la durata utile; blocchi da 5 minuti sono troppo corti per entrare in un argomento.",
      "fonte": "AI",
      "stato": "da verificare"
     },
@@ -1320,13 +1353,13 @@
       "Alzarsi, bere un bicchiere d'acqua e fare due passi per 5–10 minuti",
       "Scorrere i social per 10 minuti",
       "Restare seduti a rileggere gli appunti",
-      "Rispondere ai messaggi arretrati, così poi non ci pensi più"
+      "Guardare un episodio di una serie"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Movimento e niente schermi: la pausa stacca davvero e non si allunga. Rileggere non è una pausa; social e messaggi catturano l'attenzione e la pausa dura di più.",
+     "valore": "Movimento e niente schermi: la pausa stacca davvero e non si allunga. Rileggere non è una pausa; social e serie catturano l'attenzione e durano di più.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1352,9 +1385,9 @@
     "opzioni": {
      "valore": [
       "5–10 minuti",
-      "1–2 minuti",
-      "20–30 minuti",
-      "Quanto il blocco di studio appena finito"
+      "30 secondi",
+      "45 minuti",
+      "Non serve fare pause"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -1386,15 +1419,15 @@
     "opzioni": {
      "valore": [
       "Cattura l'attenzione con stimoli nuovi, allunga la pausa e rende più difficile ripartire",
-      "In pausa conviene stare fermi a occhi chiusi, e il telefono lo impedisce",
+      "Consuma la batteria",
       "Fa dimenticare all'istante ciò che hai studiato",
-      "Le pause vanno fatte senza nulla di piacevole, altrimenti diventano un premio che distrae"
+      "È vietato dal regolamento"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il problema non è un'«amnesia» immediata: è che notifiche e social portano via l'attenzione e la pausa si allunga. Non serve stare immobili né rinunciare a una pausa piacevole: serve qualcosa che stacchi senza trattenerti.",
+     "valore": "Il problema non è un'«amnesia» immediata: è che notifiche e social portano via l'attenzione e la pausa si allunga.",
      "fonte": "AI",
      "stato": "da verificare"
     },
@@ -1426,14 +1459,14 @@
      "valore": [
       "Dividere lo studio in blocchi di 20–40 minuti con pause brevi",
       "Un caffè e continuare",
-      "Studiare le stesse quattro ore, ma rileggendo più in fretta nell'ultima",
-      "Spostare all'ultima ora gli argomenti più facili"
+      "Studiare di notte",
+      "Allungare a sei ore"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "L'attenzione cala dopo un certo tempo: i blocchi con le pause la mantengono più a lungo. Cambiare l'ordine o la velocità lascia intatta la sessione troppo lunga.",
+     "valore": "L'attenzione cala dopo un certo tempo: i blocchi con le pause la mantengono più a lungo.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1460,14 +1493,14 @@
      "valore": [
       "No: aiuta a mantenere l'attenzione nei blocchi successivi",
       "Sì: ogni minuto va passato sui libri",
-      "Sì, quando sei in ritardo con il programma conviene saltarle",
-      "No, ma solo se la pausa dura almeno mezz'ora"
+      "Sì, tranne la sera",
+      "Dipende solo dalla materia"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Una pausa breve (5–10 minuti) fa parte dello studio: senza, la concentrazione scende e le ultime ore rendono poco.",
+     "valore": "Una pausa breve fa parte dello studio: senza, la concentrazione scende e le ultime ore rendono poco.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1493,15 +1526,15 @@
     "opzioni": {
      "valore": [
       "Rileggi la stessa riga più volte senza capirla",
-      "Hai appena finito di leggere un capitolo intero",
-      "Ti senti stanco già prima di cominciare",
+      "Hai appena cominciato",
+      "Stai capendo tutto senza fatica",
       "Il timer segna 10 minuti"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "È il segno tipico dell'attenzione che cala. Finire un capitolo è solo un punto comodo per fermarsi, e la stanchezza prima di cominciare non dipende dal blocco di studio.",
+     "valore": "È il segno tipico dell'attenzione che cala.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1561,15 +1594,15 @@
     "opzioni": {
      "valore": [
       "Blocchi di 30–40 minuti alternando le materie, con pause brevi e una pausa più lunga dopo tre blocchi",
-      "Un'ora e mezza di matematica e poi un'ora e mezza di storia, senza pause",
-      "Due blocchi da 90 minuti, uno per materia, con una pausa in mezzo",
-      "Blocchi da 30 minuti alternando le materie, ma senza pause"
+      "Tre ore di matematica e storia solo se avanza tempo",
+      "Blocchi da 90 minuti",
+      "Tutto il lavoro il giorno prima della verifica"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Blocchi della durata utile, pause brevi e una pausa più lunga dopo qualche blocco. Alternare le materie aiuta a non stancarsi, ma non sostituisce le pause; blocchi da 90 minuti sono troppo lunghi.",
+     "valore": "Blocchi della durata utile, pause brevi e una pausa più lunga dopo qualche blocco. Alternare le materie aiuta anche a non stancarsi.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1596,14 +1629,14 @@
      "valore": [
       "No: 20–40 minuti è un'indicazione da provare e adattare",
       "Sì, esattamente 25 minuti",
-      "Sì, 40 minuti: il limite più alto dell'intervallo",
-      "No: va decisa una volta per tutte e poi non più cambiata"
+      "Sì, 60 minuti",
+      "Dipende solo dall'età"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "È un punto di partenza pratico, non una regola esatta: ognuno trova la sua durata provando, e la può aggiustare con la materia.",
+     "valore": "È un punto di partenza pratico, non una regola esatta: ognuno trova la sua durata provando.",
      "fonte": "AI",
      "stato": "da verificare"
     },
@@ -1634,15 +1667,15 @@
     "opzioni": {
      "valore": [
       "Ripassi brevi con pause e una notte di sonno regolare",
-      "Studiare fino a tardi per ripassare tutto, dormendo meno",
+      "Studiare tutta la notte",
       "Rileggere tutto il libro una volta",
-      "Imparare gli argomenti che non hai ancora mai visto"
+      "Bere molti caffè e studiare senza pause"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il sonno aiuta a fissare ciò che si è studiato; ripassi brevi rendono più di una lettura lunga. Il giorno prima non è il momento per argomenti nuovi.",
+     "valore": "Il sonno aiuta a fissare ciò che si è studiato; ripassi brevi rendono più di una lettura lunga.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1663,14 +1696,14 @@
      "valore": [
       "Circa 40 minuti di studio e una pausa breve",
       "50 minuti senza pause e poi cena senza staccare",
-      "15 minuti di studio, giusto per cominciare, e poi pausa fino a cena",
-      "Cinque blocchi da 8 minuti, con 2 minuti di pausa tra uno e l'altro"
+      "10 minuti di studio e 40 di pausa",
+      "Cinque blocchi da 10 minuti senza pause"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Un blocco della durata utile (20–40 minuti) e una pausa: il resto del tempo resta libero. Blocchi da 8 minuti sono troppo corti per entrare in un argomento.",
+     "valore": "Un blocco della durata utile e una pausa: il resto del tempo resta libero.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1777,14 +1810,14 @@
      "valore": [
       "Falsa: usiamo tutto il cervello, con aree diverse più attive in momenti diversi",
       "Vera: il resto è di riserva",
-      "Falsa: ne usiamo circa il 30%, non il 10%",
-      "Vera, ma con l'allenamento si arriva al 20–30%"
+      "Vera solo da adulti",
+      "Vera solo mentre dormiamo"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "È uno dei miti più diffusi: non ha basi, nemmeno con una percentuale diversa.",
+     "valore": "È uno dei miti più diffusi: non ha basi.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1811,14 +1844,14 @@
      "valore": [
       "Falsa: con metodo e ripasso si ricorda meglio",
       "Vera",
-      "Falsa, ma solo per chi è ancora giovane",
-      "Falsa: basta ripetere molte volte, il metodo non conta"
+      "Vera solo dopo i 18 anni",
+      "Vera per i numeri, falsa per le parole"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Ricordare dipende molto da come si studia: le tecniche e i ripassi servono proprio a questo, a ogni età. Ripetere senza metodo rende poco.",
+     "valore": "Ricordare dipende molto da come si studia: le tecniche e i ripassi servono proprio a questo.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1884,14 +1917,14 @@
      "valore": [
       "Rallenta e rende lo studio meno efficace, perché l'attenzione salta da una cosa all'altra",
       "Allena il cervello a fare più cose",
-      "Va bene, purché i messaggi siano brevi",
-      "Rallenta solo chi non è abituato a fare più cose insieme"
+      "Non cambia nulla",
+      "È il modo migliore per non annoiarsi"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Ogni volta che passi da una cosa all'altra perdi tempo e concentrazione, anche con messaggi brevi e anche se ci sei abituato.",
+     "valore": "Ogni volta che passi da una cosa all'altra perdi tempo e concentrazione.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1918,14 +1951,14 @@
      "valore": [
       "A vedere da dove parti, per fissare gli obiettivi e misurare i progressi",
       "A dare un voto che conta per l'ammissione",
-      "A prevedere il punteggio che avrai al test vero",
+      "A escludere chi va male",
       "A sapere quale intelligenza hai"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Non è una verifica né una previsione: è una fotografia del punto di partenza.",
+     "valore": "Non è una verifica: è una fotografia del punto di partenza.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1946,14 +1979,14 @@
      "valore": [
       "Falsa: il sonno aiuta a fissare ciò che si è studiato",
       "Vera: si ricorda ciò che è più recente",
-      "Vera, purché il giorno dopo si dorma un'ora in più",
-      "Falsa per la teoria, vera per gli esercizi pratici"
+      "Vera se si beve caffè",
+      "Vera solo per la matematica"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Rinunciare al sonno peggiora attenzione e memoria il giorno dopo, per qualunque materia; recuperare dopo non aiuta la prova.",
+     "valore": "Rinunciare al sonno peggiora attenzione e memoria il giorno dopo.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1980,8 +2013,8 @@
      "valore": [
       "Usare anche suoni e ritmi nelle sue scene mentali, e allenare intanto le immagini",
       "Usare solo la musica e lasciar perdere le immagini",
-      "Fare prima un test per sapere se è uditiva o visiva",
-      "Usare le immagini solo nelle materie in cui è già brava"
+      "Rinunciare: le tecniche con le immagini non funzionano per lei",
+      "Smettere di studiare con le immagini"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -2081,15 +2114,15 @@
     "opzioni": {
      "valore": [
       "Con sospetto: promette troppo e non dice su quali prove si basa",
-      "È credibile se è pieno di testimonianze entusiaste",
+      "È vero se lo dice un esperto",
       "È vero per chi ha già una buona memoria",
-      "Va provato: se funziona per qualcuno, funzionerà anche per te"
+      "È vero se costa caro"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "«Tutto, per sempre, subito» è il segnale tipico di un mito. Testimonianze e casi singoli non sono prove, e nessuna tecnica toglie il bisogno di esercizio e ripasso.",
+     "valore": "«Tutto, per sempre, subito» è il segnale tipico di un mito. Nessuna tecnica toglie il bisogno di esercizio e ripasso.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2197,14 +2230,14 @@
      "valore": [
       "Musica calma, senza parole e a basso volume, se ti aiuta; altrimenti il silenzio",
       "Canzoni con il testo che conosci a memoria",
-      "Un podcast a basso volume, per non sentire il silenzio",
-      "Musica veloce e ritmata, per tenere alta l'energia"
+      "La televisione accesa",
+      "Musica ad alto volume per restare sveglio"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Le parole cantate o parlate competono con la lettura, e la musica ritmata distrae. Una musica calma senza parole aiuta alcuni; altri stanno meglio in silenzio: dipende da te.",
+     "valore": "Le parole cantate e la tv competono con la lettura. Una musica calma senza parole aiuta alcuni; altri stanno meglio in silenzio: dipende da te.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2230,15 +2263,15 @@
     "opzioni": {
      "valore": [
       "Rende più difficile concentrarsi e richiamare ciò che sai",
-      "Aiuta: più tensione, più concentrazione",
-      "Influisce sulla prova, ma non sullo studio",
+      "Migliora sempre la memoria",
+      "Nessun effetto",
       "Fa dimenticare per sempre ciò che si è studiato"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Un po' di attivazione aiuta; troppa tensione blocca l'accesso a ciò che sai, sia nello studio sia nella prova, ma non lo cancella.",
+     "valore": "Un po' di attivazione aiuta; troppa tensione blocca l'accesso a ciò che sai, ma non lo cancella.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2264,15 +2297,15 @@
     "opzioni": {
      "valore": [
       "Contrarre un gruppo di muscoli per qualche secondo e poi rilasciarlo, un gruppo dopo l'altro",
-      "Rilasciare tutti i muscoli insieme, senza contrarli prima",
+      "Stare immobili trattenendo il respiro",
       "Fare esercizi intensi per stancarsi",
-      "Contrarre tutti i muscoli insieme il più a lungo possibile"
+      "Massaggiarsi le tempie"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Alternare tensione e rilascio, un gruppo alla volta, aiuta ad accorgersi della tensione e a scioglierla.",
+     "valore": "Alternare tensione e rilascio aiuta ad accorgersi della tensione e a scioglierla.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2293,7 +2326,7 @@
      "valore": [
       "Lavorare in silenzio o quasi",
       "Canzoni con il testo",
-      "Un podcast o un video in sottofondo",
+      "La televisione accesa",
       "Musica ad alto volume"
      ],
      "fonte": "AI",
@@ -2328,13 +2361,13 @@
       "Usarla come energia e tenerla a un livello gestibile",
       "Eliminarla del tutto prima di iniziare",
       "Ignorare i segnali del corpo",
-      "Aumentarla di proposito, perché più ansia dà più energia"
+      "Non pensare mai alla prova"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "L'ansia è energia: va indirizzata e tenuta gestibile, non combattuta né gonfiata.",
+     "valore": "L'ansia è energia: va indirizzata, non combattuta.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2360,15 +2393,15 @@
     "opzioni": {
      "valore": [
       "Accorci i tempi, tenendo l'espirazione più lunga dell'inspirazione",
-      "Accorci tutto allo stesso modo: 4 per inspirare e 4 per espirare",
-      "Lo trattieni comunque fino a 7: i numeri vanno rispettati",
-      "Accorci l'espirazione, che è la parte più lunga"
+      "Lo trattieni ancora più a lungo",
+      "Respiri velocemente",
+      "Rinunci a ogni tecnica di respirazione"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "I numeri non sono sacri: conta respirare lentamente, con un'espirazione più lunga dell'inspirazione.",
+     "valore": "I numeri non sono sacri: conta respirare lentamente, con un'espirazione lunga.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2389,14 +2422,14 @@
      "valore": [
       "Fai un respiro lento, rileggi la domanda una volta e, se resti bloccato, decidi e vai avanti",
       "Resti sulla domanda finché non la risolvi",
-      "Lasci in bianco anche le domande simili che seguono",
-      "Rileggi la domanda più volte, finché l'agitazione non passa"
+      "Rispondi a caso a tutte le domande successive",
+      "Pensi a quanto sarebbe grave andare male"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Nel test non si torna indietro: un respiro per ritrovare la calma, una sola rilettura, poi una scelta. Restare fermi costa tempo a tutte le altre domande.",
+     "valore": "Nel test non si torna indietro: un respiro per ritrovare la calma, poi una scelta. Restare fermi costa tempo a tutte le altre domande.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2424,7 +2457,7 @@
       "A molte persone aiuta a calmarsi, ma non garantisce un risultato migliore",
       "Garantisce un punteggio più alto",
       "Porta il cervello in uno stato speciale in cui si impara di più",
-      "Funziona solo se la si pratica per almeno venti minuti"
+      "Funziona solo con la musica"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -2463,13 +2496,13 @@
       "Dipende dalla persona e dal compito: una musica calma senza parole aiuta alcuni, altri studiano meglio in silenzio",
       "La musica a 60 battute al minuto attiva un'onda del cervello che fa imparare di più",
       "Qualsiasi musica migliora la memoria",
-      "La musica con le parole aiuta, se la canzone la conosci bene"
+      "La musica fa sempre male"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Non ci sono prove di una musica che «attivi» l'apprendimento, e le parole cantate disturbano la lettura: conta ciò che aiuta te a restare concentrato.",
+     "valore": "Non ci sono prove di una musica che «attivi» l'apprendimento: conta ciò che aiuta te a restare concentrato.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2496,14 +2529,14 @@
      "valore": [
       "Aver dormito il giusto, arrivare in anticipo e fare qualche ciclo di respiro lento prima di iniziare",
       "Ripassare tutto fino all'ultimo secondo, senza pause",
-      "Studiare un argomento nuovo nell'attesa, per non perdere tempo",
-      "Arrivare all'ultimo minuto, per non avere il tempo di agitarsi"
+      "Bere tre caffè",
+      "Pensare a tutte le cose che possono andare storte"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Sonno, tempo per ambientarsi e un modo per calmarsi: niente fretta, niente argomenti nuovi e niente agitazione in più.",
+     "valore": "Sonno, tempo per ambientarsi e un modo per calmarsi: niente fretta e niente agitazione in più.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2523,15 +2556,15 @@
     "opzioni": {
      "valore": [
       "«Mi tremano le mani: andrà male» / «Mi tremano le mani: sono carico»",
-      "«Sono agitato» / «Sono calmo»",
-      "«Mi tremano le mani: sono carico» / «Mi batte il cuore: sono carico»",
-      "«Mi tremano le mani: andrà male» / «Mi suda la fronte: andrà male»"
+      "«Ho fame» / «Ho sete»",
+      "«Sono stanco» / «Sono riposato»",
+      "«La domanda è facile» / «La domanda è difficile»"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Stesso segnale, due interpretazioni: la seconda trasforma l'agitazione in energia. Nelle altre coppie cambia il segnale, non il modo di leggerlo.",
+     "valore": "Stesso segnale, due interpretazioni: la seconda trasforma l'agitazione in energia.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2563,15 +2596,15 @@
     "opzioni": {
      "valore": [
       "Una pizza fumante: il profumo di basilico, il filo di mozzarella che si allunga, il cornicione che scrocchia sotto i denti",
-      "Una pizza margherita vista dall'alto, ferma sul piatto, con i colori precisi",
-      "Il profumo della pizza, senza immaginarla",
+      "La parola PIZZA scritta in grande",
+      "Un triangolo giallo",
       "La ricetta della pizza"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Passo 1: le prime usano un senso solo, anche se con dettagli; la ricetta resta parole.\nPasso 2: l'ultima unisce vista, olfatto, tatto, udito e gusto.\nPasso 3: più sensi, più strade per ritrovare il ricordo.",
+     "valore": "Passo 1: la parola e il triangolo sono solo visivi e poveri di dettagli.\nPasso 2: l'ultima unisce vista, olfatto, tatto, udito e gusto.\nPasso 3: più sensi, più strade per ritrovare il ricordo.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2747,7 +2780,7 @@
       "No: vuol dire rappresentarsi qualcosa con qualunque senso",
       "Sì, i suoni non c'entrano",
       "Sì, ma solo a occhi chiusi",
-      "No: vuol dire ricordare parola per parola ciò che si è letto"
+      "No: vuol dire disegnare"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -2779,15 +2812,15 @@
     "opzioni": {
      "valore": [
       "Scegliendo un oggetto e immaginandolo per 30 secondi con più dettagli possibile: colore, forma, peso, suono",
-      "Descrivendo l'oggetto a parole, senza immaginarlo",
+      "Leggendo più in fretta",
       "Guardando foto sul telefono",
-      "Immaginando ogni giorno dieci oggetti diversi, pochi secondi ciascuno"
+      "Ripetendo parole a voce alta"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "È l'esercizio della lezione: breve, quotidiano, con più sensi e tanti dettagli su un oggetto solo.",
+     "valore": "È l'esercizio della lezione: breve, quotidiano, con più sensi.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2814,14 +2847,14 @@
      "valore": [
       "Di aggiungere ai suoni anche immagini e sensazioni: più sensi rendono la scena più forte",
       "Di continuare solo con i suoni",
-      "Di usare solo le immagini, che funzionano meglio per tutti",
+      "Di smettere di usare i suoni",
       "Di fare un test per esserne sicuro"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Una preferenza non è un limite, e nessun senso funziona meglio per tutti: combinare i sensi aiuta anche chi preferisce i suoni.",
+     "valore": "Una preferenza non è un limite: combinare i sensi aiuta anche chi preferisce i suoni.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2847,15 +2880,15 @@
     "opzioni": {
      "valore": [
       "Un limone giallo brillante che spremi: l'odore acido, il succo che ti schizza negli occhi e te li fa strizzare",
-      "Un limone giallo brillante, disegnato con precisione, fermo su un tavolo",
-      "L'odore acido del limone, senza vederlo né toccarlo",
-      "La parola «limone» scritta in giallo"
+      "Un limone",
+      "La parola «limone» in giallo",
+      "Un frutto qualsiasi"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Vista, olfatto, tatto e un'emozione (il fastidio del succo negli occhi). Le altre usano un senso solo.",
+     "valore": "Vista, olfatto, tatto e un'emozione (il fastidio del succo negli occhi).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2883,13 +2916,13 @@
       "Immaginare la folla che grida, i tamburi, il fumo che fa tossire e le pietre fredde delle mura",
       "Leggere tre volte il paragrafo",
       "Scrivere la data in rosso",
-      "Immaginare un quadro della scena appeso al muro, ricco di dettagli"
+      "Guardare la cartina della Francia"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Udito, olfatto, tatto e vista insieme: la scena diventa memorabile. Un quadro, anche dettagliato, usa solo la vista.",
+     "valore": "Udito, olfatto, tatto e vista insieme: la scena diventa memorabile.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2917,13 +2950,13 @@
       "Si ricorda peggio: meglio una specie precisa con un colore preciso, o una persona che conosci",
       "Si ricorda allo stesso modo",
       "Si ricorda meglio perché è più semplice",
-      "Si ricorda peggio, ma si costruisce prima e quindi conviene"
+      "Non si può visualizzare"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Le immagini precise e dettagliate lasciano una traccia più chiara: il tempo risparmiato con un'immagine generica si perde quando non la ritrovi.",
+     "valore": "Le immagini precise e dettagliate lasciano una traccia più chiara.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2951,7 +2984,7 @@
       "Tutti usano tutti i sensi: si possono avere preferenze, ma combinarli aiuta",
       "Ognuno ha un solo canale e deve usare solo quello",
       "Il canale si sceglie una volta per tutte",
-      "Conviene far passare ogni informazione da un solo senso, per non confondersi"
+      "I sensi non c'entrano con la memoria"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -2984,7 +3017,7 @@
      "valore": [
       "Chiudere gli occhi, fissare colore e forma, aggiungere suono, odore e tatto, poi il movimento",
       "Prima la definizione, poi l'immagine",
-      "Aggiungere subito suoni e odori, e solo alla fine fissare forma e colore",
+      "Scrivere la parola, poi leggerla",
       "Partire dal movimento e togliere i dettagli"
      ],
      "fonte": "AI",
@@ -3023,15 +3056,15 @@
     "opzioni": {
      "valore": [
       "Un elefantino piccolo come un gatto che balla scatenato vestito da ballerina di cabaret, con il boa di piume",
-      "Un elefantino piccolo come un gatto, seduto immobile in prima fila a un cabaret",
-      "Un elefante grande come sempre che balla in un cabaret",
+      "Un elefante seduto in un teatro",
+      "Un elefante enorme fermo davanti a un locale",
       "La parola «cabaret» scritta sulla pancia di un elefante"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Passo 1: fuori misura: piccolo come un gatto.\nPasso 2: in azione: balla scatenato.\nPasso 3: vivida: il costume e il boa la rendono buffa. Alle altre manca l'azione, le dimensioni fuori misura o il legame.",
+     "valore": "Passo 1: fuori misura: piccolo come un gatto.\nPasso 2: in azione: balla scatenato.\nPasso 3: vivida: il costume e il boa la rendono buffa. Le altre sono ferme o solo accostate.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3060,7 +3093,7 @@
       "Una mela gigante che apre un ombrello e vola via con il vento, mentre tu la rincorri ridendo",
       "Una mela e un ombrello sul tavolo della cucina",
       "Un ombrello rosso come una mela",
-      "Una mela gigante accanto a un ombrello aperto"
+      "Pensare che tutti e due si comprano al mercato"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3100,7 +3133,7 @@
       "Cerchi nel suono una parola con un'immagine, «granchio», e immagini un granchio",
       "Ripeti le lettere G-R-O-N-C-H-I",
       "Cerchi che cosa significa il cognome",
-      "Lo colleghi alla persona che lo porta, senza nessuna immagine"
+      "Lo scrivi dieci volte"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3127,7 +3160,7 @@
     "opzioni": {
      "valore": [
       "Lo dividi in suoni noti: «cancello» + «ninja», e immagini un ninja che salta un cancello in cima a una montagna",
-      "Lo ripeti sillaba per sillaba finché non ti viene fluido",
+      "Lo leggi lettera per lettera",
       "Pensi a una montagna qualsiasi",
       "Cerchi la traduzione del nome"
      ],
@@ -3161,7 +3194,7 @@
     "opzioni": {
      "valore": [
       "Un treno minuscolo che frena di colpo e fa schizzare in aria i passeggeri come popcorn",
-      "Un treno minuscolo fermo sui binari",
+      "Un treno fermo in stazione",
       "Un treno normale che frena normalmente",
       "Notare che treno e freno fanno rima"
      ],
@@ -3169,7 +3202,7 @@
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Fuori misura, azione ed emozione in una sola scena; le dimensioni senza azione o la rima da sola aiutano poco.",
+     "valore": "Fuori misura, azione ed emozione in una sola scena; la rima aiuta poco da sola.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3197,7 +3230,7 @@
       "L'azione: farlo muovere",
       "Le dimensioni fuori misura",
       "Il colore",
-      "Un luogo preciso in cui sistemarlo"
+      "Niente"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3230,14 +3263,14 @@
      "valore": [
       "Tua zia Lucia con un cappello di paglia enorme che le cade sugli occhi",
       "Una donna con un cappello",
-      "Tua zia Lucia seduta in cucina, come la vedi ogni giorno",
+      "Una persona qualsiasi",
       "Un cappello"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Una persona precisa che conosci e un dettaglio fuori misura in azione. La zia «come sempre» è precisa ma ferma e ordinaria.",
+     "valore": "Una persona precisa che conosci e un dettaglio fuori misura in azione.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3263,15 +3296,15 @@
     "opzioni": {
      "valore": [
       "«Mezzo» + «potami»: mezzo ippopotamo che nuota tra due fiumi",
-      "Due fiumi su una cartina, senza nulla che ricordi il nome",
+      "Un deserto qualsiasi",
       "La parola scritta su una cartina",
-      "Un ippopotamo intero che dorme in un prato"
+      "Un fiume"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il suono dà l'immagine e l'azione ricorda anche il significato (tra due fiumi). Le altre danno solo il significato, solo la parola o un pezzo di suono senza il significato.",
+     "valore": "Il suono dà l'immagine e l'azione ricorda anche il significato (tra due fiumi).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3365,9 +3398,9 @@
     "opzioni": {
      "valore": [
       "Perché un'interazione crea un collegamento: quando ne ricordi una, torna anche l'altra",
-      "Perché così la scena diventa più divertente, ed è il divertimento che conta",
-      "Perché due immagini vicine si confondono tra loro",
-      "Non è importante: basta che stiano nella stessa scena"
+      "Perché così la scena è più breve",
+      "Perché è più facile disegnarla",
+      "Non è importante"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3399,7 +3432,7 @@
     "opzioni": {
      "valore": [
       "«Termo» + «pile»: un termosifone fatto di pile che scalda dei soldati infreddoliti",
-      "Dei soldati in un passo di montagna, senza legame con il nome",
+      "Un campo di battaglia qualsiasi",
       "La parola su un libro di storia",
       "Un soldato"
      ],
@@ -3435,7 +3468,7 @@
       "No: serve un'emozione forte, anche sorpresa o un po' di disgusto, purché ti colpisca",
       "Sì, sempre",
       "No: deve essere neutra",
-      "No: basta che sia molto colorata, anche senza emozione"
+      "Sì, altrimenti non funziona"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3469,18 +3502,91 @@
       "No: ora vanno ordinate e ripassate, altrimenti si perdono",
       "Sì: le immagini restano per sempre",
       "Sì, se le immagini erano belle",
-      "No: vanno rese più assurde, finché non si dimenticano più"
+      "No: vanno riscritte a parole"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Trasformare è il primo passo: servono un ordine per ritrovarle e i ripassi per tenerle, per quanto assurde siano le immagini.",
+     "valore": "Trasformare è il primo passo: servono un ordine per ritrovarle e i ripassi per tenerle.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
      "valore": "Credere che un'immagine da sola basti per sempre.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sce.15",
+   "sat": "aba-assurdo",
+   "passo": 2,
+   "tipo": "Scene assurde",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Stai studiando perché il ghiaccio galleggia sull'acqua. Che cosa conviene trasformare in un'immagine assurda?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Niente, se il motivo è chiaro: si capisce e si spiega con il ragionamento",
+      "Ogni frase del paragrafo",
+      "Solo la parola «acqua»",
+      "Tutto, perché le immagini si ricordano sempre meglio"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un meccanismo che ha una logica si ricorda capendolo; l'immagine serve per i dati che una logica non ce l'hanno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Trasformare tutto in immagini.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sce.16",
+   "sat": "aba-assurdo",
+   "passo": 3,
+   "tipo": "Scene assurde",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Leggi: «La fotosintesi avviene nei cloroplasti, grazie alla clorofilla». Che cosa conviene fare?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Capire che cosa fa la fotosintesi e perché serve la luce; poi, solo se i nomi non restano, un'immagine per «cloroplasti»",
+      "Un'immagine assurda per ogni parola della frase",
+      "Ripetere la frase dieci volte",
+      "Fare subito le immagini e capire dopo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Prima il significato; l'immagine solo per il termine che non resta da solo.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3548,13 +3654,13 @@
       "Continuare: è il momento che allena di più; prova a cambiare punto di vista (forma, materiale, dimensioni)",
       "Fermarti: le idee sono finite",
       "Cambiare problema",
-      "Rileggere le idee già scritte e scegliere la migliore"
+      "Copiare le idee degli altri"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Passo 1: le prime idee sono le più ovvie.\nPasso 2: il blocco segna la fine delle idee facili.\nPasso 3: cambiare punto di vista ne fa nascere di nuove; scegliere si fa solo alla fine.",
+     "valore": "Passo 1: le prime idee sono le più ovvie.\nPasso 2: il blocco segna la fine delle idee facili.\nPasso 3: cambiare punto di vista ne fa nascere di nuove.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3689,7 +3795,7 @@
      "valore": [
       "Perché vengono prima le associazioni più comuni; quelle originali arrivano insistendo",
       "Perché sono le migliori",
-      "Perché chi le propone ha poca fantasia",
+      "Perché il cervello ne produce solo tre",
       "Perché si copiano"
      ],
      "fonte": "AI",
@@ -3784,7 +3890,7 @@
     "opzioni": {
      "valore": [
       "Allena a trovare in fretta collegamenti e immagini nuove, che servono per le scene da ricordare",
-      "Serve a scegliere subito l'immagine migliore, senza provarne altre",
+      "Niente",
       "Sostituisce i ripassi",
       "Serve solo per i temi"
      ],
@@ -3819,7 +3925,7 @@
      "valore": [
       "Alla fine, dopo averle raccolte tutte",
       "Una alla volta, appena escono",
-      "A metà, per scartare le peggiori e fare spazio alle nuove",
+      "Mai",
       "Prima di cominciare"
      ],
      "fonte": "AI",
@@ -3852,9 +3958,9 @@
     "opzioni": {
      "valore": [
       "Ha giudicato le idee mentre le produceva",
-      "Ha lavorato da sola invece che in gruppo",
+      "Ha scritto troppe idee",
       "Ha scelto un problema troppo facile",
-      "Ha scritto le idee invece di dirle ad alta voce"
+      "Niente"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3921,7 +4027,7 @@
      "valore": [
       "Fai un breve brainstorming sul suono e sul significato, senza scartare nulla, e poi scegli la più vivida (per esempio un pallone che si gonfia come i prezzi)",
       "Usi la prima che ti viene",
-      "Cerchi subito l'immagine perfetta e scarti le altre mentre ti vengono",
+      "Lasci perdere: è una parola astratta",
       "Copi la definizione"
      ],
      "fonte": "AI",
@@ -4248,9 +4354,9 @@
     "opzioni": {
      "valore": [
       "Perché la prima cifra è 1, che corrisponde ai suoni T e D",
-      "Perché l'ultima cifra decide il primo suono",
-      "Perché T e D sono i suoni più facili",
-      "Perché sono le dieci immagini che vengono dopo il 9"
+      "Per caso",
+      "Perché sono più facili",
+      "Perché sono le prime dieci"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -4475,13 +4581,13 @@
       "Richiamare l'immagine del 5 (il leone) e collegarla con una scena all'elemento",
       "Collegarlo all'elemento in quarta posizione",
       "Ripetere la lista dall'inizio",
-      "Immaginare l'elemento da solo, il più vivido possibile"
+      "Scriverlo cinque volte"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Ogni posizione ha la sua immagine fissa: si parte da quella. Collegare all'elemento precedente crea una catena fragile; un'immagine vivida ma isolata non dice in che posizione sta.",
+     "valore": "Ogni posizione ha la sua immagine fissa: si parte da quella. Collegare all'elemento precedente crea una catena fragile.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -4577,14 +4683,14 @@
      "valore": [
       "Un re che salta fuori da una finestra mentre la corona gli vola via",
       "Un tonno che entra da una finestra",
-      "Un leone che rompe una finestra con una zampata",
+      "Una finestra aperta",
       "Il tuo peluche alla finestra"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "L'immagine del 4 è il re. Il tonno è il 12, il leone il 5, il peluche il 3.",
+     "valore": "L'immagine del 4 è il re. Il tonno è il 12, il peluche il 3.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -4611,14 +4717,14 @@
      "valore": [
       "Un neo gigante sul naso di un amico che si gonfia e diventa uno zaino",
       "Un leone con uno zaino",
-      "Una tazza di tè bollente versata in uno zaino",
+      "Uno zaino pieno di libri",
       "Un re con lo zaino"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "L'immagine del 2 è il neo. Il leone è il 5, il tè l'1, il re il 4.",
+     "valore": "L'immagine del 2 è il neo. Il leone è il 5, il re il 4.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -4645,7 +4751,7 @@
      "valore": [
       "Pensi al leone (immagine del 5) e rivedi che cosa stava facendo nella scena",
       "Ripeti la lista dall'inizio",
-      "Pensi al tè e conti le scene fino alla quinta",
+      "Indovini",
       "Pensi all'elemento in posizione 4"
      ],
      "fonte": "AI",
@@ -4803,7 +4909,7 @@
      "valore": [
       "Perché ogni elemento è legato all'immagine fissa del suo numero, non all'elemento prima",
       "Perché la lista è corta",
-      "Perché ogni elemento richiama sempre quello dopo",
+      "Perché le immagini sono in ordine alfabetico",
       "Non si può: bisogna ripartire"
      ],
      "fonte": "AI",
@@ -4838,7 +4944,7 @@
       "Cause, fasi, protagonisti, conseguenze",
       "Le frasi del libro, in ordine",
       "Tutti i nomi e le date in colonna",
-      "Un ramo per ogni pagina del capitolo"
+      "Un solo ramo con tutto"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -4870,15 +4976,122 @@
     "opzioni": {
      "valore": [
       "Se ne dimentica uno, perde anche tutti quelli dopo",
-      "Deve ripassare più spesso, ma non perde nulla",
+      "Nessuno",
       "Ricorda solo i primi tre",
-      "Può ricordarli solo al contrario, dall'ultimo al primo"
+      "Le scene diventano troppo vivide"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
      "valore": "Con le immagini dei numeri ogni posizione ha un aggancio proprio: un vuoto non trascina via gli altri.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lis.15",
+   "sat": "aba-liste",
+   "passo": 2,
+   "tipo": "Liste e mappe",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Un paragrafo di storia spiega le cause di una guerra e dice in che anno è cominciata. Che cosa trasformi in immagine?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Solo l'anno: le cause hanno una logica e si spiegano",
+      "Le cause",
+      "Tutto il paragrafo",
+      "Niente: basta rileggerlo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Le cause si capiscono e si raccontano; l'anno è un dato senza logica, da ancorare con il codice fonetico.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lis.16",
+   "sat": "aba-liste",
+   "passo": 3,
+   "tipo": "Liste e mappe",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Studi l'azione revocatoria (art. 2901 del codice civile). In che ordine procedi?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Capisci il problema che risolve, dai un'immagine al nome e al numero dell'articolo, poi la spieghi a libro chiuso",
+      "Un'immagine per ogni parola della norma, poi la rileggi",
+      "Impari a memoria il testo dell'articolo",
+      "Fai subito l'immagine del numero e la capisci dopo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Prima la comprensione, poi l'immagine solo sui dati arbitrari, poi la spiegazione con parole tue.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lis.17",
+   "sat": "aba-liste",
+   "passo": 3,
+   "tipo": "Liste e mappe",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "All'esame uno studente ricorda il nome di un istituto grazie a un'immagine, ma non sa spiegare a che cosa serve. Che cosa ha saltato?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "La comprensione: l'immagine riporta la parola, non il ragionamento",
+      "Il codice fonetico",
+      "Il ripasso del giorno prima",
+      "Niente: il nome basta"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'immagine aggancia il dato; il ragionamento si costruisce capendo e spiegando.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Credere che l'immagine sostituisca la comprensione.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -4905,7 +5118,7 @@
      "valore": [
       "Lunedì alle 16:10, martedì, il lunedì dopo e dopo un mese",
       "Solo il giorno prima della prova",
-      "Ogni giorno alla stessa ora, per un mese",
+      "Tutti i giorni per un'ora",
       "Lunedì alle 16:10 e basta"
      ],
      "fonte": "AI",
@@ -4984,15 +5197,15 @@
     "opzioni": {
      "valore": [
       "«Lunedì, mercoledì e venerdì dalle 17 alle 18 ripasso storia con le immagini dei numeri e segno i ripassi sul diario; se salto un giorno recupero il sabato mattina»",
-      "«Ripasserò storia tutti i giorni, quando ho tempo»",
+      "«Studierò di più»",
       "«Cercherò di fare il possibile»",
-      "«Lunedì e mercoledì dalle 17 alle 18 ripasso storia con le immagini dei numeri»"
+      "«Diventerò il migliore della classe»"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Passo 1: dice quando (giorni e orari).\nPasso 2: dice come (tecnica e diario).\nPasso 3: dice che cosa fare se salta un giorno. Le altre sono propositi generici o non dicono come tenere il diario né come recuperare.",
+     "valore": "Passo 1: dice quando (giorni e orari).\nPasso 2: dice come (tecnica e diario).\nPasso 3: dice che cosa fare se salta un giorno. Le altre sono propositi generici.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -5019,7 +5232,7 @@
      "valore": [
       "Tra qualche giorno ne ricorderà molto meno: capire non basta",
       "Lo ricorderà tutto per sempre",
-      "Lo ricorderà bene fino alla prova, se la prova è entro un mese",
+      "Lo ricorderà meglio tra un mese",
       "Dipende solo dalla sua intelligenza"
      ],
      "fonte": "AI",
@@ -5053,7 +5266,7 @@
      "valore": [
       "Prima che il ricordo svanisca, a intervalli sempre più lunghi",
       "Solo quando hai dimenticato tutto",
-      "A intervalli sempre uguali, per esempio ogni tre giorni",
+      "Ogni ora, per sempre",
       "Solo il giorno prima della prova"
      ],
      "fonte": "AI",
@@ -5119,7 +5332,7 @@
     "opzioni": {
      "valore": [
       "Le date dei ripassi: tra 10 minuti, domani, tra una settimana, tra un mese",
-      "Solo la data del prossimo ripasso: le altre le decidi dopo",
+      "Il voto che speri di prendere",
       "Tutta la lista ricopiata",
       "Niente, lo scrivi dopo la prova"
      ],
@@ -5155,7 +5368,7 @@
       "Lo fai appena puoi e riprendi lo schema con il ripasso successivo",
       "Ricominci tutto da zero",
       "Lasci perdere quella lista",
-      "Lo salti e passi direttamente al ripasso del mese"
+      "Aspetti la prova"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -5181,7 +5394,7 @@
     "opzioni": {
      "valore": [
       "Perché ogni ripasso rafforza il ricordo, e richiamarlo richiede meno tempo",
-      "Perché con il tempo l'argomento diventa meno importante",
+      "Perché si è più stanchi",
       "Perché le informazioni sono meno",
       "Non è vero: devono essere più lunghi"
      ],
@@ -5331,6 +5544,74 @@
     },
     "trappola": {
      "valore": "Credere che rileggere equivalga a ricordare.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.rip.14",
+   "sat": "aba-ripasso",
+   "passo": 2,
+   "tipo": "Ripasso",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Ricostruendo a mente l'argomento, il ragionamento c'è ma ti sfugge il nome di un autore. Che cosa fai?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Rendi più assurda e vivida l'immagine legata al nome, poi controlli sul libro",
+      "Rileggi tutto il capitolo",
+      "Ricominci lo schema dei ripassi da capo",
+      "Lasci perdere il nome"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se manca un dato, era debole l'immagine: si rafforza quella, senza rileggere tutto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.rip.15",
+   "sat": "aba-ripasso",
+   "passo": 3,
+   "tipo": "Ripasso",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Ricostruendo a mente, ricordi il nome di una legge ma non sai spiegare perché funziona così. Che cosa fai?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Torni a capire il passaggio: rifai l'esempio e lo spieghi a voce, a libro chiuso",
+      "Rendi più vivida l'immagine del nome",
+      "Ripeti il nome dieci volte",
+      "Passi all'argomento dopo"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Se manca un passaggio logico non serve un'immagine: serve capire di nuovo.",
      "fonte": "AI",
      "stato": "da verificare"
     }

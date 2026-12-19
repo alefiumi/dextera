@@ -122,6 +122,18 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
 - Un branch per ogni ente: prima valutare pro e contro.
 - Solo se un ente lo chiede: dominio proprio (es. dextera.atm.it).
 
+**Nomi a tema: decisione del 19/12/2026.** Resta l'opzione attuale: Universo = catalogo, Galassia = corso (percorso), poi sistema,
+pianeta, satellite. Scartata per ora «galassia = ente, costellazione = corso».
+- **Idea per un futuro molto prossimo, da rivalutare: il Multiverso.** Ogni fornitore diventa un universo (Universo Dextera, Universo ABA,
+  Universo ATM…) con le sue galassie; sotto non cambia niente. Dextera sta al centro: tiene l'equilibrio e da lei nascono tutti gli altri
+  universi (ispirazione dell'autore: la serie TV «Loki»; solo un riferimento interno, nell'app niente nomi né elementi della serie).
+  Chi ha un solo universo non vede il multiverso; sul dominio di un ente si entra nel suo universo. Il multiverso si apre dal menu
+  laterale delle galassie (in alto l'universo e la galassia attuali, poi gli altri universi, poi la vetrina). Nel gestionale gli
+  «ammassi» dell'Universo (v0.260.0) diventerebbero gli universi. Si cambiano solo i testi, non gli identificatori.
+- **Livello 1 (metodo di memoria) anche senza docente**, proposta del 19/12/2026 mandata alla revisione: stessi contenuti e due offerte
+  (con docente: live da calendario e registrazione; senza docente: video brevi girati apposta di 3–8 minuti per satellite, sblocco
+  all'avanzamento, ritmo consigliato con promemoria). Serve che il tipo di sblocco (per data o per avanzamento) si scelga per offerta o classe.
+
 ## Prove da fare (ricordarle all'autore all'inizio di ogni lavoro sui pagamenti)
 - **PayPal degli enti (v0.219.0, 17/12/2026): mai provato con PayPal vero.** L'autore ha scelto di non provarlo subito: va ricordato.
   Prima della prova: pubblicare le Edge Functions `dextera-paypal-connect`, `dextera-paypal-checkout` e `dextera-paypal-webhook`

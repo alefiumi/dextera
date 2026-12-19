@@ -70,7 +70,7 @@ function scelta(mod,tipo){
  if(mod==='corpo'){if(tipo==='ossa')return Object.fromEntries(Object.entries(M.st).filter(([k])=>k.startsWith('o.')));if(tipo==='reperi')return M.re;return M.mu;}
  return M.st;
 }
-const tutteNomi=mod=>{const M=F.mod[mod];return M?{...M.st,...M.mu,...M.re,...M.ne}:{};};
+export const tutteNomi=mod=>{const M=F.mod[mod];return M?{...M.st,...M.mu,...M.re,...M.ne}:{};};
 
 /* ---------- bozza applicata ai file ---------- */
 export const S=()=>H.V.sx;
@@ -288,6 +288,10 @@ function percHtml(pid){
 
 /* ---------- modulo di modifica ---------- */
 const opt=(v,t,cur)=>`<option value="${H.esc(v)}"${v===cur?' selected':''}>${H.esc(t)}</option>`;
+// v0.258.0: nomi chiari dei tipi di domanda e dei giochi dei passi (gli id restano quelli della mappa)
+export const DOM_N={presentazione:'Presentazione (scheda prima della domanda)',scelta:'Scelta fra più risposte',tocco:'Tocco sulla figura',nome:'Nome scritto',frase:'Completa la frase',caso:'Caso clinico'};
+export const GIO_N={find:'Trova sulla figura',puzzle:'Ricomponi',funzione:'Funzione → struttura',musc:'Origine e inserzione',bridge:'Tendine-ponte',caso:'Caso clinico',
+ '3d-ossa':'Ossa sul modello 3D','3d-ricomponi':'Ricomponi sul modello 3D','3d-reperi':'Reperi sul modello 3D','3d-muscoli':'Muscoli sul modello 3D','3d-oi':'Origine e inserzione sul 3D','3d-ponte':'Tendine-ponte sul 3D'};
 const ck=(name,label,on,dis)=>`<label class="ck"><input type="checkbox" name="${name}"${on?' checked':''}${dis?' disabled':''}> ${H.esc(label)}</label>`;
 function templ(mod,tipo){for(const c of F.mappa.corsi){if(c.modulo!==mod)continue;for(const p of c.pianeti)for(const s of p.satelliti)for(const ps of s.passi||[])if(ps.tipo===tipo)return ps;}return null;}
 function valori(mod,tipo,campo){const v=new Set();for(const c of F.mappa.corsi){if(c.modulo!==mod)continue;for(const p of c.pianeti)for(const s of p.satelliti)for(const ps of s.passi||[])if(ps.tipo===tipo)for(const x of ps[campo]||[])v.add(x);}return [...v];}
@@ -330,8 +334,8 @@ export function formHtml(E){ // v0.242.0: anche nel pannello dell'editor delle g
     <div class="row"><label class="f">Aggiungi una struttura<input type="search" id="sxadd" list="sxdl" autocomplete="off" placeholder="Scrivi il nome"></label><button type="button" class="btn" data-a="sxsadd">Aggiungi</button></div>
     <datalist id="sxdl">${Object.entries(cand).filter(([k])=>!cur||!cur.includes(k)).map(([k,n])=>`<option value="${esc(n)}"></option>`).join('')}</datalist></fieldset>`;
    const dom=valori(mod,f.tipo,'domande'),gio=valori(mod,f.tipo,'giochi');
-   if(dom.length)campi+=`<fieldset><legend>Tipi di domanda</legend>${dom.map(d=>ck('dom:'+d,d,(f.domande||[]).includes(d))).join('')}</fieldset>`;
-   if(gio.length)campi+=`<fieldset><legend>Giochi della Palestra</legend>${gio.map(g=>ck('gio:'+g,g,(f.giochi||[]).includes(g))).join('')}</fieldset>`;
+   if(dom.length)campi+=`<fieldset><legend>Tipi di domanda</legend>${dom.map(d=>ck('dom:'+d,DOM_N[d]||d,(f.domande||[]).includes(d))).join('')}</fieldset>`;
+   if(gio.length)campi+=`<fieldset><legend>Giochi della Palestra</legend>${gio.map(g=>ck('gio:'+g,GIO_N[g]||g,(f.giochi||[]).includes(g))).join('')}</fieldset>`;
   }
  }
  const vero=!!rawI().get(E.id);

@@ -5,7 +5,7 @@
    la modifica arriva con E2).
    Dati: quelli della Struttura (V.sx, loadStruttura in admin/struttura.js: file del repository + righe della bozza) e vistaSx().
    Stato: V.ed {gal, lvl: 'galassia'|'sistema'|'pianeta'|'satellite', c, p, s, mode: 'mappa'|'elenco', sel: id dell'elemento scelto}. */
-import {F,S,loadStruttura,rowsOf,rowOf,isQuiz,quizOpt,clone,canon,rawNodi,rawI,vistaSx,rpcN,errS,formHtml,openEdit,openNew} from './struttura.js';
+import {F,S,loadStruttura,rowsOf,rowOf,isQuiz,quizOpt,clone,canon,rawNodi,rawI,vistaSx,rpcN,errS,formHtml,openEdit,openNew,tutteNomi,DOM_N,GIO_N} from './struttura.js';
 import {quizFiles,casiFiles,vistaDQ,CMODS,setPrimaDQ,dqClick} from './domande.js';
 import {apriSchede,schedeHtml,schedeClick} from './schede.js';
 import {applica,indice,copiaOrigine} from '../js/struttura.js';
@@ -127,8 +127,8 @@ function mappa(){
  if(!C)return '<p class="mut">Questa galassia non ha ancora sistemi.</p>';
  const pl=D.pianeti(C).find(p=>p.id===e.p),sat=pl&&D.satelliti(pl).find(s=>s.id===e.s);
  const svg=e.lvl==='galassia'?universeSvg():e.lvl==='sistema'?systemSvg({}):planetSvg(pl,{},e.lvl==='satellite'?sat:null);
- const hint=e.lvl==='galassia'?'Tocca un sistema per aprirlo; il pannello mostra i suoi dati.':e.lvl==='sistema'?'Tocca un pianeta per aprirlo, una luna per un satellite.':'Tocca un satellite per vedere i suoi passi.';
- return `<div class="mapw edmap">${svg}<div class="mapbar"><p class="maph" aria-hidden="true">${hint}</p>${zoomBar()}</div></div>`;
+ const hint=e.lvl==='galassia'?'Tocca un sistema per aprirlo; il pannello mostra i suoi dati.':e.lvl==='sistema'?'Tocca un pianeta per aprirlo, una luna per un satellite.':e.lvl==='satellite'?'Tocca un altro satellite, o un passo qui sotto.':'Tocca un satellite per vedere i suoi passi.';
+ return `<div class="mapw edmap">${svg}<div class="mapbar"><p class="maph" aria-hidden="true">${hint}</p>${zoomBar()}</div></div>${passiStrip()}`;
 }
 // vista «Elenco»: tutto l'albero della galassia, ogni elemento è un pulsante che apre il pannello
 function elenco(){
@@ -161,12 +161,58 @@ function azioni(t,id){
  if(t==='satellite'&&mioN)plus.push(b('gxadd','＋ Pianeta sopra (lo contiene)',' data-m="sopra"'));
  if(t==='satellite'&&!mioN)plus.push(b('gxcopen','📄 Copia nella mia materia…'));
  const mosse=t==='passo'?'':`<div class="row" role="group" aria-label="Ordine nella galassia">${b('gxmove','↑ Prima',` data-d="-1"${i<=0?' disabled':''}`)}${b('gxmove','↓ Dopo',` data-d="1"${i<0||i>=n-1?' disabled':''}`)}</div>`;
- return `${mioN?'':`<p class="small mut">${enteModo()?'Questo elemento è di Dextera: qui cambi solo il suo posto nella tua galassia. Per cambiarne il contenuto copialo nella tua materia.':''}</p>`}<div class="row" role="group" aria-label="Modifica">${mioN?b('gxedit','✏️ Modifica'):''}${t==='passo'?'':b('gxperc','🌀 Nella galassia')}</div>${mosse}
+ return `${mioN?'':`<p class="small mut">${enteModo()?'Questo elemento è di Dextera: qui cambi solo il suo posto nella tua galassia. Per cambiarne il contenuto copialo nella tua materia.':''}</p>`}<div class="row" role="group" aria-label="Modifica">${mioN?b('gxedit',t==='passo'&&!q?'✏️ Cambia strutture, domande e giochi':'✏️ Modifica'):''}${t==='passo'?'':b('gxperc','🌀 Nella galassia')}</div>${mosse}
   <div class="edplus" role="group" aria-label="Aggiungi">${plus.join('')}</div>
   ${t==='passo'&&q?'<p class="small mut">I passi dei corsi a quiz vengono dai file dei quesiti: le domande si cambiano in «❓ Domande e casi».</p>':''}
   ${t==='passo'?'':`<div class="row">${b('gxtogli','Togli dalla galassia…','','btn bad')}</div>`}`;
 }
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+/* ---------- U1 (v0.258.0): arrivare a ogni contenuto ----------
+   Nel pannello i figli (sistemi, pianeti, satelliti, passi) sono righe da toccare con un riassunto; il tocco apre il loro pannello
+   (gxgoto: anche la mappa va al livello giusto). Sotto la mappa, a livello satellite, la fila dei passi. Il pannello del passo mostra
+   tutto quello che contiene (strutture con i nomi, tipi di domanda, giochi, casi, quesiti scritti) e «✏️ Modifica» apre il modulo. */
+const TIT_F={galassia:'Sistemi',corso:'Pianeti',pianeta:'Satelliti',satellite:'Passi'};
+const ICO_T={corso:'☀️',pianeta:'🪐',satellite:'🌙',passo:'👣'};
+function riassunto(x,ft){
+ if(ft==='passo'){const st=Array.isArray(x.strutture)?x.strutture:[],q=st.filter(k=>/^q\./.test(k)).length,a=st.length-q;
+  return [x.tipo&&x.tipo!==x.nome?x.tipo:'',x.strutture==='tutte'?'tutte le strutture':a?a+(a===1?' struttura':' strutture'):'',q?q+(q===1?' quesito':' quesiti'):'',(x.giochi||[]).length?x.giochi.length+((x.giochi.length===1)?' gioco':' giochi'):'',(x.casi||[]).length?(x.casi.length===1?'1 caso':x.casi.length+' casi'):'',x.salta?'saltato':''].filter(Boolean).join(' · ');}
+ if(ft==='satellite'){const P=passiDi(x),L=x.leggi?.sezioni||[];return [P.length+(P.length===1?' passo':' passi'),L.length?L.length+' schede':'',(x.attivita||[]).length?x.attivita.length+' attività':'',x.lezione?'lezione '+Number(x.lezione):''].filter(Boolean).join(' · ');}
+ if(ft==='pianeta'){const k=D.satelliti(x).length;return k+(k===1?' satellite':' satelliti');}
+ if(ft==='corso'){const k=D.pianeti(x).length;return k+(k===1?' pianeta':' pianeti')+(isQuiz(x)?' · a quiz':'');}
+ return '';
+}
+function figliHtml(t,L){
+ const ft=FIGLIO[t];if(!ft||!L.length)return '';const esc=H.esc;
+ return `<section class="edbl" aria-labelledby="edf-t"><h4 id="edf-t">${TIT_F[t]} (${L.length})</h4><ul class="edfigli">${L.map(x=>{const st=statoBozza(x.id);
+  return `<li><button type="button" class="edfig" data-a="gxgoto" data-id="${esc(x.id)}"><span class="edbi" aria-hidden="true">${ICO_T[ft]}</span><span class="edbt"><b>${ft==='passo'?esc(x.n+'. '):''}${esc(x.nome||x.id)}</b><span class="small mut">${esc(riassunto(x,ft))}</span></span>${st?`<span class="tag ${st==='nuovo'?'risolta':'aperta'}">${st==='nuovo'?'Nuovo':'Cambiato'}</span>`:''}<span class="edgo" aria-hidden="true">›</span></button></li>`;}).join('')}</ul></section>`;
+}
+function modDi(id){const c=radice(id);return c?(isQuiz(c)?'quiz':c.modulo):null;}
+function contenutoPasso(n){
+ const esc=H.esc,mod=modDi(n.id),N=mod&&mod!=='quiz'?tutteNomi(mod):{},st=Array.isArray(n.strutture)?n.strutture.filter(k=>!/^q\./.test(k)):[];
+ const chips=(L,f)=>L.length?`<ul class="edchips">${L.map(x=>`<li>${esc(f(x))}</li>`).join('')}</ul>`:'<p class="small mut">Nessuno.</p>';
+ const parti=[];
+ if(n.strutture==='tutte')parti.push(`<p class="small">Usa tutte le strutture del satellite.</p>`);
+ else if(st.length)parti.push(`<h5>Strutture (${st.length})</h5>${chips(st.slice(0,60),k=>N[k]||k)}${st.length>60?`<p class="small mut">E altre ${st.length-60}.</p>`:''}`);
+ if((n.domande||[]).length)parti.push(`<h5>Tipi di domanda</h5>${chips(n.domande,d=>DOM_N[d]||d)}`);
+ if((n.giochi||[]).length)parti.push(`<h5>Giochi della Palestra</h5>${chips(n.giochi,g=>GIO_N[g]||g)}`);
+ if((n.casi||[]).length)parti.push(`<h5>Casi clinici</h5>${chips(n.casi,c=>c)}`);
+ if(!parti.length&&mod==='quiz')parti.push('<p class="small mut">Le domande di questo passo sono i quesiti qui sotto.</p>');
+ const pu=mio(n.id)&&!corsoModo()&&!quizDi(n.id)&&n.strutture!=='tutte';
+ return `<section class="edbl" aria-labelledby="edc-t"><h4 id="edc-t">Contenuto del passo</h4>${parti.join('')}
+  ${pu?'<p class="small mut">Si cambiano con «✏️ Cambia strutture, domande e giochi» qui sotto.</p>':''}</section>`;
+}
+function vaiA(id){
+ const e=E(),t=tipoNodo(id),n=trovaNodo(id);if(!n)return;
+ if(t==='corso'){e.c=id;e.lvl='sistema';e.p='';e.s='';}
+ else if(t==='pianeta'){e.c=D.corsoOf(n).id;e.p=id;e.lvl='pianeta';e.s='';}
+ else if(t==='satellite'){const pl=D.planetOf(n);e.c=D.corsoOf(n).id;e.p=pl?.id||'';e.s=id;e.lvl='satellite';}
+ else if(t==='passo'){const sid=W.I.get(id)?.par?.id,sn=sid&&trovaNodo(sid);if(sn){const pl=D.planetOf(sn);e.c=D.corsoOf(sn).id;e.p=pl?.id||'';e.s=sid;e.lvl='satellite';}}
+ e.sel=id;H.render();focusPan();
+}
+function passiStrip(){
+ const e=E();if(e.lvl!=='satellite'||!e.s)return '';const s=trovaNodo(e.s);if(!s)return '';const P=passiDi(s),esc=H.esc;if(!P.length)return '';
+ return `<div class="edpassi" role="group" aria-label="Passi di ${esc(s.nome)}"><span class="small mut">Passi:</span>${P.map(ps=>`<button type="button" class="btn${e.sel===ps.id?' on':''}" data-a="gxgoto" data-id="${esc(ps.id)}"${e.sel===ps.id?' aria-current="true"':''}>${esc(ps.n+'. '+ps.nome)}</button>`).join('')}</div>`;
+}
 function pannello(){
  const esc=H.esc,e=E(),X=S();
  // un modulo della Struttura aperto (modifica, nella galassia, elemento nuovo) prende il posto dei dati
@@ -179,9 +225,7 @@ function pannello(){
  const riga=(k,v)=>v===undefined||v===null||v===''||(Array.isArray(v)&&!v.length)?'':`<dt>${esc(k)}</dt><dd>${v}</dd>`;
  const leggi=n.leggi?.sezioni||(Array.isArray(n.leggi)?n.leggi:null);
  const fig=[];
- if(t==='satellite'){const P=passiDi(n);fig.push(['Passi',P.length?`<ol>${P.map(ps=>`<li>${esc(ps.nome)}${ps.tipo?` <span class="small mut">· ${esc(ps.tipo)}</span>`:''}</li>`).join('')}</ol>`:'—']);}
- if(t==='corso'||t==='pianeta'){const k=t==='corso'?D.pianeti(n):D.satelliti(n);fig.push([t==='corso'?'Pianeti':'Satelliti',k.length?`<ul>${k.map(x=>`<li>${esc(x.nome)}</li>`).join('')}</ul>`:'—']);}
- if(t==='passo'){const q=(n.strutture||[]).length;fig.push(['Domande e strutture',q?String(q):'dai file dei quesiti']);}
+ const figli=t==='galassia'?D.corsi():t==='corso'?D.pianeti(n):t==='pianeta'?D.satelliti(n):t==='satellite'?passiDi(n):[];
  return `<div class="box edpan" aria-labelledby="edp-t"><p class="edk">${NOMI_T[t]} <span class="small mut">(${SEMPLICE[t]})</span></p><h3 id="edp-t" tabindex="-1">${esc(n.nome||e.sel)}</h3>
   ${st?`<p><span class="tag ${st==='nuovo'?'risolta':'aperta'}">${st==='nuovo'?'Nuovo nella bozza':'Cambiato nella bozza'}</span></p>`:''}
   <dl class="eddl">${riga('Id',`<code>${esc(e.sel==='@gal'?e.gal:e.sel)}</code>`)}${riga('Descrizione',n.descrizione?esc(n.descrizione):'')}${riga('Programma',n.programma?esc(n.programma):'')}
@@ -190,6 +234,7 @@ function pannello(){
    ${riga('Leggi e guarda',leggi?`${leggi.length} schede`:'')}${riga('Strategia',n.strategia?'sì':'')}
    ${fig.map(([k,v])=>riga(k,v)).join('')}
    ${riga('Usato anche in',usi.length?`<ul>${usi.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:'')}</dl>
+  ${figliHtml(t,figli)}${t==='passo'?contenutoPasso(n):''}
   ${t==='satellite'?(puoSat(n.id)&&mio(n.id)?blocchiSat(n):`<p class="small mut">${enteModo()?'I contenuti di questo satellite sono di Dextera: per cambiarli usa «📄 Copia nella mia materia…» qui sotto.':'Questo satellite non è fra quelli che puoi cambiare.'}</p>`):t==='passo'&&!corsoModo()?blocchiPasso(n):''}
   ${corsoModo()?'':azioni(t,e.sel)}
   ${t!=='passo'&&t!=='galassia'?`<button type="button" class="lnk" data-a="gxopen" data-id="${esc(e.sel)}">Apri sulla mappa</button>`:''}</div>`;
@@ -266,6 +311,7 @@ export async function editorClick(a,b){
  const e=E();
  if(a==='gxmode'){e.mode=b.dataset.v;H.render();document.querySelector(`[data-a=gxmode][data-v=${e.mode}]`)?.focus();}
  else if(a==='gxlvl'){if(S()?.edit)S().edit=null;const l=b.dataset.v;e.lvl=l;if(l==='galassia'){e.sel='@gal';}else{e.sel=b.dataset.id;}if(l==='sistema')e.p='';if(l!=='satellite')e.s='';H.render();document.querySelector('.edcr [aria-current]')?.closest('nav')?.querySelector('button,span')?.focus?.();}
+ else if(a==='gxgoto'){if(S()?.edit)S().edit=null;vaiA(b.dataset.id);}
  else if(a==='gxsel'){if(S()?.edit)S().edit=null;e.sel=b.dataset.id;H.render();focusPan();}
  else if(a==='gxopen'){const id=b.dataset.id,t=tipoNodo(id),n=trovaNodo(id);
   if(t==='corso'){e.c=id;e.lvl='sistema';}else if(t==='pianeta'){e.c=D.corsoOf(n).id;e.p=id;e.lvl='pianeta';}else if(t==='satellite'){const pl=D.planetOf(n);e.c=D.corsoOf(n).id;e.p=pl?.id||'';e.s=id;e.lvl='satellite';}
@@ -466,7 +512,7 @@ function blocchiPasso(n){
  return `<section class="edbl" aria-labelledby="edq-t"><h4 id="edq-t">Quesiti del passo</h4>
   ${qs.length?`<ol class="edblist">${qs.map((q,i)=>`<li class="edb"><span class="edbi" aria-hidden="true">❓</span><span class="edbt">${esc(String(Q[q]?.d||q).slice(0,140))}</span>
    ${!enteModo()||new RegExp('^q\\.(dx\\.)?'+E().ente+'-').test(q)?`<button type="button" class="btn" data-a="sxdqedit" data-id="${esc(q)}" aria-label="Modifica il quesito ${i+1}">✏️</button>`:''}</li>`).join('')}</ol>`:'<p class="small mut">Nessun quesito scritto.</p>'}
-  ${altri?`<p class="small mut">E ${altri} strutture (domande fatte dall'app: si cambiano con «✏️ Modifica»).</p>`:''}
+  ${altri?`<p class="small mut">E ${altri} strutture: sono nel «Contenuto del passo» qui sopra.</p>`:''}
   ${Array.isArray(n.strutture)&&mio(n.id)?`<button type="button" class="btn edplusb2" data-a="sxdqnew" data-v="${esc(n.id)}">＋ Quesito</button>`:''}</section>`;
 }
 async function apriBlocchi(sid){

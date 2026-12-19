@@ -2876,6 +2876,19 @@ T8 grafici, T9 chiusura. Piano in `tipi-contenuto-piano.md` nelle note della ses
   lettore di schermo vero. Restano fuori: le parti dei modelli 3D caricati (`serie: 'modello'`) e i giochi HTML si scrivono ancora solo
   con i pacchetti zip; l'attività del satellite si gioca nella Palestra e alla fine torna lì, non al satellite.
 
+## Editor delle galassie, seconda passata (dal 19/12/2026; fasi U1–U3 proposte all'autore e approvate)
+Richiesta dell'autore: dal pianeta non si arrivava a satelliti, passi ed esercizi; allineamenti e spazi sbagliati soprattutto sul
+computer; Universo da vedere anche come mappa con gli ammassi di galassie (Dextera, ABA, ATM…). Fasi: **U1** arrivare a ogni contenuto,
+**U2** grafica dell'editor, **U3** universo ad ammassi.
+- **U1 (v0.258.0, niente SQL)**. Nel pannello di galassia, sistema, pianeta e satellite i figli sono righe da toccare (`figliHtml()`,
+  `riassunto()` in `admin/editor.js`: pianeti con i satelliti, satelliti con passi, schede, attività e lezione, passi con strutture,
+  quesiti, giochi, casi), il tocco (`gxgoto`, `vaiA()`) porta anche la mappa al livello giusto e il fuoco sul titolo del pannello. Sotto la
+  mappa, a livello satellite, la fila dei passi (`passiStrip()`). Il pannello del passo ha «Contenuto del passo» (`contenutoPasso()`):
+  strutture con i nomi dei moduli (`tutteNomi` esportata da `admin/struttura.js`), tipi di domanda e giochi con i nomi chiari (`DOM_N`,
+  `GIO_N`, anche nelle caselle del modulo del passo), casi; il pulsante del passo dell'anatomia si chiama «✏️ Cambia strutture, domande e
+  giochi» (apre il modulo di sempre). Prova `u1/contenuti.mjs` (Chrome, 15); `e1/editor.mjs` aggiornata (passi come righe); rilanciate
+  E1–E6 e T1–T9.
+
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo
 stava solo in `content/index.json` → `percorsi` e il gestionale lo leggeva senza poterlo cambiare (Fisioterapia e Medicina, senza file, non

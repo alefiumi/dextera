@@ -205,7 +205,8 @@ Vista `admin.segnalazioni_flotta`.
 | Tabella | Scopo | Chiave | Relazioni | Chi legge/scrive | File |
 |---|---|---|---|---|---|
 | `dextera_studia_conf` | interruttore della scheda Studia | `id` | → `auth.users` | funzioni | `20261204090000_dextera_studia.sql` |
-| `products` | prodotti (corso, `corsi`, `ente`) | `id` | — | funzioni | idem, `20270202…`, `20270209…` |
+| `products` | prodotti (corso, `corsi`, `ente`; per il negozio `tipo`, `evidenza` 1–9, `descrizione` ≤ 600) | `id` | — | funzioni | idem, `20270202…`, `20270209…`, `20270301…` |
+| `dextera_negozio_conf` | vetrina e sezioni del negozio nascoste per ambito (`dextera`, `e:<ente>`, `c:<classe>`) | `ambito` | — | funzioni (`dextera_negozio_conf`, `dextera_negozio`, permessi in `private.negozio_puo`) | `20270228090000_dextera_pannello.sql` |
 | `study_items` | testi e video (anche video delle schede, `ente`, `percorso`) | `id` | → `products`, `auth.users` | funzioni (`dextera_studia()`, `dextera_schede_video()`) | `20261204…`, `20270130…`, `20270212…` |
 | `entitlements` | accessi ai prodotti (dal/al) | `id` | → `products`, `auth.users` | lettura delle proprie (senza nota) | `20261204…` |
 | `dextera_pacchetti_prodotto` | prodotto che sblocca un pacchetto | `id` | → `products` | funzioni | `20261226090000_dextera_pacchetti_pagamento.sql` |
@@ -292,7 +293,7 @@ Le schede di «Leggi e guarda» sono campi `leggi`/`strategia` delle righe di `n
 | `dextera_eventi` | registro di risposte e azioni (formato vicino a xAPI) | `id` (dal telefono) | → `auth.users` (cascade, ma prima il trigger anonimizza) | proprie: solo select e insert; max 5000 al giorno; non più vecchie di 30 giorni; `ente` azzerato dal trigger se la persona non è membro di quell'ente | `20270216090000_dextera_eventi.sql`, `20270302090000_dextera_eventi_ente_membri.sql` |
 | `dextera_eventi_anon` | eventi anonimi (anon_id, solo giorno, testi tolti) | `id` | — | funzioni (`dextera_eventi_statistiche`, almeno 5 persone; per un ente: eventi personali solo dei membri di oggi più gli anonimi con quell'ente) | `20270217090000_dextera_eventi_anon.sql`, `20270302090000_dextera_eventi_ente_membri.sql` |
 
-Totale: **99 tabelle** create dai file (97 in `public`, 2 in `private`).
+Totale: **100 tabelle** create dai file (98 in `public`, 2 in `private`).
 
 ---
 
@@ -473,9 +474,11 @@ Generato da `ls supabase/migrations/`. Le date nel nome sono l'ordine di applica
 - `20270221_editor_copie` · `20270222_editor_galassie` · `20270223_editor_conf` · `20270224_editor_tipi` ·
   `20270225_quesiti_campi` · `20270226_satellite_attivita` · `20270227_giochi_luiss`
 
-**Pannello, negozio e correzioni**
-- `20270228_pannello` · `20270301_negozio` · `20270302_eventi_ente_membri` (l'ente degli eventi solo per i membri; da applicare
-  dopo `20270216` e `20270217`)
+**Pannello delle galassie e negozio**
+- `20270228_pannello` · `20270301_negozio` (dopo quello del pannello)
+
+**Correzioni**
+- `20270302_eventi_ente_membri` (l'ente degli eventi solo per i membri; da applicare dopo `20270216` e `20270217`)
 
 (Nei nomi abbreviati qui sopra manca `090000_dextera`: il nome vero è per esempio `20261121090000_dextera_percorso.sql`.)
 

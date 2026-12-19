@@ -347,6 +347,8 @@ Chiamate con `fetch` e la chiave pubblica (o `sb.rpc` da ospite), con timeout br
 | `dextera_flotta_conf` | `js/flotta.js`, `admin/lms.js` | configurazione della Flotta (casate delle galassie accese) | anon |
 | `dextera_attestato_verifica` | `verifica/verifica.js` | verifica pubblica di un attestato dal codice | anon (DA VERIFICARE il grant) |
 | `dextera_ente_app` | solo `dextera-manifest` | dati per il manifest dell'ente | anon |
+| `dextera_negozio_conf` | `js/negozio-dati.js` | vetrina e sezioni nascoste del negozio (con l'account anche la classe) | anon |
+| `dextera_negozio` | `js/negozio-dati.js` | prodotti del negozio con offerte aperte, prezzo del giorno, `ho` | anon |
 
 ### 4.3 Account e dati personali (iscritto)
 
@@ -437,6 +439,9 @@ segreteria passano comunque.
   `_pagamenti`, `_pagamenti_salva`, `_rata_paga`, `_prodotti`, `_prodotto_salva`, `_prodotto_togli`, `_stripe`.
 - **Contenuti** (`contenuti`): `dextera_ente_struttura`, `_galassia_nuova`, `_nodo_salva`*, `_nodo_togli`*, `_struttura_pubblica`, `_studia`,
   `_studia_salva`*, `_studia_togli`* (* tramite `rpcN`/`rpcS`).
+- **Negozio** (v0.270.0–0.271.0, `admin/negozio.js`): `dextera_admin_negozio_conf` e `_conf_salva` (vetrina e sezioni nascoste; permessi in
+  `private.negozio_puo`), `dextera_admin_negozio_prodotti(p_ente)` e `dextera_admin_prodotto_negozio` (prodotti di Dextera solo il super,
+  dell'ente chi ha i pagamenti, `private.negozio_prodotti_puo`).
 - **Usate solo dalle Edge Functions**: `dextera_ente_stripe_inizia`, `_stripe_verifica`, `_stripe_conto` (token), `_stripe_salva` (servizio).
 
 ### 4.8 Gestionale: `dextera_corso_*` (permessi calendario/schede/reel/editor)

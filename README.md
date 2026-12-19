@@ -17,14 +17,35 @@ percorso MCB (Massaggiatore e Capo Bagnino) e al test d'ingresso di Medicina UCB
 - **DexAtlante**: atlante anatomico, figura 2D e modello 3D a strati (ossa, muscoli, legamenti, sistema nervoso, vasi, visceri).
 - **Flotta**: amici, classifiche, casate ed equipaggi.
 - Funziona **offline** (PWA installabile); l'account è facoltativo.
-- **Gestionale** (`admin/`) per amministratori, segreteria e docenti; pagina di **revisione** dei contenuti (`revisione/`) e
-  **verifica degli attestati** (`verifica/`).
+- **Gestionale** (`admin/`) per amministratori, segreteria, docenti e staff degli enti (scuole con galassie, marchio e dominio
+  propri); pagina di **revisione** dei contenuti (`revisione/`) e **verifica degli attestati** (`verifica/`).
 
 ## Tecnologie
 
 Pagine statiche su GitHub Pages, moduli JavaScript senza framework, three.js per il 3D, Supabase (Auth, PostgreSQL con RLS,
-Storage, Edge Functions) per account e funzioni sociali, Stripe per i pagamenti online, Cloudflare Turnstile come controllo
-anti-robot.
+Storage, Edge Functions) per account e funzioni sociali, Stripe (anche Connect per gli enti), PayPal e Satispay per i pagamenti
+online, Cloudflare Turnstile come controllo anti-robot.
+
+## Prerequisiti
+
+- **Per usare l'app in locale**: Python 3 (solo per `python3 -m http.server`) e un browser recente.
+- **Per le prove**: Node 20 o successivo (nessun pacchetto da installare: niente `package.json`). Facoltativi: Deno (Edge Functions)
+  e Google Chrome o Chromium (prove end-to-end).
+- **Per rigenerare i contenuti** da `testi/`: Python 3 (`atlante/build/testi.py`). Per rigenerare i modelli 3D servono Blender e i
+  pacchetti npm indicati in `atlante/build/` (vedi `CLAUDE.md`, «Atlante 3D»).
+- `./setup.sh` controlla e installa gli strumenti elencati in `requisiti.txt` (`./setup.sh --check` solo controlla).
+
+Non c'è un passo di build: i file del repository sono quelli pubblicati su GitHub Pages dal ramo `main`.
+
+## Configurazione e variabili d'ambiente
+
+- **App (browser)**: `js/config.js` contiene l'indirizzo del progetto Supabase, la sua chiave **pubblica** e la chiave del sito di
+  Cloudflare Turnstile. Con i valori vuoti l'app funziona solo in locale, senza account. Nel browser non va mai altro: la chiave
+  `service_role` non entra nel repository.
+- **Edge Functions (segreti nel pannello di Supabase, qui solo i nomi)**: `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY` (date da Supabase), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_CONNECT_CLIENT_ID`,
+  `STRIPE_CONNECT_WEBHOOK_SECRET`, `PAYPAL_CHIAVE` (cifra anche le chiavi di Satispay), `APP_URL` (facoltativa). Dettagli in
+  [`docs/operations-runbook.md`](docs/operations-runbook.md) e [`docs/api.md`](docs/api.md).
 
 ## Avvio in locale
 
@@ -50,8 +71,31 @@ make test-errors       # solo la gestione degli errori, e2e compreso
 make test-e2e          # tests/e2e nel browser (CHROME=percorso per indicare Chrome)
 ```
 
-Ogni comando esce con un codice diverso da 0 se una prova fallisce. La gestione centralizzata degli errori (codici, contratto,
+Ogni comando esce con un codice diverso da 0 se una prova fallisce. Non ci sono ancora lint, typecheck né CI: vedi
+[`docs/testing.md`](docs/testing.md). La gestione centralizzata degli errori (codici, contratto,
 componente, come aggiungere un errore) è in [`docs/errori.md`](docs/errori.md).
+
+## Script utili
+
+| Comando | Che cosa fa |
+|---|---|
+| `python3 -m http.server 8000` | Serve l'app in locale |
+| `make help` | Elenca i comandi di prova |
+| `python3 atlante/build/testi.py` | Rigenera `content/` e `atlante/dati.json` dai dati verificabili di `testi/` |
+| `python3 atlante/build/importa_revisione.py risposte.csv [--applica]` | Riporta in `testi/` le correzioni dei docenti |
+| `python3 atlante/build/importa_struttura.py versione.json [--applica]` | Riporta nei file una versione della struttura pubblicata dal gestionale |
+| `./setup.sh [--check]` | Controlla e installa gli strumenti di `requisiti.txt` |
+
+## Documentazione
+
+- [`docs/README.md`](docs/README.md): indice della documentazione tecnica.
+- [`docs/architecture.md`](docs/architecture.md) · [`docs/multi-tenancy-domains.md`](docs/multi-tenancy-domains.md) ·
+  [`docs/database.md`](docs/database.md) · [`docs/api.md`](docs/api.md) · [`docs/gamification.md`](docs/gamification.md) ·
+  [`docs/security-privacy.md`](docs/security-privacy.md) · [`docs/testing.md`](docs/testing.md) ·
+  [`docs/operations-runbook.md`](docs/operations-runbook.md) · [`docs/adr/`](docs/adr/)
+- Dettagli: [`docs/errori.md`](docs/errori.md), [`docs/pacchetti.md`](docs/pacchetti.md), [`docs/universo.md`](docs/universo.md),
+  [`docs/dex/`](docs/dex/).
+- Regole di lavoro e stato del progetto: [`CLAUDE.md`](CLAUDE.md).
 
 ## Licenza
 

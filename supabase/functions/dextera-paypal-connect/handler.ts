@@ -8,9 +8,28 @@
 import { corsEnte, ritornoBase, rpc, tokenSub, type Env } from '../_shared/stripe.ts';
 import { chiaveOk, cifra, contoToken, ENTE, EVENTI, pp, ppToken } from '../_shared/paypal.ts';
 
+/**
+ * Edge Function `dextera-paypal-connect`: collega o scollega il conto PayPal Business di un ente (vedi il commento di testa).
+ * @module
+ */
 const APP = 'https://alefiumi.github.io/dextera/';
 const CRED = /^[A-Za-z0-9_-]{20,128}$/;
 
+/**
+ * Handler HTTP: `POST {ente, client_id, secret, live}` (collega) o `POST {ente, scollega: true}`; `OPTIONS` per CORS.
+ * Autenticazione: `Authorization: Bearer <token>` di chi ha il permesso dei pagamenti dell'ente (controllato da `dextera_ente_pagamenti`).
+ * Invariante: il Secret si salva solo cifrato (AES-GCM con `PAYPAL_CHIAVE`, legato all'ente) e non torna mai nella risposta.
+ * @param req Richiesta HTTP.
+ * @param env Lettore dei segreti: `PAYPAL_CHIAVE`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, facoltativo `APP_URL`.
+ * @param fetchFn `fetch` da usare.
+ * @returns 200 con lo stato dei metodi di pagamento dell'ente (dati di `dextera_ente_pagamenti`); errori `{errore}`: 405 `metodo`,
+ *   401 `dextera_accesso` o token rifiutato, 400 `dextera_trovata` (id dell'ente), 403 hint del permesso, 503 `dextera_paypal_chiave`,
+ *   409 `dextera_paypal_non_incassa`, 400 `dextera_paypal_dati` / `dextera_paypal_credenziali`, 502 `dextera_paypal_troppi_webhook` /
+ *   `dextera_paypal_webhook`, 500 `dextera_errore` o hint del salvataggio.
+ * Effetti collaterali: RPC `dextera_ente_pagamenti` (token), `dextera_paypal_salva` (chiave di servizio, anche con `tolto: true`);
+ *   PayPal: OAuth, creazione o lettura del webhook verso dextera-paypal-webhook, cancellazione del webhook allo scollegamento.
+ * @throws Errori di rete di `fetchFn`.
+ */
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
   const { cors } = await corsEnte(req, env, fetchFn, env('APP_URL') || APP);
   const out = (status: number, body: unknown) =>

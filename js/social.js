@@ -22,23 +22,49 @@ import * as G from './gruppi.js';
 import {tabelloneHtml} from './tabellone.js';
 
 const KEY='dextera-social';
+/**
+ * Stato della scheda Flotta, ripreso all'avvio da localStorage «dextera-social» (copia offline: classifiche, amici, richieste, Flotta,
+ * sfide fatte, schede degli amici). Campi solo in memoria: cimg (copertine caricate), loading, err, ferr, found, q, chg, pick, pk, sel, card.
+ * @type {Object}
+ */
 const SO={allW:null,cimg:{},tab:'friends',all:[],rank:null,friends:[],rel:{fr:[],inc:[],out:[]},cards:{},card:null,at:0,fleet:null,done:{},loading:false,err:'',ferr:'',found:null,q:'',chg:false,pick:null,pk:null,sel:[]};
 try{Object.assign(SO,JSON.parse(localStorage.getItem(KEY)||'{}'),{cimg:{},loading:false,err:'',ferr:'',found:null,q:'',chg:false,pick:null,pk:null,sel:[],card:null});}catch(e){}
 if(!['friends','houses','crews','all'].includes(SO.tab))SO.tab='friends';
+/**
+ * Salva in localStorage «dextera-social» la parte persistente di SO (errori ignorati).
+ */
 const keep=()=>{try{const {tab,all,allW,rank,friends,rel,at,uid,fleet,done,cards}=SO;localStorage.setItem(KEY,JSON.stringify({tab,all,allW,rank,friends,rel,at,uid,fleet,done,cards}));}catch(e){}};
 let isOpen=()=>false,NAV={};
+/**
+ * @param {Function} f restituisce true quando la scheda Flotta è aperta (per decidere se ridisegnare).
+ */
 export const setSocialOpen=f=>{isOpen=f;};
 export const setSocialNav=o=>{NAV=o;}; // {useMod, setTab} da ui.js: per giocare una sfida nella scheda Palestra
+/**
+ * Ridisegna la scheda se è aperta e aggiorna il pallino della barra in basso.
+ */
 const redraw=()=>{if(isOpen())renderSocial();navDot();};
 
 // pallino sulla scheda quando ci sono richieste di amicizia in attesa
 function navDot(){const b=document.querySelector('body>nav button[data-t="soc"]');if(b)b.classList.toggle('dot',!!(A.user&&SO.uid===A.user.id&&SO.rel.inc.length));}
 
 // la propria riga usa i dati del dispositivo (il server li riceve qualche secondo dopo)
+/**
+ * @param {{id:string, xp:number}[]} rows righe di classifica.
+ * @param {number} [xp] XP del dispositivo da usare per la propria riga (vince il più alto).
+ * @returns {Object[]} righe ordinate per XP decrescente, con serie del dispositivo nella propria riga. Richiede A.user.
+ */
 function mine(rows,xp=S.xp){
  const uid=A.user.id;rows=rows.map(r=>r.id===uid?{...r,xp:Math.max(r.xp||0,xp),streak:S.streak}:r);
  return rows.sort((a,b)=>b.xp-a.xp);
 }
+/**
+ * Scarica classifiche e amicizie dal server: viste leaderboard e leaderboard_friends, tabella friendships, RPC dextera_classifica_mondo
+ * (classifica del mondo della galassia aperta), public_profiles (nomi e foto delle richieste), dextera_profili (copertine, vetrine e
+ * titoli degli amici); poi la Flotta (loadFleet). Una sola lettura alla volta, solo con account e rete.
+ * Effetti: SO, «dextera-social», SO.err/ferr con i messaggi, redraw() prima e dopo.
+ * @returns {Promise<void>}
+ */
 export async function loadSocial(){
  if(!A.user||!A.sb||!online()||SO.loading)return;
  SO.loading=true;SO.err='';redraw();
@@ -82,6 +108,17 @@ export async function loadSocial(){
 }
 
 /* ---------- dati della Flotta ---------- */
+/**
+ * Scarica i dati della Flotta: mondo (RPC dextera_mio_mondo), configurazione, casata, stagione, file dei percorsi e delle casate
+ * (flotta.js), gruppi (gruppi.js), tabelle constellations, season_scores, seasons, dextera_classifica_settimana, crews, public_profiles,
+ * crew_challenges, crew_challenge_answers e traguardi (RPC dextera_crew_traguardo).
+ * Effetti: SO.fleet, pianeti degli equipaggi in flotta.js (save() se cambiano), premi d'equipaggio (rewards), badge e notifica della
+ * stagione vinta (FL.checkWins, toast, notify), «dextera-social».
+ * @param {Object} sb client Supabase.
+ * @param {string} uid id dell'utente.
+ * @returns {Promise<void>}
+ * @throws {Error} se una lettura delle tabelle fallisce (loadSocial lo trasforma in SO.ferr).
+ */
 async function loadFleet(sb,uid){
  // v0.199.0 (rilascio C1): mondo della galassia aperta. Nel mondo di un ente casate dell'ente (solo totali), niente casate di Dextera.
  let mondo=null;
@@ -122,6 +159,12 @@ async function loadFleet(sb,uid){
  keep();
 }
 // obiettivo dell'equipaggio raggiunto nella settimana: +50 XP a testa (una volta per equipaggio e settimana)
+/**
+ * Dà +XP (regole flotta.equipaggio.xp) una volta per equipaggio e settimana quando l'obiettivo è raggiunto (non per i traguardi).
+ * Effetti: S.xp, FL.F().premi (tenuti gli ultimi 40), toast, save() e head() se c'è almeno un premio.
+ * @param {Object[]} crews equipaggi letti dal server.
+ * @returns {void}
+ */
 function rewards(crews){
  const w=FL.monday(),f=FL.F(),E=FL.FR().equipaggio;let got=0;
  for(const c of crews){
@@ -138,18 +181,32 @@ const MED=['🥇','🥈','🥉'];
 const fmt=n=>Number(n||0).toLocaleString('it');
 // Una riga della classifica: toccando il nome di un altro giocatore si apre sotto la riga la richiesta di amicizia.
 let TOP=1; // XP del primo della classifica mostrata: la barra di ogni riga è in proporzione
+/**
+ * @param {{id:string, username:string, xp:number, streak?:number, avatar?:string}} r riga di classifica.
+ * @param {number} i posizione (0 = primo).
+ * @returns {string} HTML della riga (barra in proporzione a TOP); toccando un altro giocatore si apre il pulsante dell'amicizia.
+ */
 function row(r,i){
  const me=A.user&&r.id===A.user.id,open=!me&&SO.pick===r.id;
  return `<div class="lb${me?' me':''}${open?' open':''}"${me?'':` data-so="pick" data-id="${esc(r.id)}" role="button" tabindex="0" aria-expanded="${open}"`}><span class="pos">${i<3?MED[i]:i+1}</span>${av(r.avatar,r.username)}<span class="nm">${esc(r.username)}${me?' <small>(tu)</small>':''}</span>`+
   `<span class="sk">${r.streak?'🔥 '+r.streak:''}</span><b>⭐ ${fmt(r.xp)}</b><i class="lbbar" style="width:calc((100% - 44px) * ${Math.max(.02,(r.xp||0)/TOP).toFixed(3)})" aria-hidden="true"></i></div>`+(open?`<div class="lbx">${relBtn(r.id)}</div>`:'');
 }
 // stato dell'amicizia con un giocatore e il pulsante per l'azione possibile
+/**
+ * @param {string} id id del giocatore.
+ * @returns {string} HTML dello stato dell'amicizia o del pulsante «Accetta» / «Chiedi l'amicizia».
+ */
 function relBtn(id){
  const R=SO.rel,has=l=>l.some(p=>p.id===id);
  return has(R.fr)?'<span class="mut">✅ Siete già amici</span>':has(R.out)?'<span class="mut">Richiesta inviata, in attesa</span>'
   :has(R.inc)?`<span class="mut">Ti ha chiesto l'amicizia</span><button class="chip on" data-so="acc" data-id="${esc(id)}">Accetta</button>`
   :`<button class="chip on" data-so="ask" data-id="${esc(id)}">👋 Chiedi l'amicizia</button>`;
 }
+/**
+ * @param {{username:string, avatar?:string}} p persona.
+ * @param {string} btns HTML dei pulsanti.
+ * @returns {string} HTML della riga.
+ */
 function person(p,btns){return `<div class="lb">${av(p.avatar,p.username)}<span class="nm">${esc(p.username)}</span><span class="pb">${btns}</span></div>`;}
 const hm=t=>new Date(t).toLocaleString('it',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const card=(k,t,inner,cls='')=>`<div class="card${cls?' '+cls:''}"><div class="kick">${k}</div>${t?`<h3>${t}</h3>`:''}${inner}</div>`;
@@ -157,6 +214,11 @@ const monthName=(s=FL.season())=>{const [y,m]=s.split('-').map(Number);const t=n
 // v0.118.0: stagioni con le date decise dall'amministratore (nome, oppure il mese, oppure «dal … al …»)
 const dayTxt=ds=>new Date(ds+'T12:00:00').toLocaleDateString('it',{day:'numeric',month:'long'});
 const nextDay=ds=>{const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+1);return FL.iso(d);};
+/**
+ * @param {string} [id] id della stagione (AAAA-MM o AAAA-MM-GG).
+ * @param {Object} [x] riga della stagione con nome, inizio e fine (se manca: FL.seasonById).
+ * @returns {string} nome scelto, il mese, oppure «dal … al …».
+ */
 function seasonName(id=FL.season(),x){
  const s=x&&x.inizio?x:FL.seasonById(id);
  if(s.nome||x?.nome)return s.nome||x.nome;
@@ -173,6 +235,11 @@ const preview=t=>`<div class="card soon"><div class="kick">${t}</div><h3>Casate 
  <ul class="casate">${CASATE.map(([n,c,i])=>`<li style="--c:${c}"><span aria-hidden="true">${i}</span>${n}</li>`).join('')}</ul></div>`;
 const MISSING=`<p class="note">⚠️ Sul server manca il file ${FL.SQL_FILE}: casate, equipaggi e la classifica della settimana arrivano quando viene applicato. Intanto i tuoi punti si contano su questo telefono.</p>`;
 
+/**
+ * Disegna la scheda Flotta in #panel: senza server o senza account l'anteprima, altrimenti le quattro viste (Amici, Casate, Equipaggi,
+ * Tutti) con lo stato della rete e gli avvisi sul file SQL mancante. Usa solo i dati in SO, senza rete.
+ * @returns {void}
+ */
 export function renderSocial(){
  const P0=$('panel');
  if(!configured){P0.innerHTML=`<div class="fleet">${HEAD}<div class="card"><p class="mut">Il server non è configurato: questa copia dell'app funziona solo in locale.</p></div></div>`;return;}
@@ -205,6 +272,11 @@ export function renderSocial(){
 }
 
 /* ---------- Amici: classifica della settimana ---------- */
+/**
+ * @param {boolean} fresh i dati di SO sono dell'utente collegato.
+ * @param {Object|null} fl dati della Flotta (classifica della settimana) o null.
+ * @returns {string} HTML della vista Amici: classifica, richieste, ricerca, amici con la loro scheda.
+ */
 function friendsHtml(fresh,fl){
  if(!fresh)return SO.loading?'':card('Classifica tra amici','','<p class="mut">Classifica non ancora scaricata: serve la connessione.</p>');
  const R=SO.rel;let rank;
@@ -223,6 +295,10 @@ function friendsHtml(fresh,fl){
 }
 // scheda di un amico: copertina, foto, nome, titolo e badge in vetrina (quelli che ha scelto di mostrare)
 // v0.94.0: la copertina caricata (pesante) si scarica solo quando si apre la scheda dell'amico, e si può segnalare
+/**
+ * @param {{id:string, username:string, avatar?:string}} p amico.
+ * @returns {string} HTML della scheda: copertina (caricata solo se in SO.cimg), badge in vetrina, titolo, «Segnala la copertina».
+ */
 function friendCard(p){
  const c=SO.cards[p.id]||{},b=G.banId(c.copertina),show=(c.vetrina||[]).map(badgeById).filter(Boolean),img=G.safeImg(SO.cimg[p.id]);
  return `<div class="fcard"><div class="pfban ban-${b}">${img?`<img src="${esc(img)}" alt="Copertina di ${esc(p.username)}">`:''}${show.length?`<ul class="vetrina" aria-label="Badge in vetrina">${show.map(x=>`<li title="${esc(x.name)}"><span aria-hidden="true">${x.icon}</span><span class="sr">${esc(x.name)}</span></li>`).join('')}</ul>`:''}</div>
@@ -230,6 +306,9 @@ function friendCard(p){
   ${show.length?`<p class="mut">In vetrina: ${show.map(x=>esc(x.name)).join(', ')}</p>`:SO.cards[p.id]?'':'<p class="mut">Non ha ancora scelto copertina e badge da mostrare.</p>'}
   ${img?`<button class="linkb fcrep" data-so="crep" data-id="${esc(p.id)}">Segnala la copertina</button>`:''}</div>`;
 }
+/**
+ * @returns {string} HTML dei risultati della ricerca per nome utente ('' senza ricerca).
+ */
 function resHtml(){
  if(!SO.found)return '';
  if(!SO.found.length)return '<p class="mut">Nessun utente con questo nome.</p>';
@@ -241,6 +320,10 @@ function resHtml(){
    percorsi (scTot), il campionato del percorso aperto usa le sue righe (scOf). Gli equipaggi giocano in un percorso: si vedono quelli
    del percorso aperto (myCrews); il limite di 3 equipaggi a testa vale per tutti i percorsi insieme. */
 const pname=id=>P.nomeGalassia(id);
+/**
+ * @param {Object} fl dati della Flotta.
+ * @returns {Object[]} punti e membri attivi di ogni casata sommati su tutti i percorsi.
+ */
 function scTot(fl){const m={};for(const r of fl.sc){const x=m[r.constellation_id]||(m[r.constellation_id]={constellation_id:r.constellation_id,punti:0,membri_attivi:0});x.punti+=+r.punti||0;x.membri_attivi=Math.max(x.membri_attivi,r.membri_attivi||0);}return Object.values(m);}
 const scOf=(fl,p)=>fl.sc.filter(r=>(r.percorso||'base')===p);
 const inEnte=fl=>!!(fl.mondo&&/^ente-/.test(fl.mondo.mondo||''));
@@ -250,12 +333,21 @@ const myCrews=fl=>fl.crews.filter(c=>(c.percorso||'base')===FL.pid()||(c.percors
 const allPlanets=()=>P.ready()?P.corsi().flatMap(c=>P.pianeti(c).map(p=>({p,c}))):[];
 // v0.206.0: un equipaggio di tutta Dextera può avere il pianeta in un'altra galassia: lo si cerca anche nella mappa intera
 const planetById=id=>id?(allPlanets().find(x=>x.p.id===id)?.p||(app.MAPPA?.corsi||[]).flatMap(c=>c.pianeti||[]).find(p=>p.id===id)||null):null;
+/**
+ * @param {string} [sel] id del pianeta scelto.
+ * @param {string} none testo dell'opzione vuota.
+ * @returns {string} HTML delle <option> dei pianeti raggruppati per corso ('' se i contenuti non sono pronti).
+ */
 function planetOptions(sel,none){
  const L=allPlanets();if(!L.length)return '';
  const by=new Map();for(const {p,c} of L){if(!by.has(c))by.set(c,[]);by.get(c).push(p);}
  return `<option value="">${esc(none)}</option>`+[...by].map(([c,ps])=>`<optgroup label="${esc(c.nome)}">${ps.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.nome)}</option>`).join('')}</optgroup>`).join('');
 }
 // v0.206.0: traguardi di un equipaggio nella galassia aperta (tutta la galassia, un sistema o un pianeta) e i loro satelliti
+/**
+ * @returns {{v:string, tipo:'galassia'|'sistema'|'pianeta', id:string, nome:string, sat:string[], c?:string}[]} traguardi possibili
+ * di un equipaggio nella galassia aperta, con i loro satelliti (al massimo 3000).
+ */
 function goalTargets(){
  if(!P.ready())return [];const pid=FL.pid(),out=[],cs=P.corsi();
  const sats=(c,p)=>P.satelliti(p,c).map(x=>x.id);
@@ -264,6 +356,9 @@ function goalTargets(){
   for(const pl of P.pianeti(c)){const b=sats(c,pl);if(b.length)out.push({v:'p:'+pl.id,tipo:'pianeta',id:pl.id,nome:pl.nome,sat:b,c:c.nome});}}
  return out.filter(x=>/^[a-z0-9-]{1,40}$/.test(x.id)&&x.sat.length<=3000);
 }
+/**
+ * @returns {string} HTML delle <option> dei traguardi raggruppati per tipo ('' se nessuno).
+ */
 function targetOptions(){
  const L=goalTargets();if(!L.length)return '';
  const g=L.filter(x=>x.tipo==='galassia'),sy=L.filter(x=>x.tipo==='sistema'),pl=L.filter(x=>x.tipo==='pianeta');
@@ -273,6 +368,11 @@ function targetOptions(){
 const OBI={settimana:'Studiare insieme un pianeta',traguardo:'Superare insieme un traguardo',libero:'Studiare, ognuno quello che vuole'};
 // casate di un ambito ('base' = percorso completo, 'app' = casate grandi, altrimenti l'id del percorso)
 const ofAmb=(fl,a)=>fl.k.filter(k=>(k.ambito||'base')===a);
+/**
+ * @param {Object} fl dati della Flotta.
+ * @returns {string} HTML della vista Casate: nel mondo di un ente housesEnteHtml, con le casate su due livelli houses2Html, altrimenti
+ * la vista della 0.92 (casata, pianeta, cambio, stagione, campionato della galassia, albo).
+ */
 function housesHtml(fl){
  if(fl.mondo&&/^ente-/.test(fl.mondo.mondo||''))return housesEnteHtml(fl);
  if(fl.cx)return houses2Html(fl);
@@ -300,14 +400,35 @@ function housesHtml(fl){
  return mine+season+camp+albo;
 }
 // v0.93.0: casata grande (con la stagione e l'albo) e casata del percorso aperto, ognuna con la sua classifica e il suo cambio
+/**
+ * @param {string} my id della propria casata.
+ * @param {string[]} [MEDs] medaglie dei primi tre.
+ * @returns {Function} (r, i, top) → HTML della riga di classifica della casata.
+ */
 const hrowOf=(my,MEDs=MED)=>(r,i,tp)=>`<div class="lb hrow${r.k.id===my?' me':''}" style="--c:${esc(r.k.colore)}"><span class="pos">${r.p?(i<3?MEDs[i]:i+1):'–'}</span><span class="hsym s" aria-hidden="true">${esc(r.k.simbolo)}</span><span class="nm">${esc(r.k.nome)}${r.k.id===my?' <small>(la tua)</small>':''}<small class="hm">${r.a} ${r.a===1?'membro attivo':'membri attivi'}</small></span><b>${fmt(r.p)} punti</b><i class="lbbar" style="width:calc((100% - 44px) * ${Math.max(.02,r.p/tp).toFixed(3)})" aria-hidden="true"></i></div>`;
+/**
+ * @param {Object[]} K casate.
+ * @param {Object[]} list righe di season_scores.
+ * @returns {{k:Object, p:number, a:number}[]} casate con punti e membri attivi, ordinate per punti.
+ */
 const rankOf=(K,list)=>{const sc=Object.fromEntries(list.map(r=>[r.constellation_id,r]));return K.map(k=>({k,p:+(sc[k.id]?.punti||0),a:sc[k.id]?.membri_attivi||0})).sort((a,b)=>b.p-a.p||a.k.ordine-b.k.ordine);};
+/**
+ * @param {Object[]} K casate dell'ambito.
+ * @param {Object} my propria casata.
+ * @param {string} amb ambito ('app', 'base' o id della galassia).
+ * @param {string} nextTxt data da cui si potrà cambiare di nuovo.
+ * @returns {string} HTML del cambio di casata (bloccato, pulsante, o scelta delle altre casate).
+ */
 function changeHtml(K,my,amb,nextTxt){
  if(!FL.canChange(amb))return lockTxt(amb)||`<p class="mut">Hai già cambiato questa casata nella stagione: potrai cambiarla di nuovo dal ${esc(nextTxt)}.</p>`;
  if(SO.chg!==amb)return `<button class="chip" data-so="chg" data-a="${esc(amb)}">Cambia casata</button>`;
  return `<div class="sub">Passa a un'altra casata</div><p class="mut">Si può cambiare una volta per stagione; i punti già fatti restano a ${esc(my.nome)}.</p><div class="chips">${K.filter(k=>k.id!==my.id).map(k=>`<button class="chip hchip" style="--c:${esc(k.colore)}" data-so="house" data-a="${esc(amb)}" data-h="${esc(k.id)}"><span aria-hidden="true">${esc(k.simbolo)}</span> ${esc(k.nome)}</button>`).join('')}<button class="chip" data-so="chg" data-a="${esc(amb)}">Annulla</button></div>`;
 }
 // v0.199.0: casate dell'ente (le gestiscono referente e amministratori): solo totali, nessun nome
+/**
+ * @param {Object} fl dati della Flotta con mondo dell'ente.
+ * @returns {string} HTML delle casate dell'ente (solo totali) e della stagione.
+ */
 function housesEnteHtml(fl){
  const W=fl.mondo,pid=FL.pid(),Rf=FL.FR();
  if(W.pid!==pid)return card('Casate','','<p class="mut">⏳ Aggiorno le casate della galassia aperta…</p>');
@@ -320,6 +441,10 @@ function housesEnteHtml(fl){
  const season=card(esc(seasonTitle()),'',`<p class="mut">Finisce il ${esc(dayTxt(sn.fine))}: vince la casata di ${nome} con più punti. Contano i punti di tutte le galassie dell'ente.</p>`+rows.map((r,i)=>hr(r,i,top)).join(''));
  return mine+season;
 }
+/**
+ * @param {Object} fl dati della Flotta (con il file delle casate su due livelli).
+ * @returns {string} HTML di casata grande, stagione, casata della galassia aperta con il suo campionato e albo delle stagioni.
+ */
 function houses2Html(fl){
  const f=FL.F(),Rf=FL.FR(),pid=FL.pid(),M=ofAmb(fl,'app'),my=M.find(k=>k.id===FL.myCasata('app'));
  if(!my)return card('La tua casata','','<p class="mut">Casata non ancora assegnata: serve la connessione.</p>');
@@ -350,6 +475,11 @@ function houses2Html(fl){
 
 /* ---------- riquadro Flotta nel Profilo (sezione 7 della specifica: costellazione ed equipaggio) ----------
    Dall'ultima copia della scheda Flotta (SO.fleet, in dextera-social: si vede anche offline) e dai conti del telefono (flotta.js). */
+/**
+ * Riquadro «Flotta» del Profilo, dall'ultima copia in SO (vale offline) e dai conti di flotta.js: casata e posizione, punti, casata
+ * della galassia, equipaggi con l'obiettivo; pulsanti data-pf="flotta" per aprire la scheda.
+ * @returns {string} HTML ('' senza server configurato).
+ */
 export function fleetCard(){
  const kick='<div class="kick">Flotta</div>';
  if(!configured)return '';
@@ -382,14 +512,27 @@ export function fleetCard(){
 }
 // dal Profilo: con la rete rilegge la Flotta (al massimo ogni 10 minuti, anche se il tentativo non riesce), poi ridisegna
 let ptry=0;
+/**
+ * @param {Function} [cb] chiamata dopo la rilettura (di solito il ridisegno del Profilo).
+ * @returns {void} rilegge con loadSocial al massimo ogni 10 minuti (anche se il tentativo non riesce), solo con account e rete.
+ */
 export function refreshFleet(cb){if(!A.user||!online()||SO.loading||Date.now()-ptry<6e5||Date.now()-(SO.fleet?.at||0)<6e5)return;ptry=Date.now();loadSocial().then(cb,()=>{});}
 // dal Profilo: apre la Flotta sulla vista scelta
+/**
+ * @param {string} v vista: friends, houses, crews o all (altro = houses). Effetti: SO, «dextera-social», apre la scheda Flotta.
+ * @returns {void}
+ */
 export function openFleet(v){SO.tab=['friends','houses','crews','all'].includes(v)?v:'houses';SO.pick=null;SO.chg=false;SO.pk=null;keep();document.querySelector('body>nav button[data-t="soc"]')?.click();}
 
 /* ---------- Equipaggi ---------- */
 const who=(fl,id)=>fl.prof[id]?.username||'(senza nome)';
 const KINDS=['ossa','reperi','muscoli','strutture'];
 // strutture che si possono mettere in una sfida: quelle dei passi ossa, reperi, muscoli (corpo) e strutture (neurologia) del pianeta
+/**
+ * @param {Object} pl pianeta dell'equipaggio.
+ * @returns {{k:string, n:string, sat:Object}[]} chiavi del percorso (con nome e satellite) usabili in una sfida: passi ossa, reperi,
+ * muscoli e strutture.
+ */
 function chKeys(pl){
  const out=[],seen=new Set();if(!P.ready())return out;
  for(const sat of P.satelliti(pl,P.corsoOf(pl)))for(const k of P.satKeys(sat)){
@@ -398,6 +541,10 @@ function chKeys(pl){
  }
  return out;
 }
+/**
+ * @param {Object} fl dati della Flotta.
+ * @returns {string} HTML della vista Equipaggi: equipaggi della galassia aperta, moduli «Crea» ed «Entra con il codice».
+ */
 function crewsHtml(fl){
  const E=FL.FR().equipaggio,full=fl.crews.length>=E.max_per_persona,off=online()?'':' disabled';
  const mc=myCrews(fl),oth=fl.crews.length-mc.length;
@@ -411,6 +558,12 @@ function crewsHtml(fl){
  const join=full?`<p class="note">Sei già in ${E.max_per_persona} equipaggi: è il massimo. Per entrare in un altro esci da uno.</p>`:card('Hai un codice?','Entra in un equipaggio',`<form data-so="join" class="sofm"><label class="fl" for="socd">Codice d'invito (6 caratteri)</label><input id="socd" name="codice" class="soq code" maxlength="6" minlength="6" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"><button class="btn"${off}>Entra</button></form>`);
  return (list||card('Equipaggi','',`<p class="mut">Non sei ancora in un equipaggio. ${FL.crewsApp()?'Un equipaggio è un piccolo gruppo di amici con un obiettivo: studiare insieme un pianeta ogni settimana, superare insieme un pianeta, un sistema o una galassia, oppure studiare ognuno quello che vuole contando tutto.':'Un equipaggio è un piccolo gruppo di amici con un obiettivo della settimana su un pianeta: ognuno contribuisce con le strutture che porta a maestria 2 o che ripassa in tempo.'}</p>`))+onote+mk+join;
 }
+/**
+ * @param {Object} fl dati della Flotta.
+ * @param {Object} c equipaggio.
+ * @returns {string} HTML del riquadro dell'equipaggio: tabellone, obiettivo o traguardo, pianeta, codice d'invito, sfide, membri
+ * (azioni del capo), uscita.
+ */
 function crewHtml(fl,c){
  const me=A.user.id,capo=c.capo===me,vice=c.vice===me,ids=c.membri_ids||[],n=ids.length,E=FL.FR().equipaggio,goal=n*E.per_membro,w=FL.monday();
  const tot=c.settimana===w?c.contributi:0,pl=planetById(c.pianeta),mineN=c.pianeta?FL.myContrib(c.pianeta):0;
@@ -441,6 +594,13 @@ function crewHtml(fl,c){
   <div class="sub smem">Membri</div>${members}
   <div class="chips cfoot"><button class="chip" data-so="leave" data-id="${esc(c.id)}" data-n="${esc(c.nome)}">Esci dall'equipaggio</button></div></div>`;
 }
+/**
+ * @param {Object} fl dati della Flotta.
+ * @param {Object} c equipaggio.
+ * @param {Object|null} pl pianeta dell'equipaggio.
+ * @param {number} n numero dei membri.
+ * @returns {string} HTML delle sfide delle ultime due settimane (nomi delle strutture solo dopo aver risposto) e «Nuova sfida».
+ */
 function challengesHtml(fl,c,pl,n){
  const me=A.user.id,chs=fl.ch.filter(x=>x.crew_id===c.id);
  const list=chs.map(ch=>{
@@ -454,6 +614,11 @@ function challengesHtml(fl,c,pl,n){
  const can=pl&&n>=2;
  return (list||'<p class="mut">Nessuna sfida nelle ultime due settimane.</p>')+(can?`<button class="chip" data-so="pk" data-id="${esc(c.id)}"${online()?'':' disabled'}>🎯 Lancia una sfida</button><p class="mut">Scegli 5 strutture di ${esc(pl.nome)}: gli altri membri rispondono una volta sola.</p>`:'');
 }
+/**
+ * @param {Object} c equipaggio.
+ * @param {Object} pl pianeta.
+ * @returns {string} HTML della scelta delle strutture della sfida (SO.sel, al massimo regole flotta.sfida.strutture).
+ */
 function pickerHtml(c,pl){
  const L=chKeys(pl),by=new Map(),N=FL.FR().sfida.strutture;
  for(const x of L){if(!by.has(x.sat))by.set(x.sat,[]);by.get(x.sat).push(x);}
@@ -466,6 +631,12 @@ function pickerHtml(c,pl){
 
 /* ---------- azioni ---------- */
 let qTimer=null;
+/**
+ * Cerca giocatori per nome utente (public_profiles, ilike con % e _ protetti, esclusa la persona) e scrive i risultati in #sres.
+ * Sotto i 2 caratteri svuota; scarta la risposta se nel frattempo il testo è cambiato.
+ * @param {string} q testo cercato.
+ * @returns {Promise<void>}
+ */
 async function search(q){
  SO.q=q;q=q.trim();
  if(q.length<2){SO.found=null;$('sres')&&($('sres').innerHTML='');return;}
@@ -476,9 +647,20 @@ async function search(q){
  if($('sres'))$('sres').innerHTML=resHtml();
 }
 // messaggi per gli errori del server (hint dei trigger in 20261123090000_dextera_flotta.sql)
+/**
+ * Messaggi per gli hint del server della Flotta (trigger del file 20261123090000_dextera_flotta.sql).
+ * @type {Object<string,string>}
+ */
 const HINTS={dextera_codice:'Codice non valido: controllalo e riprova.',dextera_gia:'Sei già in questo equipaggio.',dextera_pieno:'Questo equipaggio è al completo (10 membri).',
  dextera_max_equipaggi:'Sei già in 3 equipaggi: è il massimo.',dextera_cambio:'Hai già cambiato casata in questa stagione.',dextera_bloccata:'La tua casata l\'ha decisa l\'amministratore: per ora non si cambia.',dextera_ambito:'Questa casata è di un\'altra galassia.',dextera_vice:'Il vice deve essere un membro (e servono almeno 3 membri).',
  dextera_capo:'Solo il capo nomina il vice.',dextera_sfide:'Troppe sfide oggi in questo equipaggio: riprova domani.'};
+/**
+ * Esegue un'azione sul server e la conferma: senza rete toast; errore tradotto con HINTS (o doppione 23505, file mancante); poi
+ * rilegge tutto con loadSocial e aggiorna i risultati della ricerca.
+ * @param {Function} f restituisce la promessa di supabase-js ({error}).
+ * @param {string} [okMsg] toast in caso di successo.
+ * @returns {Promise<boolean>} true se riuscita.
+ */
 async function act(f,okMsg){
  if(!online()){toast('Serve la connessione.');return false;}
  let ok=true;
@@ -489,6 +671,12 @@ async function act(f,okMsg){
  return ok;
 }
 // una sfida si gioca nella scheda Palestra, con la figura del suo corso; alla fine il risultato va in coda (flotta.js) e si torna qui
+/**
+ * Avvia una sfida d'equipaggio nella scheda Palestra con la figura del suo corso (NAV.useMod, startChallenge). Alla fine il risultato
+ * (0–5) va in coda in FL.F().ans e in SO.done, con «dextera-social» e save(); «Indietro» torna alla Flotta.
+ * @param {string} id id della sfida.
+ * @returns {void}
+ */
 function play(id){
  const fl=SO.fleet,ch=fl&&fl.ch.find(x=>x.id===id);if(!ch||!P.ready())return;
  const slots=P.slotsOf(ch.strutture);
@@ -500,16 +688,40 @@ function play(id){
  if(ok&&NAV.setTab)NAV.setTab('play');
 }
 // copertina caricata di un amico (solo con il file dei gruppi; resta in memoria finché la scheda è aperta)
+/**
+ * Scarica la copertina caricata di un amico (dextera_profili.copertina_img) in SO.cimg, solo con il file dei gruppi; ridisegna se la sua
+ * scheda è aperta.
+ * @param {string} id id dell'amico.
+ * @returns {Promise<void>}
+ */
 async function coverOf(id){
  if(!A.sb||!online()||G.GR.ok!==true||id in SO.cimg)return;
  const {data,error}=await A.sb.from('dextera_profili').select('copertina_img').eq('user_id',id).maybeSingle();
  if(error)return;SO.cimg[id]=data?.copertina_img||'';if(SO.card===id)renderSocial();
 }
+/**
+ * @param {string} t codice da copiare negli appunti (toast con il codice anche se la copia non riesce).
+ * @returns {Promise<void>}
+ */
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Codice copiato: '+t);}catch(e){toast('Codice: '+t);}}
 // gli id finiscono in un filtro di PostgREST: si accettano solo UUID, così un valore manomesso non cambia il filtro
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/**
+ * @param {string} a UUID.
+ * @param {string} b UUID.
+ * @returns {string} filtro .or() di PostgREST per l'amicizia tra a e b (i chiamanti controllano gli UUID).
+ */
 const pair=(a,b)=>`and(user_id.eq.${a},friend_id.eq.${b}),and(user_id.eq.${b},friend_id.eq.${a})`;
 const PLID=/^[a-z0-9-]{1,40}$/;
+/**
+ * Collega gli eventi della scheda Flotta al pannello (attivi solo con app.tab==='soc' e un account): clic (data-so: viste, amicizie su
+ * friendships, casate su constellation_members o dextera_casate, equipaggi su crews e crew_members, sfide su crew_challenges, copia
+ * e condivisione del codice, segnalazione della copertina), tastiera sulle righe di classifica, cambi (pianeta in S.set con save(),
+ * pianeta e obiettivo dell'equipaggio, strutture della sfida), invii dei moduli (crea equipaggio, entra con il codice) e ricerca con
+ * attesa. Gli id dei dataset si accettano solo se sono UUID.
+ * @param {HTMLElement} panel #panel.
+ * @returns {void}
+ */
 export function wireSocial(panel){
  panel.addEventListener('click',e=>{
   if(app.tab!=='soc')return;
@@ -574,6 +786,11 @@ export function wireSocial(panel){
 }
 // dopo l'accesso: si scaricano subito le richieste (per il pallino sulla scheda); uscendo si toglie tutto
 let lastUid=null;
+/**
+ * Da chiamare quando cambia l'account: con un account nuovo rilegge (loadSocial); uscendo svuota SO, «dextera-social» e i gruppi.
+ * Ridisegna se la scheda è aperta.
+ * @returns {void}
+ */
 export function socialAccountChanged(){
  const u=A.user&&A.user.id;
  if(u!==lastUid){lastUid=u;if(u&&A.sb)loadSocial();else navDot();}

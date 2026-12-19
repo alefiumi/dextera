@@ -263,7 +263,7 @@ Riepilogo dei controlli (tutti sul server):
 | Calendario, schede, reel, editor | `private.corso_classe`, `corso_galassia`, `corso_satellite`, `puo_galassia`, `puo_classe` (file `20270214…` e `20270222…`); hint `dextera_permesso_corso` |
 | Prodotti e offerte | trigger `private.offerta_prodotto_ok`: un'offerta usa solo prodotti di Dextera o del suo ente |
 | Registro delle risposte | `dextera_eventi_persona(p_user, p)` (`20270217090000_dextera_eventi_anon.sql`): con `p.ente` servono `leggi_studenti` nell'ente, che la persona sia membro, e solo eventi con `ente` = quell'ente |
-| Statistiche per quesito | `dextera_eventi_statistiche(p_ente, …)`: permesso `vedi` nell'ente, solo con almeno 5 persone |
+| Statistiche per quesito | `dextera_eventi_statistiche(p_ente, …)`: permesso `vedi` nell'ente, solo con almeno 5 persone; contano solo gli eventi dei membri dell'ente (il trigger di `dextera_eventi` azzera l'ente dei non membri, `20270302090000_dextera_eventi_ente_membri.sql`) |
 | Profili e classifiche | `interno.si_vedono` (mondi separati) |
 | Badge dell'ente | `dextera_ente_badge_*` (`20270121090000_dextera_ente_c2.sql`) |
 

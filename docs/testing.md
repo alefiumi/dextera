@@ -31,6 +31,7 @@ Requisiti: Node 20 o più (`./setup.sh --check`), Python 3 per il server delle p
 | `make test-unit` | `tests/unit/*.test.mjs` |
 | `make test-integration` | `tests/integration/*.test.mjs`, poi `test-edge` se c'è Deno |
 | `make test-contenuti` | `docs/pacchetti.test.mjs`, `docs/giochi-luiss/*.test.mjs` |
+| `make test-sql` | `tests/sql/*.test.mjs` (PGlite con tutte le migrazioni; si saltano senza `PGLITE_DIR`) |
 | `make test-edge` | `tests/integration/edge-errori.test.ts`, `supabase/functions/_shared/paypal.test.ts`, `_shared/satispay.test.ts` |
 | `make test-e2e` | `tests/e2e/pacchetto.e2e.mjs` (Chrome; `CHROME=percorso` per indicarlo) |
 | `make test-errors` | solo le prove della gestione degli errori |
@@ -74,8 +75,13 @@ Conseguenze:
 - le regole RLS e i permessi (il controllo vero della sicurezza) non hanno prove automatiche nel repository;
 - non c'è uno schema `auth` finto né un caricatore delle 110 migrazioni in PGlite nel repository.
 
-`TODO / DA VERIFICARE`: portare nel repository (es. `tests/sql/`) le prove PGlite con un caricatore comune delle
-migrazioni e lo schema `auth` finto, e (es. `tests/browser/`) l'impianto Chrome con il Supabase finto; aggiungere
+Primo passo fatto (19/12/2026): `tests/sql/carica.mjs` (schema `auth`, `storage` e ruoli finti, applica tutte le migrazioni
+in PGlite in circa 2 s; `come(db, uid, f)` esegue come un iscritto) e `tests/sql/eventi-ente.test.mjs` (isolamento fra
+enti nel registro delle risposte), lanciati da `make test-sql`. PGlite non è nel repository: `PGLITE_DIR=<cartella con
+node_modules/@electric-sql/pglite>` (per esempio `npm i @electric-sql/pglite` in una cartella fuori dal repository); senza,
+le prove si saltano.
+
+`TODO / DA VERIFICARE`: portare in `tests/sql/` le altre prove PGlite delle note delle sessioni, e (es. `tests/browser/`) l'impianto Chrome con il Supabase finto; aggiungere
 `@electric-sql/pglite` come dipendenza di sviluppo documentata (oggi non c'è `package.json`).
 
 ## 5. Test obbligatori

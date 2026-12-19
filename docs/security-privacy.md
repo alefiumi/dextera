@@ -80,7 +80,7 @@ Altre regole del database (da `CLAUDE.md`, «Privacy (GDPR) e sicurezza»):
 
 - `check` sulle colonne (regex di id, lunghezze, formati di immagine `data:image/…;base64`, domini DNS).
 - Trigger di pulizia e limiti: per esempio `dextera_eventi` (5000 righe al giorno, date non oltre 30 giorni, futuro →
-  adesso), `dextera_azioni` (400 in 24 ore), `dextera_notifiche` (200 dall'app in 24 ore), `dextera_visti` (3000 a testa).
+  adesso, `ente` azzerato se la persona non è in `dextera_ente_membri` di quell'ente: `20270302090000_dextera_eventi_ente_membri.sql`), `dextera_azioni` (400 in 24 ore), `dextera_notifiche` (200 dall'app in 24 ore), `dextera_visti` (3000 a testa).
 - Struttura del corso: `private.nodo_campi` (campi ammessi per tipo) e `private.nodo_valido` (controlli), riscritte da più
   file.
 - `private.senza_html(p)` (`20270211090000_dextera_schede.sql`): rifiuta `<` seguito da lettera, `/`, `!`, `?`.
@@ -255,7 +255,11 @@ Solo per **nome**, mai per valore. Si salvano tra i segreti delle Edge Functions
 
 1. Clickjacking: nessun `frame-ancestors` possibile con GitHub Pages; valutare un controllo in JavaScript nel gestionale.
 2. `http://localhost` ammesso da `corsHeaders()` anche in produzione.
-3. `dextera_eventi.ente` scritto dal client: le statistiche per ente possono ricevere eventi etichettati da non membri.
+3. ~~`dextera_eventi.ente` scritto dal client: le statistiche per ente possono ricevere eventi etichettati da non membri.~~
+   Corretto (19/12/2026) da `20270302090000_dextera_eventi_ente_membri.sql`: il trigger azzera l'ente dei non membri, una
+   pulizia una volta lo toglie agli eventi già salvati (anche agli anonimi, non più riconducibili), e
+   `dextera_eventi_statistiche` conta gli eventi personali solo di chi è oggi membro dell'ente. Prova:
+   `tests/sql/eventi-ente.test.mjs` (`make test-sql`). TODO / DA VERIFICARE: file da applicare sul server dopo la pubblicazione.
 4. Nessun limite di tentativi su `dextera_ente_entra` (codice dell'ente).
 5. Sui domini degli enti intestazioni HTTP, certificato e aggiornamento della copia dipendono dal provider.
 6. PayPal e Satispay mai provati con i servizi veri.

@@ -289,8 +289,8 @@ Le schede di «Leggi e guarda» sono campi `leggi`/`strategia` delle righe di `n
 
 | Tabella | Scopo | Chiave | Relazioni | Chi legge/scrive | File |
 |---|---|---|---|---|---|
-| `dextera_eventi` | registro di risposte e azioni (formato vicino a xAPI) | `id` (dal telefono) | → `auth.users` (cascade, ma prima il trigger anonimizza) | proprie: solo select e insert; max 5000 al giorno; non più vecchie di 30 giorni | `20270216090000_dextera_eventi.sql` |
-| `dextera_eventi_anon` | eventi anonimi (anon_id, solo giorno, testi tolti) | `id` | — | funzioni (`dextera_eventi_statistiche`, almeno 5 persone) | `20270217090000_dextera_eventi_anon.sql` |
+| `dextera_eventi` | registro di risposte e azioni (formato vicino a xAPI) | `id` (dal telefono) | → `auth.users` (cascade, ma prima il trigger anonimizza) | proprie: solo select e insert; max 5000 al giorno; non più vecchie di 30 giorni; `ente` azzerato dal trigger se la persona non è membro di quell'ente | `20270216090000_dextera_eventi.sql`, `20270302090000_dextera_eventi_ente_membri.sql` |
+| `dextera_eventi_anon` | eventi anonimi (anon_id, solo giorno, testi tolti) | `id` | — | funzioni (`dextera_eventi_statistiche`, almeno 5 persone; per un ente: eventi personali solo dei membri di oggi più gli anonimi con quell'ente) | `20270217090000_dextera_eventi_anon.sql`, `20270302090000_dextera_eventi_ente_membri.sql` |
 
 Totale: **99 tabelle** create dai file (97 in `public`, 2 in `private`).
 
@@ -379,7 +379,7 @@ TODO / DA VERIFICARE: che tutti i job esistano davvero sul server (`select jobna
 | `fleet_days` | si accettano solo gli ultimi 35 giorni | `20261123…` |
 | `dextera_azioni` | 7 giorni, max 400 in 24 ore | `20261208…` |
 | `dextera_dispositivi` / `dextera_uso` | 400 / 800 giorni | `20261211…` |
-| `dextera_eventi` | non più vecchi di 30 giorni all'invio; max 5000 al giorno | `20270216…` |
+| `dextera_eventi` | non più vecchi di 30 giorni all'invio; max 5000 al giorno; `ente` solo dei membri | `20270216…`, `20270302…` |
 | `dextera_visti` | max 3000 righe a testa | `20270215…` |
 | Attestati | restano verificabili dopo la cancellazione dell'account (`user_id` null) | `20261216…` |
 
@@ -472,6 +472,10 @@ Generato da `ls supabase/migrations/`. Le date nel nome sono l'ordine di applica
 **Editor delle galassie e dei tipi di contenuto, giochi LUISS**
 - `20270221_editor_copie` · `20270222_editor_galassie` · `20270223_editor_conf` · `20270224_editor_tipi` ·
   `20270225_quesiti_campi` · `20270226_satellite_attivita` · `20270227_giochi_luiss`
+
+**Pannello, negozio e correzioni**
+- `20270228_pannello` · `20270301_negozio` · `20270302_eventi_ente_membri` (l'ente degli eventi solo per i membri; da applicare
+  dopo `20270216` e `20270217`)
 
 (Nei nomi abbreviati qui sopra manca `090000_dextera`: il nome vero è per esempio `20261121090000_dextera_percorso.sql`.)
 

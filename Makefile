@@ -5,18 +5,19 @@
 #   make test-errors       solo le prove della gestione degli errori (unità + integrazione + e2e)
 #   make test-contenuti    prove dei motori dei giochi e del validatore dei pacchetti (docs/)
 #   make test-edge         Edge Functions (Deno)
+#   make test-sql          prove SQL e RLS con PGlite (si saltano se PGlite manca: PGLITE_DIR=<cartella con node_modules>)
 #   make test-e2e          end-to-end nel browser (Chrome headless; senza Chrome si salta)
 NODE  ?= node
 DENO  ?= deno
 NODETEST = $(NODE) --no-warnings --test
 
-.PHONY: test test-unit test-integration test-errors test-contenuti test-edge test-e2e help
+.PHONY: test test-unit test-integration test-errors test-contenuti test-edge test-sql test-e2e help
 .DEFAULT_GOAL := help
 
 help:
 	@sed -n 's/^#   //p' Makefile
 
-test: test-unit test-integration test-contenuti test-e2e
+test: test-unit test-integration test-contenuti test-sql test-e2e
 	@echo "✅ Tutte le prove passate"
 
 test-unit:
@@ -33,6 +34,9 @@ test-errors:
 
 test-contenuti:
 	$(NODETEST) docs/pacchetti.test.mjs docs/giochi-luiss/*.test.mjs
+
+test-sql:
+	$(NODETEST) tests/sql/*.test.mjs
 
 test-edge:
 	$(DENO) test -q tests/integration/edge-errori.test.ts supabase/functions/_shared/paypal.test.ts supabase/functions/_shared/satispay.test.ts

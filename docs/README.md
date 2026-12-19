@@ -26,6 +26,7 @@ Ciò che non è ancora fatto o non si è potuto verificare è segnato **`TODO / 
 |---|---|
 | [`errori.md`](errori.md) e [`errori.schema.json`](errori.schema.json) | Gestione centralizzata degli errori: codici, contratto, componente |
 | [`pacchetti.md`](pacchetti.md) | Pacchetti di contenuto: formato, motori, modelli 3D, giochi HTML, pagamento |
+| [`negozio/stripe-scambio.md`](negozio/stripe-scambio.md) | Scambio di prodotti tra Dextera ed enti con Stripe Connect (fase 3 del negozio): controllo tecnico, nessun codice |
 | [`universo.md`](universo.md) | Catalogo delle galassie e commercializzazione per ente (rilasci e decisioni) |
 | [`dex/`](dex/) | DEX e DexAtlante: identità, fasi, battute, gestionale |
 | [`giochi-luiss/`](giochi-luiss/) | Piano e prove dei giochi del percorso LUISS |

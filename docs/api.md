@@ -363,6 +363,7 @@ Chiamate con `fetch` e la chiave pubblica (o `sb.rpc` da ospite), con timeout br
 | `dextera_acquista`, `dextera_acquisti` | `js/acquisti.js` | acquisto immediato e stato degli acquisti |
 | `dextera_miei_documenti` | `js/documenti.js` | documenti richiesti e attestati |
 | `dextera_mio_calendario` | `js/calendario.js` | lezioni dal vivo delle proprie classi (link solo nella finestra di tempo) |
+| `dextera_mie_regole_corso` | `js/calendario.js` | `{regole: {<galassia>: {sblocco: 'data'|'avanzamento', frequenza}}}` dalle proprie offerte (iscrizioni attive o sospese) e classi; più fonti: vince `data`, frequenza se una la chiede (v0.272.0, `20270303…sblocco_offerta`) |
 | `dextera_miei_corsi_sbloccati` | `js/sblocchi.js` | sistemi a pagamento sbloccati |
 | `dextera_miei_percorsi` | `js/enti.js` | galassie visibili per gli enti (anche anon secondo i grant) |
 | `dextera_ente_entra`, `dextera_ente_esci`, `dextera_ente_privacy_letta` | `js/enti.js` | ingresso in un ente, uscita, informativa letta |
@@ -391,6 +392,8 @@ Chiamate con `fetch` e la chiave pubblica (o `sb.rpc` da ospite), con timeout br
 | `dextera_enti_staff_miei` | enti in cui si lavora | staff ente |
 | `dextera_classi_docente`, `dextera_classe`, `dextera_classe_togli` | «Le mie classi» del docente | docente, admin |
 | `dextera_editor_conf` | impostazioni dell'editor delle galassie | iscritto |
+| `dextera_regole_sblocco`, `dextera_regole_sblocco_salva` | «Come si aprono i satelliti» di un'offerta o di una classe (`sblocco`, `frequenza`; classe: null = come l'offerta), registro `sblocco` (v0.272.0) | offerta/classe di Dextera: segreteria e amministratori; dell'ente: `ente_puo(ente,'pagamenti')` per l'offerta, `'classi'` per la classe |
+| `dextera_admin_regole_corso` | regole di più persone per le proposte di 🏅 Attestati (frequenza «Non richiesta») | segreteria, admin |
 | `dextera_eventi_persona`, `dextera_eventi_statistiche` | registro delle risposte di una persona; statistiche per domanda | admin, segreteria, staff ente con `leggi_studenti` |
 | `dextera_archivio`, `dextera_archivio_ripristina`, `dextera_cestino_metti`, `_ripristina`, `_elimina`, `_struttura`, `dextera_cestino_giorni_salva` | archivio e cestino (`giorni_salva`: super) | admin, staff ente (DA VERIFICARE il dettaglio) |
 

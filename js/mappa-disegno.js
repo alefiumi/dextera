@@ -78,7 +78,7 @@ export function planetBody(pl,x,y,r){
 export const glowTxt=g=>g.st==='corso'?`${D.PSTATI.corso} · ${Math.round(g.p*100)}%`:D.PSTATI[g.st];
 export const sun=(x,y,r,c)=>{const i=sunIdx(c);return `<circle cx="${x}" cy="${y}" r="${r*1.9}" fill="url(#ghs${i})"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gsun${i})"/>`;};
 // v0.242.0: giorno di apertura in breve (calendario)
-export const shortTxt=t=>Number.isFinite(t)?D.apreTxt(t).replace(/ alle .*/,''):'quando sarà fissata la data';
+export const shortTxt=t=>Number.isFinite(t)?D.apreTxt(t).replace(/ alle .*/,''):D.avanzamento?.()?'dopo il satellite prima':'quando sarà fissata la data'; // v0.272.0
 // lune intorno a un pianeta nel sistema: una per satellite, nel colore del suo stato, con il nome (si vede ingrandendo) e toccabili
 // quando la mappa è ingrandita (class mo, data-z: con Tab la mappa ingrandisce su di loro)
 export function moons(x,y,ss,rr,a0,g){
@@ -231,7 +231,7 @@ export function planetSvg(pl,g,selSat){
  const cx=W/2,cy=Math.round(16-top),H=Math.round(bot-top+32),pos=p0.map(([x,y])=>[+(x+cx).toFixed(1),+(y+cy).toFixed(1)]);
  const links=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(shared(L[i],L[j]))links.push(`<line x1="${pos[i][0]}" y1="${pos[i][1]}" x2="${pos[j][0]}" y2="${pos[j][1]}" class="link"/>`);
  const bodies=L.map((s,i)=>{const [x,y]=pos[i],st=D.look(s),done=D.passi(s).filter(D.stepDone).length,tot=D.passi(s).length,lx=Math.min(W-58,Math.max(58,x)),nl=lines(s.nome,15).length,sc=D.satCal(s);
-  return `<a href="#" data-p="sat" data-id="${esc(s.id)}" data-deep="20" role="button"${s===selSat?' aria-current="true"':''} aria-label="${esc(s.nome)}: ${sc?`chiuso, si apre ${esc(D.apreTxt(sc))}`:`${D.STATI[st]}, ${D.senzaAccesi?`${tot} passi`:`${done} passi fatti su ${tot}`}`}${s===g.sat?', consigliato':''}">
+  return `<a href="#" data-p="sat" data-id="${esc(s.id)}" data-deep="20" role="button"${s===selSat?' aria-current="true"':''} aria-label="${esc(s.nome)}: ${sc?`chiuso, si apre ${esc(D.apreTxt(sc,s))}`:`${D.STATI[st]}, ${D.senzaAccesi?`${tot} passi`:`${done} passi fatti su ${tot}`}`}${s===g.sat?', consigliato':''}">
    <circle cx="${x}" cy="${y}" r="30" class="hit"/>${satBody(st,x,y,19,s===selSat)}${s===g.sat?`<text x="${x+16}" y="${y-15}" class="star" aria-hidden="true">★</text>`:''}
    ${sc?`<text x="${x}" y="${y+6}" text-anchor="middle" class="calk" aria-hidden="true">🔒</text>`:''}${svgText(lx,y+38,s.nome,'lab',15,15)}<text x="${lx}" y="${y+38+15*nl}" text-anchor="middle" class="wd">${sc?`Si apre ${shortTxt(sc)}`:`${D.STATI[st]} · ${D.senzaAccesi?`${tot} passi`:`${done}/${tot}`}`}</text></a>${passiOrb(s,x,y)}`;}).join('');
  const si=L.indexOf(selSat);mapFocus=si>=0?pos[si]:null;

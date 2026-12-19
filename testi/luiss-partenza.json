@@ -865,19 +865,19 @@
      "valore": [
       "almeno una sera dopo cena non ho camminato per un'ora",
       "non cammino mai dopo cena",
-      "almeno una sera ho camminato per due ore",
-      "cammino solo la mattina"
+      "almeno una sera dopo cena ho camminato per un'ora",
+      "la maggior parte delle sere dopo cena non cammino per un'ora"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "La negazione di «tutte» è «almeno una sera non».",
+     "valore": "La negazione di «tutte» è «almeno una sera non». Che qualche sera abbia camminato, o che non l'abbia fatto la maggior parte delle sere, è possibile ma non sicuro.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Negare «tutte» con «nessuna».",
+     "valore": "Negare «tutte» con «nessuna» o con «la maggior parte non», oppure scegliere ciò che resta possibile (qualche sera ho camminato) ma non è garantito.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1321,8 +1321,8 @@
     "opzioni": {
      "valore": [
       "Luca ha il biglietto",
-      "Luca avrebbe potuto entrare anche senza biglietto",
-      "Luca è un abbonato",
+      "Luca ha comprato il biglietto all'ingresso",
+      "chi non è entrato in sala non ha il biglietto",
       "chiunque abbia il biglietto entra in sala"
      ],
      "fonte": "AI",
@@ -1334,7 +1334,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Invertire la condizione.",
+     "valore": "Invertire la condizione («chiunque abbia il biglietto entra», «chi non è entrato non ha il biglietto») o aggiungere un dettaglio non dedotto (dove ha comprato il biglietto).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1819,7 +1819,7 @@
       "72 cm²",
       "36 cm²",
       "81 cm²",
-      "54 cm²"
+      "288 cm²"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -1830,7 +1830,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Usare il perimetro come somma di due lati invece che di quattro.",
+     "valore": "288 = usare il perimetro come somma di due soli lati (b + h = 36); 81 = trattarlo come un quadrato di lato 9; 36 = confondere perimetro e area.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1989,7 +1989,7 @@
       "pittore",
       "colore",
       "tela",
-      "museo"
+      "quadro"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -2000,7 +2000,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Scegliere un termine associato ma con relazione diversa (tela, colore).",
+     "valore": "Scegliere un termine associato ma con relazione diversa: il materiale (colore), il supporto (tela), il prodotto (quadro).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2159,20 +2159,20 @@
     "opzioni": {
      "valore": [
       "un maggiore contatto degli assegnatari con i vicini",
-      "l'obbligo per tutti i cittadini di coltivare un appezzamento",
-      "l'eliminazione della necessità di regole di gestione",
+      "una maggiore partecipazione degli assegnatari alle decisioni del comune",
+      "risultati positivi ovunque, a prescindere dalle regole di gestione",
       "una riduzione del prezzo degli ortaggi nei mercati"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il brano cita la maggiore conoscenza dei vicini. Le altre opzioni non compaiono o contraddicono il testo.",
+     "valore": "Il brano cita la maggiore conoscenza dei vicini. Della partecipazione alle decisioni del comune e dei prezzi non parla; e dice che i risultati dipendono dalle regole di gestione, non che arrivano ovunque.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Scegliere un'opzione plausibile ma non scritta.",
+     "valore": "Scegliere un effetto plausibile ma non scritto (decisioni del comune, prezzi nei mercati) o generalizzare un risultato che il brano lega alle regole di gestione.",
      "fonte": "AI",
      "stato": "da verificare"
     }

@@ -10,6 +10,52 @@ Specifica (regole e numeri): documento «Dextera – Specifica per il codice»
 (https://claude.ai/artifact/1Zvq6SfQgEcVYbm3P7N5wC); motivazioni: https://claude.ai/artifact/8Jq6iojKUaU2JxDw6Hp57x.
 Dove questo file e la specifica differiscono, vale la specifica.
 
+## Regole di ingegneria, documentazione e test (obbligatorie per ogni modifica, dal 19/12/2026)
+Valgono per ogni sessione e ogni modifica, insieme alle regole già scritte in questo file (versioni in `sw.js`, prefisso `dextera-`,
+SQL applicato dall'autore dopo la pubblicazione, niente segreti). Documentazione tecnica: [`docs/README.md`](docs/README.md).
+
+**Strumenti reali del repository** (controllati il 19/12/2026): sito statico, moduli ES senza framework né build, niente
+`package.json`. Edge Functions in Deno (`supabase/functions/`), migrazioni SQL in `supabase/migrations/`. Prove: `make test`
+(unità, integrazione, contenuti, e2e), `make test-unit`, `make test-integration` (più Deno se c'è), `make test-contenuti`,
+`make test-edge` (Deno), `make test-e2e` (Chrome headless, si salta se manca), `make test-errors`; Node 20+. Prove delle RLS con
+PGlite e prove di pagina con Chrome headless: oggi nelle note delle sessioni, non nel repository. **Non ci sono** lint, typecheck
+né CI (nessun `.github/`): il controllo minimo della sintassi è `node --check <file>.js` (per i moduli ES:
+`node --input-type=module --check < file.js`) e `deno check` per le Edge Functions dove Deno c'è.
+
+1. **Docblock nel codice.** Ogni funzione, metodo, classe, handler (eventi, API, Edge Function) e schema pubblico (formato di un
+   JSON, contratto di una RPC) **creato o modificato** ha un docblock JSDoc/TSDoc che dice:
+   - scopo e invarianti (cosa resta sempre vero);
+   - `@param` con tipo e vincoli (formato, intervallo, nullo ammesso);
+   - `@returns` (anche `Promise<…>` e la forma dell'oggetto);
+   - `@throws` ed **effetti collaterali**: scritture su localStorage/Cache Storage, chiamate a Supabase (tabella o RPC), scritture
+     sul database, chiamate esterne (Stripe, PayPal, Satispay, YouTube…), eventi del DOM, XP, padronanza, badge, notifiche.
+   Niente commenti ovvi («incrementa i»). Se cambiano firma o logica, il docblock si aggiorna **nello stesso commit**. Nei file SQL
+   ogni funzione nuova ha un commento in testa con lo stesso contenuto (chi può chiamarla, controlli, tabelle scritte, hint d'errore).
+2. **Documentazione in `docs/` (Docs-as-Code)**, aggiornata nella stessa modifica quando cambiano:
+   - enti, domini propri, marchio per ente → `docs/multi-tenancy-domains.md`;
+   - schema del database, migrazioni, RLS, `pg_cron` → `docs/database.md`;
+   - Edge Functions, RPC usate dall'app, webhook, autenticazione → `docs/api.md`;
+   - XP, livelli, serie, padronanza, badge, casate, classifiche → `docs/gamification.md`;
+   - decisioni architetturali → un ADR in `docs/adr/YYYY-MM-DD-titolo.md` (modello `docs/adr/0001-template.md`);
+   - architettura, sicurezza, test, operazioni → `docs/architecture.md`, `docs/security-privacy.md`, `docs/testing.md`,
+     `docs/operations-runbook.md`.
+   Ciò che non è ancora fatto o non si è potuto verificare si scrive **`TODO / DA VERIFICARE`**, mai come fatto. I documenti di
+   dettaglio che ci sono già (`docs/errori.md`, `docs/pacchetti.md`, `docs/universo.md`, `docs/dex/`) si collegano e si aggiornano,
+   non si riscrivono altrove. Questo file resta il diario dello stato; `docs/` descrive come funziona il sistema oggi.
+3. **Test obbligatori**, con i comandi qui sopra:
+   - ogni logica nuova ha una prova (unità, integrazione o e2e) e ogni bug corretto una prova di regressione che fallisce sul codice
+     di prima;
+   - prove esplicite, quando la modifica li tocca, su: **isolamento fra enti** (nessun dato di un ente visibile o scrivibile da un
+     altro ente o da Dextera senza permesso: RLS e funzioni `security definer`), **risoluzione dei domini propri** con il ritorno a
+     Dextera (dominio sconosciuto, ente archiviato, rete assente), **permessi per ruolo** (super, amministratore, segreteria,
+     referente, amministrazione, LDM, collaboratore, docente, studente, anonimo);
+   - una prova nuova che si può lanciare qui va in `tests/` ed entra in un target del `Makefile`; quelle che vogliono il database
+     (PGlite) o il browser si scrivono in modo che si possano rilanciare e si dice dove sono.
+4. **Chiusura di ogni task**: lanciare le verifiche pertinenti (`make test` e le prove della parte toccata; `node --check` sui file
+   JS cambiati) e chiudere con un riepilogo compatto: file modificati e docblock scritti o aggiornati, file di `docs/` aggiornati,
+   prove aggiunte ed eseguite con l'esito, rischi residui (cose non provate: telefono vero, Stripe/PayPal/Satispay veri, SQL non
+   ancora applicato).
+
 ## Dove eravamo rimasti (aggiornato il 18/12/2026; ricordarlo all'autore quando si riprende il lavoro)
 Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-aba/piano-codice.md`): fasi 1–10 su main (v0.225.0–v0.234.0), fase 12 di chiusura come v0.235.0 (informativa del 18/12/2026, `PRIVACY_V='2026-12-18'`: tutti riaccettano al primo accesso) e **fase 11 come v0.236.0** (simulazione 1, simulazione 2 e prova finale composte con i quesiti già approvati, perché la revisione pedagogica non ha scritto prove a parte: l'autore ha detto «la revisione va bene, procedi»; da rileggere). **Dopo** (stesso giorno, chiesto dall'autore dopo aver importato la galassia): piano `docs/corso-standard-aba/piano-gamification-tracciamento.md` approvato, fasi G1–G5 (registro di ogni risposta e azione, anonimizzazione dopo 1 anno di inattività, badge di base degli enti, badge e titoli del corso nel file d'importazione, domande Likert e aperte). **G1 fatta come v0.237.0** (SQL `20270216090000_dextera_eventi.sql` da applicare dopo la pubblicazione; informativa «18/12/2026, seconda revisione», `PRIVACY_V='2026-12-18.2'`: tutti riaccettano). **G2 fatta come v0.238.0** (SQL `20270217090000_dextera_eventi_anon.sql`, da applicare dopo quello della G1: anonimizzazione dopo 1 anno, risposte una per una nel gestionale, statistiche per domanda). **G3 fatta come v0.239.0** (SQL `20270218090000_dextera_badge_tipi.sql`: tipi di traguardo nuovi e «🏅 Aggiungi i badge di base» nei badge dell'ente). **G4 fatta come v0.240.0** (SQL `20270219090000_dextera_badge_parametro.sql`: badge con il parametro; i 12 badge e titoli del corso e i 14 di base sono nel file d'importazione della galassia). **G5 fatta come v0.241.0** (SQL `20270220090000_dextera_domande_likert.sql`: domande Likert e aperte dopo i video, nei reel e come scheda a sé). Piano G1–G5 chiuso. **Editor delle galassie** (chiesto dall'autore il 18/12/2026, piano E1–E6 approvato): E1 fatta come v0.242.0, E2 come v0.243.0, E2b come v0.244.0 (SQL `20270221090000_dextera_editor_copie.sql` da applicare dopo la pubblicazione), E3 come v0.245.0, E4 come v0.246.0, E5 come v0.247.0, E6 come v0.248.0, piano chiuso (online v0.248.0, i tre file SQL applicati dall'autore il 18/12/2026; vedi la sezione «Editor delle galassie»). **Editor dei tipi di contenuto** (chiesto dall'autore il 18/12/2026, piano T1–T9 approvato): T1–T9 fatte come v0.249.0–v0.257.0,
 piano chiuso, online (push del 18/12/2026, v0.257.0); i tre file SQL `20270224090000_dextera_editor_tipi.sql` (T4),

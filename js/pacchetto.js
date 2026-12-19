@@ -41,10 +41,22 @@ const PATH=/^[a-z0-9][a-z0-9_-]{0,60}(\/[a-z0-9][a-z0-9_-]{0,60}){0,3}\.(webp|pn
 const SHA=/^[0-9a-f]{64}$/,COL=/^#[0-9a-f]{6}$/i;
 // nome della parte senza il lato (.r destro, .l sinistro), come baseOf nell'atlante
 export const baseParte=n=>String(n).replace(/\.[rl]$/,'');
+/**
+ * @param {string} t nome qualsiasi
+ * @returns {string} minuscole, cifre e trattini (niente trattini ai bordi): usato per le chiavi delle parti del modello (parteId)
+ */
 export const slugParte=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const str=(v,min,max)=>typeof v==='string'&&v.trim().length>=min&&v.length<=max;
 const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+/**
+ * @param {*} v valore da controllare
+ * @returns {boolean} true se è una stringa di versione valida per i pacchetti (espressione VER)
+ */
 export const verOk=v=>typeof v==='string'&&VER.test(v);
+/**
+ * @param {*} v valore da controllare
+ * @returns {boolean} true se è un id di pacchetto valido (espressione ID)
+ */
 export const idOk=v=>typeof v==='string'&&ID.test(v);
 // confronto di versioni «1.2.3» (anche app «0.154.0» o «v0.154.0»): <0, 0, >0
 export function cmpVer(a,b){
@@ -77,6 +89,10 @@ export const ANCORE=['corpo','scena'];
 // ambiti (materie) dei pacchetti: raggruppano i contenuti e scelgono dove si guardano i modelli. Solo l'anatomia ha il corpo; negli altri
 // ambiti i modelli sono sempre «a sé» e si aprono nel Laboratorio (DexAtlante senza corpo). Per aggiungerne uno basta una riga qui.
 export const AMBITI={anatomia:{n:'Anatomia',ic:'🦴'},biologia:{n:'Biologia',ic:'🧬'},elettronica:{n:'Elettronica',ic:'🔌'},economia:{n:'Economia',ic:'📈'},matematica:{n:'Matematica',ic:'📐'}};
+/**
+ * @param {object} m manifesto del pacchetto
+ * @returns {string} ambito del manifesto se è fra quelli di AMBITI, altrimenti 'anatomia'
+ */
 export const ambitoDi=m=>m&&AMBITI[m.ambito]?m.ambito:'anatomia';
 // dove sta il modello: dato nel manifesto, altrimenti corpo per l'anatomia e scena per gli altri ambiti
 export const ancoraDi=m=>m&&m.modello&&ANCORE.includes(m.modello.ancora)?m.modello.ancora:ambitoDi(m)==='anatomia'?'corpo':'scena';

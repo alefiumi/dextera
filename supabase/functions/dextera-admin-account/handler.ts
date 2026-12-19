@@ -8,10 +8,22 @@
 // rpc e corsHeaders sono le stesse funzioni del pagamento online.
 import { corsHeaders, rpc, type Env } from '../_shared/stripe.ts';
 
+/**
+ * Edge Function `dextera-admin-account`: crea account dal gestionale (vedi il commento di testa).
+ * Autenticazione: token dell'utente («Verify JWT» acceso); il permesso lo decide il database, la chiave di servizio serve solo
+ * per l'API di amministrazione di Supabase Auth e non esce mai dalla funzione.
+ * @module
+ */
 const APP = 'https://alefiumi.github.io/dextera/';
 
 // password temporanea: 12 caratteri senza quelli che si confondono (0 O 1 l I), con almeno una minuscola, una maiuscola e una cifra
 const ALFA = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+/**
+ * Genera la password temporanea dei nuovi account.
+ * Invarianti: solo caratteri di `ALFA`, scelti senza distorsione (byte ≥ 228 scartati), almeno una minuscola, una maiuscola e una cifra.
+ * @param n Lunghezza (predefinita 12).
+ * @returns La password; si mostra una sola volta nel gestionale, non si salva da nessuna parte.
+ */
 export function tempPassword(n = 12): string {
   for (;;) {
     const b = crypto.getRandomValues(new Uint8Array(n * 2));
@@ -21,6 +33,23 @@ export function tempPassword(n = 12): string {
   }
 }
 
+/**
+ * Handler HTTP: `POST` con corpo `{email, ruolo: studente|docente|revisore|segreteria|admin, modo: password|invito}`; `OPTIONS` per CORS.
+ * Autenticazione: `Authorization: Bearer <token dell'utente>` (segreteria con la verifica in due passaggi o amministratore;
+ * i ruoli dello staff solo per amministratori e super, controllati da `dextera_admin_account_prepara`).
+ * @param req Richiesta HTTP.
+ * @param env Lettore dei segreti: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, facoltativo `APP_URL` (solo per nome).
+ * @param fetchFn `fetch` da usare (iniettabile nelle prove).
+ * @returns Response JSON con `Cache-Control: no-store`:
+ *   200 `{id, password?}` (account nuovo; password solo nel modo «password»), 200 `{id, gia: true[, cancellato: true]}` (email già registrata);
+ *   errori `{errore: hint}`: 405 `metodo`, 401 `dextera_accesso` o token rifiutato, 403 hint del database (permesso, email, limite),
+ *   501 `dextera_account_sql` (file SQL mancante), 409 `dextera_account_esiste`, 429 `dextera_account_email_limite`,
+ *   400 `dextera_account_smtp` / `dextera_account_email`, 502 `dextera_account_auth`.
+ * Effetti collaterali: RPC `dextera_admin_account_prepara` e `dextera_admin_account_creato` (registro) con il token di chi chiama;
+ *   `POST /auth/v1/admin/users` (email confermata, metadati `dx_cambia_pw`) oppure `POST /auth/v1/invite` (Supabase manda l'email
+ *   d'invito) con la chiave di servizio. Un errore del registro si scrive nei log e non cambia la risposta.
+ * @throws Errori di rete di `fetchFn` (li trasforma in 500 `conErrori` di index.ts).
+ */
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
   const app = env('APP_URL') || APP;
   const cors = corsHeaders(req.headers.get('origin'), app);

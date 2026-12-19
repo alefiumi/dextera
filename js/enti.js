@@ -22,11 +22,23 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const missing=e=>e&&(e.code==='PGRST202'||e.code==='42883'||/could not find the function/i.test(e.message||''));
 // uid: di chi sono i dati; t: quando sono arrivati dal server (0 = mai); pend: codice del link in attesa dell'accesso; info: {nome, percorsi} del link
+/**
+ * Stato condiviso degli enti per l'account collegato, letto all'avvio da localStorage «dextera-enti».
+ * Campi: uid (proprietario dei dati), perc (galassie riservate visibili), tutti (staff di Dextera), solo (galassie dell'ente dal server
+ * o null), vetr (vetrina), enti ([{id, nome, percorsi, valido, marchio, vista}]), t (ms dell'ultima lettura, 0 = mai), pend/info (codice
+ * del link d'ingresso in attesa e i suoi dati), dom (ente del dominio), missing (funzioni assenti sul server), err/msg/busy (stato per la UI),
+ * badge (badge degli enti), priv ({ente: informativa}).
+ * @type {Object}
+ */
 export const EN={uid:null,perc:[],tutti:false,solo:null,vetr:[],enti:[],t:0,pend:null,info:null,dom:null,missing:false,err:'',msg:'',busy:false,badge:[],priv:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
  EN.uid=o.uid||null;EN.perc=Array.isArray(o.perc)?o.perc:[];EN.tutti=!!o.tutti;EN.solo=Array.isArray(o.solo)?o.solo:null;EN.vetr=Array.isArray(o.vetr)?o.vetr:[];EN.enti=Array.isArray(o.enti)?o.enti:[];EN.t=+o.t||0;
  EN.pend=/^[A-Z0-9]{8}$/.test(o.pend||'')?o.pend:null;EN.info=o.info&&typeof o.info==='object'?o.info:null;EN.dom=o.dom&&typeof o.dom==='object'?o.dom:null;
  EN.badge=Array.isArray(o.badge)?o.badge:[];EN.priv=o.priv&&typeof o.priv==='object'?o.priv:{};}}catch(e){}
+/**
+ * Salva in localStorage «dextera-enti» la parte persistente di EN (non err, msg, busy, missing). Errori di quota ignorati.
+ * @returns {void}
+ */
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:EN.uid,perc:EN.perc,tutti:EN.tutti,solo:EN.solo,vetr:EN.vetr,enti:EN.enti,t:EN.t,pend:EN.pend,info:EN.info,dom:EN.dom,badge:EN.badge,priv:EN.priv}));}catch(e){}};
 // link d'ingresso: ?ente=<codice>. Si legge una volta all'avvio e si toglie dall'indirizzo.
 {
@@ -38,8 +50,17 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:EN.uid,perc:EN
 }
 const uid=()=>A.user?.id||null;
 // chi è collegato può vedere il percorso riservato?
+/**
+ * @param {string} pid id della galassia (percorso).
+ * @returns {boolean} true se i dati di EN sono dell'utente collegato e la galassia è visibile (staff o in EN.perc).
+ */
 export const vedoRiservato=pid=>EN.uid===uid()&&!!uid()&&(EN.tutti||EN.perc.includes(pid));
 // il percorso riservato va tolto a chi l'aveva scelto? solo se i dati del server sono di questo account (offline e all'avvio si tiene)
+/**
+ * @param {string} pid id della galassia riservata scelta.
+ * @returns {boolean} true solo con dati del server di questo account (EN.t>0, funzioni presenti, non staff) e galassia non visibile:
+ * allora la scelta va tolta. Offline o all'avvio resta false.
+ */
 export const riservatoNo=pid=>!!uid()&&EN.uid===uid()&&EN.t>0&&!EN.missing&&!EN.tutti&&!EN.perc.includes(pid);
 /* v0.181.0: galassie dell'ente (scelte dell'autore del 15/12/2026). null = nessun filtro, altrimenti gli id delle sole galassie da offrire:
    - staff di Dextera (amministratori, segreteria, docenti: «tutti»): sempre tutto;
@@ -54,6 +75,12 @@ export const riservatoNo=pid=>!!uid()&&EN.uid===uid()&&EN.t>0&&!EN.missing&&!EN.
    - sull'indirizzo generale, per membri e staff di enti validi: «solo» e «vetrina» del server (galassie degli enti più le gratuite;
      col server di prima si ricavano dagli enti di cui si è membri). Si ricorda in dextera-enti: vale offline. */
 const vistaDi=e=>e&&typeof e.vista==='object'&&e.vista?e.vista:{};
+/**
+ * Galassie offerte dall'ente (regole nei commenti sopra e dentro).
+ * @returns {null|{aperte:string[], come:string[], vetrina:string[], testi:Object<string,Object>}} null = nessun filtro (catalogo di Dextera
+ * o staff con «tutti»); altrimenti id delle galassie aperte, di quelle che seguono il catalogo di Dextera, della vetrina e i testi dell'ente
+ * (posizione e descrizione per galassia). Nessun effetto collaterale.
+ */
 export function vistaEnte(){
  const mio=!!uid()&&EN.uid===uid();
  if(mio&&EN.tutti)return null;
@@ -76,11 +103,22 @@ export function vistaEnte(){
  return aperte.length||vetrina.length?{aperte,come:[],vetrina,testi}:null;
 }
 // galassie da offrire (null = nessun filtro): quelle aperte della vista dell'ente
+/**
+ * @returns {string[]|null} unione di aperte e come di vistaEnte(); null = nessun filtro.
+ */
 export const galassieEnte=()=>{const V=vistaEnte();return V?[...V.aperte,...V.come]:null;};
 
+/**
+ * Agganci passati da main.js con startEnti/setEntiRedraw: cambiato (galassie offerte cambiate), entrato(dati dell'ente),
+ * redraw (ridisegno), percorso() (id della galassia aperta o null).
+ */
 let H={cambiato:()=>{},entrato:()=>{},redraw:()=>{},percorso:()=>null};
 // marchio da mostrare (vedi in testa); lo disegna js/marchio.js
 const conM=e=>e&&e.marchio&&e.valido!==false;
+/**
+ * Marchio da mostrare: dominio dell'ente, poi l'ente della galassia aperta (o il primo ente se non c'è galassia), poi quello del link in attesa.
+ * @returns {Object|null} oggetto marchio dell'ente (disegnato da js/marchio.js) o null = Dextera.
+ */
 export function marchio(){
  if(EN.dom?.marchio)return EN.dom.marchio;
  const p=H.percorso();
@@ -91,16 +129,34 @@ export function marchio(){
 }
 /* v0.190.0: l'ente per le battute di DEX (varianti per ente): quello del dominio su cui si apre l'app; sull'indirizzo generale l'ente
    valido dell'iscritto a cui appartiene la galassia aperta (come il marchio). '' = nessuno. */
+/**
+ * @returns {string} id dell'ente attivo per le varianti di DEX e i badge dell'ente ('' = nessuno).
+ */
 export function enteAttivo(){
  if(EN.dom?.id)return EN.dom.id;
  const p=H.percorso();if(!p||!uid()||EN.uid!==uid())return '';
  const e=EN.enti.find(x=>x&&x.valido!==false&&(x.percorsi||[]).includes(p));return e?String(e.id||''):'';
 }
+/**
+ * Applica il marchio corrente chiamando window.dexMarchio (definita da js/marchio.js); errori ignorati.
+ * @returns {void}
+ */
 export function aggiornaMarchio(){try{window.dexMarchio?.(marchio());}catch(e){}}
 // dominio proprio dell'ente: tutto ciò che non è github.io, locale o un indirizzo IP
 const HOST=location.hostname.toLowerCase();
 const PROPRIO=/\.[a-z]{2,}$/.test(HOST)&&!/(^|\.)github\.io$|^localhost$|\.localhost$|\.test$/.test(HOST);
+/**
+ * Chiama una RPC di Supabase con la sola chiave pubblica (senza sessione), via fetch su /rest/v1/rpc/<fn>.
+ * @param {string} fn nome della funzione RPC.
+ * @param {Object} body argomenti JSON.
+ * @returns {Promise<Response>}
+ */
 const anon=(fn,body)=>fetch(SUPABASE_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+/**
+ * Sul dominio proprio di un ente (PROPRIO) chiede al server di quale ente è (RPC anonima dextera_ente_dominio con p_host).
+ * Effetti: EN.dom, salvataggio in «dextera-enti», avvisa() (può chiamare H.cambiato), aggiornaMarchio(), H.redraw(). Errori ignorati.
+ * @returns {Promise<void>}
+ */
 async function dominio(){
  if(!PROPRIO||!configured||!online())return;
  try{const r=await anon('dextera_ente_dominio',{p_host:HOST});if(!r.ok)return;const d=await r.json();
@@ -109,13 +165,26 @@ async function dominio(){
   aggiornaMarchio();H.redraw();
  }catch(e){}
 }
+/**
+ * @param {Function} f funzione di ridisegno chiamata quando cambiano i dati degli enti.
+ */
 export const setEntiRedraw=f=>{H.redraw=f;};
 const sig=()=>JSON.stringify([EN.uid,EN.perc,EN.tutti]);
 // galassie offerte a chi è collegato ora: cambiano anche quando l'accesso arriva dopo i dati salvati (avvio offline) o col dominio
 const eff=()=>JSON.stringify([!!uid()&&EN.uid===uid(),EN.tutti,EN.perc,vistaEnte()]);
 let ult=null;
+/**
+ * Chiama H.cambiato() se le galassie offerte (eff()) sono cambiate dall'ultima volta; ricorda lo stato in ult.
+ */
 const avvisa=()=>{const e=eff();if(ult!==null&&e!==ult)H.cambiato();ult=e;};
 
+/**
+ * Legge dal server le galassie e gli enti dell'utente (RPC dextera_miei_percorsi), al massimo ogni 10 minuti salvo force o cambio di account.
+ * Senza utente svuota EN solo se non c'è un account in attesa (lastAccount/hasSession). Con errore segna EN.missing (funzione assente).
+ * Effetti: EN e «dextera-enti», extra(u) (badge e informative), H.cambiato() se cambiano le galassie, aggiornaMarchio(), H.redraw().
+ * @param {boolean} [force] rilegge anche se i dati sono recenti.
+ * @returns {Promise<void>}
+ */
 export async function loadEnti(force){
  if(!configured)return;
  const u=uid(),prima=sig();
@@ -135,6 +204,13 @@ export async function loadEnti(force){
 }
 /* ---------- v0.200.0: badge degli enti e informativa dell'ente ---------- */
 // non blocca l'avvio: badge degli enti (per il profilo) e informative da leggere; col server di prima non fa nulla
+/**
+ * Dopo loadEnti: badge degli enti (RPC dextera_miei_badge_ente → EN.badge, evento window «dextera-ebadge») e informative di ogni ente
+ * valido (RPC dextera_ente_privacy → EN.priv); apre da sola la prima informativa da leggere (apriPrivacy con obbligo).
+ * Si ferma se nel frattempo cambia l'utente. Effetti: «dextera-enti», H.redraw().
+ * @param {string} u id dell'utente per cui si legge.
+ * @returns {Promise<void>}
+ */
 async function extra(u){
  if(!A.sb||!online())return;
  try{const {data,error}=await A.sb.rpc('dextera_miei_badge_ente');
@@ -148,8 +224,19 @@ async function extra(u){
  const da=val.find(e=>daLeggere(e.id));if(da)apriPrivacy(da.id,true);
 }
 // l'informativa dell'ente va letta (c'è un testo e non è stata letta dopo l'ultima modifica)?
+/**
+ * @param {string} id id dell'ente.
+ * @returns {boolean} true se c'è un testo dell'informativa mai letto o letto prima dell'ultima modifica.
+ */
 export const daLeggere=id=>{const p=EN.priv[id];return !!(p&&p.testo&&(!p.letta||(p.il&&p.letta<p.il)));};
 let pdlg=null,popener=null;const vista=new Set();
+/**
+ * Mostra l'informativa privacy dell'ente in un <dialog> modale (creato una volta e riusato; al close il fuoco torna su chi l'ha aperto).
+ * «Ho letto l'informativa» chiama la RPC dextera_ente_privacy_letta, aggiorna EN.priv[id].letta, salva «dextera-enti» e ridisegna.
+ * @param {string} id id dell'ente (in EN.priv).
+ * @param {boolean} [obbligo] apertura automatica: una sola volta per sessione per versione (id|data) del testo.
+ * @returns {void}
+ */
 export function apriPrivacy(id,obbligo){
  const p=EN.priv[id];if(!p||!p.testo)return;
  if(obbligo){const k=id+'|'+p.il;if(vista.has(k))return;vista.add(k);}
@@ -173,6 +260,11 @@ export function apriPrivacy(id,obbligo){
 }
 
 // nome dell'ente del link, anche senza account (per dire «accedi per entrare in …»)
+/**
+ * Senza account, legge nome, galassie e marchio dell'ente del link in attesa (RPC anonima dextera_ente_info con p_codice).
+ * Codice non più valido: EN.err e EN.pend tolto. Effetti: «dextera-enti», aggiornaMarchio(), H.redraw().
+ * @returns {Promise<void>}
+ */
 async function infoLink(){
  if(!EN.pend||EN.info||!configured||!online())return;
  try{const r=await anon('dextera_ente_info',{p_codice:EN.pend});
@@ -181,8 +273,18 @@ async function infoLink(){
   else{EN.err='Il link d\'ingresso non vale più: chiedi all\'ente il codice nuovo.';EN.pend=null;store();H.redraw();}
  }catch(e){}
 }
+/**
+ * Messaggi per gli hint del server di dextera_ente_entra.
+ * @type {Object<string,string>}
+ */
 const ERR={dextera_codice:'Codice non trovato: controlla con il tuo ente.',dextera_ente_scaduto:'Il contratto dell\'ente non è attivo: chiedi all\'ente.',
  dextera_ente_pieno:'I posti dell\'ente sono finiti: chiedi all\'ente di liberarne uno.',dextera_max_enti:'Sei già in 10 enti: esci da uno per entrare in un altro.'};
+/**
+ * Entra in un ente con il codice (RPC dextera_ente_entra). Senza account il codice resta in attesa (EN.pend) finché si accede.
+ * Effetti: EN.err/msg/busy, «dextera-enti», loadEnti(true), H.entrato(dati), H.redraw().
+ * @param {string} code codice dell'ente (normalizzato: 8 caratteri A-Z0-9).
+ * @returns {Promise<Object|null>} dati dell'ente ({id, nome, percorsi}) o null se non riuscito.
+ */
 export async function entraEnte(code){
  code=norm(code);EN.err='';EN.msg='';
  if(code.length!==8){EN.err='Il codice ha 8 caratteri (lettere e numeri).';H.redraw();return null;}
@@ -198,6 +300,11 @@ export async function entraEnte(code){
  H.entrato(data||{});
  return data;
 }
+/**
+ * Esce da un ente (RPC dextera_ente_esci), poi rilegge con loadEnti(true). Imposta EN.err o EN.msg.
+ * @param {string} id id dell'ente.
+ * @returns {Promise<void>}
+ */
 export async function esciEnte(id){
  if(!online()||!A.sb){EN.err='Serve la connessione.';H.redraw();return;}
  const {error}=await A.sb.rpc('dextera_ente_esci',{p_ente:id});
@@ -205,6 +312,12 @@ export async function esciEnte(id){
  await loadEnti(true);
 }
 // main.js: cambiato = i percorsi riservati visibili sono cambiati; entrato({id, nome, percorsi}) = appena entrati in un ente
+/**
+ * Avvio del modulo: registra gli agganci, ascolta i cambi di account (addAccountListener) e l'evento window «online», chiede il dominio,
+ * carica gli enti ed entra nell'ente del link in attesa se c'è un utente (altrimenti legge le info del link).
+ * @param {{cambiato?:Function, entrato?:Function, redraw?:Function, percorso?:Function}} h agganci di main.js.
+ * @returns {boolean} true se l'app è stata aperta con un link d'ingresso ?ente= valido.
+ */
 export function startEnti(h){
  H={...H,...h};ult=eff();
  let u0=uid();
@@ -214,7 +327,15 @@ export function startEnti(h){
  loadEnti().then(()=>{if(uid()&&EN.pend)entraEnte(EN.pend);else infoLink();});
  return !!EN.link;
 }
+/**
+ * @returns {boolean} la sezione Enti delle Impostazioni si mostra solo con il server configurato.
+ */
 export const entiVisible=()=>configured;
+/**
+ * HTML della sezione «Enti» delle Impostazioni: invito ad accedere (con il link in attesa), elenco degli enti con informativa e uscita,
+ * modulo del codice e messaggio di stato (aria-live). Testi passati da esc().
+ * @returns {string} HTML.
+ */
 export function entiHtml(){
  if(!A.user){
   const p=EN.pend?`<p>🔗 ${EN.info?.nome?`Hai aperto il link d'ingresso di <b>${esc(EN.info.nome)}</b>.`:'Hai aperto il link d\'ingresso di un ente.'} Accedi o registrati: entri nell'ente da solo.</p>`:'';

@@ -10,10 +10,30 @@
 // https://alefiumi.github.io/dextera/admin/ (e i domini degli enti o http://localhost:… per le prove, se servono).
 import { corsHeaders, form, keyMode, rpc, tokenSub, type Env } from '../_shared/stripe.ts';
 
+/**
+ * Edge Function `dextera-stripe-connect`: collega l'account Stripe di un ente con Stripe Connect OAuth (vedi il commento di testa).
+ * @module
+ */
 const APP = 'https://alefiumi.github.io/dextera/';
 const ENTE = /^[a-z0-9-]{1,40}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * Handler HTTP: `POST {azione: 'inizia' | 'completa' | 'aggiorna' | 'scollega', …}`; `OPTIONS` per CORS (app o server locale).
+ * Autenticazione: `Authorization: Bearer <token>`; i permessi li controllano le RPC `dextera_ente_stripe_*` con quel token.
+ * Invariante: la richiesta OAuth (`stato`) si consuma ed è di chi la completa; l'account deve essere della modalità della chiave.
+ * @param req Richiesta HTTP.
+ * @param env Lettore dei segreti: `STRIPE_SECRET_KEY`, `STRIPE_CONNECT_CLIENT_ID`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+ *   `SUPABASE_SERVICE_ROLE_KEY`, facoltativo `APP_URL`.
+ * @param fetchFn `fetch` da usare.
+ * @returns Response JSON: `inizia` → 200 `{url}` di connect.stripe.com; `completa` → 200 `{ente, pronto}`; `aggiorna` → 200 `{pronto}`;
+ *   `scollega` → 200 `{ok: true}`; errori `{errore}`: 405 `metodo`, 503 `dextera_stripe_chiave` / `dextera_stripe_connect`,
+ *   401 `dextera_accesso` o token rifiutato, 400 `dextera_ente_id` / `dextera_stripe_stato` / `dextera_azione` o hint del database,
+ *   409 `dextera_stripe_modalita`, 502 `dextera_stripe`.
+ * Effetti collaterali: RPC `dextera_ente_stripe_inizia`, `_verifica`, `_conto` (token) e `dextera_ente_stripe_salva` (chiave di servizio);
+ *   Stripe: `POST /oauth/token`, `GET /v1/accounts/<acct>`, `POST /oauth/deauthorize` (anche quando il salvataggio fallisce dopo il collegamento).
+ * @throws Errori di rete di `fetchFn`.
+ */
 export async function handle(req: Request, env: Env, fetchFn: typeof fetch = fetch): Promise<Response> {
   const app = env('APP_URL') || APP;
   const cors = corsHeaders(req.headers.get('origin'), app);

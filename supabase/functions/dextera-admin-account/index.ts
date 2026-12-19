@@ -4,7 +4,12 @@ import { handle } from './handler.ts';
 import { conErrori } from '../_shared/errori.ts';
 import { corsHeaders } from '../_shared/stripe.ts';
 
+/** Lettore dei segreti della funzione (solo per nome, con `Deno.env.get`). */
 const env = (k: string) => Deno.env.get(k);
+/**
+ * Avvio della Edge Function con il gestore globale degli errori `conErrori`: un'eccezione diventa 500 `{error}` con
+ * `x-dextera-trace` e le intestazioni CORS dell'app (`APP_URL` o il sito pubblicato).
+ */
 Deno.serve(conErrori((req) => handle(req, env), {
   modulo: 'Nuovi account',
   headers: (req) => corsHeaders(req.headers.get('origin'), env('APP_URL') || 'https://alefiumi.github.io/dextera/'),

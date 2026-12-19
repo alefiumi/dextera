@@ -1676,6 +1676,13 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 #panel .ordsol{margin:4px 0 8px;padding-left:1.6em;display:grid;gap:4px}
 #panel .ordsol.mia .ok span{color:var(--ok);font-weight:800}#panel .ordsol.mia .ko span{color:var(--bad);font-weight:800}
 @media (prefers-reduced-motion:reduce){#panel .ordi{transition:none}}
+/* «Trova l'errore» (v0.268.0): passaggi in fila dopo la risposta, il primo sbagliato barrato con sotto quello giusto */
+#panel .erl{margin:6px 0 10px;padding-left:1.8em;display:grid;gap:6px}
+#panel .erl li{padding:6px 10px;border-radius:10px;overflow-wrap:anywhere;font-size:16px;font-weight:500;line-height:1.4}
+#panel .erl li.erx{background:color-mix(in srgb,#dc2626 10%,var(--card));border:2px solid var(--bad)}
+#panel .erl li.erx>span:first-child{text-decoration:line-through}
+#panel .erl li.ermia{border:2px dashed var(--line)}
+#panel .ercorr{margin-top:4px;color:color-mix(in srgb,var(--ok) 65%,var(--ink));font-weight:700}
 /* «✂️ Escludi» */
 .gxescw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
 .gxesc{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:inherit;font:700 15px system-ui,sans-serif;cursor:pointer}

@@ -15,7 +15,7 @@ Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-a
 piano chiuso, online (push del 18/12/2026, v0.257.0); i tre file SQL `20270224090000_dextera_editor_tipi.sql` (T4),
 `20270225090000_dextera_quesiti_campi.sql` (T5) e `20270226090000_dextera_satellite_attivita.sql` (T6) applicati dall'autore il 19/12/2026;
 vedi la sezione «Editor dei tipi di contenuto». **Editor delle galassie, seconda passata** (19/12/2026): U1 (v0.258.0), U2 (v0.259.0), U3 (v0.260.0), niente SQL, vedi la sezione.
-**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta e pubblicata come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); fase 3 fatta e pubblicata come v0.265.0 («Smonta il «se… allora»», niente SQL, pacchetto `luiss-se-allora.zip`); fase 4 fatta e pubblicata come v0.266.0 («Calcolo a mente», niente SQL, pacchetto `luiss-calcolo.zip`); fase 5 fatta come v0.267.0 («Metti in fila», niente SQL, pacchetto `luiss-metti-in-fila.zip`); resta la fase 6, vedi la sezione.
+**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta e pubblicata come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); fase 3 fatta e pubblicata come v0.265.0 («Smonta il «se… allora»», niente SQL, pacchetto `luiss-se-allora.zip`); fase 4 fatta e pubblicata come v0.266.0 («Calcolo a mente», niente SQL, pacchetto `luiss-calcolo.zip`); fase 5 fatta e pubblicata come v0.267.0 («Metti in fila», niente SQL, pacchetto `luiss-metti-in-fila.zip`); fase 6 fatta come v0.268.0 («Trova l'errore», niente SQL, pacchetto `luiss-trova-errore.zip`): piano chiuso, vedi la sezione.
 **Revisione dei distrattori del corso «Test di ammissione LUISS con Docente»** (notte del 19/12/2026, chiesta dall'autore, contenuti 58):
 159 quesiti su 783 con distrattori nuovi (11 brani, 11 numeri, 16 logica, 5 Test di partenza della LUISS; 82 Livello 1, 17 verbale, 17
 quantitativo del corso ABA), solo opzioni sbagliate, trappole e spiegazioni; risposta giusta, numero di opzioni e ordine fissi invariati;
@@ -116,7 +116,7 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
 
 **Lavori chiesti dall'autore il 15/12/2026 e non ancora iniziati** (dettagli in «Da fare» in fondo a questo file)
 - ~~Accettazione di informativa e termini~~: verificata il 17/12 e corretta nella v0.221.0 (vedi le versioni).
-- Giochi del percorso LUISS da completare (la priorità indicata dall'autore): in corso, piano `docs/giochi-luiss/piano.md`, fasi 1 (v0.263.0), 2 (v0.264.0), 3 (v0.265.0), 4 (v0.266.0) e 5 (v0.267.0) fatte.
+- Giochi del percorso LUISS da completare (la priorità indicata dall'autore): in corso, piano `docs/giochi-luiss/piano.md`, fasi 1–6 (v0.263.0–v0.268.0) fatte, piano chiuso.
 - Giochi su computer con la disposizione delle domande di anatomia (cosa guardare a sinistra, domanda e opzioni a destra).
 - Informativa e regolamento per ogni ente.
 - Centro di gestione dal fumetto di DEX, con il selettore a ruota.
@@ -3068,6 +3068,25 @@ gestionale (📦 Pacchetti → «Scrivi un'attività», blocco «🎮 Attività�
   sopra la fila, ↑, due tentativi sbagliati con la soluzione, trascinamento, «Indietro» al satellite, niente scorrimento di lato); editor con
   un H finto (togliendo un vincolo dice l'altra fila possibile, giro senza perdite del pacchetto). Non su un telefono vero né con un lettore
   di schermo vero.
+- **Fase 6 (v0.268.0, niente SQL): piano chiuso**. «Trova l'errore», motore `errore`: `esercizi:[{id, titolo (3–80), testo? (il problema,
+  ≤ 600), passaggi:[3–8, ≤ 200 caratteri, nell'ordine], sbagliato: NUMERO del primo passaggio sbagliato (da 1, non un indice da 0), corretto
+  (quel passaggio scritto giusto, diverso da quello sbagliato), x (spiegazione, obbligatoria), rif?, stato, fonte?}]` (validatore in
+  `js/pacchetto.js`, `ER_MIN`/`ER_MAX`). Gioco (`ENG.errore` in `js/giochi.js`): il problema è lo stimolo (a sinistra su computer, sopra sul
+  telefono; senza `testo` tutta la larghezza), i passaggi sono le risposte nell'ordine dell'autore con il numero al posto della lettera
+  (`q.num`), «Escludi» scarta i passaggi controllati e giusti. Dopo la risposta (`erFb()`): tutti i passaggi in fila, il primo sbagliato barrato
+  con sotto «✔ scritto giusto» (`.erl`, `.erx`, `.ercorr`), il «perché» della scelta (prima dell'errore: «è giusto»; dopo: «si porta dietro
+  l'errore», `erPerche()`) e la spiegazione. Chiave `q.pk.<p>.<a>.e-<esercizio>`; per partita 5 esercizi, i più deboli prima. Editor `erHtml`
+  in `admin/pacchetti.js` (titolo, problema, passaggi uno per riga, «Il primo sbagliato» dall'elenco dei passaggi, passaggio giusto,
+  spiegazione, anteprima aggiornata mentre si scrive); catalogo `g-errore`. Esercizi: `docs/giochi-luiss/pacchetti/luiss-trova-errore/` (e
+  `.zip`): due attività, «Trova l'errore nei conti» (10: aumento e sconto, prezzo prima dello sconto, variazione percentuale, tre equazioni,
+  m² in cm², ore e minuti, lavoro, media) e «Trova l'errore nel ragionamento» (5: affermare il conseguente, sillogismo con «alcuni»,
+  contronominale, «solo se», negazione di «tutti»), scritti con l'AI, «da verificare», legati ai quesiti di `luiss-calcolo`,
+  `luiss-problemi` e `luiss-condizioni`, `dove.corsi` luiss, aba-quantitativo e aba-logica; generatore `er_pack.py` nello scratchpad della
+  sessione. Prove: `node --test docs/giochi-luiss/errore.test.mjs` (pacchetto valido, conti delle spiegazioni ricalcolati, errori tipici di chi
+  scrive). Provato nel browser a 1280×800 (dal blocco «🎮 Attività» di «Aritmetica e algebra»: Escludi, risposta sbagliata con il perché,
+  giusta con +10 XP e padronanza 1 sul quesito legato `q.luiss.prob.19`) e 375×812 (problema sopra i passaggi, risultato per esercizio,
+  «Torna al satellite», niente scorrimento di lato); editor con un H finto (scelta del passaggio sbagliato, controllo senza errori, giro senza
+  perdite del pacchetto). Non su un telefono vero né con un lettore di schermo vero.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

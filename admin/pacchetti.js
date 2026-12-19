@@ -3,7 +3,7 @@
    file presenti e con l'impronta giusta, strutture e corsi esistenti) e mostra un'anteprima dei contenuti; poi «Salva come bozza» (prima la
    riga nel database, che rifiuta una versione già pubblicata, poi i file nell'archivio dextera-pacchetti), «Pubblica» (ricontrolla i file
    nell'archivio), versioni con «Pubblica questa versione» (anche per tornare indietro), «Ritira» ed «Elimina» per le bozze. */
-import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,SERIE_RIC,SERIE_PONTE,MOTORI3D,LIM,AMBITI,ambitoDi,ancoraDi,VFN_R,LG_COME,SA_TIPI} from '../js/pacchetto.js';
+import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,SERIE_RIC,SERIE_PONTE,MOTORI3D,LIM,AMBITI,ambitoDi,ancoraDi,VFN_R,LG_COME,SA_TIPI,ER_MAX} from '../js/pacchetto.js';
 import {VINCOLI as OR_V,vincoloTxt as orTxt,controlla as orControlla,MAX_EL as OR_MAX} from '../js/ordina.js';
 import {MODELLI as CA_MOD,domanda as caDomanda,conStima as caStima} from '../js/calcolo.js';
 import {MODELLI as LG_MOD,domanda as lgDomanda,possibili as lgPossibili} from '../js/leggigrafico.js';
@@ -312,6 +312,7 @@ function anteprima(m,urls,nome,glb){
   else if(a.motore==='html')body=`<p class="small">File iniziale <code>${esc(a.file)}</code> · ${Object.keys(m.file||{}).length} file${a.dati!=null?' · con «dati»':''}</p><p class="msg">⚠️ Il codice del gioco non viene controllato: gira isolato (senza rete, senza account né salvataggi), ma carica solo giochi di cui ti fidi.</p><button class="btn" data-a="pkgioco" data-src="up" data-act="${esc(a.id)}">▶ Prova il gioco</button>`;
   else if(a.motore==='grafico')body=`${a.testo?String(a.testo).split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(''):''}${graficoSvg(a.grafico)}${Object.keys(a.grafico.param||{}).length?`<p class="small mut">Nell'app: un cursore per ${Object.entries(a.grafico.param).map(([k,p])=>esc(p.n||k)).join(', ')}.</p>`:''}<p class="small mut">${esc(a.fonte||'senza fonte')} · ${esc(a.stato||'da verificare')}</p>`;
   else if(a.motore==='trova')body=`<p>${(a.strutture||[]).map(s=>esc(nome(s))).join(', ')}</p>`;
+  else if(a.motore==='errore')body=(a.esercizi||[]).map(x=>`<div class="pkvfb"><p><b>${esc(x.titolo)}</b>${x.testo?` <span class="small mut">· ${esc(x.testo)}</span>`:''}</p><ol class="small">${x.passaggi.map((t,k)=>k+1===x.sbagliato?`<li><s>${esc(t)}</s> <b>✘ → ${esc(x.corretto)}</b></li>`:`<li>${esc(t)}</li>`).join('')}</ol><p class="small">${esc(x.x)}${x.rif?` <span class="mut">· allena ${esc(x.rif)}</span>`:''} <span class="mut">· ${esc(x.stato||'da verificare')}</span></p></div>`).join('');
   else if(a.motore==='ordina')body=(a.esercizi||[]).map(x=>`<div class="pkvfb"><p><b>${esc(x.consegna)}</b></p><ul class="small">${x.indizi.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="small">→ ${x.elementi.map(esc).join(' · ')}${x.rif?` <span class="mut">· allena ${esc(x.rif)}</span>`:''} <span class="mut">· ${esc(x.stato||'da verificare')}</span></p></div>`).join('');
   else if(a.motore==='calcolo')body=`<div class="pkvfb"><p>${a.modo==='stima'?'Stima':'Conto esatto'} · livello ${a.livello} · ${a.domande||10} domande per partita</p><p class="small">Modelli: ${(a.modelli||[]).map(m=>esc(CA_MOD[m]?.n||m)+(a.rif&&a.rif[m]?` (allena ${esc(a.rif[m])})`:'')).join(', ')}</p></div>`;
   else if(a.motore==='seallora')body=(a.frasi||[]).map(x=>`<div class="pkvfb"><p><b>${esc(x.f)}</b>${x.schema?` <span class="small mut">· ${esc(x.schema)}</span>`:''}</p><ol class="small">${(x.domande||[]).map(q=>`<li><i>${esc(SA_N[q.tipo]||q.tipo)}</i>: ${esc(q.d||SA_TIPI[q.tipo]||'')} <b>→ ${esc(q.o[0])}</b>${q.x?`<br>${esc(q.x)}`:''}${q.rif?` <span class="mut">· allena ${esc(q.rif)}</span>`:''} <span class="mut">· ${esc(q.stato||'da verificare')}</span></li>`).join('')}</ol></div>`).join('');
@@ -381,6 +382,7 @@ export function pacchettiChange(t){
   else if(t.checked){const i=+n.slice(3);if(!E.qs[i].grafico)E.qs[i].grafico=grVuoto();}
   H.render();document.querySelector(`.pked [name="${n}"]`)?.focus();return true;}
  if(/^(cam|cam_\w+|cal)$/.test(t.name)&&t.form?.classList.contains('pked')&&H.V.pk.ed?.motore==='calcolo'){const E=edLeggi(t.form);if(E.ca.modo==='stima')E.ca.modelli=E.ca.modelli.filter(caStima);H.render();document.querySelector(`.pked [name="${t.name}"]${t.type==='radio'?`[value="${t.value}"]`:''}`)?.focus();return true;}
+ if(/^r\d+p$/.test(t.name)&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector(`.pked [name="${t.name}"]`)?.focus();return true;}
  if(/^o\d+(v\d+t|el)$/.test(t.name)&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector(`.pked [name="${t.name}"]`)?.focus();return true;}
  if(/^s\d+q\d+t$/.test(t.name)&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector(`.pked [name="${t.name}"]`)?.focus();return true;}
  if(t.name==='serie'&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector('.pked [name=serie]')?.focus();return true;}
@@ -468,7 +470,7 @@ async function galassia(f){
 const nuovaQ=()=>({d:'',o:['','',''],x:'',fonte:'',stato:'da verificare'});
 export const MOT_ED={quiz:['❓','Quiz'],trova:['🎯','Trova sulla figura'],caso:['🩺','Caso clinico'],
  trova3d:['🧊','Trova sul modello 3D'],ricomponi3d:['🧩','Ricomponi sul modello 3D'],ponte3d:['🔗','Collega sul modello 3D'],grafico:['📈','Grafico da esplorare'],
- vfn:['⚖️','Vero, falso o non ricavabile'],leggigrafico:['📊','Leggi il grafico'],seallora:['🔀','Smonta il «se… allora»'],calcolo:['🧮','Calcolo a mente'],ordina:['🔢','Metti in fila']};
+ vfn:['⚖️','Vero, falso o non ricavabile'],leggigrafico:['📊','Leggi il grafico'],seallora:['🔀','Smonta il «se… allora»'],calcolo:['🧮','Calcolo a mente'],ordina:['🔢','Metti in fila'],errore:['🔍',"Trova l'errore"]};
 // v0.263.0 (giochi del percorso LUISS, fase 1): brani e frasi di «Vero, falso o non ricavabile»
 const VFN_N={vero:'Vero',falso:'Falso',nr:'Non ricavabile'};
 const fraseVuota=j=>({id:'f'+j,f:'',r:'vero',x:'',rif:'',stato:'da verificare'});
@@ -487,6 +489,8 @@ const saVuota=i=>({id:'f'+i,f:'',schema:'',fonte:'',domande:[saDomVuota('segue')
 // v0.266.0 (fase 4): «Calcolo a mente», solo scelte (i modelli e i numeri li fa js/calcolo.js)
 // v0.267.0 (fase 5): «Metti in fila»
 const orVuoto=i=>({id:'e'+i,consegna:'',estremi:['primo','ultimo'],elementi:['','',''],indizi:[''],vincoli:[],x:'',rif:'',stato:'da verificare',fonte:''});
+// v0.268.0 (fase 6): «Trova l'errore»
+const erVuoto=i=>({id:'e'+i,titolo:'',testo:'',passaggi:['','',''],sbagliato:2,corretto:'',x:'',rif:'',stato:'da verificare',fonte:''});
 const caVuoto=()=>({modelli:['percentuale','sconto','frazione','proporzione'],livello:1,domande:10,modo:'esatto',rif:{}});
 const nuovoId=(L,p)=>{let i=L.length+1;while(L.some(x=>x.id===p+i))i++;return p+i;};
 // v0.255.0 (T7): serie dell'atlante che ogni gioco 3D accetta (le parti di un modello caricato restano dei pacchetti con lo zip)
@@ -506,11 +510,12 @@ export async function edApri(r,o={}){
    caso:a.motore==='caso'?{indizi:[...a.indizi],risposta:a.risposta,sbagliate:a.opzioni.filter(x=>x!==a.risposta),spiegazione:a.spiegazione||'',fonte:a.fonte||'',stato:a.stato||'da verificare'}:casoVuoto(),
    brani:a.motore==='vfn'?JSON.parse(JSON.stringify(a.brani)).map(b=>({titolo:'',fonte:'',...b,frasi:b.frasi.map(f=>({x:'',rif:'',stato:'da verificare',...f}))})):[branoVuoto(1)],
    or:a.motore==='ordina'?JSON.parse(JSON.stringify(a.esercizi)).map(x=>({estremi:['primo','ultimo'],vincoli:[],x:'',rif:'',stato:'da verificare',fonte:'',...x})):[orVuoto(1)],
+   er:a.motore==='errore'?JSON.parse(JSON.stringify(a.esercizi)).map(x=>({testo:'',rif:'',stato:'da verificare',fonte:'',...x})):[erVuoto(1)],
    ca:a.motore==='calcolo'?{modelli:[...a.modelli],livello:a.livello,domande:a.domande||10,modo:a.modo||'esatto',rif:{...(a.rif||{})}}:caVuoto(),
    sa:a.motore==='seallora'?JSON.parse(JSON.stringify(a.frasi)).map(f=>({schema:'',fonte:'',...f,domande:f.domande.map(q=>({d:'',x:'',rif:'',stato:'da verificare',...q,o:[...q.o]}))})):[saVuota(1)],
    lg:a.motore==='leggigrafico'?JSON.parse(JSON.stringify(a.grafici)).map(g=>{const {grafico,...r}=g;return {titolo:'',fonte:'',come:'grafico',rif:'',stato:'da verificare',modelli:[],...r,gr:grafico,
     domande:(g.domande||[]).map(q=>({x:'',rif:'',stato:'da verificare',...q,o:[...q.o]}))};}):[lgVuoto(1)]}
-  :{id:o.id||'',titolo:o.titolo||'',descrizione:'',gal:'',motore:o.motore||'quiz',qs:[nuovaQ()],str:[],caso:casoVuoto(),nuovo:true,serie:null,gr:grVuoto(),testo:'',gfonte:'',gstato:'da verificare',brani:[branoVuoto(1)],lg:[lgVuoto(1)],sa:[saVuota(1)],ca:caVuoto(),or:[orVuoto(1)]};
+  :{id:o.id||'',titolo:o.titolo||'',descrizione:'',gal:'',motore:o.motore||'quiz',qs:[nuovaQ()],str:[],caso:casoVuoto(),nuovo:true,serie:null,gr:grVuoto(),testo:'',gfonte:'',gstato:'da verificare',brani:[branoVuoto(1)],lg:[lgVuoto(1)],sa:[saVuota(1)],ca:caVuoto(),or:[orVuoto(1)],er:[erVuoto(1)]};
  if(is3(V.pk.ed.motore)&&!SERIE_ED[V.pk.ed.motore].includes(V.pk.ed.serie))V.pk.ed.serie=SERIE_ED[V.pk.ed.motore][0];
  V.pk.ed.dopo=o.dopo||null;
  H.render();document.querySelector('#pked-t')?.focus();
@@ -528,6 +533,7 @@ function edLeggi(f){
   b.frasi.forEach((x,j)=>{const k=`vf${i}_${j}`;x.f=v(k+'f').trim();x.r=v(k+'r')||'vero';x.x=v(k+'x').trim();x.rif=v(k+'k').trim();x.stato=v(k+'s')||'da verificare';});});return E;}
  if(E.motore==='leggigrafico'){E.lg.forEach((g,i)=>lgLeggi(f,g,i));return E;}
  if(E.motore==='ordina'){E.or.forEach((x,i)=>orLeggi(f,x,i));return E;}
+ if(E.motore==='errore'){E.er.forEach((x,i)=>erLeggi(f,x,i));return E;}
  if(E.motore==='calcolo'){const c=E.ca;c.livello=+v('cal')||1;c.domande=Math.max(5,Math.min(20,+v('cad')||10));c.modo=v('cam')==='stima'?'stima':'esatto';
   if(f.elements['cam_percentuale'])c.modelli=Object.keys(CA_MOD).filter(m=>f.elements['cam_'+m]?.checked);
   c.rif={};for(const m of c.modelli){const r=v('car_'+m).trim();if(r)c.rif[m]=r;}return E;}
@@ -555,7 +561,7 @@ function edHtml(E){
   <label class="f">Descrizione<input name="descrizione" maxlength="120" value="${esc(E.descrizione)}" placeholder="facoltativa"></label>
   ${E.nuovo?`<fieldset class="f"><legend>Che attività è</legend><div class="row">${Object.entries(MOT_ED).map(([k,[ic,n]])=>`<label class="ck"><input type="radio" name="motore" value="${k}"${E.motore===k?' checked':''} > ${ic} ${esc(n)}</label>`).join('')}</div></fieldset>`:`<p class="small">${MOT_ED[E.motore][0]} ${esc(MOT_ED[E.motore][1])}</p>`}
   ${P.galOk?`<label class="f">Galassia riservata<select name="gal">${galOpts(E.gal)}</select></label>`:`<p class="small mut">Galassie riservate: sul server manca il file ${SQL_GAL}.</p>`}
-  ${E.motore==='vfn'?vfnHtml(E):E.motore==='leggigrafico'?lgHtml(E):E.motore==='seallora'?saHtml(E):E.motore==='calcolo'?caHtml(E):E.motore==='ordina'?orHtml(E):E.motore==='grafico'?graficoHtml(E):E.motore==='trova'||is3(E.motore)?trovaHtml(E):E.motore==='caso'?casoHtml(E):E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
+  ${E.motore==='vfn'?vfnHtml(E):E.motore==='leggigrafico'?lgHtml(E):E.motore==='seallora'?saHtml(E):E.motore==='calcolo'?caHtml(E):E.motore==='ordina'?orHtml(E):E.motore==='errore'?erHtml(E):E.motore==='grafico'?graficoHtml(E):E.motore==='trova'||is3(E.motore)?trovaHtml(E):E.motore==='caso'?casoHtml(E):E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
    <label class="f">Testo<textarea name="d${i}" rows="2" maxlength="600" required>${esc(q.d)}</textarea></label>
    ${q.o.map((o,k)=>`<label class="f">${k===0?'✔ Opzione giusta':'Opzione '+(k+1)}<input name="o${i}_${k}" maxlength="200" value="${esc(o)}"${k<2?' required':''}></label>`).join('')}
    <div class="row">${q.o.length<6?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="1">+ Opzione</button>`:''}${q.o.length>2?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="-1">− Opzione</button>`:''}</div>
@@ -622,6 +628,8 @@ function graficoHtml(E){
 // v0.256.0: mentre si scrive il grafico si ridisegna l'anteprima; tipo e «Con un grafico» ridisegnano il modulo
 export function pacchettiInput(t){
  const f=t.form;if(!f||!f.classList.contains('pked'))return false;
+ const er=t.closest('.pker');
+ if(er){const E=H.V.pk.ed,i=+er.dataset.er,x=E?.er?.[i];if(!x)return false;erLeggi(f,x,i);const d=er.querySelector('[data-erprev]');if(d)d.innerHTML=erPrev(x);return true;}
  const or=t.closest('.pkor');
  if(or){const E=H.V.pk.ed,i=+or.dataset.or,x=E?.or?.[i];if(!x)return false;orLeggi(f,x,i);const d=or.querySelector('[data-orprev]');if(d)d.innerHTML=orPrev(x);return true;}
  const lg=t.closest('.pklg');
@@ -715,6 +723,37 @@ function caHtml(E){
   ${c.modelli.length?`<details class="f"><summary>Quesiti legati (facoltativi)</summary>${c.modelli.map(m=>`<label class="f">${esc(CA_MOD[m].n)}<input name="car_${m}" maxlength="110" value="${esc(c.rif[m]||'')}" placeholder="es. q.luiss.calc.05"></label>`).join('')}</details>`:''}
   <div class="pklgprev" data-caprev aria-live="polite">${caPrev(c)}</div></fieldset>`;
 }
+function erLeggi(f,x,i){
+ const v=n=>(f.elements[n]?.value??''),k='r'+i;
+ x.titolo=v(k+'t').trim();x.testo=v(k+'te').trim();
+ const P=v(k+'p').split('\n').map(r=>r.trim()).filter(Boolean);x.passaggi=P.length?P:x.passaggi;
+ x.sbagliato=Math.max(1,Math.min(x.passaggi.length,+v(k+'sb')||x.sbagliato||1));
+ x.corretto=v(k+'co').trim();x.x=v(k+'x').trim();x.rif=v(k+'k').trim();x.stato=v(k+'s')||'da verificare';x.fonte=v(k+'fo').trim();
+}
+// come lo vede lo studente dopo la risposta (aggiornato mentre si scrive)
+function erPrev(x){
+ const esc=H.esc,P=x.passaggi.filter(Boolean);
+ if(P.length<3)return '<p class="small mut">Scrivi almeno 3 passaggi, uno per riga.</p>';
+ if(P.length>ER_MAX)return `<p class="msg err small">Al massimo ${ER_MAX} passaggi.</p>`;
+ return `<p class="small mut">Come lo vede lo studente dopo la risposta</p><ol class="small">${P.map((t,k)=>k+1===x.sbagliato?`<li><s>${esc(t)}</s> <b>✘</b><br><b>✔ ${esc(x.corretto||'…')}</b></li>`:`<li>${esc(t)}</li>`).join('')}</ol>${x.corretto&&x.corretto===P[x.sbagliato-1]?'<p class="msg err small">Il passaggio scritto giusto è uguale a quello sbagliato.</p>':''}`;
+}
+function erHtml(E){
+ const esc=H.esc,ST=s=>STATI.map(y=>`<option${y===(s||'da verificare')?' selected':''}>${y}</option>`).join('');
+ return `<p class="small mut">Scrivi un calcolo o un ragionamento in <b>passaggi</b>, uno per riga (da 3 a ${ER_MAX}), con un errore. Lo studente tocca il <b>primo passaggio sbagliato</b> (quelli dopo possono portarsi dietro l'errore); poi legge la spiegazione e il passaggio scritto giusto.</p>`+
+ E.er.map((x,i)=>{const k='r'+i,P=x.passaggi.filter(Boolean);
+  return `<fieldset class="pkedq pker" data-er="${i}"><legend>Esercizio ${i+1} <span class="small mut">${esc(x.id)}</span></legend>
+  <label class="f">Titolo<input name="${k}t" maxlength="80" value="${esc(x.titolo)}" required placeholder="es. Sconto e poi aumento"></label>
+  <label class="f">Il problema (facoltativo)<textarea name="${k}te" rows="2" maxlength="600">${esc(x.testo||'')}</textarea></label>
+  <label class="f">Passaggi, nell'ordine (uno per riga)<textarea name="${k}p" rows="${Math.max(4,P.length)}" required>${esc(P.join('\n'))}</textarea></label>
+  <div class="row"><label class="f">Il primo sbagliato<select name="${k}sb">${P.map((t,j)=>`<option value="${j+1}"${j+1===x.sbagliato?' selected':''}>${j+1} · ${esc(t.length>50?t.slice(0,48)+'…':t)}</option>`).join('')}</select></label></div>
+  <label class="f">Quel passaggio, scritto giusto<input name="${k}co" maxlength="200" value="${esc(x.corretto)}" required></label>
+  <label class="f">Spiegazione dell'errore<textarea name="${k}x" rows="3" maxlength="800" required>${esc(x.x||'')}</textarea></label>
+  <div class="pklgprev" data-erprev aria-live="polite">${erPrev(x)}</div>
+  <div class="row"><label class="f">Quesito legato<input name="${k}k" maxlength="110" value="${esc(x.rif||'')}" placeholder="facoltativo, es. q.luiss.calc.05"></label>
+   <label class="f">Stato<select name="${k}s">${ST(x.stato)}</select></label><label class="f">Fonte<input name="${k}fo" maxlength="120" value="${esc(x.fonte||'')}"></label></div>
+  ${E.er.length>1?`<div class="row"><button type="button" class="btn bad" data-a="pkederdel" data-i="${i}" aria-label="Togli l'esercizio ${i+1}">Togli l'esercizio</button></div>`:''}</fieldset>`;}).join('')+
+ `<div class="row"><button type="button" class="btn" data-a="pkederadd"${E.er.length>=60?' disabled':''}>+ Aggiungi un esercizio</button></div>`;
+}
 function orLeggi(f,x,i){
  const v=n=>(f.elements[n]?.value??''),k='o'+i,righe=t=>t.split('\n').map(r=>r.trim()).filter(Boolean);
  x.consegna=v(k+'c').trim();x.estremi=[v(k+'e0').trim()||'primo',v(k+'e1').trim()||'ultimo'];
@@ -796,6 +835,8 @@ function corpoAtt(E){
  if(is3(E.motore))return {serie:E.serie,strutture:[...E.str]};
  if(E.motore==='vfn')return {brani:E.brani.map(b=>{const r={id:b.id,...(b.titolo?{titolo:b.titolo}:{}),testo:b.testo,...(b.fonte?{fonte:b.fonte}:{}),
   frasi:b.frasi.map(x=>({id:x.id,f:x.f,r:x.r,...(x.x?{x:x.x}:{}),...(x.rif?{rif:x.rif}:{}),stato:x.stato||'da verificare'}))};return r;})};
+ if(E.motore==='errore')return {esercizi:E.er.map(x=>({id:x.id,titolo:x.titolo,...(x.testo?{testo:x.testo}:{}),passaggi:x.passaggi.filter(Boolean),sbagliato:x.sbagliato,corretto:x.corretto,x:x.x,
+  ...(x.rif?{rif:x.rif}:{}),stato:x.stato||'da verificare',...(x.fonte?{fonte:x.fonte}:{})}))};
  if(E.motore==='ordina')return {esercizi:E.or.map(x=>({id:x.id,consegna:x.consegna,indizi:x.indizi.filter(Boolean),elementi:x.elementi.filter(Boolean),
   ...(x.vincoli.length?{vincoli:x.vincoli.map(v=>({...v}))}:{}),...(x.estremi[0]!=='primo'||x.estremi[1]!=='ultimo'?{estremi:[...x.estremi]}:{}),
   ...(x.x?{x:x.x}:{}),...(x.rif?{rif:x.rif}:{}),stato:x.stato||'da verificare',...(x.fonte?{fonte:x.fonte}:{})}))};
@@ -840,6 +881,9 @@ export async function pacchettiClick(a,b){
   if(a==='pkedvbadd')B.push(branoVuoto(0)),B[B.length-1].id=nuovoId(B.slice(0,-1),'b');else if(a==='pkedvbdel')B.splice(i,1);
   else if(a==='pkedvfadd'){const F=B[i].frasi;F.push({...fraseVuota(0),id:nuovoId(F,'f')});}else B[i].frasi.splice(+b.dataset.j,1);
   H.render();const k=a==='pkedvbadd'?B.length-1:Math.min(i,B.length-1);document.querySelector(a==='pkedvfadd'?`.pked [name=vf${k}_${B[k].frasi.length-1}f]`:`.pked [name=vb${k}x]`)?.focus();return;}
+ if(a==='pkederadd'||a==='pkederdel'){const E=edLeggi(b.closest('form'));if(!E)return;const R=E.er,i=+b.dataset.i;
+  if(a==='pkederadd')R.push({...erVuoto(0),id:nuovoId(R,'e')});else R.splice(i,1);
+  H.render();document.querySelector(`.pked [name=r${a==='pkederadd'?R.length-1:Math.min(i,R.length-1)}t]`)?.focus();return;}
  if(/^pkedor/.test(a)){const E=edLeggi(b.closest('form'));if(!E)return;const i=+b.dataset.i,j=+b.dataset.j,O=E.or;let foc;
   if(a==='pkedoradd'){O.push({...orVuoto(0),id:nuovoId(O,'e')});foc=`.pked [name=o${O.length-1}c]`;}
   else if(a==='pkedordel'){O.splice(i,1);foc=`.pked [name=o${Math.min(i,O.length-1)}c]`;}

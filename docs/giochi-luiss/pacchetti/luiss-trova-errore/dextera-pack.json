@@ -1,0 +1,287 @@
+{
+ "formato": 1,
+ "id": "luiss-trova-errore",
+ "versione": "1.0.0",
+ "tipo": "esercizi",
+ "ambito": "matematica",
+ "titolo": "Trova l'errore",
+ "descrizione": "Calcoli e ragionamenti in passaggi con un errore nascosto: percentuali, equazioni, unità di misura, problemi e sillogismi.",
+ "app_min": "0.268.0",
+ "dove": {
+  "palestra": "quiz",
+  "corsi": [
+   "luiss",
+   "aba-quantitativo",
+   "aba-logica"
+  ]
+ },
+ "licenza": "Tutti i diritti riservati",
+ "crediti": "Dextera (esercizi scritti con l'AI, da verificare)",
+ "attivita": [
+  {
+   "id": "conti",
+   "motore": "errore",
+   "titolo": "Trova l'errore nei conti",
+   "icona": "🔍",
+   "descrizione": "Percentuali, equazioni, unità di misura e problemi: tocca il primo passaggio sbagliato.",
+   "esercizi": [
+    {
+     "id": "su-giu",
+     "titolo": "Aumento e sconto",
+     "testo": "Un prezzo aumenta del 20% e poi diminuisce del 20%. Di quanto cambia in tutto?",
+     "passaggi": [
+      "Prendo un prezzo di 100 €.",
+      "Dopo l'aumento del 20%: 100 + 20 = 120 €.",
+      "Dopo lo sconto del 20%: 120 − 20 = 100 €.",
+      "Il prezzo finale è uguale a quello di partenza: variazione 0%."
+     ],
+     "sbagliato": 3,
+     "corretto": "Dopo lo sconto del 20%: 120 − 24 = 96 € (il 20% di 120 è 24).",
+     "x": "Il secondo 20% si calcola sul prezzo nuovo, 120 €, non su 100 €: lo sconto è di 24 €. Il prezzo finale è 96 €: in tutto scende del 4%.",
+     "rif": "q.luiss.prob.30",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "sconto-inv",
+     "titolo": "Prezzo prima dello sconto",
+     "testo": "Dopo uno sconto del 25% una giacca costa 60 €. Quanto costava prima?",
+     "passaggi": [
+      "Il prezzo scontato è il 75% del prezzo pieno.",
+      "Per tornare indietro aggiungo il 25% di 60 €: 60 × 0,25 = 15 €.",
+      "Prezzo pieno: 60 + 15 = 75 €."
+     ],
+     "sbagliato": 2,
+     "corretto": "Per tornare indietro divido per 0,75: 60 : 0,75 = 80 €.",
+     "x": "Lo sconto del 25% è calcolato sul prezzo pieno, che non conosciamo, non sui 60 €. Se 60 € è il 75% del prezzo pieno, il prezzo pieno è 60 : 0,75 = 80 €. Controllo: il 25% di 80 è 20, e 80 − 20 = 60.",
+     "rif": "q.luiss.calc.15",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "variaz",
+     "titolo": "Variazione percentuale",
+     "testo": "Gli abitanti di un paese passano da 2.500 a 2.000. Qual è la variazione percentuale?",
+     "passaggi": [
+      "La differenza è 2.500 − 2.000 = 500 abitanti in meno.",
+      "Divido per il valore finale: 500 : 2.000 = 0,25.",
+      "La popolazione è diminuita del 25%."
+     ],
+     "sbagliato": 2,
+     "corretto": "Divido per il valore di partenza: 500 : 2.500 = 0,2.",
+     "x": "La variazione percentuale si calcola sempre rispetto al valore di partenza, qui 2.500: 500 su 2.500 è il 20%. La popolazione è diminuita del 20%.",
+     "rif": "q.luiss.calc.25",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "eq-segno",
+     "titolo": "Equazione: cambio di segno",
+     "testo": "Risolvi 5x − 7 = 2x + 8.",
+     "passaggi": [
+      "Porto i termini con la x a sinistra: 5x − 2x − 7 = 8.",
+      "Porto −7 a destra: 3x = 8 − 7.",
+      "3x = 1",
+      "x = 1/3"
+     ],
+     "sbagliato": 2,
+     "corretto": "Porto −7 a destra cambiando segno: 3x = 8 + 7.",
+     "x": "Un termine che passa dall'altra parte dell'uguale cambia segno: −7 diventa +7. Allora 3x = 15 e x = 5. Controllo: 5·5 − 7 = 18 e 2·5 + 8 = 18.",
+     "rif": "q.luiss.calc.08",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "eq-parent",
+     "titolo": "Equazione con la parentesi",
+     "testo": "Risolvi 3(x − 2) = x + 4.",
+     "passaggi": [
+      "Tolgo la parentesi: 3x − 2 = x + 4.",
+      "Porto le x a sinistra e i numeri a destra: 3x − x = 4 + 2.",
+      "2x = 6",
+      "x = 3"
+     ],
+     "sbagliato": 1,
+     "corretto": "Tolgo la parentesi moltiplicando tutti e due i termini: 3x − 6 = x + 4.",
+     "x": "Il 3 moltiplica tutto quello che c'è nella parentesi: 3·x = 3x e 3·(−2) = −6. Allora 2x = 10 e x = 5. Controllo: 3·(5 − 2) = 9 e 5 + 4 = 9.",
+     "rif": "q.luiss.calc.27",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "eq-fraz",
+     "titolo": "Equazione con le frazioni",
+     "testo": "Risolvi x/2 + x/3 = 10.",
+     "passaggi": [
+      "Il denominatore comune di 2 e 3 è 6.",
+      "x/2 + x/3 = 3x/6 + 2x/6",
+      "3x/6 + 2x/6 = 5x/12",
+      "5x/12 = 10, quindi x = 24"
+     ],
+     "sbagliato": 3,
+     "corretto": "3x/6 + 2x/6 = 5x/6",
+     "x": "Frazioni con lo stesso denominatore si sommano sommando solo i numeratori: il denominatore resta 6. Allora 5x/6 = 10 e x = 12. Controllo: 12/2 + 12/3 = 6 + 4 = 10.",
+     "rif": "q.luiss.calc.28",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "mq-cmq",
+     "titolo": "Metri quadrati in centimetri quadrati",
+     "testo": "Quanti cm² sono 2,4 m²?",
+     "passaggi": [
+      "1 m = 100 cm.",
+      "Allora 1 m² = 100 cm².",
+      "2,4 m² = 2,4 × 100 = 240 cm²."
+     ],
+     "sbagliato": 2,
+     "corretto": "Allora 1 m² = 100 × 100 = 10.000 cm².",
+     "x": "Un metro quadrato è un quadrato di 100 cm per 100 cm: nelle misure di superficie si moltiplica per 100 due volte. Quindi 2,4 m² = 2,4 × 10.000 = 24.000 cm².",
+     "rif": "q.luiss.calc.07",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "ore-min",
+     "titolo": "Velocità con ore e minuti",
+     "testo": "Un'auto percorre 180 km in 2 ore e 15 minuti. Qual è la sua velocità media?",
+     "passaggi": [
+      "Velocità media = distanza : tempo.",
+      "2 ore e 15 minuti = 2,15 ore.",
+      "180 : 2,15 ≈ 83,7 km/h."
+     ],
+     "sbagliato": 2,
+     "corretto": "2 ore e 15 minuti = 2,25 ore (15 minuti sono un quarto d'ora).",
+     "x": "I minuti non sono centesimi d'ora: un'ora ha 60 minuti, quindi 15 minuti sono 15/60 = 0,25 ore. Allora 180 : 2,25 = 80 km/h.",
+     "rif": "q.luiss.prob.19",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "pittori",
+     "titolo": "Più persone, meno tempo",
+     "testo": "4 pittori, tutti allo stesso ritmo, dipingono una recinzione in 9 ore. Quanto ci mettono 6 pittori?",
+     "passaggi": [
+      "Il lavoro in tutto è 4 × 9 = 36 ore di un pittore.",
+      "Più pittori, più ore: 9 × 6 : 4 = 13,5 ore.",
+      "6 pittori impiegano 13 ore e mezza."
+     ],
+     "sbagliato": 2,
+     "corretto": "Più pittori, meno ore: 36 : 6 = 6 ore.",
+     "x": "Pittori e ore sono inversamente proporzionali: se i pittori aumentano, il tempo diminuisce. Il lavoro (36 ore di un pittore) diviso fra 6 pittori fa 6 ore.",
+     "rif": "q.luiss.prob.01",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "media",
+     "titolo": "Il voto che serve per la media",
+     "testo": "Luca ha preso 6, 7 e 8 nei primi tre compiti. Che voto gli serve nel quarto per avere 7,5 di media?",
+     "passaggi": [
+      "Finora la media è (6 + 7 + 8) : 3 = 7.",
+      "Per arrivare a 7,5 la media deve salire di 0,5.",
+      "Allora nel quarto compito basta prendere 7,5.",
+      "Con 7,5 nel quarto compito la media diventa 7,5."
+     ],
+     "sbagliato": 3,
+     "corretto": "Il quarto voto deve portare la somma a 7,5 × 4 = 30: serve 30 − 21 = 9.",
+     "x": "Un 7,5 nel quarto compito non basta a portare a 7,5 la media di tutti e quattro: la media sarebbe (21 + 7,5) : 4 ≈ 7,1. Si ragiona sulla somma: per avere 7,5 di media in 4 compiti la somma deve essere 30, i primi tre fanno 21, quindi serve 9.",
+     "rif": "q.luiss.calc.10",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    }
+   ]
+  },
+  {
+   "id": "logica",
+   "motore": "errore",
+   "titolo": "Trova l'errore nel ragionamento",
+   "icona": "🔍",
+   "descrizione": "Condizioni, sillogismi e negazioni: tocca il primo passaggio sbagliato.",
+   "esercizi": [
+    {
+     "id": "conseg",
+     "titolo": "Dal «allora» non si torna al «se»",
+     "testo": "Regola: «Se Giulia vince la gara, va in vacanza.» Oggi Giulia è in vacanza. Che cosa si può concludere?",
+     "passaggi": [
+      "La regola dice: se vince, allora va in vacanza.",
+      "Sappiamo che Giulia è in vacanza.",
+      "Quindi Giulia ha vinto la gara."
+     ],
+     "sbagliato": 3,
+     "corretto": "Quindi non si può concludere niente sulla gara: Giulia può essere in vacanza per un altro motivo.",
+     "x": "La regola dice che vincere basta per andare in vacanza, non che sia l'unico modo per andarci. Da «allora» non si torna a «se»: è l'errore di «affermare il conseguente».",
+     "rif": "q.luiss.cond.11",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "sillog",
+     "titolo": "Un sillogismo che non regge",
+     "testo": "Tutti i pittori della mostra sono giovani. Alcuni giovani sono stranieri. Che cosa si può concludere?",
+     "passaggi": [
+      "Tutti i pittori della mostra stanno dentro l'insieme dei giovani.",
+      "Alcuni giovani stanno dentro l'insieme degli stranieri.",
+      "I giovani stranieri devono essere alcuni dei pittori della mostra.",
+      "Quindi alcuni pittori della mostra sono stranieri."
+     ],
+     "sbagliato": 3,
+     "corretto": "I giovani stranieri possono essere tutti giovani che non espongono alla mostra.",
+     "x": "I giovani sono di più dei pittori della mostra: i giovani stranieri possono stare tutti fuori dai pittori. Da «tutti A sono B» e «alcuni B sono C» non segue niente su A e C.",
+     "rif": "q.luiss.cond.07",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "contron",
+     "titolo": "Il contronominale",
+     "testo": "Qual è il contronominale di «Se un numero è divisibile per 6, è divisibile per 3»?",
+     "passaggi": [
+      "La frase ha la forma «se A allora B», con A = «divisibile per 6» e B = «divisibile per 3».",
+      "Il contronominale scambia e nega: «se non B allora non A».",
+      "Quindi: «Se un numero non è divisibile per 6, non è divisibile per 3».",
+      "Esempio: 9 non è divisibile per 6, quindi non è divisibile per 3."
+     ],
+     "sbagliato": 3,
+     "corretto": "Quindi: «Se un numero non è divisibile per 3, non è divisibile per 6».",
+     "x": "Al passaggio 3 le due parti sono negate ma non scambiate: «se non A allora non B» non vuol dire la stessa cosa, e il 9 lo smentisce (non è divisibile per 6 ma lo è per 3). Il contronominale giusto è «se non è divisibile per 3, non è divisibile per 6».",
+     "rif": "q.luiss.cond.16",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "solo-se",
+     "titolo": "«Solo se» non basta",
+     "testo": "Regola: «Il negozio è aperto solo se il proprietario è in città.» Oggi il proprietario è in città. Che cosa si può concludere?",
+     "passaggi": [
+      "«Solo se» introduce una condizione necessaria: senza il proprietario in città il negozio è chiuso.",
+      "Detta con «se… allora»: se il negozio è aperto, il proprietario è in città.",
+      "Oggi il proprietario è in città.",
+      "Allora oggi il negozio è aperto."
+     ],
+     "sbagliato": 4,
+     "corretto": "Allora non si può dire se oggi il negozio è aperto: la condizione necessaria c'è, ma da sola non basta.",
+     "x": "Il proprietario in città è necessario perché il negozio sia aperto, ma non è detto che basti: può essere in città e tenere chiuso. Dalla regola «se aperto, allora proprietario in città» non si torna indietro.",
+     "rif": "q.luiss.cond.13",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "neg-tutti",
+     "titolo": "Negare «tutti»",
+     "testo": "Qual è la negazione di «Tutti gli studenti hanno superato l'esame»?",
+     "passaggi": [
+      "Negare una frase significa affermare che è falsa.",
+      "«Tutti hanno superato l'esame» è falsa se anche uno solo non l'ha superato.",
+      "Quindi la negazione è «Nessuno studente ha superato l'esame»."
+     ],
+     "sbagliato": 3,
+     "corretto": "Quindi la negazione è «Almeno uno studente non ha superato l'esame».",
+     "x": "«Nessuno ha superato» è il contrario estremo, non la negazione: se 9 studenti su 10 hanno superato l'esame, «tutti» è falsa e anche «nessuno» è falsa. La negazione di «tutti» è «almeno uno no».",
+     "stato": "da verificare",
+     "fonte": "AI (Dextera)"
+    }
+   ]
+  }
+ ]
+}

@@ -9,7 +9,7 @@
    - cronometro: spento; si propone solo con la padronanza media delle voci dell'attività almeno argento; il tempo si vede solo alla fine,
      con il proprio record (S.giochi, solo sul dispositivo), senza XP né classifica; nelle galassie in stile LUISS il tempo medio per
      domanda del test vero come informazione (luiss.simulazione).
-   Motori: «vfn» (Vero, falso o non ricavabile, v0.263.0), «seallora» (Smonta il «se… allora», v0.265.0), «leggigrafico» (Leggi il grafico, v0.264.0: domande calcolate dai dati da
+   Motori: «errore» (Trova l'errore, v0.268.0: passaggi numerati nell'ordine dell'autore, si tocca il primo sbagliato), «vfn» (Vero, falso o non ricavabile, v0.263.0), «seallora» (Smonta il «se… allora», v0.265.0), «leggigrafico» (Leggi il grafico, v0.264.0: domande calcolate dai dati da
    js/leggigrafico.js, risposte sbagliate dagli errori tipici, ognuna con il suo «perché»). */
 import {$,shuffle,ding} from './util.js';
 import {app,S,save,head,queue} from './state.js';
@@ -105,6 +105,22 @@ ENG.ordina={
    x:x.x||'',key:K(x),rif:x.rif||null,stato:x.stato||'da verificare',rispTxt:x.elementi.join(' · ')}));
  }
 };
+// Trova l'errore: i passaggi sono le risposte, numerati e nell'ordine dell'autore; si tocca il primo sbagliato. «Escludi» scarta i passaggi
+// che si sono controllati e sono giusti. Dopo la risposta: perché, spiegazione e il passaggio scritto giusto
+const ERRORI=5; // esercizi per partita
+const erPerche=(q,id)=>{const k=+id.slice(1),g=+q.giusta.slice(1);
+ return k<g?`Il passaggio ${k} è giusto: l'errore viene dopo.`:k>g?`Il passaggio ${k} è sbagliato solo perché si porta dietro l'errore di un passaggio prima.`:'';};
+ENG.errore={
+ nome:"Trova l'errore",stimNome:'Il problema',
+ chiavi:(m,a)=>(a.esercizi||[]).map(x=>vfKey(m.id,a.id,'e',x.id)),
+ round(m,a){
+  const K=x=>vfKey(m.id,a.id,'e',x.id);
+  return shuffle(a.esercizi||[]).sort((x,y)=>P.mastery(K(x))-P.mastery(K(y))).slice(0,ERRORI).map((x,i)=>({tipo:'errore',num:true,stim:x.id,stimTit:x.titolo,
+   stimHtml:x.testo?`<p class="stt">${esc(x.titolo)}</p><div class="stb">${paragrafi(x.testo)}</div>${x.fonte?`<p class="small mut">Fonte: ${esc(x.fonte)}</p>`:''}`:'',
+   kick:`Esercizio ${i+1} · ${x.titolo}`,prompt:'Tocca il primo passaggio sbagliato.',d:'',opts:x.passaggi.map((t,k)=>({id:'p'+(k+1),t})),giusta:'p'+x.sbagliato,
+   corretto:x.corretto,x:x.x,key:K(x),rif:x.rif||null,stato:x.stato||'da verificare',rispTxt:`il passaggio ${x.sbagliato}`,sbTxt:x.passaggi[x.sbagliato-1]}));
+ }
+};
 ENG.leggigrafico={
  nome:'Leggi il grafico',stimNome:'Grafico',
  chiavi:(m,a)=>(a.grafici||[]).flatMap(g=>lgVoci(g).map(v=>vfKey(m.id,a.id,g.id,v.id))),
@@ -147,7 +163,7 @@ const esci=()=>{const sat=app.GX?.sat;chiudiGioco();exitFn(sat);};
 /* ---------- disegno ---------- */
 const backTxt=G=>G.sat?'al satellite':'alla Palestra';
 const headG=G=>`<div class="lh gxh"><button class="lback" data-gx="quit" aria-label="Indietro: torna ${backTxt(G)}" title="Torna ${backTxt(G)}"><span aria-hidden="true">‹</span> Indietro</button>
- <div class="gxt">${G.a.titolo!==G.E.nome?`<small>${esc(G.E.nome)}</small>`:'<small>Palestra</small>'}<b>${esc(G.a.titolo)}</b></div>${G.screen==='q'||G.screen==='fb'?`<span class="gxn" aria-label="${G.a.motore==='ordina'?'Fila':'Domanda'} ${G.i+1} di ${G.R.length}">${G.i+1}/${G.R.length}</span>`:''}</div>`+
+ <div class="gxt">${G.a.titolo!==G.E.nome?`<small>${esc(G.E.nome)}</small>`:'<small>Palestra</small>'}<b>${esc(G.a.titolo)}</b></div>${G.screen==='q'||G.screen==='fb'?`<span class="gxn" aria-label="${G.a.motore==='ordina'?'Fila':G.a.motore==='errore'?'Esercizio':'Domanda'} ${G.i+1} di ${G.R.length}">${G.i+1}/${G.R.length}</span>`:''}</div>`+
  (G.screen==='q'||G.screen==='fb'?`<div class="gxbar" aria-hidden="true"><i style="width:${Math.round(100*(G.i+(G.screen==='fb'?1:0))/G.R.length)}%"></i></div>`:'');
 const foot=()=>luissStile()?`<p class="gxno mut small">${LUISS_NO}</p>`:'';
 const vtag=q=>{if(q.stato===null)return '';const ok=pkVerificato({stato:q.stato});return `<div class="lfoot"><span class="vtag${ok?' ok':''}">${ok?'✔ Verificato':'da verificare'}</span></div>`;};
@@ -175,32 +191,40 @@ function introScreen(G,p){
  p.innerHTML=headG(G)+`<div class="card gxintro"><h2 id="gxf" tabindex="-1">${esc(G.a.icona||'🎮')} ${esc(G.a.titolo)}</h2>
   ${G.a.descrizione?`<p>${esc(G.a.descrizione)}</p>`:''}
   ${G.a.motore==='ordina'?`<p class="mut">${G.R.length} file da ordinare, con due tentativi ciascuna. Facoltativo: dà XP per ogni fila giusta e fa salire la padronanza; non serve per accendere i satelliti.</p>`:
-  `<p class="mut">${G.R.length} domande. Facoltativo: dà XP per ogni risposta giusta e fa salire la padronanza; non serve per accendere i satelliti.</p>
-  <p class="mut small">Con <b>✂️ Escludi</b> puoi scartare le risposte che di sicuro non sono giuste, prima di scegliere.</p>`}
+  `<p class="mut">${G.R.length} ${G.a.motore==='errore'?'esercizi: in ognuno tocca il primo passaggio sbagliato':'domande'}. Facoltativo: dà XP per ogni risposta giusta e fa salire la padronanza; non serve per accendere i satelliti.</p>
+  <p class="mut small">Con <b>✂️ Escludi</b> puoi scartare ${G.a.motore==='errore'?'i passaggi che hai controllato e sono giusti':'le risposte che di sicuro non sono giuste'}, prima di scegliere.</p>`}
   <button class="btn wide" data-gx="go">Inizia</button>
   ${cron?`<button class="btn alt wide" data-gx="go" data-t="1">⏱ Prova a tempo</button><p class="mut small">Il tempo non si vede mentre giochi: lo trovi alla fine${rec?`, con il tuo record (${secTxt(rec.best)} a domanda)`:''}. Non dà XP e non va in classifica.</p>`:''}
  </div>`+foot();
 }
 function optsHtml(G,q){
  return q.opts.map((o,i)=>{const ex=G.excl.has(o.id);
-  return `<button class="opt gxo${ex?' escl':''}" data-gx="o" data-id="${esc(o.id)}"${G.esc?` aria-pressed="${ex}"`:ex?' aria-disabled="true"':''}><span class="ol" aria-hidden="true">${LET[i]}</span> ${esc(o.t)}${ex?'<span class="sr"> (esclusa)</span>':''}</button>`;}).join('');
+  return `<button class="opt gxo${ex?' escl':''}" data-gx="o" data-id="${esc(o.id)}"${G.esc?` aria-pressed="${ex}"`:ex?' aria-disabled="true"':''}><span class="ol" aria-hidden="true">${q.num?i+1:LET[i]}</span>${q.num?`<span class="sr">Passaggio ${i+1}: </span>`:''} ${esc(o.t)}${ex?'<span class="sr"> (esclusa)</span>':''}</button>`;}).join('');
 }
 function qScreen(G,p){
  const q=G.R[G.i];if(!q.t0)q.t0=Date.now();
  if(q.tipo==='ordina'){ordScreen(G,p,q);return;}
  const st=stimoloDi(G,q);
  p.innerHTML=headG(G)+st+`<div class="q qz gxq"><small>${q.kick}</small><p class="gxp" id="gxf" tabindex="-1">${esc(q.prompt)}</p>${q.d?`<blockquote class="gxd">${esc(q.d)}</blockquote>`:''}</div>
-  <div class="gxescw"><button class="gxesc" data-gx="esc" aria-pressed="${G.esc}">✂️ Escludi</button><span class="mut small" id="gxesct">${G.esc?'Tocca le risposte da scartare, poi spegni «Escludi» e rispondi.':'Scarta le risposte che di sicuro non sono giuste.'}</span></div>
-  <div class="gxopts${G.esc?' escon':''}" role="group" aria-label="Risposte">${optsHtml(G,q)}</div><p class="sr" aria-live="polite" id="gxlive"></p>`+foot();
+  <div class="gxescw"><button class="gxesc" data-gx="esc" aria-pressed="${G.esc}">✂️ Escludi</button><span class="mut small" id="gxesct">${q.num?(G.esc?'Tocca i passaggi giusti da scartare, poi spegni «Escludi» e rispondi.':'Scarta i passaggi che hai controllato e sono giusti.'):(G.esc?'Tocca le risposte da scartare, poi spegni «Escludi» e rispondi.':'Scarta le risposte che di sicuro non sono giuste.')}</span></div>
+  <div class="gxopts${G.esc?' escon':''}" role="group" aria-label="${q.num?'Passaggi':'Risposte'}">${optsHtml(G,q)}</div><p class="sr" aria-live="polite" id="gxlive"></p>`+foot();
 }
 function fbScreen(G,p){
  const q=G.R[G.i],ok=q.ok,last=G.i===G.R.length-1,pk=q.opts.find(o=>o.id===q.picked);
  if(q.tipo==='ordina'){ordFb(G,p,q,last);return;}
  const st=stimoloDi(G,q);
  p.innerHTML=headG(G)+st+`<div class="h fbh ${ok?'okh':'koh'}" id="gxf" tabindex="-1">${ok?'✅ Esatto!':'❌ Non è giusto'}</div>
-  <div class="q qz gxq"><small>${q.kick}</small>${q.d?`<blockquote class="gxd">${esc(q.d)}</blockquote>`:`<p class="gxp">${esc(q.prompt)}</p>`}
-  <p>La risposta è <b>${esc(q.rispTxt)}</b>${ok?'':`, non «${esc(pk?.t||'')}»`}.</p>${!ok&&pk?.perche?`<p class="gxperche"><b>Perché no:</b> ${esc(pk.perche)}</p>`:''}${q.x?`<p class="gxx">${esc(q.x)}</p>`:''}${q.schema?`<p class="gxschema"><b>Lo schema:</b> ${esc(q.schema)}</p>`:''}</div>
+  <div class="q qz gxq"><small>${q.kick}</small>${q.d?`<blockquote class="gxd">${esc(q.d)}</blockquote>`:q.tipo==='errore'?'':`<p class="gxp">${esc(q.prompt)}</p>`}
+  ${q.tipo==='errore'?erFb(q,ok,pk):`<p>La risposta è <b>${esc(q.rispTxt)}</b>${ok?'':`, non «${esc(pk?.t||'')}»`}.</p>`}${!ok&&pk?.perche?`<p class="gxperche"><b>Perché no:</b> ${esc(pk.perche)}</p>`:''}${q.x?`<p class="gxx">${esc(q.x)}</p>`:''}${q.schema?`<p class="gxschema"><b>Lo schema:</b> ${esc(q.schema)}</p>`:''}</div>
   <button class="btn wide" data-gx="next">${last?'Vedi il risultato':'Avanti'}</button>`+vtag(q)+foot();
+}
+function erFb(q,ok,pk){
+ const g=+q.giusta.slice(1),mia=pk?+pk.id.slice(1):0;
+ const li=q.opts.map((o,k)=>{const n=k+1,s=n===g?' class="erx"':n===mia?' class="ermia"':'';
+  return `<li${s}><span>${esc(o.t)}</span>${n===g?`<span class="sr"> (il primo sbagliato)</span><div class="ercorr">✔ ${esc(q.corretto)}<span class="sr"> (scritto giusto)</span></div>`:''}${n===mia&&n!==g?'<span class="sr"> (la tua scelta)</span>':''}</li>`;}).join('');
+ return `<p>${ok?'Proprio così: il primo passaggio sbagliato è il':'Il primo passaggio sbagliato è il'} <b>${g}</b>${ok?'':`, non il ${mia}`}.</p>
+  <ol class="erl">${li}</ol>
+  ${!ok&&pk?`<p class="gxperche">${esc(erPerche(q,pk.id))}</p>`:''}`;
 }
 const secTxt=ms=>{if(ms<9950)return (Math.round(ms/100)/10).toLocaleString('it-IT')+' s';const s=Math.round(ms/1000);return s<60?s+' s':Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s';};
 function endScreen(G,p){

@@ -5,7 +5,8 @@ Sei fasi, una versione dell'app per fase, nell'ordine deciso. Approvato dall'aut
 
 **Stato**: fase 1 fatta e pubblicata (v0.263.0; restano il file SQL e il caricamento del pacchetto). Fase 2 fatta e pubblicata (v0.264.0, «Leggi il
 grafico», pacchetto `luiss-leggi-grafico`). Fase 3 fatta e pubblicata (v0.265.0, «Smonta il «se… allora»», pacchetto `luiss-se-allora`). Fase 4 fatta e pubblicata (v0.266.0, «Calcolo a mente»,
-11 modelli in `js/calcolo.js`, pacchetto `luiss-calcolo`). Fase 5 fatta (v0.267.0, «Metti in fila», pacchetto `luiss-metti-in-fila`). Fase 6 da fare.
+11 modelli in `js/calcolo.js`, pacchetto `luiss-calcolo`). Fase 5 fatta e pubblicata (v0.267.0, «Metti in fila», pacchetto `luiss-metti-in-fila`). Fase 6 fatta (v0.268.0, «Trova l'errore», pacchetto
+`luiss-trova-errore`, 15 esercizi in due attività): piano chiuso.
 Dextera non è prodotta né approvata da LUISS: la frase resta in ogni gioco del percorso.
 
 ## In breve: come è fatto
@@ -140,7 +141,8 @@ Geometria e analogie restano ai quiz. Ogni fase finisce con la prova nel browser
   test automatico.
 
 ### Fase 6: Trova l'errore
-- Motore `errore`. Dati: `esercizi: [{id, titolo, passaggi: [...], sbagliato: <indice>, x, rif?}]`.
+- Motore `errore`. Dati: `esercizi: [{id, titolo, testo?, passaggi: [...], sbagliato: <numero da 1>, corretto, x, rif?, stato, fonte?}]` (fatto: `sbagliato` è il
+  numero del primo passaggio sbagliato, contato da 1; `corretto` è quel passaggio scritto giusto).
 - Un calcolo o un ragionamento a passaggi numerati; si tocca il passaggio sbagliato; poi la spiegazione e il passaggio corretto.
 - Contenuti scritti a mano: 15 esercizi (percentuali, equazioni, sillogismi, problemi con le unità di misura).
 

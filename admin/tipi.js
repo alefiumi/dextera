@@ -53,6 +53,8 @@ export const TIPI=[
   desc:'Domande di calcolo fatte dall\'app con modelli controllati (percentuali, sconti, frazioni, proporzioni, media, velocità, scala…): si scelgono modelli, livello e numero di domande, anche in modalità «stima». Le risposte sbagliate vengono dagli errori tipici, ognuna con il suo perché.',uso:'Blocco «🎮 Attività» del satellite e Palestra (LUISS, ABA, enti).'},
  {k:'g-ordina',g:'giochi',ic:'🔢',nome:'Metti in fila',dove:'satellite',modi:['dx'],pronto:true,
   desc:'Ordinamenti con indizi (persone in fila, classifiche, giorni): lo studente sposta gli elementi trascinando, con ↑ ↓ o toccando l\'elemento e poi il posto, e ha due tentativi. I vincoli fanno controllare all\'app che la soluzione sia unica.',uso:'Blocco «🎮 Attività» del satellite e Palestra (LUISS, ABA, enti).'},
+ {k:'g-errore',g:'giochi',ic:'🔍',nome:"Trova l'errore",dove:'satellite',modi:['dx'],pronto:true,
+  desc:'Un calcolo o un ragionamento in passaggi numerati (percentuali, equazioni, sillogismi, unità di misura) con un errore: lo studente tocca il primo passaggio sbagliato, poi legge la spiegazione e il passaggio scritto giusto.',uso:'Blocco «🎮 Attività» del satellite e Palestra (LUISS, ABA, enti).'},
  {k:'html',g:'giochi',ic:'🕹',nome:'Gioco HTML',dove:null,modi:['dx'],pronto:false,zip:true,
   desc:'Un gioco fatto a parte (codice HTML), che gira isolato nell\'app. È codice: si carica come pacchetto, solo dagli amministratori.',uso:'Palestra.'}];
 export const TIPI_K=TIPI.map(t=>t.k);

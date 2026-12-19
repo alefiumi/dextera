@@ -20,6 +20,7 @@ import {stimolo,paragrafi,suCambio} from './stimolo.js';
 import {pkVerificato} from './pacchetti.js';
 import {graficoSvg} from './grafici.js';
 import {SA_TIPI} from './pacchetto.js';
+import {domanda as caDomanda,MODELLI as CA_MOD} from './calcolo.js';
 import {domanda as lgDomanda,possibili as lgPossibili,datiDi,numTxt as lgNum} from './leggigrafico.js';
 
 const LUISS_NO='Dextera non è prodotta né approvata da LUISS.';
@@ -76,6 +77,19 @@ ENG.seallora={
     rif:q.rif||null,stato:q.stato||'da verificare',rispTxt:q.o[0]};}));
  }
 };
+// Calcolo a mente: niente stimolo; i modelli più deboli più spesso; ogni domanda calcolata al momento (js/calcolo.js)
+ENG.calcolo={
+ nome:'Calcolo a mente',stimNome:'',
+ chiavi:(m,a)=>(a.modelli||[]).map(k=>vfKey(m.id,a.id,'c',k.replace(/_/g,'-'))),
+ round(m,a){
+  const K=k=>vfKey(m.id,a.id,'c',k.replace(/_/g,'-')),N=a.domande||10,liv=a.livello||1,modo=a.modo||'esatto';
+  const ord=shuffle(a.modelli||[]).sort((x,y)=>P.mastery(K(x))-P.mastery(K(y))),seq=[];
+  while(seq.length<N&&ord.length)for(const k of ord){if(seq.length<N)seq.push(k);}
+  return seq.map(k=>{const q=caDomanda(k,liv,modo);if(!q)return null;
+   return {stim:k,stimTit:CA_MOD[k].n,stimHtml:'',kick:(modo==='stima'?'Stima · ':'')+CA_MOD[k].n,prompt:q.d,d:'',opts:q.opts,giusta:q.giusta,x:q.x,key:K(k),
+    rif:(a.rif&&a.rif[k])||null,stato:null,rispTxt:q.opts.find(o=>o.ok).t};}).filter(Boolean);
+ }
+};
 ENG.leggigrafico={
  nome:'Leggi il grafico',stimNome:'Grafico',
  chiavi:(m,a)=>(a.grafici||[]).flatMap(g=>lgVoci(g).map(v=>vfKey(m.id,a.id,g.id,v.id))),
@@ -121,8 +135,10 @@ const headG=G=>`<div class="lh gxh"><button class="lback" data-gx="quit" aria-la
  <div class="gxt">${G.a.titolo!==G.E.nome?`<small>${esc(G.E.nome)}</small>`:'<small>Palestra</small>'}<b>${esc(G.a.titolo)}</b></div>${G.screen==='q'||G.screen==='fb'?`<span class="gxn" aria-label="Domanda ${G.i+1} di ${G.R.length}">${G.i+1}/${G.R.length}</span>`:''}</div>`+
  (G.screen==='q'||G.screen==='fb'?`<div class="gxbar" aria-hidden="true"><i style="width:${Math.round(100*(G.i+(G.screen==='fb'?1:0))/G.R.length)}%"></i></div>`:'');
 const foot=()=>luissStile()?`<p class="gxno mut small">${LUISS_NO}</p>`:'';
-const vtag=q=>{const ok=pkVerificato({stato:q.stato});return `<div class="lfoot"><span class="vtag${ok?' ok':''}">${ok?'✔ Verificato':'da verificare'}</span></div>`;};
+const vtag=q=>{if(q.stato===null)return '';const ok=pkVerificato({stato:q.stato});return `<div class="lfoot"><span class="vtag${ok?' ok':''}">${ok?'✔ Verificato':'da verificare'}</span></div>`;};
 
+// stimolo della domanda; senza (Calcolo a mente) la scheda usa tutta la larghezza
+const stimoloDi=(G,q)=>{if(q.stimHtml)return stimolo(q.stimHtml,G.E.stimNome);stimolo(null);document.body.classList.add('pg');return '';};
 function render(){
  const G=app.GX;if(!G)return;
  const p=$('panel');
@@ -155,14 +171,14 @@ function optsHtml(G,q){
 }
 function qScreen(G,p){
  const q=G.R[G.i];if(!q.t0)q.t0=Date.now();
- const st=stimolo(q.stimHtml,G.E.stimNome);
+ const st=stimoloDi(G,q);
  p.innerHTML=headG(G)+st+`<div class="q qz gxq"><small>${q.kick}</small><p class="gxp" id="gxf" tabindex="-1">${esc(q.prompt)}</p>${q.d?`<blockquote class="gxd">${esc(q.d)}</blockquote>`:''}</div>
   <div class="gxescw"><button class="gxesc" data-gx="esc" aria-pressed="${G.esc}">✂️ Escludi</button><span class="mut small" id="gxesct">${G.esc?'Tocca le risposte da scartare, poi spegni «Escludi» e rispondi.':'Scarta le risposte che di sicuro non sono giuste.'}</span></div>
   <div class="gxopts${G.esc?' escon':''}" role="group" aria-label="Risposte">${optsHtml(G,q)}</div><p class="sr" aria-live="polite" id="gxlive"></p>`+foot();
 }
 function fbScreen(G,p){
  const q=G.R[G.i],ok=q.ok,last=G.i===G.R.length-1,pk=q.opts.find(o=>o.id===q.picked);
- const st=stimolo(q.stimHtml,G.E.stimNome);
+ const st=stimoloDi(G,q);
  p.innerHTML=headG(G)+st+`<div class="h fbh ${ok?'okh':'koh'}" id="gxf" tabindex="-1">${ok?'✅ Esatto!':'❌ Non è giusto'}</div>
   <div class="q qz gxq"><small>${q.kick}</small>${q.d?`<blockquote class="gxd">${esc(q.d)}</blockquote>`:`<p class="gxp">${esc(q.prompt)}</p>`}
   <p>La risposta è <b>${esc(q.rispTxt)}</b>${ok?'':`, non «${esc(pk?.t||'')}»`}.</p>${!ok&&pk?.perche?`<p class="gxperche"><b>Perché no:</b> ${esc(pk.perche)}</p>`:''}${q.x?`<p class="gxx">${esc(q.x)}</p>`:''}${q.schema?`<p class="gxschema"><b>Lo schema:</b> ${esc(q.schema)}</p>`:''}</div>

@@ -1,0 +1,99 @@
+{
+ "formato": 1,
+ "id": "luiss-calcolo",
+ "versione": "1.0.0",
+ "tipo": "esercizi",
+ "ambito": "matematica",
+ "titolo": "Calcolo a mente",
+ "descrizione": "Conti veloci senza calcolatrice: percentuali, sconti, frazioni, proporzioni, medie, velocità e scale, anche a stima.",
+ "app_min": "0.266.0",
+ "dove": {
+  "palestra": "quiz",
+  "corsi": [
+   "luiss",
+   "aba-quantitativo"
+  ]
+ },
+ "licenza": "Tutti i diritti riservati",
+ "crediti": "Dextera (modelli di calcolo controllati da prove automatiche)",
+ "attivita": [
+  {
+   "id": "base",
+   "motore": "calcolo",
+   "titolo": "Calcolo a mente: percentuali e frazioni",
+   "icona": "🧮",
+   "descrizione": "Percentuali, sconti, frazioni, proporzioni, media e variazioni, con il perché di ogni errore.",
+   "modelli": [
+    "percentuale",
+    "sconto",
+    "frazione",
+    "proporzione",
+    "media",
+    "variazione"
+   ],
+   "livello": 1,
+   "domande": 10,
+   "modo": "esatto",
+   "rif": {
+    "percentuale": "q.luiss.calc.05",
+    "sconto": "q.luiss.calc.15",
+    "frazione": "q.luiss.calc.11",
+    "proporzione": "q.luiss.calc.19",
+    "media": "q.luiss.calc.10",
+    "variazione": "q.luiss.calc.06"
+   }
+  },
+  {
+   "id": "problemi",
+   "motore": "calcolo",
+   "titolo": "Calcolo a mente: problemi",
+   "icona": "🧮",
+   "descrizione": "Aumenti e sconti, percentuali successive, interesse, velocità e scale delle mappe.",
+   "modelli": [
+    "aumento_sconto",
+    "successive",
+    "interesse",
+    "velocita",
+    "scala"
+   ],
+   "livello": 2,
+   "domande": 10,
+   "modo": "esatto",
+   "rif": {
+    "aumento_sconto": "q.luiss.prob.30",
+    "successive": "q.luiss.calc.16",
+    "velocita": "q.luiss.prob.20",
+    "scala": "q.luiss.prob.27"
+   }
+  },
+  {
+   "id": "stima",
+   "motore": "calcolo",
+   "titolo": "Stima veloce",
+   "icona": "🎯",
+   "descrizione": "Numeri non tondi: arrotonda e scegli la risposta più vicina, senza il conto esatto.",
+   "modelli": [
+    "percentuale",
+    "sconto",
+    "aumento_sconto",
+    "frazione",
+    "proporzione",
+    "interesse",
+    "velocita",
+    "scala"
+   ],
+   "livello": 2,
+   "domande": 10,
+   "modo": "stima",
+   "rif": {
+    "percentuale": "q.luiss.calc.05",
+    "sconto": "q.luiss.calc.15",
+    "aumento_sconto": "q.luiss.prob.30",
+    "frazione": "q.luiss.calc.11",
+    "proporzione": "q.luiss.calc.19",
+    "velocita": "q.luiss.prob.20",
+    "scala": "q.luiss.prob.27"
+   }
+  }
+ ]
+}

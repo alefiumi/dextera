@@ -325,7 +325,7 @@ function rispostaVideo(z,ok){
 /* v0.254.0 (tipi di contenuto, fase T6): attività facoltative dei pacchetti nel satellite (campo «attivita»: «<pacchetto>/<attività>»). Si giocano
    con i motori della Palestra (ui.js, evento «dextera-pk»): XP e maestria come lì; non contano per accendere il satellite. Solo quelle che ci sono
    in questa app (pacchetto pubblicato e non chiuso). */
-const ICA={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹',vfn:'⚖️',leggigrafico:'📊',seallora:'🔀'};
+const ICA={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹',vfn:'⚖️',leggigrafico:'📊',seallora:'🔀',calcolo:'🧮'};
 const attHtml=sat=>{
  const L=(sat.attivita||[]).map(k=>{const [p,a]=String(k).split('/');const x=pkGet(p,a);return x&&x.a?{p,a:x.a}:null;}).filter(Boolean);
  if(!L.length)return '';

@@ -15,7 +15,7 @@ Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-a
 piano chiuso, online (push del 18/12/2026, v0.257.0); i tre file SQL `20270224090000_dextera_editor_tipi.sql` (T4),
 `20270225090000_dextera_quesiti_campi.sql` (T5) e `20270226090000_dextera_satellite_attivita.sql` (T6) applicati dall'autore il 19/12/2026;
 vedi la sezione «Editor dei tipi di contenuto». **Editor delle galassie, seconda passata** (19/12/2026): U1 (v0.258.0), U2 (v0.259.0), U3 (v0.260.0), niente SQL, vedi la sezione.
-**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta e pubblicata come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); fase 3 fatta come v0.265.0 («Smonta il «se… allora»», niente SQL, pacchetto `luiss-se-allora.zip`); restano le fasi 4–6, vedi la sezione.
+**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta e pubblicata come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); fase 3 fatta e pubblicata come v0.265.0 («Smonta il «se… allora»», niente SQL, pacchetto `luiss-se-allora.zip`); fase 4 fatta come v0.266.0 («Calcolo a mente», niente SQL, pacchetto `luiss-calcolo.zip`); restano le fasi 5–6, vedi la sezione.
 **Revisione dei distrattori del corso «Test di ammissione LUISS con Docente»** (notte del 19/12/2026, chiesta dall'autore, contenuti 58):
 159 quesiti su 783 con distrattori nuovi (11 brani, 11 numeri, 16 logica, 5 Test di partenza della LUISS; 82 Livello 1, 17 verbale, 17
 quantitativo del corso ABA), solo opzioni sbagliate, trappole e spiegazioni; risposta giusta, numero di opzioni e ordine fissi invariati;
@@ -116,7 +116,7 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
 
 **Lavori chiesti dall'autore il 15/12/2026 e non ancora iniziati** (dettagli in «Da fare» in fondo a questo file)
 - ~~Accettazione di informativa e termini~~: verificata il 17/12 e corretta nella v0.221.0 (vedi le versioni).
-- Giochi del percorso LUISS da completare (la priorità indicata dall'autore): in corso, piano `docs/giochi-luiss/piano.md`, fasi 1 (v0.263.0), 2 (v0.264.0) e 3 (v0.265.0) fatte.
+- Giochi del percorso LUISS da completare (la priorità indicata dall'autore): in corso, piano `docs/giochi-luiss/piano.md`, fasi 1 (v0.263.0), 2 (v0.264.0), 3 (v0.265.0) e 4 (v0.266.0) fatte.
 - Giochi su computer con la disposizione delle domande di anatomia (cosa guardare a sinistra, domanda e opzioni a destra).
 - Informativa e regolamento per ogni ente.
 - Centro di gestione dal fumetto di DEX, con il selettore a ruota.
@@ -3026,6 +3026,26 @@ gestionale (📦 Pacchetti → «Scrivi un'attività», blocco «🎮 Attività�
   Generatore `sa_pack.py` nello scratchpad della sessione. Prove: `node --test docs/giochi-luiss/seallora.test.mjs`. Provato nel browser a
   1280×800 e 375×812 (gioco aperto dal blocco «🎮 Attività» del satellite «Condizioni e sillogismi», risposta sbagliata con lo schema, giusta
   con il tocco, +10 XP, quesito legato, «Torna al satellite»; editor con un H finto, giro senza perdite del pacchetto). Non su un telefono vero.
+- **Fase 4 (v0.266.0, niente SQL)**. «Calcolo a mente», motore `calcolo`: il pacchetto ha solo scelte, `{modelli:[…], livello: 1|2|3,
+  domande?: 5–20 (10), modo?: 'esatto'|'stima', rif?: {modello: quesito}}`; i numeri li fa `js/calcolo.js` (senza DOM né import), 11 modelli
+  scritti e controllati a mano: `percentuale`, `sconto`, `aumento_sconto`, `successive`, `frazione`, `proporzione`, `media`, `variazione`,
+  `interesse`, `velocita`, `scala`. Ogni modello: `gen(liv, rnd)` sceglie numeri perché il conto torni (frazioni esatte, al massimo due
+  decimali), `errori(p)` le risposte sbagliate dagli errori tipici (percentuali sommate invece che applicate una dopo l'altra, base sbagliata
+  della variazione, sconto al posto del prezzo, ore al posto dei minuti, interesse composto al posto del semplice, 1 km = 1.000 cm…), ognuna
+  con il suo «perché»; mancando sbagliate si aggiungono vicine. **Stima** (`ruvidi` del modello: chi non li ha, cioè successive, media e
+  variazione, non ha la stima e il validatore lo dice): i parametri tondi diventano un po' meno tondi (±2–5%, da 10 in su), le opzioni sono a
+  due cifre («circa 34»), lontane almeno il 35%, e la spiegazione mostra l'arrotondamento (`tondoStima`: 591 → 600, 229 → 250, 122 → 120).
+  Niente stimolo: la scheda usa tutta la larghezza (`stimoloDi` in `js/giochi.js`); il risultato raggruppa per modello; le domande, fatte
+  dal codice, non hanno «da verificare». Chiave `q.pk.<p>.<a>.c-<modello>` (`aumento-sconto`); i modelli più deboli vengono più spesso.
+  Editor `caHtml` in `admin/pacchetti.js` (modalità, livello, domande, modelli da spuntare, quesiti legati, 4 domande di esempio aggiornate
+  quando si cambia una scelta); catalogo `g-calcolo`. Esercizi: `docs/giochi-luiss/pacchetti/luiss-calcolo/` (e `.zip`): tre attività
+  («percentuali e frazioni» livello 1, «problemi» livello 2, «Stima veloce» livello 2), `dove.corsi` luiss e aba-quantitativo, quesiti legati
+  di `luiss-calcolo` e `luiss-problemi`; generatore `ca_pack.py` nello scratchpad della sessione. Prove: `node --test
+  docs/giochi-luiss/calcolo.test.mjs` (per ogni modello, livello e modalità 200–250 esempi ricalcolati con una formula scritta a parte:
+  risposta giusta, due decimali, nei limiti del livello, 4 opzioni diverse, sbagliate con il perché; nella stima la giusta è la più vicina al
+  conto vero e le altre lontane). Provato nel browser a 1280×800 (Palestra, sbagliata con il perché, giusta +10 XP, quesito legato
+  `q.luiss.calc.11` a 1) e 375×812 (dal blocco «🎮 Attività» del satellite «Aritmetica e algebra», Escludi, stima giusta, risultato, «Torna
+  al satellite»); editor con un H finto (Stima spegne i modelli senza stima, controllo senza errori). Non su un telefono vero.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

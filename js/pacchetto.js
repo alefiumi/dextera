@@ -4,15 +4,16 @@
    (private.pacchetto_valido nel file SQL dei pacchetti): tenere uguali id, limiti e motori. */
 import {validaGrafico} from './grafici.js';
 import {MODELLI as MOD_LG,possibili} from './leggigrafico.js';
+import {MODELLI as MOD_CA,conStima} from './calcolo.js';
 
 export const FORMATO=1;
 export const MANIFESTO='dextera-pack.json';
 // motori dell'app: quiz a scelta o con risposta scritta, «tocca sulla figura» con strutture esistenti, caso clinico (rilascio 1);
 // «tocca sul modello 3D» con ossa, muscoli e reperi dell'atlante o con le parti del modello del pacchetto (rilascio 2)
 export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D',grafico:'Grafico da esplorare',
- ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML',vfn:'Vero, falso o non ricavabile',leggigrafico:'Leggi il grafico',seallora:'Smonta il «se… allora»'};
+ ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML',vfn:'Vero, falso o non ricavabile',leggigrafico:'Leggi il grafico',seallora:'Smonta il «se… allora»',calcolo:'Calcolo a mente'};
 // giochi del percorso LUISS (v0.263.0, docs/giochi-luiss/piano.md): si giocano con js/giochi.js (stimolo, «Escludi», cronometro)
-export const MOTORI_GX=['vfn','leggigrafico','seallora'];
+export const MOTORI_GX=['vfn','leggigrafico','seallora','calcolo'];
 // tipi di domanda di «Smonta il «se… allora»» (v0.265.0) e il testo che l'app mostra se l'autore non ne scrive uno
 export const SA_TIPI={segue:'Che cosa ne segue con certezza?',negazione:'Qual è la negazione della frase?',contronominale:'Quale frase dice la stessa cosa (contronominale)?',non_segue:'Quale di queste frasi NON segue dalla frase?'};
 export const LG_COME=['grafico','tabella'];
@@ -59,7 +60,8 @@ const CAMPI_ATT={quiz:['id','motore','titolo','descrizione','icona','domande'],t
  html:['id','motore','titolo','descrizione','icona','file','dati','fonte','stato'],
  vfn:['id','motore','titolo','descrizione','icona','brani'],
  leggigrafico:['id','motore','titolo','descrizione','icona','grafici'],
- seallora:['id','motore','titolo','descrizione','icona','frasi']};
+ seallora:['id','motore','titolo','descrizione','icona','frasi'],
+ calcolo:['id','motore','titolo','descrizione','icona','modelli','livello','domande','modo','rif']};
 const CAMPI_LG=['id','titolo','grafico','come','modelli','domande','rif','fonte','stato'],CAMPI_LGD=['id','d','o','x','rif','stato'];
 const CAMPI_SA=['id','f','schema','domande','fonte'],CAMPI_SAD=['tipo','d','o','x','rif','stato'];
 const CAMPI_BRANO=['id','titolo','testo','frasi','fonte'],CAMPI_FRASE=['id','f','r','x','rif','stato'];
@@ -330,6 +332,17 @@ export function valida(m,ctx={}){
     });
     if(gok&&!usabili&&!Dm.length)E(dg+': nessuna domanda: scegli almeno un modello che si possa usare o scrivi una domanda.');
    });
+  }
+  else if(a.motore==='calcolo'){
+   // v0.266.0: Calcolo a mente. I modelli sono codice (js/calcolo.js): il pacchetto sceglie quali, il livello, quante domande e la modalità
+   const Mo=a.modelli;
+   if(!Array.isArray(Mo)||!Mo.length||Mo.some(m=>!(m in MOD_CA))||new Set(Mo).size!==Mo.length)E(`${dove}: «modelli» è un elenco senza doppioni di ${Object.keys(MOD_CA).join(', ')}.`);
+   if(![1,2,3].includes(a.livello))E(dove+': «livello» è 1, 2 o 3.');
+   if(a.domande!=null&&!(Number.isInteger(a.domande)&&a.domande>=5&&a.domande<=20))E(dove+': «domande» (quante per partita) da 5 a 20.');
+   if(a.modo!=null&&!['esatto','stima'].includes(a.modo))E(dove+': «modo» è «esatto» o «stima».');
+   if(a.modo==='stima'&&Array.isArray(Mo))for(const m of Mo)if(m in MOD_CA&&!conStima(m))E(`${dove}: il modello «${MOD_CA[m].n}» non ha la stima (i suoi numeri sono già tondi): toglilo o usa la modalità «esatto».`);
+   if(a.rif!=null){if(!isObj(a.rif))E(dove+': «rif» è {modello: id del quesito del satellite}.');
+    else for(const [k,v] of Object.entries(a.rif)){if(!Array.isArray(Mo)||!Mo.includes(k))E(`${dove}: «rif.${k}»: il modello non è tra quelli scelti.`);else if(typeof v!=='string'||!RIF.test(v))E(`${dove}: «rif.${k}» è l'id di un quesito del satellite (es. «q.luiss.calc.05»).`);}}
   }
   else if(a.motore==='seallora'){
    // v0.265.0: Smonta il «se… allora». Ogni frase condizionale con 1–4 domande, una per tipo (che cosa segue, negazione, contronominale,

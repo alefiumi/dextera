@@ -9,7 +9,7 @@
    - cronometro: spento; si propone solo con la padronanza media delle voci dell'attività almeno argento; il tempo si vede solo alla fine,
      con il proprio record (S.giochi, solo sul dispositivo), senza XP né classifica; nelle galassie in stile LUISS il tempo medio per
      domanda del test vero come informazione (luiss.simulazione).
-   Motori: «vfn» (Vero, falso o non ricavabile, v0.263.0), «leggigrafico» (Leggi il grafico, v0.264.0: domande calcolate dai dati da
+   Motori: «vfn» (Vero, falso o non ricavabile, v0.263.0), «seallora» (Smonta il «se… allora», v0.265.0), «leggigrafico» (Leggi il grafico, v0.264.0: domande calcolate dai dati da
    js/leggigrafico.js, risposte sbagliate dagli errori tipici, ognuna con il suo «perché»). */
 import {$,shuffle,ding} from './util.js';
 import {app,S,save,head,queue} from './state.js';
@@ -19,6 +19,7 @@ import {traccia} from './eventi.js';
 import {stimolo,paragrafi,suCambio} from './stimolo.js';
 import {pkVerificato} from './pacchetti.js';
 import {graficoSvg} from './grafici.js';
+import {SA_TIPI} from './pacchetto.js';
 import {domanda as lgDomanda,possibili as lgPossibili,datiDi,numTxt as lgNum} from './leggigrafico.js';
 
 const LUISS_NO='Dextera non è prodotta né approvata da LUISS.';
@@ -60,6 +61,20 @@ function lgTabella(g){
 export const lgStimolo=g=>{
  const gr={...g.grafico,titolo:g.titolo||g.grafico.titolo};
  return (g.come==='tabella'?`<div class="qtw">${lgTabella(g)}</div>`:graficoSvg(gr,{tabella:lgTabella(g)}))+(g.fonte?`<p class="mut small">Fonte: ${esc(g.fonte)}</p>`:'');
+};
+// Smonta il «se… allora»: la frase resta in vista, a destra le sue domande una dopo l'altra (nell'ordine dell'autore)
+const FRASI=3; // frasi per partita
+ENG.seallora={
+ nome:'Smonta il «se… allora»',stimNome:'Frase',
+ chiavi:(m,a)=>(a.frasi||[]).flatMap(f=>(f.domande||[]).map(q=>vfKey(m.id,a.id,f.id,q.tipo.replace('_','-')))),
+ round(m,a){
+  const K=(f,q)=>vfKey(m.id,a.id,f.id,q.tipo.replace('_','-')),avg=f=>{const D=f.domande||[];return D.length?D.reduce((s,q)=>s+P.mastery(K(f,q)),0)/D.length:0;};
+  const F=shuffle(a.frasi||[]).sort((x,y)=>avg(x)-avg(y)).slice(0,FRASI);
+  return F.flatMap((f,fi)=>(f.domande||[]).map((q,j,D)=>{const opts=shuffle(q.o.map((t,i)=>({id:'o'+i,t,ok:i===0})));
+   return {stim:f.id,stimTit:'Frase '+(fi+1),stimHtml:`<p class="stt">Frase ${fi+1}</p><blockquote class="sabq">${esc(f.f)}</blockquote>`,
+    kick:`Domanda ${j+1} di ${D.length} su questa frase`,prompt:q.d||SA_TIPI[q.tipo],d:'',opts,giusta:'o0',x:q.x,schema:f.schema||'',key:K(f,q),
+    rif:q.rif||null,stato:q.stato||'da verificare',rispTxt:q.o[0]};}));
+ }
 };
 ENG.leggigrafico={
  nome:'Leggi il grafico',stimNome:'Grafico',
@@ -150,7 +165,7 @@ function fbScreen(G,p){
  const st=stimolo(q.stimHtml,G.E.stimNome);
  p.innerHTML=headG(G)+st+`<div class="h fbh ${ok?'okh':'koh'}" id="gxf" tabindex="-1">${ok?'✅ Esatto!':'❌ Non è giusto'}</div>
   <div class="q qz gxq"><small>${q.kick}</small>${q.d?`<blockquote class="gxd">${esc(q.d)}</blockquote>`:`<p class="gxp">${esc(q.prompt)}</p>`}
-  <p>La risposta è <b>${esc(q.rispTxt)}</b>${ok?'':`, non «${esc(pk?.t||'')}»`}.</p>${!ok&&pk?.perche?`<p class="gxperche"><b>Perché no:</b> ${esc(pk.perche)}</p>`:''}${q.x?`<p class="gxx">${esc(q.x)}</p>`:''}</div>
+  <p>La risposta è <b>${esc(q.rispTxt)}</b>${ok?'':`, non «${esc(pk?.t||'')}»`}.</p>${!ok&&pk?.perche?`<p class="gxperche"><b>Perché no:</b> ${esc(pk.perche)}</p>`:''}${q.x?`<p class="gxx">${esc(q.x)}</p>`:''}${q.schema?`<p class="gxschema"><b>Lo schema:</b> ${esc(q.schema)}</p>`:''}</div>
   <button class="btn wide" data-gx="next">${last?'Vedi il risultato':'Avanti'}</button>`+vtag(q)+foot();
 }
 const secTxt=ms=>{if(ms<9950)return (Math.round(ms/100)/10).toLocaleString('it-IT')+' s';const s=Math.round(ms/1000);return s<60?s+' s':Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s';};

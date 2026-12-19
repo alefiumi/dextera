@@ -3,7 +3,7 @@
    file presenti e con l'impronta giusta, strutture e corsi esistenti) e mostra un'anteprima dei contenuti; poi «Salva come bozza» (prima la
    riga nel database, che rifiuta una versione già pubblicata, poi i file nell'archivio dextera-pacchetti), «Pubblica» (ricontrolla i file
    nell'archivio), versioni con «Pubblica questa versione» (anche per tornare indietro), «Ritira» ed «Elimina» per le bozze. */
-import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,SERIE_RIC,SERIE_PONTE,MOTORI3D,LIM,AMBITI,ambitoDi,ancoraDi,VFN_R,LG_COME} from '../js/pacchetto.js';
+import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,SERIE_RIC,SERIE_PONTE,MOTORI3D,LIM,AMBITI,ambitoDi,ancoraDi,VFN_R,LG_COME,SA_TIPI} from '../js/pacchetto.js';
 import {MODELLI as LG_MOD,domanda as lgDomanda,possibili as lgPossibili} from '../js/leggigrafico.js';
 import {SUPABASE_URL} from '../js/config.js';
 import {graficoSvg,validaGrafico,TIPI_GRAFICO} from '../js/grafici.js';
@@ -310,6 +310,7 @@ function anteprima(m,urls,nome,glb){
   else if(a.motore==='html')body=`<p class="small">File iniziale <code>${esc(a.file)}</code> · ${Object.keys(m.file||{}).length} file${a.dati!=null?' · con «dati»':''}</p><p class="msg">⚠️ Il codice del gioco non viene controllato: gira isolato (senza rete, senza account né salvataggi), ma carica solo giochi di cui ti fidi.</p><button class="btn" data-a="pkgioco" data-src="up" data-act="${esc(a.id)}">▶ Prova il gioco</button>`;
   else if(a.motore==='grafico')body=`${a.testo?String(a.testo).split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(''):''}${graficoSvg(a.grafico)}${Object.keys(a.grafico.param||{}).length?`<p class="small mut">Nell'app: un cursore per ${Object.entries(a.grafico.param).map(([k,p])=>esc(p.n||k)).join(', ')}.</p>`:''}<p class="small mut">${esc(a.fonte||'senza fonte')} · ${esc(a.stato||'da verificare')}</p>`;
   else if(a.motore==='trova')body=`<p>${(a.strutture||[]).map(s=>esc(nome(s))).join(', ')}</p>`;
+  else if(a.motore==='seallora')body=(a.frasi||[]).map(x=>`<div class="pkvfb"><p><b>${esc(x.f)}</b>${x.schema?` <span class="small mut">· ${esc(x.schema)}</span>`:''}</p><ol class="small">${(x.domande||[]).map(q=>`<li><i>${esc(SA_N[q.tipo]||q.tipo)}</i>: ${esc(q.d||SA_TIPI[q.tipo]||'')} <b>→ ${esc(q.o[0])}</b>${q.x?`<br>${esc(q.x)}`:''}${q.rif?` <span class="mut">· allena ${esc(q.rif)}</span>`:''} <span class="mut">· ${esc(q.stato||'da verificare')}</span></li>`).join('')}</ol></div>`).join('');
   else if(a.motore==='leggigrafico')body=(a.grafici||[]).map(g=>`<div class="pkvfb"><p><b>${esc(g.titolo||g.grafico?.titolo||g.id)}</b> <span class="small mut">${g.come==='tabella'?'come tabella':'come grafico'} · ${esc(g.stato||'da verificare')}</span></p>${g.grafico&&g.grafico.tipo!=='funzione'?graficoSvg(g.grafico):''}
    <p class="small">Modelli: ${(g.modelli||[]).map(m=>esc(LG_MOD[m]?.n||m)+(g.grafico&&lgPossibili(g.grafico,m)?'':' (non usabile)')).join(', ')||'nessuno'}${g.rif?` · allena ${esc(g.rif)}`:''}</p>
    ${(g.domande||[]).length?`<ol class="small">${g.domande.map(q=>`<li>${esc(q.d)} <b>→ ${esc(q.o[0])}</b>${q.x?`<br>${esc(q.x)}`:''}</li>`).join('')}</ol>`:''}</div>`).join('');
@@ -375,6 +376,7 @@ export function pacchettiChange(t){
   if(/tipo$/.test(n)){const p=n.slice(0,-4),g=gp(p);if(g&&vec!==t.value){const ng=t.value==='funzione'?grVuoto():t.value==='torta'?{tipo:'torta',fette:[{n:'A',v:60},{n:'B',v:40}]}:{tipo:t.value,cat:['A','B','C'],serie:[{n:'',v:[1,2,3]}]};if(g.titolo)ng.titolo=g.titolo;grSet(E,p,ng);}}
   else if(t.checked){const i=+n.slice(3);if(!E.qs[i].grafico)E.qs[i].grafico=grVuoto();}
   H.render();document.querySelector(`.pked [name="${n}"]`)?.focus();return true;}
+ if(/^s\d+q\d+t$/.test(t.name)&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector(`.pked [name="${t.name}"]`)?.focus();return true;}
  if(t.name==='serie'&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector('.pked [name=serie]')?.focus();return true;}
  if(t.name==='motore'&&t.form?.classList.contains('pked')){edLeggi(t.form);H.render();document.querySelector(`.pked [name=motore][value=${H.V.pk.ed.motore}]`)?.focus();return true;}
  if(t.id!=='pkfile'&&t.id!=='pkdir')return false;
@@ -460,7 +462,7 @@ async function galassia(f){
 const nuovaQ=()=>({d:'',o:['','',''],x:'',fonte:'',stato:'da verificare'});
 export const MOT_ED={quiz:['❓','Quiz'],trova:['🎯','Trova sulla figura'],caso:['🩺','Caso clinico'],
  trova3d:['🧊','Trova sul modello 3D'],ricomponi3d:['🧩','Ricomponi sul modello 3D'],ponte3d:['🔗','Collega sul modello 3D'],grafico:['📈','Grafico da esplorare'],
- vfn:['⚖️','Vero, falso o non ricavabile'],leggigrafico:['📊','Leggi il grafico']};
+ vfn:['⚖️','Vero, falso o non ricavabile'],leggigrafico:['📊','Leggi il grafico'],seallora:['🔀','Smonta il «se… allora»']};
 // v0.263.0 (giochi del percorso LUISS, fase 1): brani e frasi di «Vero, falso o non ricavabile»
 const VFN_N={vero:'Vero',falso:'Falso',nr:'Non ricavabile'};
 const fraseVuota=j=>({id:'f'+j,f:'',r:'vero',x:'',rif:'',stato:'da verificare'});
@@ -472,6 +474,10 @@ const lgVuoto=i=>({id:'g'+i,titolo:'',fonte:'',come:'grafico',rif:'',stato:'da v
 // grafico del modulo dal prefisso dei campi: «g_» attività grafico, «q<i>_» domanda del quiz, «l<i>_» grafico di Leggi il grafico
 const grDi=(E,p)=>p==='g_'?E.gr:p[0]==='l'?E.lg?.[+p.slice(1,-1)]?.gr:E.qs[+p.slice(1,-1)]?.grafico;
 const grSet=(E,p,g)=>{if(p==='g_')E.gr=g;else if(p[0]==='l')E.lg[+p.slice(1,-1)].gr=g;else E.qs[+p.slice(1,-1)].grafico=g;};
+// v0.265.0 (fase 3): frasi di «Smonta il «se… allora»», con 1–4 domande di tipo diverso
+const SA_N={segue:'Che cosa ne segue',negazione:'Negazione',contronominale:'Contronominale',non_segue:'Che cosa NON segue'};
+const saDomVuota=t=>({tipo:t,d:'',o:['','','',''],x:'',rif:'',stato:'da verificare'});
+const saVuota=i=>({id:'f'+i,f:'',schema:'',fonte:'',domande:[saDomVuota('segue'),saDomVuota('negazione'),saDomVuota('contronominale')]});
 const nuovoId=(L,p)=>{let i=L.length+1;while(L.some(x=>x.id===p+i))i++;return p+i;};
 // v0.255.0 (T7): serie dell'atlante che ogni gioco 3D accetta (le parti di un modello caricato restano dei pacchetti con lo zip)
 export const SERIE_ED={trova3d:['ossa','muscoli','reperi'],ricomponi3d:['ossa'],ponte3d:['muscoli']};
@@ -489,9 +495,10 @@ export async function edApri(r,o={}){
    qs:a.motore==='quiz'?(a.domande||[]).map(q=>({...q,o:[...q.o]})):[nuovaQ()],str:a.motore==='trova'||is3(a.motore)?[...a.strutture]:[],serie:a.serie||null,gr:a.motore==='grafico'?JSON.parse(JSON.stringify(a.grafico)):grVuoto(),testo:a.testo||'',gfonte:a.fonte||'',gstato:a.stato||'da verificare',
    caso:a.motore==='caso'?{indizi:[...a.indizi],risposta:a.risposta,sbagliate:a.opzioni.filter(x=>x!==a.risposta),spiegazione:a.spiegazione||'',fonte:a.fonte||'',stato:a.stato||'da verificare'}:casoVuoto(),
    brani:a.motore==='vfn'?JSON.parse(JSON.stringify(a.brani)).map(b=>({titolo:'',fonte:'',...b,frasi:b.frasi.map(f=>({x:'',rif:'',stato:'da verificare',...f}))})):[branoVuoto(1)],
+   sa:a.motore==='seallora'?JSON.parse(JSON.stringify(a.frasi)).map(f=>({schema:'',fonte:'',...f,domande:f.domande.map(q=>({d:'',x:'',rif:'',stato:'da verificare',...q,o:[...q.o]}))})):[saVuota(1)],
    lg:a.motore==='leggigrafico'?JSON.parse(JSON.stringify(a.grafici)).map(g=>{const {grafico,...r}=g;return {titolo:'',fonte:'',come:'grafico',rif:'',stato:'da verificare',modelli:[],...r,gr:grafico,
     domande:(g.domande||[]).map(q=>({x:'',rif:'',stato:'da verificare',...q,o:[...q.o]}))};}):[lgVuoto(1)]}
-  :{id:o.id||'',titolo:o.titolo||'',descrizione:'',gal:'',motore:o.motore||'quiz',qs:[nuovaQ()],str:[],caso:casoVuoto(),nuovo:true,serie:null,gr:grVuoto(),testo:'',gfonte:'',gstato:'da verificare',brani:[branoVuoto(1)],lg:[lgVuoto(1)]};
+  :{id:o.id||'',titolo:o.titolo||'',descrizione:'',gal:'',motore:o.motore||'quiz',qs:[nuovaQ()],str:[],caso:casoVuoto(),nuovo:true,serie:null,gr:grVuoto(),testo:'',gfonte:'',gstato:'da verificare',brani:[branoVuoto(1)],lg:[lgVuoto(1)],sa:[saVuota(1)]};
  if(is3(V.pk.ed.motore)&&!SERIE_ED[V.pk.ed.motore].includes(V.pk.ed.serie))V.pk.ed.serie=SERIE_ED[V.pk.ed.motore][0];
  V.pk.ed.dopo=o.dopo||null;
  H.render();document.querySelector('#pked-t')?.focus();
@@ -508,6 +515,8 @@ function edLeggi(f){
  if(E.motore==='vfn'){E.brani.forEach((b,i)=>{b.titolo=v(`vb${i}t`).trim();b.testo=v(`vb${i}x`).trim();b.fonte=v(`vb${i}f`).trim();
   b.frasi.forEach((x,j)=>{const k=`vf${i}_${j}`;x.f=v(k+'f').trim();x.r=v(k+'r')||'vero';x.x=v(k+'x').trim();x.rif=v(k+'k').trim();x.stato=v(k+'s')||'da verificare';});});return E;}
  if(E.motore==='leggigrafico'){E.lg.forEach((g,i)=>lgLeggi(f,g,i));return E;}
+ if(E.motore==='seallora'){E.sa.forEach((x,i)=>{const k='s'+i;x.f=v(k+'f').trim();x.schema=v(k+'sc').trim();x.fonte=v(k+'fo').trim();
+  x.domande.forEach((q,j)=>{const p=`${k}q${j}`;q.tipo=SA_TIPI[v(p+'t')]?v(p+'t'):q.tipo;q.d=v(p+'d').trim();q.o=q.o.map((_,o)=>v(`${p}o${o}`).trim());q.x=v(p+'x').trim();q.rif=v(p+'k').trim();q.stato=v(p+'s')||'da verificare';});});return E;}
  if(E.motore==='grafico'){E.gr=grLeggi(f,'g_',E.gr);E.testo=v('gtesto').trim();E.gfonte=v('gfonte').trim();E.gstato=v('gstato')||'da verificare';return E;}
  E.qs.forEach((q,i)=>{q.d=v('d'+i).trim();q.o=q.o.map((_,k)=>v(`o${i}_${k}`).trim());q.x=v('x'+i).trim();q.fonte=v('f'+i).trim();q.stato=v('s'+i)||'da verificare';
   if(f.elements['gon'+i]){if(f.elements['gon'+i].checked)q.grafico=grLeggi(f,`q${i}_`,q.grafico||grVuoto());else delete q.grafico;}});
@@ -530,7 +539,7 @@ function edHtml(E){
   <label class="f">Descrizione<input name="descrizione" maxlength="120" value="${esc(E.descrizione)}" placeholder="facoltativa"></label>
   ${E.nuovo?`<fieldset class="f"><legend>Che attività è</legend><div class="row">${Object.entries(MOT_ED).map(([k,[ic,n]])=>`<label class="ck"><input type="radio" name="motore" value="${k}"${E.motore===k?' checked':''} > ${ic} ${esc(n)}</label>`).join('')}</div></fieldset>`:`<p class="small">${MOT_ED[E.motore][0]} ${esc(MOT_ED[E.motore][1])}</p>`}
   ${P.galOk?`<label class="f">Galassia riservata<select name="gal">${galOpts(E.gal)}</select></label>`:`<p class="small mut">Galassie riservate: sul server manca il file ${SQL_GAL}.</p>`}
-  ${E.motore==='vfn'?vfnHtml(E):E.motore==='leggigrafico'?lgHtml(E):E.motore==='grafico'?graficoHtml(E):E.motore==='trova'||is3(E.motore)?trovaHtml(E):E.motore==='caso'?casoHtml(E):E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
+  ${E.motore==='vfn'?vfnHtml(E):E.motore==='leggigrafico'?lgHtml(E):E.motore==='seallora'?saHtml(E):E.motore==='grafico'?graficoHtml(E):E.motore==='trova'||is3(E.motore)?trovaHtml(E):E.motore==='caso'?casoHtml(E):E.qs.map((q,i)=>`<fieldset class="pkedq"><legend>Domanda ${i+1}</legend>
    <label class="f">Testo<textarea name="d${i}" rows="2" maxlength="600" required>${esc(q.d)}</textarea></label>
    ${q.o.map((o,k)=>`<label class="f">${k===0?'✔ Opzione giusta':'Opzione '+(k+1)}<input name="o${i}_${k}" maxlength="200" value="${esc(o)}"${k<2?' required':''}></label>`).join('')}
    <div class="row">${q.o.length<6?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="1">+ Opzione</button>`:''}${q.o.length>2?`<button type="button" class="btn" data-a="pkedop" data-i="${i}" data-v="-1">− Opzione</button>`:''}</div>
@@ -671,6 +680,29 @@ function lgHtml(E){
   <div class="row">${g.domande.length<10?`<button type="button" class="btn" data-a="pkedlgdadd" data-i="${i}">+ Domanda scritta</button>`:''}${E.lg.length>1?`<button type="button" class="btn bad" data-a="pkedlgdel" data-i="${i}" aria-label="Togli il grafico ${i+1}">Togli il grafico</button>`:''}</div></fieldset>`;}).join('')+
  `<div class="row"><button type="button" class="btn" data-a="pkedlgadd"${E.lg.length>=30?' disabled':''}>+ Aggiungi un grafico</button></div>`;
 }
+const saPrev=(x,esc)=>{const q=x.domande[0];return `<div class="pkvfprev" aria-label="Come lo vede lo studente"><p class="small mut">Come lo vede lo studente</p>
+ <div class="stim"><b>${esc(x.f||'La frase…')}</b></div><p class="small">${esc(q?.d||SA_TIPI[q?.tipo]||'')}</p>
+ <div class="row">${(q?.o||[]).filter(Boolean).map((o,i)=>`<span class="tag${i===0?' ok':''}">${esc(o)}</span>`).join(' ')}</div></div>`;};
+function saHtml(E){
+ const esc=H.esc,ST=s=>STATI.map(x=>`<option${x===(s||'da verificare')?' selected':''}>${x}</option>`).join('');
+ return `<p class="small mut">Ogni frase («se… allora», «tutti», «nessuno», «solo se», «a meno che») resta in vista mentre lo studente risponde alle sue domande, una dopo l'altra: <b>che cosa ne segue</b> (scrivi il fatto in più nella domanda), <b>la negazione</b>, <b>la contronominale</b> e <b>che cosa NON segue</b> (la giusta è quella che non segue: l'inverso o il contrario). In ogni domanda la <b>prima risposta è la giusta</b>. Lo «schema» si legge dopo la risposta (es. «Se A allora B. Ne segue: se non B allora non A»).</p>`+
+ E.sa.map((x,i)=>{const k='s'+i;return `<fieldset class="pkedq"><legend>Frase ${i+1} <span class="small mut">${esc(x.id)}</span></legend>
+  <label class="f">Frase<textarea name="${k}f" rows="2" maxlength="300" required>${esc(x.f)}</textarea></label>
+  <label class="f">Schema (facoltativo)<input name="${k}sc" maxlength="300" value="${esc(x.schema||'')}" placeholder="es. A solo se B = se A allora B"></label>
+  ${x.domande.map((q,j)=>{const p=`${k}q${j}`;return `<fieldset class="pkedq pkvf"><legend>Domanda ${j+1}</legend>
+   <label class="f">Tipo<select name="${p}t">${Object.keys(SA_TIPI).map(t=>`<option value="${t}"${q.tipo===t?' selected':''}>${SA_N[t]}</option>`).join('')}</select></label>
+   <label class="f">Domanda ${q.tipo==='segue'?'(obbligatoria: scrivi il fatto in più)':'(facoltativa: altrimenti «'+esc(SA_TIPI[q.tipo])+'»)'}<textarea name="${p}d" rows="2" maxlength="300">${esc(q.d||'')}</textarea></label>
+   ${q.o.map((o,oi)=>`<label class="f">${oi===0?'✔ Risposta giusta':'Risposta '+(oi+1)}<input name="${p}o${oi}" maxlength="200" value="${esc(o)}"${oi<2?' required':''}></label>`).join('')}
+   <div class="row">${q.o.length<5?`<button type="button" class="btn" data-a="pkedsqop" data-i="${i}" data-j="${j}" data-v="1">+ Risposta</button>`:''}${q.o.length>2?`<button type="button" class="btn" data-a="pkedsqop" data-i="${i}" data-j="${j}" data-v="-1">− Risposta</button>`:''}</div>
+   <label class="f">Spiegazione<textarea name="${p}x" rows="2" maxlength="600">${esc(q.x||'')}</textarea></label>
+   <div class="row"><label class="f">Quesito legato<input name="${p}k" maxlength="110" value="${esc(q.rif||'')}" placeholder="facoltativo, es. q.luiss.cond.16"></label>
+    <label class="f">Stato<select name="${p}s">${ST(q.stato)}</select></label>
+    ${x.domande.length>1?`<button type="button" class="btn bad" data-a="pkedsqdel" data-i="${i}" data-j="${j}" aria-label="Togli la domanda ${j+1} della frase ${i+1}">Togli la domanda</button>`:''}</div></fieldset>`;}).join('')}
+  <label class="f">Fonte<input name="${k}fo" maxlength="120" value="${esc(x.fonte||'')}" placeholder="libro, docente, AI…"></label>
+  <div class="row">${x.domande.length<4?`<button type="button" class="btn" data-a="pkedsqadd" data-i="${i}">+ Domanda</button>`:''}${E.sa.length>1?`<button type="button" class="btn bad" data-a="pkedsadel" data-i="${i}" aria-label="Togli la frase ${i+1}">Togli la frase</button>`:''}</div>
+  ${saPrev(x,esc)}</fieldset>`;}).join('')+
+ `<div class="row"><button type="button" class="btn" data-a="pkedsaadd"${E.sa.length>=30?' disabled':''}>+ Aggiungi una frase</button></div>`;
+}
 function casoHtml(E){
  const esc=H.esc,c=E.caso;
  return `<fieldset class="pkedq"><legend>Caso clinico</legend>
@@ -687,6 +719,7 @@ function corpoAtt(E){
  if(is3(E.motore))return {serie:E.serie,strutture:[...E.str]};
  if(E.motore==='vfn')return {brani:E.brani.map(b=>{const r={id:b.id,...(b.titolo?{titolo:b.titolo}:{}),testo:b.testo,...(b.fonte?{fonte:b.fonte}:{}),
   frasi:b.frasi.map(x=>({id:x.id,f:x.f,r:x.r,...(x.x?{x:x.x}:{}),...(x.rif?{rif:x.rif}:{}),stato:x.stato||'da verificare'}))};return r;})};
+ if(E.motore==='seallora')return {frasi:E.sa.map(x=>({id:x.id,f:x.f,...(x.schema?{schema:x.schema}:{}),domande:x.domande.map(q=>({tipo:q.tipo,...(q.d?{d:q.d}:{}),o:q.o.filter(Boolean),...(q.x?{x:q.x}:{}),...(q.rif?{rif:q.rif}:{}),stato:q.stato||'da verificare'})),...(x.fonte?{fonte:x.fonte}:{})}))};
  if(E.motore==='leggigrafico')return {grafici:E.lg.map(g=>({id:g.id,...(g.titolo?{titolo:g.titolo}:{}),grafico:g.gr,...(g.come==='tabella'?{come:'tabella'}:{}),modelli:[...(g.modelli||[])],
   ...(g.domande.length?{domande:g.domande.map(q=>({id:q.id,d:q.d,o:q.o.filter(Boolean),...(q.x?{x:q.x}:{}),...(q.rif?{rif:q.rif}:{}),stato:q.stato||'da verificare'}))}:{}),
   ...(g.rif?{rif:g.rif}:{}),...(g.fonte?{fonte:g.fonte}:{}),stato:g.stato||'da verificare'}))};
@@ -726,6 +759,13 @@ export async function pacchettiClick(a,b){
   if(a==='pkedvbadd')B.push(branoVuoto(0)),B[B.length-1].id=nuovoId(B.slice(0,-1),'b');else if(a==='pkedvbdel')B.splice(i,1);
   else if(a==='pkedvfadd'){const F=B[i].frasi;F.push({...fraseVuota(0),id:nuovoId(F,'f')});}else B[i].frasi.splice(+b.dataset.j,1);
   H.render();const k=a==='pkedvbadd'?B.length-1:Math.min(i,B.length-1);document.querySelector(a==='pkedvfadd'?`.pked [name=vf${k}_${B[k].frasi.length-1}f]`:`.pked [name=vb${k}x]`)?.focus();return;}
+ if(/^pkeds[aq]/.test(a)){const E=edLeggi(b.closest('form'));if(!E)return;const i=+b.dataset.i,j=+b.dataset.j,F=E.sa;let foc;
+  if(a==='pkedsaadd'){F.push({...saVuota(0),id:nuovoId(F,'f')});foc=`.pked [name=s${F.length-1}f]`;}
+  else if(a==='pkedsadel'){F.splice(i,1);foc=`.pked [name=s${Math.min(i,F.length-1)}f]`;}
+  else if(a==='pkedsqadd'){const D=F[i].domande,lib=Object.keys(SA_TIPI).find(t=>!D.some(q=>q.tipo===t))||'non_segue';D.push(saDomVuota(lib));foc=`.pked [name=s${i}q${D.length-1}t]`;}
+  else if(a==='pkedsqdel'){F[i].domande.splice(j,1);foc=`.pked [name=s${i}f]`;}
+  else{const O=F[i].domande[j].o;if(b.dataset.v==='1'&&O.length<5)O.push('');else if(O.length>2)O.pop();foc=`.pked [name=s${i}q${j}d]`;}
+  H.render();document.querySelector(foc)?.focus();return;}
  if(/^pkedlg/.test(a)){const E=edLeggi(b.closest('form'));if(!E)return;const i=+b.dataset.i,j=+b.dataset.j,G=E.lg;let foc;
   if(a==='pkedlgadd'){G.push({...lgVuoto(0),id:nuovoId(G,'g')});foc=`.pked [name=l${G.length-1}t]`;}
   else if(a==='pkedlgdel'){G.splice(i,1);foc=`.pked [name=l${Math.min(i,G.length-1)}t]`;}

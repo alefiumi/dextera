@@ -10,9 +10,11 @@ export const MANIFESTO='dextera-pack.json';
 // motori dell'app: quiz a scelta o con risposta scritta, «tocca sulla figura» con strutture esistenti, caso clinico (rilascio 1);
 // «tocca sul modello 3D» con ossa, muscoli e reperi dell'atlante o con le parti del modello del pacchetto (rilascio 2)
 export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D',grafico:'Grafico da esplorare',
- ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML',vfn:'Vero, falso o non ricavabile',leggigrafico:'Leggi il grafico'};
+ ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML',vfn:'Vero, falso o non ricavabile',leggigrafico:'Leggi il grafico',seallora:'Smonta il «se… allora»'};
 // giochi del percorso LUISS (v0.263.0, docs/giochi-luiss/piano.md): si giocano con js/giochi.js (stimolo, «Escludi», cronometro)
-export const MOTORI_GX=['vfn','leggigrafico'];
+export const MOTORI_GX=['vfn','leggigrafico','seallora'];
+// tipi di domanda di «Smonta il «se… allora»» (v0.265.0) e il testo che l'app mostra se l'autore non ne scrive uno
+export const SA_TIPI={segue:'Che cosa ne segue con certezza?',negazione:'Qual è la negazione della frase?',contronominale:'Quale frase dice la stessa cosa (contronominale)?',non_segue:'Quale di queste frasi NON segue dalla frase?'};
 export const LG_COME=['grafico','tabella'];
 export const VFN_R=['vero','falso','nr'];
 export const TIPI={giochi:'Giochi',esercizi:'Esercizi',modello3d:'Modello 3D'};
@@ -56,8 +58,10 @@ const CAMPI_ATT={quiz:['id','motore','titolo','descrizione','icona','domande'],t
  grafico:['id','motore','titolo','descrizione','icona','testo','grafico','fonte','stato'],
  html:['id','motore','titolo','descrizione','icona','file','dati','fonte','stato'],
  vfn:['id','motore','titolo','descrizione','icona','brani'],
- leggigrafico:['id','motore','titolo','descrizione','icona','grafici']};
+ leggigrafico:['id','motore','titolo','descrizione','icona','grafici'],
+ seallora:['id','motore','titolo','descrizione','icona','frasi']};
 const CAMPI_LG=['id','titolo','grafico','come','modelli','domande','rif','fonte','stato'],CAMPI_LGD=['id','d','o','x','rif','stato'];
+const CAMPI_SA=['id','f','schema','domande','fonte'],CAMPI_SAD=['tipo','d','o','x','rif','stato'];
 const CAMPI_BRANO=['id','titolo','testo','frasi','fonte'],CAMPI_FRASE=['id','f','r','x','rif','stato'];
 const BID=/^[a-z0-9][a-z0-9-]{0,11}$/,RIF=/^q\.[a-z0-9._-]{1,100}$/;
 // dove sta il modello in DexAtlante: corpo = strato sopra lo scheletro (predefinito); scena = da solo, senza corpo, portato a grandezza di lettura
@@ -325,6 +329,36 @@ export function valida(m,ctx={}){
      if(q.stato!=null&&!STATI.includes(q.stato))E(`${dq}: «stato» è uno di ${STATI.join(', ')}.`);
     });
     if(gok&&!usabili&&!Dm.length)E(dg+': nessuna domanda: scegli almeno un modello che si possa usare o scrivi una domanda.');
+   });
+  }
+  else if(a.motore==='seallora'){
+   // v0.265.0: Smonta il «se… allora». Ogni frase condizionale con 1–4 domande, una per tipo (che cosa segue, negazione, contronominale,
+   // che cosa non segue); la prima risposta è la giusta; «schema» (facoltativo) si legge dopo la risposta
+   const Fr=a.frasi;
+   if(!Array.isArray(Fr)||!Fr.length||Fr.length>30){E(dove+': «frasi» da 1 a 30.');return;}
+   const fid=new Set();
+   Fr.forEach((fr,j)=>{const df=`${dove}, frase ${j+1}`;
+    if(!isObj(fr)){E(df+': non è un oggetto.');return;}
+    for(const k of Object.keys(fr))if(!CAMPI_SA.includes(k))A(`${df}: campo «${k}» sconosciuto.`);
+    if(typeof fr.id!=='string'||!BID.test(fr.id))E(df+': «id» da 1 a 12 caratteri, minuscole, cifre e trattini.');else if(fid.has(fr.id))E(df+': «id» ripetuto.');else fid.add(fr.id);
+    if(!str(fr.f,8,300))E(df+': «f» (la frase) da 8 a 300 caratteri.');
+    if(fr.schema!=null&&!str(fr.schema,0,300))E(df+': «schema» al massimo 300 caratteri.');
+    if(fr.fonte!=null&&!str(fr.fonte,0,120))E(df+': «fonte» al massimo 120 caratteri.');
+    const D=fr.domande;
+    if(!Array.isArray(D)||!D.length||D.length>4){E(df+': «domande» da 1 a 4.');return;}
+    const tipi=new Set();
+    D.forEach((q,i)=>{const dq=`${df}, domanda ${i+1}`;
+     if(!isObj(q)){E(dq+': non è un oggetto.');return;}
+     for(const k of Object.keys(q))if(!CAMPI_SAD.includes(k))A(`${dq}: campo «${k}» sconosciuto.`);
+     if(!(q.tipo in SA_TIPI))E(`${dq}: «tipo» è uno di ${Object.keys(SA_TIPI).join(', ')}.`);else if(tipi.has(q.tipo))E(dq+': c\'è già una domanda di questo tipo per la frase.');else tipi.add(q.tipo);
+     if(q.d!=null&&!str(q.d,3,300))E(dq+': «d» (la domanda) da 3 a 300 caratteri.');
+     if(q.tipo==='segue'&&q.d==null)E(dq+': per «segue» scrivi la domanda con il fatto in più (es. «Oggi non ha l\'ombrello. Che cosa ne segue?»).');
+     if(!Array.isArray(q.o)||q.o.length<2||q.o.length>5||q.o.some(o=>!str(o,1,200)))E(dq+': «o» da 2 a 5 risposte (la prima è la giusta), al massimo 200 caratteri.');
+     else if(new Set(q.o.map(o=>o.trim().toLowerCase())).size!==q.o.length)E(dq+': risposte ripetute.');
+     if(q.x==null)A(dq+': senza «x» (la spiegazione), chi sbaglia non sa perché.');else if(!str(q.x,0,600))E(dq+': «x» al massimo 600 caratteri.');
+     if(q.rif!=null&&(typeof q.rif!=='string'||!RIF.test(q.rif)))E(dq+': «rif» è l\'id di un quesito del satellite (es. «q.luiss.cond.16»).');
+     if(q.stato!=null&&!STATI.includes(q.stato))E(`${dq}: «stato» è uno di ${STATI.join(', ')}.`);
+    });
    });
   }
   else if(a.motore==='html'){

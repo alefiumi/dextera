@@ -1650,6 +1650,9 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 #panel .gxq p{font-size:16px;font-weight:500}
 #panel .gxx{font-weight:400}
 #panel .gxperche{font-weight:400;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#dc2626 9%,var(--card))}
+.stim .sabq{margin:4px 0 0;padding:12px 16px;border-left:5px solid var(--acc);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--acc) 8%,var(--card));font-size:1.15em;font-weight:650;line-height:1.45}
+#lav .stim .sabq{font-size:clamp(20px,1.8vw,26px)}
+#panel .gxschema{font-weight:400;padding:8px 12px;border-radius:10px;border:1px dashed var(--line)}
 .stim .gfx{margin:0}.stim .gfx svg{width:100%;height:auto}
 #lav .stim .gfx{max-width:760px;margin-inline:auto}
 /* «✂️ Escludi» */

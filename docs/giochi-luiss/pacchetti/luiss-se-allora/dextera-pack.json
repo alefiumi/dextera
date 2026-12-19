@@ -1,0 +1,788 @@
+{
+ "formato": 1,
+ "id": "luiss-se-allora",
+ "versione": "1.0.0",
+ "tipo": "esercizi",
+ "ambito": "matematica",
+ "titolo": "Smonta il «se… allora»",
+ "descrizione": "Frasi condizionali smontate pezzo per pezzo: che cosa ne segue, la negazione, la contronominale, che cosa non segue.",
+ "app_min": "0.265.0",
+ "dove": {
+  "palestra": "quiz",
+  "corsi": [
+   "luiss",
+   "aba-logica"
+  ]
+ },
+ "licenza": "Tutti i diritti riservati",
+ "crediti": "Dextera (frasi e spiegazioni scritte con l'AI: da verificare)",
+ "attivita": [
+  {
+   "id": "sa",
+   "motore": "seallora",
+   "titolo": "Smonta il «se… allora»",
+   "icona": "🔀",
+   "descrizione": "Una frase alla volta: che cosa ne segue, la negazione, la contronominale, che cosa non segue.",
+   "frasi": [
+    {
+     "id": "pioggia",
+     "f": "Se piove, la partita viene rinviata.",
+     "schema": "Se A (piove) allora B (rinviata). Ne segue: se non B allora non A. Non segue: se B allora A (inverso), né se non A allora non B (contrario).",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "La partita non è stata rinviata. Che cosa ne segue con certezza?",
+       "o": [
+        "Non ha piovuto",
+        "Ha piovuto",
+        "Ha piovuto, ma poco",
+        "Non si può dire nulla sul tempo"
+       ],
+       "x": "Se fosse piovuto, la partita sarebbe stata rinviata. Non è stata rinviata: quindi non ha piovuto. Negando la conseguenza cade anche la condizione.",
+       "rif": "q.luiss.cond.12",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Piove e la partita non viene rinviata",
+        "Non piove e la partita viene rinviata",
+        "Se non piove, la partita non viene rinviata",
+        "Se piove, la partita non viene rinviata"
+       ],
+       "x": "Un «se A allora B» si smentisce con un solo caso in cui A è vera e B è falsa: piove e la partita si gioca. «Se piove, la partita non viene rinviata» è un'altra regola, non la negazione.",
+       "rif": "q.luiss.cond.17",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "o": [
+        "Se la partita non viene rinviata, non piove",
+        "Se la partita viene rinviata, piove",
+        "Se non piove, la partita non viene rinviata",
+        "Se non piove, la partita viene rinviata"
+       ],
+       "x": "La contronominale scambia condizione e conseguenza e le nega tutte e due: se non B allora non A. Inverso («se B allora A») e contrario («se non A allora non B») non sono equivalenti.",
+       "rif": "q.luiss.cond.16",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Se la partita viene rinviata, vuol dire che piove",
+        "Se la partita si gioca, non piove",
+        "Non può succedere che piova e la partita si giochi"
+       ],
+       "x": "La partita può essere rinviata anche per altri motivi (un campo impraticabile, uno sciopero): la pioggia basta, ma non è l'unica causa. È l'errore dell'inverso. Le altre due frasi invece seguono.",
+       "rif": "q.luiss.cond.01",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "biglietto",
+     "f": "Puoi entrare solo se hai il biglietto.",
+     "schema": "A solo se B = se A allora B: il biglietto è necessario. Ne segue: se non B allora non A. Non segue: se B allora A (necessario non vuol dire sufficiente).",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Marta è entrata. Che cosa ne segue con certezza?",
+       "o": [
+        "Marta ha il biglietto",
+        "Marta non ha il biglietto",
+        "Chiunque abbia il biglietto entra",
+        "Non si può dire se Marta ha il biglietto"
+       ],
+       "x": "Il biglietto è necessario per entrare: chi è entrato ce l'ha per forza.",
+       "rif": "q.luiss.cond.14",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Qualcuno è entrato senza biglietto",
+        "Qualcuno ha il biglietto e non è entrato",
+        "Nessuno senza biglietto è entrato",
+        "Chi ha il biglietto entra sempre"
+       ],
+       "x": "La regola dice che per entrare serve il biglietto: la smentisce solo chi entra senza. Chi ha il biglietto e resta fuori non la viola.",
+       "rif": "q.luiss.cond.04",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "o": [
+        "Se non hai il biglietto, non puoi entrare",
+        "Se hai il biglietto, puoi entrare",
+        "Se non puoi entrare, non hai il biglietto",
+        "Se puoi entrare, potresti non avere il biglietto"
+       ],
+       "x": "«A solo se B» vuol dire «se A allora B»; la contronominale è «se non B allora non A»: senza biglietto non si entra.",
+       "rif": "q.luiss.cond.02",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Se hai il biglietto, puoi entrare di sicuro",
+        "Se sei entrato, hai il biglietto",
+        "Senza biglietto non entri"
+       ],
+       "x": "Il biglietto è necessario, ma la frase non dice che basti: potrebbero servire anche un documento o un posto libero. «Solo se» non vuol dire «se».",
+       "rif": "q.luiss.cond.13",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "tutti",
+     "f": "Tutti i musicisti dell'orchestra sanno leggere la musica.",
+     "schema": "Tutti gli X sono Y = se è X allora è Y. Negazione: almeno un X non è Y. Non segue: tutti gli Y sono X.",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Luca non sa leggere la musica. Che cosa ne segue con certezza?",
+       "o": [
+        "Luca non è un musicista dell'orchestra",
+        "Luca è un musicista dell'orchestra",
+        "Luca suona male",
+        "Non si può dire nulla su Luca"
+       ],
+       "x": "Se Luca fosse dell'orchestra saprebbe leggere la musica. Non la sa leggere: quindi non fa parte dell'orchestra.",
+       "rif": "q.luiss.cond.06",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Almeno un musicista dell'orchestra non sa leggere la musica",
+        "Nessun musicista dell'orchestra sa leggere la musica",
+        "Tutti i musicisti dell'orchestra non sanno leggere la musica",
+        "Chi sa leggere la musica non è nell'orchestra"
+       ],
+       "x": "Per negare «tutti» basta un controesempio: «almeno uno non». «Nessuno» è il contrario, ed è troppo forte.",
+       "rif": "q.luiss.cond.06",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "o": [
+        "Chi non sa leggere la musica non è un musicista dell'orchestra",
+        "Chi sa leggere la musica è un musicista dell'orchestra",
+        "Chi non è nell'orchestra non sa leggere la musica",
+        "Alcuni musicisti dell'orchestra non sanno leggere la musica"
+       ],
+       "x": "Se è dell'orchestra, legge la musica; dunque se non legge la musica, non è dell'orchestra.",
+       "rif": "q.luiss.cond.06",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Tutti quelli che sanno leggere la musica suonano nell'orchestra",
+        "Se Anna è nell'orchestra, sa leggere la musica",
+        "Nessuno che non legge la musica suona nell'orchestra"
+       ],
+       "x": "Rovesciare «tutti gli X sono Y» in «tutti gli Y sono X» è un errore: molti sanno leggere la musica senza suonare nell'orchestra.",
+       "rif": "q.luiss.cond.07",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "nessuno",
+     "f": "Nessun rettile ha le piume.",
+     "schema": "Nessun X è Y = se è X allora non è Y = se è Y allora non è X. Negazione: almeno un X è Y.",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Questo animale ha le piume. Che cosa ne segue con certezza dalla frase?",
+       "o": [
+        "Non è un rettile",
+        "È un uccello",
+        "È un rettile",
+        "Non si può dire se è un rettile"
+       ],
+       "x": "Se fosse un rettile non avrebbe le piume: le ha, quindi non è un rettile. «È un uccello» può essere vero, ma non lo dice la frase.",
+       "rif": "q.luiss.cond.08",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Almeno un rettile ha le piume",
+        "Tutti i rettili hanno le piume",
+        "Nessun animale con le piume è un rettile",
+        "Alcuni rettili non hanno le piume"
+       ],
+       "x": "La negazione di «nessuno» è «almeno uno»: basta un rettile con le piume per smentire la frase. «Alcuni rettili non hanno le piume» invece va d'accordo con la frase.",
+       "rif": "q.luiss.cond.08",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "o": [
+        "Nessun animale con le piume è un rettile",
+        "Tutti gli animali senza piume sono rettili",
+        "Alcuni animali con le piume sono rettili",
+        "Tutti i rettili hanno le squame"
+       ],
+       "x": "«Nessun X è Y» si può rovesciare: «nessun Y è X». Se un animale ha le piume, non è un rettile.",
+       "rif": "q.luiss.cond.08",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Tutti gli animali senza piume sono rettili",
+        "Un rettile non ha le piume",
+        "Nessun animale con le piume è un rettile"
+       ],
+       "x": "La frase non dice niente sugli animali senza piume: un cane non ha le piume e non è un rettile.",
+       "rif": "q.luiss.cond.25",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "gita",
+     "f": "La gita si fa, a meno che non piova.",
+     "schema": "A a meno che non B = se non B allora A (qui: se non piove, la gita si fa). Con la pioggia la frase non promette niente.",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Oggi non piove. Che cosa ne segue con certezza?",
+       "o": [
+        "La gita si fa",
+        "La gita non si fa",
+        "La gita è rimandata a domani",
+        "Non si può dire se la gita si fa"
+       ],
+       "x": "«A meno che non piova» vuol dire «se non piove»: senza pioggia la gita si fa.",
+       "rif": "q.luiss.cond.21",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Non piove e la gita non si fa",
+        "Piove e la gita si fa",
+        "Piove e la gita non si fa",
+        "Se piove, la gita si fa"
+       ],
+       "x": "La frase promette la gita in ogni giorno senza pioggia: la smentisce solo un giorno senza pioggia in cui la gita salta.",
+       "rif": "q.luiss.cond.21",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "o": [
+        "Se la gita non si fa, allora piove",
+        "Se piove, la gita non si fa",
+        "Se la gita si fa, non piove",
+        "Se non piove, la gita forse si fa"
+       ],
+       "x": "Se non piove allora c'è la gita; quindi se la gita non c'è, vuol dire che piove (se non B allora non A, con A = «non piove»).",
+       "rif": "q.luiss.cond.21",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Se piove, la gita di sicuro non si fa",
+        "Se non piove, la gita si fa",
+        "Se la gita non si fa, piove"
+       ],
+       "x": "La frase dice che cosa succede senza pioggia; con la pioggia non promette niente: in senso stretto la gita potrebbe farsi lo stesso.",
+       "rif": "q.luiss.cond.21",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "premio",
+     "f": "Si vince il premio se e solo se si indovinano tutte le risposte.",
+     "schema": "A se e solo se B: vale in tutte e due le direzioni (se A allora B, e se B allora A).",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Luca non ha vinto il premio. Che cosa ne segue con certezza?",
+       "o": [
+        "Luca non ha indovinato tutte le risposte",
+        "Luca non ha indovinato nessuna risposta",
+        "Luca ha indovinato tutte le risposte",
+        "Non si può dire nulla sulle risposte di Luca"
+       ],
+       "x": "Con «se e solo se» vale anche: se indovini tutto, vinci. Luca non ha vinto: quindi almeno una risposta era sbagliata, non per forza tutte.",
+       "rif": "q.luiss.cond.24",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Qualcuno indovina tutte le risposte senza vincere, oppure vince senza indovinarle tutte",
+        "Nessuno vince il premio",
+        "Chi sbaglia una risposta vince sempre",
+        "Si vince il premio solo se si sbaglia"
+       ],
+       "x": "Un «se e solo se» si smentisce in due modi: tutto giusto ma niente premio, oppure premio senza tutto giusto.",
+       "rif": "q.luiss.cond.24",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Chi sbaglia una sola risposta può vincere il premio",
+        "Chi vince ha indovinato tutte le risposte",
+        "Chi indovina tutte le risposte vince"
+       ],
+       "x": "Con «se e solo se», sbagliare anche una sola risposta fa perdere il premio. Le altre due frasi sono proprio le due direzioni della regola.",
+       "rif": "q.luiss.cond.24",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "termostato",
+     "f": "Se il termostato segna più di 25 gradi, il condizionatore si accende.",
+     "schema": "Se A allora B. Attenzione alla negazione di «più di 25»: è «25 o meno», non «meno di 25».",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Il condizionatore è spento. Che cosa ne segue con certezza?",
+       "o": [
+        "Il termostato segna 25 gradi o meno",
+        "Il termostato segna meno di 25 gradi",
+        "Il termostato è rotto",
+        "Il termostato segna più di 25 gradi"
+       ],
+       "x": "Se segnasse più di 25 il condizionatore sarebbe acceso; è spento, quindi segna 25 o meno. «Meno di 25» esclude proprio il 25, che invece è possibile.",
+       "rif": "q.luiss.cond.22",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Il termostato segna più di 25 gradi e il condizionatore è spento",
+        "Il termostato segna 25 gradi o meno e il condizionatore è acceso",
+        "Il condizionatore si accende anche sotto i 25 gradi",
+        "Se il termostato segna meno di 25 gradi, il condizionatore è spento"
+       ],
+       "x": "La regola si smentisce solo con più di 25 gradi e il condizionatore spento. Che si accenda anche con meno caldo non la contraddice.",
+       "rif": "q.luiss.cond.17",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "o": [
+        "Se il condizionatore è spento, il termostato segna 25 gradi o meno",
+        "Se il condizionatore è acceso, il termostato segna più di 25 gradi",
+        "Se il termostato segna meno di 25 gradi, il condizionatore è spento",
+        "Se il condizionatore è spento, il termostato segna meno di 25 gradi"
+       ],
+       "x": "Se non B allora non A, e il contrario di «più di 25» è «25 o meno».",
+       "rif": "q.luiss.cond.16",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "treno",
+     "f": "Ogni volta che Marco va al mare, prende il treno.",
+     "schema": "Ogni volta che A, B = se A allora B. Prendere il treno (B) non dimostra che vada al mare (A).",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Oggi Marco ha preso il treno. Che cosa ne segue con certezza?",
+       "o": [
+        "Non si può sapere se oggi va al mare",
+        "Oggi Marco va al mare",
+        "Oggi Marco non va al mare",
+        "Marco prende il treno solo per andare al mare"
+       ],
+       "x": "Il treno può servirgli anche per altro: prendere il treno non dimostra che vada al mare. Concluderlo sarebbe l'errore dell'inverso.",
+       "rif": "q.luiss.cond.23",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "o": [
+        "Se Marco non prende il treno, non va al mare",
+        "Se Marco prende il treno, va al mare",
+        "Se Marco non va al mare, non prende il treno",
+        "Se Marco va al mare, a volte non prende il treno"
+       ],
+       "x": "Se va al mare prende il treno; quindi un giorno senza treno è un giorno senza mare.",
+       "rif": "q.luiss.cond.16",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Quando Marco non va al mare, non prende il treno",
+        "Se Marco oggi non ha preso il treno, non è andato al mare",
+        "Non è mai successo che Marco sia andato al mare senza prendere il treno"
+       ],
+       "x": "Il contrario (se non A allora non B) non segue: Marco può prendere il treno anche per andare al lavoro.",
+       "rif": "q.luiss.cond.23",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "patente",
+     "f": "Per essere assunti come autisti è necessario avere la patente.",
+     "schema": "B è necessaria per A = se A allora B. Necessaria non vuol dire sufficiente.",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Paolo è stato assunto come autista. Che cosa ne segue con certezza?",
+       "o": [
+        "Paolo ha la patente",
+        "Paolo guida molto bene",
+        "Paolo ha fatto un colloquio",
+        "Non si può dire se Paolo ha la patente"
+       ],
+       "x": "La patente è necessaria: chi è stato assunto come autista ce l'ha. Le altre cose possono essere vere, ma non le dice la frase.",
+       "rif": "q.luiss.cond.15",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Qualcuno è stato assunto come autista senza patente",
+        "Qualcuno ha la patente e non è stato assunto",
+        "Nessuno con la patente è stato assunto",
+        "Per essere assunti basta la patente"
+       ],
+       "x": "La regola si smentisce solo con un autista assunto senza patente. Chi ha la patente e non viene assunto non la viola.",
+       "rif": "q.luiss.cond.15",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Chi ha la patente viene assunto come autista",
+        "Chi non ha la patente non viene assunto come autista",
+        "Tutti gli autisti assunti hanno la patente"
+       ],
+       "x": "La patente è necessaria, non sufficiente: servono anche altre cose (esperienza, un colloquio).",
+       "rif": "q.luiss.cond.15",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "soci",
+     "f": "Solo i soci possono votare in assemblea.",
+     "schema": "Solo gli X possono A = se uno può A, allora è X. Non segue: tutti gli X possono A.",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Carla ha votato in assemblea. Che cosa ne segue con certezza?",
+       "o": [
+        "Carla è socia",
+        "Carla non è socia",
+        "Tutti i soci hanno votato",
+        "Non si può dire se Carla è socia"
+       ],
+       "x": "Votare è riservato ai soci: se Carla ha votato, è socia.",
+       "rif": "q.luiss.cond.29",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Qualcuno che non è socio può votare in assemblea",
+        "Qualche socio non può votare",
+        "Nessun socio può votare",
+        "Tutti i soci devono votare"
+       ],
+       "x": "«Solo i soci» si smentisce con un non socio che può votare. Un socio che non può votare non la contraddice.",
+       "rif": "q.luiss.cond.29",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "o": [
+        "Chi non è socio non può votare in assemblea",
+        "Chi è socio può votare in assemblea",
+        "Chi non vota non è socio",
+        "Alcuni non soci possono votare"
+       ],
+       "x": "Se può votare è socio; quindi chi non è socio non può votare.",
+       "rif": "q.luiss.cond.02",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Tutti i soci possono votare in assemblea",
+        "Chi ha votato è socio",
+        "Un non socio non può votare"
+       ],
+       "x": "«Solo i soci» dice chi, al massimo, può votare; non dice che tutti i soci possano (potrebbe servire essere in regola con la quota).",
+       "rif": "q.luiss.cond.29",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "divisori",
+     "f": "Se un numero è divisibile per 6, allora è divisibile per 3.",
+     "schema": "Se A allora B. Controesempio dell'inverso: 9 è divisibile per 3 ma non per 6.",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Il numero 25 non è divisibile per 3. Che cosa ne segue con certezza?",
+       "o": [
+        "25 non è divisibile per 6",
+        "25 è divisibile per 6",
+        "25 è divisibile per 2",
+        "Non si può dire se 25 è divisibile per 6"
+       ],
+       "x": "Se 25 fosse divisibile per 6 sarebbe divisibile per 3: non lo è, quindi non è divisibile per 6.",
+       "rif": "q.luiss.cond.16",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Esiste un numero divisibile per 6 ma non per 3",
+        "Esiste un numero divisibile per 3 ma non per 6",
+        "Nessun numero divisibile per 6 è divisibile per 3",
+        "Ogni numero divisibile per 3 è divisibile per 6"
+       ],
+       "x": "La negazione è falsa nella realtà (un numero così non esiste), ma è proprio la frase che contraddice la regola. Un numero divisibile per 3 e non per 6, come 9, esiste e va d'accordo con la regola.",
+       "rif": "q.luiss.cond.17",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "o": [
+        "Se un numero non è divisibile per 3, non è divisibile per 6",
+        "Se un numero è divisibile per 3, è divisibile per 6",
+        "Se un numero non è divisibile per 6, non è divisibile per 3",
+        "Se un numero è divisibile per 2, è divisibile per 6"
+       ],
+       "x": "Se non B allora non A: un numero che non si divide per 3 non può dividersi per 6.",
+       "rif": "q.luiss.cond.16",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Ogni numero divisibile per 3 è divisibile per 6",
+        "Il 12 è divisibile per 3",
+        "Un numero non divisibile per 3 non è divisibile per 6"
+       ],
+       "x": "9 è divisibile per 3 ma non per 6: l'inverso non segue. Il 12 è divisibile per 6, quindi per 3: quella segue.",
+       "rif": "q.luiss.cond.16",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "alcuni",
+     "f": "Alcuni studenti della classe parlano spagnolo.",
+     "schema": "Alcuni X sono Y = almeno un X è Y. Negazione: nessun X è Y. Non dice nulla sugli altri.",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Giorgio è uno studente della classe. Che cosa si può dire con certezza di lui?",
+       "o": [
+        "Non si sa se Giorgio parla spagnolo",
+        "Giorgio parla spagnolo",
+        "Giorgio non parla spagnolo",
+        "Giorgio parla anche inglese"
+       ],
+       "x": "«Alcuni» non dice chi: Giorgio può essere tra quelli che parlano spagnolo oppure no.",
+       "rif": "q.luiss.cond.18",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Nessuno studente della classe parla spagnolo",
+        "Alcuni studenti della classe non parlano spagnolo",
+        "Tutti gli studenti della classe parlano spagnolo",
+        "Pochi studenti della classe parlano spagnolo"
+       ],
+       "x": "«Alcuni» vuol dire «almeno uno»: la frase è falsa solo se non c'è nessuno.",
+       "rif": "q.luiss.cond.18",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Alcuni studenti della classe non parlano spagnolo",
+        "Almeno uno studente della classe parla spagnolo",
+        "Non è vero che nessuno studente della classe parla spagnolo"
+       ],
+       "x": "«Alcuni sono» non dice che altri non lo siano: potrebbero parlarlo tutti.",
+       "rif": "q.luiss.cond.18",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "almeno",
+     "f": "In questa squadra almeno tre giocatori sono mancini.",
+     "schema": "Almeno 3 = 3 o più. Negazione: al massimo 2.",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "La squadra ha 11 giocatori. Che cosa è certo?",
+       "o": [
+        "Al massimo 8 giocatori non sono mancini",
+        "Esattamente 8 giocatori non sono mancini",
+        "Almeno 8 giocatori non sono mancini",
+        "Al massimo 3 giocatori sono mancini"
+       ],
+       "x": "Almeno 3 mancini su 11: i non mancini sono al massimo 11 − 3 = 8, e potrebbero essere anche meno.",
+       "rif": "q.luiss.cond.20",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Al massimo due giocatori della squadra sono mancini",
+        "Al massimo tre giocatori sono mancini",
+        "Meno di tre giocatori non sono mancini",
+        "Esattamente tre giocatori sono mancini"
+       ],
+       "x": "Il contrario di «almeno 3» è «meno di 3», cioè «al massimo 2».",
+       "rif": "q.luiss.cond.09",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Esattamente tre giocatori sono mancini",
+        "Non è vero che solo due giocatori sono mancini",
+        "Nella squadra ci sono almeno due mancini"
+       ],
+       "x": "«Almeno tre» permette anche quattro, cinque o più mancini: «esattamente tre» non segue.",
+       "rif": "q.luiss.cond.09",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "catena",
+     "f": "Se è festivo, la biblioteca è chiusa. Se la biblioteca è chiusa, Elena studia a casa.",
+     "schema": "Se A allora B, se B allora C: ne segue se A allora C. Non segue: se C allora A.",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Oggi è festivo. Che cosa ne segue con certezza?",
+       "o": [
+        "Elena studia a casa",
+        "Elena va in biblioteca",
+        "La biblioteca è aperta",
+        "Non si può dire dove studia Elena"
+       ],
+       "x": "Festivo → biblioteca chiusa → Elena studia a casa: le due regole si mettono in fila.",
+       "rif": "q.luiss.cond.28",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "d": "Qual è la contronominale della seconda frase?",
+       "o": [
+        "Se Elena non studia a casa, la biblioteca non è chiusa",
+        "Se Elena studia a casa, la biblioteca è chiusa",
+        "Se la biblioteca è aperta, Elena non studia a casa",
+        "Se non è festivo, Elena non studia a casa"
+       ],
+       "x": "Seconda regola: se B allora C. La contronominale è se non C allora non B: se Elena non studia a casa, la biblioteca non è chiusa.",
+       "rif": "q.luiss.cond.16",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Se Elena studia a casa, è festivo",
+        "Se è festivo, Elena studia a casa",
+        "Se Elena non studia a casa, non è festivo"
+       ],
+       "x": "Elena studia a casa ogni volta che la biblioteca è chiusa, e la biblioteca può essere chiusa anche in un giorno feriale (o Elena può studiare a casa per altri motivi).",
+       "rif": "q.luiss.cond.28",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "iscritti",
+     "f": "Chi non si iscrive entro venerdì non può partecipare.",
+     "schema": "Se non A allora non B = se B allora A: iscriversi entro venerdì è necessario per partecipare, non sufficiente.",
+     "domande": [
+      {
+       "tipo": "segue",
+       "d": "Sara partecipa. Che cosa ne segue con certezza?",
+       "o": [
+        "Sara si è iscritta entro venerdì",
+        "Sara si è iscritta sabato",
+        "Sara non si è iscritta",
+        "Chi si iscrive entro venerdì partecipa sempre"
+       ],
+       "x": "Senza iscrizione entro venerdì non si partecipa: Sara partecipa, quindi si è iscritta entro venerdì.",
+       "rif": "q.luiss.cond.21",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "negazione",
+       "o": [
+        "Qualcuno partecipa senza essersi iscritto entro venerdì",
+        "Qualcuno si è iscritto entro venerdì e non partecipa",
+        "Nessuno partecipa",
+        "Tutti gli iscritti partecipano"
+       ],
+       "x": "La regola si smentisce solo con chi partecipa senza l'iscrizione entro venerdì.",
+       "rif": "q.luiss.cond.21",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "contronominale",
+       "o": [
+        "Chi partecipa si è iscritto entro venerdì",
+        "Chi si iscrive entro venerdì partecipa",
+        "Chi non partecipa non si è iscritto entro venerdì",
+        "Chi si iscrive dopo venerdì può partecipare"
+       ],
+       "x": "Se non A allora non B equivale a se B allora A: chi partecipa si è iscritto in tempo.",
+       "rif": "q.luiss.cond.21",
+       "stato": "da verificare"
+      },
+      {
+       "tipo": "non_segue",
+       "o": [
+        "Chi si iscrive entro venerdì partecipa di sicuro",
+        "Chi partecipa si è iscritto entro venerdì",
+        "Iscriversi entro venerdì è necessario per partecipare"
+       ],
+       "x": "L'iscrizione in tempo è necessaria, ma la frase non dice che basti (potrebbero finire i posti).",
+       "rif": "q.luiss.cond.21",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    }
+   ]
+  }
+ ]
+}

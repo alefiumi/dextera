@@ -1286,18 +1286,18 @@
       "Perché d'inverno la strada che porta al capo è spesso chiusa per le frane.",
       "Perché d'inverno il faro funziona in modo automatico.",
       "Perché d'estate ci sono più turisti.",
-      "Perché il museo è molto piccolo."
+      "Perché d'inverno le frane rendono pericoloso il faro."
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il brano lo dice in modo esplicito: il museo è aperto solo d'estate «perché d'inverno la strada che porta al capo è spesso chiusa per le frane». I turisti d'estate sono una ragione plausibile, ma il brano non la dà.",
+     "valore": "Il brano lo dice in modo esplicito: il museo è aperto solo d'estate «perché d'inverno la strada che porta al capo è spesso chiusa per le frane». Le frane riguardano la strada, non il faro; i turisti d'estate sono una ragione plausibile, ma il brano non la dà; il funzionamento automatico del faro non c'entra con gli orari del museo.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Scegliere una ragione plausibile che il brano non dice (i turisti) invece di quella scritta.",
+     "valore": "Scegliere una ragione plausibile che il brano non dice (i turisti) o spostare un dettaglio vero (le frane) dalla strada al faro.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1323,19 +1323,19 @@
      "valore": [
       "L'andamento del servizio di biciclette condivise di Valdrena e i giudizi che riceve.",
       "Le proteste dei negozianti del centro contro il comune.",
-      "I vantaggi della bicicletta per la salute.",
+      "Il successo del servizio di biciclette condivise, dimostrato dai noleggi.",
       "La costruzione delle piste ciclabili verso la zona industriale."
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il brano racconta come è andato il servizio (partenza, primo e secondo anno) e riporta il giudizio del comune e le critiche dei negozianti. Proteste e piste ciclabili sono dettagli; la salute non è mai nominata.",
+     "valore": "Il brano racconta come è andato il servizio (partenza, primo e secondo anno) e riporta il giudizio del comune e le critiche dei negozianti. Proteste e piste ciclabili sono dettagli; il «successo» è l'opinione del comune, non un fatto dimostrato, e quell'opzione dimentica le critiche.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Scegliere un dettaglio del brano (le piste, i negozianti) al posto dell'argomento che li tiene insieme.",
+     "valore": "Scegliere un dettaglio del brano (le piste, i negozianti) al posto dell'argomento che li tiene insieme, o prendere per tema l'opinione di una sola parte.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1438,18 +1438,18 @@
       "Paolo ha visitato Roma almeno una volta.",
       "Paolo non ha mai visitato Roma.",
       "Paolo visita Roma spesso.",
-      "Di Paolo e Roma non si sa nulla."
+      "Paolo ha visitato Roma una sola volta."
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "«Paolo non ha mai visitato Roma» viene negata da «non è vero che»: quindi almeno una volta Paolo ci è stato. Non si può dire che ci vada spesso: la negazione di «mai» è «almeno una volta».",
+     "valore": "«Paolo non ha mai visitato Roma» viene negata da «non è vero che»: quindi almeno una volta Paolo ci è stato. Non si può dire che ci vada spesso né che ci sia stato una sola volta: la negazione di «mai» è «almeno una volta», senza dire quante.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Fermarsi a metà della frase («non abbia mai visitato») o esagerare la conclusione («spesso»).",
+     "valore": "Fermarsi a metà della frase («non abbia mai visitato») o dire più di quanto la frase garantisce («spesso», «una sola volta»).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1476,18 +1476,18 @@
       "È possibile che domani piova.",
       "Domani pioverà di sicuro.",
       "Domani non pioverà.",
-      "È impossibile che domani piova."
+      "È probabile che domani piova."
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "«Escluso» vuol dire impossibile: «non è escluso» vuol dire che è possibile. Non dice che pioverà di sicuro.",
+     "valore": "«Escluso» vuol dire impossibile: «non è escluso» vuol dire che è possibile. Non dice che pioverà di sicuro e nemmeno che sia probabile: una cosa possibile può essere anche poco probabile.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Trasformare una possibilità in una certezza.",
+     "valore": "Trasformare una possibilità in una probabilità o in una certezza.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1616,7 +1616,7 @@
     "opzioni": {
      "valore": [
       "Dal 1971 non serve più una persona per accendere la lampada del faro.",
-      "Il museo del mare è aperto tutto l'anno.",
+      "Il guardiano saliva i centoventi gradini una volta alla settimana.",
       "Il guardiano del faro abitava da solo.",
       "Il faro è stato spento nel 1971."
      ],
@@ -1624,7 +1624,7 @@
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Dal 1971 il faro «funziona in modo automatico»: nessuno deve più salire ad accenderlo. Il museo è aperto solo d'estate, il guardiano abitava con la famiglia e il faro non è stato spento: è diventato automatico.",
+     "valore": "Dal 1971 il faro «funziona in modo automatico»: nessuno deve più salire ad accenderlo. Il guardiano saliva i gradini «ogni sera», non una volta alla settimana; abitava con la famiglia; il faro non è stato spento: è diventato automatico.",
      "fonte": "AI",
      "stato": "da verificare"
     },
@@ -1750,18 +1750,18 @@
       "Alcuni allevatori hanno installato recinti elettrici con un contributo della regione.",
       "Tutti gli allevatori della zona hanno installato recinti elettrici.",
       "I lupi del parco attaccano spesso il bestiame.",
-      "I lupi restano sempre dentro i confini del parco."
+      "Gli allevatori hanno installato i recinti perché gli attacchi al bestiame sono frequenti."
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il brano dice che «alcuni allevatori hanno installato recinti elettrici, con un contributo della regione». Gli attacchi sono «rari», i branchi escono «spesso» dal parco, e non si parla di tutti gli allevatori.",
+     "valore": "Il brano dice che «alcuni allevatori hanno installato recinti elettrici, con un contributo della regione». Gli attacchi sono «rari» (il brano non dà il motivo dei recinti), i lupi non attaccano «spesso», e non si parla di tutti gli allevatori.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Allargare «alcuni» a «tutti», o «rari» a «spesso».",
+     "valore": "Allargare «alcuni» a «tutti», o «rari» a «spesso», o inventare una causa che il brano non dà.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1782,14 +1782,14 @@
      "valore": [
       "Gruppi di lettura in biblioteca: un'esperienza che piace, con effetti ancora da misurare",
       "I gruppi di lettura fanno leggere di più tutti i ragazzi",
-      "Biblioteche senza voti né compiti: la scuola è finita",
-      "Perché i ragazzi non leggono più"
+      "Gruppi di lettura: crescono le iscrizioni, cresce la lettura dei ragazzi",
+      "Gruppi di lettura: come funzionano gli incontri senza voti né compiti"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il brano descrive i gruppi, dice che le iscrizioni crescono e che alcuni ragazzi leggono di più, ma avverte che non ci sono dati sull'effetto generale. Il primo titolo tiene insieme tutto. Il secondo afferma ciò che il brano dice di non sapere; il terzo e il quarto parlano d'altro.",
+     "valore": "Il brano descrive i gruppi, dice che le iscrizioni crescono e che alcuni ragazzi leggono di più, ma avverte che non ci sono dati sull'effetto generale. Il primo titolo tiene insieme tutto. Il secondo e il terzo affermano un effetto che il brano dice di non conoscere (il terzo lo collega alle iscrizioni, che crescono davvero); il quarto prende solo il dettaglio di come funzionano gli incontri.",
      "fonte": "AI",
      "stato": "da verificare"
     },
@@ -1914,19 +1914,19 @@
      "valore": [
       "Il mercato di Lorvea riapre, tra novità e difficoltà",
       "Lorvea: i supermercati battono i mercati",
-      "Una scuola di cucina in centro",
-      "Gli affitti più bassi della regione"
+      "Mercato di Lorvea: al primo piano nasce una sala per i corsi di cucina",
+      "Lorvea, affitti fermi: tutti i commercianti storici restano"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il brano racconta la riapertura con le novità (sala per i corsi, affitti fermi) e le difficoltà (alcuni commercianti chiudono). Gli altri titoli prendono un dettaglio, generalizzano o dicono cose che il brano non dice.",
+     "valore": "Il brano racconta la riapertura con le novità (sala per i corsi, affitti fermi) e le difficoltà (alcuni commercianti chiudono). «I supermercati battono i mercati» generalizza un motivo riferito da alcuni commercianti; la sala dei corsi è solo un dettaglio; «tutti restano» contraddice il brano (alcuni hanno chiuso).",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Scegliere un titolo a effetto che il brano non sostiene.",
+     "valore": "Scegliere un titolo a effetto che il brano non sostiene, o un titolo che prende solo un dettaglio.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2012,7 +2012,7 @@
     "opzioni": {
      "valore": [
       "I gruppi di lettura si incontrano una volta al mese.",
-      "Nei gruppi i ragazzi ricevono un voto sui libri letti.",
+      "Ogni ragazzo sceglie da solo il libro da leggere.",
       "È dimostrato che i gruppi fanno leggere di più i ragazzi.",
       "Tutti i ragazzi dei gruppi prendono in prestito altri libri."
      ],
@@ -2020,7 +2020,7 @@
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il brano dice che si parla del libro «una volta al mese». Gli incontri non hanno voti, l'effetto generale non è dimostrato («non ci sono ancora dati»), e solo «diversi» ragazzi prendono altri libri.",
+     "valore": "Il brano dice che si parla del libro «una volta al mese». Il libro è «scelto insieme», non da ciascuno da solo; l'effetto generale non è dimostrato («non ci sono ancora dati»), e solo «diversi» ragazzi prendono altri libri.",
      "fonte": "AI",
      "stato": "da verificare"
     },
@@ -2080,18 +2080,18 @@
       "sono una possibilità che gli organizzatori stanno considerando.",
       "partiranno il prossimo autunno.",
       "sono state escluse dagli organizzatori.",
-      "c'erano già prima del 1985."
+      "sono state chieste dai passeggeri."
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "«Stanno valutando» vuol dire che ci stanno pensando: non è ancora una decisione, in nessuno dei due sensi.",
+     "valore": "«Stanno valutando» vuol dire che ci stanno pensando: non è ancora una decisione, in nessuno dei due sensi. Il brano non dice chi abbia proposto le corse in autunno.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Leggere un'intenzione come una decisione.",
+     "valore": "Leggere un'intenzione come una decisione, o aggiungere un motivo che il brano non dà.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -2178,19 +2178,19 @@
      "valore": [
       "Devo ammettere che hai ragione.",
       "Non ammetto che hai ragione.",
-      "Hai torto.",
+      "Posso evitare di ammettere che hai ragione.",
       "Forse hai ragione."
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "«Non posso non ammettere» vuol dire che non ho la possibilità di evitare di ammetterlo: devo ammetterlo.",
+     "valore": "«Non posso non ammettere» vuol dire che non ho la possibilità di evitare di ammetterlo: devo ammetterlo. «Posso evitare» è il contrario; «forse hai ragione» indebolisce una frase che è netta.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Leggere solo l'ultima parte («non ammettere»).",
+     "valore": "Leggere solo l'ultima parte («non ammettere») o spostare la negazione dal verbo «potere».",
      "fonte": "AI",
      "stato": "da verificare"
     }

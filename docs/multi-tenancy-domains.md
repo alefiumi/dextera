@@ -144,6 +144,10 @@ Il percorso completo (`base`) non può essere riservato, nascosto, tolto né `so
   - altrimenti `null`.
 - `galassieEnte()` = `aperte` + `come`. La usa `percorsiCat()` in `js/percorso.js`; `vetrinaCat()` usa `vetrina`.
 - Stato salvato in `localStorage` alla chiave `dextera-enti` (vale offline) e legato all'uid.
+- Negozio (v0.270.0–0.271.0): il negozio in cui ci si trova è quello dell'ente del dominio, altrimenti dell'ente della galassia aperta
+  (`enteAttivo()`), altrimenti Dextera. Vetrina e sezioni si nascondono per Dextera, per ente o per classe (`dextera_negozio_conf`,
+  permessi in `private.negozio_puo`). TODO / DA VERIFICARE: nessuna prova di isolamento fra enti nel repository per queste funzioni
+  (prova PGlite `negozio_rls.mjs` solo nelle note della sessione).
 
 ---
 

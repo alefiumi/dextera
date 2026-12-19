@@ -21,6 +21,7 @@ import {loadStruttura,strutturaHtml} from './struttura.js'; // v0.211.0: Struttu
 import {loadStudia,studiaHtml} from './studia.js'; // v0.212.0: Studia delle galassie dell'ente
 import {stripeHtml,enteProdottiHtml} from './prodotti.js'; // v0.215.0: Stripe dell'ente e prodotti dell'ente
 import {venditeHtml} from './vendite.js'; // v0.217.0: 🎓 Offerte dell'ente
+import {ngHtml} from './negozio.js'; // v0.270.0: vetrina nascosta nel pannello delle galassie
 import {nascosteDi} from './permessi.js'; // v0.208.0: voci tolte dal super amministratore
 import {initRuoli,puo,funz,contrattoHtml,staffHtml,classiHtml,loadClassiEnte,ruoliClick,ruoliChange,ruoliSubmit,RUOLI} from './enti-ruoli.js'; // v0.205.0: rilascio D
 export const SQL_MARCHIO='supabase/migrations/20270106090000_dextera_enti_marchio.sql';
@@ -293,7 +294,7 @@ function enteDet(){
  ${sub==='vend'?venditeHtml(d,adm||P('pagamenti')):''}
  ${sub==='cas'?enteCasateHtml(d.id,P('casate')):''}
  ${sub==='stud'?studentiHtml(d,P('leggi_studenti')):''}${sub==='badge'?badgeHtml(d,P('badge')):''}${sub==='priv'?privacyHtml(d,ref):''}${sub==='arc'?archivioHtml(d.id):''}
- ${sub==='vista'?(offertaManca(d.id)&&adm?vistaHtml(d):`<div class="box" aria-labelledby="eo-t"><h3 id="eo-t">${solo()?'🌌 Universo':'🌐 Cosa si vede'}</h3><p class="small mut">Le galassie dell'ente e a chi si offrono sul suo dominio e a chi ne fa parte: lo stesso menu dell'app madre. Valgono subito.${solo()&&P('contenuti')?' Per crearle o cambiarne il contenuto: <button class="btn" data-a="estr" data-v="uni">🧭 Apri la Struttura →</button>':''}${P('offerta')?'':funz(d,'offerta')?' Le cambia il referente, l\'LDM o l\'amministrazione di Dextera.':' Spenta nel contratto: la cambia l\'amministrazione di Dextera.'}</p>${offertaHtml(d.id,{puo:P('offerta'),dove:'ente',str:solo()&&P('contenuti')})}</div>`):''}${sub==='marchio'?marchioHtml(d)+appHtml(d):''}${sub==='soldi'?soldi:''}`;
+ ${sub==='vista'?(offertaManca(d.id)&&adm?vistaHtml(d):`<div class="box" aria-labelledby="eo-t"><h3 id="eo-t">${solo()?'🌌 Universo':'🌐 Cosa si vede'}</h3><p class="small mut">Le galassie dell'ente e a chi si offrono sul suo dominio e a chi ne fa parte: lo stesso menu dell'app madre. Valgono subito.${solo()&&P('contenuti')?' Per crearle o cambiarne il contenuto: <button class="btn" data-a="estr" data-v="uni">🧭 Apri la Struttura →</button>':''}${P('offerta')?'':funz(d,'offerta')?' Le cambia il referente, l\'LDM o l\'amministrazione di Dextera.':' Spenta nel contratto: la cambia l\'amministrazione di Dextera.'}</p>${offertaHtml(d.id,{puo:P('offerta'),dove:'ente',str:solo()&&P('contenuti')})}${P('offerta')?ngHtml('e:'+d.id):''}</div>`):''}${sub==='marchio'?marchioHtml(d)+appHtml(d):''}${sub==='soldi'?soldi:''}`;
 }
 /**
  * @param {object} d Scheda dell'ente.

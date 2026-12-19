@@ -1698,3 +1698,50 @@ button.opt.gxo .ol{position:absolute;left:12px;top:50%;transform:translateY(-50%
 .gxsb{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}
 .gxtempo{margin:10px 0;text-align:left}
 .gxno{text-align:center;margin-top:14px}
+
+/* ---------- pannello delle galassie e negozio (v0.270.0, js/pannello.js, js/negozio.js; docs/pannello-negozio/piano.md) ----------
+   Finestra da sinistra fra l'intestazione (--gpt) e la barra in basso (--gpb), che resta visibile; da 1200 px nella scheda Galassia
+   resta aperto di lato (#gpan.fisso, body.gpin). */
+#gpanv{position:fixed;left:0;right:0;top:0;bottom:var(--gpb,64px);z-index:55;background:#0008;opacity:0;transition:opacity .2s}
+#gpanv.on{opacity:1}
+#gpanv[hidden],#gpan[hidden]{display:none}
+#gpan{position:fixed;z-index:56;left:0;top:var(--gpt,56px);bottom:var(--gpb,64px);width:min(86vw,340px);display:flex;flex-direction:column;background:var(--card);border-right:1px solid var(--line);border-radius:0 18px 18px 0;box-shadow:6px 0 28px #0005;transform:translateX(-104%);transition:transform .22s ease;touch-action:pan-y;padding-left:env(safe-area-inset-left);outline:none}
+#gpan.on{transform:none}
+@media(prefers-reduced-motion:reduce){#gpan,#gpanv{transition:none}}
+.gph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 4px}
+.gph h2{margin:0;font-size:18px}.gph h2:focus{outline:none}.gph h2:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.gpx{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.gpcorpo{flex:1;min-height:0;overflow:auto;padding:6px 14px 88px;overscroll-behavior:contain}
+.gcur{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:0;border-radius:16px;padding:12px 14px;background:var(--acc);color:var(--on-acc);cursor:pointer;box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent)}
+.gcur .kick{color:inherit;opacity:.9}.gcur b{font-size:17px;line-height:1.25}.gcur small{opacity:.9}.gcur .tag{color:inherit;border-color:currentColor}
+.gpk{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:18px 0 6px}
+.gpl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.gpl button{width:100%;min-height:48px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.gpl button small{color:var(--mut);font-size:12.5px}
+.gpl button[disabled]{opacity:.6;cursor:default}
+.gpnone{margin:14px 0 0}
+.gpvetr{margin-top:22px;border-top:1px solid var(--line)}
+.gpvetr .vcard{margin:6px 0}
+.gpall{display:inline-block;margin-top:8px;min-height:44px;font-weight:600}
+.gshop{position:absolute;right:14px;bottom:12px;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:var(--on-acc);font-size:24px;line-height:1;box-shadow:0 4px 14px #0004;cursor:pointer}
+:is(.gshop,.gpl button,.gcur,.gpx,.gpanbtn):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#gpan.fisso{transform:none;transition:none;box-shadow:none;border-radius:0;width:280px;z-index:4}
+body.gpin #pw{margin-left:280px}
+body.gpin #toast{left:calc(50% + 140px)}
+/* segno ▾ sul pulsante 🪐 della barra: un secondo tocco apre il pannello */
+body>nav .gdn{display:none;position:absolute;top:2px;left:calc(50% + 17px);font-size:11px;line-height:1;color:var(--acc-t,var(--acc))}
+body>nav #tab-path.gsec .gdn{display:block}
+body.gpin>nav #tab-path .gdn{display:none}
+/* «Nome galassia ▾» in cima alla galassia (e prima briciola su computer) */
+.gpanbtn{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:700 16px/1.2 system-ui,-apple-system,sans-serif;cursor:pointer;text-align:left}
+.gpanbtn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gpv{flex:none;color:var(--acc-t,var(--acc));font-size:14px}
+.crumbs .gpanbtn{min-height:32px;padding:2px 8px;font-size:inherit;font-weight:600;border-radius:9px}
+.shop .shopvuoto{margin:14px 0}
+#gpan .vcard .vlink{flex-direction:column}
+.gcur .tag{background:color-mix(in srgb,var(--on-acc) 20%,transparent);color:inherit}
+/* negozio con le sezioni (v0.271.0) */
+.shop .shsez{margin-top:18px}
+.shop .shsez h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:17px}
+.shop .shsotto{margin:0 0 8px;font-size:13px}
+.vcard .vho{margin:10px 0 0;font-weight:700;color:var(--ok)}

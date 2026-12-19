@@ -7,6 +7,7 @@
    - 💳 Pagamento online con Stripe (scheda dell'ente → Incassi): «Collega Stripe» (Stripe Connect, account Standard: l'ente entra nel
      suo account su Stripe e torna qui), stato, «Aggiorna», «Scollega…»; commissione di Dextera scelta dal super amministratore.
    Stato: V.prod {list, enti: id → {ente, ente_nome}, filt, err}; V.enStripe {ente: dati | {err}}; V.enProd {ente: {prodotti, materie} | {err}}. */
+import {negozioBox} from './negozio.js'; // v0.271.0: sezioni e prodotti del negozio
 let H=null; // {V, esc, render, status, say, errText, goTab}
 export const initProdotti=h=>{H=h;};
 export const SQL_PROD='supabase/migrations/20270202090000_dextera_enti_stripe_prodotti.sql';
@@ -50,6 +51,7 @@ export function prodottiHtml(prodHtml){
   ${P.err?`<p class="msg err">${esc(P.err)}</p>`:''}${sel}</div>
  ${f==='tutti'||f==='dx'?prodHtml(p=>!E[p.id]?.ente):''}
  ${sbloccaHtml(f)}
+ ${(f==='tutti'||f==='dx')&&V.super?negozioBox(null):''}
  ${(f==='tutti'&&enti.length)||(f!=='dx'&&f!=='tutti')?`<div class="box" aria-labelledby="pre-t"><h2 id="pre-t">Prodotti degli enti</h2>
   <p class="small mut">Li crea lo staff dell'ente (con il permesso dei pagamenti) nella sua scheda → 🏷 Prodotti; si usano solo nelle offerte del loro ente.</p>
   ${(f==='tutti'?enti:enti.filter(([id])=>id===f)).map(([id,g])=>`<h3>${esc(g.nome)}</h3>${lista(g.list)}<div class="row"><button class="btn" data-a="prente" data-id="${esc(id)}">🏢 Apri i prodotti dell'ente →</button></div>`).join('')}</div>`:''}`;
@@ -82,7 +84,8 @@ export async function loadEnteProdotti(ente){
  EP()[ente]=error?{err:errP(error),missing:missing(error)}:(data||{prodotti:[],materie:[]});
  H.render();
 }
-export function enteProdottiHtml(d,puo){
+export const enteProdottiHtml=(d,puo)=>prodEnte(d,puo)+(puo?negozioBox(d.id):''); // v0.271.0: riquadro del negozio dell'ente
+function prodEnte(d,puo){
  const esc=H.esc,x=EP()[d.id];
  if(!x||x.carico){if(!x){EP()[d.id]={carico:true};loadEnteProdotti(d.id);}return '<div class="box"><h3>🏷 Prodotti</h3><p class="mut">Carico…</p></div>';}
  if(x.err)return `<div class="box"><h3>🏷 Prodotti</h3><p class="msg err">${esc(x.err)}</p></div>`;

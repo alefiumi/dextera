@@ -168,6 +168,8 @@ export const TOUR=Object.freeze({
  universo:[b('curioso','Ogni galassia è un percorso di studio, ogni sistema una materia.'),
   b('curioso','Dentro un sistema ci sono i pianeti, le unità, e i satelliti, gli argomenti.'),
   b('sorpreso','Ogni satellite ha sei passi. Finiti tutti, il satellite si accende ✨.')],
+ galassie:[b('curioso','Tocca il nome della galassia per aprire il pannello: lì cambi galassia.'),
+  b('felice','Sotto trovi la vetrina e, in basso, il negozio 🛍. Scorciatoia: tocca di nuovo 🪐 nella barra.')],
  ripasso:[b('pensieroso','Ciò che impari torna dopo 1, 3, 7 giorni: così resta.'),
   b('determinato','Al massimo dieci domande al giorno. Finirle vale un giorno di serie.')],
  palestra:[b('determinato','Qui ci si allena liberamente, anche con modelli 2D e 3D.'),

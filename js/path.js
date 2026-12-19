@@ -17,7 +17,9 @@ import {startSim,simInfo,setSimExit} from './simulazione.js';
 import {traccia} from './eventi.js';
 import {startAmm,prove,ultima,setAmmExit,LINK_UFFICIALE} from './ammissione.js';
 import * as ST from './studia.js';
-import {VP,vpLoad,vpPer,prezzoHtml,openAcquisto,acqLoad} from './acquisti.js'; // v0.217.0: prezzi e acquisto nella vetrina
+import {prezzoHtml,openAcquisto} from './acquisti.js'; // v0.217.0: prezzi e acquisto (sistemi a pagamento a parte)
+import {vetrinaHtml,vetrinaAzione} from './vetrina.js'; // v0.270.0: vetrina in un modulo a sé (pannello, negozio)
+import {apriPannello,pannelloAperto,panSync} from './pannello.js'; // v0.270.0: pannello delle galassie
 import {offerteCorso,loadSblocchi} from './sblocchi.js'; // v0.226.0: sistemi a pagamento a parte
 import {lezioniDi,fase,apreTxt,quandoTxt,scaricaIcs,loadCalendario,ora} from './calendario.js'; // v0.228.0: lezioni dal vivo e sblocco per data
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
@@ -159,6 +161,7 @@ function rwText(rw){
  * @returns {void}
  */
 export function renderPath(){
+ panSync(); // v0.270.0: pannello delle galassie fisso di lato (computer da 1200 px) o chiuso
  if(!P.ready()){$('panel').innerHTML=`<div class="path"><div class="h">La tua galassia</div><p class="mut">I contenuti della galassia non sono ancora su questo telefono: apri l'app una volta con la connessione.</p></div>`;return;}
  if(app.L){renderLesson();return;} // renderLesson cambia figura se la domanda è di un altro corso
  if(P.nessunaGalassia())return vuotoScreen(); // v0.192.0: niente da aprire (ente senza galassie gratuite per chi non ha accesso)
@@ -180,7 +183,10 @@ export function renderPath(){
  if(ui.lvl==='pianeta'||ui.lvl==='satellite')crumbs.push(['pianeta',curP.nome,curP.id]);
  const host=ui.lvl==='satellite'&&P.hostOf(sat);if(host)crumbs.push(['satellite',host.nome,host.id]);
  if(ui.lvl==='satellite')crumbs.push(['satellite',sat.nome,sat.id]);
- const bc=`<div class="crumbs" role="navigation" aria-label="Dove sei">${crumbs.map(([l,n,id],i)=>i===crumbs.length-1?`<span aria-current="page">${esc(n)}</span>`:`<button class="lnk" data-p="lvl" data-lvl="${l}"${id?` data-id="${esc(id)}"`:''}>${esc(n)}</button><span aria-hidden="true"> › </span>`).join('')}</div>`;
+ // v0.270.0 (docs/pannello-negozio/piano.md): il nome della galassia è il pulsante «Nome ▾» che apre il pannello delle galassie. Nella mappa
+ // della galassia sta in cima su ogni schermo; più in basso è la prima briciola (computer). Sul telefono, più in basso, resta «‹».
+ const gbtn=`<button class="gpanbtn" data-p="gpan" aria-haspopup="dialog" aria-expanded="${pannelloAperto()}" title="Cambia galassia"><b>${esc(galNome())}</b><span class="gpv" aria-hidden="true">▾</span><span class="sr">: cambia galassia</span></button>`;
+ const bc=ui.lvl==='universo'?gbtn:`<div class="crumbs" role="navigation" aria-label="Dove sei">${crumbs.map(([l,n,id],i)=>i===0?gbtn+'<span aria-hidden="true"> › </span>':i===crumbs.length-1?`<span aria-current="page">${esc(n)}</span>`:`<button class="lnk" data-p="lvl" data-lvl="${l}"${id?` data-id="${esc(id)}"`:''}>${esc(n)}</button><span aria-hidden="true"> › </span>`).join('')}</div>`;
  const IC={mappa:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.2" fill="none" transform="rotate(-20 12 12)"/></svg>',elenco:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none"/></svg>'};
  const tog=`<div class="seg2" role="group" aria-label="Vista">${[['mappa','Mappa'],['elenco','Elenco']].map(([v,n])=>`<button data-p="mode" data-v="${v}" aria-pressed="${ui.mode===v}" title="${n}">${IC[v]}<span class="sr">${n}</span></button>`).join('')}</div>`;
  // nel satellite la mappa mostra il suo pianeta con il satellite evidenziato (sul telefono è nascosta: contano i passi)
@@ -376,7 +382,7 @@ function infoHtml(g,pl){
    <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${arrSats(pl)}${legend()}</div>${ST.studiaCard([[pl.id,'']])}${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
  }
  if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">${esc(window.dexMarchioAttivo?.()?.nome||'Galassia')}</div><h2>Cosa studi?</h2></div></div>
-  <p class="mut">Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM…): è lo stesso universo visto con lenti diverse e i progressi valgono in tutte. Ogni sistema solare è una materia: i pianeti sono le sue unità, i satelliti gli argomenti da studiare. I sistemi che segni vengono prima e da loro partono Continua e il Ripasso del giorno.</p>
+  <p class="mut">Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM…): è lo stesso universo visto con lenti diverse e i progressi valgono in tutte. Ogni sistema solare è una materia: i pianeti sono le sue unità, i satelliti gli argomenti da studiare. I sistemi che segni vengono prima e da loro partono Continua e il Ripasso del giorno. Per cambiare galassia tocca il suo nome in cima alla mappa.</p>
   ${studioForm(P.percorsoId(),S.studio?.corsi||[],false)}
   ${pbar(lit,all.length)}<p class="pn">${esc(C.nome)}: ${lit} satelliti accesi su ${all.length}</p></div>`;
  return `<div class="card info"><div class="kick">Sistema · ${esc(pName())}</div><h2>${esc(C.nome)}</h2>
@@ -574,71 +580,6 @@ function glowHtml(pl){
    Scelta del percorso (catalogo di index.json: quelli senza file sono «in arrivo») e dei corsi. Alla prima apertura del Percorso a tutto
    schermo (studioScreen), poi nel riquadro dell'universo, dove ogni modifica vale subito. Salvata in S.studio → tabella dextera_studio. */
 let draft=null; // scelta in corso nella schermata della prima apertura {percorso, corsi}
-/* v0.192.0: vetrina (docs/universo.md sezione 6): galassie a pagamento o su iscrizione, con il lucchetto. Con l'account «Chiedi l'iscrizione»
-   apre Impostazioni → Iscrizioni e pagamenti; senza, «Accedi o registrati». */
-/**
- * @returns {string} HTML della vetrina (galassie con il lucchetto) o ''. Avvia il caricamento dei prezzi (vetrinaPrezzi).
- */
-function vetrinaHtml(){
- const L=P.vetrinaCat();if(!L.length)return '';const acc=!!account.user;
- vetrinaPrezzi(acc);
- return `<fieldset class="pstudio vetr"><legend class="kick">🔒 In vetrina</legend><p class="mut">Corsi a pagamento o su iscrizione. ${acc?'Tocca un corso per vederlo, acquistarlo o chiedere l\'iscrizione.':'Accedi o registrati per acquistare o chiedere l\'iscrizione.'}</p>
-  ${L.map(x=>vcardHtml(x,acc)).join('')}</fieldset>`;
-}
-// v0.217.0: l'offerta della galassia (la meno cara, con il prezzo speciale del giorno); 🛒 Acquista se è ad acquisto immediato
-/**
- * @param {Object} x voce del catalogo in vetrina.
- * @param {boolean} acc c'è un account collegato.
- * @returns {string} HTML della scheda della galassia: prezzo (anche per metodo), «Acquista», «Chiedi l'iscrizione» o «Accedi», link esterni.
- */
-function vcardHtml(x,acc){
- const O=vpPer(x.id),o=O[0]||null,buy=acc&&o&&o.immediato;
- // v0.218.0: prezzo con la carta (acquisto) e, sotto, gli altri metodi più convenienti (per esempio il bonifico scontato)
- const st=o&&(o.metodi||[]).find(m=>m.metodo==='stripe'),oc=o&&st?{...o,prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:o;
- const altri=o?(o.metodi||[]).filter(m=>m.metodo!=='stripe'&&m.cent<(buy?oc.prezzo_cent:o.prezzo_cent)):[];
- const btn=!acc?`<button class="btn" data-p="vlogin" data-id="${esc(x.id)}">Accedi o registrati</button>`
-  :buy?`<button class="btn" data-p="vacq" data-id="${esc(o.id)}" data-t="${esc(x.nome)}">🛒 Acquista · ${esc(oc.prezzo_cent?(oc.prezzo_cent/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €':'Gratuito')}</button>`
-  :`<button class="btn" data-p="viscr" data-id="${esc(x.id)}"${o?` data-off="${esc(o.id)}"`:''}>🎓 Chiedi l'iscrizione</button>`;
- const pr=o?`<p class="vprezzo">${O.length>1?'Da ':''}${prezzoHtml(buy?oc:o)}${o.rate>1&&!o.immediato?` <span class="mut">· in ${o.rate} rate</span>`:''}</p>${altri.map(m=>`<p class="vprezzo vmet">${m.metodo==='bonifico'?'🏦 Con il bonifico':esc(m.metodo)}: ${prezzoHtml({...o,prezzo_cent:m.cent,promo:m.nome,promo_al:m.al})}</p>`).join('')}`:'';
- return `<details class="mat vcard" data-v="${esc(x.id)}"><summary><span>🔒 <b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}</span>${o&&o.promo?'<small class="tag vtag">🏷 '+esc(o.promo)+'</small>':''}</summary>${x.descrizione?`<p class="mut">${esc(x.descrizione)}</p>`:''}${schedaHtml(x.scheda)}${pr}
-   <div class="vlink">${btn}${buy&&altri.some(m=>m.metodo==='bonifico')?`<button class="btn" data-p="viscr" data-id="${esc(x.id)}" data-off="${esc(o.id)}">🏦 Iscriviti con il bonifico</button>`:''}${linkHtml(x.link_info,x.link_info_testo,'Scopri di più')}${linkHtml(x.link_iscrizione,x.link_iscrizione_testo,'Iscriviti')}</div></details>`;
-}
-// i prezzi arrivano dopo il disegno: si ridisegnano le sole schede della vetrina (restano aperte quelle aperte)
-/**
- * Carica i prezzi della vetrina (vpLoad, e acqLoad con l'account) e, se cambiati, sostituisce nel DOM le schede .vcard tenendo aperte
- * quelle aperte.
- * @param {boolean} acc c'è un account collegato.
- * @returns {void}
- */
-function vetrinaPrezzi(acc){
- if(acc)acqLoad();
- vpLoad().then(cambiati=>{if(!cambiati)return;const L=P.vetrinaCat();
-  for(const d of document.querySelectorAll('.vetr details.vcard[data-v]')){const x=L.find(y=>y.id===d.dataset.v);if(!x)continue;
-   const t=document.createElement('template');t.innerHTML=vcardHtml(x,!!account.user).trim();const n=t.content.firstElementChild;n.open=d.open;d.replaceWith(n);}});
-}
-/* v0.216.0: scheda della vetrina scritta nel gestionale (testo lungo: a capo dove va a capo, righe con «- » in elenco) e link esterni,
-   solo https (stessa regola del gestionale e del server); si aprono in una scheda nuova senza dire da dove si arriva */
-const LINK_RE=/^https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(:[0-9]{1,5})?(\/[^\s<>"'\\`]*)?$/;
-// v0.216.1: il testo del pulsante si sceglie nel gestionale (al massimo 40 caratteri), altrimenti quello di serie; ↗ = si apre fuori dall'app
-/**
- * @param {string} u indirizzo (solo https, ≤ 300 caratteri, LINK_RE).
- * @param {string} [t] testo scelto nel gestionale (≤ 40 caratteri).
- * @param {string} serie testo di serie.
- * @returns {string} HTML del link esterno (target _blank, noopener noreferrer) o '' se l'indirizzo non va.
- */
-function linkHtml(u,t,serie){u=typeof u==='string'?u.trim():'';if(!u||u.length>300||!LINK_RE.test(u))return '';
- t=typeof t==='string'&&t.trim()?t.trim().slice(0,40):serie;
- return `<a class="btn vbtn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)} ↗</a>`;}
-/**
- * @param {string} t testo della scheda della vetrina (al massimo 1500 caratteri; righe «- » in elenco).
- * @returns {string} HTML con paragrafi ed elenchi, tutto passato da esc().
- */
-function schedaHtml(t){if(typeof t!=='string'||!t.trim())return '';const out=[];let ul=null;
- for(const r of t.slice(0,1500).split(/\r?\n/)){const l=r.trim();
-  if(/^[-•*]\s+/.test(l)){(ul||(ul=[])).push(`<li>${esc(l.replace(/^[-•*]\s+/,''))}</li>`);continue;}
-  if(ul){out.push(`<ul>${ul.join('')}</ul>`);ul=null;}if(l)out.push(`<p>${esc(l)}</p>`);}
- if(ul)out.push(`<ul>${ul.join('')}</ul>`);
- return `<div class="vscheda">${out.join('')}</div>`;}
 /* v0.226.0 (Corso Standard ABA, fase 2): sistema a pagamento a parte (es. il Livello 1) non ancora sbloccato. Che cosa contiene, l'offerta che
    lo vende (🛒 Acquista se è ad acquisto immediato, altrimenti 🎓 Chiedi l'iscrizione), «Accedi o registrati» senza account. */
 /**
@@ -689,11 +630,13 @@ function vuotoScreen(){
  */
 function studioForm(pid,sel,first){
  const cat=P.percorsiCat(),cs=P.corsiDi(pid),on=c=>!sel.length||sel.includes(c.id);
- // percorso: menu a scomparsa (v0.107.0) con il percorso scelto in vista; dentro le scelte (radio). Scegliendo si richiude
- const cur=cat.find(x=>x.id===pid)||cat[0];
- return `<details class="pmenu"><summary><span class="kick">Galassia</span><span class="pmcur"><b>${esc(cur?.nome||'')}</b>${cur?.bozza?' <small class="tag">bozza</small>':''}</span><span class="pmarr" aria-hidden="true">▾</span></summary>
+ // v0.270.0 (docs/pannello-negozio/piano.md, scelta dell'autore del 19/12/2026 «prima apertura com'è»): alla prima apertura resta la scelta
+ // della galassia in elenco (radio), saltata quando c'è una sola galassia possibile; dopo, la galassia si cambia dal pannello delle galassie
+ // e «Cosa studi?» sceglie solo i sistemi. La vetrina sta nel pannello e nel negozio.
+ const cur=cat.find(x=>x.id===pid)||cat[0],pronte=cat.filter(x=>x.ok);
+ return `${first&&pronte.length>1?`<details class="pmenu"><summary><span class="kick">Galassia</span><span class="pmcur"><b>${esc(cur?.nome||'')}</b>${cur?.bozza?' <small class="tag">bozza</small>':''}</span><span class="pmarr" aria-hidden="true">▾</span></summary>
   <fieldset class="pstudio"><legend class="sr">Scegli la galassia (il percorso di studio)</legend>${cat.map(x=>`<label class="popt${x.ok?'':' off'}"><input type="radio" name="spercorso" data-p="spercorso" value="${esc(x.id)}"${x.id===pid?' checked':''}${x.ok?'':' disabled'}>
-   <span><b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}${x.riservato?' <small class="tag">🔒 riservata</small>':''}${x.ok?'':' <small class="mut">in arrivo</small>'}${x.descrizione?`<br><small class="mut">${esc(x.descrizione)}</small>`:''}</span></label>`).join('')}</fieldset></details>${vetrinaHtml()}
+   <span><b>${esc(x.nome)}</b>${x.bozza?' <small class="tag">bozza</small>':''}${x.riservato?' <small class="tag">🔒 riservata</small>':''}${x.ok?'':' <small class="mut">in arrivo</small>'}${x.descrizione?`<br><small class="mut">${esc(x.descrizione)}</small>`:''}</span></label>`).join('')}</fieldset></details>`:''}
   ${materieHtml(pid)}<fieldset class="pstudio"><legend class="kick">I tuoi sistemi (materie)</legend>${testDi(pid).some(c=>c.id==='ucbm')?'<p class="mut">L\'anatomia che il test chiede è dentro Biologia, nell\'argomento «Anatomia e fisiologia»: si studia sulle figure dei sistemi di anatomia.</p>':''}${cs.map(c=>`<label class="popt"><input type="checkbox" data-p="scorso" value="${esc(c.id)}"${on(c)?' checked':''}>
    <span>${icoOf(c)} <b>${esc(c.nome)}</b> <small class="mut">${P.withPercorso(pid,()=>P.pianeti(c).length)||c.pianeti.length} pianeti</small></span></label>`).join('')}
 </fieldset>`;
@@ -724,7 +667,7 @@ function studioScreen(){
  const d=draft||(draft={percorso:P.galassiaIniziale(),corsi:[]}); // chi è in un ente parte dalla sua galassia (v0.181.0)
  if(!P.percorsiCat().some(x=>x.id===d.percorso&&x.ok))d.percorso=P.galassiaIniziale(); // la lista può cambiare dopo (enti arrivati dal server)
  $('panel').innerHTML=`<div class="path pv-studio"><div class="card info studio"><div class="dxhd">${dexImg('curioso',64)}<div><div class="kick">Benvenuto nell'universo</div><h2 id="sth" tabindex="-1">Cosa studi?</h2></div></div>
-  <p class="mut">Scegli la galassia (il tuo percorso di studio) e i sistemi (le materie) che ti interessano: vengono prima sulla mappa e da loro partono Continua, la stella guida e il Ripasso del giorno. Gli altri sistemi restano aperti e i progressi valgono ovunque. Puoi cambiare quando vuoi dalla scheda Galassia.</p>
+  <p class="mut">Scegli la galassia (il tuo percorso di studio) e i sistemi (le materie) che ti interessano: vengono prima sulla mappa e da loro partono Continua, la stella guida e il Ripasso del giorno. Gli altri sistemi restano aperti e i progressi valgono ovunque. Più avanti cambi galassia toccando il suo nome in cima alla mappa.</p>
   ${studioForm(d.percorso,d.corsi,true)}
   <button class="btn" data-p="sgo">Inizia</button><button class="btn alt" data-p="sskip">Decidi dopo</button></div></div>`;
  try{$('sth').focus({preventScroll:true});}catch(e){}
@@ -915,9 +858,8 @@ export function pathClick(e){
   openAcquisto(o.id,b.dataset.t||o.nome,{...o,...(st?{prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:{}),vetrina:true,corso:b.dataset.c});return;}
  else if(a==='arrivo'){ui.arr=ui.arr===b.dataset.id?'':b.dataset.id;}
  else if(a==='arrx'){ui.arr='';}
- else if(a==='vlogin'){dispatchEvent(new CustomEvent('dextera-login'));return;}
- else if(a==='viscr'){dispatchEvent(new CustomEvent('dextera-iscrizioni',{detail:{percorso:b.dataset.id||'',offerta:b.dataset.off||''}}));return;}
- else if(a==='vacq'){const o=(VP.list||[]).find(x=>x.id===b.dataset.id);if(!o)return;const st=(o.metodi||[]).find(m=>m.metodo==='stripe');openAcquisto(o.id,b.dataset.t||o.nome,{...o,...(st?{prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:{}),vetrina:true});return;}
+ else if(vetrinaAzione(b))return;
+ else if(a==='gpan'){apriPannello(b);return;} // v0.270.0: «Nome galassia ▾»
  else if(a==='sgo'||a==='sskip'){const d=draft||{percorso:P.galassiaIniziale(),corsi:[]};P.setStudio(a==='sgo'?d.percorso:P.galassiaIniziale(),a==='sgo'?d.corsi:[]);draft=null;ui.lvl='universo';ui.c='';P.setCorso('');save();keep();renderPath();return;}
  else if(a==='sat'){ui.lvl='satellite';ui.s=b.dataset.id;P.setLast(ui.s);save();}
  // v0.262.0: passo toccato sulla mappa (o raggiunto con lo zoom): si apre il satellite e la scheda va su quel passo
@@ -957,22 +899,33 @@ function go(sat,ps,kind){
  * @returns {void}
  */
 export function pathChange(e){
- // «Cosa studi?»: nella prima apertura cambia la bozza, nell'universo vale subito
+ // «Cosa studi?» (solo i sistemi, v0.270.0): nella prima apertura cambia la bozza, nell'universo vale subito
  const sp=e.target.closest('input[data-p=spercorso]'),sc=e.target.closest('input[data-p=scorso]');
- if(sp||sc){
-  const box=e.target.closest('.card'),ids=[...box.querySelectorAll('input[data-p=scorso]')],pid=box.querySelector('input[data-p=spercorso]:checked')?.value||P.galassiaIniziale();
+ if(sp&&!S.studio){draft={percorso:sp.value,corsi:[]};studioScreen();$('panel').querySelector('.pmenu summary')?.focus({preventScroll:true});return;}
+ if(sc){
+  const box=e.target.closest('.card'),ids=[...box.querySelectorAll('input[data-p=scorso]')],pid=S.studio?P.percorsoId():(draft?.percorso||P.galassiaIniziale());
   let sel=ids.filter(x=>x.checked).map(x=>x.value);if(sel.length===ids.length)sel=[];
-  if(sp){const ok=new Set(P.corsiDi(pid).map(c=>c.id));sel=sel.filter(x=>ok.has(x));}
-  if(sc&&!ids.some(x=>x.checked)){sc.checked=true;toast('Tieni almeno un sistema.');return;}
-  if(!S.studio){draft={percorso:pid,corsi:sel};studioScreen();if(sp)$('panel').querySelector('.pmenu summary')?.focus({preventScroll:true});return;}
-  P.setStudio(pid,sel);if(sp){ui.c='';P.setCorso('');}save();keep();renderPath();toast(sp?'Galassia: '+pName():'Sistemi aggiornati');
-  if(sp)$('panel').querySelector('.pmenu summary')?.focus({preventScroll:true});
+  if(!ids.some(x=>x.checked)){sc.checked=true;toast('Tieni almeno un sistema.');return;}
+  if(!S.studio){draft={percorso:pid,corsi:sel};studioScreen();return;}
+  P.setStudio(pid,sel);save();keep();renderPath();toast('Sistemi aggiornati');
   return;
  }
  const x=e.target.closest('input[data-p=exam]');
  if(x){const v=/^\d{4}-\d{2}-\d{2}$/.test(x.value)&&P.daysTo(x.value)>0?x.value:'';P.setExam(x.dataset.id,v);save();renderPath();toast(v?'Data dell\'esame salvata':'Data dell\'esame tolta');return;}
  const s=e.target.closest('select[data-p=goal]');if(!s)return;
  P.setGoal(+s.value);save();renderPath();
+}
+/**
+ * Cambia la galassia (dal pannello delle galassie, v0.270.0). Alla prima apertura cambia solo la scelta in corso di «Cosa studi?»;
+ * poi apre la galassia nuova al suo livello più alto, tenendo i sistemi scelti che ci sono anche lì (altrimenti tutti).
+ * @param {string} pid id della galassia
+ */
+export function cambiaGalassia(pid){
+ if(!P.percorsiCat().some(x=>x.id===pid&&x.ok))return;
+ if(!S.studio){draft={percorso:pid,corsi:[]};studioScreen();return;}
+ if(pid===P.percorsoId()){ui.lvl='universo';keep();renderPath();return;}
+ const ok=new Set(P.corsiDi(pid).map(c=>c.id)),sel=(S.studio.corsi||[]).filter(x=>ok.has(x));
+ P.setStudio(pid,sel);ui.c='';P.setCorso('');ui.lvl='universo';ui.lock='';ui.arr='';save();keep();renderPath();$('panel').scrollTop=0;toast('Galassia: '+pName());
 }
 /**
  * @param {SubmitEvent} e invio di un modulo: va alla lezione aperta (risposte scritte), altrimenti ignorato.

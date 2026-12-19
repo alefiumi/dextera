@@ -2928,6 +2928,21 @@ computer; Universo da vedere anche come mappa con gli ammassi di galassie (Dexte
   ospite a 1280 e 375 px) nella cartella delle note `local_0ab77b4c-…`; rilanciate U1–U3, E1–E6, T1–T9, aba, carosello, calendario, schede,
   permessi della fase 9, studente della fase 12. Le prove vecchie `gestionale_menu`, `gestionale_universo`, `gestionale_ruoli` e
   `gestionale_c2` (sessione `local_85db5e72-…`) si aspettano l'ordine delle schede di prima e senza «Offerte»: errori attesi.
+- **Zoom fino al passo e mappa del sistema leggibile (v0.262.0, niente SQL, chiesti dall'autore il 19/12/2026)**. `js/mapnav.js`:
+  `wireMap(svg, key, focus, opt)` con `opt.deeper(a)`, `opt.up()` e `opt.maxz`. Continuando a ingrandire con lo zoom già al massimo (rotella,
+  pizzico, «+», con una spinta `PUSH` = 1,45 che si azzera dopo 600 ms o cambiando verso) si apre il corpo celeste `[data-deep]` più vicino al
+  punto dello zoom (il valore di `data-deep` dà la precedenza ai corpi grandi; quello con `aria-current` si salta); continuando a rimpicciolire
+  con tutto in vista si sale di un livello. «+» e «−» restano attivi ai limiti quando c'è un livello sotto o sopra. Classe `z3` da 2,4 volte:
+  nel pianeta i passi di ogni satellite (`passiOrb()` in `js/mappa-disegno.js`, gruppo `.zp`: ad arco sopra il satellite, numero o ✓, nome a
+  raggiera; `data-p="step"`). App (`mapOpt()` in `js/path.js`): giù galassia → sistema → pianeta → satellite → passo (scheda del satellite
+  scorsa sul passo, illuminato con `.psflash` e con il fuoco: `vaiPasso()`, `li.step[data-ps]`), su con «‹»; la mappa d'arrivo parte da tutta
+  in vista, quella lasciata resta ingrandita (tornando su si continua a rimpicciolire). Editor (`wire()` in `admin/editor.js`): stesso zoom, il
+  passo apre il suo pannello (`data-p="step"` → `vaiA`), su con l'ultima briciola (fino a «🌌 Universo» per chi lo vede). Universo ad ammassi
+  (`universoDopo()` in `admin/universo.js`): ingrandendo su una galassia si entra nell'editor su quella galassia. **Il clic fatto da
+  `opt.deeper` non è «isTrusted»**: passa anche subito dopo un pizzico. Mappa del sistema: animazione d'ingresso senza dissolvenza né rotazione
+  (il primo fotogramma, se l'animazione tardava o si fermava, lasciava pianeti e scritte sbiaditi e storti: era il «pianeti illeggibili»),
+  pianeti più grandi (raggio 27), velo dei pianeti «Da iniziare» più leggero, nomi e stato più grandi. Prova `zoom/zoom.mjs` (Chrome, 17) nella
+  cartella delle note `local_0ab77b4c-…`. **Nelle prove Chrome lo screenshot può catturare il primo fotogramma di un'animazione**: aspettare.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

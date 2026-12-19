@@ -513,7 +513,10 @@ function renderLesson0(){
  if(timed(L,q)){if(!q.end)q.end=Date.now()+secs(q)*1000;else if(Date.now()>=q.end)return timeout(L,q);}
  const body=prompt(q);
  let ans='';
- if(q.t==='scelta')ans=q.opts.map(o=>`<button class="opt" data-l="opt" data-id="${esc(o.id)}">${esc(o.label)}</button>`).join('');
+ // «✂️ Escludi» (v0.263.0, giochi del percorso LUISS): nei quiz dei pacchetti e in «Leggi il grafico» si scartano le risposte prima di scegliere
+ const esx=(L.pk||L.leggi)&&q.t==='scelta',X=q.excl||(q.excl=new Set());
+ if(q.t==='scelta')ans=(esx?`<div class="gxescw"><button class="gxesc" data-l="escl" aria-pressed="${!!L.esc}">✂️ Escludi</button><span class="mut small">${L.esc?'Tocca le risposte da scartare, poi spegni «Escludi» e rispondi.':'Scarta le risposte che di sicuro non sono giuste.'}</span></div>`:'')+
+  `<div class="gxopts${esx&&L.esc?' escon':''}">`+q.opts.map(o=>{const ex=X.has(o.id);return `<button class="opt${ex?' escl':''}" data-l="opt" data-id="${esc(o.id)}"${esx&&L.esc?` aria-pressed="${ex}"`:ex?' aria-disabled="true"':''}>${esc(o.label)}${ex?'<span class="sr"> (esclusa)</span>':''}</button>`;}).join('')+'</div>';
  else if(q.t==='nome')ans=`<form class="lname" data-l="form"><label for="lin" class="sr">Risposta</label><input id="lin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="Scrivi qui"><button class="btn" type="submit">Controlla</button></form><p class="mut">Accenti, maiuscole e articoli non contano.</p>`;
  else ans=`<p class="mut">Tocca la figura qui sopra. Doppio tocco per ingrandire.</p>`;
  $('panel').innerHTML=headHtml(L)+(timed(L,q)?timerHtml(q):'')+`<div class="q${P.isQ(q.slot.sid)?' qz':''}" id="lq" tabindex="-1"><small>${title(L)}</small><br>${body}</div>${ans}`+foot(q.slot);
@@ -813,7 +816,11 @@ export function lessonClick(e){
  else if(a==='exrev'){const sat=P.satById(b.dataset.id);if(!sat||!startReview(P.slotsOf(P.satReview(sat)),{sat}))quitLesson();}
  else if(a==='next'){if(L.cur&&L.cur.t==='pres'){L.cur=null;}renderLesson();}
  else if(a==='rivedi'&&L.cur&&L.cur.done)rivedi(L,b.dataset.id);
- else if(a==='opt'&&L.cur&&!L.cur.done){const q=L.cur,id=b.dataset.id;q.picked=id;answer(L,q,id===q.right);}
+ else if(a==='escl'&&L.cur&&!L.cur.done){L.esc=!L.esc;renderLesson();$('panel').querySelector('[data-l="escl"]')?.focus();}
+ else if(a==='opt'&&L.cur&&!L.cur.done){const q=L.cur,id=b.dataset.id,X=q.excl||(q.excl=new Set());
+  if(L.esc&&(L.pk||L.leggi)){if(X.has(id))X.delete(id);else if(X.size<q.opts.length-1)X.add(id);renderLesson();$('panel').querySelector(`[data-l="opt"][data-id="${CSS.escape(id)}"]`)?.focus();return;}
+  if(X.has(id))return;
+  L.esc=false;q.picked=id;answer(L,q,id===q.right);}
  else if(a==='more'){const add=P.moreDaily();save();if(!startReview(P.slotsOf(add),{daily:true}))quitLesson();}
  else if(a==='again'&&L.pk){if(!startPack(L.pk.id,L.pk.act))quitLesson();}
  else if(a==='again'&&L.leggi){if(!startLeggi(L.leggi,L.zone.label))quitLesson();}

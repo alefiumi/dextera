@@ -42,6 +42,9 @@ export const TIPI=[
   desc:'Origine e inserzione dei muscoli, o coppie di parti del modello da collegare.',uso:'Blocco «🎮 Attività» del satellite e Palestra.'},
  {k:'grafico',g:'grafici',ic:'📈',nome:'Grafico da esplorare',dove:'satellite',modi:['dx'],pronto:true,
   desc:'Funzioni e dati con i cursori per cambiare i parametri; formule scritte come nei libri.',uso:'Blocco «🎮 Attività» del satellite, quesiti con il grafico.'},
+ // giochi del percorso LUISS (v0.263.0, docs/giochi-luiss/piano.md): motori dei pacchetti con stimolo, «Escludi» e cronometro (js/giochi.js)
+ {k:'g-vfn',g:'giochi',ic:'⚖️',nome:'Vero, falso o non ricavabile',dove:'satellite',modi:['dx'],pronto:true,
+  desc:'Un brano breve a sinistra (sul telefono sopra), una frase alla volta: vero, falso o non ricavabile, con la spiegazione sull\'errore. Ogni frase può allenare un quesito del satellite.',uso:'Blocco «🎮 Attività» del satellite e Palestra (LUISS, ABA, enti).'},
  {k:'html',g:'giochi',ic:'🕹',nome:'Gioco HTML',dove:null,modi:['dx'],pronto:false,zip:true,
   desc:'Un gioco fatto a parte (codice HTML), che gira isolato nell\'app. È codice: si carica come pacchetto, solo dagli amministratori.',uso:'Palestra.'}];
 export const TIPI_K=TIPI.map(t=>t.k);

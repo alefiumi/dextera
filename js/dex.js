@@ -226,8 +226,14 @@ export function morphGuida(root,c,pl){
 }
 /* Palestra (v0.136.0, deciso dall'autore il 13/12/2026): i giochi sono di anatomia e valgono per galassia, non per sistema. Le galassie dei
    test d'ammissione non hanno giochi a tema e la Palestra lo dice; le altre (Completo, MCB, e in futuro Fisioterapia e Medicina) li hanno
-   tutti, qualunque sistema si stia studiando. Una galassia nuova senza giochi si aggiunge qui. */
-export const SENZA_GIOCHI=Object.freeze(new Set(['ucbm','luiss','aba-test-docente'])); // aba-test-docente: Corso Standard ABA (ente 001), come la LUISS
-export const giochiOk=()=>!P.ready()||!SENZA_GIOCHI.has(P.percorsoId());
+   tutti, qualunque sistema si stia studiando. Una galassia nuova senza giochi si aggiunge qui.
+   v0.263.0 (giochi del percorso LUISS): LUISS e aba-test-docente non sono più in SENZA_GIOCHI. Vale la regola nuova: una galassia i cui sistemi
+   sono tutti senza corpo (ambiti senza «anatomia», P.senzaCorpo) non ha i giochi di anatomia, ma la Palestra dei suoi ambiti (ambiti.js:
+   «Leggi il grafico», atlante dei grafici, giochi dei pacchetti della galassia, come i giochi di js/giochi.js); senza niente, lo stato vuoto. */
+export const SENZA_GIOCHI=Object.freeze(new Set(['ucbm']));
+const senzaCorpoTutti=L=>L.length>0&&L.every(c=>P.senzaCorpo(c));
+// la galassia ha i giochi di anatomia della Palestra?
+export const giochiAnatomia=pid=>!SENZA_GIOCHI.has(pid)&&!senzaCorpoTutti(P.corsiDi(pid));
+export const giochiOk=()=>!P.ready()||(!SENZA_GIOCHI.has(P.percorsoId())&&!senzaCorpoTutti(P.corsi()));
 // sistemi della galassia aperta che hanno contenuti nell'atlante (per lo stato vuoto)
 export const corsiConAtlante=()=>P.corsi().filter(c=>c.modulo&&app.MODS[c.modulo]);

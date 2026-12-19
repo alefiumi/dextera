@@ -15,7 +15,8 @@ import {lessonTap,lessonClick,lessonSubmit,leaveZone,startPack,packMod,setPlayEx
 import {pkGet,pkScarica} from './pacchetti.js';
 import {openHtmlGame} from './giocohtml.js';
 import {openAcquisto} from './acquisti.js';
-import {ambitoDi,MOTORI3D} from './pacchetto.js';
+import {ambitoDi,MOTORI3D,MOTORI_GX} from './pacchetto.js';
+import {startGioco,chiudiGioco,gxClick,setGxExit} from './giochi.js';
 import {gymAmbito,atlasGrafici,lab3dVuoto,haAmbito,voci,quesitiGrafico,modelliAmbito} from './ambiti.js';
 import {lavagna} from './lavagna.js';
 import {showInstall,promptInstall,installNow} from './install.js';
@@ -24,7 +25,7 @@ import {closeNotif,setNotifHooks,wireNotif,bell} from './notifiche.js';
 import {openSat} from './path.js';
 import {openFleet} from './social.js';
 import {setMusicTab,closeMus,wireMusic} from './musica.js';
-import {NOMI,dexImg,atlasCtx,corsiConAtlante,dexMorph,stopMorph,giochiOk,SENZA_GIOCHI,dexBolla} from './dex.js';
+import {NOMI,dexImg,atlasCtx,corsiConAtlante,dexMorph,stopMorph,giochiOk,giochiAnatomia,dexBolla} from './dex.js';
 // DexAtlante e DEX (v0.133.0): nomi dal punto unico (dex.js) e immagini di DEX (segnaposto finché mancano i disegni)
 document.querySelectorAll('[data-nome]').forEach(e=>{e.textContent=NOMI[e.dataset.nome];});
 document.querySelectorAll('[data-nome-label]').forEach(e=>{const t=NOMI[e.dataset.nomeLabel];e.setAttribute('aria-label',t);e.title=t;});
@@ -91,15 +92,18 @@ function lesson3d(d){
 }
 window.addEventListener('dextera-3d',e=>lesson3d(e.detail));
 // attività di un pacchetto, dalla Palestra o dal blocco «🎮 Attività» del satellite (v0.254.0: evento «dextera-pk» da path.js, si gioca nella Palestra)
-function giocaPk(pk,act){
+function giocaPk(pk,act,sat=null){
  const g=pkGet(pk,act);if(!g||!g.a){toast('Questa attività non c\'è in questa versione dell\'app.');return;}
+ // giochi del percorso LUISS (giochi.js, v0.263.0): dal satellite si torna al satellite
+ if(MOTORI_GX.includes(g.a.motore)){if(app.tab!=='play')setTab('play');if(!startGioco(g.m,g.a,{sat}))toast('Questo gioco non ha niente da giocare in questa versione dell\'app.');return;}
  if(g.a.motore==='html'){openHtmlGame(g.m,g.a);return;}
  if(MOTORI3D.includes(g.a.motore)){play3dPk(g.m,g.a);return;}
  if(app.tab!=='play')setTab('play');
  const md=packMod(pk,act);if(md&&app.MODS[md]&&app.MOD.id!==md)useMod(md);
  if(!startPack(pk,act))toast('Questo gioco non ha niente da giocare in questa versione dell\'app.');
 }
-window.addEventListener('dextera-pk',e=>giocaPk(e.detail.pk,e.detail.act));
+window.addEventListener('dextera-pk',e=>giocaPk(e.detail.pk,e.detail.act,e.detail.sat||null));
+setGxExit(sat=>{if(sat)openSat(sat);else setTab('play');});
 // Atlante 2D: «🧊 Vedi sul 3D» di una struttura apre l'atlante 3D intero su di lei
 window.addEventListener('dextera-atlante3d',e=>{syn3=atlasCtx()?.c.id||'';app.av='3d';try{localStorage.setItem(AV,'3d');}catch(x){}setTab('atlas');toAtlas({type:'show',id:e.detail.id||'',ref:e.detail.ref||'',mini:false});});
 window.addEventListener('message',e=>{
@@ -125,7 +129,7 @@ function gymEmpty(){
  // corsi senza anatomia con grafici, formule o pacchetti dei loro ambiti (LUISS, v0.160.0): la Palestra di quegli ambiti (ambiti.js)
  {const c=P.ready()?P.corso():null;if(c&&haAmbito(c)){gymAmbito(c);return;}}
  const pk=pkSecs('2D',true)+pkSecs('quiz',true);
- const cat=P.percorsiCat(),gal=cat.find(g=>g.id===P.percorsoId())?.nome||'',ok=cat.filter(g=>g.ok&&!SENZA_GIOCHI.has(g.id)).map(g=>'«'+escH(g.nome)+'»');
+ const cat=P.percorsiCat(),gal=cat.find(g=>g.id===P.percorsoId())?.nome||'',ok=cat.filter(g=>g.ok&&giochiAnatomia(g.id)).map(g=>'«'+escH(g.nome)+'»');
  const el=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' e '+L[L.length-1];
  $('panel').innerHTML=`<div class="atl dxvuoto"><div class="ahd">${dexImg('naturale',64)}<div><div class="kick">Palestra</div><h2>Niente giochi in questa galassia</h2></div></div>${dexBolla('vuoto_palestra')}
   <p>Al momento la Palestra non ha giochi per la galassia <b>«${escH(gal)}»</b>: si studia con le domande della Galassia.</p>`+
@@ -151,7 +155,7 @@ window.addEventListener('dextera-corso',()=>{if(app.tab==='atlas')setTab('atlas'
    Il Profilo (prog) non ha una scheda: si apre toccando la foto in alto (#me). */
 export function setTab(t){
  if((t==='play'||t==='atlas')&&P.nessunaGalassia())t='path'; // v0.192.0: l'ente non apre nessuna galassia: resta l'invito ad accedere e la vetrina
- stopMorph();lesson3d({on:false});lavagna(null);
+ stopMorph();lesson3d({on:false});chiudiGioco();lavagna(null); // un gioco (giochi.js) si chiude cambiando scheda o toccando di nuovo la Palestra
  if(t!=='play'&&app.L?.tab==='play')leaveZone(); // allenamento della Palestra lasciato a metà: si chiude (torna la lezione messa da parte)
  if(t!=='atlas')atlForce=false;
  const atl=t==='atlas',ax=atl&&!atlForce?atlasCtx():null;
@@ -234,6 +238,7 @@ function tapAt(x,y){
 }
 $('panel').addEventListener('click',e=>{
  if(app.tab==='path'){pathClick(e);return;} // scheda Percorso e lezioni: path.js e lezione.js
+ if(app.tab==='play'&&app.GX){gxClick(e);return;} // giochi del percorso LUISS (giochi.js)
  if(app.tab==='play'&&app.L?.tab==='play'){if(!e.target.closest('form'))lessonClick(e);return;} // allenamento per zone
  const zb=e.target.closest('[data-z]');if(zb&&app.tab==='play'){zoneClick(zb);return;}
  const t=e.target.closest('button,.row');if(!t)return;

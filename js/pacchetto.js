@@ -9,7 +9,10 @@ export const MANIFESTO='dextera-pack.json';
 // motori dell'app: quiz a scelta o con risposta scritta, «tocca sulla figura» con strutture esistenti, caso clinico (rilascio 1);
 // «tocca sul modello 3D» con ossa, muscoli e reperi dell'atlante o con le parti del modello del pacchetto (rilascio 2)
 export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D',grafico:'Grafico da esplorare',
- ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML'};
+ ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML',vfn:'Vero, falso o non ricavabile'};
+// giochi del percorso LUISS (v0.263.0, docs/giochi-luiss/piano.md): si giocano con js/giochi.js (stimolo, «Escludi», cronometro)
+export const MOTORI_GX=['vfn'];
+export const VFN_R=['vero','falso','nr'];
 export const TIPI={giochi:'Giochi',esercizi:'Esercizi',modello3d:'Modello 3D'};
 // serie del motore trova3d: le prime tre sono i giochi 3D di sempre (id come nei passi: o.<osso>, <muscolo>, r.<repere>)
 export const SERIE3D={ossa:'Ossa',muscoli:'Muscoli',reperi:'Reperi',modello:'Parti del modello'};
@@ -49,7 +52,10 @@ const CAMPI_ATT={quiz:['id','motore','titolo','descrizione','icona','domande'],t
  ricomponi3d:['id','motore','titolo','descrizione','icona','serie','strutture'],
  ponte3d:['id','motore','titolo','descrizione','icona','serie','strutture','coppie','etichette'],
  grafico:['id','motore','titolo','descrizione','icona','testo','grafico','fonte','stato'],
- html:['id','motore','titolo','descrizione','icona','file','dati','fonte','stato']};
+ html:['id','motore','titolo','descrizione','icona','file','dati','fonte','stato'],
+ vfn:['id','motore','titolo','descrizione','icona','brani']};
+const CAMPI_BRANO=['id','titolo','testo','frasi','fonte'],CAMPI_FRASE=['id','f','r','x','rif','stato'];
+const BID=/^[a-z0-9][a-z0-9-]{0,11}$/,RIF=/^q\.[a-z0-9._-]{1,100}$/;
 // dove sta il modello in DexAtlante: corpo = strato sopra lo scheletro (predefinito); scena = da solo, senza corpo, portato a grandezza di lettura
 export const ANCORE=['corpo','scena'];
 // ambiti (materie) dei pacchetti: raggruppano i contenuti e scelgono dove si guardano i modelli. Solo l'anatomia ha il corpo; negli altri
@@ -249,6 +255,34 @@ export function valida(m,ctx={}){
    else if(ctx.atlante)for(const s of S)if(!ctx.atlante(a.serie,s))E(`${dove}: «${s}» non c'è tra ${SERIE3D[a.serie].toLowerCase()} dell'atlante 3D.`);
    if(ric&&S.length>8)A(dove+': a ogni partita si rimettono al posto 8 pezzi scelti a caso.');
    if(a.serie!=='modello')A(dove+': nel gioco restano solo le strutture che si vedono da fuori ruotando il modello (come nei giochi 3D di sempre).');
+  }
+  else if(a.motore==='vfn'){
+   // v0.263.0: Vero, falso o non ricavabile. Brani brevi, ognuno con le sue frasi; la risposta è «vero», «falso» o «nr» (non ricavabile)
+   const B=a.brani;
+   if(!Array.isArray(B)||!B.length||B.length>30){E(dove+': «brani» da 1 a 30.');return;}
+   const bid=new Set();
+   B.forEach((b,j)=>{const db=`${dove}, brano ${j+1}`;
+    if(!isObj(b)){E(db+': non è un oggetto.');return;}
+    for(const k of Object.keys(b))if(!CAMPI_BRANO.includes(k))A(`${db}: campo «${k}» sconosciuto.`);
+    if(typeof b.id!=='string'||!BID.test(b.id))E(db+': «id» da 1 a 12 caratteri, minuscole, cifre e trattini.');else if(bid.has(b.id))E(db+': «id» ripetuto.');else bid.add(b.id);
+    if(b.titolo!=null&&!str(b.titolo,0,80))E(db+': «titolo» al massimo 80 caratteri.');
+    if(!str(b.testo,20,2500))E(db+': «testo» (il brano) da 20 a 2500 caratteri.');
+    if(b.fonte!=null&&!str(b.fonte,0,120))E(db+': «fonte» al massimo 120 caratteri.');
+    const F=b.frasi;
+    if(!Array.isArray(F)||!F.length||F.length>10){E(db+': «frasi» da 1 a 10.');return;}
+    const fid=new Set();
+    F.forEach((f,i)=>{const df=`${db}, frase ${i+1}`;
+     if(!isObj(f)){E(df+': non è un oggetto.');return;}
+     for(const k of Object.keys(f))if(!CAMPI_FRASE.includes(k))A(`${df}: campo «${k}» sconosciuto.`);
+     if(typeof f.id!=='string'||!BID.test(f.id))E(df+': «id» da 1 a 12 caratteri, minuscole, cifre e trattini.');else if(fid.has(f.id))E(df+': «id» ripetuto.');else fid.add(f.id);
+     if(!str(f.f,3,400))E(df+': «f» (la frase) da 3 a 400 caratteri.');
+     if(!VFN_R.includes(f.r))E(df+': «r» è «vero», «falso» o «nr» (non ricavabile).');
+     if(f.x==null)A(df+': senza «x» (la spiegazione), chi sbaglia non sa perché.');else if(!str(f.x,0,600))E(df+': «x» (la spiegazione) al massimo 600 caratteri.');
+     if(f.rif!=null&&(typeof f.rif!=='string'||!RIF.test(f.rif)))E(df+': «rif» è l\'id di un quesito del satellite (es. «q.luiss.vf.12»).');
+     if(f.stato!=null&&!STATI.includes(f.stato))E(`${df}: «stato» è uno di ${STATI.join(', ')}.`);
+    });
+    const r=new Set(F.map(f=>f.r));if(F.length>=3&&r.size<2)A(db+': tutte le frasi hanno la stessa risposta.');
+   });
   }
   else if(a.motore==='html'){
    // v0.163.0: gioco HTML con il suo codice, isolato (gioco/index.html): file iniziale, dati facoltativi per il gioco

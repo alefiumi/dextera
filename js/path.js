@@ -325,12 +325,12 @@ function rispostaVideo(z,ok){
 /* v0.254.0 (tipi di contenuto, fase T6): attività facoltative dei pacchetti nel satellite (campo «attivita»: «<pacchetto>/<attività>»). Si giocano
    con i motori della Palestra (ui.js, evento «dextera-pk»): XP e maestria come lì; non contano per accendere il satellite. Solo quelle che ci sono
    in questa app (pacchetto pubblicato e non chiuso). */
-const ICA={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹'};
+const ICA={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹',vfn:'⚖️'};
 const attHtml=sat=>{
  const L=(sat.attivita||[]).map(k=>{const [p,a]=String(k).split('/');const x=pkGet(p,a);return x&&x.a?{p,a:x.a}:null;}).filter(Boolean);
  if(!L.length)return '';
  return `<div class="card info attv"><span class="kick">🎮 Attività</span><p class="mut">Facoltative: danno XP e maestria, non servono per accendere il satellite.</p>
-  <div class="tiles">${L.map(({p,a})=>`<button class="mode tile" data-p="pk" data-pk="${esc(p)}" data-act="${esc(a.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||ICA[a.motore]||'🎮')}</span><b>${esc(a.titolo)}</b>${a.descrizione?`<small>${esc(a.descrizione)}</small>`:''}</button>`).join('')}</div></div>`;
+  <div class="tiles">${L.map(({p,a})=>`<button class="mode tile" data-p="pk" data-pk="${esc(p)}" data-act="${esc(a.id)}" data-sat="${esc(sat.id)}"><span class="ti" aria-hidden="true">${esc(a.icona||ICA[a.motore]||'🎮')}</span><b>${esc(a.titolo)}</b>${a.descrizione?`<small>${esc(a.descrizione)}</small>`:''}</button>`).join('')}</div></div>`;
 };
 const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return '';const n=L.sezioni.length;
  {const sc=P.satCal(sat);if(sc)return `<div class="card info leggi lgchiuso"><span class="kick">📖 Leggi e guarda</span><p class="mut">🔒 Si apre ${esc(apreTxt(sc))}, due giorni prima della lezione dal vivo: ${n} schede da leggere prima della lezione.</p></div>`;} // v0.228.0
@@ -683,7 +683,7 @@ export function pathClick(e){
  else if(a==='studia'){keep();ST.openItem(b.dataset.id,{recall:it=>{const sl=ST.recallSlots(it);if(!startReview(sl,{sat:sl[0]?.sat||null,label:it.titolo})){toast('Nessuna domanda disponibile per questo contenuto.');return;}hooks.setTab('path');}});return;}
  else if(a==='go'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);keep();if(sat&&ps&&P.passoCal(sat,ps)){toast(`Questo passo si apre ${apreTxt(P.passoCal(sat,ps))}.`);renderPath();return;}return go(sat,ps,b.dataset.k);}
  else if(a==='leggi'){const sat=P.satById(ui.s);keep();if(sat)apriLeggi(sat);return;}
- else if(a==='pk'){keep();window.dispatchEvent(new CustomEvent('dextera-pk',{detail:{pk:b.dataset.pk,act:b.dataset.act}}));return;}
+ else if(a==='pk'){keep();window.dispatchEvent(new CustomEvent('dextera-pk',{detail:{pk:b.dataset.pk,act:b.dataset.act,sat:b.dataset.sat||null}}));return;}
  else if(a==='calr'){loadCalendario(true);return;}
  else if(a==='reel'){apriReel();return;}
  else if(a==='ics'){const L=lezioniDi(P.percorsoId()),one=b.dataset.id?L.filter(l=>l.classe+':'+l.numero===b.dataset.id):L.filter(l=>fase(l)!=='finita'&&fase(l)!=='senza');if(L.length)scaricaIcs(one,galNome(),one.length===1?`lezione-${one[0].numero}.ics`:'lezioni.ics');return;}

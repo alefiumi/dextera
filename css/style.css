@@ -1629,3 +1629,38 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 /* v0.262.0: il passo raggiunto dalla mappa si illumina un attimo */
 .step.psflash>.sb,.step.psflash>.sc{box-shadow:0 0 0 3px #fde047}
 @media (prefers-reduced-motion:no-preference){.step.psflash{animation:psfl .5s ease-out 2}}@keyframes psfl{50%{transform:scale(1.02)}}
+
+/* ---------- Giochi del percorso LUISS (v0.263.0, js/giochi.js e js/stimolo.js; docs/giochi-luiss/piano.md) ---------- */
+/* stimolo: sul computer sulla lavagna a sinistra, sul telefono in cima alla scheda */
+.stim{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px;margin:0 0 12px;font-size:17px;line-height:1.55}
+.stim .stt{font-size:1.05rem;margin:0 0 6px}
+.stim .stb p{margin:0 0 .7em}.stim .stb p:last-child{margin-bottom:0}
+#lav .lavi:has(>.stim){margin-top:max(0px,calc(18vh - 60px))}
+#lav .stim{border:0;background:none;padding:0;margin:0;font-size:clamp(17px,1.35vw,20px);max-width:68ch;margin-inline:auto}
+#lav .stim .stt{font-size:1.3rem}
+.gxh .gxt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.gxh .gxt small{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-t,var(--acc))}
+.gxh .gxt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gxh .gxn{flex:none;font-weight:800;font-variant-numeric:tabular-nums;color:var(--mut,inherit)}
+.gxbar{height:8px;border-radius:9px;background:color-mix(in srgb,var(--acc) 12%,var(--card));overflow:hidden;margin:0 0 10px}
+.gxbar i{display:block;height:100%;border-radius:9px;background:var(--acc);transition:width .25s}
+@media (prefers-reduced-motion:reduce){.gxbar i{transition:none}}
+#panel .gxq .gxp{font-size:16px;font-weight:600;margin:4px 0 6px}
+#panel .gxd{margin:0 0 4px;padding:10px 14px;border-left:4px solid var(--acc);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--acc) 8%,var(--card));font-size:19px;font-weight:650;line-height:1.4}
+#panel .gxq p{font-size:16px;font-weight:500}
+#panel .gxx{font-weight:400}
+/* «✂️ Escludi» */
+.gxescw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.gxesc{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:inherit;font:700 15px system-ui,sans-serif;cursor:pointer}
+.gxesc[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card));color:var(--acc-t,var(--acc))}
+.gxescw .small{flex:1 1 180px}
+.gxopts.escon button.opt{border-style:dashed}
+button.opt.escl{text-decoration:line-through;opacity:.55;box-shadow:none}
+.gxopts.escon button.opt.escl{opacity:.7}
+button.opt.gxo{position:relative;padding-left:54px;border-width:2px;box-shadow:0 2px 0 var(--line);text-align:left}
+button.opt.gxo .ol{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:var(--acc-t,var(--acc));background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.gxintro h2{margin-top:0}
+.gxintro .btn+.btn{margin-top:8px}
+.gxsb{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}
+.gxtempo{margin:10px 0;text-align:left}
+.gxno{text-align:center;margin-top:14px}

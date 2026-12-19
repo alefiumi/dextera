@@ -15,6 +15,7 @@ Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-a
 piano chiuso, online (push del 18/12/2026, v0.257.0); i tre file SQL `20270224090000_dextera_editor_tipi.sql` (T4),
 `20270225090000_dextera_quesiti_campi.sql` (T5) e `20270226090000_dextera_satellite_attivita.sql` (T6) applicati dall'autore il 19/12/2026;
 vedi la sezione «Editor dei tipi di contenuto». **Editor delle galassie, seconda passata** (19/12/2026): U1 (v0.258.0), U2 (v0.259.0), U3 (v0.260.0), niente SQL, vedi la sezione.
+**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare dopo la pubblicazione, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); restano le fasi 2–6, vedi la sezione.
 **Revisione dei distrattori del corso «Test di ammissione LUISS con Docente»** (notte del 19/12/2026, chiesta dall'autore, contenuti 58):
 159 quesiti su 783 con distrattori nuovi (11 brani, 11 numeri, 16 logica, 5 Test di partenza della LUISS; 82 Livello 1, 17 verbale, 17
 quantitativo del corso ABA), solo opzioni sbagliate, trappole e spiegazioni; risposta giusta, numero di opzioni e ordine fissi invariati;
@@ -115,7 +116,7 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
 
 **Lavori chiesti dall'autore il 15/12/2026 e non ancora iniziati** (dettagli in «Da fare» in fondo a questo file)
 - ~~Accettazione di informativa e termini~~: verificata il 17/12 e corretta nella v0.221.0 (vedi le versioni).
-- Giochi del percorso LUISS da completare (la priorità indicata dall'autore).
+- Giochi del percorso LUISS da completare (la priorità indicata dall'autore): in corso, piano `docs/giochi-luiss/piano.md`, fase 1 fatta (v0.263.0).
 - Giochi su computer con la disposizione delle domande di anatomia (cosa guardare a sinistra, domanda e opzioni a destra).
 - Informativa e regolamento per ogni ente.
 - Centro di gestione dal fumetto di DEX, con il selettore a ruota.
@@ -2955,6 +2956,43 @@ computer; Universo da vedere anche come mappa con gli ammassi di galassie (Dexte
   (il primo fotogramma, se l'animazione tardava o si fermava, lasciava pianeti e scritte sbiaditi e storti: era il «pianeti illeggibili»),
   pianeti più grandi (raggio 27), velo dei pianeti «Da iniziare» più leggero, nomi e stato più grandi. Prova `zoom/zoom.mjs` (Chrome, 17) nella
   cartella delle note `local_0ab77b4c-…`. **Nelle prove Chrome lo screenshot può catturare il primo fotogramma di un'animazione**: aspettare.
+
+## Giochi del percorso LUISS (dal 19/12/2026; piano `docs/giochi-luiss/piano.md`, approvato dall'autore con D1–D4)
+Prima serie decisa con la revisione pedagogica (specifica, «Giochi del percorso LUISS»): sei giochi in sei fasi, una versione per fase.
+Ogni gioco è un **motore dei pacchetti** (`MOTORI_GX` in `js/pacchetto.js`), giocato da `js/giochi.js` (non da `lezione.js`): si scrive nel
+gestionale (📦 Pacchetti → «Scrivi un'attività», blocco «🎮 Attività» dell'editor delle galassie, catalogo «🧩 Tipi di contenuto» con chiavi
+`g-<motore>` in `admin/tipi.js`) e va in qualunque galassia (`dove.corsi` del pacchetto, campo `attivita` del satellite).
+- **Fase 1 (v0.263.0, file SQL `20270227090000_dextera_giochi_luiss.sql`, da applicare dopo la pubblicazione)**. Il file (decisione D3) fa
+  accettare a `private.pacchetto_valido` tutti e sei i motori (`vfn`, `leggigrafico`, `seallora`, `calcolo`, `ordina`, `errore`) con il solo
+  controllo dell'elenco che usano, e a `private.editor_conf_ok` le chiavi `g-<motore>`; tutte e due le funzioni si aggiornano leggendone la
+  definizione (se si riesegue `20261227090000…` o `20270224090000…`, rieseguire questo). Prova PGlite: `t.mjs` nello scratchpad della sessione.
+  - **Stimolo** (`js/stimolo.js`): `stimolo(html, nome)` mette quello che si guarda sulla lavagna (`#lav`, a sinistra) su computer in
+    orizzontale (`WIDE`, la regola della griglia), altrimenti restituisce l'HTML da mettere in cima alla scheda (telefono: in colonna, stesso
+    scorrimento); `suCambio(f)` ridisegna quando la finestra cambia forma. Sul telefono, cambiando frase dello stesso brano, la scheda va
+    subito alla domanda (`G.vis` in `render()`).
+  - **«✂️ Escludi»**: pulsante `data-gx="esc"` (`aria-pressed`); acceso, il tocco su una risposta la barra (`.escl`, `aria-pressed`, «(esclusa)»
+    per il lettore di schermo) o la riattiva, almeno una resta; spento, le escluse non si scelgono. Anche nei quiz dei pacchetti e in «Leggi il
+    grafico» (`L.esc`, `q.excl`, azione `escl` in `lezione.js`), non nelle lezioni del percorso né nelle prove.
+  - **XP e padronanza** (`rispondi()`): XP `xp.giusta` (o `giusta_gia_3`) solo dalle giuste (il risultato mostra `G.xpG`, senza il bonus
+    dell'obiettivo del giorno); chiave della voce `q.pk.<pacchetto>.<attività>.<brano>-<frase>` (+1 giusta, −1 sbagliata); con `rif` una giusta
+    fa salire anche il quesito del satellite fino ad argento (`RIF_MAX` = 2, D1), una sbagliata non lo tocca. Niente `reviewAnswer`: il
+    ripasso lo cambia la sessione «capire prima di memorizzare». Registro: attività `gioco` (iniziato, risposto con `escluse` e `rif`, finito).
+  - **Cronometro**: «⏱ Prova a tempo» nell'introduzione solo con la padronanza media delle voci dell'attività ≥ 2; il tempo (somma dei tempi di
+    risposta) si vede solo alla fine con il record per domanda (`S.giochi[<pacchetto>/<attività>]`, solo sul dispositivo), niente XP né
+    classifica; nelle galassie in stile LUISS «nel test vero circa 90 secondi per domanda» (`luiss.simulazione`).
+  - **Palestra**: `SENZA_GIOCHI` = solo `ucbm`; `giochiOk()` è falso anche nelle galassie con tutti i sistemi senza corpo (LUISS, ABA): lì la
+    Palestra è quella degli ambiti (`gymAmbito`: «Leggi il grafico», atlante dei grafici, giochi dei pacchetti); `giochiAnatomia(pid)` per i
+    testi. Un gioco si chiude cambiando scheda (`chiudiGioco()` in `setTab`); aperto dal satellite (`data-sat`, evento `dextera-pk` con `sat`)
+    alla fine torna al satellite (`setGxExit` in `ui.js`), dalla Palestra alla Palestra.
+  - **Vero, falso o non ricavabile** (motore `vfn`): `brani:[{id, titolo?, testo, fonte?, frasi:[{id, f, r: vero|falso|nr, x, rif?, stato}]}]`
+    (id ≤ 12 caratteri); fino a 3 brani per partita, i più deboli prima, frasi nell'ordine dell'autore; tre pulsanti fissi. Editor in
+    `admin/pacchetti.js` (`vfnHtml`, anteprima `vfnPrev`, azioni `pkedvbadd/del`, `pkedvfadd/del`). Esercizi: pacchetto
+    `docs/giochi-luiss/pacchetti/luiss-vero-falso/` (e `.zip`): 8 brani, 43 frasi scritte dall'AI, «da verificare», ognuna legata a un quesito
+    di `luiss-vf`, `dove.corsi` luiss e aba-verbale. **Per l'autore**: dopo la pubblicazione e il file SQL, caricarlo da 📦 Pacchetti e
+    pubblicarlo; poi, se vuole, assegnarlo al satellite «Vero, falso o non ricavabile» dal blocco «🎮 Attività» (D4). Prova del motore:
+    `node --test docs/giochi-luiss/vfn.test.mjs`. Provato nel browser a 1280×800 e 375×812 (tocchi veri: Palestra, Escludi, giusta,
+    sbagliata, cronometro, ritorno al satellite; editor del gestionale con un H finto); non su un telefono vero.
+  - Corretto in passando: il campo «Id del pacchetto» dell'editor aveva un `pattern` non valido per i browser (`[a-z0-9\\-]`).
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

@@ -1,0 +1,437 @@
+{
+ "formato": 1,
+ "id": "luiss-vero-falso",
+ "versione": "1.0.0",
+ "tipo": "esercizi",
+ "titolo": "Vero, falso o non ricavabile",
+ "descrizione": "Brani brevi, una frase alla volta: è vera, falsa o dal brano non si può dire? Giochi del percorso LUISS. Dextera non è prodotta né approvata da LUISS.",
+ "app_min": "0.263.0",
+ "dove": {
+  "palestra": "quiz",
+  "corsi": [
+   "luiss",
+   "aba-verbale"
+  ]
+ },
+ "licenza": "Tutti i diritti riservati",
+ "crediti": "Brani e frasi scritti per Dextera (AI): da verificare.",
+ "attivita": [
+  {
+   "id": "vfn",
+   "motore": "vfn",
+   "titolo": "Vero, falso o non ricavabile",
+   "descrizione": "Un brano breve, una frase alla volta: vero, falso o non ricavabile?",
+   "icona": "⚖️",
+   "brani": [
+    {
+     "id": "mercato",
+     "titolo": "Il mercato coperto di Valdena",
+     "testo": "Il mercato coperto di Valdena apre tutte le mattine tranne la domenica. Ospita trentadue banchi: la maggior parte vende frutta e verdura, mentre sei sono di pescivendoli.\nDal mese di marzo il Comune ha chiesto a tutti i commercianti di usare sacchetti compostabili; finora quasi tutti si sono adeguati. Secondo il direttore, da quando è stato rinnovato il tetto nel mercato entrano più persone rispetto all'anno scorso.",
+     "frasi": [
+      {
+       "id": "f1",
+       "f": "Il mercato è aperto anche la domenica mattina.",
+       "r": "falso",
+       "x": "Il brano dice «tutte le mattine tranne la domenica»: la domenica è chiuso.",
+       "rif": "q.luiss.vf.03",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f2",
+       "f": "Tutti i commercianti usano sacchetti compostabili.",
+       "r": "falso",
+       "x": "«Quasi tutti» vuol dire che almeno uno non si è ancora adeguato: quindi non tutti. Attenzione ai quantificatori.",
+       "rif": "q.luiss.vf.18",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f3",
+       "f": "Più della metà dei banchi vende frutta e verdura.",
+       "r": "vero",
+       "x": "«La maggior parte» vuol dire più della metà: la frase dice la stessa cosa con altre parole.",
+       "rif": "q.luiss.vf.05",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f4",
+       "f": "Il tetto è stato rinnovato perché nel mercato entravano poche persone.",
+       "r": "nr",
+       "x": "Il brano dice che cosa è successo dopo il rinnovo del tetto, non perché è stato rinnovato: il motivo non è scritto.",
+       "rif": "q.luiss.vf.08",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f5",
+       "f": "Nel mercato ci sono più banchi di pescivendoli che di frutta e verdura.",
+       "r": "falso",
+       "x": "I banchi di frutta e verdura sono la maggior parte, quelli dei pescivendoli sono sei su trentadue: è il contrario.",
+       "rif": "q.luiss.vf.19",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f6",
+       "f": "Secondo il direttore, nel mercato entrano più persone dell'anno scorso.",
+       "r": "vero",
+       "x": "È proprio quello che il brano attribuisce al direttore. La frase dice «secondo il direttore»: non afferma che sia un fatto misurato.",
+       "rif": "q.luiss.vf.07",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "palestra",
+     "titolo": "I corsi della palestra comunale",
+     "testo": "Un'indagine su duecento iscritti alla palestra comunale di Rivalta ha osservato che chi frequenta i corsi di gruppo si allena, in media, più giorni alla settimana di chi si allena da solo.\nGli autori sottolineano che l'indagine non permette di stabilire se siano i corsi a far allenare di più le persone, oppure se chi è già più costante scelga più spesso i corsi. L'iscrizione ai corsi di gruppo costa venti euro al mese in più.",
+     "frasi": [
+      {
+       "id": "f1",
+       "f": "I corsi di gruppo fanno allenare le persone più spesso.",
+       "r": "nr",
+       "x": "Il brano mostra un legame (chi fa i corsi si allena di più), ma gli autori dicono che non si sa che cosa causi che cosa. Un legame non è una causa.",
+       "rif": "q.luiss.vf.14",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f2",
+       "f": "L'indagine ha coinvolto tutti gli iscritti alla palestra.",
+       "r": "nr",
+       "x": "Sappiamo che gli iscritti intervistati sono duecento, ma non quanti sono in tutto gli iscritti alla palestra.",
+       "rif": "q.luiss.vf.22",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f3",
+       "f": "In media, chi frequenta i corsi di gruppo si allena più giorni alla settimana di chi si allena da solo.",
+       "r": "vero",
+       "x": "È il risultato dell'indagine, scritto nella prima frase del brano.",
+       "rif": "q.luiss.vf.11",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f4",
+       "f": "Chi si allena da solo non paga nessun abbonamento.",
+       "r": "nr",
+       "x": "Il brano dice solo che i corsi costano venti euro al mese in più; quanto paga chi si allena da solo non è scritto.",
+       "rif": "q.luiss.vf.13",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f5",
+       "f": "Secondo gli autori, l'indagine dimostra che i corsi di gruppo rendono le persone più costanti.",
+       "r": "falso",
+       "x": "Gli autori dicono il contrario: l'indagine non permette di stabilire se siano i corsi a far allenare di più.",
+       "rif": "q.luiss.vf.22",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "ponte",
+     "titolo": "Il ponte di Serrabella",
+     "testo": "Il ponte di Serrabella è chiuso alle auto dal 1° giugno per lavori di consolidamento. Pedoni e biciclette possono attraversarlo, tranne nelle ore notturne, quando passano i mezzi del cantiere.\nI lavori dovrebbero terminare entro la fine di settembre. Il Comune ha comunicato che, se il cantiere finirà prima, il ponte sarà riaperto subito anche alle auto.",
+     "frasi": [
+      {
+       "id": "f1",
+       "f": "A metà giugno, di giorno, si può attraversare il ponte a piedi.",
+       "r": "vero",
+       "x": "Durante i lavori pedoni e biciclette possono passare; l'unica eccezione sono le ore notturne.",
+       "rif": "q.luiss.vf.20",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f2",
+       "f": "Durante i lavori, di notte, le biciclette non possono attraversare il ponte.",
+       "r": "vero",
+       "x": "«Tranne nelle ore notturne»: di notte non passano né i pedoni né le biciclette.",
+       "rif": "q.luiss.vf.29",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f3",
+       "f": "I lavori finiranno sicuramente entro settembre.",
+       "r": "nr",
+       "x": "«Dovrebbero terminare» è una previsione, non una certezza: dal brano non si sa se finiranno davvero entro settembre.",
+       "rif": "q.luiss.vf.07",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f4",
+       "f": "Il ponte è stato chiuso alle auto a maggio.",
+       "r": "falso",
+       "x": "Il brano dice «dal 1° giugno».",
+       "rif": "q.luiss.vf.03",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f5",
+       "f": "Se il cantiere finisce ad agosto, ad agosto il ponte riapre alle auto.",
+       "r": "vero",
+       "x": "Il Comune ha detto che, se il cantiere finisce prima della fine di settembre, il ponte riapre subito anche alle auto.",
+       "rif": "q.luiss.vf.30",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "forno",
+     "titolo": "Il forno Bianchi",
+     "testo": "Nel 2025 il forno Bianchi ha venduto 18.000 pagnotte e 6.000 focacce. Rispetto al 2024 le pagnotte vendute sono aumentate di 2.000, mentre le focacce sono rimaste le stesse.\nIl titolare attribuisce l'aumento all'apertura di una nuova scuola nel quartiere.",
+     "frasi": [
+      {
+       "id": "f1",
+       "f": "Nel 2025 il forno ha venduto il triplo delle pagnotte rispetto alle focacce.",
+       "r": "vero",
+       "x": "18.000 diviso 6.000 fa 3: le pagnotte sono il triplo delle focacce.",
+       "rif": "q.luiss.vf.09",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f2",
+       "f": "Nel 2024 il forno ha venduto 16.000 pagnotte.",
+       "r": "vero",
+       "x": "Nel 2025 erano 18.000, cioè 2.000 in più del 2024: 18.000 − 2.000 = 16.000.",
+       "rif": "q.luiss.vf.28",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f3",
+       "f": "L'aumento delle pagnotte è dovuto all'apertura della nuova scuola.",
+       "r": "nr",
+       "x": "È l'opinione del titolare («attribuisce»), non un fatto dimostrato nel brano.",
+       "rif": "q.luiss.vf.08",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f4",
+       "f": "Nel 2024, tra pagnotte e focacce, il forno ha venduto 22.000 pezzi.",
+       "r": "vero",
+       "x": "16.000 pagnotte più 6.000 focacce (rimaste le stesse) fanno 22.000.",
+       "rif": "q.luiss.vf.28",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f5",
+       "f": "Le focacce sono il prodotto meno venduto del forno.",
+       "r": "nr",
+       "x": "Il brano parla solo di pagnotte e focacce: non sappiamo se il forno venda altri prodotti, magari in quantità minore.",
+       "rif": "q.luiss.vf.09",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f6",
+       "f": "Nel 2025 le focacce vendute sono diminuite rispetto al 2024.",
+       "r": "falso",
+       "x": "Il brano dice che le focacce sono rimaste le stesse.",
+       "rif": "q.luiss.vf.28",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "festival",
+     "titolo": "Il festival del cinema di Montale",
+     "testo": "Il festival del cinema di Montale si svolge ogni anno nella seconda settimana di luglio. Da tre edizioni le proiezioni serali si tengono all'aperto, in piazza; in caso di pioggia vengono spostate nel teatro comunale, che ha quattrocento posti.\nQuest'anno, per la prima volta, il festival ha introdotto una sezione dedicata ai cortometraggi girati da studenti.",
+     "frasi": [
+      {
+       "id": "f1",
+       "f": "Il festival si tiene a luglio.",
+       "r": "vero",
+       "x": "«Nella seconda settimana di luglio», ogni anno.",
+       "rif": "q.luiss.vf.06",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f2",
+       "f": "Prima di tre edizioni fa le proiezioni serali si tenevano al chiuso.",
+       "r": "nr",
+       "x": "Il brano dice dove si tengono da tre edizioni, non dove si tenevano prima: potevano essere al chiuso o in un altro posto all'aperto.",
+       "rif": "q.luiss.vf.25",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f3",
+       "f": "Quando piove, le proiezioni serali si tengono nel teatro comunale.",
+       "r": "vero",
+       "x": "«In caso di pioggia vengono spostate nel teatro comunale».",
+       "rif": "q.luiss.vf.26",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f4",
+       "f": "Lo scorso anno il festival aveva già una sezione di cortometraggi di studenti.",
+       "r": "falso",
+       "x": "La sezione è stata introdotta quest'anno «per la prima volta»: l'anno scorso non c'era.",
+       "rif": "q.luiss.vf.25",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f5",
+       "f": "Durante il festival il teatro comunale è sempre pieno.",
+       "r": "nr",
+       "x": "Sappiamo quanti posti ha il teatro, non quante persone ci vanno.",
+       "rif": "q.luiss.vf.26",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "api",
+     "titolo": "Il calo delle api",
+     "testo": "Alcuni biologi ipotizzano che il calo delle api osservato in una valle alpina sia legato all'uso di un nuovo pesticida. Altri ricercatori pensano invece che la causa principale siano gli inverni più miti, che risvegliano le api troppo presto.\nPer ora nessuno studio ha confrontato direttamente le due spiegazioni.",
+     "frasi": [
+      {
+       "id": "f1",
+       "f": "Nella valle è stato osservato un calo delle api.",
+       "r": "vero",
+       "x": "Il calo è presentato come un fatto osservato; sono le sue cause a essere discusse.",
+       "rif": "q.luiss.vf.07",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f2",
+       "f": "Il nuovo pesticida è la causa del calo delle api.",
+       "r": "nr",
+       "x": "È l'ipotesi di alcuni biologi, non un fatto: altri ricercatori pensano a un'altra causa.",
+       "rif": "q.luiss.vf.27",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f3",
+       "f": "Tutti i biologi sono d'accordo sulla causa del calo.",
+       "r": "falso",
+       "x": "Il brano presenta due spiegazioni diverse, sostenute da gruppi diversi: non sono tutti d'accordo.",
+       "rif": "q.luiss.vf.27",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f4",
+       "f": "Esistono almeno due spiegazioni diverse del calo.",
+       "r": "vero",
+       "x": "Il pesticida e gli inverni più miti.",
+       "rif": "q.luiss.vf.07",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f5",
+       "f": "Secondo alcuni ricercatori, gli inverni più miti risvegliano le api troppo presto.",
+       "r": "vero",
+       "x": "È la seconda spiegazione, attribuita ad «altri ricercatori».",
+       "rif": "q.luiss.vf.27",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "linea7",
+     "titolo": "Il nuovo orario della linea 7",
+     "testo": "Dal 1° marzo l'autobus della linea 7 passa ogni quindici minuti nei giorni feriali, invece che ogni venti. Nei giorni festivi l'orario non cambia: un autobus ogni mezz'ora.\nL'azienda dei trasporti spiega che il cambiamento è stato deciso dopo le molte richieste dei pendolari.",
+     "frasi": [
+      {
+       "id": "f1",
+       "f": "Prima del 1° marzo, nei giorni feriali, passava un autobus ogni venti minuti.",
+       "r": "vero",
+       "x": "«Invece che ogni venti»: era l'orario di prima.",
+       "rif": "q.luiss.vf.04",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f2",
+       "f": "Ora, nei giorni festivi, passa un autobus ogni quindici minuti.",
+       "r": "falso",
+       "x": "Nei festivi l'orario non è cambiato: un autobus ogni mezz'ora.",
+       "rif": "q.luiss.vf.15",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f3",
+       "f": "Dal 1° marzo, nei giorni feriali, passano più autobus all'ora di prima.",
+       "r": "vero",
+       "x": "Ogni quindici minuti fanno 4 autobus all'ora, ogni venti ne facevano 3.",
+       "rif": "q.luiss.vf.16",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f4",
+       "f": "Dal 1° marzo gli autobus della linea 7 sono meno affollati.",
+       "r": "nr",
+       "x": "Il brano parla della frequenza delle corse, non di quante persone ci sono a bordo.",
+       "rif": "q.luiss.vf.15",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f5",
+       "f": "Nei giorni festivi passano meno autobus che nei giorni feriali.",
+       "r": "vero",
+       "x": "Nei festivi uno ogni mezz'ora (2 all'ora), nei feriali uno ogni quindici minuti (4 all'ora).",
+       "rif": "q.luiss.vf.16",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    },
+    {
+     "id": "spagnolo",
+     "titolo": "Il corso serale di spagnolo",
+     "testo": "Il centro culturale di Borgonuovo organizza un corso serale di spagnolo. Possono iscriversi solo i maggiorenni.\nIl corso parte se si raggiungono almeno dodici iscritti; al momento gli iscritti sono nove. Nessuno degli iscritti ha mai studiato lo spagnolo prima.",
+     "frasi": [
+      {
+       "id": "f1",
+       "f": "Un ragazzo di sedici anni può iscriversi al corso.",
+       "r": "falso",
+       "x": "Possono iscriversi «solo i maggiorenni»: a sedici anni no.",
+       "rif": "q.luiss.vf.20",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f2",
+       "f": "Al momento il corso non ha ancora gli iscritti necessari per partire.",
+       "r": "vero",
+       "x": "Ne servono almeno dodici e oggi sono nove.",
+       "rif": "q.luiss.vf.12",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f3",
+       "f": "Il corso partirà sicuramente.",
+       "r": "nr",
+       "x": "Partirà solo se arriveranno almeno tre iscritti in più: dal brano non si sa se succederà.",
+       "rif": "q.luiss.vf.13",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f4",
+       "f": "Almeno uno degli iscritti ha già studiato lo spagnolo.",
+       "r": "falso",
+       "x": "«Nessuno degli iscritti» l'ha mai studiato: la frase dice il contrario.",
+       "rif": "q.luiss.vf.19",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f5",
+       "f": "Mancano tre iscritti perché il corso possa partire.",
+       "r": "vero",
+       "x": "Nove più tre fa dodici, il minimo per partire.",
+       "rif": "q.luiss.vf.11",
+       "stato": "da verificare"
+      },
+      {
+       "id": "f6",
+       "f": "Il centro culturale organizza anche un corso di francese.",
+       "r": "nr",
+       "x": "Il brano parla solo del corso di spagnolo: degli altri corsi non dice niente.",
+       "rif": "q.luiss.vf.10",
+       "stato": "da verificare"
+      }
+     ],
+     "fonte": "AI (Dextera)"
+    }
+   ]
+  }
+ ]
+}

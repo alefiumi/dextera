@@ -453,7 +453,7 @@ function studiaSez(n){
    che lo studente gioca dal satellite: danno XP e maestria, non servono per accenderlo. Nuove: l'editor delle attività dei pacchetti (quiz, trova
    sulla figura, caso clinico) al posto della mappa, «Salva e pubblica», poi l'attività entra qui. Campo «attivita» del satellite nella bozza
    (file 20270226090000_dextera_satellite_attivita.sql). */
-const ICM={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹'};
+const ICM={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹',vfn:'⚖️'};
 function pkPubblicate(){
  const out=[];for(const r of H.V.pk?.list||[])if(r.stato==='pubblicato')for(const a of r.manifesto?.attivita||[])out.push({k:r.id+'/'+a.id,t:a.titolo,pt:r.titolo,mo:a.motore,r});
  return out;
@@ -776,7 +776,7 @@ async function creaTipo(k){
  if(k==='reel'){H.render();if(reelStato().edit!=='nuovo')await reelClick('reelmod',{dataset:{id:'nuovo'}});document.querySelector('#reelform input')?.focus();return;}
  if(k==='studia'){await studiaNuovo({corso:radice(sid)?.id||'',pl:x.par?.id||'',sat:sid});return;}
  if(k==='trova2d'){H.render();await attClick('gxattnew',{dataset:{m:'trova'}});return;} // v0.254.0: nel blocco «🎮 Attività»
- const g3={trova3d:'trova3d',ricomponi3d:'ricomponi3d',collega3d:'ponte3d',grafico:'grafico'}[k];if(g3){H.render();await attClick('gxattnew',{dataset:{m:g3}});return;} // v0.255.0 (T7)
+ const g3={trova3d:'trova3d',ricomponi3d:'ricomponi3d',collega3d:'ponte3d',grafico:'grafico'}[k]||(k.startsWith('g-')?k.slice(2):null);if(g3){H.render();await attClick('gxattnew',{dataset:{m:g3}});return;} // v0.255.0 (T7)
 }
 /* ---------- «Copia nella mia materia» (v0.251.0, T3, modo ente) ----------
    Un satellite di Dextera in una galassia dell'ente diventa un satellite della materia dell'ente (id «<ente>-…», con «origine»: i progressi

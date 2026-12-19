@@ -2888,6 +2888,14 @@ computer; Universo da vedere anche come mappa con gli ammassi di galassie (Dexte
   `GIO_N`, anche nelle caselle del modulo del passo), casi; il pulsante del passo dell'anatomia si chiama «✏️ Cambia strutture, domande e
   giochi» (apre il modulo di sempre). Prova `u1/contenuti.mjs` (Chrome, 15); `e1/editor.mjs` aggiornata (passi come righe); rilanciate
   E1–E6 e T1–T9.
+- **U2 (v0.259.0, niente SQL): grafica dell'editor.** Pannello più largo sul computer (26rem da 1100 px, 30rem da 1400 px), fermo accanto
+  alla mappa e con lo scorrimento suo (`max-height` alla finestra). Azioni in gruppi con il titolo (`azioni(t,id,'su'|'giu')`, `.edgrp`,
+  `.edgl`, `.edgb`): «Modifica» e «Ordine nella galassia» subito sotto i dati, «Aggiungi» e «Togli» in fondo. Tavolozza dei blocchi a
+  griglia di schede (icona a sinistra, titolo e aiuto), «Modelli pronti» come intestazione; attività nuove a griglia (`.edatt`), scelta delle
+  attività pubblicate con il pulsante sulla stessa riga (`.edsel`); link del pannello alti 32 px; riquadro chiuso delle impostazioni
+  dell'editor più basso. Il menu laterale che nelle schermate «scendeva» non è un difetto: è fermo in alto (sticky) e la schermata intera lo
+  mostra alla posizione dello scorrimento. Prova `u2/foto.mjs` (Chrome, 13, con le schermate a 1440, 1280 e 375 px); rilanciate U1, E1–E6,
+  T1–T9.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

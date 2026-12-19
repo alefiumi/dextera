@@ -151,7 +151,7 @@ const passiDi=s=>D.passi(s);
 const FIGLIO={galassia:'corso',corso:'pianeta',pianeta:'satellite',satellite:'passo'};
 const NUOVO_T={corso:'sistema',pianeta:'pianeta',satellite:'satellite',passo:'passo'};
 const quizDi=id=>{const I=W.I.get(id);let x=I;while(x&&x.par)x=W.I.get(x.par.id);return x&&isQuiz(x.n);};
-function azioni(t,id){
+function azioni(t,id,parte='su'){
  const esc=H.esc,q=t==='galassia'?false:quizDi(id),b=(a,txt,extra='',cl='btn')=>`<button type="button" class="${cl}" data-a="${a}" data-id="${esc(id)}"${extra}>${txt}</button>`;
  if(t==='galassia')return `<div class="edplus" role="group" aria-label="Aggiungi">${b('gxadd',enteModo()?'＋ Materia nuova dell\'ente':'＋ Sistema nuovo',' data-m="dentro"')}</div>`;
  const pos=sib(id),i=pos.idx,n=pos.L.length,nt=NUOVO_T[t],ft=FIGLIO[t],par=W.I.get(id)?.par?.id,mioP=t==='corso'||mio(par),mioN=mio(id);
@@ -160,11 +160,15 @@ function azioni(t,id){
  if(ft&&!(ft==='passo'&&q)&&mioN)plus.push(b('gxadd',`＋ ${cap(NUOVO_T[ft])} dentro`,' data-m="dentro"'));
  if(t==='satellite'&&mioN)plus.push(b('gxadd','＋ Pianeta sopra (lo contiene)',' data-m="sopra"'));
  if(t==='satellite'&&!mioN)plus.push(b('gxcopen','📄 Copia nella mia materia…'));
- const mosse=t==='passo'?'':`<div class="row" role="group" aria-label="Ordine nella galassia">${b('gxmove','↑ Prima',` data-d="-1"${i<=0?' disabled':''}`)}${b('gxmove','↓ Dopo',` data-d="1"${i<0||i>=n-1?' disabled':''}`)}</div>`;
- return `${mioN?'':`<p class="small mut">${enteModo()?'Questo elemento è di Dextera: qui cambi solo il suo posto nella tua galassia. Per cambiarne il contenuto copialo nella tua materia.':''}</p>`}<div class="row" role="group" aria-label="Modifica">${mioN?b('gxedit',t==='passo'&&!q?'✏️ Cambia strutture, domande e giochi':'✏️ Modifica'):''}${t==='passo'?'':b('gxperc','🌀 Nella galassia')}</div>${mosse}
-  <div class="edplus" role="group" aria-label="Aggiungi">${plus.join('')}</div>
-  ${t==='passo'&&q?'<p class="small mut">I passi dei corsi a quiz vengono dai file dei quesiti: le domande si cambiano in «❓ Domande e casi».</p>':''}
-  ${t==='passo'?'':`<div class="row">${b('gxtogli','Togli dalla galassia…','','btn bad')}</div>`}`;
+ // U2 (v0.259.0): azioni in gruppi con il titolo; «su» = modifica e ordine sotto i dati, «giu» = aggiungi e togli in fondo
+ const grp=(k,tit,body)=>body?`<div class="edgrp" role="group" aria-labelledby="edg-${k}"><p class="edgl" id="edg-${k}">${tit}</p>${body}</div>`:'';
+ if(parte==='giu')return grp('add','Aggiungi',plus.length?`<div class="edplus edgb">${plus.join('')}</div>`:'')
+  +(t==='passo'?'':grp('del','Togli',`<div class="row">${b('gxtogli','Togli dalla galassia…','','btn bad')}</div><p class="small mut">Resta nella mappa e nelle altre galassie.</p>`));
+ const mod=[mioN?b('gxedit',t==='passo'&&!q?'✏️ Cambia strutture, domande e giochi':'✏️ Modifica'):'',t==='passo'?'':b('gxperc','🌀 Nella galassia')].join('');
+ const mosse=t==='passo'?'':`${b('gxmove','↑ Prima',` data-d="-1"${i<=0?' disabled':''}`)}${b('gxmove','↓ Dopo',` data-d="1"${i<0||i>=n-1?' disabled':''}`)}`;
+ return `${mioN||!enteModo()?'':'<p class="small mut">Questo elemento è di Dextera: qui cambi solo il suo posto nella tua galassia. Per cambiarne il contenuto copialo nella tua materia.</p>'}
+  ${grp('mod','Modifica',mod?`<div class="edgb">${mod}</div>`:'')}${grp('ord','Ordine nella galassia',mosse?`<div class="edgb">${mosse}</div>`:'')}
+  ${t==='passo'&&q?'<p class="small mut">I passi dei corsi a quiz vengono dai file dei quesiti: le domande si cambiano in «❓ Domande e casi».</p>':''}`;
 }
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 /* ---------- U1 (v0.258.0): arrivare a ogni contenuto ----------
@@ -234,9 +238,10 @@ function pannello(){
    ${riga('Leggi e guarda',leggi?`${leggi.length} schede`:'')}${riga('Strategia',n.strategia?'sì':'')}
    ${fig.map(([k,v])=>riga(k,v)).join('')}
    ${riga('Usato anche in',usi.length?`<ul>${usi.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>`:'')}</dl>
+  ${corsoModo()||t==='galassia'?'':azioni(t,e.sel)}
   ${figliHtml(t,figli)}${t==='passo'?contenutoPasso(n):''}
   ${t==='satellite'?(puoSat(n.id)&&mio(n.id)?blocchiSat(n):`<p class="small mut">${enteModo()?'I contenuti di questo satellite sono di Dextera: per cambiarli usa «📄 Copia nella mia materia…» qui sotto.':'Questo satellite non è fra quelli che puoi cambiare.'}</p>`):t==='passo'&&!corsoModo()?blocchiPasso(n):''}
-  ${corsoModo()?'':azioni(t,e.sel)}
+  ${corsoModo()?'':t==='galassia'?azioni(t,e.sel):azioni(t,e.sel,'giu')}
   ${t!=='passo'&&t!=='galassia'?`<button type="button" class="lnk" data-a="gxopen" data-id="${esc(e.sel)}">Apri sulla mappa</button>`:''}</div>`;
 }
 // galassie (oltre a quella aperta) che includono lo stesso elemento della mappa: serve per la regola delle copie (E2b)
@@ -458,8 +463,8 @@ function attSez(n){
    ${x&&pkEditabile(x.r.manifesto)?`<button type="button" class="btn" data-a="gxattmod" data-k="${esc(k)}" aria-label="Modifica l'attività ${esc(x.t)}">✏️</button>`:''}
    ${i?`<button type="button" class="btn" data-a="gxattsu" data-i="${i}" aria-label="Sposta su ${esc(x?x.t:k)}">↑</button>`:''}
    <button type="button" class="btn" data-a="gxattdel" data-i="${i}" aria-label="Togli dal satellite ${esc(x?x.t:k)}">Togli</button></li>`;}).join('')}</ul>`:'<p class="small mut">Nessuna attività.</p>'}
-  ${lib.length?`<div class="row"><label class="f">Attività già pubblicate<select id="gxattsel">${lib.map(x=>`<option value="${esc(x.k)}">${esc(x.t)} · ${esc(x.pt)}</option>`).join('')}</select></label><button type="button" class="btn" data-a="gxattadd">＋ Aggiungi</button></div>`:''}
-  <div class="row">${Object.entries(MOT_ED).map(([k,[ic,nm]])=>`<button type="button" class="btn edplusb2" data-a="gxattnew" data-m="${k}">＋ ${ic} ${esc(nm)}</button>`).join('')}</div></section>`;
+  ${lib.length?`<div class="edsel"><label class="f">Attività già pubblicate<select id="gxattsel">${lib.map(x=>`<option value="${esc(x.k)}">${esc(x.t)} · ${esc(x.pt)}</option>`).join('')}</select></label><button type="button" class="btn" data-a="gxattadd">＋ Aggiungi</button></div>`:''}
+  <p class="small mut" style="margin:10px 0 0">Scrivine una nuova:</p><div class="edatt" role="group" aria-label="Scrivi un'attività nuova">${Object.entries(MOT_ED).map(([k,[ic,nm]])=>`<button type="button" class="btn edplusb2" data-a="gxattnew" data-m="${k}"><span aria-hidden="true">${ic}</span> ＋ ${esc(nm)}</button>`).join('')}</div></section>`;
 }
 async function salvaAtt(sid,L){
  const row=rowOf('mappa',sid),d=row?clone(row.dati||{}):{},fil=rawI().get(sid)?.n?.attivita||[];

@@ -23,6 +23,7 @@ import {pkGet,pkVerificato,fillPkImgs,pkPrepara} from './pacchetti.js';
 import {qId} from './pacchetto.js';
 import {graficoSvg,paramVal} from './grafici.js';
 import {lavagna,lavagnaNodo} from './lavagna.js';
+import {largo} from './stimolo.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let onExit=()=>{};export const setLessonExit=f=>{onExit=f;};
@@ -321,6 +322,7 @@ function lavSync(){
  const L=app.L;if(!L||L.tab!=='play'||app.tab!=='play')return;
  const g=$('panel').querySelector('.gfxbox')||$('panel').querySelector('.qq figure.gfx');
  if(!g)return;
+ if(!largo()){document.body.classList.add('pg');return;} // telefono (v0.264.0): il grafico resta nella scheda, sopra la domanda (stimolo.js)
  lavagnaNodo(g);
 }
 // esce da un allenamento della Palestra: torna la lezione del percorso messa da parte (se c'era)

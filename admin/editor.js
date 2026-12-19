@@ -453,7 +453,7 @@ function studiaSez(n){
    che lo studente gioca dal satellite: danno XP e maestria, non servono per accenderlo. Nuove: l'editor delle attività dei pacchetti (quiz, trova
    sulla figura, caso clinico) al posto della mappa, «Salva e pubblica», poi l'attività entra qui. Campo «attivita» del satellite nella bozza
    (file 20270226090000_dextera_satellite_attivita.sql). */
-const ICM={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹',vfn:'⚖️'};
+const ICM={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',ricomponi3d:'🧩',ponte3d:'🔗',grafico:'📈',html:'🕹',vfn:'⚖️',leggigrafico:'📊'};
 function pkPubblicate(){
  const out=[];for(const r of H.V.pk?.list||[])if(r.stato==='pubblicato')for(const a of r.manifesto?.attivita||[])out.push({k:r.id+'/'+a.id,t:a.titolo,pt:r.titolo,mo:a.motore,r});
  return out;

@@ -3,7 +3,8 @@
 Prima serie di giochi approvata dall'autore il 19/12/2026 con la revisione pedagogica (specifica, «Giochi del percorso LUISS»).
 Sei fasi, una versione dell'app per fase, nell'ordine deciso. Approvato dall'autore il 19/12/2026 con le proposte D1–D4.
 
-**Stato**: fase 1 fatta (v0.263.0, da pubblicare; poi il file SQL e il caricamento del pacchetto). Fasi 2–6 da fare.
+**Stato**: fase 1 fatta e pubblicata (v0.263.0; restano il file SQL e il caricamento del pacchetto). Fase 2 fatta (v0.264.0, «Leggi il
+grafico», pacchetto `luiss-leggi-grafico`). Fasi 3–6 da fare.
 Dextera non è prodotta né approvata da LUISS: la frase resta in ogni gioco del percorso.
 
 ## In breve: come è fatto

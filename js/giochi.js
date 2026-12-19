@@ -9,7 +9,8 @@
    - cronometro: spento; si propone solo con la padronanza media delle voci dell'attività almeno argento; il tempo si vede solo alla fine,
      con il proprio record (S.giochi, solo sul dispositivo), senza XP né classifica; nelle galassie in stile LUISS il tempo medio per
      domanda del test vero come informazione (luiss.simulazione).
-   Motori di questa fase: «vfn» (Vero, falso o non ricavabile). */
+   Motori: «vfn» (Vero, falso o non ricavabile, v0.263.0), «leggigrafico» (Leggi il grafico, v0.264.0: domande calcolate dai dati da
+   js/leggigrafico.js, risposte sbagliate dagli errori tipici, ognuna con il suo «perché»). */
 import {$,shuffle,ding} from './util.js';
 import {app,S,save,head,queue} from './state.js';
 import * as P from './percorso.js';
@@ -17,6 +18,8 @@ import {esc} from './studia-testo.js';
 import {traccia} from './eventi.js';
 import {stimolo,paragrafi,suCambio} from './stimolo.js';
 import {pkVerificato} from './pacchetti.js';
+import {graficoSvg} from './grafici.js';
+import {domanda as lgDomanda,possibili as lgPossibili,datiDi,numTxt as lgNum} from './leggigrafico.js';
 
 const LUISS_NO='Dextera non è prodotta né approvata da LUISS.';
 const RIF_MAX=2; // argento: fin dove un gioco porta la padronanza del quesito del satellite (D1)
@@ -28,8 +31,9 @@ export const gxAttivo=()=>!!app.GX;
 /* ---------- motori ---------- */
 const VF=[{id:'vero',t:'Vero'},{id:'falso',t:'Falso'},{id:'nr',t:'Non ricavabile'}];
 const vfNome=id=>VF.find(o=>o.id===id)?.t||id;
-export const vfKey=(p,a,b,f)=>`q.pk.${p}.${a}.${b}-${f}`;
+export const vfKey=(p,a,b,f)=>`q.pk.${p}.${a}.${b}-${f}`; // chiave di una voce: «<brano o grafico>-<frase, modello o domanda>»
 const BRANI=3; // brani per partita
+const GRAFICI=3,PER_GRAFICO=4; // grafici per partita, domande per grafico
 const ENG={
  vfn:{
   nome:'Vero, falso o non ricavabile',stimNome:'Brano',
@@ -42,6 +46,41 @@ const ENG={
     kick:`Frase ${j+1} di ${F.length}`,prompt:'Secondo il brano, questa frase è…',d:f.f,opts:VF.map(o=>({id:o.id,t:o.t})),giusta:f.r,
     x:f.x,key:vfKey(m.id,a.id,b.id,f.id),rif:f.rif||null,stato:f.stato||'da verificare',rispTxt:vfNome(f.r)})));
   }
+ }
+};
+// Leggi il grafico: le voci di un grafico sono i suoi modelli usabili e le sue domande scritte
+const lgVoci=g=>[...(g.modelli||[]).filter(m=>lgPossibili(g.grafico,m)).map(m=>({mod:m,id:m})),...(g.domande||[]).map(q=>({q,id:q.id}))];
+// tabella dei dati (per «come: tabella» e, chiusa sotto il grafico, per il lettore di schermo)
+function lgTabella(g){
+ const D=datiDi(g.grafico);if(!D)return '';
+ const tit=g.titolo||g.grafico.titolo||'',u=D.unita&&!tit.includes(D.unita)?' ('+esc(D.unita)+')':'';
+ if(D.torta)return `<table class="qt"><caption>${esc(tit)}</caption><thead><tr><th scope="col">Voce</th><th scope="col">Valore${D.unita?' ('+esc(D.unita)+')':''}</th></tr></thead><tbody>${D.cat.map((c,i)=>`<tr><th scope="row">${esc(c)}</th><td>${esc(lgNum(D.serie[0].v[i]))}</td></tr>`).join('')}</tbody></table>`;
+ return `<table class="qt"><caption>${esc(tit)}${u}</caption><thead><tr><th scope="col"></th>${D.cat.map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${D.serie.map(s=>`<tr><th scope="row">${esc(s.n||'Valore')}</th>${s.v.map(v=>`<td>${esc(lgNum(v))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+export const lgStimolo=g=>{
+ const gr={...g.grafico,titolo:g.titolo||g.grafico.titolo};
+ return (g.come==='tabella'?`<div class="qtw">${lgTabella(g)}</div>`:graficoSvg(gr,{tabella:lgTabella(g)}))+(g.fonte?`<p class="mut small">Fonte: ${esc(g.fonte)}</p>`:'');
+};
+ENG.leggigrafico={
+ nome:'Leggi il grafico',stimNome:'Grafico',
+ chiavi:(m,a)=>(a.grafici||[]).flatMap(g=>lgVoci(g).map(v=>vfKey(m.id,a.id,g.id,v.id))),
+ // i grafici più deboli prima; per grafico fino a 4 domande (un modello o una domanda scritta ciascuna), le più deboli prima
+ round(m,a){
+  const K=(g,v)=>vfKey(m.id,a.id,g.id,v.id),avg=g=>{const V=lgVoci(g);return V.length?V.reduce((s,v)=>s+P.mastery(K(g,v)),0)/V.length:0;};
+  const Gs=shuffle((a.grafici||[]).filter(g=>lgVoci(g).length)).sort((x,y)=>avg(x)-avg(y)).slice(0,GRAFICI);
+  return Gs.flatMap((g,gi)=>{
+   const V=shuffle(lgVoci(g)).sort((x,y)=>P.mastery(K(g,x))-P.mastery(K(g,y))).slice(0,PER_GRAFICO);
+   const st=lgStimolo(g),tit=g.titolo||g.grafico.titolo||'Grafico '+(gi+1);
+   const Q=V.map(v=>{
+    let d,opts,x;
+    if(v.mod){const q=lgDomanda(g.grafico,v.mod);if(!q)return null;d=q.d;opts=q.opts;x=q.x;}
+    else{opts=shuffle(v.q.o.map((t,i)=>({id:'o'+i,t,ok:i===0})));d=v.q.d;x=v.q.x;}
+    return {stim:g.id,stimTit:tit,stimHtml:st,prompt:d,d:'',opts,giusta:opts.find(o=>o.ok).id,x,key:K(g,v),
+     rif:(v.q&&v.q.rif)||g.rif||null,stato:(v.q&&v.q.stato)||g.stato||'da verificare',rispTxt:opts.find(o=>o.ok).t};
+   }).filter(Boolean);
+   Q.forEach((q,j)=>{q.kick=`Domanda ${j+1} di ${Q.length} su questo grafico`;});
+   return Q;
+  });
  }
 };
 export const motoriGx=()=>Object.keys(ENG);
@@ -102,16 +141,16 @@ function optsHtml(G,q){
 function qScreen(G,p){
  const q=G.R[G.i];if(!q.t0)q.t0=Date.now();
  const st=stimolo(q.stimHtml,G.E.stimNome);
- p.innerHTML=headG(G)+st+`<div class="q qz gxq"><small>${q.kick}</small><p class="gxp" id="gxf" tabindex="-1">${esc(q.prompt)}</p><blockquote class="gxd">${esc(q.d)}</blockquote></div>
+ p.innerHTML=headG(G)+st+`<div class="q qz gxq"><small>${q.kick}</small><p class="gxp" id="gxf" tabindex="-1">${esc(q.prompt)}</p>${q.d?`<blockquote class="gxd">${esc(q.d)}</blockquote>`:''}</div>
   <div class="gxescw"><button class="gxesc" data-gx="esc" aria-pressed="${G.esc}">✂️ Escludi</button><span class="mut small" id="gxesct">${G.esc?'Tocca le risposte da scartare, poi spegni «Escludi» e rispondi.':'Scarta le risposte che di sicuro non sono giuste.'}</span></div>
   <div class="gxopts${G.esc?' escon':''}" role="group" aria-label="Risposte">${optsHtml(G,q)}</div><p class="sr" aria-live="polite" id="gxlive"></p>`+foot();
 }
 function fbScreen(G,p){
- const q=G.R[G.i],ok=q.ok,last=G.i===G.R.length-1;
+ const q=G.R[G.i],ok=q.ok,last=G.i===G.R.length-1,pk=q.opts.find(o=>o.id===q.picked);
  const st=stimolo(q.stimHtml,G.E.stimNome);
  p.innerHTML=headG(G)+st+`<div class="h fbh ${ok?'okh':'koh'}" id="gxf" tabindex="-1">${ok?'✅ Esatto!':'❌ Non è giusto'}</div>
-  <div class="q qz gxq"><small>${q.kick}</small><blockquote class="gxd">${esc(q.d)}</blockquote>
-  <p>La risposta è <b>${esc(q.rispTxt)}</b>${ok?'':`, non «${esc(q.opts.find(o=>o.id===q.picked)?.t||'')}»`}.</p>${q.x?`<p class="gxx">${esc(q.x)}</p>`:''}</div>
+  <div class="q qz gxq"><small>${q.kick}</small>${q.d?`<blockquote class="gxd">${esc(q.d)}</blockquote>`:`<p class="gxp">${esc(q.prompt)}</p>`}
+  <p>La risposta è <b>${esc(q.rispTxt)}</b>${ok?'':`, non «${esc(pk?.t||'')}»`}.</p>${!ok&&pk?.perche?`<p class="gxperche"><b>Perché no:</b> ${esc(pk.perche)}</p>`:''}${q.x?`<p class="gxx">${esc(q.x)}</p>`:''}</div>
   <button class="btn wide" data-gx="next">${last?'Vedi il risultato':'Avanti'}</button>`+vtag(q)+foot();
 }
 const secTxt=ms=>{if(ms<9950)return (Math.round(ms/100)/10).toLocaleString('it-IT')+' s';const s=Math.round(ms/1000);return s<60?s+' s':Math.floor(s/60)+' min '+String(s%60).padStart(2,'0')+' s';};

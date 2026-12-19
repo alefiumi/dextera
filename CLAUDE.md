@@ -15,7 +15,7 @@ Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-a
 piano chiuso, online (push del 18/12/2026, v0.257.0); i tre file SQL `20270224090000_dextera_editor_tipi.sql` (T4),
 `20270225090000_dextera_quesiti_campi.sql` (T5) e `20270226090000_dextera_satellite_attivita.sql` (T6) applicati dall'autore il 19/12/2026;
 vedi la sezione «Editor dei tipi di contenuto». **Editor delle galassie, seconda passata** (19/12/2026): U1 (v0.258.0), U2 (v0.259.0), U3 (v0.260.0), niente SQL, vedi la sezione.
-**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare dopo la pubblicazione, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); restano le fasi 2–6, vedi la sezione.
+**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); restano le fasi 3–6, vedi la sezione.
 **Revisione dei distrattori del corso «Test di ammissione LUISS con Docente»** (notte del 19/12/2026, chiesta dall'autore, contenuti 58):
 159 quesiti su 783 con distrattori nuovi (11 brani, 11 numeri, 16 logica, 5 Test di partenza della LUISS; 82 Livello 1, 17 verbale, 17
 quantitativo del corso ABA), solo opzioni sbagliate, trappole e spiegazioni; risposta giusta, numero di opzioni e ordine fissi invariati;
@@ -116,7 +116,7 @@ database); Edge Functions di Stripe, PayPal e Satispay pubblicate. «Acquista» 
 
 **Lavori chiesti dall'autore il 15/12/2026 e non ancora iniziati** (dettagli in «Da fare» in fondo a questo file)
 - ~~Accettazione di informativa e termini~~: verificata il 17/12 e corretta nella v0.221.0 (vedi le versioni).
-- Giochi del percorso LUISS da completare (la priorità indicata dall'autore): in corso, piano `docs/giochi-luiss/piano.md`, fase 1 fatta (v0.263.0).
+- Giochi del percorso LUISS da completare (la priorità indicata dall'autore): in corso, piano `docs/giochi-luiss/piano.md`, fasi 1 (v0.263.0) e 2 (v0.264.0) fatte.
 - Giochi su computer con la disposizione delle domande di anatomia (cosa guardare a sinistra, domanda e opzioni a destra).
 - Informativa e regolamento per ogni ente.
 - Centro di gestione dal fumetto di DEX, con il selettore a ruota.
@@ -2993,6 +2993,26 @@ gestionale (📦 Pacchetti → «Scrivi un'attività», blocco «🎮 Attività�
     `node --test docs/giochi-luiss/vfn.test.mjs`. Provato nel browser a 1280×800 e 375×812 (tocchi veri: Palestra, Escludi, giusta,
     sbagliata, cronometro, ritorno al satellite; editor del gestionale con un H finto); non su un telefono vero.
   - Corretto in passando: il campo «Id del pacchetto» dell'editor aveva un `pattern` non valido per i browser (`[a-z0-9\\-]`).
+- **Fase 2 (v0.264.0, niente SQL: il file della fase 1 accetta già il motore)**. «Leggi il grafico», motore `leggigrafico`:
+  `grafici:[{id, titolo?, grafico (barre, linee o torta nel formato di js/grafici.js), come?: 'grafico'|'tabella', modelli:[…], domande?:[{id, d,
+  o (la prima è la giusta), x, rif?, stato}], rif?, fonte?, stato}]`. Le domande dei modelli (`variazione`, `percentuale`, `rapporto`,
+  `massimo`, `minimo`, `quota`) le fa `js/leggigrafico.js` (senza DOM né import, usato da gioco, validatore, gestionale e prove): a ogni
+  partita valori scelti a caso fra quelli che danno un conto «tondo», frazioni esatte, risposte sbagliate dagli errori tipici (base della
+  percentuale, punti percentuali al posto della percentuale e viceversa, verso, rapporto rovesciato, serie o categoria sbagliata), ognuna con il
+  suo «perché» mostrato dopo una risposta sbagliata (`.gxperche`); con l'unità «%» la variazione è in punti percentuali e la quota non si usa;
+  «più alto» e «più basso» solo se unici e con almeno 3 categorie. Chiave della voce `q.pk.<p>.<a>.<grafico>-<modello o domanda>`; per
+  partita 3 grafici (i più deboli) e fino a 4 domande per grafico. Stimolo: grafico di `js/grafici.js` con la tabella dei dati chiusa sotto,
+  oppure la tabella (`come: 'tabella'`). Il validatore (`js/pacchetto.js`) avvisa dei modelli che i dati non permettono e dà errore se un
+  grafico resta senza domande. Editor: `lgHtml` in `admin/pacchetti.js` (dati con il modulo dei grafici senza «funzione», modelli da spuntare,
+  domande di esempio aggiornate mentre si scrive, domande scritte); catalogo `g-leggigrafico`. Il vecchio «Leggi il grafico» (i 22 quesiti, in
+  `js/lezione.js`) ora sul telefono tiene il grafico nella scheda, sopra la domanda (`lavSync` con `largo()`); sul computer resta sulla
+  lavagna. Esercizi: `docs/giochi-luiss/pacchetti/luiss-leggi-grafico/` (e `.zip`): 8 grafici (2 come tabella) con dati inventati e 4 domande
+  scritte, ambito matematica, `dove.corsi` luiss e aba-dati, attività «Grafici e tabelle: calcola dai dati» (nome diverso dal «Leggi il
+  grafico» dei quesiti, che resta nella stessa Palestra), ogni grafico legato a un quesito di `luiss-grafici`, tutto «da verificare».
+  Generatore nello scratchpad della sessione (`lg_pack.py`), da rifare a mano se si cambia. Prove: `node --test docs/giochi-luiss/leggigrafico.test.mjs`
+  (400 grafici a caso, ogni modello ricalcolato dai numeri). Provato nel browser a 1280×800 e 375×812 (tocchi veri: Palestra, risposta sbagliata
+  con il perché, giusta con +10 XP e quesito legato, Escludi, tabella sul telefono, vecchio Leggi il grafico sul telefono; editor con un H
+  finto: anteprima dal vivo, domanda scritta, controllo, giro senza perdite del pacchetto). Non su un telefono vero.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

@@ -3,15 +3,17 @@
    Un pacchetto contiene solo dati, mai codice: i giochi li fanno i motori dell'app (MOTORI). Il server ricontrolla la forma
    (private.pacchetto_valido nel file SQL dei pacchetti): tenere uguali id, limiti e motori. */
 import {validaGrafico} from './grafici.js';
+import {MODELLI as MOD_LG,possibili} from './leggigrafico.js';
 
 export const FORMATO=1;
 export const MANIFESTO='dextera-pack.json';
 // motori dell'app: quiz a scelta o con risposta scritta, «tocca sulla figura» con strutture esistenti, caso clinico (rilascio 1);
 // «tocca sul modello 3D» con ossa, muscoli e reperi dell'atlante o con le parti del modello del pacchetto (rilascio 2)
 export const MOTORI={quiz:'Quiz',trova:'Trova sulla figura',caso:'Caso clinico',trova3d:'Trova sul modello 3D',grafico:'Grafico da esplorare',
- ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML',vfn:'Vero, falso o non ricavabile'};
+ ricomponi3d:'Ricomponi sul modello 3D',ponte3d:'Collega sul modello 3D',html:'Gioco HTML',vfn:'Vero, falso o non ricavabile',leggigrafico:'Leggi il grafico'};
 // giochi del percorso LUISS (v0.263.0, docs/giochi-luiss/piano.md): si giocano con js/giochi.js (stimolo, «Escludi», cronometro)
-export const MOTORI_GX=['vfn'];
+export const MOTORI_GX=['vfn','leggigrafico'];
+export const LG_COME=['grafico','tabella'];
 export const VFN_R=['vero','falso','nr'];
 export const TIPI={giochi:'Giochi',esercizi:'Esercizi',modello3d:'Modello 3D'};
 // serie del motore trova3d: le prime tre sono i giochi 3D di sempre (id come nei passi: o.<osso>, <muscolo>, r.<repere>)
@@ -53,7 +55,9 @@ const CAMPI_ATT={quiz:['id','motore','titolo','descrizione','icona','domande'],t
  ponte3d:['id','motore','titolo','descrizione','icona','serie','strutture','coppie','etichette'],
  grafico:['id','motore','titolo','descrizione','icona','testo','grafico','fonte','stato'],
  html:['id','motore','titolo','descrizione','icona','file','dati','fonte','stato'],
- vfn:['id','motore','titolo','descrizione','icona','brani']};
+ vfn:['id','motore','titolo','descrizione','icona','brani'],
+ leggigrafico:['id','motore','titolo','descrizione','icona','grafici']};
+const CAMPI_LG=['id','titolo','grafico','come','modelli','domande','rif','fonte','stato'],CAMPI_LGD=['id','d','o','x','rif','stato'];
 const CAMPI_BRANO=['id','titolo','testo','frasi','fonte'],CAMPI_FRASE=['id','f','r','x','rif','stato'];
 const BID=/^[a-z0-9][a-z0-9-]{0,11}$/,RIF=/^q\.[a-z0-9._-]{1,100}$/;
 // dove sta il modello in DexAtlante: corpo = strato sopra lo scheletro (predefinito); scena = da solo, senza corpo, portato a grandezza di lettura
@@ -282,6 +286,45 @@ export function valida(m,ctx={}){
      if(f.stato!=null&&!STATI.includes(f.stato))E(`${df}: «stato» è uno di ${STATI.join(', ')}.`);
     });
     const r=new Set(F.map(f=>f.r));if(F.length>=3&&r.size<2)A(db+': tutte le frasi hanno la stessa risposta.');
+   });
+  }
+  else if(a.motore==='leggigrafico'){
+   // v0.264.0: Leggi il grafico. Ogni grafico ha i dati (barre, linee o torta), i modelli di domanda (le domande le calcola l'app) e,
+   // se si vuole, domande scritte a mano (la prima risposta è la giusta)
+   const G=a.grafici;
+   if(!Array.isArray(G)||!G.length||G.length>30){E(dove+': «grafici» da 1 a 30.');return;}
+   const gid=new Set();
+   G.forEach((g,j)=>{const dg=`${dove}, grafico ${j+1}`;
+    if(!isObj(g)){E(dg+': non è un oggetto.');return;}
+    for(const k of Object.keys(g))if(!CAMPI_LG.includes(k))A(`${dg}: campo «${k}» sconosciuto.`);
+    if(typeof g.id!=='string'||!BID.test(g.id))E(dg+': «id» da 1 a 12 caratteri, minuscole, cifre e trattini.');else if(gid.has(g.id))E(dg+': «id» ripetuto.');else gid.add(g.id);
+    if(g.titolo!=null&&!str(g.titolo,0,80))E(dg+': «titolo» al massimo 80 caratteri.');
+    if(g.fonte!=null&&!str(g.fonte,0,120))E(dg+': «fonte» al massimo 120 caratteri.');
+    if(g.stato!=null&&!STATI.includes(g.stato))E(`${dg}: «stato» è uno di ${STATI.join(', ')}.`);
+    if(g.rif!=null&&(typeof g.rif!=='string'||!RIF.test(g.rif)))E(dg+': «rif» è l\'id di un quesito del satellite (es. «q.luiss.graf.03»).');
+    if(g.come!=null&&!LG_COME.includes(g.come))E(dg+': «come» è «grafico» o «tabella».');
+    let gok=false;
+    if(!isObj(g.grafico))E(dg+': «grafico» (i dati) obbligatorio.');
+    else if(g.grafico.tipo==='funzione')E(dg+': «grafico.tipo» è «barre», «linee» o «torta» (le funzioni non hanno valori da leggere).');
+    else{const n0=err.length;validaGrafico(g.grafico,dg,E);gok=err.length===n0;}
+    const Mo=g.modelli??[],Dm=g.domande??[];
+    if(!Array.isArray(Mo)||Mo.some(m=>!(m in MOD_LG))||new Set(Mo).size!==Mo.length){E(`${dg}: «modelli» è un elenco senza doppioni di ${Object.keys(MOD_LG).join(', ')}.`);return;}
+    let usabili=0;
+    if(gok)for(const m of Mo){if(possibili(g.grafico,m))usabili++;else A(`${dg}: il modello «${MOD_LG[m].n}» non si può usare con questi dati (servono almeno 3 categorie per massimo, minimo e quota, valori diversi da zero per i rapporti…).`);}
+    if(!Array.isArray(Dm)||Dm.length>10){E(dg+': «domande» (scritte a mano) al massimo 10.');return;}
+    const did=new Set();
+    Dm.forEach((q,i)=>{const dq=`${dg}, domanda ${i+1}`;
+     if(!isObj(q)){E(dq+': non è un oggetto.');return;}
+     for(const k of Object.keys(q))if(!CAMPI_LGD.includes(k))A(`${dq}: campo «${k}» sconosciuto.`);
+     if(typeof q.id!=='string'||!BID.test(q.id)||q.id in MOD_LG)E(dq+': «id» da 1 a 12 caratteri, minuscole, cifre e trattini, diverso dai nomi dei modelli.');else if(did.has(q.id))E(dq+': «id» ripetuto.');else did.add(q.id);
+     if(!str(q.d,3,400))E(dq+': «d» (la domanda) da 3 a 400 caratteri.');
+     if(!Array.isArray(q.o)||q.o.length<2||q.o.length>5||q.o.some(o=>!str(o,1,120)))E(dq+': «o» da 2 a 5 risposte (la prima è la giusta), al massimo 120 caratteri.');
+     else if(new Set(q.o.map(o=>o.trim().toLowerCase())).size!==q.o.length)E(dq+': risposte ripetute.');
+     if(q.x==null)A(dq+': senza «x» (la spiegazione), chi sbaglia non sa perché.');else if(!str(q.x,0,600))E(dq+': «x» al massimo 600 caratteri.');
+     if(q.rif!=null&&(typeof q.rif!=='string'||!RIF.test(q.rif)))E(dq+': «rif» è l\'id di un quesito del satellite.');
+     if(q.stato!=null&&!STATI.includes(q.stato))E(`${dq}: «stato» è uno di ${STATI.join(', ')}.`);
+    });
+    if(gok&&!usabili&&!Dm.length)E(dg+': nessuna domanda: scegli almeno un modello che si possa usare o scrivi una domanda.');
    });
   }
   else if(a.motore==='html'){

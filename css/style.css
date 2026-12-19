@@ -1649,6 +1649,9 @@ img.glogo.gente.gacc:not(.neg){padding:10px 14px}
 #panel .gxd{margin:0 0 4px;padding:10px 14px;border-left:4px solid var(--acc);border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--acc) 8%,var(--card));font-size:19px;font-weight:650;line-height:1.4}
 #panel .gxq p{font-size:16px;font-weight:500}
 #panel .gxx{font-weight:400}
+#panel .gxperche{font-weight:400;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#dc2626 9%,var(--card))}
+.stim .gfx{margin:0}.stim .gfx svg{width:100%;height:auto}
+#lav .stim .gfx{max-width:760px;margin-inline:auto}
 /* «✂️ Escludi» */
 .gxescw{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
 .gxesc{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:inherit;font:700 15px system-ui,sans-serif;cursor:pointer}

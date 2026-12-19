@@ -234,7 +234,7 @@
      "valore": [
       "Tutti i gatti sono vertebrati.",
       "Tutti i vertebrati sono gatti.",
-      "Tutti i mammiferi sono gatti.",
+      "Tutti i vertebrati sono mammiferi.",
       "Alcuni vertebrati non sono mammiferi."
      ],
      "fonte": "AI",
@@ -246,7 +246,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Scegliere una frase vera nella realtà ma che non segue dalle premesse, o invertire «tutti gli A sono B» in «tutti i B sono A».",
+     "valore": "Invertire una premessa («tutti i mammiferi sono vertebrati» letta come «tutti i vertebrati sono mammiferi»), invertire la conclusione, o scegliere una frase vera nella realtà («alcuni vertebrati non sono mammiferi») che però non segue dalle premesse.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -309,7 +309,7 @@
     "opzioni": {
      "valore": [
       "Nessun serpente ha le piume.",
-      "Alcuni serpenti hanno le piume.",
+      "Tutti i rettili sono serpenti.",
       "Tutti gli animali senza piume sono rettili.",
       "Non si può dire nulla sui serpenti."
      ],
@@ -322,7 +322,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Invertire «nessun rettile ha le piume» in «chi non ha le piume è un rettile».",
+     "valore": "Invertire una premessa: «nessun rettile ha le piume» letto come «chi non ha le piume è un rettile», oppure «tutti i serpenti sono rettili» letto come «tutti i rettili sono serpenti».",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -347,20 +347,20 @@
     "opzioni": {
      "valore": [
       "Solo 3 studenti suonano uno strumento.",
-      "7 studenti suonano uno strumento.",
+      "Al massimo 6 studenti suonano uno strumento.",
       "Esattamente 5 studenti suonano uno strumento.",
-      "Tutti gli studenti suonano uno strumento."
+      "Non tutti gli studenti suonano uno strumento."
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "«Almeno 5» vuol dire 5 o più: esclude solo i numeri minori di 5. Tre studenti sono meno di 5.",
+     "valore": "«Almeno 5» vuol dire 5 o più: esclude solo i numeri minori di 5. Tre studenti sono meno di 5. «Al massimo 6» e «non tutti» restano compatibili, per esempio con 5 o 6 studenti che suonano.",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Leggere «almeno 5» come «esattamente 5»: 7 o tutti vanno bene.",
+     "valore": "Leggere «almeno 5» come «esattamente 5», oppure credere che «al massimo 6» o «non tutti» contraddicano la frase: con 5 o 6 studenti che suonano sono tutte compatibili. Solo un numero sotto 5 la smentisce.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -420,7 +420,7 @@
       "Non si può stabilire se Giulia ha vinto la gara.",
       "Giulia ha vinto la gara.",
       "Giulia non ha vinto la gara.",
-      "Giulia vincerà anche la prossima gara."
+      "Se Giulia non vince la gara, non va in vacanza."
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -431,7 +431,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Invertire la condizione: dal fatto che la conseguenza è avvenuta non si deduce la condizione.",
+     "valore": "Invertire la condizione (dalla conseguenza avvenuta dedurre la condizione) o usare la contraria («se non vince, non va in vacanza»), che la frase non dice.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -453,7 +453,7 @@
       "Giulia non ha vinto la gara.",
       "Giulia ha vinto la gara.",
       "Non si può stabilire se Giulia ha vinto la gara.",
-      "Giulia andrà in vacanza più tardi."
+      "Giulia ha partecipato alla gara e ha perso."
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -464,7 +464,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Rispondere «non si può stabilire» per prudenza: qui il contronominale dà una risposta certa.",
+     "valore": "Rispondere «non si può stabilire» per prudenza (qui il contronominale dà una risposta certa), oppure aggiungere un dettaglio non garantito: «non ha vinto» non vuol dire che abbia partecipato e perso.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -486,7 +486,7 @@
       "Non si può stabilire se oggi il negozio è aperto.",
       "Oggi il negozio è aperto.",
       "Oggi il negozio è chiuso.",
-      "Il proprietario oggi lavora nel negozio."
+      "Se oggi il negozio è chiuso, il proprietario non è in città."
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -497,7 +497,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Trattare la condizione necessaria come sufficiente.",
+     "valore": "Trattare la condizione necessaria come sufficiente: dal proprietario in città non segue che il negozio sia aperto, né che un negozio chiuso voglia dire proprietario lontano.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -519,7 +519,7 @@
       "Oggi il proprietario è in città.",
       "Oggi il proprietario non è in città.",
       "Non si può stabilire dove sia il proprietario.",
-      "Il negozio è aperto tutti i giorni."
+      "Oggi il proprietario è nel negozio."
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -530,7 +530,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Rispondere «non si può stabilire»: quando avviene ciò che richiede la condizione necessaria, la condizione c'è di sicuro.",
+     "valore": "Rispondere «non si può stabilire» (quando avviene ciò che richiede la condizione necessaria, la condizione c'è di sicuro), oppure dire più di quanto si sa: in città non vuol dire nel negozio.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -551,7 +551,7 @@
      "valore": [
       "Sara ha la patente e non è stata selezionata.",
       "Marco non ha la patente ed è stato selezionato.",
-      "Anna è stata selezionata pur non avendo la patente."
+      "Luca non ha la patente, ma è stato selezionato perché ha superato il colloquio."
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -562,7 +562,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Leggere «non sufficiente» come «non necessaria».",
+     "valore": "Leggere «non sufficiente» come «non necessaria», o pensare che un altro requisito (il colloquio) possa sostituire quello necessario.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -650,7 +650,7 @@
       "Alcuni medici si alzano presto.",
       "Tutti i medici si alzano presto.",
       "Chi si alza presto è sportivo.",
-      "Nessun medico si alza presto."
+      "Alcuni medici non si alzano presto."
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -661,7 +661,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Allargare «alcuni» a «tutti».",
+     "valore": "Allargare «alcuni» a «tutti», invertire la seconda premessa, o dedurre da «alcuni sono» che «alcuni non sono»: è possibile, ma non certo.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -749,7 +749,7 @@
       "Chi partecipa si è iscritto entro venerdì.",
       "Chi si iscrive entro venerdì partecipa.",
       "Chi non partecipa non si è iscritto entro venerdì.",
-      "Chi si iscrive dopo venerdì può partecipare lo stesso."
+      "Iscriversi entro venerdì è l'unico requisito per partecipare."
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -760,7 +760,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Trattare l'iscrizione come sufficiente.",
+     "valore": "Trattare l'iscrizione come sufficiente o come unico requisito, oppure invertire la frase («chi non partecipa non si è iscritto»).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -880,8 +880,8 @@
      "valore": [
       "Alcuni turisti non hanno l'auto.",
       "Nessun turista ha l'auto.",
-      "Tutti i turisti hanno l'auto.",
-      "Alcuni ospiti dell'albergo hanno l'auto."
+      "Alcuni turisti hanno l'auto.",
+      "Chi non ha l'auto è ospite dell'albergo."
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -892,7 +892,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Allargare la conclusione a tutti i turisti.",
+     "valore": "Allargare la conclusione a tutti i turisti, scegliere una frase possibile ma non certa («alcuni turisti hanno l'auto»), o invertire la prima premessa.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -912,9 +912,9 @@
     "opzioni": {
      "valore": [
       "Nessun violinista dell'orchestra è minorenne.",
-      "Alcuni violinisti dell'orchestra sono minorenni.",
+      "Tutti i maggiorenni sono diplomati.",
       "Tutti i maggiorenni sono violinisti dell'orchestra.",
-      "Alcuni minorenni sono diplomati."
+      "Chi non è violinista dell'orchestra non è diplomato."
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -925,7 +925,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Invertire gli insiemi («tutti i maggiorenni sono violinisti»).",
+     "valore": "Invertire gli insiemi («tutti i maggiorenni sono violinisti», «tutti i maggiorenni sono diplomati») o usare la contraria della prima premessa («chi non è violinista non è diplomato»).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1121,7 +1121,7 @@
      "valore": [
       "Almeno una persona è arrivata in ritardo.",
       "Tutti sono arrivati in ritardo.",
-      "Nessuno è arrivato in orario.",
+      "Non tutti sono arrivati in ritardo.",
       "Qualcuno è arrivato in orario."
      ],
      "fonte": "AI",
@@ -1133,7 +1133,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Negare «nessuno» con «tutti».",
+     "valore": "Negare «nessuno» con «tutti», oppure scegliere la negazione di un'altra frase («non tutti sono arrivati in ritardo» nega «tutti sono arrivati in ritardo»).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1235,7 +1235,7 @@
      "valore": [
       "penna",
       "libro",
-      "lettore",
+      "inchiostro",
       "romanzo"
      ],
      "fonte": "AI",
@@ -1247,7 +1247,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Scegliere un termine legato allo scrittore ma con una relazione diversa (il prodotto invece dello strumento).",
+     "valore": "Scegliere un termine legato allo scrittore ma con una relazione diversa: il prodotto (libro, romanzo) o il materiale (inchiostro, che corrisponde al colore, non al pennello).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1624,18 +1624,18 @@
       "petalo sta a fiore",
       "acqua sta a bicchiere",
       "scrittore sta a romanzo",
-      "ruota sta a strada"
+      "matita sta a disegno"
      ],
      "fonte": "AI",
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "La pagina è una parte del libro; il petalo è una parte del fiore. L'acqua sta nel bicchiere (contenuto), lo scrittore produce il romanzo, la ruota corre sulla strada.",
+     "valore": "La pagina è una parte del libro; il petalo è una parte del fiore. L'acqua sta nel bicchiere (contenuto), lo scrittore produce il romanzo, con la matita si fa il disegno (strumento e prodotto).",
      "fonte": "AI",
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Scegliere una coppia legata da un'altra relazione (contenuto e contenitore).",
+     "valore": "Scegliere una coppia legata da un'altra relazione: contenuto e contenitore (acqua e bicchiere), autore e opera (scrittore e romanzo), strumento e prodotto (matita e disegno).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1854,7 +1854,7 @@
      "valore": [
       "peso",
       "chilogrammo",
-      "negozio",
+      "piatto",
       "equilibrio"
      ],
      "fonte": "AI",
@@ -1866,7 +1866,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Scegliere l'unità di misura (chilogrammo) al posto della grandezza.",
+     "valore": "Scegliere l'unità di misura (chilogrammo) al posto della grandezza, o una parte dello strumento (piatto).",
      "fonte": "AI",
      "stato": "da verificare"
     }

@@ -54,8 +54,8 @@
      "valore": [
       "11/12",
       "4/10",
-      "2/5",
-      "1/6"
+      "4/12",
+      "10/12"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -73,7 +73,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Sommare numeratori e denominatori (3 + 1 = 4, 4 + 6 = 10): le frazioni si sommano solo con lo stesso denominatore.",
+     "valore": "Sommare numeratori e denominatori (4/10); prendere 12 come denominatore senza trasformare i numeratori (4/12); trasformare solo 3/4 in 9/12 e lasciare 1 al posto di 2 (10/12). Le frazioni si sommano dopo averle portate tutte allo stesso denominatore.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -98,8 +98,8 @@
     "opzioni": {
      "valore": [
       "7/20",
-      "35/10",
       "7/2",
+      "7/200",
       "3/5"
      ],
      "fonte": "AI",
@@ -118,7 +118,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Mettere 10 al denominatore (35/10 = 3,5): con due cifre dopo la virgola il denominatore è 100.",
+     "valore": "Mettere 10 al denominatore (35/10 = 7/2 = 3,5) o 1.000 (35/1.000 = 7/200): con due cifre dopo la virgola il denominatore è 100. Oppure leggere le cifre 3 e 5 come numeratore e denominatore (3/5).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -448,7 +448,7 @@
       "9",
       "7",
       "8",
-      "10"
+      "7,5"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -466,7 +466,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Fare la media dei voti già presi (7) senza ragionare sul totale.",
+     "valore": "Fare la media dei voti già presi (7); mettere come quarto voto la media voluta (7,5); fare la media tra la media attuale e il quarto voto (8, perché (7 + 8) : 2 = 7,5). Serve il totale: 7,5 × 4 = 30, meno 21.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -560,8 +560,8 @@
      "valore": [
       "10",
       "1.000",
-      "0,1",
-      "10⁻⁹"
+      "100.000",
+      "10⁻⁵"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -579,7 +579,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Dimenticare il segno meno dell'esponente (2 + 5 − 2 = 5) o moltiplicare gli esponenti.",
+     "valore": "Fermarsi al prodotto e dimenticare la divisione (10³ = 1.000), dimenticare il segno meno dell'esponente (2 + 5 − 2 = 5, cioè 100.000) o moltiplicare e dividere gli esponenti (−2 × 5 : 2 = −5).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -600,8 +600,8 @@
      "valore": [
       "7√2",
       "√58",
-      "10√2",
-      "4√2"
+      "20",
+      "9√2"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -612,7 +612,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Sommare sotto la stessa radice (√58): la radice di una somma non è la somma delle radici.",
+     "valore": "Sommare sotto la stessa radice (√58): la radice di una somma non è la somma delle radici. Moltiplicare invece di sommare (√50 × √8 = √400 = 20). Portare fuori male il fattore da √8 (scrivere 4√2 dividendo 8 per 2 invece di 2√2): 5√2 + 4√2 = 9√2.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1003,7 +1003,7 @@
      "valore": [
       "−20%",
       "−25%",
-      "−50%",
+      "−0,2%",
       "−80%"
      ],
      "fonte": "AI",
@@ -1015,7 +1015,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Dividere per il valore finale (500 : 2.000 = 25%).",
+     "valore": "Dividere per il valore finale (500 : 2.000 = 25%); fermarsi al rapporto 0,2 e scriverlo come «0,2%» (0,2 è il 20%); prendere il rapporto tra finale e iniziale (2.000 : 2.500 = 80%) come variazione.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1069,8 +1069,8 @@
      "valore": [
       "x = 5",
       "x = 3",
-      "x = 1",
-      "x = 2"
+      "x = −1",
+      "x = 10"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -1081,7 +1081,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Moltiplicare per 3 solo la x (3x − 2 = x + 4 dà x = 3).",
+     "valore": "Moltiplicare per 3 solo la x (3x − 2 = x + 4 dà x = 3); spostare il −6 senza cambiargli segno (2x = 4 − 6 dà x = −1); fermarsi a 2x = 10 e rispondere 10.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1102,7 +1102,7 @@
      "valore": [
       "x = 12",
       "x = 2",
-      "x = 6",
+      "x = 25/3",
       "x = 50"
      ],
      "fonte": "AI",
@@ -1114,7 +1114,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Sommare i denominatori come se x/2 + x/3 fosse x/5 (x = 50), o dimenticare il denominatore (5x = 10).",
+     "valore": "Sommare i denominatori come se x/2 + x/3 fosse x/5 (x = 50); dimenticare il denominatore (5x = 10, x = 2); da (5/6)x = 10 moltiplicare per 5/6 invece di dividere (x = 25/3).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -1409,7 +1409,7 @@
       "10",
       "8",
       "6",
-      "15"
+      "7"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -1420,7 +1420,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Considerare solo l'aumento dei panini (5 × 300 : 200 = 7,5) o solo il tempo più breve, invece di tutte e due le variazioni.",
+     "valore": "Considerare solo l'aumento dei panini (5 × 300 : 200 = 7,5, cioè 8), solo il tempo più breve (5 × 40 : 30 ≈ 6,7, cioè 7) o trattare anche il tempo come proporzione diretta (5 × 1,5 × 30 : 40 ≈ 5,6, cioè 6). Meno tempo vuol dire più cuochi: 5 × 1,5 × 40 : 30 = 10.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3280,8 +3280,8 @@
      "valore": [
       "quadruplica",
       "raddoppia",
-      "triplica",
-      "resta uguale"
+      "aumenta del 400%",
+      "diventa otto volte più grande"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3292,7 +3292,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Pensare che l'area cresca come il raggio: raddoppia la circonferenza, non l'area.",
+     "valore": "Pensare che l'area cresca come il raggio (raddoppia: è la circonferenza che raddoppia); confondere «quadruplica» con «aumenta del 400%» (quadruplicare è aumentare del 300%); usare il cubo come per il volume di una sfera (otto volte).",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -3820,7 +3820,7 @@
       "circa il 23%",
       "circa il 33%",
       "circa il 18%",
-      "il 10%"
+      "circa il 30%"
      ],
      "fonte": "AI",
      "stato": "da verificare"
@@ -3831,7 +3831,7 @@
      "stato": "da verificare"
     },
     "trappola": {
-     "valore": "Pensare che con tre corsi ognuno sia un terzo (33%), o usare i dati di un altro anno (80 : 440 ≈ 18%).",
+     "valore": "Pensare che con tre corsi ognuno sia un terzo (33%); mescolare gli anni (80 iscritti a danza del 2023 sul totale 2024: 80 : 440 ≈ 18%); dividere per gli altri due corsi invece che per il totale (100 : 340 ≈ 30%).",
      "fonte": "AI",
      "stato": "da verificare"
     }

@@ -37,6 +37,22 @@ python3 -m http.server 8000
 poi apri http://localhost:8000. Non usare `npx serve` (reindirizza le pagine e il service worker le rifiuta).
 Le note di lavoro dettagliate sono in [`CLAUDE.md`](CLAUDE.md).
 
+## Test
+
+Servono Node 20+ (le prove usano `node --test`, senza pacchetti da installare). Facoltativi: Deno, per le Edge Functions, e Google
+Chrome, per le prove end-to-end. Se mancano, quelle prove si saltano e lo dicono.
+
+```bash
+make test              # tutto: unità, integrazione, contenuti, Deno ed e2e (se ci sono)
+make test-unit         # tests/unit
+make test-integration  # tests/integration (più le Edge Functions con Deno)
+make test-errors       # solo la gestione degli errori, e2e compreso
+make test-e2e          # tests/e2e nel browser (CHROME=percorso per indicare Chrome)
+```
+
+Ogni comando esce con un codice diverso da 0 se una prova fallisce. La gestione centralizzata degli errori (codici, contratto,
+componente, come aggiungere un errore) è in [`docs/errori.md`](docs/errori.md).
+
 ## Licenza
 
 **© 2026 Alessandro Fiumicelli. Tutti i diritti riservati.** Il codice e i contenuti di questo repository **non sono open

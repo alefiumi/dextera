@@ -15,7 +15,8 @@ Stato al 18/12/2026: **Corso Standard ABA chiuso** (piano `docs/corso-standard-a
 piano chiuso, online (push del 18/12/2026, v0.257.0); i tre file SQL `20270224090000_dextera_editor_tipi.sql` (T4),
 `20270225090000_dextera_quesiti_campi.sql` (T5) e `20270226090000_dextera_satellite_attivita.sql` (T6) applicati dall'autore il 19/12/2026;
 vedi la sezione «Editor dei tipi di contenuto». **Editor delle galassie, seconda passata** (19/12/2026): U1 (v0.258.0), U2 (v0.259.0), U3 (v0.260.0), niente SQL, vedi la sezione.
-**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta e pubblicata come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); fase 3 fatta e pubblicata come v0.265.0 («Smonta il «se… allora»», niente SQL, pacchetto `luiss-se-allora.zip`); fase 4 fatta e pubblicata come v0.266.0 («Calcolo a mente», niente SQL, pacchetto `luiss-calcolo.zip`); fase 5 fatta e pubblicata come v0.267.0 («Metti in fila», niente SQL, pacchetto `luiss-metti-in-fila.zip`); fase 6 fatta come v0.268.0 («Trova l'errore», niente SQL, pacchetto `luiss-trova-errore.zip`): piano chiuso, vedi la sezione.
+**Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta e pubblicata come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); fase 3 fatta e pubblicata come v0.265.0 («Smonta il «se… allora»», niente SQL, pacchetto `luiss-se-allora.zip`); fase 4 fatta e pubblicata come v0.266.0 («Calcolo a mente», niente SQL, pacchetto `luiss-calcolo.zip`); fase 5 fatta e pubblicata come v0.267.0 («Metti in fila», niente SQL, pacchetto `luiss-metti-in-fila.zip`); fase 6 fatta e pubblicata come v0.268.0 («Trova l'errore», niente SQL, pacchetto `luiss-trova-errore.zip`): piano chiuso, vedi la sezione.
+**Gestione centralizzata degli errori** (19/12/2026, chiesta dall'autore dopo «number 10 is not iterable» con `luiss-calcolo.zip`): fatta come v0.269.0, niente SQL, vedi la sezione «Gestione degli errori»; `dextera-admin-account` da ripubblicare.
 **Revisione dei distrattori del corso «Test di ammissione LUISS con Docente»** (notte del 19/12/2026, chiesta dall'autore, contenuti 58):
 159 quesiti su 783 con distrattori nuovi (11 brani, 11 numeri, 16 logica, 5 Test di partenza della LUISS; 82 Livello 1, 17 verbale, 17
 quantitativo del corso ABA), solo opzioni sbagliate, trappole e spiegazioni; risposta giusta, numero di opzioni e ordine fissi invariati;
@@ -184,6 +185,7 @@ pianeta, satellite. Scartata per ora «galassia = ente, costellazione = corso».
   (solo la loro espressione): per una tutela più forte servono marchio registrato, deposito con data certa e consulenza di un legale.
 - **Setup minimale**: `requisiti.txt` + `setup.sh`. Non aggiungere altri file di configurazione
   o documentazione senza motivo. Eccezione chiesta dall'autore (13/12/2026): `docs/dex/` con la specifica di DEX e DexAtlante.
+  Altra eccezione chiesta dall'autore (19/12/2026): `Makefile`, `tests/` e `docs/errori.md` (gestione degli errori e prove).
 - Lingua dell'interfaccia e dei contenuti: italiano. Telefono prima di tutto (iPhone, Safari), accessibilità WCAG 2.1 AA.
 
 - **Nomi a tema** (decisi dall'autore il 03/12/2026): nell'app dello studente i nomi dello spazio, con il nome semplice vicino la
@@ -3087,6 +3089,28 @@ gestionale (📦 Pacchetti → «Scrivi un'attività», blocco «🎮 Attività�
   giusta con +10 XP e padronanza 1 sul quesito legato `q.luiss.prob.19`) e 375×812 (problema sopra i passaggi, risultato per esercizio,
   «Torna al satellite», niente scorrimento di lato); editor con un H finto (scelta del passaggio sbagliato, controllo senza errori, giro senza
   perdite del pacchetto). Non su un telefono vero né con un lettore di schermo vero.
+
+## Gestione degli errori (v0.269.0, niente SQL, chiesta dall'autore il 19/12/2026)
+Nata dal bug «number 10 is not iterable» caricando `luiss-calcolo.zip`: nel gestionale la raccolta dei file usati percorreva
+`a.domande` come elenco, ma in «Calcolo a mente» è un numero. Ora quella logica è `fileUsati()` in `js/pacchetto.js`, con la sua prova.
+- **Architettura** in `docs/errori.md` (tassonomia, contratto in `docs/errori.schema.json`, checklist per un errore nuovo). `js/errori.js`
+  (senza dipendenze, gira anche in Node): `CODICI` con nomi `DOMINIO_CATEGORIA_MOTIVO`, categoria operativo/tecnico, gravità
+  blocking/warning/info, retry, http; `normalizza(e, contesto, {hints, sql})` traduce qualunque errore (hint `dextera_*` del database con
+  i testi delle tabelle HINT, PostgREST/PostgreSQL, Supabase Auth, rete, contratto delle Edge Functions, `new Error('testo')` =
+  operativo, TypeError & c. = `APP_BUG_INATTESO`); `contratto()` senza stack; `oscura()` toglie token, chiavi ed email; `registra()` scrive
+  nel registro locale `sessionStorage` «dextera-errori» (ultimi 30, solo lì lo stack); `esitoDaValidazione({err, avv})` = errore multiplo
+  con `issues[]`; `installaConfine()` per `window.error` e promesse rifiutate. `js/errori-ui.js`: `erroreHtml()` (titolo, spiegazione,
+  Dove, punti per gravità, Cosa fare, Riprova, dettagli tecnici chiusi con «Copia i dettagli»), `toastErrore()`, `installaUI()`; stile
+  `css/errori.css` (app e gestionale).
+- **Agganci**: nel gestionale `errText()` passa da `normalizza()` (le chiamate di sempre restano) e il confine mostra un avviso; il
+  caricamento dei pacchetti usa il componente (errori operativi `PACCHETTO_*` lanciati con `errore()`, controllo del pacchetto come
+  pannello con i punti). Nell'app il confine registra e mostra un avviso al massimo ogni 60 s. Edge Functions:
+  `supabase/functions/_shared/errori.ts` (`conErrori()` gestore globale con risposta `{error: <contratto>}` e `x-dextera-trace`,
+  `rispostaErrore()` che tiene anche `{errore: hint}`), usato da `dextera-admin-account` (**da ripubblicare**). Le altre funzioni e i
+  messaggi locali di app (`js/social.js`, `js/gruppi.js`, `js/iscrizioni.js`…) si migrano quando si toccano.
+- **Prove**: `make test` (unità e integrazione con `node --test`, Deno per le Edge Functions, e2e con Chrome headless su
+  `tests/e2e/pagina-pacchetti.html`, che carica i veri zip nel componente del gestionale); `make test-errors` solo gli errori.
+  L'e2e fallisce sul codice della v0.268.0 (riproduce il bug) e passa ora.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

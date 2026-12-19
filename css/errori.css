@@ -1,0 +1,26 @@
+/* Componente degli errori (v0.269.0), lo stesso per app e gestionale: js/errori-ui.js. Colori dai temi di chi lo include. */
+.dxerr{--dxc:var(--bad,#b42318);border:1px solid var(--dxc);border-left-width:6px;border-radius:12px;padding:12px 14px;background:var(--card,#fff);color:var(--ink,#1b1b1b);text-align:left}
+.dxerr.dxe-warning{--dxc:var(--warn,#b45309)}
+.dxerr.dxe-info{--dxc:var(--acc,#2563eb)}
+.dxerr p{margin:0 0 6px}
+.dxerr .dxe-t{font-weight:800;color:var(--dxc);font-size:1.05em}
+.dxerr .dxe-l{font-weight:700}
+.dxerr .dxe-c{color:var(--mut,#555);font-size:.92em;overflow-wrap:anywhere}
+.dxerr .dxe-a{margin-top:8px}
+.dxerr .dxe-gr{margin:8px 0;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--dxc) 7%,transparent)}
+.dxerr .dxe-gr.dxe-warning{--dxc:var(--warn,#b45309)}
+.dxerr .dxe-gr.dxe-info{--dxc:var(--acc,#2563eb)}
+.dxerr .dxe-grt{font-weight:700;margin-bottom:4px}
+.dxerr .dxe-gr ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.dxerr .dxe-gr li{overflow-wrap:anywhere;font-size:.95em}
+.dxerr .dxe-dove{font-weight:700}
+.dxerr .dxe-row{display:flex;gap:8px;flex-wrap:wrap}
+.dxerr .dxe-row:empty{display:none}
+.dxerr .dxe-det{margin-top:8px;font-size:.9em}
+.dxerr .dxe-det summary{cursor:pointer;color:var(--mut,#555);min-height:32px;display:flex;align-items:center}
+.dxerr .dxe-det dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0}
+.dxerr .dxe-det dt{font-weight:700}.dxerr .dxe-det dd{margin:0;overflow-wrap:anywhere}
+.dxerr .dxe-ok{font-size:.9em;color:var(--mut,#555)}
+.dxerr:focus{outline:3px solid var(--dxc);outline-offset:2px}
+.dxerr-toastbox{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10000;width:min(560px,calc(100vw - 24px));box-shadow:0 10px 30px rgba(0,0,0,.25);border-radius:12px}
+.dxerr-toastbox[hidden]{display:none}

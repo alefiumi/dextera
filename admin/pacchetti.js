@@ -3,13 +3,15 @@
    file presenti e con l'impronta giusta, strutture e corsi esistenti) e mostra un'anteprima dei contenuti; poi «Salva come bozza» (prima la
    riga nel database, che rifiuta una versione già pubblicata, poi i file nell'archivio dextera-pacchetti), «Pubblica» (ricontrolla i file
    nell'archivio), versioni con «Pubblica questa versione» (anche per tornare indietro), «Ritira» ed «Elimina» per le bozze. */
-import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,SERIE3D,SERIE_RIC,SERIE_PONTE,MOTORI3D,LIM,AMBITI,ambitoDi,ancoraDi,VFN_R,LG_COME,SA_TIPI,ER_MAX} from '../js/pacchetto.js';
+import {valida,sha256,percorso,MANIFESTO,MOTORI,TIPI,STATI,EST,cmpVer,fileUsati,SERIE3D,SERIE_RIC,SERIE_PONTE,MOTORI3D,LIM,AMBITI,ambitoDi,ancoraDi,VFN_R,LG_COME,SA_TIPI,ER_MAX} from '../js/pacchetto.js';
 import {VINCOLI as OR_V,vincoloTxt as orTxt,controlla as orControlla,MAX_EL as OR_MAX} from '../js/ordina.js';
 import {MODELLI as CA_MOD,domanda as caDomanda,conStima as caStima} from '../js/calcolo.js';
 import {MODELLI as LG_MOD,domanda as lgDomanda,possibili as lgPossibili} from '../js/leggigrafico.js';
 import {SUPABASE_URL} from '../js/config.js';
 import {graficoSvg,validaGrafico,TIPI_GRAFICO} from '../js/grafici.js';
 import {startFormule} from '../js/formule.js';
+import {errore,normalizza,contratto,registra,esitoDaValidazione} from '../js/errori.js'; // v0.269.0: errori centralizzati
+import {erroreHtml} from '../js/errori-ui.js';
 startFormule(); // formule $…$ nell'anteprima (dentro .tex)
 
 export const SQL_PK='supabase/migrations/20261221090000_dextera_pacchetti.sql';
@@ -78,17 +80,17 @@ async function ctx(){
 async function unzip(buf){
  const dv=new DataView(buf),u8=new Uint8Array(buf),out={};
  let e=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
- if(e<0)throw new Error('Il file non è uno .zip valido.');
+ if(e<0)throw errore('PACCHETTO_FILE_ILLEGGIBILE',{spiega:'Il file scelto non è uno .zip valido.'});
  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
  for(let k=0;k<n;k++){
-  if(dv.getUint32(p,true)!==0x02014b50)throw new Error('Indice dello .zip rovinato.');
+  if(dv.getUint32(p,true)!==0x02014b50)throw errore('PACCHETTO_FILE_ILLEGGIBILE',{spiega:'L\'indice dello .zip è rovinato: rifai lo .zip e riprova.'});
   const met=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
   const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
   if(name.endsWith('/')||name.startsWith('__MACOSX/')||/(^|\/)\.[^/]*$/.test(name))continue;
   const ln=dv.getUint16(off+26,true),lx=dv.getUint16(off+28,true),data=u8.subarray(off+30+ln+lx,off+30+ln+lx+cs);
   if(met===0)out[name]=data.slice().buffer;
   else if(met===8)out[name]=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
-  else throw new Error('«'+name+'»: compressione non supportata (usa la compressione normale dello .zip).');
+  else throw errore('PACCHETTO_FILE_ILLEGGIBILE',{spiega:'Il file «'+name+'» usa una compressione non supportata.',azione:'Rifai lo .zip con la compressione normale (Comprimi del Finder o di Esplora file) e riprova.',contesto:{file:name}});
  }
  return out;
 }
@@ -100,7 +102,7 @@ async function leggi(files){
   else raw[f.webkitRelativePath||f.name]=await f.arrayBuffer();
  }
  const man=Object.keys(raw).filter(k=>k===MANIFESTO||k.endsWith('/'+MANIFESTO)).sort((a,b)=>a.length-b.length)[0];
- if(!man)throw new Error('Non trovo '+MANIFESTO+' tra i file scelti.');
+ if(!man)throw errore('PACCHETTO_VALIDAZIONE_MANIFESTO',{spiega:'Non trovo '+MANIFESTO+' tra i file scelti.',azione:'Scegli lo .zip del pacchetto o la cartella che contiene '+MANIFESTO+'.'});
  const base=man.slice(0,-MANIFESTO.length),out={};
  for(const [k,v] of Object.entries(raw))if(k.startsWith(base))out[k.slice(base.length)]=v;
  return out;
@@ -130,21 +132,20 @@ export async function loadPacchetti(){
   gal:gl.error?null:gl.data||{},galOk:!gl.error,galErr:gl.error&&!missing(gl.error)?H.errText(gl.error):'',galassie:gs};
  if(V.tab==='pk')H.render();
 }
+const nomeScelto=files=>{const f=[...(files||[])];if(!f.length)return undefined;const r=f[0].webkitRelativePath;return r?r.split('/')[0]+'/':f.length===1?f[0].name:f.length+' file';};
 async function prepara(files){
  const V=H.V,P=V.pk||(V.pk={});
  P.up={busy:true};H.render();
  try{
   const F=await leggi(files),C=await ctx();
-  let m;try{m=JSON.parse(new TextDecoder().decode(F[MANIFESTO]));}catch(e){throw new Error(MANIFESTO+' non è un JSON valido: '+e.message);}
+  let m;try{m=JSON.parse(new TextDecoder().decode(F[MANIFESTO]));}catch(e){throw errore('PACCHETTO_VALIDAZIONE_MANIFESTO',{spiega:MANIFESTO+' non è un JSON valido ('+e.message+').',contesto:{file:MANIFESTO},causa:e.message});}
   const info={},glb={},gerr=[];
   for(const [k,v] of Object.entries(F))if(k!==MANIFESTO){info[k]={byte:v.byteLength,sha256:await sha256(v)};
    if(k.endsWith('.glb'))try{glb[k]=glbInfo(v);}catch(e){gerr.push(`Modello «${k}»: ${e.message}.`);}}
   // manifesto senza «file»: la pagina li aggiunge, solo quelli usati da domande e casi
   let auto=false;
   if(m&&typeof m==='object'&&m.file==null){
-   const used=new Set();if(m.modello&&m.modello.file)used.add(m.modello.file);
-   if((m.attivita||[]).some(a=>a&&a.motore==='html'))for(const p of Object.keys(info))used.add(p); // un gioco HTML usa tutti i suoi file
-   for(const a of m.attivita||[]){if(a&&a.img)used.add(a.img);for(const q of (a&&a.domande)||[])if(q&&q.img)used.add(q.img);}
+   const used=fileUsati(m,Object.keys(info));
    const f={};for(const p of used)if(info[p])f[p]=info[p];if(Object.keys(f).length){m.file=f;auto=true;}
   }
   const v=valida(m,{file:info,glb,modulo:C.ok?C.modulo:null,corsi:C.ok?C.corsi:null,atlante:C.atlOk?C.atlante:null,app:V.aver||null});
@@ -158,8 +159,11 @@ async function prepara(files){
   if(same&&same.stato!=='bozza')v.err.push(`La versione ${m.versione} di «${m.id}» è già stata pubblicata: aumenta la versione nel manifesto.`);
   else if(!same&&prev.length&&prev.some(x=>cmpVer(x.versione,m.versione)>=0))v.err.push(`La versione deve essere più alta di quelle già caricate (${prev.map(x=>x.versione).join(', ')}).`);
   const urls={};for(const p of Object.keys(m.file||{}))if(F[p]&&!p.endsWith('.glb')){const ext=p.split('.').pop();urls[p]=URL.createObjectURL(new Blob([F[p]],{type:EST[ext]}));}
-  P.up={m,F,v,urls,glb,nome:C.nome,pub:pub?.versione||null,sost:!!same};
- }catch(e){P.up={fail:e.message||String(e)};}
+  const esito=esitoDaValidazione(v,{codice:'PACCHETTO_VALIDAZIONE_CONTENUTO',codiceAvvisi:'PACCHETTO_VALIDAZIONE_AVVISI',contesto:{modulo:'Pacchetti',operazione:'Controllo del pacchetto',file:nomeScelto(files)},
+   classifica:t=>/già stata pubblicata|deve essere più alta/.test(t)?'PACCHETTO_VERSIONE_CONFLITTO':/^Modello «/.test(t)?'PACCHETTO_FILE_ILLEGGIBILE':null});
+  if(esito&&v.err.length)registra(normalizza(esito));
+  P.up={m,F,v,esito,urls,glb,nome:C.nome,pub:pub?.versione||null,sost:!!same};
+ }catch(e){const x=normalizza(e,{modulo:'Pacchetti',operazione:'Lettura del pacchetto',file:nomeScelto(files)});registra(x);P.up={fail:contratto(x)};}
  H.render();document.querySelector('#pk-esito')?.focus();
 }
 async function salva(){
@@ -331,13 +335,12 @@ function anteprima(m,urls,nome,glb){
 function upHtml(U){
  const esc=H.esc;if(!U)return '';
  if(U.busy&&!U.m)return '<p class="mut" role="status">Leggo e controllo il pacchetto…</p>';
- if(U.fail)return `<div class="msg err" role="alert" id="pk-esito" tabindex="-1"><b>Pacchetto non letto</b><p>${esc(U.fail)}</p></div>`;
- const m=U.m,v=U.v,nq=(m.attivita||[]).reduce((n,a)=>n+((a&&a.domande)||[]).length,0),tot=Object.values(m.file||{}).reduce((n,f)=>n+(f.byte||0),0);
+ if(U.fail)return erroreHtml(U.fail,{id:'pk-esito'});
+ const m=U.m,v=U.v,nq=(m.attivita||[]).reduce((n,a)=>n+(a&&Array.isArray(a.domande)?a.domande.length:0),0),tot=Object.values(m.file||{}).reduce((n,f)=>n+(f.byte||0),0);
  return `<div class="box pkup" aria-labelledby="pk-esito"><h3 id="pk-esito" tabindex="-1">${v.err.length?'❌':'✅'} «${esc(m.titolo||m.id)}» ${esc(m.versione||'')}</h3>
   <p>${esc(AMBITI[ambitoDi(m)].ic+' '+AMBITI[ambitoDi(m)].n)} · ${esc(TIPI[m.tipo]||m.tipo)} · id <code>${esc(m.id)}</code> · ${(m.attivita||[]).length} attività${nq?` · ${nq} domande`:''} · ${Object.keys(m.file||{}).length} file (${fmtB(tot)}) · licenza: ${esc(m.licenza||'—')}</p>
   ${U.pub?`<p class="small">In uso nell'app: versione ${esc(U.pub)}. Questa la sostituirà quando la pubblichi.</p>`:''}${U.sost?'<p class="small">Sostituisce la bozza con la stessa versione.</p>':''}
-  ${v.err.length?`<div class="msg err" role="alert"><b>Da correggere (${v.err.length})</b><ul>${v.err.slice(0,40).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
-  ${v.avv.length?`<div class="msg"><b>Da controllare (${v.avv.length})</b><ul>${v.avv.slice(0,40).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:''}
+  ${U.esito?erroreHtml(U.esito,{variante:'pannello'}):''}
   ${v.err.length?'':`<h4>Anteprima dei contenuti</h4>${anteprima(m,U.urls||{},U.nome||(s=>s),U.glb)}`}
   <div class="row"><button class="btn acc" data-a="pksave"${v.err.length||U.busy?' disabled':''}>${U.dopo?'Salva e pubblica':'Salva come bozza'}</button><button class="btn" data-a="pkannulla">Annulla</button></div></div>`;
 }

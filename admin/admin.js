@@ -7,6 +7,8 @@
    un errore e nessun dato (file supabase/migrations/20261130090000_dextera_gestionale.sql). */
 import {SUPABASE_URL,SUPABASE_KEY} from '../js/config.js';
 import {captcha} from '../js/captcha.js';
+import {normalizza,registra,testoBreve,installaConfine} from '../js/errori.js'; // v0.269.0
+import {toastErrore,installaUI} from '../js/errori-ui.js';
 import {qr} from '../js/qr.js';
 import {NOMI} from '../js/nomi.js';
 import {startTour,tourOpen} from '../js/guida.js';
@@ -74,17 +76,14 @@ const HINT={dextera_admin:'Solo gli amministratori possono farlo.',dextera_super
  dextera_badge_tipo:'Tipo di badge non valido (quello dei badge del codice non si cambia).',dextera_badge_nuovo:'Badge nuovo incompleto: servono nome, descrizione, icona, tipo e soglia.',
  dextera_soglia:'La soglia è un numero intero da 1 in su.',dextera_badge_testo:'Testo troppo lungo o vuoto (nome fino a 60 caratteri, descrizione fino a 200, icona fino a 16).',
  ...LMS_HINT,...SEGR_HINT,...STUDIA_HINT,...STRUTTURA_HINT,...PK_HINT,...DEX_HINT,dextera_bozza:'Non c\'è una bozza da pubblicare.',dextera_uguale:'Niente da pubblicare: la bozza è uguale all\'ultima versione pubblicata.',dextera_versione_regole:'Questa versione non esiste.'};
-const ERRA={'Invalid login credentials':'Email o password sbagliate.','Email not confirmed':'Conferma prima l\'email: ti abbiamo mandato un link.'};
-function errText(e){
- const m=(e&&e.message)||String(e||'');
- if(e&&HINT[e.hint])return HINT[e.hint];
- if(ERRA[m])return ERRA[m];
- if(/dextera_pacchetti_prodotto/.test(m))return 'Questo prodotto è usato da un pacchetto a pagamento: prima rendi gratuito il pacchetto o scegli un altro prodotto (Contenuti → Pacchetti).';
- if(/captcha/i.test(m+' '+(e&&e.code||''))&&!/anti-robot/.test(m))return 'Controllo anti-robot non riuscito: riprova.';
- if(/PGRST202|Could not find the function|schema cache/i.test(m+' '+(e&&e.code||'')))return 'Sul server manca il file '+SQL+': l\'autore deve applicarlo dallo SQL Editor di Supabase.';
- if(/fetch|network|load failed/i.test(m))return 'Server non raggiungibile: controlla la connessione e riprova.';
- return m||'Errore';
+// v0.269.0: un solo punto di traduzione (js/errori.js). errText resta per i moduli che lo usano: dà la spiegazione dell'esito
+// normalizzato (hint del database con i testi di HINT, Supabase Auth, rete, file SQL mancante, bug), e lo scrive nel registro.
+function errEsito(e,ctx){
+ const m=(e&&e.message)||'';
+ if(/dextera_pacchetti_prodotto/.test(m))return normalizza({hint:'dextera_pacchetti_prodotto'},ctx,{hints:{dextera_pacchetti_prodotto:'Questo prodotto è usato da un pacchetto a pagamento: prima rendi gratuito il pacchetto o scegli un altro prodotto (Contenuti → Pacchetti).'}});
+ return normalizza(e,ctx,{hints:HINT,sql:SQL});
 }
+function errText(e,ctx){const x=errEsito(e,{modulo:'Gestionale',operazione:V.tab||undefined,...(ctx||{})});registra(x,{console:x.definizione.cat==='tecnico'});return testoBreve(x);}
 const status=(t,err)=>{const s=$('stato');s.textContent=t||'';s.className=err?'msg err':t?'mut':'mut';};
 const say=t=>status(t,false); // annuncio per chi usa il lettore di schermo (role=status)
 
@@ -1205,4 +1204,5 @@ initEnti({V,$,esc,day,dt,status,say,errText,render:()=>render(),loadUser:id=>loa
 initDoc({V,$,esc,day,dt,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id)});
 initMessaggi({V,$,esc,day,status,say,errText,render:()=>render()});
 initAccount({V,$,esc,status,say,errText,render:()=>render(),loadUser:id=>loadUser(id),NOMI_T});
+installaUI();installaConfine({mostra:toastErrore,contesto:{modulo:'Gestionale'}}); // v0.269.0: errori non gestiti → avviso con i dettagli
 start().catch(e=>status(errText(e),true));

@@ -451,6 +451,18 @@ export async function sha256(buf){
  const h=await crypto.subtle.digest('SHA-256',buf instanceof ArrayBuffer?buf:buf.buffer?buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength):buf);
  return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
+// v0.269.0: file che un manifesto senza «file» usa davvero (modello, immagini di attività e domande; un gioco HTML li usa tutti).
+// «domande» non è sempre un elenco: in «Calcolo a mente» è il numero di domande per partita (era il bug «number 10 is not iterable»).
+export function fileUsati(m,paths){
+ const used=new Set();if(!m||typeof m!=='object')return used;
+ if(m.modello&&m.modello.file)used.add(m.modello.file);
+ const att=Array.isArray(m.attivita)?m.attivita:[];
+ if(att.some(a=>a&&a.motore==='html'))for(const p of paths||[])used.add(p);
+ for(const a of att){if(!a||typeof a!=='object')continue;if(typeof a.img==='string')used.add(a.img);
+  for(const q of Array.isArray(a.domande)?a.domande:[])if(q&&typeof q.img==='string')used.add(q.img);}
+ return used;
+}
+
 // id delle domande nell'app: «q.pk.<pacchetto>.<attività>.<domanda>» (maestria e ripasso su questa chiave, uguale tra le versioni)
 export const qId=(p,a,q,j)=>`q.pk.${p}.${a}.${q.id||String(j+1)}`;
 // percorso del file nell'archivio (bucket dextera-pacchetti): «<id>/<versione>/<file>»; i file di una versione pubblicata non cambiano

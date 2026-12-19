@@ -30,6 +30,9 @@ import {autoTour} from './tour.js';
 import {startFormule} from './formule.js';
 startFormule(); // formule $…$ dei pacchetti (solo dentro .tex)
 import {NOMI} from './nomi.js';
+import {installaConfine} from './errori.js'; // v0.269.0: errori non gestiti → registro e avviso
+import {toastErrore,installaUI} from './errori-ui.js';
+installaUI();installaConfine({mostra:toastErrore,contesto:{modulo:'App'},ogni:60000});
 import {fillPacchetti,setPkToken,refreshPacchetti,applyPacchetti} from './pacchetti.js';
 
 /* ---------- sfondo chiaro o scuro: nelle Impostazioni (impostazioni.js); tema.js lo applica prima di disegnare ---------- */

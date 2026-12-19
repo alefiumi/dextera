@@ -168,7 +168,22 @@ export function renderPath(){
  // mappa navigabile: spostamento, zoom, pizzico (mapnav.js); ogni mappa ricorda la sua vista
  // universo: si ridisegna con le misure vere del riquadro (prima di mostrarlo), così la griglia dei corsi lo riempie e sta al centro
  if(ui.mode!=='elenco'&&ui.lvl==='universo')fitUniverse();
- if(ui.mode!=='elenco')wireMap($('panel').querySelector('.map'),ui.lvl==='universo'?'u':ui.lvl==='sistema'?'s:'+C.id:'p:'+curP.id,mapFocus);
+ if(ui.mode!=='elenco')wireMap($('panel').querySelector('.map'),ui.lvl==='universo'?'u':ui.lvl==='sistema'?'s:'+C.id:'p:'+curP.id,mapFocus,mapOpt());
+}
+/* v0.262.0: zoom che attraversa i livelli (mapnav.js). Ingrandendo oltre il massimo si apre il corpo celeste più vicino (come un tocco: la
+   nuova mappa parte dalla sua vista iniziale); rimpicciolendo con tutto in vista si sale come con «‹». */
+function mapOpt(){
+ return {maxz:ui.lvl==='pianeta'||ui.lvl==='satellite'?4:3,
+  // la mappa d'arrivo parte da tutta in vista; quella che si lascia resta ingrandita (tornando su si ritrova lì e si continua a rimpicciolire)
+  deeper:a=>{const k=a.dataset.p,id=a.dataset.id,pl=k==='sat'||k==='step'?P.planetOf(P.satById(id)):null;
+   forgetMap(k==='corso'?'s:'+id:k==='planet'?'p:'+id:pl&&pl.id!==ui.p?'p:'+pl.id:'');/* dal pianeta al satellite la mappa è la stessa: resta com'è */a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));},
+  up:ui.lvl==='universo'?null:()=>$('panel').querySelector('.pback')?.click()};
+}
+function vaiPasso(id){
+ const li=$('panel').querySelector(`li.step[data-ps="${CSS.escape(id||'')}"]`);if(!li)return;
+ li.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ li.classList.add('psflash');setTimeout(()=>li.classList.remove('psflash'),1600);
+ (li.querySelector('button.btn:not(:disabled)')||li.querySelector('b'))?.focus?.({preventScroll:true});
 }
 // «Ripasso del giorno» (fase 2): accanto a Continua; con dei ripassi da fare oggi ha lui la stella guida
 const ripDue=()=>P.dailyLeft().length;
@@ -566,7 +581,7 @@ function satHtml(sat,g){
   const n3=open&&P.T3D[ps.tipo]&&P.corsoOf(sat).modulo==='corpo'?P.corpo3d([sat],ps.tipo).length:0;
   if(n3)act+=`<button class="btn alt" data-p="3d" data-id="${esc(ps.id)}">🧊 Tocca sul modello 3D</button>`;
   const pct=ps.tipo==='progetto'?'':` · ${Math.round(P.stepPct(ps)*use.length)}/${use.length} a maestria 2`;
-  return `<li class="step ${i%2?'zr':'zl'}${done?' done':''}${open?' open':' lock'}${isG?' guide':''}"><div class="sc" aria-hidden="true">${done?'✓':`<span class="stpi">${STEPI[ps.tipo]||ps.n}</span>${open?'':'<span class="lk">🔒</span>'}`}</div>
+  return `<li data-ps="${esc(ps.id)}" class="step ${i%2?'zr':'zl'}${done?' done':''}${open?' open':' lock'}${isG?' guide':''}"><div class="sc" aria-hidden="true">${done?'✓':`<span class="stpi">${STEPI[ps.tipo]||ps.n}</span>${open?'':'<span class="lk">🔒</span>'}`}</div>
    <div class="sb"><b>${ps.n}. ${esc(ps.nome)}${isG?' <span class="star" aria-label="consigliato">★</span>':''}</b><small>${PR[ps.tipo]||''}</small>
    <small class="mut">${state}${pct}${stars?` · <span aria-label="${stars} stelle su 3">${'⭐'.repeat(stars)}</span>`:''}</small>${act}</div></li>`;
  }).join('');
@@ -656,6 +671,8 @@ export function pathClick(e){
  else if(a==='vacq'){const o=(VP.list||[]).find(x=>x.id===b.dataset.id);if(!o)return;const st=(o.metodi||[]).find(m=>m.metodo==='stripe');openAcquisto(o.id,b.dataset.t||o.nome,{...o,...(st?{prezzo_cent:st.cent,promo:st.nome||null,promo_al:st.al||null}:{}),vetrina:true});return;}
  else if(a==='sgo'||a==='sskip'){const d=draft||{percorso:P.galassiaIniziale(),corsi:[]};P.setStudio(a==='sgo'?d.percorso:P.galassiaIniziale(),a==='sgo'?d.corsi:[]);draft=null;ui.lvl='universo';ui.c='';P.setCorso('');save();keep();renderPath();return;}
  else if(a==='sat'){ui.lvl='satellite';ui.s=b.dataset.id;P.setLast(ui.s);save();}
+ // v0.262.0: passo toccato sulla mappa (o raggiunto con lo zoom): si apre il satellite e la scheda va su quel passo
+ else if(a==='step'){ui.lvl='satellite';ui.s=b.dataset.id;P.setLast(ui.s);save();keep();renderPath();vaiPasso(b.dataset.step);return;}
  else if(a==='cont'){const g=P.guide();ui.lvl='satellite';ui.s=g.sat.id;keep();if(P.stepOpen(g.sat,g.ps)&&(g.ps.tipo!=='progetto'||P.passi(g.sat).slice(0,-1).every(P.stepDone)))return go(g.sat,g.ps,g.ps.tipo==='progetto'?(P.casoOf(g.sat)?'caso':'quiz'):'lezione');}
  else if(a==='rip'){let ks=P.dailyLeft();if(!ks.length){ks=P.moreDaily();save();}keep();if(!startReview(P.slotsOf(ks),{daily:true})){toast('Niente da ripassare adesso.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='ripsat'){const sat=P.satById(ui.s);keep();if(!startReview(P.slotsOf(P.satReview(sat)),{sat})){toast('Niente da ripassare in questo satellite.');renderPath();return;}return hooks.setTab('path');}

@@ -5,10 +5,16 @@
    - Pulsanti + − ⟲ sopra la mappa (anche da tastiera); passando con Tab su un corpo celeste fuori vista, la mappa lo raggiunge.
    Un tocco senza movimento resta un tocco (apre il pianeta o il satellite); dopo un trascinamento il clic si scarta.
    La vista si calcola in unità del disegno (viewBox) con le proporzioni del riquadro sullo schermo, così non ci sono bande vuote.
-   La vista di ogni mappa (universo, sistema di un corso, pianeta) resta in memoria finché l'app è aperta. */
+   La vista di ogni mappa (universo, sistema di un corso, pianeta) resta in memoria finché l'app è aperta.
+   v0.262.0 (chiesto dall'autore): zoom che attraversa i livelli. Chi disegna la mappa passa opt.deeper(a) e opt.up(): continuando a
+   ingrandire quando lo zoom è già al massimo (rotella, pizzico, «+») si apre il corpo celeste [data-deep] più vicino al punto dello zoom
+   (galassia → sistema → pianeta → satellite → passo); continuando a rimpicciolire quando si vede già tutto si sale di un livello.
+   Serve una spinta in più (PUSH) perché non scatti per sbaglio; la spinta si azzera dopo una pausa o cambiando verso. */
 const VIEWS=new Map();   // chiave della mappa → {s, cx, cy}
 const MAXZ=3;            // zoom massimo rispetto alla vista iniziale (leggibile)
 let cur=null;            // mappa disegnata adesso
+const PUSH=1.45;         // quanto si deve spingere oltre il limite per cambiare livello
+const Z3=2.4;            // da qui in su si vedono i passi intorno ai satelliti (classe z3)
 
 // scala di partenza: tutto il disegno se si legge (almeno circa 1 px per unità); se è troppo alto (tanti corsi) si parte più vicini
 // e si sposta o si rimpicciolisce per vedere il resto
@@ -26,15 +32,35 @@ function apply(m){
  m.k=k;m.pan=vw<m.W-1||vh<m.H-1;
  // con qualcosa da spostare un dito sposta la mappa; altrimenti scorre la pagina (il pizzico funziona sempre)
  m.svg.style.touchAction=m.pan?'none':'pan-y';
- const z=v.s/m.s0;m.svg.classList.toggle('z2',z>=1.6);
+ const z=v.s/m.s0;m.svg.classList.toggle('z2',z>=1.6);m.svg.classList.toggle('z3',z>=Z3);
  const w=m.svg.parentElement;
  if(w){const b=w.querySelector('[data-mz="out"]'),i=w.querySelector('[data-mz="in"]'),h=w.querySelector('[data-mz="home"]');
-  if(b)b.disabled=v.s<=1.001;if(i)i.disabled=v.s>=m.max-.001;if(h)h.disabled=Math.abs(v.s-m.s0)<.01&&Math.abs(v.cx-m.home[0])<1&&Math.abs(v.cy-m.home[1])<1;}
+  if(b)b.disabled=v.s<=1.001&&!m.opt.up;if(i)i.disabled=v.s>=m.max-.001&&!(m.opt.deeper&&m.svg.querySelector('[data-deep]'));if(h)h.disabled=Math.abs(v.s-m.s0)<.01&&Math.abs(v.cx-m.home[0])<1&&Math.abs(v.cy-m.home[1])<1;}
  VIEWS.set(m.key,{s:v.s,cx:v.cx,cy:v.cy});
 }
 const pt=(m,x,y)=>{const r=m.svg.getBoundingClientRect(),vb=m.svg.viewBox.baseVal;return {x:vb.x+(x-r.left)/m.k,y:vb.y+(y-r.top)/m.k};};
+// spinta oltre il limite: f > 1 al massimo dello zoom, f < 1 al minimo
+function oltre(m,f,p){
+ const now=performance.now(),dir=f>1?1:-1;
+ if(!m.sp||now-m.sp.t>600||m.sp.dir!==dir)m.sp={k:1,dir,t:now};
+ m.sp.k*=f;m.sp.t=now;
+ if(dir>0&&m.sp.k>=PUSH){m.sp=null;giu(m,p);}else if(dir<0&&m.sp.k<=1/PUSH){m.sp=null;su(m);}
+}
+// il corpo celeste [data-deep] più vicino al punto p (unità del disegno) fra quelli che si vedono; null se nessuno
+function vicino(m,p){
+ const R=m.svg.getBoundingClientRect(),q={x:R.left+(p.x-m.svg.viewBox.baseVal.x)*m.k,y:R.top+(p.y-m.svg.viewBox.baseVal.y)*m.k};let best=null,bd=1e9;
+ for(const a of m.svg.querySelectorAll('[data-deep]:not([aria-current])')){ // il satellite già aperto no: si va ai suoi passi
+  if(getComputedStyle(a).visibility==='hidden'||getComputedStyle(a.closest('.zp')||a).opacity==='0')continue;
+  const r=a.getBoundingClientRect();if(!r.width||r.right<R.left||r.left>R.right||r.bottom<R.top||r.top>R.bottom)continue;
+  const d=Math.hypot(r.left+r.width/2-q.x,r.top+r.height/2-q.y)-(+a.dataset.deep||0);if(d<bd){bd=d;best=a;}}
+ return best;
+}
+function giu(m,p){if(m.busy||!m.opt.deeper)return;const a=vicino(m,p);if(!a)return;m.busy=true;m.opt.deeper(a);}
+function su(m){if(m.busy||!m.opt.up)return;m.busy=true;m.opt.up();}
 function zoomAt(m,f,p){
- const v=m.v,s=Math.min(m.max,Math.max(1,v.s*f));if(s===v.s)return;
+ const v=m.v;
+ if((f>1&&v.s>=m.max-.001)||(f<1&&v.s<=1.001)){oltre(m,f,p);return;}
+ const s=Math.min(m.max,Math.max(1,v.s*f));if(s===v.s)return;
  v.cx=p.x-(p.x-v.cx)*v.s/s;v.cy=p.y-(p.y-v.cy)*v.s/s;v.s=s;apply(m);
 }
 function panBy(m,dx,dy){m.v.cx-=dx/m.k;m.v.cy-=dy/m.k;apply(m);}
@@ -55,10 +81,10 @@ function dbl(m,x,y){
 }
 
 /* svg = <svg class="map"> appena disegnato; key = quale mappa; focus = [x, y] da tenere al centro all'inizio (dove si è) */
-export function wireMap(svg,key,focus){
+export function wireMap(svg,key,focus,opt={}){
  if(!svg)return;
- const vb=svg.viewBox.baseVal,m={svg,key,W:vb.width,H:vb.height,k:1};
- const b=baseOf(m);m.s0=b.s0;m.max=Math.max(MAXZ,m.s0*3);
+ const vb=svg.viewBox.baseVal,m={svg,key,W:vb.width,H:vb.height,k:1,opt};
+ const b=baseOf(m);m.s0=b.s0;m.max=Math.max(MAXZ,m.s0*(opt.maxz||3));
  m.home=focus||[m.W/2,m.H/2];
  const old=VIEWS.get(key);
  m.v=old?{...old}:{s:m.s0,cx:m.home[0],cy:m.home[1]};
@@ -104,7 +130,8 @@ export function wireMap(svg,key,focus){
   if(!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){panBy(m,-e.deltaX,0);return;}
   const d=e.deltaMode===1?e.deltaY*33:e.deltaY;zoomAt(m,Math.exp(-Math.max(-300,Math.min(300,d))*(e.ctrlKey?.01:.0022)),pt(m,e.clientX,e.clientY));},{passive:false});
  // dopo un trascinamento il clic non apre niente
- svg.addEventListener('click',e=>{if(performance.now()-moved<350){e.stopPropagation();e.preventDefault();}},true);
+ // (il clic fatto da opt.deeper non è «isTrusted» e passa)
+ svg.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-moved<350){e.stopPropagation();e.preventDefault();}},true);
  // Tab su un corpo celeste fuori vista (o troppo piccolo): la mappa lo porta al centro
  svg.addEventListener('focusin',e=>{
   const a=e.target.closest('a');if(!a)return;
@@ -120,14 +147,17 @@ export function wireMap(svg,key,focus){
  w?.querySelector('.mapz')?.addEventListener('click',e=>{
   const x=e.target.closest('[data-mz]');if(!x)return;e.stopPropagation();
   const c={x:m.v.cx,y:m.v.cy},z=x.dataset.mz;
-  if(z==='home')home(m);else{const s=Math.min(m.max,Math.max(1,m.v.s*(z==='in'?1.6:1/1.6)));animTo(m,s,c.x,c.y);}
+  if(z==='home')home(m);
+  else if(z==='in'&&m.v.s>=m.max-.001)giu(m,c);   // già al massimo: si entra nel corpo celeste al centro
+  else if(z==='out'&&m.v.s<=1.001)su(m);          // si vede già tutto: si sale di livello
+  else{const s=Math.min(m.max,Math.max(1,m.v.s*(z==='in'?1.6:1/1.6)));animTo(m,s,c.x,c.y);}
  });
  // il riquadro cambia misura (rotazione, finestra): stessa vista, nuove proporzioni
  if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!svg.isConnected){ro.disconnect();return;}const nb=baseOf(m);
-  if(Math.abs(nb.s0-m.s0)>.01){const z=m.v.s/m.s0;m.s0=nb.s0;m.max=Math.max(MAXZ,m.s0*3);m.v.s=Math.min(m.max,Math.max(1,z*m.s0));}apply(m);});ro.observe(svg);}
+  if(Math.abs(nb.s0-m.s0)>.01){const z=m.v.s/m.s0;m.s0=nb.s0;m.max=Math.max(MAXZ,m.s0*(opt.maxz||3));m.v.s=Math.min(m.max,Math.max(1,z*m.s0));}apply(m);});ro.observe(svg);}
 }
 // pulsanti dello zoom (dentro il riquadro della mappa)
-export const zoomBar=()=>`<div class="mapz" role="group" aria-label="Zoom della mappa"><button type="button" data-mz="in" aria-label="Ingrandisci">+</button><button type="button" data-mz="out" aria-label="Rimpicciolisci">−</button><button type="button" data-mz="home" aria-label="Torna alla vista iniziale">⟲</button></div>`;
+export const zoomBar=()=>`<div class="mapz" role="group" aria-label="Zoom della mappa"><button type="button" data-mz="in" aria-label="Ingrandisci (al massimo entra nel corpo celeste al centro)">+</button><button type="button" data-mz="out" aria-label="Rimpicciolisci (con tutto in vista sale di livello)">−</button><button type="button" data-mz="home" aria-label="Torna alla vista iniziale">⟲</button></div>`;
 // dimentica le viste (per le prove)
 export function resetViews(){VIEWS.clear();}
 export const forgetMap=k=>{VIEWS.delete(k);};

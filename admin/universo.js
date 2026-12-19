@@ -6,9 +6,11 @@
    Struttura (🧭) resta il laboratorio: si creano galassie, sistemi, pianeti, satelliti e attività. Solo per gli amministratori. */
 import {loadStruttura,sxPronta,sxErr,bozzaCat,catEditHtml,catalogoHtml,galassie,galassiaCard} from './struttura.js';
 import {loadOfferta,offertaDi,offertaHtml} from './offerta.js';
+import {ammassiSvg} from '../js/mappa-disegno.js';
+import {wireMap,zoomBar,forgetMap} from '../js/mapnav.js';
 let H=null; // {V, esc, render, status, say, go(tab), N}
 export const initUniverso=h=>{H=h;};
-const U=()=>H.V.uv||(H.V.uv={enti:null,err:''});
+const U=()=>H.V.uv||(H.V.uv={enti:null,err:'',vista:(()=>{try{return localStorage.getItem('dextera-universo-vista')||'elenco';}catch{return 'elenco';}})()});
 const missing=e=>/PGRST202|Could not find the function|schema cache/i.test(((e&&e.message)||'')+' '+((e&&e.code)||''));
 
 export async function loadUniverso(){
@@ -106,14 +108,15 @@ export function universoHtml(){
  const T='<h2 id="uv-t">🌌 Universo</h2>';
  if(V.sx?.err)return `<div class="box">${T}<p class="msg err">${esc(sxErr())}</p></div>`;
  if(!sxPronta()||u.enti==null)return `<div class="box">${T}<p class="mut">Carico…</p></div>`;
- const b=bozzaCat();
+ const b=bozzaCat(),mp=u.vista==='mappa';
  return `<div class="box" aria-labelledby="uv-t">${T}
+  <div class="seg" role="group" aria-label="Come vedere l'universo"><button data-a="ugvis" data-v="elenco" aria-pressed="${!mp}">≡ Elenco</button><button data-a="ugvis" data-v="mappa" aria-pressed="${mp}">🌌 Mappa</button></div>
   <p class="small mut">Che cosa si offre e a chi: le galassie dell'app di Dextera e quelle di ogni ente. Le galassie si creano e si riempiono in 🧭 Struttura.</p>
   ${b.n?`<p><b>${b.n} ${b.n===1?'modifica':'modifiche'}</b> alle galassie di Dextera da pubblicare.${b.tot>b.n?` <span class="small mut">«Pubblica» porta anche le altre ${b.tot-b.n} modifiche della bozza di Struttura.</span>`:''}</p>
    ${b.err?'<p class="msg err">Nella bozza ci sono errori: correggili in 🧭 Struttura prima di pubblicare.</p>':''}
    <div class="row"><button class="btn acc" data-a="sxpub"${b.err?' disabled':''}>Pubblica…</button></div>`:'<p class="small">Le galassie di Dextera sono come nella versione pubblicata.</p>'}</div>
  ${catEditHtml()}
- <div class="box" aria-labelledby="uvd-t"><h2 id="uvd-t">🪐 Dextera · app madre</h2>
+ ${mp?mappaHtml():`<div class="box" aria-labelledby="uvd-t"><h2 id="uvd-t">🪐 Dextera · app madre</h2>
   <p class="small mut">Chi apre Dextera (alefiumi.github.io/dextera) vede in «Cosa studi?» le galassie visibili a tutti, quelle riservate se ne fa parte, e la vetrina. Valgono dopo «Pubblica».</p>
   ${catalogoHtml({enti:entiPer(),dex:!!V.super,senza:x=>!!x.ente,dai:(u.enti||[]).length>0,extra:x=>u.dai===x.id?daiHtml(x):''})}
   ${galassie().some(x=>x.ente)?`<p class="small mut">Le galassie degli enti (${galassie().filter(x=>x.ente).map(x=>esc(x.nome)).join(', ')}) sono nei riquadri dei loro enti, qui sotto; «In Dextera…» decide se e come si offrono anche nell'app madre.</p>`:''}</div>
@@ -122,7 +125,56 @@ export function universoHtml(){
   ${u.err?`<p class="msg err">${esc(u.err)}</p>`:''}${u.senzaOfferta?'<p class="msg">Sul server manca il file 20270119090000_dextera_enti_offerta.sql: il menu «A chi si offre» delle galassie degli enti arriva dopo averlo applicato.</p>':''}${u.senzaVista?'<p class="msg">Sul server manca il file 20270118090000_dextera_enti_vetrina.sql: si vedono solo le galassie comprate.</p>':''}
   <div class="row"><button class="btn" data-a="ugnew">＋ Nuovo ente</button></div>
   ${(u.enti||[]).length?'':'<p class="mut">Nessun ente.</p>'}</div>
- ${(u.enti||[]).map(enteBox).join('')}`;
+ ${(u.enti||[]).map(enteBox).join('')}`}`;
+}
+/* ---------- U3 (v0.260.0): l'universo ad ammassi ----------
+   Un ammasso per Dextera (le galassie del catalogo che non sono di un ente) e uno per ogni ente non archiviato (le sue galassie, più
+   quelle di Dextera che offre: comprate, gratuite, aggiunte). Toccando una galassia il pannello dice a chi si offre e quali enti la
+   usano, con «🪄 Apri nell'editor delle galassie»; toccando il nome di un ammasso, i dati dell'ente. Le scelte restano quelle dell'elenco. */
+function ammassi(){
+ const u=U(),cat=galassie(),dx={id:'dextera',nome:'Dextera',ic:'🪐',galassie:[]};
+ const segni=x=>[x.riservato?'🔒':'',x.vetrina?'🛍':'',x.modello?'📐':'',x.solo_enti?'🏢':''].join('');
+ const tagDx=x=>[x.modello?'modello per gli enti':x.nascosto?'nascosta':'visibile',x.riservato?'riservata':'',x.solo_enti?'solo negli enti':'',x.vetrina?'in vetrina':''].filter(Boolean).join(', ');
+ for(const x of cat)if(!x.ente)dx.galassie.push({id:x.id,nome:x.nome,nascosta:!!x.nascosto,segni:segni(x),etichetta:tagDx(x)});
+ const M=entiPer(),L=[dx];
+ for(const e of u.enti||[]){if(e.archiviato)continue;
+  const ids=new Set(cat.filter(x=>x.ente===e.id).map(x=>x.id));for(const [g,l] of Object.entries(M))if(l.some(z=>z.id===e.id))ids.add(g);
+  L.push({id:'e:'+e.id,nome:e.nome,ic:'🏢',ente:e.id,galassie:[...ids].map(g=>{const x=cat.find(c=>c.id===g),come=(M[g]||[]).find(z=>z.id===e.id)?.come||'sua';
+   return {id:g,nome:x?.nome||gn(g),nascosta:/nascosta/.test(come),tratteggio:x&&!x.ente,segni:/vetrina/.test(come)?'🛍':'',etichetta:come};})});}
+ return L;
+}
+function mappaHtml(){
+ const esc=H.esc,u=U(),A=ammassi(),asp=matchMedia('(min-width:1100px)').matches?.9:matchMedia('(min-width:600px)').matches?1.1:.62;
+ return `<div class="box" aria-labelledby="uvm-t"><h2 id="uvm-t">🌌 Mappa dell'universo</h2>
+  <p class="small mut">Un ammasso per Dextera e uno per ogni ente, con dentro le sue galassie. Bordo tratteggiato = galassia di Dextera offerta dall'ente; più chiara = nascosta; 🔒 riservata, 🛍 in vetrina, 📐 modello per gli enti, 🏢 solo negli enti. Tocca una galassia o il nome di un ammasso.</p>
+  ${u.err?`<p class="msg err">${esc(u.err)}</p>`:''}
+  <div class="edcols"><div class="mapw edmap uvw">${ammassiSvg(A,{sel:u.msel||'',asp})}<div class="mapbar"><p class="maph" aria-hidden="true">Trascina per spostarti, pizzica o usa + − per lo zoom.</p>${zoomBar()}</div></div>
+  ${pannelloUni(A)}</div></div>`;
+}
+function pannelloUni(A){
+ const esc=H.esc,u=U(),sel=u.msel||'';
+ if(!sel)return `<div class="box edpan" aria-labelledby="uvp-t"><h3 id="uvp-t" tabindex="-1">Dettaglio</h3><p class="mut">Tocca una galassia o il nome di un ammasso: qui vedi a chi si offre e lo apri nell'editor.</p></div>`;
+ // id: 'a:<ammasso>' o 'g:<ammasso>:<galassia>'; l'ammasso è 'dextera' o 'e:<ente>'
+ const k=sel[0],rest=sel.slice(2),am=k==='a'?rest:rest.startsWith('e:')?rest.split(':').slice(0,2).join(':'):rest.split(':')[0],g=k==='g'?rest.slice(am.length+1):'';
+ const a=A.find(x=>x.id===am);if(!a){u.msel='';return pannelloUni(A);}
+ const e=a.ente?(u.enti||[]).find(x=>x.id===a.ente):null;
+ if(k==='a')return `<div class="box edpan" aria-labelledby="uvp-t"><p class="edk">Ammasso</p><h3 id="uvp-t" tabindex="-1">${esc((a.ic||'')+' '+a.nome)}</h3>
+  <dl class="eddl"><dt>Galassie</dt><dd>${a.galassie.length}</dd>${e?`<dt>Id</dt><dd><code>${esc(e.id)}</code></dd>${e.dominio?`<dt>Dominio</dt><dd><code>${esc(e.dominio)}</code></dd>`:''}${e.usati!=null?`<dt>Posti</dt><dd>${H.N(e.usati)}${e.posti?' / '+H.N(e.posti):''}</dd>`:''}`:''}</dl>
+  ${a.galassie.length?`<section class="edbl"><h4>Galassie</h4><ul class="edfigli">${a.galassie.map(x=>`<li><button type="button" class="edfig" data-a="ugmsel" data-id="g:${esc(a.id)}:${esc(x.id)}"><span class="edbi" aria-hidden="true">🌀</span><span class="edbt"><b>${esc(x.nome)}</b><span class="small mut">${esc(x.etichetta||'')}</span></span><span class="edgo" aria-hidden="true">›</span></button></li>`).join('')}</ul></section>`:''}
+  <div class="edgrp"><div class="edgb">${e?`<button class="btn" data-a="ugente" data-id="${esc(e.id)}">Scheda dell'ente →</button><button class="btn" data-a="ugvista" data-id="${esc(e.id)}">🌐 A chi si offre →</button>`:`<button class="btn" data-a="ugmnew">＋ Galassia nuova in Struttura</button>`}</div></div></div>`;
+ const x=galassie().find(c=>c.id===g),usi=(entiPer()[g]||[]);
+ return `<div class="box edpan" aria-labelledby="uvp-t"><p class="edk">Galassia <span class="small mut">(percorso)</span></p><h3 id="uvp-t" tabindex="-1">${esc(x?.nome||gn(g))}</h3>
+  <dl class="eddl"><dt>Id</dt><dd><code>${esc(g)}</code></dd><dt>Di chi è</dt><dd>${x?.ente?esc('Dell\'ente '+((u.enti||[]).find(z=>z.id===x.ente)?.nome||x.ente)):'Di Dextera'}</dd>
+   ${x&&!x.ente?`<dt>In Dextera</dt><dd>${esc([x.modello?'modello per gli enti':x.nascosto?'nascosta':'visibile a tutti',x.riservato?'riservata':'',x.solo_enti?'solo negli enti':'',x.vetrina?'in vetrina':''].filter(Boolean).join(', '))}</dd>`:''}
+   ${e?`<dt>In ${esc(e.nome)}</dt><dd>${esc(a.galassie.find(z=>z.id===g)?.etichetta||'')}</dd>`:''}
+   <dt>Enti che la usano</dt><dd>${usi.length?`<ul>${usi.map(z=>`<li>${esc(z.nome)} <span class="small mut">· ${esc(z.come)}</span></li>`).join('')}</ul>`:'nessuno'}</dd></dl>
+  <div class="edgrp"><p class="edgl">Apri</p><div class="edgb"><button class="btn acc" data-a="ugmed" data-id="${esc(g)}">🪄 Apri nell'editor delle galassie</button><button class="btn" data-a="ugstr" data-id="${esc(g)}">🧭 Contenuti in Struttura</button></div></div>
+  <div class="edgrp"><p class="edgl">A chi si offre</p><div class="edgb">${x&&!x.ente||x?.ente?`<button class="btn" data-a="sxcedit" data-dove="uni" data-id="${esc(g)}">${x?.ente?'In Dextera…':'A chi si offre in Dextera…'}</button>`:''}${e?`<button class="btn" data-a="ugvista" data-id="${esc(e.id)}">🌐 In ${esc(e.nome)} →</button>`:''}</div></div></div>`;
+}
+export function universoDopo(){
+ const m=document.querySelector('.uvw .map');if(!m)return;
+ wireMap(m,'uv:'+(matchMedia('(min-width:900px)').matches?'l':'s'));
+ m.closest('.mapw')?.classList.toggle('fit',m.viewBox.baseVal.height<=m.getBoundingClientRect().height+1);
 }
 
 export async function universoClick(a,b){
@@ -141,4 +193,9 @@ export async function universoClick(a,b){
  if(a==='ugdai'){U().dai=U().dai===id?null:id;H.render();document.getElementById('ugdai-t')?.focus();return;}
  if(a==='ugdaichiudi'){const g=U().dai;U().dai=null;H.render();document.querySelector(`[data-gal="${CSS.escape(g||'')}"] [data-a=ugdai]`)?.focus();return;}
  if(a==='ugdex'){await H.go('dex',{...L,scope:b.dataset.v});return;}
+ if(a==='ugvis'){U().vista=b.dataset.v;try{localStorage.setItem('dextera-universo-vista',U().vista);}catch{}H.render();document.querySelector(`[data-a=ugvis][data-v=${U().vista}]`)?.focus();return;}
+ if(a==='ugmsel'){U().msel=id;H.render();setTimeout(()=>document.getElementById('uvp-t')?.focus(),0);return;}
+ if(a==='ugmed'){const e=V.ed||(V.ed={gal:'',lvl:'galassia',c:'',p:'',s:'',mode:'mappa',sel:''});Object.assign(e,{gal:id,lvl:'galassia',c:'',p:'',s:'',sel:''});await H.go('ed',L);return;}
+ if(a==='ugmapda'){const u=U(),x=galassie().find(c=>c.id===id);u.vista='mappa';u.msel=id?`g:${x?.ente?'e:'+x.ente:'dextera'}:${id}`:'';await H.go('uni',L);setTimeout(()=>document.getElementById('uvp-t')?.focus(),50);return;}
+ if(a==='ugmnew'){if(V.sx&&!V.sx.err){V.sx.sel='uni';V.sx.edit=null;}await H.go('str',{...L,dove:'#pan .tabs'});return;}
 }

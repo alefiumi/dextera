@@ -120,7 +120,8 @@ function briciole(){
  if(e.lvl!=='galassia'&&C)it.push(['sistema',C.id,C.nome]);
  if((e.lvl==='pianeta'||e.lvl==='satellite')&&pl)it.push(['pianeta',pl.id,pl.nome]);
  if(e.lvl==='satellite'&&sat)it.push(['satellite',sat.id,sat.nome]);
- return `<nav class="edcr" aria-label="Dove sei nella galassia"><ol>${it.map(([l,id,n],i)=>`<li>${i===it.length-1?`<span aria-current="page">${esc(n)}</span>`:`<button type="button" class="lnk" data-a="gxlvl" data-v="${l}" data-id="${esc(id)}">${esc(n)}</button>`}</li>`).join('')}</ol></nav>`;
+ const uni=E().modo==='dx'?`<li><button type="button" class="lnk" data-a="ugmapda" data-id="${esc(e.gal)}">🌌 Universo</button></li>`:'';
+ return `<nav class="edcr" aria-label="Dove sei nella galassia"><ol>${uni}${it.map(([l,id,n],i)=>`<li>${i===it.length-1?`<span aria-current="page">${esc(n)}</span>`:`<button type="button" class="lnk" data-a="gxlvl" data-v="${l}" data-id="${esc(id)}">${esc(n)}</button>`}</li>`).join('')}</ol></nav>`;
 }
 function mappa(){
  const e=E(),C=D.corso();

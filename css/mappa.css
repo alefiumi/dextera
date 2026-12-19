@@ -44,3 +44,11 @@
 .map .umark.ucur circle{fill:#1e1b4b;stroke:#fff;stroke-width:2}
 .map .umark text{pointer-events:none}
 .map text.calk{font-size:15px;pointer-events:none}
+/* v0.260.0: universo ad ammassi (ammassiSvg in mappa-disegno.js) */
+.uvmap .uvneb{pointer-events:none}.uvmap .uvring{fill:none;stroke:#c7d2fe;stroke-opacity:.35;stroke-width:1.5;stroke-dasharray:6 6}.uvmap .uvring.on{stroke:#fde047;stroke-opacity:1;stroke-width:2.5;stroke-dasharray:none}
+.uvmap .uval{fill:#f8fafc;font:700 22px system-ui,sans-serif}.uvmap .uvan{fill:#cbd5e1;font:500 14px system-ui,sans-serif}
+.uvmap .uvgl{fill:#e2e8f0;font:600 14px system-ui,sans-serif}.uvmap .uvseg{font:16px system-ui,sans-serif}
+.uvmap .uvhit{fill:transparent}.uvmap .uvcomp{fill:none;stroke:#e2e8f0;stroke-opacity:.7;stroke-width:1.5;stroke-dasharray:3 4}
+.uvmap .uvsel{fill:none;stroke:#fde047;stroke-width:3}.uvmap .uvg.off{opacity:.5}
+.uvmap a:focus-visible .uvhit{stroke:#fde047;stroke-width:3}.uvmap a:focus-visible .uval{text-decoration:underline}
+.uvmap a:hover .uvgl{fill:#fff;text-decoration:underline}

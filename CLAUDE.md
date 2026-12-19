@@ -2896,6 +2896,16 @@ computer; Universo da vedere anche come mappa con gli ammassi di galassie (Dexte
   dell'editor più basso. Il menu laterale che nelle schermate «scendeva» non è un difetto: è fermo in alto (sticky) e la schermata intera lo
   mostra alla posizione dello scorrimento. Prova `u2/foto.mjs` (Chrome, 13, con le schermate a 1440, 1280 e 375 px); rilanciate U1, E1–E6,
   T1–T9.
+- **U3 (v0.260.0, niente SQL): universo ad ammassi.** 🌌 Universo ha l'interruttore «≡ Elenco | 🌌 Mappa» (scelta in
+  `dextera-universo-vista`). La mappa (`ammassiSvg()` in `js/mappa-disegno.js`, stile `.uvmap` in `css/mappa.css`: pronta anche per l'app,
+  non legge lo stato del giocatore) mostra un ammasso per Dextera (galassie del catalogo senza `ente`) e uno per ogni ente non archiviato
+  (le sue galassie più quelle di Dextera che offre, da `entiPer()`: bordo tratteggiato), con segni 🔒 riservata, 🛍 vetrina, 📐 modello,
+  🏢 solo negli enti e le nascoste più chiare; colonne scelte perché il disegno abbia le proporzioni del riquadro; zoom e pizzico con
+  `js/mapnav.js` (`universoDopo()` dopo il disegno). Toccando una galassia (`ugmsel`, id `g:<ammasso>:<galassia>`) il pannello dice di chi
+  è, a chi si offre in Dextera e nell'ente, quali enti la usano, con «🪄 Apri nell'editor delle galassie» (`ugmed`), «🧭 Contenuti in
+  Struttura» e «A chi si offre…»; toccando il nome di un ammasso (`a:<ammasso>`) i dati dell'ente e le sue galassie. Nell'editor, modo
+  «dx», le briciole partono da «🌌 Universo» (`ugmapda`), che torna alla mappa con la galassia scelta. Prova `u3/universo.mjs` (Chrome, 17,
+  con due enti finti); `e1/identita.mjs`: mappa dell'app identica; rilanciate U1, U2, E1–E6, T1–T9.
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

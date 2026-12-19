@@ -19,7 +19,7 @@ import {initSegr,SEGR_HINT,loadAnag,anagHtml,anagSubmit,impHtml,segrChange,segrC
 import {initDoc,loadDoc,loadAtt,docHtml,attHtml,docClick,docSubmit,docInput,loadUserDoc,userDocHtml} from './documenti.js';
 import {setRuoliPersonali} from './enti-ruoli.js'; // v0.209.0
 import {initEnti,loadEnti,openEnte,entiHtml,entiClick,entiSubmit,entiStaffMiei,entiChange,enteMenu} from './enti.js';
-import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit} from './universo.js';
+import {initUniverso,loadUniverso,universoHtml,universoClick,universoSubmit,universoDopo} from './universo.js';
 import {initOfferta} from './offerta.js';
 import {initCalendario,loadCalendario,calendarioHtml,calendarioChange,calendarioClick,calendarioSubmit,isCalForm} from './calendario.js'; // v0.227.0
 import {initReel,loadReel,reelHtml,reelChange,reelClick,reelSubmit,isReelForm} from './reel.js'; // v0.232.0
@@ -245,7 +245,7 @@ const pName=id=>id==='tutto'?'Tutto':V.percorsi[id]||id;
 function render(){
  // i riquadri che arrivano dopo (accesso, accessi ai contenuti…) ridisegnano la pagina: il fuoco torna dove era
  const ae=document.activeElement,fid=ae&&ae!==document.body&&$('vista').contains(ae)?ae.id:'',h2=!fid&&ae&&ae.tagName==='H2'&&$('pan')?.querySelector('h2')===ae;
- draw();if(V.tab==='ed')editorDopo(); // v0.242.0: navigazione della mappa dell'editor
+ draw();if(V.tab==='ed')editorDopo();if(V.tab==='uni')universoDopo(); // v0.242.0: navigazione della mappa dell'editor
  if(h2){const h=$('pan')?.querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true});}return;}
  if(fid&&(!document.activeElement||document.activeElement===document.body)){const e=$(fid);if(e){if(!e.hasAttribute('tabindex')&&e.tabIndex<0)e.tabIndex=-1;e.focus({preventScroll:true});}}
 }

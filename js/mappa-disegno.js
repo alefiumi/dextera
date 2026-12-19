@@ -227,3 +227,33 @@ export function planetSvg(pl,g,selSat){
  return `${svgOpen(H,'Pianeta '+pl.nome,W)}${galaxy(W,H,hash(pl.id),cx,cy)}<g class="enter">${rings.map(([R,k])=>ell(cx,cy,R*EX,R*k*EY,t)).join('')}${links.join('')}
   ${planetBody(pl,cx,cy,44)}${svgText(cx,cy+5-8*(lines(pl.nome,12).length-1),pl.nome,'lab in',12,16)}${bodies}</g></svg>`;
 }
+
+/* ---------- U3 (v0.260.0): l'universo ad ammassi di galassie ----------
+   Per il gestionale (🌌 Universo → Mappa), pensato anche per l'app un giorno: ogni ammasso è un gruppo di galassie (Dextera, un ente…), ogni
+   galassia un piccolo disegno a spirale con il nome. Non legge lo stato del giocatore: riceve tutto da chi lo chiama.
+   ammassi: [{id, nome, ic, galassie:[{id, nome, nascosta, segni:'🔒🛍', tratteggio, etichetta}]}]; sel = 'a:<ammasso>' o 'g:<ammasso>:<galassia>' */
+export function ammassiSvg(ammassi,{sel='',asp=1}={}){
+ // raggio dell'ammasso dal numero di galassie; colonne scelte perché il disegno abbia le proporzioni del riquadro (asp = largo/alto)
+ const L=ammassi.map(a=>{const n=Math.max(1,a.galassie.length);return {...a,R:Math.round(92+64*Math.sqrt(n))};}),gap=40;
+ const disponi=col=>{const righe=[];for(let i=0;i<L.length;i+=col)righe.push(L.slice(i,i+col));let y=gap,maxW=0;const pos=[];
+  for(const r of righe){const h=Math.max(...r.map(a=>a.R))*2+60;let x=gap;const rw=r.reduce((t,a)=>t+a.R*2+gap,gap);
+   for(const a of r){pos.push({a,cx:x+a.R,cy:y+60+(h-60)/2});x+=a.R*2+gap;}maxW=Math.max(maxW,rw);y+=h+gap;}
+  return {pos,W:Math.max(maxW,320),H:Math.max(y,320)};};
+ let best=null;for(let c=1;c<=Math.max(1,L.length);c++){const d=disponi(c),sc=Math.min(asp/(d.W/d.H),(d.W/d.H)/asp);if(!best||sc>best.sc)best={...d,sc};}
+ // righe più corte centrate
+ const {pos,W,H}=best;const byY={};for(const p of pos)(byY[p.cy]||(byY[p.cy]=[])).push(p);
+ for(const r of Object.values(byY)){const w=r.reduce((t,p)=>t+p.a.R*2+gap,gap),dx=(W-w)/2;for(const p of r)p.cx+=dx;}
+ const pal=['#f7c948','#a78bfa','#f87171','#60a5fa','#34d399','#f472b6','#22d3ee','#fb923c','#a3e635','#cbd5e1'];
+ const spirale=(x,y,r,c,id)=>{const k=hash(id)*360;return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${k.toFixed(0)})" aria-hidden="true"><ellipse rx="${(r*1.25).toFixed(1)}" ry="${(r*.72).toFixed(1)}" fill="${c}" opacity=".16"/><path d="M0 0 C ${r*.6} ${-r*.5}, ${r*1.2} ${-r*.1}, ${r*1.15} ${r*.45} M0 0 C ${-r*.6} ${r*.5}, ${-r*1.2} ${r*.1}, ${-r*1.15} ${-r*.45}" stroke="${c}" stroke-width="${(r*.22).toFixed(1)}" fill="none" stroke-linecap="round" opacity=".85"/><circle r="${(r*.32).toFixed(1)}" fill="#fff8e1"/><circle r="${(r*.5).toFixed(1)}" fill="${c}" opacity=".35"/></g>`;};
+ const corpo=pos.map(({a,cx,cy})=>{const n=a.galassie.length,sa=sel==='a:'+a.id;
+  const gs=a.galassie.map((g,i)=>{const t=i*137.508*Math.PI/180,rr=n===1?0:a.R*.68*Math.sqrt((i+.6)/n),x=cx+rr*Math.cos(t),y=cy+rr*Math.sin(t)*.82,c=pal[Math.floor(hash(g.id)*pal.length)];
+   const on=sel===`g:${a.id}:${g.id}`;
+   return `<a href="#" class="uvg${g.nascosta?' off':''}${on?' on':''}" data-a="ugmsel" data-id="g:${esc(a.id)}:${esc(g.id)}" role="button" aria-label="Galassia ${esc(g.nome)}, ${esc(a.nome)}${g.etichetta?': '+esc(g.etichetta):''}"${on?' aria-current="true"':''}>
+    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="36" class="uvhit"/>${g.tratteggio?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="31" class="uvcomp"/>`:''}${on?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="34" class="uvsel"/>`:''}
+    ${spirale(x,y,21,c,g.id)}${svgText(x,y+44,g.nome,'uvgl',16,15)}${g.segni?`<text x="${(x+24).toFixed(1)}" y="${(y-18).toFixed(1)}" class="uvseg" aria-hidden="true">${esc(g.segni)}</text>`:''}</a>`;}).join('');
+  return `<g class="uva" data-am="${esc(a.id)}"><circle cx="${cx}" cy="${cy}" r="${a.R}" fill="url(#uvneb${Math.floor(hash(a.id)*3)})" class="uvneb"/><circle cx="${cx}" cy="${cy}" r="${a.R}" class="uvring${sa?' on':''}"/>
+   <a href="#" data-a="ugmsel" data-id="a:${esc(a.id)}" role="button" aria-label="Ammasso ${esc(a.nome)}: ${n} ${n===1?'galassia':'galassie'}"${sa?' aria-current="true"':''}><text x="${cx}" y="${cy-a.R-26}" text-anchor="middle" class="uval">${esc((a.ic||'')+' '+a.nome)}</text><text x="${cx}" y="${cy-a.R-9}" text-anchor="middle" class="uvan">${n} ${n===1?'galassia':'galassie'}</text></a>
+   ${n?gs:`<text x="${cx}" y="${cy}" text-anchor="middle" class="uvan">Nessuna galassia</text>`}</g>`;}).join('');
+ const defs=`<defs>${['#6d5dfc','#2dd4bf','#f472b6'].map((c,i)=>`<radialGradient id="uvneb${i}"><stop offset="0" stop-color="${c}" stop-opacity=".30"/><stop offset=".7" stop-color="${c}" stop-opacity=".10"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs>`;
+ return `<svg class="map uvmap" viewBox="0 0 ${W} ${H}" role="group" aria-label="Universo: ${L.length} ammassi di galassie">${defs}${stars(W,H,Math.round(W*H/2600),11)}${corpo}</svg>`;
+}

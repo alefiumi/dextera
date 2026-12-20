@@ -27,6 +27,8 @@ import {usaFonte,sym,symIcon,lines,svgText,planetBody,glowTxt,sun,shortTxt,hash,
 import {pkGet} from './pacchetti.js'; // v0.254.0: blocco «🎮 Attività» del satellite
 import {openCarosello} from './carosello.js'; // v0.229.0: «Leggi e guarda» a schede
 import {interruttori,segnaMente} from './mente.js'; // v0.274.0: «Ricostruisci a mente»
+import {scegliRitmo} from './ritmo.js'; // v0.277.0: giorni e ora di studio (senza docente)
+import {GIORNI,GIORNI_N,attiva as ritmoAttivo,prossimoPromemoria,contaSettimana,sceltaTesto,giornoSett,isoGiorno} from './ritmo-logica.js';
 import {videoInfo,refreshVideo,videoFresco} from './video.js'; // v0.231.0: video delle schede (id di YouTube dal server)
 import {reelInfo,refreshReel,reelFresco,openReel,setReelChange} from './reel.js'; // v0.232.0: reel verticali della galassia
 
@@ -197,6 +199,8 @@ export function renderPath(){
  const lz=ui.lvl==='universo'||ui.lvl==='sistema'?lezioneCard():{html:'',vicina:false};
  // v0.232.0: «🎬 Reel» nella galassia, se acceso (o per lo staff, in anteprima)
  const rc=ui.lvl==='universo'?reelCard():'';
+ // v0.277.0: giorni e ora di studio e ritmo consigliato (galassie «senza docente»), nella galassia e nel sistema
+ const rt=ui.lvl==='universo'||ui.lvl==='sistema'?ritmoCard():{html:'',prima:false};
  // pulsante Indietro: sale di un livello (nell'app installata su iPhone non c'è il tasto del browser)
  const up=ui.lvl==='satellite'?(host?['satellite',host.id]:['pianeta',curP.id]):ui.lvl==='pianeta'?['sistema']:ui.lvl==='sistema'?['universo']:null;
  // v0.187.0 (chiesto dall'autore il 16/12/2026): sul telefono le briciole erano illeggibili («U… › Apparato mu… › Arto superi…»). Ora sul
@@ -211,7 +215,7 @@ export function renderPath(){
  // (CSS .pmain>.dxtalk): la mappa non si accorcia né scende. Nel satellite tutto resta nei riquadri a destra come prima.
  const dxAsk=V.parla()&&V.modo()==='copilota',dxBlock=dexGuida({...C,nome:ui.lvl==='universo'?galNome():ui.lvl==='pianeta'?curP.nome:ui.lvl==='satellite'?sat.nome:C.nome},dxAsk)+dxHtml,dxSide=ui.lvl==='satellite';
  $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa della galassia"><div class="phead">${back}${bc}${home}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
-  <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):lz.vicina?lz.html+topHtml(g)+rc+side:topHtml(g)+lz.html+rc+side}${glossary()}</div></div>`;
+  <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):(rt.prima?rt.html:'')+(lz.vicina?lz.html+topHtml(g)+(rt.prima?'':rt.html)+rc+side:topHtml(g)+(rt.prima?'':rt.html)+lz.html+rc+side)}${glossary()}</div></div>`;
  $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);dxVisto();
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
  // v0.137.0: in sistema e pianeta la riga sta sopra la mappa (sotto, sul telefono, restava fuori schermo); nel satellite in cima ai riquadri.
@@ -536,6 +540,34 @@ async function apriReel(){
 const satsLez=n=>{const o=[];for(const c of P.corsi())for(const p of P.pianeti(c))for(const s of P.satelliti(p,c))if(+s.lezione===n)o.push(s.nome);return o;};
 const titLez=l=>l.titolo||satsLez(l.numero).join(' · ');
 const extA=(u,t,cls,tr)=>`<a class="btn ${cls||''}" href="${esc(u)}"${tr?` data-tr="${esc(tr)}"`:''} target="_blank" rel="noopener noreferrer">${t} <span aria-hidden="true">↗</span><span class="sr"> (si apre fuori dall'app)</span></a>`;
+/* v0.277.0 Livello 1 senza docente, fase 5 (docs/senza-docente/promemoria.md): solo nelle galassie con lo sblocco «avanzamento».
+   Senza scelta: «Quando studi?» (giorni e ora dei promemoria, «Non ora»); poi il ritmo consigliato (regole.json → ritmo.satelliti_settimana),
+   solo un consiglio: nessun blocco, nessuna penalità, nessun XP. */
+/**
+ * @returns {{html:string, prima:boolean}} riquadro del ritmo ('' fuori dalle galassie «senza docente» o con il ritmo spento dal
+ * gestionale); prima = va in cima (scelta non ancora fatta o in modifica)
+ */
+function ritmoCard(){
+ const rg=P.R().ritmo||{};if(!P.avanzamento()||!+(rg.acceso??1))return {html:'',prima:false};
+ const r=S.ritmo;
+ if(!r||ui.rtEd){
+  const sel=new Set(r&&!r.salta?r.giorni:[]),o=(r&&r.ora)||'18:00';
+  return {prima:true,html:`<div class="card info rtcard" aria-labelledby="rth"><div class="kick">Promemoria di studio</div><h2 id="rth">Quando studi?</h2>
+  <p class="mut">Scegli i giorni e l'ora: in quei momenti ti ricordiamo il satellite da fare. Puoi cambiarli quando vuoi.</p>
+  <fieldset class="rtg"><legend>Giorni</legend>${[1,2,3,4,5,6,7].map(g=>`<label><input type="checkbox" name="rtg" value="${g}"${sel.has(g)?' checked':''}><span aria-hidden="true">${GIORNI[g]}</span><span class="sr">${GIORNI_N[g]}</span></label>`).join('')}</fieldset>
+  <label class="rto">Ora <input type="time" id="rtora" value="${esc(o)}" step="300"></label><p class="rterr mut" role="alert"></p>
+  <div class="rtb"><button class="btn" data-p="rtok">Salva</button>${r?'<button class="btn alt" data-p="rtx">Annulla</button>':'<button class="btn alt" data-p="rtno">Non ora</button>'}</div></div>`};
+ }
+ const N=Math.max(1,+rg.satelliti_settimana||2),L=P.tuttiSat(),acc=L.filter(P.lit),k=contaSettimana(acc.map(P.accesoIl));
+ const next=L.find(s=>!P.lit(s));
+ const pr=prossimoPromemoria(r),oggi=isoGiorno(new Date()),dom=isoGiorno(new Date(Date.now()+864e5));
+ const quando=pr?(isoGiorno(pr)===oggi?'oggi':isoGiorno(pr)===dom?'domani':GIORNI_N[giornoSett(pr)]):'';
+ return {prima:false,html:`<div class="card info rtcard" aria-labelledby="rth"><div class="kick">Ritmo consigliato</div>
+  <h2 id="rth">${N} satelliti a settimana · questa settimana ${k} su ${N}</h2>${pbar(Math.min(k,N),N)}
+  <p class="mut">${!next?'Hai acceso tutti i satelliti della galassia: ottimo lavoro!':k>=N?`✓ Ritmo della settimana raggiunto. Se ti va, prosegui con «${esc(next.nome)}».`:`Prossimo: «${esc(next.nome)}». È solo un consiglio: vai al tuo passo.`}</p>
+  <p class="rtp">⏰ ${ritmoAttivo(r)?`Promemoria ${esc(sceltaTesto(r))}${quando?` · il prossimo ${quando}`:''}`:'Nessun promemoria.'}</p>
+  <button class="btn alt" data-p="rted">${ritmoAttivo(r)?'Cambia giorni e ora':'Scegli giorni e ora dei promemoria'}</button></div>`};
+}
 /**
  * @returns {{html:string, vicina:boolean}} riquadro «Prossima lezione dal vivo» (link «Collegati» solo quando lo dà il server,
  * registrazioni, «Aggiungi al calendario», elenco delle lezioni); vicina = live in corso o entro 24 ore. Vuoto senza lezioni.
@@ -896,11 +928,19 @@ export function pathClick(e){
  else if(a==='leggi'||a==='leggim'){const sat=P.satById(ui.s);keep();if(sat)apriLeggi(sat,{mente:a==='leggim'});return;}
  else if(a==='pk'){keep();window.dispatchEvent(new CustomEvent('dextera-pk',{detail:{pk:b.dataset.pk,act:b.dataset.act,sat:b.dataset.sat||null}}));return;}
  else if(a==='calr'){loadCalendario(true);return;}
+ // v0.277.0: giorni e ora di studio (senza docente); nessun XP
+ else if(a==='rtok'){const c=b.closest('.rtcard'),g=[...c.querySelectorAll('input[name=rtg]:checked')].map(x=>+x.value),o=c.querySelector('#rtora')?.value||'';
+  if(!g.length||!/^\d{2}:\d{2}$/.test(o)){const er=c.querySelector('.rterr');er.textContent=!g.length?'Scegli almeno un giorno, oppure «Non ora».':'Scegli l\'ora.';return;}
+  scegliRitmo(S,{giorni:g,ora:o});ui.rtEd=false;save();toast(`⏰ Promemoria ${sceltaTesto(S.ritmo)}.`);}
+ else if(a==='rtno'){scegliRitmo(S,null,true);ui.rtEd=false;save();toast('Va bene: puoi scegliere giorni e ora quando vuoi dal riquadro del ritmo.');}
+ else if(a==='rted'){ui.rtEd=true;}
+ else if(a==='rtx'){ui.rtEd=false;}
  else if(a==='reel'){apriReel();return;}
  else if(a==='ics'){const L=lezioniDi(P.percorsoId()),one=b.dataset.id?L.filter(l=>l.classe+':'+l.numero===b.dataset.id):L.filter(l=>fase(l)!=='finita'&&fase(l)!=='senza');if(L.length)scaricaIcs(one,galNome(),one.length===1?`lezione-${one[0].numero}.ics`:'lezioni.ics');return;}
  keep();renderPath();
  if(a==='lvl'||a==='planet'||a==='sat')$('panel').scrollTop=0;
  const f=$('panel').querySelector('.crumbs [aria-current]');f?.setAttribute('tabindex','-1');
+ if(a==='rted')$('panel').querySelector('.rtg input')?.focus();else if(a.startsWith('rt'))$('panel').querySelector('[data-p=rted]')?.focus(); // v0.277.0: il fuoco resta sul riquadro del ritmo
 }
 /**
  * @param {Object} sat satellite.

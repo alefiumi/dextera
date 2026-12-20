@@ -1019,13 +1019,21 @@ for s in SAT:
 for v in VOCI:
     testo = json.dumps(v['dati'], ensure_ascii=False)
     assert not re.search(r'P\.A\.V|Schedario Mentale|Cordua', testo), v['id']
+# «Dato da ricordare» (20/12/2026): tipo del dato per ogni quesito con «ricordare», per il campo «dato» dell'app
+# (nome, data, sigla, formula, elenco: DATO_TIPI in atlante/build/testi.py, DR_TIPI in js/percorso.js). Ogni quesito con «ricordare» deve averlo.
+DATO = {'aba.bas.15': 'sigla',
+        **{i: 'data' for i in ('aba.lis.03', 'aba.lis.10', 'aba.lis.11', 'aba.cod.14', 'aba.cod.15', 'aba.cod.16', 'aba.cod.17', 'aba.cod.18')},
+        **{i: 'elenco' for i in ('aba.lis.18', 'aba.lis.19', 'aba.lis.20', 'aba.lis.21', 'aba.rip.16')}}
+for v in VOCI:
+    if v.get('ricordare'): v['dato'] = DATO.get(v['id'], 'nome')
+assert set(DATO) <= {v['id'] for v in VOCI if v.get('ricordare')}, sorted(set(DATO) - {v['id'] for v in VOCI if v.get('ricordare')})
 OUT = {'version': 1, 'galassia': 'aba-test-docente', 'nome_galassia': 'Test di ammissione LUISS con Docente',
        'sistema': {'id': 'aba-metodo', 'nome': 'Metodo di studio e memoria', 'icona': '🧠', 'livello': 1},
        'nota': ("Contenuti del Livello 1 («Metodo di studio e memoria», offerta a parte), scritti il 18/12/2026 dalla chat principale: un satellite per "
                 "lezione live (1–10), in tre pianeti. Fonte: materiale docente delle lezioni 1–10, riscritto con parole nostre, con le correzioni "
                 "scientifiche decise il 17/12/2026 e nomi descrittivi al posto dei nomi registrati. Il test di partenza resta una prova della galassia "
                 "(qui solo richiamato); la guida all'app sta nel primo satellite del Livello 2. Tutti i quesiti sono nuovi («AI») e chiedono di capire "
-                "e applicare le tecniche. Fase 2 dei contenuti (19/12/2026, con il «Livello 1 senza docente»): nel passo 1 di ogni satellite un esempio svolto, esercizi in cui l'aiuto cala (campo «forma») e, nei satelliti su immagini e sistemi, un esempio modello con la lista di controllo; il campo «ricordare» segna i dati senza logica (nomi, date, sigle, formule, elenchi). Tutto da verificare dal docente. Dextera non è prodotta né approvata da LUISS."),
+                "e applicare le tecniche. Fase 2 dei contenuti (19/12/2026, con il «Livello 1 senza docente»): nel passo 1 di ogni satellite un esempio svolto, esercizi in cui l'aiuto cala (campo «forma») e, nei satelliti su immagini e sistemi, un esempio modello con la lista di controllo; il campo «ricordare» segna i dati senza logica e «dato» il loro tipo (nome, data, sigla, formula, elenco), che l'app usa per «Dato da ricordare». Tutto da verificare dal docente. Dextera non è prodotta né approvata da LUISS."),
        'pianeti': PIANETI, 'satelliti': SAT, 'voci': VOCI}
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'livello1.json')
 json.dump(OUT, open(p, 'w'), ensure_ascii=False, indent=1)

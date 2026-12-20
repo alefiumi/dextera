@@ -27,7 +27,7 @@
    "opzioni": {"valore": ["Un'immagine, un collegamento con ciò che sai e un'emozione", "Rileggere più volte lo stesso testo", "Studiare a lungo senza pause", "Copiare la pagina due volte"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "È la formula delle tre basi: sensi, associazioni, emozioni insieme. Rileggere e copiare lavorano solo sulle parole.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.bas.04", "sat": "aba-basi", "passo": 2, "tipo": "Le tre basi", "ordine": [1, 2, 0, 3], "ricordare": ["Canberra capitale dell'Australia"], "dati": {
+  {"id": "aba.bas.04", "sat": "aba-basi", "passo": 2, "tipo": "Le tre basi", "ordine": [1, 2, 0, 3], "ricordare": ["Canberra capitale dell'Australia"], "dato": "nome", "dati": {
    "domanda": {"valore": "Per ricordare che la capitale dell'Australia è Canberra, quale strategia usa tutte e tre le basi?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Immaginare un canguro che entra in una «camera» (Canberra suona simile) e ci trova una festa a sorpresa che lo fa saltare dalla gioia", "Ripetere «Australia, Canberra» finché non la sai", "Scriverla venti volte sul quaderno", "Leggere la voce dell'enciclopedia"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Il canguro è l'immagine dell'Australia (sensi), la camera viene dal suono di Canberra (associazione), la festa a sorpresa aggiunge l'emozione.", "fonte": "AI", "stato": "da verificare"}
@@ -59,7 +59,7 @@
    "spiegazione": {"valore": "I numeri precisi sulla capacità del cervello non hanno basi solide; il «10%» è un mito. Il limite pratico è l'organizzazione, non lo spazio.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Fidarsi di un numero preciso solo perché suona scientifico.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.bas.10", "sat": "aba-basi", "passo": 3, "tipo": "Le tre basi", "ordine": [1, 2, 0, 3], "ricordare": ["mitocondrio"], "dati": {
+  {"id": "aba.bas.10", "sat": "aba-basi", "passo": 3, "tipo": "Le tre basi", "ordine": [1, 2, 0, 3], "ricordare": ["mitocondrio"], "dato": "nome", "dati": {
    "domanda": {"valore": "Devi ricordare il termine «mitocondrio», la parte della cellula che produce energia. Quale immagine è più utile?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Un eroe di un mito greco che porta batterie cariche in un condominio per accendere tutte le luci", "La parola scritta in rosso", "La definizione ripetuta a voce alta", "Una cellula qualsiasi, senza dettagli"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Il suono dà l'immagine (mito + condominio) e l'azione ricorda la funzione (portare energia). Sensi, associazione e un tocco di assurdo.", "fonte": "AI", "stato": "da verificare"}
@@ -355,12 +355,12 @@
    "spiegazione": {"valore": "Passo 1: la mela agisce sull'ombrello (lo apre).\nPasso 2: dimensioni fuori misura e movimento (vola via).\nPasso 3: l'emozione (rincorrerla ridendo). Il colore in comune è un legame debole e fermo.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Accontentarsi di un legame logico o di un colore in comune.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.sce.03", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "ordine": [1, 2, 0, 3], "origine": "Lezione 6, slide 16–17", "ricordare": ["Gronchi"], "dati": {
+  {"id": "aba.sce.03", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "ordine": [1, 2, 0, 3], "origine": "Lezione 6, slide 16–17", "ricordare": ["Gronchi"], "dato": "nome", "dati": {
    "domanda": {"valore": "Devi ricordare il cognome «Gronchi». Che cosa fai?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Cerchi nel suono una parola con un'immagine, «granchio», e immagini un granchio", "Ripeti le lettere G-R-O-N-C-H-I", "Cerchi che cosa significa il cognome", "Lo scrivi dieci volte"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Passo 1: il cognome non ha un'immagine propria.\nPasso 2: si lavora sul suono, non sul significato.\nPasso 3: «granchio» è quasi uguale e si vede subito.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.sce.04", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "origine": "Lezione 6, slide 18", "ricordare": ["Kanchenjunga"], "dati": {
+  {"id": "aba.sce.04", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "origine": "Lezione 6, slide 18", "ricordare": ["Kanchenjunga"], "dato": "nome", "dati": {
    "domanda": {"valore": "Devi ricordare «Kanchenjunga», una delle montagne più alte del mondo. Come lo trasformi in immagine?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Lo dividi in suoni noti: «cancello» + «ninja», e immagini un ninja che salta un cancello in cima a una montagna", "Lo leggi lettera per lettera", "Pensi a una montagna qualsiasi", "Cerchi la traduzione del nome"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Le parole lunghe si spezzano in pezzi che suonano come parole note; poi i pezzi si collegano in una scena. La montagna ricorda che cos'è.", "fonte": "AI", "stato": "da verificare"}
@@ -380,7 +380,7 @@
    "opzioni": {"valore": ["Tua zia Lucia con un cappello di paglia enorme che le cade sugli occhi", "Una donna con un cappello", "Una persona qualsiasi", "Un cappello"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Una persona precisa che conosci e un dettaglio fuori misura in azione.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.sce.08", "sat": "aba-assurdo", "passo": 2, "tipo": "Scene assurde", "ordine": [1, 0, 2, 3], "ricordare": ["Mesopotamia"], "dati": {
+  {"id": "aba.sce.08", "sat": "aba-assurdo", "passo": 2, "tipo": "Scene assurde", "ordine": [1, 0, 2, 3], "ricordare": ["Mesopotamia"], "dato": "nome", "dati": {
    "domanda": {"valore": "Devi ricordare «Mesopotamia», la regione tra due fiumi. Quale immagine parte bene dal suono?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["«Mezzo» + «potami»: mezzo ippopotamo che nuota tra due fiumi", "Un deserto qualsiasi", "La parola scritta su una cartina", "Un fiume"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Il suono dà l'immagine e l'azione ricorda anche il significato (tra due fiumi).", "fonte": "AI", "stato": "da verificare"}
@@ -390,7 +390,7 @@
    "opzioni": {"valore": ["Una pera gigante che si arrampica sulla piramide e la fa crollare a forza di saltare", "Una pera vicino a una piramide", "Una piramide a forma di pera", "Pensare a un viaggio in Egitto"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "La pera agisce sulla piramide, con dimensioni fuori misura ed effetto spettacolare.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.sce.10", "sat": "aba-assurdo", "passo": 2, "tipo": "Scene assurde", "ordine": [1, 0, 2, 3], "ricordare": ["Pascoli"], "dati": {
+  {"id": "aba.sce.10", "sat": "aba-assurdo", "passo": 2, "tipo": "Scene assurde", "ordine": [1, 0, 2, 3], "ricordare": ["Pascoli"], "dato": "nome", "dati": {
    "domanda": {"valore": "Devi ricordare il cognome «Pascoli». Quale immagine nasce dal suono?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Un pascolo pieno di pecore", "Un poeta qualsiasi", "Una penna", "Un libro di poesie"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Il cognome suona come «pascoli»: un'immagine pronta.", "fonte": "AI", "stato": "da verificare"}
@@ -400,7 +400,7 @@
    "opzioni": {"valore": ["Perché un'interazione crea un collegamento: quando ne ricordi una, torna anche l'altra", "Perché così la scena è più breve", "Perché è più facile disegnarla", "Non è importante"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Due immagini solo vicine restano separate; se una agisce sull'altra, diventano un'unica scena.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.sce.12", "sat": "aba-assurdo", "passo": 3, "tipo": "Scene assurde", "ordine": [1, 2, 0, 3], "ricordare": ["Termopili"], "dati": {
+  {"id": "aba.sce.12", "sat": "aba-assurdo", "passo": 3, "tipo": "Scene assurde", "ordine": [1, 2, 0, 3], "ricordare": ["Termopili"], "dato": "nome", "dati": {
    "domanda": {"valore": "Devi ricordare «Termopili». Quale immagine parte dal suono?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["«Termo» + «pile»: un termosifone fatto di pile che scalda dei soldati infreddoliti", "Un campo di battaglia qualsiasi", "La parola su un libro di storia", "Un soldato"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Spezzare la parola in pezzi con un'immagine e unirli in un'azione.", "fonte": "AI", "stato": "da verificare"}
@@ -580,7 +580,7 @@
    "opzioni": {"valore": ["Richiamare l'immagine del 5 (il leone) e collegarla con una scena all'elemento", "Collegarlo all'elemento in quarta posizione", "Ripetere la lista dall'inizio", "Scriverlo cinque volte"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Ogni posizione ha la sua immagine fissa: si parte da quella. Collegare all'elemento precedente crea una catena fragile.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.lis.03", "sat": "aba-liste", "passo": 1, "tipo": "Liste e mappe", "ordine": [1, 0, 2, 3], "origine": "Lezione 9, slide 14 (corretto: la slide dava «tassa», che con il codice vale 10)", "ricordare": ["1800"], "dati": {
+  {"id": "aba.lis.03", "sat": "aba-liste", "passo": 1, "tipo": "Liste e mappe", "ordine": [1, 0, 2, 3], "origine": "Lezione 9, slide 14 (corretto: la slide dava «tassa», che con il codice vale 10)", "ricordare": ["1800"], "dato": "data", "dati": {
    "domanda": {"valore": "Devi ricordare che un inventore è vissuto nel 1800. Come trasformi la data in immagine?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Togli gli zeri finali (il secolo è chiaro): 18 → T-F → «tuffo», e colleghi il tuffo all'inventore", "1800 → T-S → «tassa»", "Scrivi 1800 in grande", "Usi l'immagine del 10, il tasso"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Passo 1: senza gli zeri restano 1 e 8.\nPasso 2: 1 = T, 8 = F: «tuffo», che è proprio l'immagine del 18.\nPasso 3: «tassa» ha i suoni T-S, cioè 10, non 18.", "fonte": "AI", "stato": "da verificare"},
@@ -616,12 +616,12 @@
    "opzioni": {"valore": ["Ricordare in ordine le otto tappe di un processo", "Capire come si collegano le cause di un evento", "Avere una visione d'insieme di un capitolo", "Riassumere un argomento"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Quando l'ordine conta, ogni posizione ha bisogno della sua immagine.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.lis.10", "sat": "aba-liste", "passo": 2, "tipo": "Liste e mappe", "ricordare": ["1500"], "dati": {
+  {"id": "aba.lis.10", "sat": "aba-liste", "passo": 2, "tipo": "Liste e mappe", "ricordare": ["1500"], "dato": "data", "dati": {
    "domanda": {"valore": "In posizione 1 devi ricordare un personaggio vissuto nel 1500 (secolo chiaro dal contesto). Come fai?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Tè (immagine dell'1) → scena con l'immagine del personaggio → scena con la tela (immagine del 15)", "Tè → scena con il numero 1500 scritto", "Tela → tè → personaggio", "Solo il personaggio, la data non serve"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Due scene in fila: numero → personaggio → data. 15 = T-L, «tela».", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.lis.11", "sat": "aba-liste", "passo": 3, "tipo": "Liste e mappe", "ordine": [1, 2, 3, 0], "ricordare": ["1700"], "dati": {
+  {"id": "aba.lis.11", "sat": "aba-liste", "passo": 3, "tipo": "Liste e mappe", "ordine": [1, 2, 3, 0], "ricordare": ["1700"], "dato": "data", "dati": {
    "domanda": {"valore": "Quale immagine usi per l'anno 1700, se il secolo è chiaro dal contesto?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Tacco", "Tetto", "Tuffo", "Tasso"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "17 = T + CH duro: tacco. Tetto è 11, tuffo 18, tasso 10.", "fonte": "AI", "stato": "da verificare"}
@@ -646,7 +646,7 @@
    "opzioni": {"valore": ["Solo l'anno: le cause hanno una logica e si spiegano", "Le cause", "Tutto il paragrafo", "Niente: basta rileggerlo"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Le cause si capiscono e si raccontano; l'anno è un dato senza logica, da ancorare con il codice fonetico.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.lis.16", "sat": "aba-liste", "passo": 3, "tipo": "Liste e mappe", "ordine": [1, 0, 2, 3], "ricordare": ["azione revocatoria", "art. 2901 del codice civile"], "dati": {
+  {"id": "aba.lis.16", "sat": "aba-liste", "passo": 3, "tipo": "Liste e mappe", "ordine": [1, 0, 2, 3], "ricordare": ["azione revocatoria", "art. 2901 del codice civile"], "dato": "nome", "dati": {
    "domanda": {"valore": "Studi l'azione revocatoria (art. 2901 del codice civile). In che ordine procedi?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Capisci il problema che risolve, dai un'immagine al nome e al numero dell'articolo, poi la spieghi a libro chiuso", "Un'immagine per ogni parola della norma, poi la rileggi", "Impari a memoria il testo dell'articolo", "Fai subito l'immagine del numero e la capisci dopo"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Prima la comprensione, poi l'immagine solo sui dati arbitrari, poi la spiegazione con parole tue.", "fonte": "AI", "stato": "da verificare"}
@@ -737,23 +737,23 @@
    "opzioni": {"valore": ["Torni a capire il passaggio: rifai l'esempio e lo spieghi a voce, a libro chiuso", "Rendi più vivida l'immagine del nome", "Ripeti il nome dieci volte", "Passi all'argomento dopo"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Se manca un passaggio logico non serve un'immagine: serve capire di nuovo.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.bas.14", "sat": "aba-basi", "passo": 1, "tipo": "Le tre basi", "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "esempio", "ricordare": ["pillow = cuscino"], "dati": {
+  {"id": "aba.bas.14", "sat": "aba-basi", "passo": 1, "tipo": "Le tre basi", "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "esempio", "ricordare": ["pillow = cuscino"], "dato": "nome", "dati": {
    "concetto": {"valore": "Esempio svolto: ricordare che in inglese «pillow» vuol dire cuscino.\n1. Sensi: «pillow» non ha un'immagine, ma suona quasi come «pila». Immagini una pila enorme, gialla e nera.\n2. Associazione: la fai agire sul cuscino: dormi con la testa appoggiata sulla pila, al posto del cuscino.\n3. Emozione: ogni volta che ti giri, la pila ti dà una piccola scossa e ti fa sobbalzare.\n4. Controllo: chiudi gli occhi. La scena c'è? Pila → «pillow» → il cuscino.", "fonte": "AI", "stato": "da verificare"},
    "domanda": {"valore": "Nell'esempio svolto di «pillow», a che cosa serve la piccola scossa della pila?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Aggiunge l'emozione, la terza base: la sorpresa fa restare la scena", "Spiega che cosa vuol dire «pillow»", "Rende la scena più realistica", "Non serve: si potrebbe togliere senza perdere nulla"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "La pila dà l'immagine (sensi), dormirci sopra la collega al cuscino (associazione), la scossa che ti fa sobbalzare aggiunge l'emozione. Senza la scossa la scena è più debole.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.bas.15", "sat": "aba-basi", "passo": 1, "tipo": "Le tre basi", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-alto", "ricordare": ["Na = sodio"], "dati": {
+  {"id": "aba.bas.15", "sat": "aba-basi", "passo": 1, "tipo": "Le tre basi", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-alto", "ricordare": ["Na = sodio"], "dato": "sigla", "dati": {
    "domanda": {"valore": "Devi ricordare che il simbolo chimico del sodio è Na. Passo 1, sensi: un mucchio di sale da cucina che luccica (il sodio è nel sale). Passo 2, associazione: «Na» suona come «nano»: un nano che versa il sale. Manca il passo 3. Quale lo completa?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Il nano rovescia tutta la saliera nella tua minestra e tu, furioso, lo insegui intorno al tavolo", "Scrivi «Na» dieci volte sul quaderno", "Metti un secondo nano accanto al primo", "Ripeti la definizione di sodio"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Sensi e associazione ci sono già: manca l'emozione. La rabbia per la minestra rovinata e l'inseguimento la danno; un secondo nano fermo non aggiunge nulla.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.bas.16", "sat": "aba-basi", "passo": 1, "tipo": "Le tre basi", "ordine": [1, 2, 3, 0], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-medio", "ricordare": ["re Giovanni Senzaterra", "Magna Carta"], "dati": {
+  {"id": "aba.bas.16", "sat": "aba-basi", "passo": 1, "tipo": "Le tre basi", "ordine": [1, 2, 3, 0], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-medio", "ricordare": ["re Giovanni Senzaterra", "Magna Carta"], "dato": "nome", "dati": {
    "domanda": {"valore": "Devi ricordare che la Magna Carta del 1215 fu concessa da re Giovanni, detto Senzaterra. Passo 1, sensi: un foglio di carta gigantesco (Magna = grande). Continua tu: quale scena aggiunge bene associazione ed emozione?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Re Giovanni, che non ha terra sotto i piedi, galleggia in mezzo al mare aggrappato al foglio gigante, terrorizzato a ogni onda", "Re Giovanni seduto a un tavolo con la carta davanti", "La parola «Senzaterra» scritta sulla carta", "Un re qualsiasi che legge un documento"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Il re agisce sulla carta (ci si aggrappa), «senza terra» diventa una scena (in mezzo al mare) e la paura delle onde dà l'emozione. La data si aggancia più avanti, con il codice fonetico.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.bas.17", "sat": "aba-basi", "passo": 1, "tipo": "Le tre basi", "ordine": [1, 2, 0, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "solo-consegna", "ricordare": ["Ottawa capitale del Canada"], "dati": {
+  {"id": "aba.bas.17", "sat": "aba-basi", "passo": 1, "tipo": "Le tre basi", "ordine": [1, 2, 0, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "solo-consegna", "ricordare": ["Ottawa capitale del Canada"], "dato": "nome", "dati": {
    "domanda": {"valore": "Devi ricordare che la capitale del Canada è Ottawa. Quale soluzione usa tutte e tre le basi?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Otto uova giganti rotolano giù da una montagna innevata e un alce le schiva saltando, terrorizzato", "Otto uova in un cestino", "Ripetere «Canada, Ottawa» finché non la sai", "Una bandiera rossa con la foglia d'acero"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "«Ottawa» suona come «otto uova» (sensi), l'alce porta il Canada e agisce con le uova (associazione), la fuga dà l'emozione. Le uova nel cestino non dicono «Canada»; la bandiera non dice «Ottawa».", "fonte": "AI", "stato": "da verificare"}
@@ -850,24 +850,24 @@
    "opzioni": {"valore": ["Un fiume di ghiaccio azzurro e crepato che scende lentissimo tra due montagne; scricchiola e rimbomba, l'aria pizzica il naso, il ghiaccio ti brucia le mani; un blocco si stacca e cade in acqua", "Una montagna bianca", "Il freddo", "Un ghiacciaio enorme, azzurro, fermo e silenzioso"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Precisa (azzurro, crepato, tra due montagne), più sensi (udito, olfatto, tatto), movimento (scende, un blocco cade), un dettaglio unico. L'ultima è precisa ma ferma e solo visiva.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.sce.17", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "esempio", "ricordare": ["litio, il metallo più leggero"], "dati": {
+  {"id": "aba.sce.17", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "esempio", "ricordare": ["litio, il metallo più leggero"], "dato": "nome", "dati": {
    "concetto": {"valore": "Esempio svolto: ricordare che il litio è il metallo più leggero.\n1. Un'immagine per ogni parola. «Litio» non ne ha: dal suono, «lite», due vicini di casa che litigano. «Più leggero»: una piuma.\n2. Falle agire: i due si strappano di mano una pallina di metallo.\n3. Fuori misura e in movimento: la pallina è grande come un'anguria ma leggera come una piuma, e sale verso il cielo.\n4. Emozione: uno non la molla e viene sollevato in aria, scalciando, davanti a tutto il condominio.\n5. Tieni la scena davanti agli occhi per 10–20 secondi.", "fonte": "AI", "stato": "da verificare"},
    "domanda": {"valore": "Nell'esempio svolto, perché si parte dal suono di «litio»?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Perché «litio» non ha un'immagine propria, mentre «lite» ce l'ha già", "Perché il litio è un metallo", "Perché il suono è più corto", "Perché così si capisce che cos'è il litio"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Le parole astratte si trasformano dal suono: «lite» si vede subito. Che cosa sia il litio si capisce studiando, non dall'immagine.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.sce.18", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-alto", "ricordare": ["Palazzo della Consulta, sede della Corte costituzionale"], "dati": {
+  {"id": "aba.sce.18", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-alto", "ricordare": ["Palazzo della Consulta, sede della Corte costituzionale"], "dato": "nome", "dati": {
    "domanda": {"valore": "Devi ricordare che la Corte costituzionale ha sede nel Palazzo della Consulta, a Roma. Passi fatti: «Consulta» → un medico che consulta (visita) un paziente; la Corte → giudici in toga; il medico visita il palazzo con lo stetoscopio. Mancano dimensioni ed emozione. Quale scena le aggiunge?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Lo stetoscopio è grande come un tubo dell'acqua: il medico lo appoggia alla facciata, il palazzo tossisce e fa volare via le toghe dei giudici", "Il medico visita il palazzo con calma", "I giudici guardano il medico dalla finestra", "Il medico scrive una ricetta per i giudici"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Lo stetoscopio gigante dà la dimensione fuori misura, il palazzo che tossisce e le toghe che volano l'azione e la sorpresa. Le altre restano ferme o banali.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.sce.19", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "modello", "ricordare": ["Lisbona capitale del Portogallo"], "dati": {
+  {"id": "aba.sce.19", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "modello", "ricordare": ["Lisbona capitale del Portogallo"], "dato": "nome", "dati": {
    "concetto": {"valore": "Esempio modello: in inglese «squirrel» vuol dire scoiattolo.\n«Squirrel» suona come «squillo»: uno scoiattolo grande come un frigorifero tiene in mano un vecchio telefono che squilla senza sosta; a ogni squillo fa un salto fino al soffitto e le ghiande gli piovono in testa.\nLista di controllo per la tua scena:\n1. Ogni parola ha un'immagine precisa (le astratte, dal suono)?\n2. Le immagini agiscono una sull'altra, non stanno solo vicine?\n3. Qualcosa è fuori misura?\n4. Qualcosa si muove?\n5. Provi un'emozione: ridere, sorpresa, fastidio?\n6. Dalla scena torni alla parola giusta?", "fonte": "AI", "stato": "da verificare"},
    "domanda": {"valore": "Usa la lista di controllo su questa scena per ricordare che Lisbona è la capitale del Portogallo: «Un portone (Portogallo) accanto a una lisca di pesce (Lisbona).» Che cosa manca soprattutto?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Le immagini stanno solo vicine: non agiscono una sull'altra, e la scena è ferma e senza emozione", "Un'immagine per «Lisbona»", "Un'immagine per «Portogallo»", "Niente: va bene così"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Le immagini dal suono ci sono (portone, lisca), ma il punto 2 della lista non è rispettato: per esempio, una lisca gigante che sfonda il portone a colpi di coda.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.sce.20", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "ordine": [1, 2, 3, 0], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "solo-consegna", "ricordare": ["Versailles"], "dati": {
+  {"id": "aba.sce.20", "sat": "aba-assurdo", "passo": 1, "tipo": "Scene assurde", "ordine": [1, 2, 3, 0], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "solo-consegna", "ricordare": ["Versailles"], "dato": "nome", "dati": {
    "domanda": {"valore": "Devi ricordare che il trattato di pace con la Germania dopo la Prima guerra mondiale fu firmato a Versailles. Quale scena supera tutta la lista di controllo?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Un soldato con un elmetto grande come una vasca «versa» un secchio d'inchiostro sul trattato appena firmato, l'inchiostro allaga la reggia e i diplomatici scivolano tutti", "Una reggia con un trattato sul tavolo", "La parola «Versailles» scritta in fondo a un trattato", "Qualcuno che versa un bicchiere d'acqua"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "«Versailles» → «versa»; il soldato agisce sul trattato; elmetto e inchiostro fuori misura; azione ed emozione. La prima è ferma, la terza perde il trattato.", "fonte": "AI", "stato": "da verificare"}
@@ -893,58 +893,58 @@
    "opzioni": {"valore": ["Timer, tutte le idee senza giudicarle, al blocco cambi punto di vista (forma, materiale, chi li usa), alla fine scegliete insieme", "Discutete ogni idea appena viene proposta", "Vi fermate alle prime tre idee", "Scegliete subito l'idea più realistica"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Nessun giudizio, quantità prima della qualità, il blocco come momento che allena, la scelta alla fine. Discutere subito blocca il flusso delle idee.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.cod.14", "sat": "aba-codice", "passo": 1, "tipo": "Codice fonetico", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "esempio", "ricordare": ["1492"], "dati": {
+  {"id": "aba.cod.14", "sat": "aba-codice", "passo": 1, "tipo": "Codice fonetico", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "esempio", "ricordare": ["1492"], "dato": "data", "dati": {
    "concetto": {"valore": "Esempio svolto: ricordare che Colombo arrivò in America nel 1492.\n1. Dividi in coppie: 14 | 92.\n2. Trova i suoni: 14 = T o D + R; 92 = P o B + N.\n3. Aggiungi vocali e scegli parole concrete: 14 → «toro» (l'immagine fissa del 14); 92 → «pane».\n4. Collega al dato con una scena: un toro sbarca da una caravella e divora un pane enorme sulla spiaggia, mentre Colombo prova a fermarlo.\n5. Controllo al contrario: toro = T-R = 14, pane = P-N = 92 → 1492.", "fonte": "AI", "stato": "da verificare"},
    "domanda": {"valore": "Nell'esempio svolto, perché «pane» va bene per 92?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Perché P = 9 e N = 2, e le vocali non contano", "Perché comincia con P", "Perché il pane è un'immagine concreta, qualunque numero dia", "Perché ha quattro lettere"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Si guardano solo le consonanti: P = 9, N = 2. Che sia concreta aiuta, ma prima devono tornare le cifre giuste.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.cod.15", "sat": "aba-codice", "passo": 1, "tipo": "Codice fonetico", "ordine": [1, 2, 0, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-alto", "ricordare": ["1948"], "dati": {
+  {"id": "aba.cod.15", "sat": "aba-codice", "passo": 1, "tipo": "Codice fonetico", "ordine": [1, 2, 0, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-alto", "ricordare": ["1948"], "dato": "data", "dati": {
    "domanda": {"valore": "La Costituzione italiana è entrata in vigore il 1° gennaio 1948. Passi fatti: coppie 19 | 48; 19 = T-P → «topo», l'immagine del 19. Ultimo passo: quale parola per 48?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Riva", "Arpa", "Rete", "Vero"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "48 = R + F o V: riva (R-V). Arpa è R-P = 49, rete R-T = 41, vero V-R = 84: l'ordine dei suoni conta. Scena: un topo approda sulla riva stringendo la Costituzione.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Invertire l'ordine dei suoni (vero = 84).", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.cod.16", "sat": "aba-codice", "passo": 1, "tipo": "Codice fonetico", "ordine": [1, 2, 3, 0], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-medio", "ricordare": ["1989"], "dati": {
+  {"id": "aba.cod.16", "sat": "aba-codice", "passo": 1, "tipo": "Codice fonetico", "ordine": [1, 2, 3, 0], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-medio", "ricordare": ["1989"], "dato": "data", "dati": {
    "domanda": {"valore": "Il muro di Berlino cadde nel 1989. Passo 1 fatto: coppie 19 | 89. Continua tu: quali parole e quale scena?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Topo e fibbia: un topo che apre una breccia nel muro a colpi di una fibbia gigante", "Topo e foca: un topo che cavalca una foca e sfonda il muro", "Tela e fibbia: una tela strappata da una fibbia appesa al muro", "Topo e pipa: un topo che fuma la pipa seduto sul muro"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "19 = T-P = topo; 89 = F-B = fibbia (la doppia vale uno). Foca è F-C dura = 87, pipa P-P = 99, tela T-L = 15.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.cod.17", "sat": "aba-codice", "passo": 1, "tipo": "Codice fonetico", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "modello", "ricordare": ["325"], "dati": {
+  {"id": "aba.cod.17", "sat": "aba-codice", "passo": 1, "tipo": "Codice fonetico", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "modello", "ricordare": ["325"], "dato": "data", "dati": {
    "concetto": {"valore": "Esempio modello: il Concilio di Trento si aprì nel 1545.\n15 → «tela» (l'immagine fissa del 15); 45 = R-L → «rullo». Scena: un vescovo dipinge una tela enorme con un rullo da imbianchino che gocciola sugli altri vescovi, che lo rincorrono arrabbiati.\nLista di controllo per un numero:\n1. Ogni parola dà le cifre giuste (solo consonanti, doppie una volta, conta il suono)?\n2. Le parole sono concrete, si vedono?\n3. Hai usato le immagini fisse da 1 a 20 dove ci sono?\n4. Le parole sono in una scena con il dato, non da sole?\n5. Rifacendo il percorso al contrario, torna il numero esatto?", "fonte": "AI", "stato": "da verificare"},
    "domanda": {"valore": "Usa la lista di controllo: per ricordare che il Concilio di Nicea fu nel 325, Marco usa «mulo» + «neo». Che cosa non va?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Al contrario dà 352, non 325: «mulo» vale 35. Meglio «mano» (32) + «leone» (5)", "Niente: le parole sono concrete", "«Neo» non è un'immagine fissa", "Le date non si possono ricordare così"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Il punto 5 della lista (il percorso al contrario) scopre l'errore: mulo = M-L = 35, neo = 2 → 352. Mano = M-N = 32 e leone è l'immagine fissa del 5.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.cod.18", "sat": "aba-codice", "passo": 1, "tipo": "Codice fonetico", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "solo-consegna", "ricordare": ["1861"], "dati": {
+  {"id": "aba.cod.18", "sat": "aba-codice", "passo": 1, "tipo": "Codice fonetico", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "solo-consegna", "ricordare": ["1861"], "dato": "data", "dati": {
    "domanda": {"valore": "L'Unità d'Italia fu proclamata nel 1861. Quale soluzione supera tutta la lista di controllo?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Tuffo e gita: una classe in gita si tuffa tutta insieme in un'enorme bandiera tricolore stesa come una piscina", "Tuffo e gatto: una classe si tuffa su un gatto", "Tetto e gita: una gita sul tetto", "Tuffo e il numero 61 scritto in rosso"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "18 = tuffo (immagine fissa), 61 = G dolce + T = gita; la scena con il tricolore aggancia il dato. Gatto ha la G dura (71), tetto vale 11, il numero scritto non è un'immagine.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.lis.18", "sat": "aba-liste", "passo": 1, "tipo": "Liste e mappe", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "esempio", "ricordare": ["idrogeno, elio, litio, berillio (in ordine)"], "dati": {
+  {"id": "aba.lis.18", "sat": "aba-liste", "passo": 1, "tipo": "Liste e mappe", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "esempio", "ricordare": ["idrogeno, elio, litio, berillio (in ordine)"], "dato": "elenco", "dati": {
    "concetto": {"valore": "Esempio svolto: i primi quattro elementi della tavola periodica, in ordine.\n1. Numera: 1 idrogeno, 2 elio, 3 litio, 4 berillio.\n2. Immagini dei numeri: 1 tè, 2 neo, 3 «mio» (il tuo peluche), 4 re.\n3. Un'immagine per ogni elemento, dal suono: idrante, palloncino all'elio, lite, birillo.\n4. Le scene: un idrante spara tè bollente sulla folla; un neo gigante si gonfia come un palloncino e ti solleva; il tuo peluche litiga furiosamente con un altro peluche; un re gioca a bowling e abbatte i birilli con la corona.\n5. Verifica in ordine sparso: al 3? Il peluche litiga: litio.", "fonte": "AI", "stato": "da verificare"},
    "domanda": {"valore": "Nell'esempio svolto, ti chiedono l'elemento numero 4. Che cosa fai?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Pensi al re, l'immagine del 4, e rivedi i birilli: berillio", "Ripeti la lista dall'inizio", "Pensi al litio e vai avanti di uno", "Indovini tra gli elementi che ricordi"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Ogni posizione ha la sua immagine fissa: il 4 richiama il re, il re la scena dei birilli, i birilli il berillio. Non serve ripartire dall'inizio.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.lis.19", "sat": "aba-liste", "passo": 1, "tipo": "Liste e mappe", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-alto", "ricordare": ["i re di Roma, in ordine"], "dati": {
+  {"id": "aba.lis.19", "sat": "aba-liste", "passo": 1, "tipo": "Liste e mappe", "ordine": [1, 0, 2, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "aiuto-alto", "ricordare": ["i re di Roma, in ordine"], "dato": "elenco", "dati": {
    "domanda": {"valore": "I primi cinque re di Roma: Romolo, Numa Pompilio, Tullo Ostilio, Anco Marzio, Tarquinio Prisco. Le posizioni da 1 a 4 sono fatte. Manca la 5, Tarquinio Prisco («Tarquinio» suona un po' come «tacchino»). Quale scena usa il metodo?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Un leone che insegue un tacchino con la corona e lo spenna a ogni salto", "Un re che insegue un tacchino", "Un tacchino da solo, con la corona", "Una tazza di tè con dentro un tacchino"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "L'immagine del 5 è il leone. Il re è l'immagine del 4, il tè dell'1: posizione sbagliata. Senza l'immagine del numero la scena non ha posto.", "fonte": "AI", "stato": "da verificare"},
    "trappola": {"valore": "Usare l'immagine di un altro numero.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.lis.20", "sat": "aba-liste", "passo": 1, "tipo": "Liste e mappe", "ordine": [1, 2, 3, 0], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "modello", "ricordare": ["profase, metafase, anafase, telofase (in ordine)"], "dati": {
+  {"id": "aba.lis.20", "sat": "aba-liste", "passo": 1, "tipo": "Liste e mappe", "ordine": [1, 2, 3, 0], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "modello", "ricordare": ["profase, metafase, anafase, telofase (in ordine)"], "dato": "elenco", "dati": {
    "concetto": {"valore": "Esempio modello: le fasi della mitosi, in ordine: profase, metafase, anafase, telofase.\n1 tè: un professore (profase) rovescia una tazza di tè sul registro e ci scivola sopra.\n2 neo: un neo gigante taglia il traguardo, la meta (metafase), di una gara.\n3 «mio»: il tuo peluche cavalca un'anatra (anafase) che starnazza.\n4 re: un re urla al telefono (telofase) e lo lancia dalla finestra.\nLista di controllo per una lista:\n1. Ogni posizione usa l'immagine fissa del suo numero?\n2. Ogni elemento ha un'immagine precisa (dal suono, se è astratto)?\n3. Immagine del numero ed elemento agiscono uno sull'altro?\n4. Ogni scena regge da sola, senza quella prima?\n5. In ordine sparso, ogni numero ti restituisce l'elemento?", "fonte": "AI", "stato": "da verificare"},
    "domanda": {"valore": "Usa la lista di controllo. Giulia memorizza parole di spagnolo: al 6 «la luna», una mano che saluta la luna (ciao, l'immagine del 6); al 7 «el mar», la luna cade nel mare. Che cosa non va?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["La 7 non usa l'immagine del 7 (il go-kart) e si appoggia alla scena del 6: se dimentica il 6, perde anche il 7", "Niente: le scene sono vivide", "La 6 non usa l'immagine del numero", "Le parole spagnole non si possono ricordare così"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Punti 1 e 4 della lista: ogni posizione con la sua immagine fissa, ogni scena che regge da sola. Meglio un go-kart che sfreccia sulle onde del mare.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.lis.21", "sat": "aba-liste", "passo": 1, "tipo": "Liste e mappe", "ordine": [1, 2, 0, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "solo-consegna", "ricordare": ["Mercurio, Venere, Terra (in ordine)"], "dati": {
+  {"id": "aba.lis.21", "sat": "aba-liste", "passo": 1, "tipo": "Liste e mappe", "ordine": [1, 2, 0, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "solo-consegna", "ricordare": ["Mercurio, Venere, Terra (in ordine)"], "dato": "elenco", "dati": {
    "domanda": {"valore": "Devi ricordare l'ordine dei primi tre pianeti dal Sole: Mercurio, Venere, Terra. Quale soluzione supera tutta la lista di controllo?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Un termometro a mercurio bolle nel tè e scoppia; la dea Venere ha un neo gigante che le cresce sul naso; il tuo peluche fa rotolare un mappamondo pesantissimo giù dalle scale", "Un termometro a mercurio, poi la dea Venere, poi un mappamondo, uno dopo l'altro", "Un re con un termometro, un neo con Venere, un peluche con il mappamondo", "Mercurio porta Venere, che porta la Terra, in una catena"], "fonte": "AI", "stato": "da verificare"},
    "spiegazione": {"valore": "Ogni posizione ha la sua immagine fissa (tè, neo, peluche) in una scena che regge da sola. La seconda usa il re per l'1; la prima e l'ultima non usano i numeri o fanno una catena.", "fonte": "AI", "stato": "da verificare"}
   }},
-  {"id": "aba.rip.16", "sat": "aba-ripasso", "passo": 1, "tipo": "Ripasso", "ordine": [1, 2, 0, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "esempio", "ricordare": ["i re di Roma, in ordine"], "dati": {
+  {"id": "aba.rip.16", "sat": "aba-ripasso", "passo": 1, "tipo": "Ripasso", "ordine": [1, 2, 0, 3], "origine": "AI, fase 2 dei contenuti (19/12/2026)", "forma": "esempio", "ricordare": ["i re di Roma, in ordine"], "dato": "elenco", "dati": {
    "concetto": {"valore": "Esempio svolto: martedì 10 marzo alle 17:00 Sara memorizza i primi cinque re di Roma con le immagini dei numeri.\n1. Segna subito nel diario: alle 17:10, mercoledì 11 marzo, martedì 17 marzo, venerdì 10 aprile.\n2. A ogni ripasso prima prova senza guardare: scrive i cinque nomi da 1 a 5, poi in ordine sparso. Poi controlla.\n3. Il 17 marzo non ritrova il 4, Anco Marzio: la scena del re era debole. La rende più assurda e vivida.\n4. Il ripasso di aprile dura due minuti: il ricordo ormai si ritrova in fretta.", "fonte": "AI", "stato": "da verificare"},
    "domanda": {"valore": "Nell'esempio svolto, che cosa fa Sara quando non ritrova «Anco Marzio»?", "fonte": "AI", "stato": "da verificare"},
    "opzioni": {"valore": ["Rende più assurda e vivida la scena del 4, poi controlla e segue lo schema", "Rilegge tutta la lista cinque volte", "Ricomincia lo schema dei ripassi da capo", "Cancella la lista dal diario"], "fonte": "AI", "stato": "da verificare"},

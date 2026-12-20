@@ -8,7 +8,7 @@
   "icona": "🧠",
   "livello": 1
  },
- "nota": "Contenuti del Livello 1 («Metodo di studio e memoria», offerta a parte), scritti il 18/12/2026 dalla chat principale: un satellite per lezione live (1–10), in tre pianeti. Fonte: materiale docente delle lezioni 1–10, riscritto con parole nostre, con le correzioni scientifiche decise il 17/12/2026 e nomi descrittivi al posto dei nomi registrati. Il test di partenza resta una prova della galassia (qui solo richiamato); la guida all'app sta nel primo satellite del Livello 2. Tutti i quesiti sono nuovi («AI») e chiedono di capire e applicare le tecniche. Fase 2 dei contenuti (19/12/2026, con il «Livello 1 senza docente»): nel passo 1 di ogni satellite un esempio svolto, esercizi in cui l'aiuto cala (campo «forma») e, nei satelliti su immagini e sistemi, un esempio modello con la lista di controllo; il campo «ricordare» segna i dati senza logica (nomi, date, sigle, formule, elenchi). Tutto da verificare dal docente. Dextera non è prodotta né approvata da LUISS.",
+ "nota": "Contenuti del Livello 1 («Metodo di studio e memoria», offerta a parte), scritti il 18/12/2026 dalla chat principale: un satellite per lezione live (1–10), in tre pianeti. Fonte: materiale docente delle lezioni 1–10, riscritto con parole nostre, con le correzioni scientifiche decise il 17/12/2026 e nomi descrittivi al posto dei nomi registrati. Il test di partenza resta una prova della galassia (qui solo richiamato); la guida all'app sta nel primo satellite del Livello 2. Tutti i quesiti sono nuovi («AI») e chiedono di capire e applicare le tecniche. Fase 2 dei contenuti (19/12/2026, con il «Livello 1 senza docente»): nel passo 1 di ogni satellite un esempio svolto, esercizi in cui l'aiuto cala (campo «forma») e, nei satelliti su immagini e sistemi, un esempio modello con la lista di controllo; il campo «ricordare» segna i dati senza logica e «dato» il loro tipo (nome, data, sigla, formula, elenco), che l'app usa per «Dato da ricordare». Tutto da verificare dal docente. Dextera non è prodotta né approvata da LUISS.",
  "pianeti": [
   {
    "id": "aba-memoria",
@@ -1013,7 +1013,8 @@
    },
    "ricordare": [
     "Canberra capitale dell'Australia"
-   ]
+   ],
+   "dato": "nome"
   },
   {
    "id": "aba.bas.05",
@@ -1224,7 +1225,8 @@
    },
    "ricordare": [
     "mitocondrio"
-   ]
+   ],
+   "dato": "nome"
   },
   {
    "id": "aba.bas.11",
@@ -3194,7 +3196,8 @@
    },
    "ricordare": [
     "Gronchi"
-   ]
+   ],
+   "dato": "nome"
   },
   {
    "id": "aba.sce.04",
@@ -3226,7 +3229,8 @@
    },
    "ricordare": [
     "Kanchenjunga"
-   ]
+   ],
+   "dato": "nome"
   },
   {
    "id": "aba.sce.05",
@@ -3365,7 +3369,8 @@
    },
    "ricordare": [
     "Mesopotamia"
-   ]
+   ],
+   "dato": "nome"
   },
   {
    "id": "aba.sce.09",
@@ -3436,7 +3441,8 @@
    },
    "ricordare": [
     "Pascoli"
-   ]
+   ],
+   "dato": "nome"
   },
   {
    "id": "aba.sce.11",
@@ -3507,7 +3513,8 @@
    },
    "ricordare": [
     "Termopili"
-   ]
+   ],
+   "dato": "nome"
   },
   {
    "id": "aba.sce.13",
@@ -4697,7 +4704,8 @@
    },
    "ricordare": [
     "1800"
-   ]
+   ],
+   "dato": "data"
   },
   {
    "id": "aba.lis.04",
@@ -4927,7 +4935,8 @@
    },
    "ricordare": [
     "1500"
-   ]
+   ],
+   "dato": "data"
   },
   {
    "id": "aba.lis.11",
@@ -4964,7 +4973,8 @@
    },
    "ricordare": [
     "1700"
-   ]
+   ],
+   "dato": "data"
   },
   {
    "id": "aba.lis.12",
@@ -5132,7 +5142,8 @@
    "ricordare": [
     "azione revocatoria",
     "art. 2901 del codice civile"
-   ]
+   ],
+   "dato": "nome"
   },
   {
    "id": "aba.lis.17",
@@ -5729,7 +5740,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "nome"
   },
   {
    "id": "aba.bas.15",
@@ -5768,7 +5780,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "sigla"
   },
   {
    "id": "aba.bas.16",
@@ -5808,7 +5821,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "nome"
   },
   {
    "id": "aba.bas.17",
@@ -5847,7 +5861,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "nome"
   },
   {
    "id": "aba.att.13",
@@ -6532,7 +6547,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "nome"
   },
   {
    "id": "aba.sce.18",
@@ -6571,7 +6587,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "nome"
   },
   {
    "id": "aba.sce.19",
@@ -6615,7 +6632,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "nome"
   },
   {
    "id": "aba.sce.20",
@@ -6654,7 +6672,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "nome"
   },
   {
    "id": "aba.fle.14",
@@ -6841,7 +6860,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "data"
   },
   {
    "id": "aba.cod.15",
@@ -6885,7 +6905,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "data"
   },
   {
    "id": "aba.cod.16",
@@ -6924,7 +6945,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "data"
   },
   {
    "id": "aba.cod.17",
@@ -6968,7 +6990,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "data"
   },
   {
    "id": "aba.cod.18",
@@ -7007,7 +7030,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "data"
   },
   {
    "id": "aba.lis.18",
@@ -7051,7 +7075,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "elenco"
   },
   {
    "id": "aba.lis.19",
@@ -7095,7 +7120,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "elenco"
   },
   {
    "id": "aba.lis.20",
@@ -7139,7 +7165,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "elenco"
   },
   {
    "id": "aba.lis.21",
@@ -7178,7 +7205,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "elenco"
   },
   {
    "id": "aba.rip.16",
@@ -7222,7 +7250,8 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "dato": "elenco"
   },
   {
    "id": "aba.rip.17",

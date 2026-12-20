@@ -2676,7 +2676,8 @@ sessione «Revisione pedagogica e UX».
 - **Livello 1, fase 2 dei contenuti (19/12/2026, contenuti 61, niente app né SQL)**. Approvata con il «Livello 1 senza docente». Nel passo 1 di ogni
   satellite ci sono 4–5 quesiti nuovi (42 in tutto, `aba.<arg>.<nn>` che proseguono la numerazione): un esempio svolto nel concetto, esercizi in cui
   l'aiuto cala e, nei satelliti 5, 6, 8 e 9, un esempio modello con la lista di controllo. Campi della voce: `forma` e `ricordare` («dati da ricordare»,
-  portati in `testi/aba-metodo.json` da `importa_aba.py` ma non ancora in `content/`). Al massimo 8 quesiti nel passo 1 (lo controlla `build_livello1.py`).
+  portati in `testi/aba-metodo.json` da `importa_aba.py`). Dal 20/12/2026 (contenuti 62) i 29 quesiti con `ricordare` hanno anche `dato`, il tipo
+  (`DATO` in `build_livello1.py`: 15 nomi, 8 date, 5 elenchi, 1 sigla), che arriva in `content/aba.json` come `dr` e mostra «🧩 Dato da ricordare» nell'app. Al massimo 8 quesiti nel passo 1 (lo controlla `build_livello1.py`).
   Elenco per il docente: `satelliti-proposta.md`, punti 36–46. Da verificare.
 
 ## Registro delle risposte e gamification degli enti (dal 18/12/2026; piano `docs/corso-standard-aba/piano-gamification-tracciamento.md`)

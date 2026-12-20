@@ -275,6 +275,17 @@ sarebbe la base di un anti-abuso più forte, se un giorno servisse (per esempio 
 
 ---
 
+## 12b. Sblocco dei satelliti e frequenza per offerta o classe (v0.272.0)
+
+Il Livello 1 senza docente (specifica, sezione 2) usa lo stesso contenuto con regole diverse, scelte sull'offerta e, se serve, sulla
+classe (`dextera_offerte.sblocco`/`frequenza`, `dextera_classi.sblocco`/`frequenza`; piano in `docs/senza-docente/piano.md`):
+- `data` (di serie): il calendario della classe apre i satelliti (`apertura()` di `js/calendario.js`), la frequenza all'80% vale.
+- `avanzamento`: un satellite si apre quando è acceso quello prima nello stesso sistema (`satPrima()` in `js/percorso.js`,
+  `satPrimaDi()` in `js/sblocco-logica.js`); le prove con `lezione` N quando sono accesi i satelliti con lezione ≤ N. XP, padronanza
+  e soglia dell'esame non cambiano.
+- `frequenza: false`: nessun riquadro della frequenza nel Profilo, «Non richiesta» nelle proposte di attestato.
+Più fonti per la stessa galassia: vince `data`; la frequenza vale se una fonte la chiede. Staff e docenti: nessuna regola.
+
 ## 13. TODO / DA VERIFICARE
 
 1. Open Badges vero: emittente, JSON-LD pubblico, verifica (sezione 9.2).

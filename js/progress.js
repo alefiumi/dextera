@@ -102,7 +102,7 @@ function studyHtml(){
 /* Frequenza del corso (v0.234.0, Corso Standard ABA fase 10, js/frequenza.js): «Leggi e guarda» visti (S.visti) sui satelliti con le schede
    della galassia aperta già aperti dal calendario (P.satCal) e dei sistemi sbloccati (P.corsoChiuso). Solo nelle galassie con «Leggi e guarda». */
 function freqHtml(){
- if(!P.ready())return '';
+ if(!P.ready()||!P.frequenzaRichiesta())return ''; // v0.272.0: offerta o classe senza regola della frequenza (Livello 1 senza docente)
  const L=P.tuttiSat().filter(s=>(s.leggi?.sezioni||[]).length&&!P.corsoChiuso(P.corsoOf(s)));if(!L.length)return '';
  const V=new Set(Object.keys(S.visti||{})),f=frequenza(L.map(s=>({id:s.id,apre:P.satCal(s)||0})),V,ora()),R=P.R(),sg=Math.round(soglia(R)*100);
  const pct=f.pct??0,ok=passa(f,R);

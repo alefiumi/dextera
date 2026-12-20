@@ -23,7 +23,7 @@ import {apriPannello,pannelloAperto,panSync} from './pannello.js'; // v0.270.0: 
 import {offerteCorso,loadSblocchi} from './sblocchi.js'; // v0.226.0: sistemi a pagamento a parte
 import {lezioniDi,fase,apreTxt,quandoTxt,scaricaIcs,loadCalendario,ora} from './calendario.js'; // v0.228.0: lezioni dal vivo e sblocco per data
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
-import {usaFonte,sym,symIcon,lines,svgText,planetBody,glowTxt,sun,shortTxt,hash,rnd,onEll,ell,galaxy,moons,WIDEQ,wide,mapFocus,ubox,setUbox,universeSvg,systemSvg,planetSvg} from './mappa-disegno.js'; // v0.242.0: disegno della mappa in comune con il gestionale
+import {usaFonte,sym,symIcon,lines,svgText,planetBody,glowTxt,sun,shortTxt,hash,rnd,onEll,ell,galaxy,moons,WIDEQ,wide,mapFocus,ubox,setUbox,universeSvg,systemSvg,planetSvg,sbox,setSbox,dispMappa} from './mappa-disegno.js'; // v0.242.0: disegno della mappa in comune con il gestionale
 import {pkGet} from './pacchetti.js'; // v0.254.0: blocco «🎮 Attività» del satellite
 import {openCarosello} from './carosello.js'; // v0.229.0: «Leggi e guarda» a schede
 import {interruttori,segnaMente} from './mente.js'; // v0.272.0: «Ricostruisci a mente»
@@ -46,7 +46,7 @@ try{ui={...ui,...JSON.parse(localStorage.getItem(UK)||'{}')};}catch(e){}
 P.setCorso(ui.c); // corso aperto (ui.c, '' = quello del percorso pubblicato)
 export {sym};
 // fonte del disegno della mappa (mappa-disegno.js): percorso.js con il calendario e le scelte di «Cosa studi?»
-usaFonte({__proto__:P,apreTxt,mieiCorsi:()=>S.studio?.corsi?.length,arr:()=>ui.arr,mappaCorsi:()=>app.MAPPA.corsi});
+usaFonte({__proto__:P,apreTxt:(t,s)=>P.quandoApre(t,s),mieiCorsi:()=>S.studio?.corsi?.length,arr:()=>ui.arr,mappaCorsi:()=>app.MAPPA.corsi});
 /**
  * Salva ui in localStorage «dextera-percorso-ui» (errori ignorati).
  */
@@ -129,7 +129,7 @@ function ammCard(C){
  // v0.236.0 (fase 11): simulazioni e prova finale del Corso Standard ABA si aprono alla fine della loro lezione dal vivo (p.apre)
  const cards=pr.map(p=>{const l=ultima(p.id),mm=Math.round(p.sec/60),part=p.id==='partenza',chiusa=!!p.apre;
   const kick=part?'Da dove parti':p.id==='finale'?'Prova finale':'Simulazione';
-  const quando=p.lezione?(chiusa?` 🔒 Si apre alla fine della lezione dal vivo ${p.lezione}, ${esc(apreTxt(p.apre))}.`:` Sugli argomenti fino alla lezione ${p.lezione}.`):' Sempre aperta.';
+  const quando=p.lezione?(chiusa?(P.avanzamento()?` 🔒 Si apre quando finisci i satelliti fino alla lezione ${p.lezione}.`:` 🔒 Si apre alla fine della lezione dal vivo ${p.lezione}, ${esc(apreTxt(p.apre))}.`):` Sugli argomenti fino alla lezione ${p.lezione}.`):' Sempre aperta.'; // v0.272.0: sblocco per avanzamento
   return `<div class="card info exam${chiusa?' chiusa':''}"><div class="kick">${kick}</div><h2>${chiusa?'<span aria-hidden="true">🔒</span> ':''}${esc(p.nome)}</h2>
    <p class="mut">${p.n} quesiti, ${mm} minuti, ${Rs.solo_avanti===false?'':'solo in avanti, '}+1 / ${String(Rs.sbagliata??-.25).replace('.',',').replace('-','−')} / 0.${part?' Una fotografia per area, non un voto: fallo prima di cominciare i satelliti.':''}${quando}</p>
    ${l?`<p class="pn">Ultima: ${String(l.pt).replace('.',',')} punti su ${l.n} (${esc(P.itDate(l.d))})</p>`:''}
@@ -223,6 +223,7 @@ export function renderPath(){
  // mappa navigabile: spostamento, zoom, pizzico (mapnav.js); ogni mappa ricorda la sua vista
  // universo: si ridisegna con le misure vere del riquadro (prima di mostrarlo), così la griglia dei corsi lo riempie e sta al centro
  if(ui.mode!=='elenco'&&ui.lvl==='universo')fitUniverse();
+ else if(ui.mode!=='elenco'&&dispMappa()==='regolare')fitMappa(()=>ui.lvl==='sistema'?systemSvg(g):planetSvg(curP,g,ui.lvl==='satellite'?sat:null));
  if(ui.mode!=='elenco')wireMap($('panel').querySelector('.map'),ui.lvl==='universo'?'u':ui.lvl==='sistema'?'s:'+C.id:'p:'+curP.id,mapFocus,mapOpt());
 }
 /* v0.262.0: zoom che attraversa i livelli (mapnav.js). Ingrandendo oltre il massimo si apre il corpo celeste più vicino (come un tocco: la
@@ -450,7 +451,7 @@ const attHtml=sat=>{
  * @returns {string} HTML del riquadro «Leggi e guarda» (chiuso con la data se il calendario non lo apre, «✓ letto» da S.visti).
  */
 const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return '';const n=L.sezioni.length;
- {const sc=P.satCal(sat);if(sc)return `<div class="card info leggi lgchiuso"><span class="kick">📖 Leggi e guarda</span><p class="mut">🔒 Si apre ${esc(apreTxt(sc))}, due giorni prima della lezione dal vivo: ${n} schede da leggere prima della lezione.</p></div>`;} // v0.228.0
+ {const sc=P.satCal(sat);if(sc)return `<div class="card info leggi lgchiuso"><span class="kick">📖 Leggi e guarda</span><p class="mut">🔒 Si apre ${esc(P.quandoApre(sc,sat))}${P.avanzamento()?`: ${n} schede da leggere.`:`, due giorni prima della lezione dal vivo: ${n} schede da leggere prima della lezione.`}</p></div>`;} // v0.228.0, v0.272.0
  const v=(S.visti||{})[sat.id];
  return `<div class="card info leggi"><span class="kick">📖 Leggi e guarda</span><p class="mut">${n} schede · circa ${lgMin(L)} min · da verificare${v?` · <b class="lgok">✓ letto${v.t?' il '+esc(new Date(v.t).toLocaleDateString('it',{day:'numeric',month:'numeric'})):''}</b>`:''}</p>
   ${v&&interruttori(P.R()).schede&&L.sezioni.some(z=>!z.tipo||z.tipo==='testo')?`<button class="btn" data-p="leggim">🧠 Ricostruisci a mente</button><p class="small mut">Di ogni scheda vedi prima solo il titolo: prova a ricordarla, poi guardala e di' tu se ci eri riuscito.</p>`:''}
@@ -469,7 +470,7 @@ async function apriLeggi(sat,{mente=false}={}){
  const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return;
  // v0.231.0: con schede video si rilegge dal server (al massimo 2 s) per avere gli id di YouTube di questa apertura
  if(L.sezioni.some(z=>z.tipo==='video')&&!videoFresco()&&online())await Promise.race([refreshVideo(),new Promise(r=>setTimeout(r,2000))]);
- if(P.satCal(sat)){toast(`«Leggi e guarda» si apre ${apreTxt(P.satCal(sat))}.`);return;}
+ if(P.satCal(sat)){toast(`«Leggi e guarda» si apre ${P.quandoApre(P.satCal(sat),sat)}.`);return;}
  // registrazione della lezione del satellite (fase 4): link solo dopo la fine, in memoria
  let reg=null;const lz=+sat.lezione?lezioniDi(P.percorsoId()).filter(l=>l.numero===+sat.lezione):[];
  const fin=lz.find(l=>fase(l)==='finita'&&l.link_registrazione)||lz.find(l=>fase(l)==='finita')||lz[0];
@@ -477,7 +478,7 @@ async function apriLeggi(sat,{mente=false}={}){
   nota:!ok?`Arriva qui dopo la lezione dal vivo (${quandoTxt(fin)}).`:!online()?'📶 Serve la connessione per guardarla.':'Arriva qui appena il docente la inserisce.'};}
  else if(L.registrazione)reg={testo:L.registrazione,url:null,nota:'Arriva dopo la lezione dal vivo.'};
  const ps=P.passi(sat)[0],okP=!!ps&&P.stepOpen(sat,ps)&&!P.passoCal(sat,ps)&&ps.tipo!=='progetto'&&P.usable(ps).length>0;
- const avvio=ps?{ok:okP,testo:`${P.stepDone(ps)?'Ripeti':'Inizia'} il passo 1: ${ps.nome}`,nota:P.passoCal(sat,ps)?`Il passo 1 si apre ${apreTxt(P.passoCal(sat,ps))}.`:'Il passo 1 non è ancora disponibile.'}:null;
+ const avvio=ps?{ok:okP,testo:`${P.stepDone(ps)?'Ripeti':'Inizia'} il passo 1: ${ps.nome}`,nota:P.passoCal(sat,ps)?`Il passo 1 si apre ${P.quandoApre(P.passoCal(sat,ps),sat)}.`:'Il passo 1 non è ancora disponibile.'}:null;
  // v0.272.0: «Ricostruisci a mente» (solo con il satellite già letto): autovalutazione in S.mente «<satellite>#<n>», niente XP
  openCarosello({titolo:sat.nome,sat:sat.id,schede:L.sezioni,nota:'da verificare',registrazione:reg,avvio,video:statoVideo,risposta:rispostaVideo,
   ...(mente?{mente:true,kick:'🧠 Ricostruisci a mente',autoval:(z,n,k)=>{if(segnaMente(S,sat.id+'#'+n,k))save();}}:{}),
@@ -707,17 +708,29 @@ function fitUniverse(){
  svg.parentElement?.classList.toggle('fit',svg.viewBox.baseVal.height<=ubox[1]+1);
  return ch;
 }
+/**
+ * v0.273.0: come fitUniverse per le mappe di sistema e pianeta in disposizione regolare (dispMappa): misura il riquadro e, se è cambiato,
+ * aggiorna sbox e ridisegna l'SVG con disegna() (la vista ricordata resta: con data-fit si parte comunque da tutta in vista).
+ * @param {()=>string} disegna restituisce l'SVG della mappa con le misure nuove.
+ * @returns {boolean} true se ha ridisegnato. Effetti: setSbox, DOM di #panel.
+ */
+function fitMappa(disegna){
+ const m=$('panel').querySelector('.map');if(!m)return false;
+ const r=m.getBoundingClientRect();if(r.width<50||r.height<50)return false;
+ const nb=[Math.round(r.width),Math.round(r.height)];if(Math.abs(nb[0]-sbox[0])<=2&&Math.abs(nb[1]-sbox[1])<=2)return false;
+ setSbox(nb);const t=document.createElement('div');t.innerHTML=disegna();m.replaceWith(t.firstElementChild);return true;
+}
 // cambiando le misure della finestra l'universo si ridisegna (la vista ricordata si azzera: il disegno è un altro)
 {let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
- if(app.tab!=='path'||app.L||ui.lvl!=='universo'||ui.mode==='elenco')return;const m=$('panel').querySelector('.map');if(!m)return;
- const r=m.getBoundingClientRect();if(Math.abs(r.width-ubox[0])>8||Math.abs(r.height-ubox[1])>8){forgetMap('u');renderPath();}},250);});}
+ if(app.tab!=='path'||app.L||ui.mode==='elenco'||(ui.lvl!=='universo'&&dispMappa()!=='regolare'))return;const m=$('panel').querySelector('.map');if(!m)return;
+ const b=ui.lvl==='universo'?ubox:sbox,r=m.getBoundingClientRect();if(Math.abs(r.width-b[0])>8||Math.abs(r.height-b[1])>8){if(ui.lvl==='universo')forgetMap('u');renderPath();}},250);});}
 /**
  * @param {Object} s satellite.
  * @param {Object} g passo guida.
  * @returns {string} HTML della riga del satellite (stato, consigliato, barra dei passi, chiusura per data).
  */
 const srow=(s,g)=>{const st=P.look(s),done=P.passi(s).filter(P.stepDone).length,tot=P.passi(s).length,sc=P.satCal(s);
- return `<li><button class="srow${sc?' calchiuso':''}" data-p="sat" data-id="${esc(s.id)}">${symIcon(st)}<span class="sn">${esc(s.nome)}${s===g.sat?' <span class="star" aria-label="consigliato">★</span>':''}</span><small>${sc?`🔒 Si apre ${esc(apreTxt(sc))}`:`${P.STATI[st]} · ${done}/${tot} passi`}</small><span class="sbar" aria-hidden="true"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></span></button></li>`;};
+ return `<li><button class="srow${sc?' calchiuso':''}" data-p="sat" data-id="${esc(s.id)}">${symIcon(st)}<span class="sn">${esc(s.nome)}${s===g.sat?' <span class="star" aria-label="consigliato">★</span>':''}</span><small>${sc?`🔒 Si apre ${esc(P.quandoApre(sc,s))}`:`${P.STATI[st]} · ${done}/${tot} passi`}</small><span class="sbar" aria-hidden="true"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></span></button></li>`;};
 /**
  * @param {Object} g passo guida.
  * @returns {string} HTML della vista Elenco: pianeti del corso aperto con i loro satelliti.
@@ -738,8 +751,8 @@ function satHtml(sat,g){
  const steps=L.map((ps,i)=>{
   const open=P.stepOpen(sat,ps),done=P.stepDone(ps),nd=P.node(ps.id),use=P.usable(ps),stars=nd?.stelle||0,isG=ps===g.ps&&sat===g.sat,pc=P.passoCal(sat,ps);
   const prev=L.slice(0,i).filter(p=>!P.stepDone(p)).pop();
-  let state=done?'Fatto':open?'Da fare':pc?'Chiuso fino alla lezione':'Bloccato',act='';
-  if(pc){act=`<p class="mut calp">🔒 Si apre ${esc(apreTxt(pc))}${i?' (all\'inizio della lezione dal vivo)':' (due giorni prima della lezione dal vivo)'}.</p>`;} // v0.228.0: calendario della classe
+  let state=done?'Fatto':open?'Da fare':pc?(P.avanzamento()?'Chiuso fino al satellite prima':'Chiuso fino alla lezione'):'Bloccato',act='';
+  if(pc){act=`<p class="mut calp">🔒 Si apre ${esc(P.quandoApre(pc,sat))}${P.avanzamento()?'':i?' (all\'inizio della lezione dal vivo)':' (due giorni prima della lezione dal vivo)'}.</p>`;} // v0.228.0: calendario della classe; v0.272.0: o dopo il satellite prima
   else if(ps.tipo==='progetto'){
    act=open?`<button class="btn" data-p="go" data-id="${esc(ps.id)}" data-k="${caso?'caso':'quiz'}">${done?'Rifai':'Inizia'} ${caso?'il caso clinico':'il quiz finale'}</button>`:`<p class="mut">Si apre dopo i passi 1–${L.length-1}.</p>`;
   }else if(!use.length){act=`<p class="mut">Nessuna domanda disponibile ora (dati in verifica).</p>`;}
@@ -758,7 +771,7 @@ function satHtml(sat,g){
  }).join('');
  const skip=sat.passi.filter(p=>p.salta).map(p=>p.nome).join(', '),nd=L.filter(P.stepDone).length,ca=P.calSat(sat);
  return `<div class="card info sat"><div class="kick">${host?`${esc(host.nome)} · ${esc(P.corsoOf(sat).nome)}`:`${esc(pl.nome)} · satellite`}</div><div class="sath"><h2>${esc(sat.nome)}</h2><span class="badge s-${st}">${symIcon(st)}${P.STATI[st]} · ${nd}/${L.length}</span></div>
-  ${pbar(nd,L.length)}${ca?calSatHtml(sat,ca):''}${satRev(sat)}
+  ${pbar(nd,L.length)}${ca?calSatHtml(sat,ca):''}${P.satPrima(sat)?`<p class="calsat">🔒 Si apre quando finisci «${esc(P.satPrima(sat).nome)}»: i satelliti si aprono uno dopo l'altro.</p>`:''}${satRev(sat)}
   ${skip?`<p class="mut">Passi saltati in questo satellite (non ci sono strutture): ${esc(skip)}.</p>`:''}<ol class="steps">${steps}</ol></div>${leggiHtml(sat)}${attHtml(sat)}${stratHtml(sat)}${ST.studiaCard([[sat.id,''],...L.map(ps=>[ps.id,'Passo '+ps.n+' · '+ps.nome])])}${ospitiHtml(sat,g)}`;
 }
 // satelliti ospiti (Test UCBM: l'anatomia dentro «Anatomia e fisiologia»), divisi per corso d'origine, con i passi scelti dal percorso
@@ -879,7 +892,7 @@ export function pathClick(e){
  else if(a==='esame'){const pl=P.pianeti().find(p=>p.id===ui.p);keep();if(!pl||!startExam(pl)){toast('L\'esame non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='3d'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);if(sat&&ps){keep();return hooks.play3d(ps.tipo,sat.id);}}
  else if(a==='studia'){keep();ST.openItem(b.dataset.id,{recall:it=>{const sl=ST.recallSlots(it);if(!startReview(sl,{sat:sl[0]?.sat||null,label:it.titolo})){toast('Nessuna domanda disponibile per questo contenuto.');return;}hooks.setTab('path');}});return;}
- else if(a==='go'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);keep();if(sat&&ps&&P.passoCal(sat,ps)){toast(`Questo passo si apre ${apreTxt(P.passoCal(sat,ps))}.`);renderPath();return;}return go(sat,ps,b.dataset.k);}
+ else if(a==='go'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);keep();if(sat&&ps&&P.passoCal(sat,ps)){toast(`Questo passo si apre ${P.quandoApre(P.passoCal(sat,ps),sat)}.`);renderPath();return;}return go(sat,ps,b.dataset.k);}
  else if(a==='leggi'||a==='leggim'){const sat=P.satById(ui.s);keep();if(sat)apriLeggi(sat,{mente:a==='leggim'});return;}
  else if(a==='pk'){keep();window.dispatchEvent(new CustomEvent('dextera-pk',{detail:{pk:b.dataset.pk,act:b.dataset.act,sat:b.dataset.sat||null}}));return;}
  else if(a==='calr'){loadCalendario(true);return;}

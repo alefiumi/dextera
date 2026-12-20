@@ -18,9 +18,10 @@ const Z3=2.4;            // da qui in su si vedono i passi intorno ai satelliti 
 
 // scala di partenza: tutto il disegno se si legge (almeno circa 1 px per unità); se è troppo alto (tanti corsi) si parte più vicini
 // e si sposta o si rimpicciolisce per vedere il resto
+// v0.273.0: una mappa con data-fit (disposizione regolare, già alle misure del riquadro) parte sempre da tutta in vista
 function baseOf(m){
  const r=m.svg.getBoundingClientRect(),fit=Math.min(r.width/m.W,r.height/m.H)||1,want=Math.min(r.width/m.W,1);
- return {r,fit,s0:Math.max(1,want/fit)};
+ return {r,fit,s0:m.svg.dataset.fit?1:Math.max(1,want/fit)};
 }
 function apply(m){
  const {r,fit}=baseOf(m);if(!r.width||!r.height)return;

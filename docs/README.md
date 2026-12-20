@@ -25,8 +25,10 @@ Ciò che non è ancora fatto o non si è potuto verificare è segnato **`TODO / 
 | Documento | Di che cosa parla |
 |---|---|
 | [`errori.md`](errori.md) e [`errori.schema.json`](errori.schema.json) | Gestione centralizzata degli errori: codici, contratto, componente |
+| [`controllo-ux/rapporto.md`](controllo-ux/rapporto.md) | Controllo UX e UI del 19/12/2026: problemi, correzioni, proposta della disposizione regolare delle mappe |
 | [`pacchetti.md`](pacchetti.md) | Pacchetti di contenuto: formato, motori, modelli 3D, giochi HTML, pagamento |
 | [`universo.md`](universo.md) | Catalogo delle galassie e commercializzazione per ente (rilasci e decisioni) |
 | [`dex/`](dex/) | DEX e DexAtlante: identità, fasi, battute, gestionale |
 | [`giochi-luiss/`](giochi-luiss/) | Piano e prove dei giochi del percorso LUISS |
+| [`senza-docente/`](senza-docente/) | Livello 1 senza docente: sblocco e frequenza per offerta o classe (piano della fase 1) |
 | [`corso-standard-aba/`](corso-standard-aba/) | Contenuti e piani del Corso Standard ABA |

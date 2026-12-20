@@ -5,6 +5,7 @@
    - Contratto (solo amministratori di Dextera): funzioni accese o spente, limiti per ruolo e di classi, ruoli che il referente nomina da sé.
    - Classi dell'ente («🏫 Classi»): LDM e referente le creano, danno docenti e studenti.
    puo() ripete le regole del server (private.ente_ruolo_puo, private.ente_puo): serve solo a non mostrare pulsanti che il server rifiuterebbe. */
+import {sbHtml} from './sblocco.js'; // v0.272.0: come si aprono i satelliti
 import {ngHtml} from './negozio.js'; // v0.270.0: vetrina nascosta per la classe
 let H=null,E=null,pn=null,errT=null;
 export function initRuoli(h,o){H=h;E=o.E;pn=o.pn;errT=o.errT;}
@@ -102,7 +103,7 @@ export function classiHtml(d){
    ${edit&&c.codice?`<p class="small">Codice della classe: <code>${e_(c.codice)}</code> (chi è nell'ente entra con questo codice dall'app)</p>`:''}
    ${edit?`<div class="row">${poss.length?`<label class="f">Aggiungi un docente<select class="excadd" data-c="${e_(c.id)}" data-r="docente"><option value="">Scegli…</option>${poss.map(p=>`<option value="${e_(p.id)}">${e_(p.nome||'(senza nome)')} · ${e_(RUOLI[p.ruolo]||p.ruolo)}</option>`).join('')}</select></label>`:''}
     ${membri.length?`<label class="f">Aggiungi uno studente<select class="excadd" data-c="${e_(c.id)}" data-r="studente"><option value="">Scegli…</option>${membri.map(m=>`<option value="${e_(m.user_id)}">${e_(m.nome||m.nome_vero||'(senza nome)')}</option>`).join('')}</select></label>`:''}</div>
-    <div class="row"><button type="button" class="btn" data-a="excarch" data-c="${e_(c.id)}" data-v="${c.archiviata?'':'1'}"${c.archiviata&&pieno?' disabled':''}>${c.archiviata?'Riattiva':'Archivia'}</button></div>${ngHtml('c:'+c.id)}`:''}</li>`;};
+    <div class="row"><button type="button" class="btn" data-a="excarch" data-c="${e_(c.id)}" data-v="${c.archiviata?'':'1'}"${c.archiviata&&pieno?' disabled':''}>${c.archiviata?'Riattiva':'Archivia'}</button></div>${ngHtml('c:'+c.id)}${sbHtml('classe',c.id)}`:''}</li>`;};
  return `<div class="box" aria-labelledby="excl-t"><h3 id="excl-t">🏫 Classi dell'ente</h3>
   <p class="small mut">${x.acceso?'I docenti vedono l\'avanzamento delle loro classi in «Le mie classi» (senza email); LDM e referente vedono tutte le classi.':'Le classi sono spente nel contratto dell\'ente.'}${x.limite!=null?` Limite del contratto: ${H.N(attive)} su ${H.N(x.limite)} classi non archiviate.`:''}</p>
   ${edit?pieno?'<p class="small">Hai raggiunto il limite di classi del contratto: archiviane una o scrivi a Dextera.</p>':nuova?`<form id="exclf" class="inset" aria-label="Nuova classe dell'ente">

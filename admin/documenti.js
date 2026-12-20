@@ -56,6 +56,9 @@ export async function loadAtt(){
  const ps=[...new Set(data.proposte.map(x=>x.percorso).filter(Boolean))].filter(p=>!s.info[p]);
  if(ps.length){await Promise.all(ps.map(async p=>{s.info[p]=await percorsoInfo(p);}));H.render();}
  if(!s.fq&&data.proposte.some(x=>Array.isArray(x.visti))){s.fq=await freqInfo();H.render();}
+ // v0.272.0: regole dell'offerta o della classe di ogni persona (file 20270303090000_dextera_sblocco_offerta.sql); senza il file s.rg resta {}
+ const ids=[...new Set(data.proposte.map(x=>x.user_id).filter(Boolean))];
+ if(ids.length){try{const r=await V.sb.rpc('dextera_admin_regole_corso',{p_utenti:ids});if(!r.error&&r.data){s.rg=r.data;H.render();}}catch(e){}}
 }
 /* v0.234.0: per la frequenza: satelliti di content/mappa.json con «lezione» e sistema, quali hanno «Leggi e guarda» (campo leggi dei file dei
    quesiti dei corsi a quiz) e le regole (content/regole.json con quelle pubblicate dal gestionale). Le schede cambiate in Struttura non contano qui. */
@@ -70,8 +73,15 @@ function freqInfo(){
   return {sat,R};})();
  return FQ;
 }
+/**
+ * Frequenza di una proposta d'attestato (v0.234.0). Dalla v0.272.0, se l'offerta o la classe della persona non chiede la frequenza
+ * (s.rg da dextera_admin_regole_corso), {non:true, ok:true}: la colonna dice «Non richiesta» e la proposta passa il filtro.
+ * @param {Object} x proposta di dextera_admin_attestati (user_id, percorso, visti, lezioni, docente, sbloccati)
+ * @returns {Object|null} risultato di frequenza() con ok, {non:true, ok:true}, oppure null senza dati
+ */
 function freqDi(x){
  const s=A(),F=s.fq;if(!F||!Array.isArray(x.visti))return null;
+ if(s.rg?.[x.user_id]?.[x.percorso]?.frequenza===false)return {non:true,ok:true,pct:null,visti:0,aperti:0,tutti:0};
  const pub=(s.data.satelliti||{})[x.percorso]||[],ids=pub.length?pub:(s.info[x.percorso]?.sats||[]);
  const pag=new Set((s.data.a_pagamento||{})[x.percorso]||[]),sb=new Set(x.sbloccati||[]);
  const g=+F.R?.calendario?.passo1_giorni,giorni=Number.isFinite(g)&&g>=0?g:2;
@@ -179,7 +189,7 @@ export function attHtml(){
  const pr=d.proposte.map(x=>({...x,c:compl(x),f:freqDi(x)})).filter(x=>!s.soloFq||x.f?.ok)
   .sort((a,b)=>(!!a.attestato-!!b.attestato)||(!!b.f?.ok-!!a.f?.ok)||((b.c?.pct??-1)-(a.c?.pct??-1)));
  const sg=Math.round(soglia(s.fq?.R)*100),conFq=d.proposte.some(x=>Array.isArray(x.visti)),nOk=d.proposte.filter(x=>freqDi(x)?.ok&&!x.attestato).length;
- const fqCell=x=>!conFq?'<span class="small mut">Manca il file SQL della frequenza</span>':!s.fq?'<span class="mut">…</span>':!x.f?'<span class="small mut">—</span>'
+ const fqCell=x=>!conFq?'<span class="small mut">Manca il file SQL della frequenza</span>':!s.fq?'<span class="mut">…</span>':!x.f?'<span class="small mut">—</span>':x.f.non?'<span class="small">Non richiesta</span><br><span class="small mut">offerta o classe senza frequenza</span>'
   :`${x.f.ok?'✅ <b>'+x.f.pct+'%</b>':x.f.pct===null?'<span class="mut">non ancora iniziata</span>':x.f.pct+'%'}<br><span class="small mut">${x.f.visti}/${x.f.aperti} «Leggi e guarda»${x.f.tutti>x.f.aperti?' (di '+x.f.tutti+')':''}</span>`;
  return `<div class="box"><h2>Attestati</h2>
   <p class="small mut">Il gestionale propone chi ha finito il percorso della sua offerta; tu controlli ed emetti. Ogni attestato ha un codice e un QR per la verifica pubblica, senza account.</p>

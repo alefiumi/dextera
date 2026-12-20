@@ -1769,3 +1769,20 @@ body.gpin>nav #tab-path .gdn{display:none}
 .drbox>.btn{margin:6px 0 4px}
 .drimm{margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--card,#fff);font-style:italic;white-space:pre-wrap;overflow-wrap:anywhere}
 .drinv{margin:6px 0}
+
+/* ===== v0.273.0 (controllo UX del 19/12/2026, docs/controllo-ux/rapporto.md) =====
+   Computer e tablet in orizzontale: la barra in basso è alta 96 px (sul telefono meno) e copriva i tasti dello zoom sotto la mappa:
+   la mappa si accorcia di quanto serve perché suggerimento e tasti restino sopra la barra. */
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+ .pmain .map{height:calc(var(--app-h,100svh) - 264px)}
+ .pmain>.dxguida~.mapw .map{height:calc(var(--app-h,100svh) - 336px)}
+}
+/* Tema scuro: la nota 🎵 è nera e sul fondo scuro del pulsante quasi non si vedeva (contrasto sotto 1,5:1): diventa chiara */
+:root[data-theme=dark] #mus>span[aria-hidden]{filter:invert(.92)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #mus>span[aria-hidden]{filter:invert(.92)}}
+.setopt+.setopt{margin-top:16px}
+/* Tocchi: i pulsanti dell'intestazione restano disegnati da 34–38 px, ma la zona che risponde al tocco è di 44 px (WCAG 2.5.5) */
+header :is(#bell,#mus,#set)>span[aria-hidden]:first-child,header #off{position:relative}
+header :is(#bell,#mus,#set)>span[aria-hidden]:first-child::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+header #off::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.mapz button{height:44px}.seg2 button{height:42px}

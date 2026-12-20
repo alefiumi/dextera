@@ -7,6 +7,7 @@ export const SQL_G2='supabase/migrations/20261210090000_dextera_gestionale2.sql'
 import {casateEditHtml,cardBtns} from './casate.js';
 import {ANAG_COLS,anagCells} from './segreteria.js';
 import {inCestino} from './archivio.js'; // v0.204.0
+import {sbHtml} from './sblocco.js'; // v0.272.0: come si aprono i satelliti
 import {ngHtml} from './negozio.js'; // v0.270.0: vetrina nascosta per la classe
 let H=null; // {V, $, esc, day, dt, N, status, say, errText, render, loadUser}
 export const initLms=h=>{H=h;};
@@ -358,7 +359,7 @@ function classeForm(x){
   <label class="f">Nome<input type="text" name="nome" maxlength="80" required value="${e_(x.nome||'')}" placeholder="Per esempio: MCB Roma 2026"></label>
   <label class="f">Percorso<select name="percorso">${Object.entries(V.percorsi).map(([k,t])=>`<option value="${e_(k)}"${k===(x.percorso||'base')?' selected':''}>${e_(t)}</option>`).join('')}</select></label>
   <label class="f">Descrizione (facoltativa)<textarea name="descr" maxlength="300" rows="2">${e_(x.descrizione||'')}</textarea></label>
-  ${x.id?`<label class="ck"><input type="checkbox" name="arch"${x.archiviata?' checked':''}> Archiviata (il codice non vale più)</label>${ngHtml('c:'+x.id)}`:''}
+  ${x.id?`<label class="ck"><input type="checkbox" name="arch"${x.archiviata?' checked':''}> Archiviata (il codice non vale più)</label>${ngHtml('c:'+x.id)}${sbHtml('classe',x.id)}`:''}
   <div class="row"><button class="btn acc">Salva</button><button type="button" class="btn" data-a="g2ccancel">Annulla</button></div></form>`;
 }
 function classeDet(){

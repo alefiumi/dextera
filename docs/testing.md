@@ -99,6 +99,8 @@ offerte, pagamenti, eventi); un membro vede solo le galassie dei suoi enti; mond
 Nel repository:
 - `supabase/functions/_shared/paypal.test.ts` e `satispay.test.ts`: credenziali cifrate legate all'ente (non si
   decifrano con l'id di un altro ente), ente scollegato o sconosciuto, pagamento sul conto dell'ente giusto.
+- `tests/sql/sblocco.test.mjs` (`make test-sql`, v0.272.0): il referente di un ente non legge né cambia offerte e classi di un
+  altro ente né le offerte di Dextera; permessi di segreteria (con aal2), super, docente, studente, anonimo.
 
 Manca (`TODO / DA VERIFICARE`):
 - prove RLS sulle funzioni `dextera_ente_*` e sulle regole `private.ente_puo`, `private.solo_ente`,
@@ -133,6 +135,8 @@ Nel repository:
   `dextera_admin`, `dextera_superadmin`, `dextera_mfa`) diventano messaggi chiari. Non provano il permesso in sé.
 - `supabase/functions/_shared/satispay.test.ts` («collega: … permesso …»): la funzione rifiuta chi non ha il permesso
   dei pagamenti, con il server finto.
+- `tests/sql/sblocco.test.mjs`: «Come si aprono i satelliti» (super, segreteria con e senza aal2, referente, docente, studente,
+  anonimo) e `tests/unit/sblocco.test.mjs` (regola del satellite precedente, precedenza delle fonti).
 
 Manca (`TODO / DA VERIFICARE`):
 - prove RLS di `private.solo_admin`, `private.solo_superadmin`, `private.solo_segreteria`, `private.e_admin` con `aal1`

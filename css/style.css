@@ -1745,3 +1745,27 @@ body.gpin>nav #tab-path .gdn{display:none}
 .shop .shsez h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:17px}
 .shop .shsotto{margin:0 0 8px;font-size:13px}
 .vcard .vho{margin:10px 0 0;font-weight:700;color:var(--ok)}
+
+/* v0.272.0 «Capire prima di memorizzare», fase 1: «Prova a ricostruirlo a mente» (js/mente.js) nelle lezioni, nel ripasso e nel carosello */
+.mau{border:1px solid var(--line,rgba(127,127,127,.3));border-radius:14px;padding:10px 12px;margin:12px 0}
+.mau legend{font-weight:700;padding:0 4px}
+.maub{display:flex;gap:8px;flex-wrap:wrap}
+.maub .btn{flex:1 1 0;min-width:84px;min-height:44px;margin:0}
+.maub .btn.on{background:var(--acc);color:var(--on-acc,#fff);border-color:var(--acc)}
+.mau p{margin:8px 0 0}
+.leggi>.btn+.small{margin:4px 0 0}
+.carmente .carmq{font-size:1.05rem;line-height:1.5}
+.carmente>.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:14px 0 0}
+#panel button.btn[data-l=mshow]{display:block;width:100%;text-align:center;font-size:17px;font-weight:700;min-height:52px;border-radius:16px;margin:12px auto 4px}
+/* v0.273.0 «Capire prima di memorizzare», fase 2: dato da ricordare sotto la soluzione */
+.drbox{border-left:4px solid #b7791f;background:color-mix(in srgb,#b7791f 10%,transparent);border-radius:10px;padding:8px 12px;margin:10px 0}
+.drbox p{margin:4px 0}
+/* v0.274.0 fase 3: immagine dello studente per il dato da ricordare */
+.drbox.rinf{border-left-color:var(--bad,#c53030);background:color-mix(in srgb,var(--bad,#c53030) 8%,transparent)}
+.drbox textarea{width:100%;box-sizing:border-box;min-height:84px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line,rgba(127,127,127,.4));background:var(--card,#fff);color:inherit}
+.drbox label.f{display:block;font-weight:600;margin:6px 0 4px}
+.drrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.drrow .btn,.drbox>.btn{min-height:44px;margin:0}
+.drbox>.btn{margin:6px 0 4px}
+.drimm{margin:8px 0;padding:8px 12px;border-radius:10px;background:var(--card,#fff);font-style:italic;white-space:pre-wrap;overflow-wrap:anywhere}
+.drinv{margin:6px 0}

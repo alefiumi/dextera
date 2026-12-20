@@ -209,6 +209,19 @@ export const isTor=sid=>/^[cp]\./.test(String(sid));
 // Una sola maestria per quesito: la chiave è l'id stesso.
 export const isQ=sid=>String(sid).startsWith('q.');
 export const qz=sid=>app.UCBM?.[sid]||null;
+/** Tipi di «dato da ricordare» (v0.273.0, capire prima di memorizzare): nome, data, sigla, formula, elenco. */
+export const DR_TIPI={nome:'un nome',data:'una data',sigla:'una sigla',formula:'una formula',elenco:'un elenco'};
+/**
+ * Dice se una voce è un «dato da ricordare» (senza una logica da capire): un quesito con il campo dr, oppure una struttura di un passo
+ * con «ricordare» (true = tutte le strutture del passo, o l'elenco degli id). Le strutture di un passo con ricordare: true valgono come nomi.
+ * @param {string} sid id della voce (q.… o struttura). @param {Object} [ps] passo della domanda (per le strutture).
+ * @returns {string|null} il tipo ('nome', 'data', 'sigla', 'formula', 'elenco') o null.
+ */
+export function datoDaRicordare(sid,ps){
+ if(isQ(sid)){const t=qz(sid)?.dr;return DR_TIPI[t]?t:null;}
+ const r=ps&&ps.ricordare;if(r===true||(Array.isArray(r)&&r.includes(sid)))return 'nome';
+ return null;
+}
 export const isUcbm=c=>c?.id==='ucbm';
 // galassia «Test di ammissione LUISS» (9/12/2026): quesiti q.luiss.<argomento>.<n> con 3 o 4 opzioni, f (ordine fisso delle opzioni),
 // tb (tabella o grafico in tabella), t (trappola), ty (tipo); prove intere in c.prove (Test di partenza), giocate da ammissione.js

@@ -140,14 +140,25 @@ function anteprima(E){
  if(!f.d&&!o.length)return '<p class="mut small">L\'anteprima compare mentre scrivi.</p>';
  return `<div class="dqq">${corpo(f.d,f.tb)}<ol class="dqo" type="A">${ord.map(t=>`<li>${esc(t)}${t===o[0]?' <span class="tag risolta">giusta</span>':''}</li>`).join('')}</ol>
   <p class="small mut">${fx?'Le risposte si vedono in quest\'ordine.':'Nell\'app le risposte si mescolano.'}</p>
-  ${f.x?`<p class="small"><b>Spiegazione:</b> ${esc(f.x)}</p>`:''}${f.t?`<p class="small"><b>Trappola:</b> ${esc(f.t)}</p>`:''}${f.ty?`<p class="small mut">Tipo: ${esc(f.ty)}</p>`:''}</div>`;
+  ${f.x?`<p class="small"><b>Spiegazione:</b> ${esc(f.x)}</p>`:''}${f.t?`<p class="small"><b>Trappola:</b> ${esc(f.t)}</p>`:''}${f.ty?`<p class="small mut">Tipo: ${esc(f.ty)}</p>`:''}${f.dr?`<p class="small"><b>🧩 Dato da ricordare</b> (${esc((DR.find(d=>d[0]===f.dr)||[,''])[1].toLowerCase())}): lo studente può scrivere la sua immagine.</p>`:''}</div>`;
 }
 // v0.253.0: mentre si scrive si aggiorna l'anteprima; le caselle che cambiano il modulo lo ridisegnano
 export function dqInput(t){
  const X=S(),E=X?.edit;if(!E||E.kind!=='domanda'||!t.form||t.form.getAttribute('id')!=='sxform')return false;
  dqLeggi(t.form);
- if(['ford','tbon','vfg'].includes(t.name)){const n=t.name;redraw(true);setTimeout(()=>document.querySelector(`#sxform [name=${n}]`)?.focus(),0);return true;}
+ if(['ford','tbon','vfg','dron'].includes(t.name)){const n=t.name;redraw(true);setTimeout(()=>document.querySelector(`#sxform [name=${n}]`)?.focus(),0);return true;}
  const p=document.getElementById('dqprev');if(p)p.innerHTML=anteprima(E);return true;
+}
+/* ---------- v0.273.0: dato da ricordare (capire prima di memorizzare, fase 2; file 20270303100000_dextera_dati_ricordare.sql) ----------
+   Un quesito senza una logica da capire (un nome, una data, una sigla, una formula, un elenco): nell'app la soluzione lo dice e lo
+   studente può scrivere la sua immagine per ricordarlo. Vale in ogni corso. */
+export const DR=[['nome','Un nome'],['data','Una data'],['sigla','Una sigla'],['formula','Una formula'],['elenco','Un elenco']];
+function drFieldHtml(f){
+ const esc=hh().esc;
+ return `<fieldset class="f dqdr"><legend>Dato da ricordare</legend>
+  <label class="ck"><input type="checkbox" name="dron"${f.dr?' checked':''}> È un dato da ricordare: non c'è una logica da capire (nome, data, sigla, formula, elenco)</label>
+  ${f.dr?`<label class="f">Che tipo di dato<select name="drt">${DR.map(([k,t])=>`<option value="${k}"${f.dr===k?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+  <p class="small mut">Lo studente vede «Dato da ricordare» sotto la soluzione e può scrivere la sua immagine per ricordarlo.</p>`:''}</fieldset>`;
 }
 /* ---------- moduli di modifica ---------- */
 const area=(name,label,v,req,max,help='')=>`<label class="f">${label}<textarea name="${name}" maxlength="${max}"${req?' required':''}>${hh().esc(v||'')}</textarea></label>${help}`;
@@ -170,6 +181,7 @@ export function dqFormHtml(E){
    :[0,1,2,3,4].map(i=>`${inp('o'+i,i===0?'Risposta giusta':'Risposta sbagliata '+i,op[i],q?i<Math.min(...quizOpt(c)):i<2,300)}${lui&&fisso?`<label class="f dqpos">Posizione per lo studente<input type="number" name="pos${i}" min="1" max="5" step="1" value="${posDi(f,i)}"></label>`:''}`).join('')}
    <p class="small mut">Nell'app le opzioni si mescolano${q&&c?.opzioni?', tranne dove il file fissa l\'ordine (vero / falso / non ricavabile, valutazioni): lì l\'ordine vale solo se il numero di opzioni non cambia':''}.</p></fieldset>
   ${lui?extraHtml(E,W):''}
+  ${drFieldHtml(f)}
   ${area('x','Spiegazione (si vede dopo la risposta)',f.x,true,3000)}
   ${area('c',p1?'Concetto da presentare prima della domanda (obbligatorio nel passo 1)':'Concetto da presentare prima della domanda (facoltativo)',f.c,p1,4000)}
   ${test?'<p class="small mut">Passo dei quesiti d\'esame: solo a scelta, niente risposte scritte.</p>':inp('s','Risposte scritte accettate (facoltative, separate da punto e virgola; un numero si confronta con una tolleranza del 2%)',(f.s||[]).join('; '),false,1000)+inp('u','Unità di misura della risposta scritta (facoltativa, es. mol/L)',f.u,false,20)}
@@ -196,7 +208,7 @@ function casoForm(E,W){
 }
 
 /* ---------- apertura ---------- */
-const QK=['passo','d','o','x','c','s','u','tb','t','ty','f'];
+const QK=['passo','d','o','x','c','s','u','tb','t','ty','f','dr'];
 function openQ(id,passo,{vf=false,tab=false}={}){
  const W=vistaDQ(),E={kind:'domanda',id:id||'',nuovo:!id,f:{}};
  if(id){const x=W.Q[id];if(!x)return;for(const k of QK.slice(1))if(x[k]!=null)E.f[k]=clone(x[k]);E.f.passo=x.sat+'.'+x.p;E.nuovo=!!rowOf('domande',id)?.nuovo;}
@@ -222,6 +234,7 @@ export function dqLeggi(form){
   if(el.ford){if(el.ford.checked){const pos=raw.map((t,i)=>t?{i,p:Number(v('pos'+i))||i+1}:null).filter(Boolean),idx=new Map(raw.map((t,i)=>[i,raw.slice(0,i).filter(Boolean).length]));
     f.f=pos.sort((a,b)=>a.p-b.p||a.i-b.i).map(x=>idx.get(x.i));}else f.f=null;}}
  if(el.ty){f.ty=v('ty')||null;f.t=v('t')||null;}
+ if(el.dron)f.dr=el.dron.checked?(DR.some(d=>d[0]===v('drt'))?v('drt'):f.dr&&DR.some(d=>d[0]===f.dr)?f.dr:'nome'):null; // v0.273.0
  if(el.tbon){if(!el.tbon.checked)f.tb=null;else{const ls=String(el.tbd?.value??tbTesto(f.tb)).split('\n').map(l=>l.split('|').map(c=>c.trim())).filter(r=>r.some(Boolean));
    const col=ls[0]||['Voce','Valore'],n=col.length;f.tb={...(v('tbt')?{titolo:v('tbt')}:{}),colonne:col,righe:(ls.slice(1).length?ls.slice(1):[col.map(()=>'')]).map(r=>{const x=r.slice(0,n);while(x.length<n)x.push('');return x;})};}}
  // risposte scritte: un numero resta numero (confronto con la tolleranza), ma se nei file era scritto come testo resta testo
@@ -298,16 +311,19 @@ export async function dqSubmit(form){
   const fq=F.Q?.[id]||F.QD?.[id];
   // v0.253.0: tabella, trappola, tipo e ordine fisso; null = tolto (solo se il quesito dei file l'aveva)
   if(stileTest(c))for(const k of ['tb','t','ty','f']){if(f[k]!=null)dati[k]=f[k];else if(f[k]===null&&fq?.[k]!=null)dati[k]=null;}
+  // v0.273.0: dato da ricordare in ogni corso; null = tolto (solo se il quesito dei file l'aveva)
+  if(f.dr)dati.dr=f.dr;else if(f.dr===null&&fq?.dr!=null)dati.dr=null;
   if(dati.tb&&(!dati.tb.colonne.some(Boolean)||!dati.tb.righe.length))return bad(form,'tbd','La tabella vuole l\'intestazione e almeno una riga.');
-  if(fq){const o={passo:fq.sat+'.'+fq.p,d:fq.d,o:fq.o,x:fq.x};for(const k of ['c','s','u','tb','t','ty','f'])if(fq[k]!=null)o[k]=fq[k];const dd={...dati};for(const k in dd)if(dd[k]===null)delete dd[k];if(canon(o)===canon(dd))return same('domande',id);}
+  if(fq){const o={passo:fq.sat+'.'+fq.p,d:fq.d,o:fq.o,x:fq.x};for(const k of ['c','s','u','tb','t','ty','f','dr'])if(fq[k]!=null)o[k]=fq[k];const dd={...dati};for(const k in dd)if(dd[k]===null)delete dd[k];if(canon(o)===canon(dd))return same('domande',id);}
   row={p_ambito:'domande',p_id:id,p_tipo:'domanda',p_dati:dati,p_nuovo:!fq,p_tolto:false};
-  const rq=rowOf('domande',id);row.prima=E.id?(rq&&!rq.tolto?rq.dati:fq?(()=>{const o={passo:fq.sat+'.'+fq.p,d:fq.d,o:fq.o,x:fq.x};for(const k of ['c','s','u','tb','t','ty','f'])if(fq[k]!=null)o[k]=fq[k];return o;})():null):null;
+  const rq=rowOf('domande',id);row.prima=E.id?(rq&&!rq.tolto?rq.dati:fq?(()=>{const o={passo:fq.sat+'.'+fq.p,d:fq.d,o:fq.o,x:fq.x};for(const k of ['c','s','u','tb','t','ty','f','dr'])if(fq[k]!=null)o[k]=fq[k];return o;})():null):null;
  }
  if(primaDQ&&row.prima){let go;try{go=await primaDQ(row);}catch(e){H.status(errS(e),true);return;}
   if(go===null)return;if(go===false){X.edit=null;await loadStruttura();H.say('Salvato nella bozza: ricordati di pubblicare.');return;}}
  delete row.prima;
  H.say('Salvo…');
  const {error}=await rpcN('dextera_admin_nodo_salva',row);
+ if(error&&/campo non ammesso|dextera_nodo_campo/.test((error.message||'')+' '+(error.hint||''))&&'dr' in row.p_dati){H.status('Sul server manca il file supabase/migrations/20270303100000_dextera_dati_ricordare.sql (v0.273.0): senza, «dato da ricordare» non si salva. Chiedi di applicarlo.',true);return;}
  if(error){H.status(/campo non ammesso|dextera_nodo_campo/.test((error.message||'')+' '+(error.hint||''))&&['tb','t','ty','f'].some(k=>k in row.p_dati)?'Sul server manca il file supabase/migrations/20270225090000_dextera_quesiti_campi.sql (v0.253.0): senza, tabella, trappola, tipo e ordine fisso non si salvano. Chiedi di applicarlo.':errS(error),true);return;}
  X.edit=null;await loadStruttura();H.say('Salvato nella bozza: ricordati di pubblicare.');
  document.querySelector(`[data-a="${row.p_ambito==='casi'?'sxdcedit':'sxdqedit'}"][data-id="${CSS.escape(row.p_id)}"]`)?.focus();

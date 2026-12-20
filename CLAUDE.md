@@ -64,6 +64,11 @@ piano chiuso, online (push del 18/12/2026, v0.257.0); i tre file SQL `2027022409
 vedi la sezione «Editor dei tipi di contenuto». **Editor delle galassie, seconda passata** (19/12/2026): U1 (v0.258.0), U2 (v0.259.0), U3 (v0.260.0), niente SQL, vedi la sezione.
 **Giochi del percorso LUISS** (19/12/2026, piano `docs/giochi-luiss/piano.md` approvato): fase 1 fatta e pubblicata come v0.263.0 (layout comune, «Escludi», cronometro, Vero, falso o non ricavabile; SQL `20270227090000_dextera_giochi_luiss.sql` da applicare, poi caricare il pacchetto `docs/giochi-luiss/pacchetti/luiss-vero-falso.zip`); fase 2 fatta e pubblicata come v0.264.0 («Leggi il grafico», niente SQL, pacchetto `luiss-leggi-grafico.zip`); fase 3 fatta e pubblicata come v0.265.0 («Smonta il «se… allora»», niente SQL, pacchetto `luiss-se-allora.zip`); fase 4 fatta e pubblicata come v0.266.0 («Calcolo a mente», niente SQL, pacchetto `luiss-calcolo.zip`); fase 5 fatta e pubblicata come v0.267.0 («Metti in fila», niente SQL, pacchetto `luiss-metti-in-fila.zip`); fase 6 fatta e pubblicata come v0.268.0 («Trova l'errore», niente SQL, pacchetto `luiss-trova-errore.zip`): piano chiuso, vedi la sezione.
 **Registro delle risposte, ente solo per i membri** (19/12/2026, correzione di sicurezza G1/G2): `dextera_eventi.ente` lo scriveva l'app e chiunque poteva falsare le «Risposte per domanda» di un altro ente; SQL `20270302090000_dextera_eventi_ente_membri.sql` (pubblicato su main e applicato dall'autore il 19/12/2026: nessun evento con l'ente di un non membro; niente app nuova): il trigger azzera l'ente dei non membri (anche staff non membro), pulizia una volta degli eventi già salvati (anche degli anonimi), statistiche per ente solo dagli eventi personali dei membri di oggi più gli anonimi. Prova `tests/sql/eventi-ente.test.mjs` con il caricatore PGlite `tests/sql/carica.mjs` (`make test-sql`, `PGLITE_DIR=<cartella con node_modules/@electric-sql/pglite>`). Nello stesso lavoro unito il ramo `docs/setup-standards-and-tech-docs` (regole di ingegneria, `docs/`, docblock).
+**Capire prima di memorizzare** (19/12/2026, approvata dall'autore, piano `docs/capire-memorizzare/piano.md`): fasi 1–3 fatte, **nessun commit**
+(chiedere all'autore): v0.272.0 «Prova a ricostruirlo a mente» (niente SQL), v0.273.0 voci «dato da ricordare» (SQL `20270303100000_dextera_dati_ricordare.sql`),
+v0.274.0 immagine dello studente (SQL `20270303110000_dextera_immagini.sql`, informativa del 19/12/2026, `PRIVACY_V='2026-12-19'`: tutti riaccettano).
+Contenuti 60, `regole.json` v12 (sezione `ricostruisci`): versioni da sistemare al commit con la sessione del Livello 1 senza docente. Fasi 4–6 da fare.
+Vedi la sezione «Capire prima di memorizzare».
 **Gestione centralizzata degli errori** (19/12/2026, chiesta dall'autore dopo «number 10 is not iterable» con `luiss-calcolo.zip`): fatta come v0.269.0, niente SQL, vedi la sezione «Gestione degli errori»; `dextera-admin-account` da ripubblicare.
 **Pannello delle galassie e negozio** (19/12/2026, approvato dall'autore con la revisione pedagogica, piano `docs/pannello-negozio/piano.md`): fase 1 (pannello) fatta come v0.270.0, SQL `20270228090000_dextera_pannello.sql` da applicare dopo la pubblicazione; fase 2 (negozio con le sezioni) fatta come v0.271.0, SQL `20270301090000_dextera_negozio.sql` da applicare dopo quello della fase 1; fase 3 (scambio di prodotti tra Dextera ed enti) ferma in attesa di Stripe Connect e del contratto. Vedi la sezione «Pannello delle galassie».
 **Revisione dei distrattori del corso «Test di ammissione LUISS con Docente»** (notte del 19/12/2026, chiesta dall'autore, contenuti 58):
@@ -3220,6 +3225,31 @@ Nata dal bug «number 10 is not iterable» caricando `luiss-calcolo.zip`: nel ge
 - **Prove**: `make test` (unità e integrazione con `node --test`, Deno per le Edge Functions, e2e con Chrome headless su
   `tests/e2e/pagina-pacchetti.html`, che carica i veri zip nel componente del gestionale); `make test-errors` solo gli errori.
   L'e2e fallisce sul codice della v0.268.0 (riproduce il bug) e passa ora.
+
+## Capire prima di memorizzare (v0.272.0–v0.274.0, 19/12/2026, non ancora committata né pubblicata)
+Specifica in `docs/capire-memorizzare/avvio.md` e nel paragrafo della specifica per il codice; piano `docs/capire-memorizzare/piano.md`; regole in
+`docs/gamification.md` (6.1). Mai il nome «P.A.V.»: si dice «immagini assurde».
+- **Fase 1 (v0.272.0, niente SQL)**: `js/mente.js` (`chiediMente`, `segnaMente`, `autoHtml`, `interruttori`). In `js/lezione.js` un quesito a scelta
+  nel ripasso (e in lezione, quiz, Palestra con padronanza ≥ 1; mai a tempo, prove, sfide, pacchetti) parte con `q.mente=1`: domanda senza
+  risposte e «Mostra le risposte» (`data-l="mshow"`); dopo la soluzione «A mente ci eri arrivato?» (`data-l="mau"`, `autoLezione()`). In
+  «Leggi e guarda» già letto «🧠 Ricostruisci a mente» (`data-p="leggim"`, `apriLeggi(sat,{mente:true})`, opzioni `mente`/`autoval` di
+  `js/carosello.js`: «Mostra la scheda», poi «Ci eri riuscito?»). Autovalutazione: niente XP né maestria, `S.mente {chiave: {e, t}}`
+  (schede: `<satellite>#<n>`), evento `mente` nel registro. `regole.json → ricostruisci` (`ripasso`, `lezioni`, `schede`: 1/0).
+- **Fase 2 (v0.273.0, SQL `20270303100000_dextera_dati_ricordare.sql`)**: `dr` dei quesiti (`nome|data|sigla|formula|elenco`; `dato` nelle voci
+  di `testi/`, `testi.py` → `dr`, `importa_struttura.py` lo riporta), `ricordare` del passo nella mappa (`true` o elenco). Gestionale: casella
+  «È un dato da ricordare» con il tipo nell'editor dei quesiti (`drFieldHtml` in `admin/domande.js`), «Le strutture di questo passo sono dati da
+  ricordare» nel modulo del passo (`admin/struttura.js`). App: `P.datoDaRicordare(sid, ps)`, `P.DR_TIPI`; riquadro `.drbox` sotto la soluzione.
+- **Fase 3 (v0.274.0, SQL `20270303110000_dextera_immagini.sql`)**: `js/immagini.js` (`S.imm {voce: {t, at, s}}`, `scriviImmagine`,
+  `unisciImmagini`, `syncImmagini` chiamata da `sync()` in `js/account.js`, senza il file resta sul dispositivo senza avvisi). Nel `.drbox`:
+  «Scrivi la tua immagine», poi Modifica/Cancella; nel ripasso, risposta sbagliata su una voce che aveva già l'immagine (`q.imPrima`): invito
+  «rendila più assurda, esagerata e vivida». Il testo non va mai nel registro (solo `{azione}`). «Scarica i miei dati»:
+  `account.immagini_per_ricordare`, `dispositivo.immagini_per_ricordare`. **Nelle prove Chrome con l'account i metadati finti vogliono
+  `dx_privacy_v:'2026-12-19'`.**
+- Prove: `tests/unit/mente.test.mjs`, `tests/unit/immagini.test.mjs`, `tests/sql/capire-memorizzare.test.mjs` (PGlite); browser a 375×812 e 1280×800
+  con tocchi veri (ripasso, lezione, carosello, immagine scritta, modificata, invito dopo l'errore) e gestionale con il finto Supabase di
+  `e1/editor.mjs` (`cm/dato.mjs` nella cartella delle note `local_179cbc13-…`). Non provati: telefono vero, sincronizzazione con Supabase vero.
+- **Prove da fare (autore, dopo la pubblicazione e i due file SQL)**: un quesito LUISS o ABA segnato «dato da ricordare» nell'editor, «Pubblica»;
+  nell'app risponderlo, scrivere l'immagine, sbagliarlo nel ripasso del giorno dopo; su un secondo dispositivo l'immagine c'è; «Scarica i miei dati».
 
 ## Universo: catalogo dei percorsi (v0.175.0, file SQL `20270103090000_dextera_catalogo.sql`, 15/12/2026)
 Chiesto dall'autore: nel gestionale le galassie (Fisioterapia, Medicina…) non si potevano nascondere, eliminare né creare. Motivo: il catalogo

@@ -58,6 +58,10 @@ push e sulle pull request, più un controllo che `APP_VERSION` in `sw.js` salga 
 
 ### 4.1 Nel repository
 - `tests/helpers/schema.mjs`: controllo minimo di JSON Schema (il sottoinsieme di `docs/errori.schema.json`).
+- `tests/unit/mente.test.mjs`, `tests/unit/immagini.test.mjs`: «capire prima di memorizzare» (quando si chiede il passo a mente,
+  autovalutazione, immagine sul dispositivo e sincronizzazione con un Supabase finto).
+- `tests/sql/capire-memorizzare.test.mjs` (PGlite, `make test-sql`): `dr` e `ricordare` controllati; `dextera_immagini` letta e cambiata
+  solo dalla persona (non da un altro studente, non da un amministratore, non da anonimo), cancellata con l'account.
 - `tests/e2e/pagina-pacchetti.html`: pagina che carica il componente dei pacchetti del gestionale per la prova e2e.
 - `docs/giochi-luiss/pacchetti/*.zip` (e le cartelle): pacchetti veri dei giochi LUISS, usati dall'e2e e dalle prove dei
   motori.

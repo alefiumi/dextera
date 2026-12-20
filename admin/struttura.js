@@ -323,6 +323,8 @@ export function formHtml(E){ // v0.242.0: anche nel pannello dell'editor delle g
   campi+=E.nuovo&&!E.id?`<label class="f">Numero del passo<input type="number" name="n" min="1" max="99" step="1" required value="${esc(f.n??'')}" inputmode="numeric"></label>
    <label class="f">Tipo<select name="tipo">${tipi.map(t=>opt(t,TNOME[t]||t,f.tipo)).join('')}</select></label>`:`<p class="small mut">Passo ${esc(f.n)} · ${esc(TNOME[f.tipo]||f.tipo)} (numero e tipo non si cambiano: i progressi sono legati a loro).</p>`;
   campi+=ck('salta','Da saltare (passo vuoto)',f.salta);
+  // v0.273.0 (capire prima di memorizzare): le strutture del passo sono dati da ricordare (nomi senza una logica da capire)
+  if(mod!=='quiz'&&f.tipo!=='progetto')campi+=ck('ricordare',Array.isArray(f.ricordare)?`Dati da ricordare: ${f.ricordare.length} strutture del passo (togli la spunta per toglierli)`:'Le strutture di questo passo sono dati da ricordare: nomi senza una logica da capire (lo studente può scrivere la sua immagine)',!!f.ricordare);
   if(mod==='quiz')campi+=`<p class="small mut">Le domande di questa attività si scrivono in «❓ Domande e casi».${f.tipo==='test'?' Quesiti del test: solo a scelta.':''}</p>`;
   else if(f.tipo==='progetto'){
    const casi=casiDi(mod);
@@ -364,7 +366,7 @@ function percForm(E,W){
 }
 
 /* ---------- apertura del modulo ---------- */
-const KEEP={corso:['nome','in_arrivo','opzioni'],pianeta:['nome','genitore','titolo'],satellite:['nome','genitore','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi','n','tipo','aspetto']};
+const KEEP={corso:['nome','in_arrivo','opzioni'],pianeta:['nome','genitore','titolo'],satellite:['nome','genitore','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi','n','tipo','aspetto','ricordare']};
 export function openEdit(amb,id){
  const W=vista(),x=W.I.get(id);if(!x)return;
  const E={amb,id,tipo:x.tipo,nuovo:!!rowOf('mappa',id)?.nuovo,par:x.par?.id||'',f:{}};
@@ -420,6 +422,7 @@ function leggi(form){
  if(el.programma)f.programma=el.programma.value;
  if(el.n)f.n=el.n.value===''?undefined:Number(el.n.value);
  if(el.salta)f.salta=el.salta.checked;
+ if(el.ricordare)f.ricordare=el.ricordare.checked?(Array.isArray(f.ricordare)?f.ricordare:true):undefined; // v0.273.0
  if(el.tipo&&el.tipo.tagName==='SELECT')f.tipo=el.tipo.value; // il tipo di un passo nuovo (prima non si leggeva)
  const d=[...form.querySelectorAll('input[name^="dom:"]')],g=[...form.querySelectorAll('input[name^="gio:"]')],k=[...form.querySelectorAll('input[name^="caso:"]')];
  if(d.length)f.domande=d.filter(i=>i.checked).map(i=>i.name.slice(4));
@@ -515,9 +518,9 @@ export async function strutturaSubmit(form){
   }
   if(E.tipo==='satellite'&&f.ordine!==undefined&&(!Number.isInteger(f.ordine)||f.ordine<0))return bad(form,'ordine','L\'ordine è un numero intero.');
   const rx=rawI().get(id),raw=rx?.n,dati={};
-  const norm=(k,v)=>{if(typeof v==='string')v=v.trim();if(v===''||v===undefined||v===null)return undefined;if((k==='in_arrivo'||k==='salta')&&v===false)return undefined;if(k==='opzioni'&&(!Array.isArray(v)||!v.length||JSON.stringify(v)==='[5]'))return undefined;return v;};
+  const norm=(k,v)=>{if(typeof v==='string')v=v.trim();if(v===''||v===undefined||v===null)return undefined;if((k==='in_arrivo'||k==='salta'||k==='ricordare')&&v===false)return undefined;if(k==='opzioni'&&(!Array.isArray(v)||!v.length||JSON.stringify(v)==='[5]'))return undefined;return v;};
   if(E.tipo==='corso'&&f.modulo&&f.modulo!=='quiz'&&!raw)delete f.opzioni;
-  const FL={corso:['nome','in_arrivo','opzioni'],pianeta:['nome','titolo'],satellite:['nome','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi']}[E.tipo];
+  const FL={corso:['nome','in_arrivo','opzioni'],pianeta:['nome','titolo'],satellite:['nome','ordine','programma'],passo:['nome','salta','strutture','domande','giochi','casi','ricordare']}[E.tipo];
   if(!raw){
    for(const k of [...FL,...(E.tipo==='passo'?['n','tipo','aspetto']:[])]){const v=norm(k,f[k]);if(v!==undefined)dati[k]=v;}
    if(E.tipo==='corso'){if(f.modulo==='quiz')dati.quiz=id+'.json';else dati.modulo=f.modulo||'corpo';}
@@ -560,6 +563,7 @@ export async function strutturaSubmit(form){
   if(go===false){X.edit=null;await loadStruttura();H.say('Salvato nella bozza: ricordati di pubblicare.');return;}}
  H.say('Salvo…');
  const {error}=await rpcN('dextera_admin_nodo_salva',row);
+ if(error&&error.hint==='dextera_nodo_campo'&&'ricordare' in (row.p_dati||{})){H.status('Sul server manca il file supabase/migrations/20270303100000_dextera_dati_ricordare.sql (v0.273.0): senza, «dati da ricordare» del passo non si salva. Chiedi di applicarlo.',true);return;}
  if(error){H.status(errS(error),true);return;}
  const id=row.p_id,dopo=E.dopo;X.edit=null;
  // v0.243.0: l'editor delle galassie mette l'elemento nuovo nella galassia, al posto scelto (E.dopo)

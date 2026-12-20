@@ -283,6 +283,13 @@ Approfondimento: `docs/multi-tenancy-domains.md`.
 | `dextera_reel` | reel verticali (tratto di YouTube, domanda, visto) | `id` | → `auth.users` | funzioni (`dextera_reel(galassia)` anche anon, sblocco sul server) | `20270213090000_dextera_reel.sql` |
 | `dextera_reel_conf` | reel accesi per galassia | `galassia` | → `auth.users` | funzioni | idem |
 
+**Capire prima di memorizzare** (v0.273.0–v0.274.0): `dr` dei quesiti (ambito `domande`) e `ricordare` del passo sono campi di `nodes`
+(`20270303100000_dextera_dati_ricordare.sql`, controllo `private.dato_ricordare_ok`). L'immagine dello studente è in `dextera_immagini`:
+
+| Tabella | Scopo | Chiave | Relazioni | Chi legge/scrive | File |
+|---|---|---|---|---|---|
+| `dextera_immagini` | immagine personale per un «dato da ricordare» (testo ≤ 500) | `user_id, voce` | → `auth.users` (cascade) | **solo la persona** (select, insert, update di testo e data, delete; nessuna regola per lo staff); trigger `private.immagini_controllo` (testo ripulito, vuoto rifiutato, data nel futuro → adesso, max 3000) | `20270303110000_dextera_immagini.sql` |
+
 Le schede di «Leggi e guarda» sono campi `leggi`/`strategia` delle righe di `nodes` (`20270211…`); i video delle schede sono righe di
 `study_items` con `scheda` (`20270212…`); i «visti» sono in `dextera_visti` (3.2).
 
@@ -293,7 +300,7 @@ Le schede di «Leggi e guarda» sono campi `leggi`/`strategia` delle righe di `n
 | `dextera_eventi` | registro di risposte e azioni (formato vicino a xAPI) | `id` (dal telefono) | → `auth.users` (cascade, ma prima il trigger anonimizza) | proprie: solo select e insert; max 5000 al giorno; non più vecchie di 30 giorni; `ente` azzerato dal trigger se la persona non è membro di quell'ente | `20270216090000_dextera_eventi.sql`, `20270302090000_dextera_eventi_ente_membri.sql` |
 | `dextera_eventi_anon` | eventi anonimi (anon_id, solo giorno, testi tolti) | `id` | — | funzioni (`dextera_eventi_statistiche`, almeno 5 persone; per un ente: eventi personali solo dei membri di oggi più gli anonimi con quell'ente) | `20270217090000_dextera_eventi_anon.sql`, `20270302090000_dextera_eventi_ente_membri.sql` |
 
-Totale: **100 tabelle** create dai file (98 in `public`, 2 in `private`).
+Totale: **101 tabelle** create dai file (99 in `public`, 2 in `private`).
 
 ---
 
@@ -479,6 +486,10 @@ Generato da `ls supabase/migrations/`. Le date nel nome sono l'ordine di applica
 
 **Correzioni**
 - `20270302_eventi_ente_membri` (l'ente degli eventi solo per i membri; dopo `20270216` e `20270217`; applicato il 19/12/2026)
+
+**Capire prima di memorizzare** (TODO / DA VERIFICARE: da applicare dopo la pubblicazione dell'app)
+- `20270303100000_dextera_dati_ricordare` (`dr` e `ricordare` in `nodes`; se si riapplica `20270204…`–`20270226…` va rieseguito)
+- `20270303110000_dextera_immagini` (tabella `dextera_immagini`, RLS sulla persona)
 
 (Nei nomi abbreviati qui sopra manca `090000_dextera`: il nome vero è per esempio `20261121090000_dextera_percorso.sql`.)
 

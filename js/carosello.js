@@ -15,6 +15,7 @@
 import {traccia} from './eventi.js';
 import {esc,md} from './studia-testo.js';
 import {tipoD,sondHtml,risultatoS,MAX_APERTA} from './sondaggio.js'; // v0.241.0: Likert e aperte
+import {autoHtml} from './mente.js'; // v0.272.0: «Ricostruisci a mente»
 
 let dlg=null,cur=null,opener=null;
 const nTot=()=>cur.sl.length+1; // le schede (con video e domande) più la chiusura
@@ -22,7 +23,9 @@ const MIS={piccolo:1,grande:1};
 
 /* opt: {titolo (nome del satellite), kick, schede:[{titolo,testo,lunga,misura}] (misura: 'piccolo' | 'medio' | 'grande', v0.230.0), nota (es. «da verificare»), registrazione:{testo, url, nota},
    avvio:{testo, ok, nota} (pulsante finale), onAvvio(), fine() (arrivati in fondo, una volta), close(),
-   v0.231.0: video(scheda) → stato del video, risposta(scheda, giusta) → XP dati (numero) } */
+   v0.231.0: video(scheda) → stato del video, risposta(scheda, giusta) → XP dati (numero),
+   v0.272.0: mente (true = «Ricostruisci a mente»: di ogni scheda di testo prima solo il titolo, «Mostra la scheda», poi «Ci eri riuscito?»),
+   autoval(scheda, n, esito) → chiamata alla prima autovalutazione di ogni scheda (n da 1; esito 'si' | 'parte' | 'no'; niente XP) } */
 // le schede da mostrare: dopo ogni video sbloccato con la domanda, la scheda della domanda (opzioni mescolate una volta)
 function slides(opt){
  const out=[];
@@ -66,11 +69,16 @@ function slideHtml(i){
  if(i<cur.sl.length&&cur.sl[i].k==='domanda')return domandaHtml(cur.sl[i],lab);
  if(i<cur.sl.length){const z=cur.sl[i].z;
   const ms=MIS[z.misura]?' m-'+z.misura:''; // v0.230.0: misura del carattere scelta nell'editor delle schede (medio = come prima)
+  const x=cur.sl[i];
+  if(cur.mente&&!x.mv)return `<section class="cars carmente" role="group" aria-roledescription="scheda" aria-label="${lab}">
+   <h3 tabindex="-1">${esc(z.titolo)}</h3><p class="carmq">🧠 <b>Prova a ricostruirla a mente</b>: che cosa diceva questa scheda? Dilla a te stesso, o scrivila su un foglio, prima di guardare.</p>
+   <button type="button" class="btn" data-c="mostra">Mostra la scheda</button></section>`;
   return `<section class="cars${z.lunga?' lunga':''}${ms}" role="group" aria-roledescription="scheda" aria-label="${lab}">
-   <h3 tabindex="-1">${esc(z.titolo)}</h3><div class="carb">${md(z.testo)}</div>${z.lunga?'<p class="mut carlg" aria-hidden="true">↕ Scheda lunga: scorri per leggerla tutta</p>':''}</section>`;}
+   <h3 tabindex="-1">${esc(z.titolo)}</h3><div class="carb">${md(z.testo)}</div>${cur.mente?autoHtml('data-c',x.au||null,'Ci eri riuscito?'):''}${z.lunga?'<p class="mut carlg" aria-hidden="true">↕ Scheda lunga: scorri per leggerla tutta</p>':''}</section>`;}
  const r=cur.registrazione,a=cur.avvio;
  return `<section class="cars carend" role="group" aria-roledescription="scheda" aria-label="${lab}">
-  <h3 tabindex="-1">✅ Hai letto tutte le schede</h3>
+  <h3 tabindex="-1">${cur.mente?'✅ Hai ripassato tutte le schede':'✅ Hai letto tutte le schede'}</h3>
+  ${cur.mente?`<p>${(()=>{const t=cur.sl.filter(x=>x.k==='testo'),r=t.filter(x=>x.au==='si').length,p=t.filter(x=>x.au==='parte').length;return `Ricostruite a mente: ${r} su ${t.length}${p?`, ${p} in parte`:''}.`;})()}</p>`:''}
   <p>${cur.sl.length} schede${cur.sl.some(x=>x.k==='video')?' e video':''} lette${cur.nota?` · <span class="mut">${esc(cur.nota)}</span>`:''}.</p>
   ${r?`<div class="carreg"><p><b>🎬 ${esc(r.testo||'Registrazione della lezione')}</b></p>${r.url?`<a class="btn alt" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Guarda la registrazione <span aria-hidden="true">↗</span><span class="sr"> (si apre fuori dall'app)</span></a>`:`<p class="mut">${esc(r.nota||'Arriva qui dopo la lezione dal vivo.')}</p>`}</div>`:''}
   ${a?(a.ok?`<button class="btn acc" data-c="avvio">${esc(a.testo||'Inizia il passo 1')}</button>`:`<p class="mut">${esc(a.nota||'')}</p>`):''}
@@ -117,6 +125,8 @@ function onClick(e){
   else if(a==='ans')rispondi(+b.dataset.k);
   else if(a==='lk')rispondiS(+b.dataset.k);
   else if(a==='op')rispondiS(dlg.querySelector('.carta')?.value);
+  else if(a==='mostra')mostra();
+  else if(a==='mau')autoval(b.dataset.k);
   return;}
  // tocco sulla scheda (non su un link o un pulsante): metà destra avanti, metà sinistra indietro
  const s=e.target.closest('.cars');if(!s||e.target.closest('a,button,input,summary,textarea,fieldset'))return;
@@ -145,6 +155,18 @@ function onUp(e){
  if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,d=drag;drag=null;
  if(Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)*1.3){skipClick=true;setTimeout(()=>{skipClick=false;},400);show(cur.i+(dx<0?1:-1),dx<0?1:-1);}
  else if(d.mv||Math.abs(dy)>10){skipClick=true;setTimeout(()=>{skipClick=false;},400);}
+}
+
+/* ---------- v0.272.0: «Ricostruisci a mente» ---------- */
+// mostra il testo della scheda dopo il tentativo a mente (il tempo passato a mente va nel registro con l'autovalutazione)
+function mostra(){const x=cur.sl[cur.i];if(!x||x.k!=='testo'||x.mv)return;x.mv=true;x.tm=Date.now()-(cur.t0||Date.now());
+ const v=dlg.querySelector('.carv');v.innerHTML=slideHtml(cur.i);v.querySelector('.carb')?.setAttribute('tabindex','-1');v.querySelector('.carb')?.focus({preventScroll:true});}
+function autoval(k){
+ const x=cur.sl[cur.i];if(!x||x.k!=='testo'||!x.mv)return;const prima=x.au;x.au=k;
+ if(!prima){const n=cur.schede.indexOf(x.z)+1;traccia({verbo:'risposto',attivita:'mente',oggetto:(cur.sat||cur.titolo||'')+'#'+n,satellite:cur.sat||null,risultato:{autovalutazione:k,ms_a_mente:x.tm??null,titolo:String(x.z.titolo||'').slice(0,120)}});
+  try{cur.autoval?.(x.z,n,k);}catch(e){}}
+ const v=dlg.querySelector('.carv'),sc=v.firstElementChild?.scrollTop||0;v.innerHTML=slideHtml(cur.i);if(v.firstElementChild)v.firstElementChild.scrollTop=sc;
+ v.querySelector(`[data-c="mau"][data-k="${k}"]`)?.focus({preventScroll:true});
 }
 
 /* ---------- v0.231.0: video e domanda sul video ---------- */

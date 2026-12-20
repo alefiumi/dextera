@@ -220,7 +220,8 @@ def testi_domande(righe, mappa, num, oggi, err):
         # v0.253.0: tabella e trappola (dati verificabili), tipo e ordine fisso (campi della voce); una chiave assente lascia com'è
         for k, campo in (('tb', 'tabella'), ('t', 'trappola')):
             if k in d: ch = metti(v, campo, d.get(k), nuovo, num, oggi) or ch
-        for k, campo in (('ty', 'tipo'), ('f', 'ordine')):
+        # v0.273.0: «dr» = campo «dato» della voce (dato da ricordare: nome, data, sigla, formula, elenco)
+        for k, campo in (('ty', 'tipo'), ('f', 'ordine'), ('dr', 'dato')):
             if k in d:
                 if d.get(k) is None:
                     if campo in v: v.pop(campo); ch = True

@@ -26,6 +26,7 @@ import {wireMap,zoomBar,forgetMap} from './mapnav.js';
 import {usaFonte,sym,symIcon,lines,svgText,planetBody,glowTxt,sun,shortTxt,hash,rnd,onEll,ell,galaxy,moons,WIDEQ,wide,mapFocus,ubox,setUbox,universeSvg,systemSvg,planetSvg} from './mappa-disegno.js'; // v0.242.0: disegno della mappa in comune con il gestionale
 import {pkGet} from './pacchetti.js'; // v0.254.0: blocco «🎮 Attività» del satellite
 import {openCarosello} from './carosello.js'; // v0.229.0: «Leggi e guarda» a schede
+import {interruttori,segnaMente} from './mente.js'; // v0.272.0: «Ricostruisci a mente»
 import {videoInfo,refreshVideo,videoFresco} from './video.js'; // v0.231.0: video delle schede (id di YouTube dal server)
 import {reelInfo,refreshReel,reelFresco,openReel,setReelChange} from './reel.js'; // v0.232.0: reel verticali della galassia
 
@@ -452,15 +453,19 @@ const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return ''
  {const sc=P.satCal(sat);if(sc)return `<div class="card info leggi lgchiuso"><span class="kick">📖 Leggi e guarda</span><p class="mut">🔒 Si apre ${esc(apreTxt(sc))}, due giorni prima della lezione dal vivo: ${n} schede da leggere prima della lezione.</p></div>`;} // v0.228.0
  const v=(S.visti||{})[sat.id];
  return `<div class="card info leggi"><span class="kick">📖 Leggi e guarda</span><p class="mut">${n} schede · circa ${lgMin(L)} min · da verificare${v?` · <b class="lgok">✓ letto${v.t?' il '+esc(new Date(v.t).toLocaleDateString('it',{day:'numeric',month:'numeric'})):''}</b>`:''}</p>
+  ${v&&interruttori(P.R()).schede&&L.sezioni.some(z=>!z.tipo||z.tipo==='testo')?`<button class="btn" data-p="leggim">🧠 Ricostruisci a mente</button><p class="small mut">Di ogni scheda vedi prima solo il titolo: prova a ricordarla, poi guardala e di' tu se ci eri riuscito.</p>`:''}
   <button class="btn${v?' alt':''}" data-p="leggi">${v?'📖 Rileggi «Leggi e guarda»':'📖 Leggi e guarda'}</button></div>`;};
 /**
  * Apre il carosello «Leggi e guarda» del satellite (openCarosello). Con schede video rilegge prima i video dal server (al massimo 2 s).
  * Arrivati in fondo segna S.visti[sat.id] = {g, t} e salva (va al server con la sincronizzazione); «Inizia il passo 1» apre la lezione.
  * Alla chiusura ridisegna il Percorso e rimette il fuoco sul pulsante.
+ * v0.272.0: con mente=true il carosello chiede di ricostruire a mente ogni scheda di testo; l'autovalutazione va in S.mente
+ * («<satellite>#<n>», segnaMente di mente.js) e nel registro; niente XP né maestria.
  * @param {Object} sat satellite.
+ * @param {{mente?:boolean}} [o] mente: «Ricostruisci a mente».
  * @returns {Promise<void>}
  */
-async function apriLeggi(sat){
+async function apriLeggi(sat,{mente=false}={}){
  const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return;
  // v0.231.0: con schede video si rilegge dal server (al massimo 2 s) per avere gli id di YouTube di questa apertura
  if(L.sezioni.some(z=>z.tipo==='video')&&!videoFresco()&&online())await Promise.race([refreshVideo(),new Promise(r=>setTimeout(r,2000))]);
@@ -473,10 +478,12 @@ async function apriLeggi(sat){
  else if(L.registrazione)reg={testo:L.registrazione,url:null,nota:'Arriva dopo la lezione dal vivo.'};
  const ps=P.passi(sat)[0],okP=!!ps&&P.stepOpen(sat,ps)&&!P.passoCal(sat,ps)&&ps.tipo!=='progetto'&&P.usable(ps).length>0;
  const avvio=ps?{ok:okP,testo:`${P.stepDone(ps)?'Ripeti':'Inizia'} il passo 1: ${ps.nome}`,nota:P.passoCal(sat,ps)?`Il passo 1 si apre ${apreTxt(P.passoCal(sat,ps))}.`:'Il passo 1 non è ancora disponibile.'}:null;
+ // v0.272.0: «Ricostruisci a mente» (solo con il satellite già letto): autovalutazione in S.mente «<satellite>#<n>», niente XP
  openCarosello({titolo:sat.nome,sat:sat.id,schede:L.sezioni,nota:'da verificare',registrazione:reg,avvio,video:statoVideo,risposta:rispostaVideo,
+  ...(mente?{mente:true,kick:'🧠 Ricostruisci a mente',autoval:(z,n,k)=>{if(segnaMente(S,sat.id+'#'+n,k))save();}}:{}),
   fine:()=>{S.visti=S.visti||{};if(!S.visti[sat.id]){S.visti[sat.id]={g:P.percorsoId(),t:new Date().toISOString()};save();}},
   onAvvio:()=>{if(ui.s===sat.id&&okP)go(sat,ps,'lezione');else renderPath();},
-  close:()=>{renderPath();$('panel').querySelector('[data-p=leggi]')?.focus({preventScroll:true});}});
+  close:()=>{renderPath();$('panel').querySelector(`[data-p=${mente?'leggim':'leggi'}]`)?.focus({preventScroll:true});}});
 }
 /* v0.232.0 (Corso Standard ABA, fase 8, reel.js): reel verticali della galassia. Il server dà solo i reel aperti (galassia, prodotto, data della
    lezione); qui l'ordine: in cima quelli dei satelliti con strutture nel Ripasso del giorno (daily()), poi l'ordine del gestionale.
@@ -873,7 +880,7 @@ export function pathClick(e){
  else if(a==='3d'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);if(sat&&ps){keep();return hooks.play3d(ps.tipo,sat.id);}}
  else if(a==='studia'){keep();ST.openItem(b.dataset.id,{recall:it=>{const sl=ST.recallSlots(it);if(!startReview(sl,{sat:sl[0]?.sat||null,label:it.titolo})){toast('Nessuna domanda disponibile per questo contenuto.');return;}hooks.setTab('path');}});return;}
  else if(a==='go'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);keep();if(sat&&ps&&P.passoCal(sat,ps)){toast(`Questo passo si apre ${apreTxt(P.passoCal(sat,ps))}.`);renderPath();return;}return go(sat,ps,b.dataset.k);}
- else if(a==='leggi'){const sat=P.satById(ui.s);keep();if(sat)apriLeggi(sat);return;}
+ else if(a==='leggi'||a==='leggim'){const sat=P.satById(ui.s);keep();if(sat)apriLeggi(sat,{mente:a==='leggim'});return;}
  else if(a==='pk'){keep();window.dispatchEvent(new CustomEvent('dextera-pk',{detail:{pk:b.dataset.pk,act:b.dataset.act,sat:b.dataset.sat||null}}));return;}
  else if(a==='calr'){loadCalendario(true);return;}
  else if(a==='reel'){apriReel();return;}

@@ -108,6 +108,20 @@ Sezione «ripasso a intervalli» di `js/percorso.js`, numeri in `regole.json →
 - **Ripasso del giorno** (`daily()`): scelto una volta al giorno, al massimo `al_giorno` = 10, le più in ritardo prima; «Altre 10» (`altre`).
 - Sul server: `review_items` (vince il ripasso più recente, trigger).
 
+### 6.1 Capire prima di memorizzare (v0.272.0–v0.274.0, [piano](capire-memorizzare/piano.md))
+
+- **«Prova a ricostruirlo a mente»** (`js/mente.js`, `chiediMente()`): prima di un quesito mostrato a scelta l'app nasconde le risposte
+  («Mostra le risposte»). Vale nel ripasso (sempre) e in lezione, quiz e Palestra con padronanza ≥ 1; mai a tempo (passo dei quesiti
+  del test, esame), nelle prove intere, nelle sfide, nei pacchetti. Le strutture (tocco, nome) sono già richiamo attivo. In «Leggi e
+  guarda», con il satellite già letto, «🧠 Ricostruisci a mente»: di ogni scheda di testo prima solo il titolo.
+- **Autovalutazione** «Ci eri riuscito?» (Sì · In parte · No): **niente XP, padronanza e ripasso invariati**; l'ultima per voce in
+  `S.mente` (solo sul dispositivo, al massimo 3000), ogni conferma nel registro (attività `mente`, `risultato.autovalutazione`).
+- Interruttori `regole.json → ricostruisci` (`ripasso`, `lezioni`, `schede`: 1/0), modificabili da «Regole e badge».
+- **Dato da ricordare**: quesito con `dr` (`nome`, `data`, `sigla`, `formula`, `elenco`) o passo con `ricordare` (`true` o elenco di
+  strutture); `P.datoDaRicordare(sid, ps)`. Sotto la soluzione «🧩 Dato da ricordare» e l'immagine dello studente (`js/immagini.js`,
+  `S.imm`): nel ripasso, dopo una risposta sbagliata su una voce che aveva già l'immagine, torna davanti con «rendila più assurda e
+  vivida». Nessun XP.
+
 ---
 
 ## 7. Luce di satelliti e pianeti

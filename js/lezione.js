@@ -24,6 +24,8 @@ import {qId} from './pacchetto.js';
 import {graficoSvg,paramVal} from './grafici.js';
 import {lavagna,lavagnaNodo} from './lavagna.js';
 import {largo} from './stimolo.js';
+import {chiediMente,segnaMente,autoHtml} from './mente.js';
+import {immagine,scriviImmagine,IMM_MAX} from './immagini.js'; // v0.274.0
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let onExit=()=>{};export const setLessonExit=f=>{onExit=f;};
@@ -506,7 +508,9 @@ function renderLesson0(){
   const slot=L.slots[L.si];if(conn(slot))slot.role=Math.random()<.5?'o':'i';
   const t=pickType(L,slot);
   if(t==='pres'){const k=P.key(slot.sid,slot.ps.aspetto);L.pres.add(k);L.presAt[k]=L.qn;L.cur={slotI:L.si,slot,t:'pres'};}
-  else L.cur={slotI:L.si,slot,t,t0:Date.now(),opts:t==='scelta'?options(slot):null,right:P.isQ(slot.sid)?'0':conn(slot)?goodBones(mu(slot.sid),slot.role)[0]:slot.sid};
+  else{L.cur={slotI:L.si,slot,t,t0:Date.now(),opts:t==='scelta'?options(slot):null,right:P.isQ(slot.sid)?'0':conn(slot)?goodBones(mu(slot.sid),slot.role)[0]:slot.sid};
+   // v0.272.0 (capire prima di memorizzare, fase 1): prima le risposte nascoste, si prova a ricostruire a mente (mente.js)
+   if(chiediMente({kind:L.kind,tipo:t,quesito:P.isQ(slot.sid),maestria:P.mastery(P.key(slot.sid,slot.ps.aspetto)),tempo:timed(L,L.cur),pacchetto:!!(L.pk||L.leggi),R:P.R()}))L.cur.mente=1;}
  }
  const q=L.cur;
  if(q.t==='pres')return presScreen(L,q);
@@ -515,6 +519,11 @@ function renderLesson0(){
  if(timed(L,q)){if(!q.end)q.end=Date.now()+secs(q)*1000;else if(Date.now()>=q.end)return timeout(L,q);}
  const body=prompt(q);
  let ans='';
+ if(q.mente===1){ // v0.272.0: la domanda senza le risposte, poi «Mostra le risposte»
+  $('panel').innerHTML=headHtml(L)+`<div class="q qz" id="lq" tabindex="-1"><small>${title(L)}</small><br>🧠 <b>Prova a ricostruire la risposta a mente</b>, prima di vedere le opzioni.<div class="qq">${qBody(P.qz(q.slot.sid))}</div>${pkImg(P.qz(q.slot.sid).pk)}</div>
+   <p class="mut">Dilla a te stesso, o scrivila su un foglio: poi guarda le risposte e scegli.</p><button class="btn" data-l="mshow">Mostra le risposte</button>`+foot(q.slot);
+  return focusQ();
+ }
  // «✂️ Escludi» (v0.263.0, giochi del percorso LUISS): nei quiz dei pacchetti e in «Leggi il grafico» si scartano le risposte prima di scegliere
  const esx=(L.pk||L.leggi)&&q.t==='scelta',X=q.excl||(q.excl=new Set());
  if(q.t==='scelta')ans=(esx?`<div class="gxescw"><button class="gxesc" data-l="escl" aria-pressed="${!!L.esc}">✂️ Escludi</button><span class="mut small">${L.esc?'Tocca le risposte da scartare, poi spegni «Escludi» e rispondi.':'Scarta le risposte che di sicuro non sono giuste.'}</span></div>`:'')+
@@ -631,10 +640,48 @@ function feedback(L,q){
   why=`<p>${said??`Hai indicato ${picked}. `}È <b>${esc(m.n)}</b>.</p>${alt}`+muscleHtml(m);}
  else{const m=mu(sid),good=goodBones(m,q.slot.role),r=roleName(q.slot.role);drawMuscle(m);if(!ok&&q.t==='tocco'&&P.bone(q.picked))mark(q.picked,'bad');
   why=`<p><b>${esc(m.n)}</b>: ${r} su <b>${esc(bonesName(good))}</b> (${esc(q.slot.role==='o'?m.ot:m.it)})${ok?'':q.timeout?' · tempo scaduto':`, non su ${picked}`}.</p>`+muscleHtml(m);}
- $('panel').innerHTML=headHtml(L)+`<div class="h fbh ${ok?'okh':'koh'}" id="lq" tabindex="-1">${ok?'✅ Esatto!':q.timeout?'⏱ Tempo scaduto':'❌ Non è giusto'}</div>${q.dxh||''}${timed(L,q)?'':sw3(L,q.slot)}${why}${rivBtn(L,q)}<button class="btn" data-l="next">${last?(L.kind==='esame'&&L.caso?'Al caso clinico':'Vedi risultato'):'Avanti'}</button>`+foot(q.slot);
+ $('panel').innerHTML=headHtml(L)+`<div class="h fbh ${ok?'okh':'koh'}" id="lq" tabindex="-1">${ok?'✅ Esatto!':q.timeout?'⏱ Tempo scaduto':'❌ Non è giusto'}</div>${q.dxh||''}${timed(L,q)?'':sw3(L,q.slot)}${why}${drHtml(L,q)}${q.mente?autoHtml('data-l',q.au||null):''}${rivBtn(L,q)}<button class="btn" data-l="next">${last?(L.kind==='esame'&&L.caso?'Al caso clinico':'Vedi risultato'):'Avanti'}</button>`+foot(q.slot);
  focusQ();
 }
 
+/**
+ * v0.273.0 (capire prima di memorizzare, fase 2): sotto la soluzione di un «dato da ricordare» (P.datoDaRicordare) ricorda che lì serve
+ * la memoria e non la logica. v0.274.0 (fase 3): con l'immagine dello studente (immagini.js): «Scrivi la tua immagine», poi la si vede,
+ * si modifica o si cancella; nel ripasso, dopo una risposta sbagliata, l'immagine torna davanti con l'invito a renderla più assurda e vivida.
+ * Nessun effetto qui (le azioni sono in immClick).
+ * @param {Object} L lezione. @param {Object} q domanda risposta (q.imEd: modulo aperto).
+ * @returns {string} HTML ('' se non è un dato da ricordare).
+ */
+function drHtml(L,q){
+ const t=P.datoDaRicordare(q.slot.sid,q.slot.ps);if(!t)return '';
+ const im=immagine(S,q.slot.sid);if(q.imPrima===undefined)q.imPrima=!!im; // l'invito vale solo per l'immagine che c'era già quando si è risposto
+ const rinf=!q.ok&&L.kind==='ripasso'&&q.imPrima&&!!im;
+ let corpo;
+ if(q.imEd)corpo=`<label class="f" for="limm">${im?'Rendi la tua immagine più assurda e vivida':'La tua immagine per ricordarlo'}</label>
+  <textarea id="limm" maxlength="${IMM_MAX}" rows="3" placeholder="Una scena esagerata, che si muove, legata al significato: la vedi a occhi chiusi?">${esc(im)}</textarea>
+  <div class="drrow"><button type="button" class="btn" data-l="imsave">Salva l'immagine</button><button type="button" class="btn alt" data-l="imcancel">Annulla</button></div>
+  <p class="small mut">La vedi solo tu. Resta su questo dispositivo e, con l'account, nel tuo account.</p>`;
+ else if(im)corpo=`${rinf?'<p class="drinv"><b>Questa volta non ti è tornata in mente:</b> rendila più assurda, esagerata e vivida, e legala meglio al significato.</p>':''}
+  <blockquote class="drimm" aria-label="La tua immagine">🎨 ${esc(im)}</blockquote>
+  <div class="drrow"><button type="button" class="btn${rinf?'':' alt'}" data-l="imed">${rinf?'Rendila più assurda':'Modifica'}</button><button type="button" class="btn alt" data-l="imdel">Cancella</button></div>`;
+ else corpo=`<button type="button" class="btn alt" data-l="imed">🎨 Scrivi la tua immagine</button>`;
+ return `<div class="drbox${rinf?' rinf':''}"><p><b>🧩 Dato da ricordare</b> · ${esc(P.DR_TIPI[t])}: qui non c'è una logica da capire, serve la memoria. Un'immagine assurda e vivida, legata al significato, aiuta a fissarlo.</p>${corpo}</div>`;
+}
+/**
+ * v0.274.0: azioni sull'immagine dello studente nella soluzione. Effetti: S.imm (scriviImmagine) e save(); un evento del registro
+ * senza il testo (attività «immagine»: il testo è personale); ridisegna la soluzione. Nessun XP.
+ * @param {Object} L lezione. @param {Object} q domanda risposta. @param {string} a imed | imsave | imcancel | imdel.
+ */
+function immClick(L,q,a){
+ const sid=q.slot.sid,dove={attivita:'immagine',oggetto:sid,satellite:q.slot.sat?.id||L.sat?.id||null,passo:q.slot.ps?.id||null,contesto:ctxL(L)};
+ if(a==='imed')q.imEd=true;
+ else if(a==='imcancel')q.imEd=false;
+ else if(a==='imsave'){const v=$('limm')?.value||'';const prima=!!immagine(S,sid);if(scriviImmagine(S,sid,v)){save();traccia({verbo:'scritto',...dove,risultato:{azione:immagine(S,sid)?(prima?'modificata':'scritta'):'cancellata',dopo_errore:!q.ok}});live('Immagine salvata.');}q.imEd=false;}
+ else if(a==='imdel'){if(!confirm('Cancellare la tua immagine?'))return;if(scriviImmagine(S,sid,'')){save();traccia({verbo:'scritto',...dove,risultato:{azione:'cancellata'}});live('Immagine cancellata.');}}
+ feedback(L,q);
+ const f=a==='imed'?$('limm'):$('panel').querySelector('.drbox [data-l="imed"]')||$('panel').querySelector('.drbox');
+ try{f?.focus({preventScroll:false});if(a==='imed'&&f?.setSelectionRange){const n=f.value.length;f.setSelectionRange(n,n);}}catch(e){}
+}
 // «Rivedi la spiegazione» (contenuti di studio brevi, studia.js): dopo un errore nelle lezioni, negli allenamenti e nei ripassi
 const RIV=new Set(['lezione','quiz','palestra','ripasso']);
 const rivItem=(L,q)=>!q.ok&&RIV.has(L.kind)?rivediFor(q.slot.ps,q.slot.sat||L.sat,q.slot.sid):null;
@@ -647,6 +694,19 @@ function rivedi(L,id){
   const k=P.key(q.slot.sid,q.slot.ps.aspetto),R=L.riv||(L.riv=new Set());
   if(!R.has(k)&&!(L.hearts0&&L.hearts<=0)){R.add(k);L.slots.splice(Math.min(L.si+1,L.slots.length),0,{...q.slot,rc:true});live('Tra poco questa struttura torna come domanda.');}
   feedback(L,q);}});
+}
+
+/**
+ * v0.272.0: autovalutazione dopo un quesito con il passo a mente. Effetti: S.mente (segnaMente) e save(), evento del registro (attività
+ * «mente», verbo «risposto»), ridisegna la soluzione con il pulsante premuto. Nessun XP, maestria e ripasso invariati.
+ * @param {Object} L lezione aperta. @param {Object} q domanda già risposta con q.mente. @param {string} k 'si' | 'parte' | 'no'.
+ */
+function autoLezione(L,q,k){
+ const {sid,ps}=q.slot,ch=P.key(sid,ps.aspetto);if(!segnaMente(S,ch,k))return;
+ const prima=q.au;q.au=k;save();
+ if(!prima)traccia({verbo:'risposto',attivita:'mente',oggetto:sid,satellite:q.slot.sat?.id||L.sat?.id||null,passo:ps?.id||null,
+  risultato:{autovalutazione:k,giusta:!!q.ok,ms_a_mente:q.tm??null},contesto:ctxL(L)});
+ feedback(L,q);$('panel').querySelector(`[data-l="mau"][data-k="${k}"]`)?.focus();
 }
 
 /* ---------- fine ---------- */
@@ -818,6 +878,9 @@ export function lessonClick(e){
  else if(a==='exrev'){const sat=P.satById(b.dataset.id);if(!sat||!startReview(P.slotsOf(P.satReview(sat)),{sat}))quitLesson();}
  else if(a==='next'){if(L.cur&&L.cur.t==='pres'){L.cur=null;}renderLesson();}
  else if(a==='rivedi'&&L.cur&&L.cur.done)rivedi(L,b.dataset.id);
+ else if(a==='mshow'&&L.cur&&L.cur.mente===1&&!L.cur.done){L.cur.mente=2;L.cur.tm=Date.now()-L.cur.t0;renderLesson();$('panel').querySelector('[data-l="opt"]')?.focus();}
+ else if(a==='mau'&&L.cur&&L.cur.done&&L.cur.mente)autoLezione(L,L.cur,b.dataset.k);
+ else if(/^im(ed|save|cancel|del)$/.test(a)&&L.cur&&L.cur.done)immClick(L,L.cur,a);
  else if(a==='escl'&&L.cur&&!L.cur.done){L.esc=!L.esc;renderLesson();$('panel').querySelector('[data-l="escl"]')?.focus();}
  else if(a==='opt'&&L.cur&&!L.cur.done){const q=L.cur,id=b.dataset.id,X=q.excl||(q.excl=new Set());
   if(L.esc&&(L.pk||L.leggi)){if(X.has(id))X.delete(id);else if(X.size<q.opts.length-1)X.add(id);renderLesson();$('panel').querySelector(`[data-l="opt"][data-id="${CSS.escape(id)}"]`)?.focus();return;}

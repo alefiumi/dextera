@@ -2,7 +2,7 @@
    apre e chiude la tendina delle notifiche (#npop, dalla v0.107.0; prima era una pagina a tutto schermo).
    Da dove arrivano:
    - dall'app (notify() di util.js, un evento): badge, livello, satellite acceso, esame superato, stagione vinta, obiettivo d'equipaggio,
-     migrazione da BodyMania, ripasso del giorno pronto, serie a rischio, data d'esame vicina, voto di capo e vice aperto, segnalazioni
+     migrazione da BodyMania, ripasso del giorno pronto, serie a rischio, data d'esame vicina, promemoria di studio (senza docente), voto di capo e vice aperto, segnalazioni
      inviate, errori di sincronizzazione, app e contenuti aggiornati;
    - dal server (trigger nel file SQL): richieste e amicizie accettate, sfide, annunci, capi eletti, contenuti nascosti o rimossi,
      esito delle segnalazioni, proposte dei docenti, azzeramenti, ruoli, accessi ai contenuti, messaggi dell'amministratore.
@@ -17,6 +17,8 @@ import {account as A,esc,online,addAccountListener} from './account.js';
 import * as P from './percorso.js';
 import {GR,loadGruppi} from './gruppi.js';
 import {appVersion} from './install.js';
+import {CAL,regolaCorso} from './calendario.js';
+import {promemoriaDovuto} from './ritmo-logica.js'; // v0.277.0: promemoria di studio (senza docente)
 
 const KEY='dextera-notifiche',MAX=200,DAYS=60,FETCH=120e3;
 const CLIENT=new Set(['traguardi','studio','gruppi','errori','sistema']); // gruppi che l'app può scrivere sul server (regola RLS)
@@ -24,7 +26,7 @@ export const GRUPPI={traguardi:'Traguardi',studio:'Studio',gruppi:'Gruppi',amici
 const ICONE={badge:'🏅',livello:'⬆️',satellite:'🌟',esame:'🎓',stagione:'🏆',premio:'🎯',migrazione:'🧭',ripasso:'🔁',serie:'🔥',
  'data-esame':'📅',voto:'🗳️','amico-richiesta':'👋','amico-accettato':'🤝',sfida:'⚔️',annuncio:'📣','eletto-capo':'👑','eletto-vice':'⭐',
  capi:'👑',moderazione:'🛡️','errore-esito':'📝',segnalazione:'📝',revisione:'📝',azzeramento:'♻️',ruolo:'🎓',accesso:'🔓',messaggio:'📢',
- aggiornamento:'✨',contenuti:'📚',sync:'⚠️'};
+ studio:'⏰',aggiornamento:'✨',contenuti:'📚',sync:'⚠️'};
 const GICO={traguardi:'🏅',studio:'📚',gruppi:'🚀',amici:'👋',errori:'⚠️',admin:'📢',sistema:'✨'};
 const KRE=/^[A-Za-z0-9:._-]{1,120}$/;
 
@@ -172,8 +174,24 @@ export function tick(force){
   const last=S.last?String(S.last):'',ys=[iso(y),y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate()];
   if(new Date().getHours()>=19&&(S.streak||0)>=2&&ys.includes(last))
    add({tipo:'serie',gruppo:'studio',titolo:`Serie di ${S.streak} giorni a rischio`,testo:'Una lezione o il ripasso del giorno bastano per tenerla.',link:{tab:'path'},chiave:'serie:'+t});
+  studio(t);
   voto();
  }catch(e){console.warn('notifiche',e);}
+}
+/**
+ * v0.277.0 (Livello 1 senza docente, fase 5; docs/senza-docente/promemoria.md): promemoria di studio nei giorni e all'ora scelti
+ * (S.ritmo). Solo se fra le regole del calendario c'è una galassia con lo sblocco «avanzamento», con il ritmo acceso (regole.json → ritmo)
+ * e se oggi non si è ancora studiato (XP del giorno a 0). Effetti: una notifica dell'app (gruppo studio, chiave studio:<data>, una al giorno).
+ * @param {string} t oggi, AAAA-MM-GG
+ */
+function studio(t){
+ if(!P.ready()||!+(P.R().ritmo?.acceso??1))return;
+ const g=promemoriaDovuto(S.ritmo);if(!g||g!==t)return;
+ if(!Object.keys(CAL.regole||{}).some(pid=>regolaCorso(pid)?.sblocco==='avanzamento'))return;
+ if(S.day?.d===t&&(S.day.xp||0)>0)return;
+ const sat=P.avanzamento()?P.guide().sat:null,fatto=sat&&P.lit(sat);
+ add({tipo:'studio',gruppo:'studio',titolo:"È l'ora di studiare",testo:sat&&!fatto?`Oggi tocca a «${sat.nome}»: pochi minuti bastano per andare avanti.`:'Il tuo prossimo satellite ti aspetta: pochi minuti bastano per andare avanti.',
+  link:sat&&!fatto?{tab:'path',sat:sat.id}:{tab:'path'},chiave:'studio:'+t});
 }
 // voto di capo e vice aperto e non ancora dato (dalla copia dei gruppi; si rilegge se ha più di 30 minuti)
 function voto(){
@@ -192,6 +210,7 @@ export async function checkApp(){
  if(C.app!==v){C.app=v;store();}
 }
 addEventListener('online',()=>soon(1000));
+setInterval(()=>{if(document.visibilityState==='visible')tick();},5*60e3); // v0.277.0: il promemoria di studio scatta anche ad app aperta
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){tickAt=0;tick();soon(1000);}});
 
 /* ---------- tendina (v0.107.0) ----------

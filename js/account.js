@@ -166,7 +166,7 @@ export const resendConfirm=email=>run(async()=>{
 // versione dell'informativa sulla privacy accettata alla registrazione (resta nei metadati dell'utente su Supabase)
 // Chiavi con il prefisso dx_ (v0.221.0): privacy_v e terms_v nei metadati sono anche di BodyMania (stesso account), che ha la sua informativa.
 // Quando cambia privacy.html o termini.html si aggiorna qui la data: chi ha accettato una versione diversa la riaccetta all'accesso (needTerms).
-export const PRIVACY_V='2026-12-19',TERMS_V='2026-12-03'; // versioni in vigore: le date stampate nelle due pagine (.2 = seconda revisione dello stesso giorno)
+export const PRIVACY_V='2026-12-20',TERMS_V='2026-12-03'; // versioni in vigore: le date stampate nelle due pagine (.2 = seconda revisione dello stesso giorno)
 /**
  * @returns {{dx_privacy_v: string, dx_terms_v: string, dx_privacy_at: string}} metadati dell'accettazione delle versioni in vigore
  */

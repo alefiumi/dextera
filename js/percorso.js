@@ -14,7 +14,8 @@ import {fleetGain,fleetContrib,fleetXp} from './flotta.js';
 import {flaggedIds} from './segnala.js';
 import {vedoRiservato,riservatoNo,aggiornaMarchio,vistaEnte} from './enti.js';
 import {corsoSbloccato} from './sblocchi.js';
-import {apertura,aperturaProva,ora} from './calendario.js';
+import {apertura,aperturaProva,ora,regolaCorso,apreTxt} from './calendario.js';
+import {satPrimaDi,provaApertaAv} from './sblocco-logica.js'; // v0.272.0: Livello 1 senza docente
 
 export const R=()=>app.REGOLE;
 /**
@@ -393,11 +394,42 @@ export function stepDone(ps){
    apre tutto prima; chi arriva tardi trova aperto il passato. Chi non ha blocchi (staff, docente, nessuna classe della galassia, senza il file SQL):
    vedi calendario.js. calSat = apertura o null; passoCal = 0 se il passo è aperto, altrimenti quando si apre (ms); satCal = quando si apre il
    satellite (il suo passo 1); pianeti e sistemi sono chiusi se tutti i loro satelliti lo sono (pianetaCal, corsoCal: 0 = aperto). */
+/* v0.272.0 (Livello 1 senza docente, docs/senza-docente/piano.md): con la regola dell'offerta o della classe «dopo il satellite precedente»
+   (regolaCorso(galassia).sblocco = 'avanzamento', calendario.js) il calendario non chiude nulla e un satellite resta chiuso finché il satellite
+   prima nello stesso sistema (ordine dei pianeti, poi dei satelliti) non è acceso; il primo di ogni sistema è aperto. Funziona offline: le regole
+   sono nella copia del calendario, i progressi sul telefono. Senza regola (o con 'data') tutto come prima. */
+/**
+ * @returns {boolean} true se nella galassia aperta i satelliti si aprono dopo il satellite precedente
+ */
+export const avanzamento=()=>regolaCorso(percorsoId())?.sblocco==='avanzamento';
+/**
+ * @returns {boolean} false se l'offerta o la classe della galassia aperta non chiede la frequenza (true senza regola: come prima)
+ */
+export const frequenzaRichiesta=()=>regolaCorso(percorsoId())?.frequenza!==false;
+/**
+ * @param {object} sat satellite
+ * @returns {object|null} con lo sblocco per avanzamento, il satellite precedente non ancora acceso che lo tiene chiuso; altrimenti null
+ */
+export const satPrima=sat=>{if(!sat||!avanzamento())return null;const c=corsoNav(sat);if(!c)return null;
+ return satPrimaDi(pianeti(c).flatMap(p=>satelliti(p)),sat.id,lit);};
 export const calSat=sat=>{const n=+sat?.lezione;return n?apertura(percorsoId(),n):null;};
-export const passoCal=(sat,ps)=>{const a=calSat(sat);if(!a)return 0;const at=passi(sat).indexOf(ps)<=0?a.p1:a.p23;return ora()>=at?0:at;};
-// v0.236.0: prova della galassia (p.lezione): 0 = aperta, altrimenti quando si apre (ms, Infinity = lezione senza data)
-export const provaCal=p=>{const n=+p?.lezione;if(!n)return 0;const t=aperturaProva(percorsoId(),n);return t===null||ora()>=t?0:t;};
-export const satCal=sat=>{const a=calSat(sat);return a&&ora()<a.p1?a.p1:0;};
+export const passoCal=(sat,ps)=>{if(avanzamento())return satPrima(sat)?Infinity:0;const a=calSat(sat);if(!a)return 0;const at=passi(sat).indexOf(ps)<=0?a.p1:a.p23;return ora()>=at?0:at;};
+// v0.236.0: prova della galassia (p.lezione): 0 = aperta, altrimenti quando si apre (ms, Infinity = lezione senza data o, con lo sblocco per
+// avanzamento, finché non sono accesi i satelliti con lezione fino a quella della prova)
+export const provaCal=p=>{const n=+p?.lezione;if(!n)return 0;
+ if(avanzamento())return provaApertaAv(corsi().flatMap(c=>pianeti(c).flatMap(x=>satelliti(x))),n,lit)?0:Infinity;
+ const t=aperturaProva(percorsoId(),n);return t===null||ora()>=t?0:t;};
+export const satCal=sat=>{if(avanzamento())return satPrima(sat)?Infinity:0;const a=calSat(sat);return a&&ora()<a.p1?a.p1:0;};
+/**
+ * Testo di quando si apre qualcosa di chiuso: la data del calendario, oppure (sblocco per avanzamento) «quando finisci «…»».
+ * @param {number} t quando si apre (ms; Infinity = senza data o per avanzamento)
+ * @param {object} [sat] satellite, per nominare quello da finire prima
+ * @returns {string} per esempio «il 12/03 alle 15:30» o «quando finisci «Ginocchio»»
+ */
+export function quandoApre(t,sat){
+ if(Number.isFinite(t)||!avanzamento())return apreTxt(t);
+ const p=sat&&satPrima(sat);return p?`quando finisci «${p.nome}»`:'quando finisci il satellite prima';
+}
 export const pianetaCal=pl=>{const L=satelliti(pl);if(!L.length)return 0;const t=L.map(satCal);return t.every(x=>x>0)?Math.min(...t):0;};
 export const corsoCal=c=>{const L=pianeti(c);if(!L.length)return 0;const t=L.map(pianetaCal);return t.every(x=>x>0)?Math.min(...t):0;};
 /**

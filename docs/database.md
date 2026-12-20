@@ -290,6 +290,12 @@ Approfondimento: `docs/multi-tenancy-domains.md`.
 |---|---|---|---|---|---|
 | `dextera_immagini` | immagine personale per un «dato da ricordare» (testo ≤ 500) | `user_id, voce` | → `auth.users` (cascade) | **solo la persona** (select, insert, update di testo e data, delete; nessuna regola per lo staff); trigger `private.immagini_controllo` (testo ripulito, vuoto rifiutato, data nel futuro → adesso, max 3000) | `20270303110000_dextera_immagini.sql` |
 
+**Livello 1 senza docente, fase 5** (v0.277.0, `docs/senza-docente/promemoria.md`): giorni e ora di studio.
+
+| Tabella | Scopo | Chiave | Relazioni | Chi legge/scrive | File |
+|---|---|---|---|---|---|
+| `dextera_ritmo` | giorni (1–7, lunedì = 1) e ora 'HH:MM' dei promemoria di studio, `saltato` = «Non ora» | `user_id` | → `auth.users` (cascade) | **solo la persona** (select, insert, update di giorni, ora, saltato, data, delete); trigger `private.ritmo_controllo` (giorni senza doppioni e in ordine, data nel futuro → adesso) | `20270304090000_dextera_ritmo.sql` |
+
 Le schede di «Leggi e guarda» sono campi `leggi`/`strategia` delle righe di `nodes` (`20270211…`); i video delle schede sono righe di
 `study_items` con `scheda` (`20270212…`); i «visti» sono in `dextera_visti` (3.2).
 
@@ -491,6 +497,9 @@ Generato da `ls supabase/migrations/`. Le date nel nome sono l'ordine di applica
 **Capire prima di memorizzare** (applicati dall'autore il 20/12/2026, dopo la pubblicazione della v0.276.0)
 - `20270303100000_dextera_dati_ricordare` (`dr` e `ricordare` in `nodes`; se si riapplica `20270204…`–`20270226…` va rieseguito)
 - `20270303110000_dextera_immagini` (tabella `dextera_immagini`, RLS sulla persona)
+
+**Livello 1 senza docente, fase 5** (TODO / DA VERIFICARE: da applicare dall'autore dopo la pubblicazione della v0.277.0)
+- `20270304090000_dextera_ritmo` (tabella `dextera_ritmo`, RLS sulla persona; senza il file la scelta resta sul dispositivo)
 
 **Sicurezza** (da applicare: l'app non cambia, si può applicare quando si vuole)
 - `20270304100000_classi_docente_interno` (`dextera_classi_docente()` security definer passa in `interno`, in public il ponte security invoker: avviso 0029 del Security Advisor del 20/12/2026; prova `tests/sql/classi-docente.test.mjs`)

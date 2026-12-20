@@ -1786,3 +1786,17 @@ header :is(#bell,#mus,#set)>span[aria-hidden]:first-child,header #off{position:r
 header :is(#bell,#mus,#set)>span[aria-hidden]:first-child::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 header #off::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 .mapz button{height:44px}.seg2 button{height:42px}
+/* v0.277.0 Livello 1 senza docente, fase 5: «Quando studi?» e ritmo consigliato (js/path.js, ritmoCard) */
+.rtcard h2{font-size:1.05rem;margin:.2rem 0 .5rem}
+.rtg{border:0;padding:0;margin:.6rem 0;display:flex;flex-wrap:wrap;gap:6px}
+.rtg legend{font-weight:600;margin-bottom:6px;padding:0}
+.rtg label{position:relative;display:inline-flex}
+.rtg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.rtg label>span[aria-hidden]{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 8px;border-radius:999px;border:2px solid var(--line,#8884);font-weight:600;text-transform:capitalize}
+.rtg input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--on-acc,#fff)}
+.rtg input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.rto{display:flex;align-items:center;gap:10px;font-weight:600;margin:.4rem 0}
+.rto input{min-height:44px;font:inherit;padding:0 10px;border-radius:10px;border:2px solid var(--line,#8884);background:var(--card,transparent);color:inherit}
+.rtb{display:flex;gap:8px;flex-wrap:wrap;margin-top:.4rem}
+.rterr:empty{display:none}
+.rtp{margin:.4rem 0}

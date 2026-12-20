@@ -460,6 +460,12 @@ export function satState(sat){
 }
 export const STATI={nuovo:'Da iniziare',orbita:'In orbita',acceso:'Acceso',ripassare:'Da ripassare',brillante:'Brillante'};
 export const lit=sat=>satState(sat)==='acceso';
+/**
+ * v0.277.0 (senza docente, fase 5): quando il satellite si è acceso nella galassia aperta (nodo comune o del percorso parziale).
+ * @param {object} sat satellite
+ * @returns {string|null} data ISO, null se non è acceso o la data non c'è
+ */
+export const accesoIl=sat=>(fullSat(sat)?node(sat.id)?.fatto_il:ppNode(sat.id)?.fatto_il||node(sat.id)?.fatto_il)||null;
 // aspetto sulla mappa: un satellite acceso può essere «da ripassare» (luce sotto il 70%) o «brillante» (tutto a 30 giorni o più)
 export function look(sat){
  const st=satState(sat);if(st!=='acceso')return st;

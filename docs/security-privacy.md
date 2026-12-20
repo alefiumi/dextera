@@ -192,6 +192,8 @@ Valutazione:
 - **Immagini per ricordare** (v0.276.0): testo personale in `dextera_immagini`, RLS solo sulla persona (nessuno staff, nemmeno i
   super amministratori dall'app); il testo non entra mai nel registro delle risposte (`dextera_eventi`, leggibile dallo staff dell'ente):
   lì va solo «scritta / modificata / cancellata». In «Scarica i miei dati» e cancellato con l'account. Informativa del 19/12/2026.
+- **Giorni e ora di studio** (v0.277.0): in `dextera_ritmo`, RLS solo sulla persona; in «Scarica i miei dati» e cancellati con
+  l'account. Promemoria solo dentro l'app (nessuna notifica push, nessun servizio esterno). Informativa del 20/12/2026 (`PRIVACY_V`).
 
 - **Età**: la registrazione, «Scegli la tua password» e la schermata dei termini chiedono la spunta «ho almeno 14 anni»
   (`js/gate.js`). Con Google c'è l'avviso sopra il pulsante e poi la schermata dei termini. Non c'è una verifica

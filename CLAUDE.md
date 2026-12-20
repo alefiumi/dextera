@@ -2655,6 +2655,11 @@ sessione «Revisione pedagogica e UX».
   delle fasi 2–10 (Chrome e PGlite) con `dx_privacy_v` aggiornato (vedi «Dove eravamo rimasti» per le prove sull'app vera).
   **Nelle prove Chrome con l'account, da qui i metadati finti vogliono `dx_privacy_v:'2026-12-18'` (dalla v0.237.0 `'2026-12-18.2'`)** (le prove vecchie con `2026-12-17.2` mostrano
   la schermata dell'informativa).
+- **Livello 1, fase 2 dei contenuti (19/12/2026, contenuti 61, niente app né SQL)**. Approvata con il «Livello 1 senza docente». Nel passo 1 di ogni
+  satellite ci sono 4–5 quesiti nuovi (42 in tutto, `aba.<arg>.<nn>` che proseguono la numerazione): un esempio svolto nel concetto, esercizi in cui
+  l'aiuto cala e, nei satelliti 5, 6, 8 e 9, un esempio modello con la lista di controllo. Campi della voce: `forma` e `ricordare` («dati da ricordare»,
+  portati in `testi/aba-metodo.json` da `importa_aba.py` ma non ancora in `content/`). Al massimo 8 quesiti nel passo 1 (lo controlla `build_livello1.py`).
+  Elenco per il docente: `satelliti-proposta.md`, punti 36–46. Da verificare.
 
 ## Registro delle risposte e gamification degli enti (dal 18/12/2026; piano `docs/corso-standard-aba/piano-gamification-tracciamento.md`)
 Richiesta dell'autore: ogni contenuto, scelta, risposta e testo dello studente salvato e tracciato (base per la futura didattica adattiva

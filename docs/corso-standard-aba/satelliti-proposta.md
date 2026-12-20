@@ -288,6 +288,40 @@ riconoscere l'errore in un piano di studio. Almeno 10 quesiti per satellite, tut
 34. Lezione 2: «20–40 minuti» è un'indicazione pratica da adattare, non una regola esatta.
 35. Nomi: «tecnica della scena assurda» al posto di P.A.V., «le 100 immagini dei numeri» al posto di Schedario Mentale; il Metodo Cordua non compare.
 
+**Livello 1, fase 2 dei contenuti (19/12/2026): esempi svolti ed esercizi con l'aiuto che cala.** Approvata dall'autore insieme al «Livello 1 senza
+docente», per sostituire la correzione in diretta della live. Scritti dall'AI in `build_livello1.py`: da verificare tutti dal docente di ABA.
+Forma: quesiti nuovi del passo 1 («Il metodo»), con gli id che proseguono la numerazione. Non sono schede, perché i satelliti 6, 9 e 10 ne hanno già 10.
+L'esempio svolto e l'esempio modello stanno nel «concetto», che l'app mostra prima della domanda. Nella prima lezione arrivano in quest'ordine, dopo i
+quesiti di prima: al massimo 8 per passo, quante sono le domande di una lezione (lo script si ferma se sono di più). Campo `forma` della voce:
+`esempio`, `aiuto-alto` (quasi tutti i passi dati), `aiuto-medio` (solo il primo passo), `solo-consegna`, `modello` (esempio modello e lista di controllo).
+Campo `ricordare`: i «dati da ricordare» (nomi, date, sigle, formule, elenchi senza logica). Si mette sui quesiti nuovi e su 11 di prima: Canberra,
+mitocondrio, Gronchi, Kanchenjunga, Mesopotamia, Pascoli, Termopili, 1500, 1700, 1800 e l'art. 2901. `importa_aba.py` lo porta in `testi/aba-metodo.json`.
+`testi.py` per ora non lo porta in `content/`: lo userà «capire prima di memorizzare».
+36. Satellite 1 (`aba.bas.14–17`): esempio «pillow» = cuscino (pila che dà la scossa); sodio = Na (nano che rovescia la saliera); re Giovanni Senzaterra
+    e la Magna Carta; Ottawa (otto uova e un alce).
+37. Satellite 2 (`aba.att.14–17`): esempio del piano di Chiara (150 minuti, quattro blocchi da 30 minuti, pausa lunga dopo il terzo); pause; due ore di storia; sabato
+    9:00–12:30 con due materie.
+38. Satellite 3 (`aba.miti.13–16`): esempio «imparare l'inglese dormendo» con le tre domande della strategia; mancini più creativi; «21 giorni per
+    qualsiasi abitudine»; caffè prima di dormire.
+39. Satellite 4 (`aba.calma.14–17`): esempio di Davide prima della prova (segnale, «sono attivato», 4-7-8, blocco alla domanda 12); interrogazione
+    di latino; sera prima della prova; cinque minuti prima di una verifica.
+40. Satellite 5 (`aba.sensi.14–18`): esempio del globulo rosso con i cinque passi; mercato medievale; deserto del Sahara; modello del neurone con la
+    lista di controllo (precisa, due sensi oltre la vista, movimento, dettaglio unico, ritrovarla in pochi secondi); ghiacciaio.
+41. Satellite 6 (`aba.sce.17–20`): esempio «litio, il metallo più leggero» (lite + piuma); Palazzo della Consulta (medico con lo stetoscopio); modello
+    «squirrel» → «squillo» con la lista di controllo in 6 punti; Versailles («versa»). Due soli esercizi per restare nelle 8 domande del passo 1.
+42. Satellite 7 (`aba.fle.14–17`): esempio della bottiglia di plastica (8 idee, cambi di punto di vista al blocco); cucchiaio; immagine per
+    «democrazia»; 50 bicchieri di carta.
+43. Satellite 8 (`aba.cod.14–18`), con il codice degli esempi che c'erano già: 1492 = toro (14) + pane (92); 1948 = topo (19) + riva (48); 1989 = topo
+    + fibbia (89); modello del Concilio di Trento 1545 = tela (15) + rullo (45), con la lista di controllo per un numero; errore da trovare: Nicea
+    325 con «mulo» + «neo» dà 352 (meglio mano + leone); 1861 = tuffo + gita (61).
+44. Satellite 9 (`aba.lis.18–21`): esempio dei primi quattro elementi (idrante, palloncino, lite, birillo con tè, neo, peluche, re); re di Roma
+    (leone e tacchino per Tarquinio Prisco); modello delle fasi della mitosi con la lista di controllo per una lista; Mercurio, Venere, Terra. Due
+    soli esercizi per restare nelle 8 domande.
+45. Satellite 10 (`aba.rip.16–19`): esempio del diario di Sara (10 marzo: 17:10, 11 marzo, 17 marzo, 10 aprile; Anco Marzio dimenticato e
+    immagine rafforzata); quarta data del diario; ripasso del giorno dopo, con il ragionamento da capire e le date da ricordare; piano a tre settimane dalla prova.
+46. Da guardare in particolare: le parole trovate dal suono (pillow/pila, squirrel/squillo, Tarquinio/tacchino, Versailles/versa) e i fatti usati
+    negli esempi (Consulta sede della Corte costituzionale, litio metallo meno denso, sodio nel sale, Concilio di Trento 1545, Nicea 325).
+
 **Livello 1: «Leggi e guarda» a carosello (18/12/2026).** In `livello1.json` ogni sezione di «leggi» è una scheda con una sola idea (30–55 parole, conteggio per spazi), da 6 a 9 schede per satellite (`formato: "carosello"`). Tabella del codice fonetico, immagini da 1 a 20 ed esempi svolti stanno interi in schede lunghe (`lunga: true`). Nessun testo promette XP per video o reel.
 
 ### Livello 2: «Leggi e guarda» in schede (18/12/2026)

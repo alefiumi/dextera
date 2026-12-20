@@ -3,7 +3,7 @@
 LUISS con Docente» (aba-test-docente). Stesso formato di logica.json. Fonte: materiale docente delle lezioni 1–10 (kb/Livello1), riscritto con
 parole nostre, con le correzioni scientifiche decise il 17/12/2026 (niente stato Alpha, musica barocca, «canale dominante», emisfero logico e
 creativo) e nomi descrittivi al posto dei nomi registrati. «Capire prima di memorizzare» (approvato dall'autore il 19/12/2026): schede e
-quesiti nei satelliti 6, 9 e 10. Il Livello 1 non ha quiz: tutti i quesiti sono nuovi («AI»). Tutto «da verificare».
+quesiti nei satelliti 6, 9 e 10. Fase 2 dei contenuti (19/12/2026): esempi svolti, esercizi con l'aiuto che cala ed esempi modello nel passo 1 (campi «forma» e «ricordare», vedi in fondo). Il Livello 1 non ha quiz: tutti i quesiti sono nuovi («AI»). Tutto «da verificare».
 Uso: python3 docs/corso-standard-aba/build_livello1.py"""
 import json, os, re
 
@@ -15,8 +15,11 @@ def campo(v, fonte):
 VOCI, SAT, NUM = [], [], {}
 
 
-def q(arg, sat, passo, tipo, domanda, opzioni, giusta, spiegazione, trappola=None, concetto=None, origine=None):
-    """opzioni nell'ordine in cui si mostrano; giusta = indice della risposta giusta. Si salvano con la giusta per prima e «ordine» fisso."""
+def q(arg, sat, passo, tipo, domanda, opzioni, giusta, spiegazione, trappola=None, concetto=None, origine=None, forma=None, ricordare=None):
+    """opzioni nell'ordine in cui si mostrano; giusta = indice della risposta giusta. Si salvano con la giusta per prima e «ordine» fisso.
+    forma (fase 2 dei contenuti, 19/12/2026): 'esempio' (esempio svolto nel concetto), 'aiuto-alto' / 'aiuto-medio' / 'solo-consegna'
+    (esercizi in cui l'aiuto cala), 'modello' (esempio modello e lista di controllo nel concetto). ricordare: elenco dei «dati da ricordare»
+    (nomi, date, sigle, formule, elenchi senza logica) di cui parla il quesito; lo userà «capire prima di memorizzare»."""
     NUM[arg] = NUM.get(arg, 0) + 1
     id = 'aba.%s.%02d' % (arg, NUM[arg])
     opz = [opzioni[giusta]] + [o for i, o in enumerate(opzioni) if i != giusta]
@@ -30,6 +33,8 @@ def q(arg, sat, passo, tipo, domanda, opzioni, giusta, spiegazione, trappola=Non
     v = {'id': id, 'sat': sat, 'passo': passo, 'tipo': tipo}
     if giusta: v['ordine'] = [opz.index(o) for o in opzioni]
     if origine: v['origine'] = origine
+    if forma: v['forma'] = forma
+    if ricordare: v['ricordare'] = ricordare
     v['dati'] = d
     VOCI.append(v)
 
@@ -662,6 +667,334 @@ for p, dom, opz, g, sp, tr in [
 ]:
     q(A, S, p, T, dom, opz, g, sp, tr)
 
+# ═════════ Fase 2 dei contenuti (19/12/2026): esempi svolti, esercizi con l'aiuto che cala, esempi modello ═════════
+# Approvata dall'autore con il «Livello 1 senza docente»: al posto della correzione in diretta della live, nel passo 1 («Il metodo») di ogni
+# satellite: un esempio svolto passo per passo (nel concetto, mostrato prima della domanda), poi 2 o 3 esercizi in cui l'aiuto cala (il primo
+# con quasi tutti i passi dati, l'ultimo con la sola consegna). Nei satelliti su immagini e sistemi (5 visualizzare, 6 immagini assurde,
+# 8 codice fonetico, 9 liste) anche un esempio modello con la lista di controllo per giudicare da sé la propria immagine o il proprio sistema.
+# Sono quesiti del passo 1 con id che proseguono la numerazione: nella prima lezione arrivano in quest'ordine, dopo quelli di prima (al massimo
+# 8 per passo, quante sono le domande di una lezione). Non sono schede: i satelliti 6, 9 e 10 ne hanno già 10. Tutto «da verificare».
+def es(S, A, T, forma, domanda, opzioni, giusta, spiegazione, concetto=None, ricordare=None, trappola=None):
+    q(A, S, 1, T, domanda, opzioni, giusta, spiegazione, trappola, concetto, 'AI, fase 2 dei contenuti (19/12/2026)', forma, ricordare)
+
+
+S, A, T = 'aba-basi', 'bas', 'Le tre basi'
+es(S, A, T, 'esempio', "Nell'esempio svolto di «pillow», a che cosa serve la piccola scossa della pila?",
+   ["Aggiunge l'emozione, la terza base: la sorpresa fa restare la scena", "Spiega che cosa vuol dire «pillow»", "Rende la scena più realistica", "Non serve: si potrebbe togliere senza perdere nulla"], 0,
+   "La pila dà l'immagine (sensi), dormirci sopra la collega al cuscino (associazione), la scossa che ti fa sobbalzare aggiunge l'emozione. Senza la scossa la scena è più debole.",
+   concetto="Esempio svolto: ricordare che in inglese «pillow» vuol dire cuscino.\n"
+            "1. Sensi: «pillow» non ha un'immagine, ma suona quasi come «pila». Immagini una pila enorme, gialla e nera.\n"
+            "2. Associazione: la fai agire sul cuscino: dormi con la testa appoggiata sulla pila, al posto del cuscino.\n"
+            "3. Emozione: ogni volta che ti giri, la pila ti dà una piccola scossa e ti fa sobbalzare.\n"
+            "4. Controllo: chiudi gli occhi. La scena c'è? Pila → «pillow» → il cuscino.",
+   ricordare=["pillow = cuscino"])
+es(S, A, T, 'aiuto-alto', "Devi ricordare che il simbolo chimico del sodio è Na. Passo 1, sensi: un mucchio di sale da cucina che luccica (il sodio è nel sale). "
+   "Passo 2, associazione: «Na» suona come «nano»: un nano che versa il sale. Manca il passo 3. Quale lo completa?",
+   ["Scrivi «Na» dieci volte sul quaderno", "Il nano rovescia tutta la saliera nella tua minestra e tu, furioso, lo insegui intorno al tavolo", "Metti un secondo nano accanto al primo",
+    "Ripeti la definizione di sodio"], 1,
+   "Sensi e associazione ci sono già: manca l'emozione. La rabbia per la minestra rovinata e l'inseguimento la danno; un secondo nano fermo non aggiunge nulla.",
+   ricordare=["Na = sodio"])
+es(S, A, T, 'aiuto-medio', "Devi ricordare che la Magna Carta del 1215 fu concessa da re Giovanni, detto Senzaterra. Passo 1, sensi: un foglio di carta gigantesco (Magna = grande). "
+   "Continua tu: quale scena aggiunge bene associazione ed emozione?",
+   ["Re Giovanni seduto a un tavolo con la carta davanti", "La parola «Senzaterra» scritta sulla carta", "Un re qualsiasi che legge un documento",
+    "Re Giovanni, che non ha terra sotto i piedi, galleggia in mezzo al mare aggrappato al foglio gigante, terrorizzato a ogni onda"], 3,
+   "Il re agisce sulla carta (ci si aggrappa), «senza terra» diventa una scena (in mezzo al mare) e la paura delle onde dà l'emozione. La data si aggancia più avanti, con il codice fonetico.",
+   ricordare=["re Giovanni Senzaterra", "Magna Carta"])
+es(S, A, T, 'solo-consegna', "Devi ricordare che la capitale del Canada è Ottawa. Quale soluzione usa tutte e tre le basi?",
+   ["Otto uova in un cestino", "Ripetere «Canada, Ottawa» finché non la sai", "Otto uova giganti rotolano giù da una montagna innevata e un alce le schiva saltando, terrorizzato",
+    "Una bandiera rossa con la foglia d'acero"], 2,
+   "«Ottawa» suona come «otto uova» (sensi), l'alce porta il Canada e agisce con le uova (associazione), la fuga dà l'emozione. Le uova nel cestino non dicono «Canada»; la bandiera non dice «Ottawa».",
+   ricordare=["Ottawa capitale del Canada"])
+
+S, A, T = 'aba-attenzione', 'att', 'Attenzione e pause'
+es(S, A, T, 'esempio', "Nell'esempio svolto di Chiara, perché dopo il terzo blocco la pausa dura 15 minuti?",
+   ["Perché il terzo blocco era il più difficile", "Perché dopo tre o quattro blocchi serve una pausa più lunga", "Perché erano avanzati dei minuti a caso", "Perché le pause devono crescere di 5 minuti ogni volta"], 1,
+   "È la regola del piano: pause brevi tra i blocchi e una più lunga dopo tre o quattro blocchi. Le pause non crescono di 5 minuti alla volta.",
+   concetto="Esempio svolto: Chiara ha due ore e mezza, il giovedì dalle 16:00, per studiare diritto.\n"
+            "1. Conta il tempo: 150 minuti.\n"
+            "2. Sceglie blocchi da 30 minuti e mette un timer.\n"
+            "3. Piano: 16:00–16:30 blocco; 5 minuti di pausa; 16:35–17:05 blocco; 5 minuti; 17:10–17:40 blocco; pausa lunga di 15 minuti; 17:55–18:25 ultimo blocco.\n"
+            "4. Nelle pause si alza, beve un bicchiere d'acqua, lascia il telefono in un'altra stanza.\n"
+            "5. A sera annota che cosa ha funzionato e aggiusta il piano.")
+es(S, A, T, 'aiuto-alto', "Hai 1 ora e 40 minuti per l'inglese. Passo 1: 100 minuti. Passo 2: tre blocchi da 25 minuti. Passo 3: due pause brevi da 5 minuti tra i blocchi, con qualche "
+   "minuto di margine. Manca l'ultimo passo: che cosa fai nelle due pause?",
+   ["Scorri i social per non annoiarti", "Rileggi gli appunti del blocco appena finito", "Ti alzi, bevi un bicchiere d'acqua e cammini un po', senza telefono", "Cominci un episodio di una serie"], 2,
+   "La pausa deve staccare senza catturare l'attenzione: movimento e niente schermi. Rileggere non è una pausa; social e serie la allungano.")
+es(S, A, T, 'aiuto-medio', "Hai 2 ore di storia nel pomeriggio. Passo 1 fatto: 120 minuti. Continua tu: quale divisione in blocchi e pause è la migliore?",
+   ["Un solo blocco di 120 minuti", "Tre blocchi da 30 minuti con due pause da 7–8 minuti, e qualche minuto di margine", "Sei blocchi da 20 minuti senza pause",
+    "Due blocchi da 55 minuti con una pausa di 10 minuti sui social"], 1,
+   "30 + 7 + 30 + 7 + 30 = 104 minuti: blocchi della durata utile, pause brevi e margine. Senza pause l'attenzione cala; una pausa sui social non stacca davvero.")
+es(S, A, T, 'solo-consegna', "Sabato hai dalle 9:00 alle 12:30 per biologia e chimica. Quale piano è il migliore?",
+   ["9:00–12:30 tutto biologia, poi la chimica se avanza tempo", "Biologia fino alle 10:45 senza pause, poi chimica fino alle 12:30",
+    "Blocchi di 40 minuti alternando le materie, pause di 10 minuti e una pausa di 20 minuti dopo il terzo blocco (fine alle 12:20)", "Blocchi di 10 minuti con 10 minuti di pausa"], 2,
+   "9:00–9:40, 9:50–10:30, 10:40–11:20, pausa lunga, 11:40–12:20: blocchi utili, pause brevi, una più lunga dopo tre blocchi, materie alternate. Blocchi da 10 minuti sono troppo corti.")
+
+S, A, T = 'aba-miti', 'miti', 'Falsi miti'
+es(S, A, T, 'esempio', "Nell'esempio svolto, quale segnale mostra subito che l'affermazione promette troppo?",
+   ["Parla di inglese", "Promette di imparare senza fatica, mentre dormi", "Parla di registrazioni", "Non dice quante ore ascoltare"], 1,
+   "«Senza fatica» e «mentre dormi» sono il segnale tipico: un risultato grande senza esercizio. Il resto dell'affermazione non è il problema.",
+   concetto="Esempio svolto: «Se ascolti lezioni registrate mentre dormi, impari l'inglese.»\n"
+            "1. Su quali prove si basa? Non ne cita nessuna.\n"
+            "2. Promette troppo? Sì: imparare una lingua senza fatica, dormendo.\n"
+            "3. Ti dice che sei «fatto in un modo»? No.\n"
+            "Conclusione: due segnali su tre, probabilmente è un mito. Quello che si sa: il sonno aiuta a fissare ciò che hai studiato da sveglio, ma non ci sono prove che si impari "
+            "una lingua nuova dormendo.")
+es(S, A, T, 'aiuto-alto', "«Chi è mancino è più creativo.» Domanda 1 fatta: nessuna prova citata. Domanda 2 fatta: non promette risultati. Domanda 3: ti dice che sei «fatto in un modo»? "
+   "Che cosa concludi?",
+   ["È vera: lo si sente dire spesso", "Sì, divide le persone in tipi fissi: senza prove è probabilmente un mito o un'esagerazione", "È vera solo per i bambini",
+    "No, quindi è sicuramente vera"], 1,
+   "Dire che una caratteristica di nascita decide la creatività ti chiude in un tipo fisso; e mancano le prove. Che una frase sia diffusa non la rende vera.",
+   trappola="Credere a una frase perché si sente spesso.")
+es(S, A, T, 'aiuto-medio', "«Bastano 21 giorni per creare qualsiasi abitudine.» Domanda 1 fatta: nessuna prova citata. Continua tu con le altre due domande: che cosa concludi?",
+   ["È vera: 21 è un numero preciso", "Promette troppo (qualsiasi abitudine, lo stesso numero per tutti): da prendere con sospetto, i tempi cambiano da persona a persona",
+    "È vera se si comincia di lunedì", "Vale solo per lo studio"], 1,
+   "Un numero preciso uguale per tutti e per «qualsiasi» abitudine è un segnale di promessa eccessiva: le ricerche mostrano tempi molto diversi. Un numero preciso non è una prova.",
+   trappola="Fidarsi di un numero solo perché è preciso.")
+es(S, A, T, 'solo-consegna', "«Un caffè forte prima di dormire ti fa ricordare tutto quello che hai studiato la sera.» Come la valuti?",
+   ["Vera: il caffè aiuta sempre la memoria", "Vera se il caffè è forte", "Probabilmente un mito: promette tutto senza prove, e il caffè la sera può peggiorare il sonno, che aiuta a fissare",
+    "Vera solo per chi beve caffè ogni giorno"], 2,
+   "Le tre domande: nessuna prova, promette «tutto», e ignora il ruolo del sonno. Il caffè la sera rischia proprio di disturbare il sonno.")
+
+S, A, T = 'aba-calma', 'calma', 'Calma e ansia'
+es(S, A, T, 'esempio', "Nell'esempio svolto, perché Davide alla domanda 12 non resta lì finché non la risolve?",
+   ["Perché quella domanda non conta", "Perché il tempo serve anche alle altre domande: un respiro, una rilettura, poi decide e va avanti", "Perché ha già finito il tempo", "Perché la risposta non esiste"], 1,
+   "Restare bloccati costa tempo a tutte le domande dopo. Il respiro lento serve a ritrovare la calma; poi una scelta e avanti.",
+   concetto="Esempio svolto: dieci minuti prima della prova Davide sente il cuore battere forte e le mani sudate.\n"
+            "1. Nota il segnale del corpo, senza spaventarsi.\n"
+            "2. Lo rilegge: «Sono attivato, il mio corpo si sta preparando.»\n"
+            "3. Fa 3–4 cicli di respiro lento: 4 inspirando, 7 trattenendo, 8 espirando (se trattenere gli dà fastidio, accorcia i tempi).\n"
+            "4. Durante la prova, alla domanda 12 si blocca: un respiro lento, rilegge la domanda una volta, sceglie e va avanti.")
+es(S, A, T, 'aiuto-alto', "Prima di un'interrogazione di latino hai le mani sudate. Passi fatti: noti il segnale, ti dici «sono attivato», fai tre cicli di respiro lento. Ultimo passo: "
+   "durante l'interrogazione ti sfugge una declinazione. Che cosa fai?",
+   ["Ti fermi in silenzio finché non ti torna", "Dici subito che non hai studiato", "Fai un respiro lento e riparti da ciò che sai, per esempio da una parola che si declina così",
+    "Pensi a come andrà male il voto"], 2,
+   "Un respiro per ritrovare la calma, poi si riparte da un appiglio che conosci. Fermarsi o arrendersi aumenta il blocco.")
+es(S, A, T, 'aiuto-medio', "È la sera prima della prova e non riesci a calmarti. Passo 1 fatto: ti accorgi del pensiero «andrà male». Continua tu: che cosa fai?",
+   ["Studi tutta la notte per sentirti più sicuro", "Lo rileggi come attivazione, fai qualche ciclo di respiro lento o di rilassamento dei muscoli, prepari le cose e dormi all'ora solita",
+    "Cerchi di eliminare l'ansia del tutto prima di andare a letto, a ogni costo", "Guardi video fino a tardi per distrarti"], 1,
+   "Leggere il segnale in un altro modo, calmarsi con un esercizio breve e proteggere il sonno. Studiare di notte o fare tardi peggiora il giorno dopo.")
+es(S, A, T, 'solo-consegna', "Hai cinque minuti prima di una verifica di matematica in classe. Quale routine segue tutto quello che hai visto?",
+   ["Ripassi in fretta tutte le formule chiacchierando", "Noti il segnale del corpo, ti dici «sono pronto», fai 3–4 respiri lenti e ti prepari a rileggere una volta le domande difficili prima di decidere",
+    "Ti convinci che non sei agitato", "Ascolti musica ad alto volume fino all'inizio"], 1,
+   "Notare, rileggere il segnale, respirare lentamente e avere un piano per i blocchi. Negare l'agitazione o caricarsi di stimoli non aiuta.")
+
+S, A, T = 'aba-sensi', 'sensi', 'Visualizzare'
+es(S, A, T, 'esempio', "Nell'esempio svolto del globulo rosso, quale dettaglio aggiunge il tatto?",
+   ["Il colore rosso", "Il «plop» mentre scivola", "È morbido ed elastico, si piega per passare nei vasi più stretti", "L'odore di ferro"], 2,
+   "Il rosso è vista, il «plop» udito, l'odore di ferro olfatto. Il tatto è la sensazione di morbido ed elastico: e ricorda anche come fa a passare nei capillari.",
+   concetto="Esempio svolto: rappresentarsi un globulo rosso con tutti i sensi.\n"
+            "1. Com'è? Un dischetto rosso, schiacciato al centro come una ciambella senza buco.\n"
+            "2. Che suono fa? Un piccolo «plop» quando scivola nel vaso.\n"
+            "3. Che odore? Di ferro, come il sangue.\n"
+            "4. Al tatto? Morbido ed elastico: si piega per passare nei vasi più stretti.\n"
+            "5. Si muove? Rotola in una corrente veloce, portando bolle d'ossigeno.\n"
+            "Più sensi, più strade per ritrovarlo; e molti dettagli ricordano anche come funziona.")
+es(S, A, T, 'aiuto-alto', "Devi rappresentarti un mercato medievale. Passi fatti: bancarelle di legno con stoffe colorate (vista); le grida dei venditori (udito); odore di pane e di "
+   "stalla (olfatto); ciottoli irregolari sotto i piedi (tatto). Manca il passo 5: si muove?",
+   ["Aggiungi l'anno del mercato", "Aggiungi un'altra bancarella", "Un carretto trainato da un mulo si fa largo tra la folla e rovescia una cesta di mele che rotolano ovunque",
+    "Scrivi «mercato» sopra la scena"], 2,
+   "Il quinto passo chiede movimento: il carretto e le mele che rotolano danno azione alla scena. Un'altra bancarella è ancora ferma.")
+es(S, A, T, 'aiuto-medio', "Devi rappresentarti il deserto del Sahara. Passo 1 fatto: dune color ocra a perdita d'occhio. Continua tu con gli altri sensi e il movimento:",
+   ["Il fruscio del vento sulla sabbia, l'aria secca che sa di polvere, la sabbia rovente sotto i piedi, una duna che ti scivola via sotto", "Altre dune, più alte",
+    "La parola «Sahara» scritta sulla sabbia", "Una cartina dell'Africa"], 0,
+   "Udito, olfatto e gusto, tatto, movimento: tutti i passi della strategia. Le altre restano solo visive.")
+es(S, A, T, 'modello', "Usa la lista di controllo su questa immagine di un faro: «Una torre bianca e rossa con una luce che gira di notte e illumina il mare.» Quale punto manca?",
+   ["È precisa (colore, forma)", "Si muove", "Ha almeno due sensi oltre la vista: per esempio il fischio del vento e l'odore di salsedine", "Niente: è perfetta"], 2,
+   "Colori e forma sono precisi, la luce che gira dà il movimento. È però solo visiva: mancano gli altri sensi.",
+   concetto="Esempio modello: il neurone.\n"
+            "Un albero minuscolo con i rami viola che si muovono come dita (i dendriti), un tronco lunghissimo come un cavo (l'assone) lungo cui corrono scintille che crepitano; "
+            "odore di bruciato elettrico; se lo tocchi, vibra.\n"
+            "Lista di controllo per la tua immagine:\n"
+            "1. È precisa: colore, forma, dimensione?\n"
+            "2. Ha almeno due sensi oltre la vista?\n"
+            "3. Si muove?\n"
+            "4. Ha un dettaglio unico, che non confonderesti con un'altra immagine?\n"
+            "5. A occhi chiusi la ritrovi in pochi secondi?\n"
+            "Se un punto manca, aggiungilo.")
+es(S, A, T, 'solo-consegna', "Devi rappresentarti un ghiacciaio. Quale immagine supera tutta la lista di controllo?",
+   ["Una montagna bianca", "Il freddo",
+    "Un fiume di ghiaccio azzurro e crepato che scende lentissimo tra due montagne; scricchiola e rimbomba, l'aria pizzica il naso, il ghiaccio ti brucia le mani; un blocco si stacca e cade in acqua",
+    "Un ghiacciaio enorme, azzurro, fermo e silenzioso"], 2,
+   "Precisa (azzurro, crepato, tra due montagne), più sensi (udito, olfatto, tatto), movimento (scende, un blocco cade), un dettaglio unico. L'ultima è precisa ma ferma e solo visiva.")
+
+S, A, T = 'aba-assurdo', 'sce', 'Scene assurde'
+es(S, A, T, 'esempio', "Nell'esempio svolto, perché si parte dal suono di «litio»?",
+   ["Perché il litio è un metallo", "Perché «litio» non ha un'immagine propria, mentre «lite» ce l'ha già", "Perché il suono è più corto", "Perché così si capisce che cos'è il litio"], 1,
+   "Le parole astratte si trasformano dal suono: «lite» si vede subito. Che cosa sia il litio si capisce studiando, non dall'immagine.",
+   concetto="Esempio svolto: ricordare che il litio è il metallo più leggero.\n"
+            "1. Un'immagine per ogni parola. «Litio» non ne ha: dal suono, «lite», due vicini di casa che litigano. «Più leggero»: una piuma.\n"
+            "2. Falle agire: i due si strappano di mano una pallina di metallo.\n"
+            "3. Fuori misura e in movimento: la pallina è grande come un'anguria ma leggera come una piuma, e sale verso il cielo.\n"
+            "4. Emozione: uno non la molla e viene sollevato in aria, scalciando, davanti a tutto il condominio.\n"
+            "5. Tieni la scena davanti agli occhi per 10–20 secondi.",
+   ricordare=["litio, il metallo più leggero"])
+es(S, A, T, 'aiuto-alto', "Devi ricordare che la Corte costituzionale ha sede nel Palazzo della Consulta, a Roma. Passi fatti: «Consulta» → un medico che consulta (visita) un "
+   "paziente; la Corte → giudici in toga; il medico visita il palazzo con lo stetoscopio. Mancano dimensioni ed emozione. Quale scena le aggiunge?",
+   ["Il medico visita il palazzo con calma", "Lo stetoscopio è grande come un tubo dell'acqua: il medico lo appoggia alla facciata, il palazzo tossisce e fa volare via le toghe dei giudici",
+    "I giudici guardano il medico dalla finestra", "Il medico scrive una ricetta per i giudici"], 1,
+   "Lo stetoscopio gigante dà la dimensione fuori misura, il palazzo che tossisce e le toghe che volano l'azione e la sorpresa. Le altre restano ferme o banali.",
+   ricordare=["Palazzo della Consulta, sede della Corte costituzionale"])
+es(S, A, T, 'modello', "Usa la lista di controllo su questa scena per ricordare che Lisbona è la capitale del Portogallo: «Un portone (Portogallo) accanto a una lisca di pesce (Lisbona).» "
+   "Che cosa manca soprattutto?",
+   ["Un'immagine per «Lisbona»", "Le immagini stanno solo vicine: non agiscono una sull'altra, e la scena è ferma e senza emozione", "Un'immagine per «Portogallo»", "Niente: va bene così"], 1,
+   "Le immagini dal suono ci sono (portone, lisca), ma il punto 2 della lista non è rispettato: per esempio, una lisca gigante che sfonda il portone a colpi di coda.",
+   concetto="Esempio modello: in inglese «squirrel» vuol dire scoiattolo.\n"
+            "«Squirrel» suona come «squillo»: uno scoiattolo grande come un frigorifero tiene in mano un vecchio telefono che squilla senza sosta; a ogni squillo fa un salto fino "
+            "al soffitto e le ghiande gli piovono in testa.\n"
+            "Lista di controllo per la tua scena:\n"
+            "1. Ogni parola ha un'immagine precisa (le astratte, dal suono)?\n"
+            "2. Le immagini agiscono una sull'altra, non stanno solo vicine?\n"
+            "3. Qualcosa è fuori misura?\n"
+            "4. Qualcosa si muove?\n"
+            "5. Provi un'emozione: ridere, sorpresa, fastidio?\n"
+            "6. Dalla scena torni alla parola giusta?",
+   ricordare=["Lisbona capitale del Portogallo"])
+es(S, A, T, 'solo-consegna', "Devi ricordare che il trattato di pace con la Germania dopo la Prima guerra mondiale fu firmato a Versailles. Quale scena supera tutta la lista di controllo?",
+   ["Una reggia con un trattato sul tavolo", "La parola «Versailles» scritta in fondo a un trattato", "Qualcuno che versa un bicchiere d'acqua",
+    "Un soldato con un elmetto grande come una vasca «versa» un secchio d'inchiostro sul trattato appena firmato, l'inchiostro allaga la reggia e i diplomatici scivolano tutti"], 3,
+   "«Versailles» → «versa»; il soldato agisce sul trattato; elmetto e inchiostro fuori misura; azione ed emozione. La prima è ferma, la terza perde il trattato.",
+   ricordare=["Versailles"])
+
+S, A, T = 'aba-flessibile', 'fle', 'Brainstorming'
+es(S, A, T, 'esempio', "Nell'esempio svolto della bottiglia, che cosa fa ripartire le idee dopo il blocco?",
+   ["Fermarsi a scegliere le migliori", "Cambiare punto di vista: forma, materiale, peso, chi la usa", "Ricominciare dalle idee ovvie", "Cambiare oggetto"], 1,
+   "Al blocco le idee facili sono finite; ogni nuovo punto di vista ne fa nascere altre. Si sceglie solo alla fine.",
+   concetto="Esempio svolto: usi diversi di una bottiglia di plastica vuota, in 3 minuti.\n"
+            "1. Timer di 3 minuti.\n"
+            "2. Prime idee, le più ovvie: contenere acqua, vaso per i fiori, salvadanaio.\n"
+            "3. Dopo un minuto, il blocco. Cambia punto di vista. Forma: mattarello per la pasta, birillo. Materiale che galleggia: galleggiante per pescare. Peso: piena di sabbia "
+            "tiene ferma una tovaglia al vento. Chi la usa: un gatto, che la fa rotolare.\n"
+            "4. Alla fine sono 8 idee: solo ora si scelgono le migliori.")
+es(S, A, T, 'aiuto-alto', "Brainstorming sugli usi di un cucchiaio. Passi fatti: timer di 3 minuti; idee ovvie (mangiare, mescolare, misurare lo zucchero); al blocco hai cambiato "
+   "punto di vista sulla forma (specchio curvo, catapulta per palline di carta). Restano 40 secondi e sei di nuovo bloccato. Che cosa fai?",
+   ["Ti fermi: le idee sono finite", "Cambi un altro punto di vista: il materiale (freddo dal freezer, sugli occhi gonfi) o chi lo usa (un bambino: un tamburo)",
+    "Scegli subito l'idea migliore", "Riscrivi le idee ovvie con altre parole"], 1,
+   "Un nuovo blocco si supera con un nuovo punto di vista, finché suona il timer. La scelta viene dopo.")
+es(S, A, T, 'aiuto-medio', "Devi trovare un'immagine per la parola astratta «democrazia». Passo 1 fatto: timer di 3 minuti. Continua tu: come prosegui?",
+   ["Prendi la prima immagine che ti viene", "Cerchi la definizione sul vocabolario", "Scarti subito le idee strane",
+    "Scrivi tutte le idee, dal suono e dal significato, senza giudicarle; al blocco cambi punto di vista; alla fine scegli la più vivida"], 3,
+   "Sono le regole del brainstorming applicate alle immagini: tante idee senza giudizio, il blocco superato cambiando punto di vista, la scelta alla fine.")
+es(S, A, T, 'solo-consegna', "Per la festa di classe avanzano 50 bicchieri di carta: dovete trovare modi per usarli. Come organizzi il brainstorming?",
+   ["Timer, tutte le idee senza giudicarle, al blocco cambi punto di vista (forma, materiale, chi li usa), alla fine scegliete insieme", "Discutete ogni idea appena viene proposta",
+    "Vi fermate alle prime tre idee", "Scegliete subito l'idea più realistica"], 0,
+   "Nessun giudizio, quantità prima della qualità, il blocco come momento che allena, la scelta alla fine. Discutere subito blocca il flusso delle idee.")
+
+S, A, T = 'aba-codice', 'cod', 'Codice fonetico'
+es(S, A, T, 'esempio', "Nell'esempio svolto, perché «pane» va bene per 92?",
+   ["Perché comincia con P", "Perché P = 9 e N = 2, e le vocali non contano", "Perché il pane è un'immagine concreta, qualunque numero dia", "Perché ha quattro lettere"], 1,
+   "Si guardano solo le consonanti: P = 9, N = 2. Che sia concreta aiuta, ma prima devono tornare le cifre giuste.",
+   concetto="Esempio svolto: ricordare che Colombo arrivò in America nel 1492.\n"
+            "1. Dividi in coppie: 14 | 92.\n"
+            "2. Trova i suoni: 14 = T o D + R; 92 = P o B + N.\n"
+            "3. Aggiungi vocali e scegli parole concrete: 14 → «toro» (l'immagine fissa del 14); 92 → «pane».\n"
+            "4. Collega al dato con una scena: un toro sbarca da una caravella e divora un pane enorme sulla spiaggia, mentre Colombo prova a fermarlo.\n"
+            "5. Controllo al contrario: toro = T-R = 14, pane = P-N = 92 → 1492.",
+   ricordare=["1492"])
+es(S, A, T, 'aiuto-alto', "La Costituzione italiana è entrata in vigore il 1° gennaio 1948. Passi fatti: coppie 19 | 48; 19 = T-P → «topo», l'immagine del 19. Ultimo passo: "
+   "quale parola per 48?",
+   ["Arpa", "Rete", "Riva", "Vero"], 2,
+   "48 = R + F o V: riva (R-V). Arpa è R-P = 49, rete R-T = 41, vero V-R = 84: l'ordine dei suoni conta. Scena: un topo approda sulla riva stringendo la Costituzione.",
+   trappola="Invertire l'ordine dei suoni (vero = 84).", ricordare=["1948"])
+es(S, A, T, 'aiuto-medio', "Il muro di Berlino cadde nel 1989. Passo 1 fatto: coppie 19 | 89. Continua tu: quali parole e quale scena?",
+   ["Topo e foca: un topo che cavalca una foca e sfonda il muro", "Tela e fibbia: una tela strappata da una fibbia appesa al muro",
+    "Topo e pipa: un topo che fuma la pipa seduto sul muro", "Topo e fibbia: un topo che apre una breccia nel muro a colpi di una fibbia gigante"], 3,
+   "19 = T-P = topo; 89 = F-B = fibbia (la doppia vale uno). Foca è F-C dura = 87, pipa P-P = 99, tela T-L = 15.", ricordare=["1989"])
+es(S, A, T, 'modello', "Usa la lista di controllo: per ricordare che il Concilio di Nicea fu nel 325, Marco usa «mulo» + «neo». Che cosa non va?",
+   ["Niente: le parole sono concrete", "Al contrario dà 352, non 325: «mulo» vale 35. Meglio «mano» (32) + «leone» (5)", "«Neo» non è un'immagine fissa", "Le date non si possono ricordare così"], 1,
+   "Il punto 5 della lista (il percorso al contrario) scopre l'errore: mulo = M-L = 35, neo = 2 → 352. Mano = M-N = 32 e leone è l'immagine fissa del 5.",
+   concetto="Esempio modello: il Concilio di Trento si aprì nel 1545.\n"
+            "15 → «tela» (l'immagine fissa del 15); 45 = R-L → «rullo». Scena: un vescovo dipinge una tela enorme con un rullo da imbianchino che gocciola sugli altri vescovi, "
+            "che lo rincorrono arrabbiati.\n"
+            "Lista di controllo per un numero:\n"
+            "1. Ogni parola dà le cifre giuste (solo consonanti, doppie una volta, conta il suono)?\n"
+            "2. Le parole sono concrete, si vedono?\n"
+            "3. Hai usato le immagini fisse da 1 a 20 dove ci sono?\n"
+            "4. Le parole sono in una scena con il dato, non da sole?\n"
+            "5. Rifacendo il percorso al contrario, torna il numero esatto?",
+   ricordare=["325"])
+es(S, A, T, 'solo-consegna', "L'Unità d'Italia fu proclamata nel 1861. Quale soluzione supera tutta la lista di controllo?",
+   ["Tuffo e gatto: una classe si tuffa su un gatto", "Tuffo e gita: una classe in gita si tuffa tutta insieme in un'enorme bandiera tricolore stesa come una piscina",
+    "Tetto e gita: una gita sul tetto", "Tuffo e il numero 61 scritto in rosso"], 1,
+   "18 = tuffo (immagine fissa), 61 = G dolce + T = gita; la scena con il tricolore aggancia il dato. Gatto ha la G dura (71), tetto vale 11, il numero scritto non è un'immagine.",
+   ricordare=["1861"])
+
+S, A, T = 'aba-liste', 'lis', 'Liste e mappe'
+es(S, A, T, 'esempio', "Nell'esempio svolto, ti chiedono l'elemento numero 4. Che cosa fai?",
+   ["Ripeti la lista dall'inizio", "Pensi al re, l'immagine del 4, e rivedi i birilli: berillio", "Pensi al litio e vai avanti di uno", "Indovini tra gli elementi che ricordi"], 1,
+   "Ogni posizione ha la sua immagine fissa: il 4 richiama il re, il re la scena dei birilli, i birilli il berillio. Non serve ripartire dall'inizio.",
+   concetto="Esempio svolto: i primi quattro elementi della tavola periodica, in ordine.\n"
+            "1. Numera: 1 idrogeno, 2 elio, 3 litio, 4 berillio.\n"
+            "2. Immagini dei numeri: 1 tè, 2 neo, 3 «mio» (il tuo peluche), 4 re.\n"
+            "3. Un'immagine per ogni elemento, dal suono: idrante, palloncino all'elio, lite, birillo.\n"
+            "4. Le scene: un idrante spara tè bollente sulla folla; un neo gigante si gonfia come un palloncino e ti solleva; il tuo peluche litiga furiosamente con un altro "
+            "peluche; un re gioca a bowling e abbatte i birilli con la corona.\n"
+            "5. Verifica in ordine sparso: al 3? Il peluche litiga: litio.",
+   ricordare=["idrogeno, elio, litio, berillio (in ordine)"])
+es(S, A, T, 'aiuto-alto', "I primi cinque re di Roma: Romolo, Numa Pompilio, Tullo Ostilio, Anco Marzio, Tarquinio Prisco. Le posizioni da 1 a 4 sono fatte. Manca la 5, Tarquinio "
+   "Prisco («Tarquinio» suona un po' come «tacchino»). Quale scena usa il metodo?",
+   ["Un re che insegue un tacchino", "Un leone che insegue un tacchino con la corona e lo spenna a ogni salto", "Un tacchino da solo, con la corona", "Una tazza di tè con dentro un tacchino"], 1,
+   "L'immagine del 5 è il leone. Il re è l'immagine del 4, il tè dell'1: posizione sbagliata. Senza l'immagine del numero la scena non ha posto.",
+   trappola="Usare l'immagine di un altro numero.", ricordare=["i re di Roma, in ordine"])
+es(S, A, T, 'modello', "Usa la lista di controllo. Giulia memorizza parole di spagnolo: al 6 «la luna», una mano che saluta la luna (ciao, l'immagine del 6); al 7 «el mar», la luna "
+   "cade nel mare. Che cosa non va?",
+   ["Niente: le scene sono vivide", "La 6 non usa l'immagine del numero", "Le parole spagnole non si possono ricordare così",
+    "La 7 non usa l'immagine del 7 (il go-kart) e si appoggia alla scena del 6: se dimentica il 6, perde anche il 7"], 3,
+   "Punti 1 e 4 della lista: ogni posizione con la sua immagine fissa, ogni scena che regge da sola. Meglio un go-kart che sfreccia sulle onde del mare.",
+   concetto="Esempio modello: le fasi della mitosi, in ordine: profase, metafase, anafase, telofase.\n"
+            "1 tè: un professore (profase) rovescia una tazza di tè sul registro e ci scivola sopra.\n"
+            "2 neo: un neo gigante taglia il traguardo, la meta (metafase), di una gara.\n"
+            "3 «mio»: il tuo peluche cavalca un'anatra (anafase) che starnazza.\n"
+            "4 re: un re urla al telefono (telofase) e lo lancia dalla finestra.\n"
+            "Lista di controllo per una lista:\n"
+            "1. Ogni posizione usa l'immagine fissa del suo numero?\n"
+            "2. Ogni elemento ha un'immagine precisa (dal suono, se è astratto)?\n"
+            "3. Immagine del numero ed elemento agiscono uno sull'altro?\n"
+            "4. Ogni scena regge da sola, senza quella prima?\n"
+            "5. In ordine sparso, ogni numero ti restituisce l'elemento?",
+   ricordare=["profase, metafase, anafase, telofase (in ordine)"])
+es(S, A, T, 'solo-consegna', "Devi ricordare l'ordine dei primi tre pianeti dal Sole: Mercurio, Venere, Terra. Quale soluzione supera tutta la lista di controllo?",
+   ["Un termometro a mercurio, poi la dea Venere, poi un mappamondo, uno dopo l'altro", "Un re con un termometro, un neo con Venere, un peluche con il mappamondo",
+    "Un termometro a mercurio bolle nel tè e scoppia; la dea Venere ha un neo gigante che le cresce sul naso; il tuo peluche fa rotolare un mappamondo pesantissimo giù dalle scale",
+    "Mercurio porta Venere, che porta la Terra, in una catena"], 2,
+   "Ogni posizione ha la sua immagine fissa (tè, neo, peluche) in una scena che regge da sola. La seconda usa il re per l'1; la prima e l'ultima non usano i numeri o fanno una catena.",
+   ricordare=["Mercurio, Venere, Terra (in ordine)"])
+
+S, A, T = 'aba-ripasso', 'rip', 'Ripasso'
+es(S, A, T, 'esempio', "Nell'esempio svolto, che cosa fa Sara quando non ritrova «Anco Marzio»?",
+   ["Rilegge tutta la lista cinque volte", "Ricomincia lo schema dei ripassi da capo", "Rende più assurda e vivida la scena del 4, poi controlla e segue lo schema",
+    "Cancella la lista dal diario"], 2,
+   "Un nome è un dato senza logica: se sfugge, era debole l'immagine. Si rafforza quella, senza rileggere tutto e senza ricominciare lo schema.",
+   concetto="Esempio svolto: martedì 10 marzo alle 17:00 Sara memorizza i primi cinque re di Roma con le immagini dei numeri.\n"
+            "1. Segna subito nel diario: alle 17:10, mercoledì 11 marzo, martedì 17 marzo, venerdì 10 aprile.\n"
+            "2. A ogni ripasso prima prova senza guardare: scrive i cinque nomi da 1 a 5, poi in ordine sparso. Poi controlla.\n"
+            "3. Il 17 marzo non ritrova il 4, Anco Marzio: la scena del re era debole. La rende più assurda e vivida.\n"
+            "4. Il ripasso di aprile dura due minuti: il ricordo ormai si ritrova in fretta.",
+   ricordare=["i re di Roma, in ordine"])
+es(S, A, T, 'aiuto-alto', "Venerdì alle 18:00 memorizzi dieci parole di inglese. Date già segnate nel diario: venerdì alle 18:10, sabato, il venerdì dopo. Manca l'ultima: quando?",
+   ["Domenica", "Circa un mese dopo", "Il giorno prima della prova, comunque sia", "Non serve: tre ripassi bastano"], 1,
+   "Lo schema è 10 minuti, un giorno, una settimana, un mese: intervalli sempre più lunghi, ripassi sempre più brevi.")
+es(S, A, T, 'aiuto-medio', "Lunedì studi la divisione dei poteri (si capisce) e tre date di trattati (dati da ricordare). Passo 1 fatto: hai segnato le date dei ripassi. Ora il "
+   "ripasso del giorno dopo: come lo fai?",
+   ["Rileggi il capitolo dall'inizio", "A libro chiuso spieghi la divisione dei poteri e scrivi le tre date dalle immagini, poi controlli: se manca un passaggio torni a capire, se manca una data rafforzi l'immagine",
+    "Riascolti la lezione mentre fai altro", "Ripeti a voce le tre date dieci volte"], 1,
+   "Richiamo a mente, poi controllo, con il rimedio giusto per ogni vuoto: capire di nuovo il ragionamento, rafforzare l'immagine del dato.")
+es(S, A, T, 'solo-consegna', "Mancano tre settimane alla prova e hai appena finito il capitolo sulla Rivoluzione francese, con cinque date. Quale piano segue tutto il satellite?",
+   ["Rileggere il capitolo ogni sera", "Ripassi a memoria dopo 10 minuti, domani, tra una settimana e nei giorni prima della prova: spiegazione a libro chiuso, date dalle immagini, controllo e immagini rafforzate dove mancano",
+    "Ripassare tutto l'ultimo giorno", "Nessun ripasso: il capitolo è chiaro"], 1,
+   "Lo schema a intervalli si adatta alla data della prova; ogni ripasso è un richiamo a mente seguito dal controllo. Rileggere ogni sera dà solo l'impressione di sapere.")
+
+
+# «Dato da ricordare» anche su quesiti già scritti, riconosciuti da un pezzo della domanda
+RICORDARE = {"capitale dell'Australia è Canberra": ["Canberra capitale dell'Australia"], "«mitocondrio»": ["mitocondrio"],
+             "cognome «Gronchi»": ["Gronchi"], "«Kanchenjunga»": ["Kanchenjunga"], "«Mesopotamia»": ["Mesopotamia"], "cognome «Pascoli»": ["Pascoli"],
+             "«Termopili»": ["Termopili"], "vissuto nel 1800": ["1800"], "vissuto nel 1500": ["1500"], "l'anno 1700": ["1700"],
+             "(art. 2901 del codice civile)": ["azione revocatoria", "art. 2901 del codice civile"]}
+for k, r in RICORDARE.items():
+    trovate = [v for v in VOCI if k in v['dati']['domanda']['valore']]
+    assert len(trovate) == 1, (k, len(trovate))
+    trovate[0].setdefault('ricordare', r)
+
+
 # ───────────────────────── scrittura ─────────────────────────
 PIANETI = [{'id': 'aba-memoria', 'nome': 'Come funziona la memoria', 'lezioni': [1, 2, 3, 4]},
            {'id': 'aba-immagini', 'nome': 'Immagini e associazioni', 'lezioni': [5, 6, 7]},
@@ -674,6 +1007,7 @@ for s in SAT:
     mie = [v for v in VOCI if v['sat'] == s['id']]
     s['passi'] = {n: [v['id'] for v in mie if v['passo'] == n] for n in (1, 2, 3)}
     s['quesiti_passi_2_3'] = len(s['passi'][2]) + len(s['passi'][3])
+    assert len(s['passi'][1]) <= 8, (s['id'], 'passo 1 oltre le 8 domande di una lezione: esempi ed esercizi non arriverebbero tutti')
     for t, x in [(t['titolo'], t['testo']) for t in s['leggi']['sezioni']] + [('strategia', s['strategia']['valore'])]:
         assert not VIETATI.search(x), (s['id'], t)
 for s in SAT:
@@ -691,7 +1025,7 @@ OUT = {'version': 1, 'galassia': 'aba-test-docente', 'nome_galassia': 'Test di a
                 "lezione live (1–10), in tre pianeti. Fonte: materiale docente delle lezioni 1–10, riscritto con parole nostre, con le correzioni "
                 "scientifiche decise il 17/12/2026 e nomi descrittivi al posto dei nomi registrati. Il test di partenza resta una prova della galassia "
                 "(qui solo richiamato); la guida all'app sta nel primo satellite del Livello 2. Tutti i quesiti sono nuovi («AI») e chiedono di capire "
-                "e applicare le tecniche. Tutto da verificare dal docente. Dextera non è prodotta né approvata da LUISS."),
+                "e applicare le tecniche. Fase 2 dei contenuti (19/12/2026, con il «Livello 1 senza docente»): nel passo 1 di ogni satellite un esempio svolto, esercizi in cui l'aiuto cala (campo «forma») e, nei satelliti su immagini e sistemi, un esempio modello con la lista di controllo; il campo «ricordare» segna i dati senza logica (nomi, date, sigle, formule, elenchi). Tutto da verificare dal docente. Dextera non è prodotta né approvata da LUISS."),
        'pianeti': PIANETI, 'satelliti': SAT, 'voci': VOCI}
 p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'livello1.json')
 json.dump(OUT, open(p, 'w'), ensure_ascii=False, indent=1)

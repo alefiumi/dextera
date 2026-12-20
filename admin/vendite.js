@@ -4,6 +4,7 @@
    immediato con la carta (Stripe dell'ente), prezzi speciali con le date (early bird, Black Friday, Natale…). Qui conferma o rifiuta le
    richieste d'iscrizione alle sue offerte (notifica allo studente, rate al prezzo del giorno della richiesta).
    Stato: V.enVend {ente: {data, edit, err, missing}}; data = {offerte, galassie, prodotti, richieste, incassa, online}. */
+/* v0.272.0 */ import {sbHtml} from './sblocco.js'; // v0.272.0: come si aprono i satelliti (Livello 1 senza docente)
 import {prezziHtml,prezziInput,prezziLeggi,prezziRighe,prezzoNuovo,prezziRiassunto,HINT_PREZZI,METODI_PAG} from './prezzi.js';
 const SQL_M='supabase/migrations/20270206090000_dextera_metodi_pagamento.sql';
 let H=null; // {V, esc, render, status, say, errText, day}
@@ -161,7 +162,7 @@ function formHtml(ente,f,D,pag){
   ${prezziHtml(f.pz||[],'vd',esc,pag&&pag.incassa?Object.keys(METODI_PAG).filter(k=>pag.metodi?.[k]):['stripe','bonifico'])}
   <label class="ck"><input type="checkbox" name="aperta"${f.aperta?' checked':''}> Aperta: si vede nell'app (⚙️ Impostazioni → Iscrizioni e nella vetrina della galassia) e si può chiedere l'iscrizione o comprare</label>
   <label class="ck"><input type="checkbox" name="immediato"${f.immediato?' checked':''}> 🛒 Acquisto immediato: si paga subito con la carta, senza la tua conferma, e la galassia si apre a pagamento fatto (servono un prodotto, un prezzo e il pagamento online con Stripe; una sola rata)</label>
-  ${f.id?`<label class="ck"><input type="checkbox" name="archiviata"${f.archiviata?' checked':''}> Archiviata (non si vede più nell'app)</label>`:''}
+  ${f.id?`<label class="ck"><input type="checkbox" name="archiviata"${f.archiviata?' checked':''}> Archiviata (non si vede più nell'app)</label>${sbHtml('offerta',f.id)}`:''}
   <div class="row"><button class="btn acc">Salva l'offerta</button><button type="button" class="btn" data-a="vdcancel">Annulla</button></div></form>`;
 }
 // tiene nel modulo quello che si è scritto (la pagina si ridisegna)

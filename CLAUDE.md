@@ -183,7 +183,12 @@ pianeta, satellite. Scartata per ora «galassia = ente, costellazione = corso».
   «ammassi» dell'Universo (v0.260.0) diventerebbero gli universi. Si cambiano solo i testi, non gli identificatori.
 - **Livello 1 (metodo di memoria) anche senza docente**, proposta del 19/12/2026 mandata alla revisione: stessi contenuti e due offerte
   (con docente: live da calendario e registrazione; senza docente: video brevi girati apposta di 3–8 minuti per satellite, sblocco
-  all'avanzamento, ritmo consigliato con promemoria). Serve che il tipo di sblocco (per data o per avanzamento) si scelga per offerta o classe.
+  all'avanzamento, ritmo consigliato con promemoria). Approvata dall'autore il 19/12/2026. **Fase di codice 1 fatta come v0.272.0** (numero
+  da sistemare al commit, sessioni in parallelo; nessun commit): tipo di sblocco e regola della frequenza per offerta o per classe, SQL
+  `20270303090000_dextera_sblocco_offerta.sql` **da applicare** dopo la pubblicazione; vedi la sezione «Sblocco per offerta o classe».
+  Prova sull'app vera (solo l'autore): gestionale → ente ABA → 🎓 Offerte → «Livello 1 senza docente» (stesso prodotto del Livello 1) →
+  «Come si aprono i satelliti»: «Dopo il satellite precedente», frequenza «No»; con un account iscritto solo lì il 2° satellite del
+  Livello 1 è chiuso («Si apre quando finisci «…»») finché il 1° non è acceso, e nel Profilo non c'è «Frequenza del corso».
 
 ## Prove da fare (ricordarle all'autore all'inizio di ogni lavoro sui pagamenti)
 - **PayPal degli enti (v0.219.0, 17/12/2026): mai provato con PayPal vero.** L'autore ha scelto di non provarlo subito: va ricordato.
@@ -3146,6 +3151,26 @@ gestionale (📦 Pacchetti → «Scrivi un'attività», blocco «🎮 Attività�
   giusta con +10 XP e padronanza 1 sul quesito legato `q.luiss.prob.19`) e 375×812 (problema sopra i passaggi, risultato per esercizio,
   «Torna al satellite», niente scorrimento di lato); editor con un H finto (scelta del passaggio sbagliato, controllo senza errori, giro senza
   perdite del pacchetto). Non su un telefono vero né con un lettore di schermo vero.
+
+## Sblocco per offerta o classe (v0.272.0, file SQL `20270303090000_dextera_sblocco_offerta.sql`, 19/12/2026)
+Livello 1 senza docente, fase di codice 1 (piano `docs/senza-docente/piano.md`, ADR `docs/adr/2026-12-19-sblocco-per-offerta.md`).
+- **Dati**: `dextera_offerte.sblocco` (`data` di serie = dopo la lezione dal vivo; `avanzamento` = dopo il satellite precedente) e
+  `.frequenza` (di serie vero); `dextera_classi.sblocco`/`.frequenza` null = come l'offerta della classe. `private.regole_corso(u)` →
+  `{<galassia>: {sblocco, frequenza}}` da classi non archiviate in cui si è studente (classe, poi offerta della classe) e iscrizioni attive o
+  sospese (classe dell'offerta, poi offerta); più fonti: vince `data`, frequenza se una la chiede. RPC `dextera_mie_regole_corso()` (app),
+  `dextera_regole_sblocco(tipo, id)`/`_salva` (gestionale: offerta o classe di Dextera = segreteria e amministratori; dell'ente =
+  `ente_puo(ente,'pagamenti')` per l'offerta, `'classi'` per la classe; registro `sblocco`), `dextera_admin_regole_corso(utenti)` (attestati).
+- **App**: `js/calendario.js` legge le regole con il calendario e le salva nella stessa copia `dextera-calendario` (`CAL.regole`, offline);
+  `regolaCorso(pid)` null = come prima (senza account, senza il file SQL, staff, docente di una classe della galassia, nessuna fonte).
+  `js/percorso.js`: `avanzamento()`, `satPrima(sat)` (satellite prima nello stesso sistema, ordine pianeti poi satelliti, non acceso;
+  logica in `js/sblocco-logica.js`), `satCal`/`passoCal` = Infinity finché c'è, `provaCal` = aperta con i satelliti con lezione ≤ N accesi,
+  `quandoApre(t, sat)` («quando finisci «…»» al posto della data; passato anche alla mappa come `apreTxt`), `frequenzaRichiesta()` (il Profilo
+  nasconde «Frequenza del corso»). Testi in `js/path.js` e `js/mappa-disegno.js` («Si apre dopo il satellite prima»).
+- **Gestionale**: `admin/sblocco.js` (`sbHtml(tipo, id)`, come il riquadro del negozio: salva al cambio) nel modulo dell'offerta di Dextera
+  (`admin/iscrizioni.js`), dell'ente (`admin/vendite.js`), della classe (`admin/lms.js`, `admin/enti-ruoli.js`); solo per oggetti già salvati.
+  🏅 Attestati: frequenza «Non richiesta» per chi ha la regola spenta (`freqDi()` in `admin/documenti.js`).
+- Prove: `tests/sql/sblocco.test.mjs` (PGlite, `make test-sql`), `tests/unit/sblocco.test.mjs`; browser `app.mjs` (22) e `gest.mjs` (19) nella
+  cartella delle note `local_179cbc13-…/senza-docente`. Non provati: telefono vero, i moduli dell'ente in un browser (stessa funzione).
 
 ## Pannello delle galassie (v0.270.0, file SQL `20270228090000_dextera_pannello.sql`, 19/12/2026)
 Specifica, sezione 7 («Pannello delle galassie e negozio»); piano e scelte in `docs/pannello-negozio/piano.md` (approvato dall'autore; la

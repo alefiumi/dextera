@@ -176,7 +176,7 @@ Vista `admin.segnalazioni_flotta`.
 | `dextera_azzeramenti` | azzeramenti dei progressi | `id` | → `auth.users` | lettura dei propri (colonne scelte) | idem |
 | `dextera_admin_azioni` | registro delle azioni sugli account | `id` | → `auth.users` | funzioni | `20261202090000_dextera_accesso.sql` |
 | `dextera_registro` | registro generale del gestionale | `id` | → `auth.users` | funzioni | `20261210090000_dextera_gestionale2.sql` |
-| `dextera_classi`, `dextera_classe_docenti`, `dextera_classe_studenti` | classi (codice, ente, archivio, cestino) e loro persone | `id`; `classe_id, user_id` | → `dextera_classi`, `auth.users` | funzioni | `20261210…gestionale2`, `20270104…enti` |
+| `dextera_classi`, `dextera_classe_docenti`, `dextera_classe_studenti` | classi (codice, ente, archivio, cestino; `sblocco`/`frequenza` null = come l'offerta) e loro persone | `id`; `classe_id, user_id` | → `dextera_classi`, `auth.users` | funzioni | `20261210…gestionale2`, `20270104…enti` |
 | `dextera_dispositivi` | conteggio anonimo per dispositivo (400 giorni) | `id` (a caso) | — | funzioni (`dextera_conta`, anche anon, max 1000 nuovi al giorno) | `20261210…`, `20261211…`, `20261213…` |
 | `dextera_uso` | totali giornalieri del conteggio (800 giorni) | `giorno, installata, account, piattaforma` | — | funzioni | idem |
 | `dextera_gestionale_conf` | voci del menu nascoste per ruolo, permessi del corso | `id` | → `auth.users` | funzioni | `20270126090000_dextera_gestionale_permessi.sql`, `20270214…` |
@@ -226,7 +226,7 @@ Il catalogo delle galassie (`20270103090000_dextera_catalogo.sql`) non ha una ta
 | Tabella | Scopo | Chiave | Relazioni | Chi legge/scrive | File |
 |---|---|---|---|---|---|
 | `dextera_anagrafica` | dati anagrafici (tutto facoltativo) | `user_id` | → `auth.users` | propria (grant per colonna); segreteria da funzioni | `20261214090000_dextera_segreteria.sql` |
-| `dextera_offerte` | offerte (prezzo, rate, prodotto, classe, ente, prezzi speciali, metodi) | `id` | → `dextera_classi`, `products` | funzioni | `20261215090000_dextera_iscrizioni.sql`, `20270205…`, `20270206…` |
+| `dextera_offerte` | offerte (prezzo, rate, prodotto, classe, ente, prezzi speciali, metodi; `sblocco` `data`/`avanzamento` e `frequenza`, v0.272.0) | `id` | → `dextera_classi`, `products` | funzioni | `20261215090000_dextera_iscrizioni.sql`, `20270205…`, `20270206…` |
 | `dextera_iscrizioni` | iscrizioni (stato, promo, metodo) | `id`; unica aperta per `user_id, offerta_id` | → `dextera_offerte`, `entitlements` | funzioni | idem |
 | `dextera_rate` | rate da pagare e pagate | `id` | → `dextera_iscrizioni` | funzioni | idem |
 | `dextera_ricevute` | ricevute (copia dei dati) | `numero` | → `dextera_rate`, `dextera_iscrizioni` | funzioni | idem |
@@ -476,6 +476,7 @@ Generato da `ls supabase/migrations/`. Le date nel nome sono l'ordine di applica
 
 **Pannello delle galassie e negozio**
 - `20270228_pannello` · `20270301_negozio` (dopo quello del pannello)
+- `20270303_sblocco_offerta` (Livello 1 senza docente: sblocco e frequenza per offerta o classe; **da applicare** dopo la pubblicazione della v0.272.0; `docs/senza-docente/piano.md`)
 
 **Correzioni**
 - `20270302_eventi_ente_membri` (l'ente degli eventi solo per i membri; dopo `20270216` e `20270217`; applicato il 19/12/2026)

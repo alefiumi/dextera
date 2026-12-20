@@ -9,6 +9,7 @@
    Importi in centesimi sul server, in euro nella pagina. Tutto il testo passa da esc(). */
 import {ricevutaPdf,scaricaRicevuta,euro,METODI} from '../js/ricevuta.js';
 import {inCestino} from './archivio.js'; // v0.204.0
+import {sbHtml} from './sblocco.js'; // v0.272.0: come si aprono i satelliti (Livello 1 senza docente)
 import {prezziHtml,prezziInput,prezziLeggi,prezziRighe,prezzoNuovo,prezziRiassunto,HINT_PREZZI} from './prezzi.js'; // v0.217.0
 import {ruoliEnte,mettiNellEnte} from './account.js'; // v0.209.0: iscrivendo, la persona entra anche in un ente con un ruolo
 export const SQL_ISCR='supabase/migrations/20261215090000_dextera_iscrizioni.sql';
@@ -248,7 +249,7 @@ function offForm(x){
   ${prezziHtml(x.pz||[],'iso',e_)}
   <label class="ck"><input type="checkbox" name="aperta"${x.aperta?' checked':''}> Aperta: gli studenti la vedono nell'app e possono chiedere l'iscrizione</label>
   <label class="ck"><input type="checkbox" name="immediato"${x.immediato?' checked':''}> 🛒 Acquisto immediato: nella Palestra i pacchetti con questo prodotto mostrano «Acquista»; si paga subito con Stripe, senza la conferma della segreteria (serve un prodotto; una sola rata, quella dell'acquisto)</label>
-  ${x.id?`<label class="ck"><input type="checkbox" name="archiviata"${x.archiviata?' checked':''}> Archiviata (non si vede più nell'app né nei filtri)</label>`:''}
+  ${x.id?`<label class="ck"><input type="checkbox" name="archiviata"${x.archiviata?' checked':''}> Archiviata (non si vede più nell'app né nei filtri)</label>${sbHtml('offerta',x.id)}`:''}
   <div class="row"><button class="btn acc">Salva l'offerta</button><button type="button" class="btn" data-a="isocancel">Annulla</button></div></form>`;
 }
 

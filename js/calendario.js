@@ -8,22 +8,35 @@
    lezione N nel calendario. Niente blocchi: senza account, senza il file SQL (funzione mancante: come la 0.227.0), senza una classe della galassia,
    con una classe in cui si è docente, per lo staff di Dextera o di un ente (SB.tutti di sblocchi.js: lo stesso «vede tutto» della fase 2), per
    una lezione non ancora nel calendario della classe. Con più classi della stessa galassia vale l'apertura più presto.
-   Non importa niente da percorso.js (percorso.js usa apertura e ora): il ridisegno passa da setCalendarioRedraw. */
+   Non importa niente da percorso.js (percorso.js usa apertura e ora): il ridisegno passa da setCalendarioRedraw.
+   Dalla v0.272.0 (Livello 1 senza docente, docs/senza-docente/piano.md) insieme al calendario si leggono le regole dell'offerta o della classe
+   (dextera_mie_regole_corso, file 20270303090000_dextera_sblocco_offerta.sql): {<galassia>: {sblocco: 'data'|'avanzamento', frequenza}}.
+   Si salvano nella stessa copia (CAL.regole) e valgono offline; senza il file (funzione mancante) nessuna regola: come prima. */
 import {account as A,online} from './account.js';
 import {SB} from './sblocchi.js';
 import {app} from './state.js';
 
 const KEY='dextera-calendario',TZ='Europe/Rome';
+/**
+ * Tiene solo regole ben fatte (dal server o dalla copia salvata).
+ * @param {*} r oggetto {<galassia>: {sblocco, frequenza}}
+ * @returns {Object<string,{sblocco:'data'|'avanzamento',frequenza:boolean}>}
+ */
+function pulisciRegole(r){
+ const o={};if(!r||typeof r!=='object')return o;
+ for(const [g,v] of Object.entries(r))if(/^[a-z0-9-]{1,40}$/.test(g)&&v&&typeof v==='object')o[g]={sblocco:v.sblocco==='avanzamento'?'avanzamento':'data',frequenza:v.frequenza!==false};
+ return o;
+}
 const missing=e=>e&&(e.code==='PGRST202'||e.code==='42883'||/could not find the function/i.test(e.message||''));
 // uid: di chi sono i dati; t: quando sono arrivati (0 = mai); skew: ora del server − ora del telefono (solo se oltre 2 minuti)
-export const CAL={uid:null,classi:[],t:0,missing:false,skew:0,loading:false};
+export const CAL={uid:null,classi:[],t:0,missing:false,skew:0,loading:false,regole:{},rmissing:false};
 const LINK={}; // `${classe}:${numero}` → {live, reg}: solo in memoria
 const senzaLink=c=>({id:c.id,nome:c.nome,percorso:c.percorso,ente:c.ente??null,docente:!!c.docente,
  lezioni:(Array.isArray(c.lezioni)?c.lezioni:[]).map(l=>({numero:+l.numero,titolo:l.titolo||'',inizio:l.inizio||null,fine:l.fine||null,durata:+l.durata||0,
   nota:l.nota||'',aperto_dal:l.aperto_dal||null,live:!!l.live,registrazione:!!l.registrazione})).filter(l=>l.numero>0)});
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object'){
- CAL.uid=o.uid||null;CAL.classi=Array.isArray(o.classi)?o.classi.map(senzaLink):[];CAL.t=+o.t||0;CAL.missing=!!o.missing;CAL.skew=+o.skew||0;}}catch(e){}
-const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:CAL.uid,classi:CAL.classi,t:CAL.t,missing:CAL.missing,skew:CAL.skew}));}catch(e){}};
+ CAL.uid=o.uid||null;CAL.classi=Array.isArray(o.classi)?o.classi.map(senzaLink):[];CAL.t=+o.t||0;CAL.missing=!!o.missing;CAL.skew=+o.skew||0;CAL.regole=pulisciRegole(o.regole);CAL.rmissing=!!o.rmissing;}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({uid:CAL.uid,classi:CAL.classi,t:CAL.t,missing:CAL.missing,skew:CAL.skew,regole:CAL.regole,rmissing:CAL.rmissing}));}catch(e){}};
 let redraw=()=>{};
 export const setCalendarioRedraw=f=>{redraw=f;};
 const mio=()=>!!A.user&&CAL.uid===A.user.id;
@@ -35,10 +48,23 @@ const linkMin=()=>{const m=+app.REGOLE?.calendario?.link_minuti_prima;return Num
 // classi (con i dati di questo account) della galassia pid
 export const classiDi=pid=>mio()&&!CAL.missing?CAL.classi.filter(c=>c.percorso===pid):[];
 const staff=()=>!!A.user&&SB.uid===A.user.id&&SB.tutti;
+/**
+ * Regola di sblocco e frequenza della galassia pid per chi usa l'app (v0.272.0, offline con la copia salvata).
+ * null = nessuna regola, si fa come prima: senza account, dati di un altro account, senza il file SQL, staff (SB.tutti), docente di una
+ * classe della galassia, nessuna offerta o classe della galassia.
+ * @param {string} pid id della galassia
+ * @returns {{sblocco:'data'|'avanzamento',frequenza:boolean}|null}
+ */
+export function regolaCorso(pid){
+ if(!A.user||!mio()||CAL.rmissing||staff())return null;
+ if(classiDi(pid).some(c=>c.docente))return null;
+ return CAL.regole[pid]||null;
+}
+const avanza=pid=>regolaCorso(pid)?.sblocco==='avanzamento';
 /* apertura della lezione N per la galassia pid, null = nessun blocco. p1 = passo 1 (e «Leggi e guarda»), p23 = passi 2 e 3, in millisecondi
    (Infinity = lezione nel calendario senza data); aperto_dal (Apri in anticipo dello staff) apre tutto prima. */
 export function apertura(pid,n){
- if(!n||!A.user||CAL.missing||!mio()||staff())return null;
+ if(!n||!A.user||CAL.missing||!mio()||staff()||avanza(pid))return null; // v0.272.0: con lo sblocco per avanzamento il calendario non chiude
  const C=classiDi(pid);if(!C.length||C.some(c=>c.docente))return null;
  let best=null;
  for(const c of C)for(const l of c.lezioni){if(l.numero!==+n)continue;
@@ -70,8 +96,9 @@ export function fase(l,t=ora()){const i=ms(l.inizio),f=ms(l.fine)??(i!==null?i+(
 export async function loadCalendario(force){
  if(!A.user||!A.sb||!online()||CAL.loading)return;
  if(!force&&mio()&&CAL.t&&Date.now()-CAL.t<120000)return;
- CAL.loading=true;const prima=JSON.stringify([CAL.uid,CAL.classi,CAL.missing,LINK]);
- try{const {data,error}=await A.sb.rpc('dextera_mio_calendario');
+ CAL.loading=true;const prima=JSON.stringify([CAL.uid,CAL.classi,CAL.missing,LINK,CAL.regole,CAL.rmissing]);
+ try{const [{data,error},rg]=await Promise.all([A.sb.rpc('dextera_mio_calendario'),A.sb.rpc('dextera_mie_regole_corso').then(r=>r,e=>({error:e}))]);
+  if(CAL.uid!==A.user.id){CAL.regole={};CAL.rmissing=false;} // regole di un altro account: via
   if(error){if(missing(error)){CAL.missing=true;CAL.uid=A.user.id;CAL.t=Date.now();CAL.classi=[];}else return;}
   else{CAL.missing=false;CAL.uid=A.user.id;CAL.t=Date.now();
    const sk=ms(data?.ora)!==null?ms(data.ora)-Date.now():0;CAL.skew=Math.abs(sk)>12e4?sk:0;
@@ -80,7 +107,10 @@ export async function loadCalendario(force){
    const https=u=>typeof u==='string'&&/^https:\/\/\S+$/i.test(u)&&u.length<=500?u:null;
    for(const c of cl)for(const l of (c.lezioni||[])){const live=https(l.link_live),reg=https(l.link_registrazione);if(live||reg)LINK[c.id+':'+l.numero]={live,reg};}
    CAL.classi=cl.map(senzaLink);}
-  store();if(JSON.stringify([CAL.uid,CAL.classi,CAL.missing,LINK])!==prima)redraw();
+  // regole dell'offerta o della classe (dopo il calendario: CAL.uid è già di questo account); un errore diverso da «funzione mancante»
+  // lascia la copia di prima
+  if(rg&&rg.error){if(missing(rg.error)){CAL.rmissing=true;CAL.regole={};}}else if(rg){CAL.rmissing=false;CAL.regole=pulisciRegole(rg.data?.regole);}
+  store();if(JSON.stringify([CAL.uid,CAL.classi,CAL.missing,LINK,CAL.regole,CAL.rmissing])!==prima)redraw();
  }catch(e){}finally{CAL.loading=false;}
 }
 /* Satelliti che si aprono da soli: ogni 30 secondi si conta quante soglie (aperture, inizio del link, fine) sono passate. Quando il conto

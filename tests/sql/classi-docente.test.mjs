@@ -1,4 +1,4 @@
-// Prove SQL (PGlite) di supabase/migrations/20270304090000_dextera_classi_docente_interno.sql: la funzione security definer
+// Prove SQL (PGlite) di supabase/migrations/20270304100000_dextera_classi_docente_interno.sql: la funzione security definer
 // delle classi del docente sta in «interno», in public resta un ponte security invoker con lo stesso risultato.
 // Coprono: attributi delle due funzioni, risultato per docente, referente dell'ente, studente e anonimo, file rieseguibile.
 import { test } from 'node:test';
@@ -8,7 +8,7 @@ import { caricaPGlite, creaDatabase, come } from './carica.mjs';
 
 const PGlite = await caricaPGlite();
 const salta = PGlite ? false : 'PGlite non trovato (PGLITE_DIR=<cartella con node_modules/@electric-sql/pglite>)';
-const FILE = new URL('../../supabase/migrations/20270304090000_dextera_classi_docente_interno.sql', import.meta.url);
+const FILE = new URL('../../supabase/migrations/20270304100000_dextera_classi_docente_interno.sql', import.meta.url);
 
 test('classi del docente: definer in interno, ponte invoker in public, stesso risultato', { skip: salta }, async () => {
   const { db } = await creaDatabase(PGlite);

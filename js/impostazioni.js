@@ -21,6 +21,7 @@ import {openAcquisto} from './acquisti.js';
 import {NOMI} from './nomi.js';
 import {MODI,modo as dexModo,setModo as setDexModo} from './dex-voce.js';
 import {dexImg} from './dex.js';
+import {DISP_KEY,dispMappa} from './mappa-disegno.js'; // v0.272.0: disposizione delle mappe di sistema e pianeta
 
 let HOOK={openLogin:()=>{}};
 export const setSetHooks=o=>{HOOK={...HOOK,...o};};
@@ -61,9 +62,15 @@ function accountSec(){
   :'<p class="mut">Questa copia dell\'app funziona solo su questo dispositivo, senza account.</p>';
  return sec('acc','👤','Account',body,A.user?'Collegato: '+who:'Senza account');
 }
+/**
+ * Riquadro «Aspetto»: sfondo (dextera-theme) e, dalla v0.272.0, disposizione delle mappe di sistema e pianeta (dextera-mappa-disp).
+ * @returns {string} HTML del riquadro.
+ */
 function lookSec(){
  const t=themeNow(),o=[['auto','Come il sistema'],['light','☀️ Chiaro'],['dark','🌙 Scuro']];
- return sec('look','🎨','Aspetto',`<fieldset class="setopt"><legend>Sfondo</legend>${o.map(([k,n])=>`<label class="mopt${t===k?' on':''}"><input type="radio" name="set-theme" value="${k}" data-set="theme"${t===k?' checked':''}><span>${n}</span></label>`).join('')}</fieldset>`);
+ const d=dispMappa(),od=[['regolare','Regolare: corpi a punti fissi, nomi sempre leggibili'],['galassia','A galassia: orbite inclinate, come prima']];
+ return sec('look','🎨','Aspetto',`<fieldset class="setopt"><legend>Sfondo</legend>${o.map(([k,n])=>`<label class="mopt${t===k?' on':''}"><input type="radio" name="set-theme" value="${k}" data-set="theme"${t===k?' checked':''}><span>${n}</span></label>`).join('')}</fieldset>
+  <fieldset class="setopt"><legend>Mappa di sistemi e pianeti</legend>${od.map(([k,n])=>`<label class="mopt${d===k?' on':''}"><input type="radio" name="set-disp" value="${k}" data-set="disp"${d===k?' checked':''}><span>${n}</span></label>`).join('')}</fieldset>`);
 }
 /* DEX fase 3 (v0.141.0): quanto parla DEX, preferenza del dispositivo in localStorage `dextera-dex-mode` (dex-voce.js) */
 const DEXM={silenzioso:['🤫 Silenzioso','DEX resta nell\'app ma non parla.'],contestuale:['💬 Contestuale','Due parole dopo alcune risposte, sul risultato e nel primo accesso del giorno.'],
@@ -215,6 +222,7 @@ export function wireSet(panel){
  panel.addEventListener('change',e=>{
   if(!isSet())return;const t=e.target;
   if(t.dataset.set==='theme'){setTheme(t.value);renderSet();}
+  else if(t.dataset.set==='disp'){try{localStorage.setItem(DISP_KEY,t.value);}catch(x){}renderSet();}
   else if(t.dataset.set==='dexmode'){setDexModo(t.value);renderSet();}
   else if(t.dataset.set==='uso'){setUso(t.checked);toast(t.checked?'Grazie: questo dispositivo conta nelle statistiche anonime.':'Questo dispositivo non conta più nelle statistiche.');}
  });

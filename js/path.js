@@ -23,7 +23,7 @@ import {apriPannello,pannelloAperto,panSync} from './pannello.js'; // v0.270.0: 
 import {offerteCorso,loadSblocchi} from './sblocchi.js'; // v0.226.0: sistemi a pagamento a parte
 import {lezioniDi,fase,apreTxt,quandoTxt,scaricaIcs,loadCalendario,ora} from './calendario.js'; // v0.228.0: lezioni dal vivo e sblocco per data
 import {wireMap,zoomBar,forgetMap} from './mapnav.js';
-import {usaFonte,sym,symIcon,lines,svgText,planetBody,glowTxt,sun,shortTxt,hash,rnd,onEll,ell,galaxy,moons,WIDEQ,wide,mapFocus,ubox,setUbox,universeSvg,systemSvg,planetSvg} from './mappa-disegno.js'; // v0.242.0: disegno della mappa in comune con il gestionale
+import {usaFonte,sym,symIcon,lines,svgText,planetBody,glowTxt,sun,shortTxt,hash,rnd,onEll,ell,galaxy,moons,WIDEQ,wide,mapFocus,ubox,setUbox,universeSvg,systemSvg,planetSvg,sbox,setSbox,dispMappa} from './mappa-disegno.js'; // v0.242.0: disegno della mappa in comune con il gestionale
 import {pkGet} from './pacchetti.js'; // v0.254.0: blocco «🎮 Attività» del satellite
 import {openCarosello} from './carosello.js'; // v0.229.0: «Leggi e guarda» a schede
 import {videoInfo,refreshVideo,videoFresco} from './video.js'; // v0.231.0: video delle schede (id di YouTube dal server)
@@ -222,6 +222,7 @@ export function renderPath(){
  // mappa navigabile: spostamento, zoom, pizzico (mapnav.js); ogni mappa ricorda la sua vista
  // universo: si ridisegna con le misure vere del riquadro (prima di mostrarlo), così la griglia dei corsi lo riempie e sta al centro
  if(ui.mode!=='elenco'&&ui.lvl==='universo')fitUniverse();
+ else if(ui.mode!=='elenco'&&dispMappa()==='regolare')fitMappa(()=>ui.lvl==='sistema'?systemSvg(g):planetSvg(curP,g,ui.lvl==='satellite'?sat:null));
  if(ui.mode!=='elenco')wireMap($('panel').querySelector('.map'),ui.lvl==='universo'?'u':ui.lvl==='sistema'?'s:'+C.id:'p:'+curP.id,mapFocus,mapOpt());
 }
 /* v0.262.0: zoom che attraversa i livelli (mapnav.js). Ingrandendo oltre il massimo si apre il corpo celeste più vicino (come un tocco: la
@@ -700,10 +701,22 @@ function fitUniverse(){
  svg.parentElement?.classList.toggle('fit',svg.viewBox.baseVal.height<=ubox[1]+1);
  return ch;
 }
+/**
+ * v0.272.0: come fitUniverse per le mappe di sistema e pianeta in disposizione regolare (dispMappa): misura il riquadro e, se è cambiato,
+ * aggiorna sbox e ridisegna l'SVG con disegna() (la vista ricordata resta: con data-fit si parte comunque da tutta in vista).
+ * @param {()=>string} disegna restituisce l'SVG della mappa con le misure nuove.
+ * @returns {boolean} true se ha ridisegnato. Effetti: setSbox, DOM di #panel.
+ */
+function fitMappa(disegna){
+ const m=$('panel').querySelector('.map');if(!m)return false;
+ const r=m.getBoundingClientRect();if(r.width<50||r.height<50)return false;
+ const nb=[Math.round(r.width),Math.round(r.height)];if(Math.abs(nb[0]-sbox[0])<=2&&Math.abs(nb[1]-sbox[1])<=2)return false;
+ setSbox(nb);const t=document.createElement('div');t.innerHTML=disegna();m.replaceWith(t.firstElementChild);return true;
+}
 // cambiando le misure della finestra l'universo si ridisegna (la vista ricordata si azzera: il disegno è un altro)
 {let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
- if(app.tab!=='path'||app.L||ui.lvl!=='universo'||ui.mode==='elenco')return;const m=$('panel').querySelector('.map');if(!m)return;
- const r=m.getBoundingClientRect();if(Math.abs(r.width-ubox[0])>8||Math.abs(r.height-ubox[1])>8){forgetMap('u');renderPath();}},250);});}
+ if(app.tab!=='path'||app.L||ui.mode==='elenco'||(ui.lvl!=='universo'&&dispMappa()!=='regolare'))return;const m=$('panel').querySelector('.map');if(!m)return;
+ const b=ui.lvl==='universo'?ubox:sbox,r=m.getBoundingClientRect();if(Math.abs(r.width-b[0])>8||Math.abs(r.height-b[1])>8){if(ui.lvl==='universo')forgetMap('u');renderPath();}},250);});}
 /**
  * @param {Object} s satellite.
  * @param {Object} g passo guida.

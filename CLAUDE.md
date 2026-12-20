@@ -1954,6 +1954,14 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   bloccato). Nell'app (`scegli()` in `js/dex-battute.js`) vince l'ente, poi la galassia, poi le predefinite, momento per momento; contesto da
   `setContestoBattute` (main.js: galassia aperta ed `enteAttivo()` di `js/enti.js`: ente del dominio o dell'iscritto a cui appartiene la galassia),
   riapplicato in `renderPath()` e all'avvio del tour (`aggiornaContestoBattute()`). Le varianti si leggono anche senza account (come le battute).
+- **Controllo UX e disposizione regolare delle mappe** (v0.272.0, 19/12/2026, chiesto dall'autore: dal telefono i nomi di sistemi e pianeti
+  non si leggevano). Rapporto e screenshot in `docs/controllo-ux/rapporto.md`. Proposta: disposizione `regolare` di sistema e pianeta
+  (`systemReg`, `planetReg`, `anello` in `js/mappa-disegno.js`): corpi a punti fissi su un'orbita intorno al centro, o griglia centrata quando
+  l'anello non sta; il disegno ha le misure del riquadro (`sbox`, `fitMappa` in `js/path.js`, `data-fit` letto da `baseOf()` in `js/mapnav.js`)
+  e i nomi sono a grandezza vera. Scelta in Impostazioni → Aspetto (`dextera-mappa-disp`, di serie `DISP0='regolare'`; 'galassia' = come prima);
+  con 'regolare' anche la galassia dell'app usa righe dritte. **Da far decidere all'autore** se tenerla di serie. Corretti anche: minimi dei nomi
+  nella galassia (12,5/11 px), mappa sul computer coperta dalla barra in basso, 🎵 invisibile nel tema scuro, zona di tocco di 44 px
+  nell'intestazione. Prova `tests/unit/mappa-regolare.test.mjs`. Gestionale (oltre l'accesso) ed editor delle galassie non controllati.
 - **Set di giri del mutaforma per galassia ed ente** (v0.191.0, 16/12/2026, chiesto dall'autore). Nel gestionale, Animazioni di DEX → Giro del
   mutaforma: «Set di giri» con nome (nuovo, duplica, elimina; ognuno con le sue forme) e «Quale set usare» per tutti, per ogni galassia e per ogni ente.
   In `anim`: `giri` [{id, nome, forme}] e `giro_usa` {"*"|"g:<galassia>"|"e:<ente>": id}; nessun SQL (il server accetta chiavi in più). Nell'app

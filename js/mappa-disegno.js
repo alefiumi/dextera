@@ -123,17 +123,19 @@ export function universeSvg(bw=ubox[0],bh=ubox[1]){
  // si rimpiccioliscono ma i nomi no
  const RM=Math.max(...L.map(Rout),48)+9;
  const wdOf=c=>{if(c.in_arrivo)return 'in arrivo';const pl=D.pianeti(c).length,ss=D.satelliti(null,c),lit=ss.filter(x=>D.lit(x)).length;return `${pl} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`;};
- const NL=L.map(c=>lines(c.nome,14)),WD=L.map(wdOf),fsOf=k=>Math.min(15,Math.max(10.5,9+4*k));
+ const NL=L.map(c=>lines(c.nome,14)),WD=L.map(wdOf),fsOf=k=>Math.min(15,Math.max(12.5,9+4*k)),fwOf=fs=>Math.max(11,fs*.82); // v0.272.0: minimi 12,5 e 11 px (prima 10,5 e 8,6: sul telefono con 9 sistemi non si leggevano)
  // ogni corso ha il suo ingombro (nome corto = meno largo): [w, h] per corso
- const foot=k=>{const fs=fsOf(k);return {fs,b:L.map((c,i)=>[Math.max(2*RM*k,...NL[i].map(l=>tw(l,fs,700)),tw(WD[i],fs*.82,400))+6,2*RM*k+6+NL[i].length*fs*1.15+fs*1.15])};};
+ const foot=k=>{const fs=fsOf(k);return {fs,b:L.map((c,i)=>[Math.max(2*RM*k,...NL[i].map(l=>tw(l,fs,700)),tw(WD[i],fwOf(fs),400))+6,2*RM*k+6+NL[i].length*fs*1.15+fwOf(fs)*1.4])};};
  const W=Math.round(bw),seed=rnd(hash(D.percorsoId()||'base'));
  // punti normalizzati in [0, 1] (il più a sinistra a 0, il più a destra a 1, lo stesso in verticale)
  const norm=Q=>{if(n===1)return [[.5,.5]];const xs=Q.map(q=>q[0]),ys=Q.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
   return Q.map(([x,y])=>[x1>x0?(x-x0)/(x1-x0):.5,y1>y0?(y-y0)/(y1-y0):.5]);};
  // girasole: angolo aureo da più punti di partenza (come i bracci di una galassia); e file sfalsate con piccoli scarti, per avere sempre una soluzione
  const cands=[];
- for(let v=0;v<8;v++){const th0=seed()*360;cands.push({g:1,b:norm(L.map((c,i)=>{const rr=Math.sqrt((i+.5)/n),a=(th0+i*137.508)*Math.PI/180;return [rr*Math.cos(a),rr*Math.sin(a)];}))});}
- for(let cols=1;cols<=n;cols++)for(const [sg,jt] of [[.22,1],[.12,.5],[.06,.3]]){const rows=Math.ceil(n/cols);cands.push({g:0,b:norm(L.map((c,i)=>{const r=Math.floor(i/cols),inRow=r===rows-1?n-r*cols:cols,cc=i%cols;
+ // v0.272.0: con la disposizione regolare (dispMappa) solo righe dritte e centrate, senza girasole né scarti
+ if(dispMappa()==='regolare')for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols);cands.push({g:0,b:L.map((c,i)=>{const r=Math.floor(i/cols),inRow=r===rows-1?n-r*cols:cols;return [((cols-inRow)/2+i%cols+.5)/cols,n===1?.5:(r+.5)/rows];})});}
+ else for(let v=0;v<8;v++){const th0=seed()*360;cands.push({g:1,b:norm(L.map((c,i)=>{const rr=Math.sqrt((i+.5)/n),a=(th0+i*137.508)*Math.PI/180;return [rr*Math.cos(a),rr*Math.sin(a)];}))});}
+ if(dispMappa()!=='regolare')for(let cols=1;cols<=n;cols++)for(const [sg,jt] of [[.22,1],[.12,.5],[.06,.3]]){const rows=Math.ceil(n/cols);cands.push({g:0,b:norm(L.map((c,i)=>{const r=Math.floor(i/cols),inRow=r===rows-1?n-r*cols:cols,cc=i%cols;
   return [(cols-inRow)/2+cc+.5+(cols>1&&inRow>1?(r%2?sg:-sg):0)+(seed()-.5)*.18*jt,r+.5+(seed()-.5)*.22*jt];}))});}
  const place=(base,k,H)=>{
   const B=foot(k).b;if(B.some(([w,h])=>w>W+.5||h>H-UTOP+.5))return null;
@@ -161,7 +163,7 @@ export function universeSvg(bw=ubox[0],bh=ubox[1]){
   return `<circle cx="0" cy="0" r="${r}" class="orbit" vector-effect="non-scaling-stroke"/>${lit?planetBody(p,x,y,7.5):`<circle cx="${x}" cy="${y}" r="6" fill="#7d86ad" opacity=".75"/>`}`;}).join('');
  // nome e numeri fuori dalla scala del sistema: grandezza fissa
  const lab=(c,[X,Y],cls,wd)=>{const ty=+(Y+RM*k+fs).toFixed(1),lh=+(fs*1.15).toFixed(1),nl=lines(c.nome,14);
-  return `${nl.map((l,i)=>`<text x="${X}" y="${(ty+i*lh).toFixed(1)}" text-anchor="middle" class="${cls}" style="font-size:${fs.toFixed(1)}px">${esc(l)}</text>`).join('')}<text x="${X}" y="${(ty+nl.length*lh+fs*.05).toFixed(1)}" text-anchor="middle" class="wd" style="font-size:${(fs*.82).toFixed(1)}px">${wd}</text>`;};
+  return `${nl.map((l,i)=>`<text x="${X}" y="${(ty+i*lh).toFixed(1)}" text-anchor="middle" class="${cls}" style="font-size:${fs.toFixed(1)}px">${esc(l)}</text>`).join('')}<text x="${X}" y="${(ty+nl.length*lh+fs*.05).toFixed(1)}" text-anchor="middle" class="wd" style="font-size:${fwOf(fs).toFixed(1)}px">${wd}</text>`;};
  // ogni sistema riempie il suo cerchio (v0.110.0): quelli con meno pianeti si ingrandiscono fino al raggio del più grande (al massimo 1,6 volte)
  const g=([X,Y],inner,c)=>`<g transform="translate(${X} ${Y}) scale(${(k*Math.min(1.6,RM/(Rout(c)+9))).toFixed(3)})">${inner}</g>`;
  // segni (v0.117.0, al posto del cerchio intorno al corso aperto): 🚀 sul corso che stai studiando ora, un segnalibro sui corsi
@@ -178,7 +180,103 @@ export function universeSvg(bw=ubox[0],bh=ubox[1]){
  const P0=L.map((c,i)=>pos(i));const ci=L.indexOf(C);mapFocus=H>bh+1?(ci>=0?P0[ci]:[W/2,bh/2]):null;
  return `${svgOpen(H,'Galassia dei sistemi',W)}${galaxy(W,H,hash(D.percorsoId()||'base'),W/2,UTOP+(H-UTOP)/2,true)}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
 }
+/* v0.272.0 (controllo UX del 19/12/2026, proposta all'autore): disposizione delle mappe di sistema e pianeta.
+   'regolare' (di serie): corpi celesti a punti fissi, alla stessa distanza fra loro su un'orbita intorno al centro, come i satelliti; il
+   disegno ha le misure del riquadro (1 unità = 1 px) e si vede tutto subito, con i nomi a grandezza vera (14–15 px).
+   'galassia': orbite inclinate e posizioni sparse (fino alla v0.271.0); sul telefono si partiva ingranditi e si leggeva un nome solo.
+   Si sceglie in Impostazioni → Aspetto (chiave dextera-mappa-disp). Per togliere la proposta: DISP0 = 'galassia'. */
+export const DISP_KEY='dextera-mappa-disp',DISP0='regolare';
+/**
+ * Disposizione delle mappe di sistema e pianeta scelta su questo dispositivo.
+ * @returns {'regolare'|'galassia'} la scelta salvata in localStorage «dextera-mappa-disp», altrimenti DISP0. Nessun effetto collaterale.
+ */
+export const dispMappa=()=>{let v='';try{v=localStorage.getItem(DISP_KEY)||'';}catch{}return v==='regolare'||v==='galassia'?v:DISP0;};
+// misure (px) dell'ultimo riquadro della mappa di sistema o pianeta: le aggiorna path.js dopo averlo misurato (fitMappa)
+export let sbox=[360,400];
+/** @param {[number,number]} b larghezza e altezza in px del riquadro della mappa (sistema o pianeta). Effetto: aggiorna sbox. */
+export const setSbox=b=>{sbox=b;};
+// la mappa con data-fit parte da tutta in vista (mapnav.js): il disegno ha già le misure del riquadro
+const svgFit=(h,label,w)=>svgOpen(h,label,w).replace('<svg class="map"',h<=sbox[1]+1?'<svg class="map reg" data-fit="1"':'<svg class="map reg"');
+/* Disposizione regolare: n corpi a punti fissi intorno a un centro (sole o pianeta), con nome e numeri a grandezza vera.
+   - anello: su un'ellisse, il primo in alto e poi in senso orario alla stessa distanza; nome sotto il corpo (sopra nella metà alta);
+   - griglia: righe centrate sotto il centro, per quando l'anello non sta nel riquadro (da 7 corpi, o da 3 con nomi lunghi su un telefono stretto).
+   Vince quella che sta nel riquadro (sbox); se nessuna ci sta, la meno alta: il disegno si allunga e si scorre, i nomi non rimpiccioliscono.
+   rm = ingombro del corpo con le lune; centro = diametro del corpo centrale.
+   Restituisce {W, H, cx, cy, rx, ry, P:[[x, y, su, lx]], fs, fw, lh, nl, wl, LH, grid}: nl e wl = righe del nome e dei numeri di ogni corpo. */
+function anello(nomi,wds,rm,{fs,fw,maxc,centro}){
+ const W=Math.max(300,Math.round(sbox[0])),H0=Math.max(300,Math.round(sbox[1])),n=Math.max(1,nomi.length),lh=+(fs*1.18).toFixed(1),lhw=+(fw*1.18).toFixed(1);
+ const ov=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+ const etich=(mc,spezza)=>{const nl=nomi.map(t=>lines(t,mc)),wl=wds.map(t=>spezza?String(t).split(' · '):[String(t)]);
+  const lw=nl.map((l,i)=>Math.max(...l.map(x=>tw(x,fs,700)),...wl[i].map(x=>tw(x,fw,400)))),hh=nl.map((l,i)=>l.length*lh+wl[i].length*lhw+fw*.4);
+  return {nl,wl,lw,hh,LH:Math.max(...hh)};};
+ // riquadri di ogni corpo (con le lune) e del suo nome: due di corpi diversi non si devono toccare, né un nome il centro
+ const tocca=(A,E)=>{const B=A.P.map(([x,y,su,lx],i)=>{const t=su?y-rm-E.hh[i]:y+rm-2;return [[x-rm,y-rm,x+rm,y+rm],[lx-E.lw[i]/2,t,lx+E.lw[i]/2,t+E.hh[i]]];});
+  const c=[A.cx-centro/2,A.cy-centro/2,A.cx+centro/2,A.cy+centro/2];
+  for(let i=0;i<B.length;i++){if(ov(B[i][1],c))return true;for(let j=i+1;j<B.length;j++)for(const p of B[i])for(const q of B[j])if(ov(p,q))return true;}return false;};
+ const fine=(A,E)=>Object.assign(A,{W,fs,fw,lh,lhw,nl:E.nl,wl:E.wl,LH:E.LH,hh:E.hh});
+ const ring=()=>{let E=etich(maxc,false);if(Math.max(...E.lw)>W/2-12)E=etich(maxc,true);const ryMin=n<=2?rm+centro*.5+8:Math.max(rm*1.15+centro*.5,rm*(n>4?1.9:1.45));
+  const prova=ry=>{const H=Math.max(H0,Math.round(2*(ry+rm+E.LH+12))),rx=Math.min(W/2-rm-8,Math.max(ry*1.75,rm*2.4)),cx=W/2,cy=H/2;
+   const P=nomi.map((t,i)=>{const a=(-90+i*360/n)*Math.PI/180,x=+(cx+(n===1?0:rx*Math.cos(a))).toFixed(1),y=+(cy+(n===1?ry:ry*Math.sin(a))).toFixed(1);
+    return [x,y,y<cy-1,+Math.min(W-E.lw[i]/2-6,Math.max(E.lw[i]/2+6,x)).toFixed(1)];});
+   return {H,cx,cy,rx,ry,P};};
+  let ry=Math.max(ryMin,H0/2-rm-E.LH-12),A=prova(ry);for(let k=0;k<60&&tocca(A,E);k++)A=prova(ry+=6);A.tocca=tocca(A,E);return fine(A,E);};
+ const grid=()=>{let E=etich(13,true);const rg=rm,cols=Math.max(2,Math.min(4,Math.floor((W-8)/(Math.max(...E.lw,rm*2)+10)),Math.ceil(n/2))),rows=Math.ceil(n/cols);
+  // con poche colonne i nomi possono stare su righe più lunghe (meno righe, disegno più basso)
+  for(const E2 of [etich(maxc,true),etich(maxc,false)])if(Math.max(...E2.lw)+10<=(W-8)/cols)E=E2;const cw=Math.max(...E.lw,rm*2)+10;
+  const rowH=rg+rm+E.LH+8,top=centro+12,H=Math.max(H0,Math.round(top+rows*rowH+4)),y0=top+rg,cx=W/2,colW=Math.min(cw+16,(W-8)/cols);
+  const P=nomi.map((t,i)=>{const r=Math.floor(i/cols),inR=r===rows-1?n-r*cols:cols,c=i%cols,x=+(cx+(c-(inR-1)/2)*colW).toFixed(1),y=+(y0+r*rowH).toFixed(1);
+   return [x,y,false,+Math.min(W-E.lw[i]/2-6,Math.max(E.lw[i]/2+6,x)).toFixed(1)];});
+  return fine({H,cx,cy:centro/2+8,rx:0,ry:0,P,grid:true},E);};
+ const R=n>=7?null:ring();if(R&&!R.tocca&&(R.H<=H0+1||n<3))return R;
+ const G=grid();return !R||R.tocca||G.H<R.H?G:R;
+}
+/** Solo per le prove (tests/unit/mappa-regolare.test.mjs): la disposizione regolare senza disegnarla. */
+export const _anello=anello;
+/**
+ * Nome e numeri di un corpo della disposizione regolare: sotto il corpo, o sopra se su.
+ * @returns {string} i <text> dell'etichetta (classe lab + cls per il nome, wd per i numeri).
+ */
+function nomeAnello(A,i,rm,cls){
+ const [,y,su,lx]=A.P[i],nl=A.nl[i],t0=su?y-rm-A.hh[i]+A.fs*.9:y+rm+A.fs*.9;
+ return nl.map((l,k)=>`<text x="${lx}" y="${(t0+k*A.lh).toFixed(1)}" text-anchor="middle" class="lab ${cls}" style="font-size:${A.fs}px">${esc(l)}</text>`).join('')
+  +A.wl[i].map((l,k)=>`<text x="${lx}" y="${(t0+nl.length*A.lh+A.fw*.15+k*A.lhw).toFixed(1)}" text-anchor="middle" class="wd" style="font-size:${A.fw}px">${esc(l)}</text>`).join('');
+}
+function systemReg(g){
+ const C=D.corso(),L=D.pianeti(),gp=D.planetOf(g.sat),m=Math.min(sbox[0],sbox[1]);
+ const rp=Math.round(Math.min(26,Math.max(17,m*(L.length>4?.05:.06)))),rr=rp+12,rm=rr+8,fs=m<400?14:15,fw=+(fs*.86).toFixed(1);
+ const info=L.map(p=>{const ss=D.satelliti(p),lit=ss.filter(s=>D.lit(s)).length,orb=ss.filter(s=>D.satState(s)!=='nuovo').length,rp2=ss.filter(s=>D.look(s)==='ripassare').length,gl=D.planetGlow(p),pc=D.pianetaCal(p);
+  return {p,ss,lit,orb,gl,pc,wd:pc?`🔒 si apre ${shortTxt(pc)}`:`${glowTxt(gl)} · ${D.senzaAccesi?ss.length+' satelliti':`${lit}/${ss.length} accesi`}${rp2?` · ${rp2} da ripassare`:''}`};});
+ const sr=Math.round(rp*1.05),A=anello(L.map(p=>p.nome),info.map(x=>x.wd),rm,{fs,fw,maxc:18,centro:sr*1.9});
+ const bodies=info.map(({p,ss,lit,orb,gl,wd},i)=>{const [x,y]=A.P[i];
+  return `<a href="#" data-p="planet" data-id="${esc(p.id)}" data-deep="30" role="button" aria-label="${esc(p.nome)}${D.pianetaCal(p)?` (si apre ${esc(D.apreTxt(D.pianetaCal(p)))})`:''}: ${glowTxt(gl)}, ${ss.length} satelliti${D.senzaAccesi?'':`, ${lit} accesi`}${orb>lit&&!D.senzaAccesi?`, ${orb-lit} in orbita`:''}${p===gp?', consigliato':''}">
+   <circle cx="${x}" cy="${y}" r="${rm}" class="hit"/>${planetBody(p,x,y,rp)}${p===gp?`<text x="${(x+rp*.55).toFixed(1)}" y="${(y-rp*.45).toFixed(1)}" class="star" aria-hidden="true">★</text>`:''}
+   ${nomeAnello(A,i,rm,'big')}</a>${moons(x,y,ss,rr,-90,g)}`;}).join('');
+ mapFocus=null;
+ return `${svgFit(A.H,'Sistema: '+C.nome,A.W)}${galaxy(A.W,A.H,hash(C.id),A.cx,A.cy,true)}<g class="enter">${A.P.length>1&&!A.grid?ell(A.cx,A.cy,A.rx,A.ry,0):''}${sun(A.cx,A.cy,sr,C)}${bodies}</g></svg>`;
+}
+function planetReg(pl,g,selSat){
+ const L=D.satelliti(pl),m=Math.min(sbox[0],sbox[1]),r=Math.round(Math.min(20,Math.max(15,m*.048))),rm=r+12,fs=m<400?13.5:14.5,fw=+(fs*.86).toFixed(1);
+ const info=L.map(s=>{const st=D.look(s),done=D.passi(s).filter(D.stepDone).length,tot=D.passi(s).length,sc=D.satCal(s);
+  return {s,st,done,tot,sc,wd:sc?`Si apre ${shortTxt(sc)}`:`${D.STATI[st]} · ${D.senzaAccesi?`${tot} passi`:`${done}/${tot}`}`};});
+ const pr=Math.round(Math.min(40,Math.max(26,m*.085))),A=anello(L.map(s=>s.nome),info.map(x=>x.wd),rm,{fs,fw,maxc:16,centro:pr*2});
+ const links=[];if(!A.grid)for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(shared(L[i],L[j]))links.push(`<line x1="${A.P[i][0]}" y1="${A.P[i][1]}" x2="${A.P[j][0]}" y2="${A.P[j][1]}" class="link"/>`);
+ const bodies=info.map(({s,st,done,tot,sc,wd},i)=>{const [x,y]=A.P[i];
+  return `<a href="#" data-p="sat" data-id="${esc(s.id)}" data-deep="20" role="button"${s===selSat?' aria-current="true"':''} aria-label="${esc(s.nome)}: ${sc?`chiuso, si apre ${esc(D.apreTxt(sc))}`:`${D.STATI[st]}, ${D.senzaAccesi?`${tot} passi`:`${done} passi fatti su ${tot}`}`}${s===g.sat?', consigliato':''}">
+   <circle cx="${x}" cy="${y}" r="${rm}" class="hit"/>${satBody(st,x,y,r,s===selSat)}${s===g.sat?`<text x="${(x+r*.8).toFixed(1)}" y="${(y-r*.75).toFixed(1)}" class="star" aria-hidden="true">★</text>`:''}
+   ${sc?`<text x="${x}" y="${y+6}" text-anchor="middle" class="calk" aria-hidden="true">🔒</text>`:''}${nomeAnello(A,i,rm,'')}</a>${passiOrb(s,x,y)}`;}).join('');
+ const si=L.indexOf(selSat);mapFocus=si>=0?A.P[si].slice(0,2):A.H>sbox[1]+1?[A.W/2,sbox[1]/2]:null;
+ const pn=lines(pl.nome,11),pfs=pn.length>2?11:12.5;
+ return `${svgFit(A.H,'Pianeta '+pl.nome,A.W)}${galaxy(A.W,A.H,hash(pl.id),A.cx,A.cy,true)}<g class="enter">${L.length>1&&!A.grid?ell(A.cx,A.cy,A.rx,A.ry,0):''}${links.join('')}
+  ${planetBody(pl,A.cx,A.cy,pr)}${pn.map((l,k)=>`<text x="${A.cx}" y="${(A.cy+pfs*.4-(pn.length-1)*pfs*.6+k*pfs*1.2).toFixed(1)}" text-anchor="middle" class="lab in" style="font-size:${pfs}px">${esc(l)}</text>`).join('')}${bodies}</g></svg>`;
+}
+/**
+ * Mappa del sistema aperto (D.corso()): pianeti con le lune dei loro satelliti.
+ * @param {{sat?:Object}} g passo guida (il pianeta del satellite consigliato ha la stella).
+ * @returns {string} SVG; con dispMappa() 'regolare' a punti fissi e con le misure di sbox (data-fit), altrimenti a galassia.
+ * Effetto: azzera mapFocus.
+ */
 export function systemSvg(g){
+ if(dispMappa()==='regolare')return systemReg(g);
  // pianeti su orbite ellittiche inclinate, ad angoli diversi (angolo aureo da un punto che dipende dal corso); intorno a ogni pianeta
  // le lune dei suoi satelliti con il nome, che si legge ingrandendo. Etichette sopra i pianeti della metà alta, sotto gli altri
  const C=D.corso(),L=D.pianeti(),n=L.length,WD=wide(),W=WD?640:380,EX=WD?1.05:.6,EY=WD?.8:1,gp=D.planetOf(g.sat);
@@ -220,7 +318,13 @@ function passiOrb(s,x,y){
    <circle cx="${px}" cy="${py}" r="6.5" class="hit"/><circle cx="${px}" cy="${py}" r="4.6" class="psd${done?' fatto':''}"/><text x="${px}" y="${py+1.9}" text-anchor="middle" class="psn">${done?'✓':num}</text>
    <text x="${tx}" y="${ty}" transform="rotate(${(fl?dg+180:dg).toFixed(1)} ${tx} ${ty})" text-anchor="${fl?'end':'start'}" dominant-baseline="middle" class="psl">${esc(ps.nome||'')}</text></a>`;}).join('')}</g>`;
 }
+/**
+ * Mappa di un pianeta: satelliti intorno al pianeta, con i passi che si vedono ingrandendo.
+ * @param {Object} pl pianeta. @param {{sat?:Object}} g passo guida. @param {Object|null} selSat satellite aperto (anello bianco, mapFocus).
+ * @returns {string} SVG; con dispMappa() 'regolare' satelliti a punti fissi su un'orbita e misure di sbox (data-fit). Effetto: mapFocus.
+ */
 export function planetSvg(pl,g,selSat){
+ if(dispMappa()==='regolare')return planetReg(pl,g,selSat);
  // satelliti su una o due orbite ellittiche inclinate (due da 7 satelliti in su), non in fila: angolo di partenza e piccoli scarti dal pianeta
  const L=D.satelliti(pl),n=L.length,two=n>6,WD=wide(),W=WD?560:380,EX=WD?1.2:.82,EY=WD?.85:1,t=-12+hash(pl.id+'t')*24,a0=hash(pl.id)*360,jit=rnd(hash(pl.id+'j'));
  const rings=two?[[116,1.3],[192,1.2]]:[[136,1.25]];

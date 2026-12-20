@@ -1,5 +1,5 @@
 {
- "version": 60,
+ "version": 61,
  "app_min": "0.236.0",
  "modules": [
   "corpo",

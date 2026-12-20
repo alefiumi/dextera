@@ -68,6 +68,10 @@ def testo_file(f, D, err):
         x = {'id': v['id'], 'sat': v['sat'], 'passo': v['passo'], 'tipo': v['tipo']}
         if 'ordine' in v: x['ordine'] = v['ordine']
         if v.get('origine'): x['origine'] = v['origine']
+        # fase 2 dei contenuti del Livello 1 (19/12/2026): forma (esempio, aiuto-alto, aiuto-medio, solo-consegna, modello) e «dati da ricordare»;
+        # testi.py non li porta ancora in content/: li userà «capire prima di memorizzare»
+        if v.get('forma'): x['forma'] = v['forma']
+        if v.get('ricordare'): x['ricordare'] = v['ricordare']
         x['dati'] = {c: dato(v['dati'][c]) for c in CAMPI if c in v['dati']}
         extra = set(v['dati']) - set(CAMPI)
         if extra: err.append(f"{v['id']}: campi sconosciuti {sorted(extra)}")

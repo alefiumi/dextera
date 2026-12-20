@@ -8,7 +8,7 @@
   "icona": "🧠",
   "livello": 1
  },
- "nota": "Contenuti del Livello 1 («Metodo di studio e memoria», offerta a parte), scritti il 18/12/2026 dalla chat principale: un satellite per lezione live (1–10), in tre pianeti. Fonte: materiale docente delle lezioni 1–10, riscritto con parole nostre, con le correzioni scientifiche decise il 17/12/2026 e nomi descrittivi al posto dei nomi registrati. Il test di partenza resta una prova della galassia (qui solo richiamato); la guida all'app sta nel primo satellite del Livello 2. Tutti i quesiti sono nuovi («AI») e chiedono di capire e applicare le tecniche. Tutto da verificare dal docente. Dextera non è prodotta né approvata da LUISS.",
+ "nota": "Contenuti del Livello 1 («Metodo di studio e memoria», offerta a parte), scritti il 18/12/2026 dalla chat principale: un satellite per lezione live (1–10), in tre pianeti. Fonte: materiale docente delle lezioni 1–10, riscritto con parole nostre, con le correzioni scientifiche decise il 17/12/2026 e nomi descrittivi al posto dei nomi registrati. Il test di partenza resta una prova della galassia (qui solo richiamato); la guida all'app sta nel primo satellite del Livello 2. Tutti i quesiti sono nuovi («AI») e chiedono di capire e applicare le tecniche. Fase 2 dei contenuti (19/12/2026, con il «Livello 1 senza docente»): nel passo 1 di ogni satellite un esempio svolto, esercizi in cui l'aiuto cala (campo «forma») e, nei satelliti su immagini e sistemi, un esempio modello con la lista di controllo; il campo «ricordare» segna i dati senza logica (nomi, date, sigle, formule, elenchi). Tutto da verificare dal docente. Dextera non è prodotta né approvata da LUISS.",
  "pianeti": [
   {
    "id": "aba-memoria",
@@ -104,7 +104,11 @@
     "1": [
      "aba.bas.01",
      "aba.bas.02",
-     "aba.bas.03"
+     "aba.bas.03",
+     "aba.bas.14",
+     "aba.bas.15",
+     "aba.bas.16",
+     "aba.bas.17"
     ],
     "2": [
      "aba.bas.04",
@@ -174,7 +178,11 @@
    "passi": {
     "1": [
      "aba.att.01",
-     "aba.att.02"
+     "aba.att.02",
+     "aba.att.13",
+     "aba.att.14",
+     "aba.att.15",
+     "aba.att.16"
     ],
     "2": [
      "aba.att.03",
@@ -244,7 +252,11 @@
    "passi": {
     "1": [
      "aba.miti.01",
-     "aba.miti.02"
+     "aba.miti.02",
+     "aba.miti.13",
+     "aba.miti.14",
+     "aba.miti.15",
+     "aba.miti.16"
     ],
     "2": [
      "aba.miti.03",
@@ -315,7 +327,11 @@
     "1": [
      "aba.calma.01",
      "aba.calma.02",
-     "aba.calma.03"
+     "aba.calma.03",
+     "aba.calma.14",
+     "aba.calma.15",
+     "aba.calma.16",
+     "aba.calma.17"
     ],
     "2": [
      "aba.calma.04",
@@ -382,7 +398,12 @@
     "1": [
      "aba.sensi.01",
      "aba.sensi.02",
-     "aba.sensi.03"
+     "aba.sensi.03",
+     "aba.sensi.14",
+     "aba.sensi.15",
+     "aba.sensi.16",
+     "aba.sensi.17",
+     "aba.sensi.18"
     ],
     "2": [
      "aba.sensi.04",
@@ -468,7 +489,11 @@
      "aba.sce.01",
      "aba.sce.02",
      "aba.sce.03",
-     "aba.sce.04"
+     "aba.sce.04",
+     "aba.sce.17",
+     "aba.sce.18",
+     "aba.sce.19",
+     "aba.sce.20"
     ],
     "2": [
      "aba.sce.05",
@@ -541,7 +566,11 @@
     "1": [
      "aba.fle.01",
      "aba.fle.02",
-     "aba.fle.03"
+     "aba.fle.03",
+     "aba.fle.14",
+     "aba.fle.15",
+     "aba.fle.16",
+     "aba.fle.17"
     ],
     "2": [
      "aba.fle.04",
@@ -619,7 +648,12 @@
     "1": [
      "aba.cod.01",
      "aba.cod.02",
-     "aba.cod.03"
+     "aba.cod.03",
+     "aba.cod.14",
+     "aba.cod.15",
+     "aba.cod.16",
+     "aba.cod.17",
+     "aba.cod.18"
     ],
     "2": [
      "aba.cod.04",
@@ -707,7 +741,11 @@
      "aba.lis.01",
      "aba.lis.02",
      "aba.lis.03",
-     "aba.lis.04"
+     "aba.lis.04",
+     "aba.lis.18",
+     "aba.lis.19",
+     "aba.lis.20",
+     "aba.lis.21"
     ],
     "2": [
      "aba.lis.05",
@@ -793,7 +831,11 @@
     "1": [
      "aba.rip.01",
      "aba.rip.02",
-     "aba.rip.03"
+     "aba.rip.03",
+     "aba.rip.16",
+     "aba.rip.17",
+     "aba.rip.18",
+     "aba.rip.19"
     ],
     "2": [
      "aba.rip.04",
@@ -968,7 +1010,10 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "Canberra capitale dell'Australia"
+   ]
   },
   {
    "id": "aba.bas.05",
@@ -1176,7 +1221,10 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "mitocondrio"
+   ]
   },
   {
    "id": "aba.bas.11",
@@ -3143,7 +3191,10 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "Gronchi"
+   ]
   },
   {
    "id": "aba.sce.04",
@@ -3172,7 +3223,10 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "Kanchenjunga"
+   ]
   },
   {
    "id": "aba.sce.05",
@@ -3308,7 +3362,10 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "Mesopotamia"
+   ]
   },
   {
    "id": "aba.sce.09",
@@ -3376,7 +3433,10 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "Pascoli"
+   ]
   },
   {
    "id": "aba.sce.11",
@@ -3444,7 +3504,10 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "Termopili"
+   ]
   },
   {
    "id": "aba.sce.13",
@@ -4631,7 +4694,10 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "1800"
+   ]
   },
   {
    "id": "aba.lis.04",
@@ -4858,7 +4924,10 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "1500"
+   ]
   },
   {
    "id": "aba.lis.11",
@@ -4892,7 +4961,10 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "1700"
+   ]
   },
   {
    "id": "aba.lis.12",
@@ -5056,7 +5128,11 @@
      "fonte": "AI",
      "stato": "da verificare"
     }
-   }
+   },
+   "ricordare": [
+    "azione revocatoria",
+    "art. 2901 del codice civile"
+   ]
   },
   {
    "id": "aba.lis.17",
@@ -5612,6 +5688,1645 @@
     },
     "spiegazione": {
      "valore": "Se manca un passaggio logico non serve un'immagine: serve capire di nuovo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.bas.14",
+   "sat": "aba-basi",
+   "passo": 1,
+   "tipo": "Le tre basi",
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "esempio",
+   "ricordare": [
+    "pillow = cuscino"
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Esempio svolto: ricordare che in inglese «pillow» vuol dire cuscino.\n1. Sensi: «pillow» non ha un'immagine, ma suona quasi come «pila». Immagini una pila enorme, gialla e nera.\n2. Associazione: la fai agire sul cuscino: dormi con la testa appoggiata sulla pila, al posto del cuscino.\n3. Emozione: ogni volta che ti giri, la pila ti dà una piccola scossa e ti fa sobbalzare.\n4. Controllo: chiudi gli occhi. La scena c'è? Pila → «pillow» → il cuscino.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nell'esempio svolto di «pillow», a che cosa serve la piccola scossa della pila?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Aggiunge l'emozione, la terza base: la sorpresa fa restare la scena",
+      "Spiega che cosa vuol dire «pillow»",
+      "Rende la scena più realistica",
+      "Non serve: si potrebbe togliere senza perdere nulla"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La pila dà l'immagine (sensi), dormirci sopra la collega al cuscino (associazione), la scossa che ti fa sobbalzare aggiunge l'emozione. Senza la scossa la scena è più debole.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.bas.15",
+   "sat": "aba-basi",
+   "passo": 1,
+   "tipo": "Le tre basi",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-alto",
+   "ricordare": [
+    "Na = sodio"
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Devi ricordare che il simbolo chimico del sodio è Na. Passo 1, sensi: un mucchio di sale da cucina che luccica (il sodio è nel sale). Passo 2, associazione: «Na» suona come «nano»: un nano che versa il sale. Manca il passo 3. Quale lo completa?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Il nano rovescia tutta la saliera nella tua minestra e tu, furioso, lo insegui intorno al tavolo",
+      "Scrivi «Na» dieci volte sul quaderno",
+      "Metti un secondo nano accanto al primo",
+      "Ripeti la definizione di sodio"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Sensi e associazione ci sono già: manca l'emozione. La rabbia per la minestra rovinata e l'inseguimento la danno; un secondo nano fermo non aggiunge nulla.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.bas.16",
+   "sat": "aba-basi",
+   "passo": 1,
+   "tipo": "Le tre basi",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-medio",
+   "ricordare": [
+    "re Giovanni Senzaterra",
+    "Magna Carta"
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Devi ricordare che la Magna Carta del 1215 fu concessa da re Giovanni, detto Senzaterra. Passo 1, sensi: un foglio di carta gigantesco (Magna = grande). Continua tu: quale scena aggiunge bene associazione ed emozione?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Re Giovanni, che non ha terra sotto i piedi, galleggia in mezzo al mare aggrappato al foglio gigante, terrorizzato a ogni onda",
+      "Re Giovanni seduto a un tavolo con la carta davanti",
+      "La parola «Senzaterra» scritta sulla carta",
+      "Un re qualsiasi che legge un documento"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il re agisce sulla carta (ci si aggrappa), «senza terra» diventa una scena (in mezzo al mare) e la paura delle onde dà l'emozione. La data si aggancia più avanti, con il codice fonetico.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.bas.17",
+   "sat": "aba-basi",
+   "passo": 1,
+   "tipo": "Le tre basi",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "solo-consegna",
+   "ricordare": [
+    "Ottawa capitale del Canada"
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Devi ricordare che la capitale del Canada è Ottawa. Quale soluzione usa tutte e tre le basi?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Otto uova giganti rotolano giù da una montagna innevata e un alce le schiva saltando, terrorizzato",
+      "Otto uova in un cestino",
+      "Ripetere «Canada, Ottawa» finché non la sai",
+      "Una bandiera rossa con la foglia d'acero"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Ottawa» suona come «otto uova» (sensi), l'alce porta il Canada e agisce con le uova (associazione), la fuga dà l'emozione. Le uova nel cestino non dicono «Canada»; la bandiera non dice «Ottawa».",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.att.13",
+   "sat": "aba-attenzione",
+   "passo": 1,
+   "tipo": "Attenzione e pause",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "esempio",
+   "dati": {
+    "concetto": {
+     "valore": "Esempio svolto: Chiara ha due ore e mezza, il giovedì dalle 16:00, per studiare diritto.\n1. Conta il tempo: 150 minuti.\n2. Sceglie blocchi da 30 minuti e mette un timer.\n3. Piano: 16:00–16:30 blocco; 5 minuti di pausa; 16:35–17:05 blocco; 5 minuti; 17:10–17:40 blocco; pausa lunga di 15 minuti; 17:55–18:25 ultimo blocco.\n4. Nelle pause si alza, beve un bicchiere d'acqua, lascia il telefono in un'altra stanza.\n5. A sera annota che cosa ha funzionato e aggiusta il piano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nell'esempio svolto di Chiara, perché dopo il terzo blocco la pausa dura 15 minuti?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Perché dopo tre o quattro blocchi serve una pausa più lunga",
+      "Perché il terzo blocco era il più difficile",
+      "Perché erano avanzati dei minuti a caso",
+      "Perché le pause devono crescere di 5 minuti ogni volta"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "È la regola del piano: pause brevi tra i blocchi e una più lunga dopo tre o quattro blocchi. Le pause non crescono di 5 minuti alla volta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.att.14",
+   "sat": "aba-attenzione",
+   "passo": 1,
+   "tipo": "Attenzione e pause",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-alto",
+   "dati": {
+    "domanda": {
+     "valore": "Hai 1 ora e 40 minuti per l'inglese. Passo 1: 100 minuti. Passo 2: tre blocchi da 25 minuti. Passo 3: due pause brevi da 5 minuti tra i blocchi, con qualche minuto di margine. Manca l'ultimo passo: che cosa fai nelle due pause?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Ti alzi, bevi un bicchiere d'acqua e cammini un po', senza telefono",
+      "Scorri i social per non annoiarti",
+      "Rileggi gli appunti del blocco appena finito",
+      "Cominci un episodio di una serie"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "La pausa deve staccare senza catturare l'attenzione: movimento e niente schermi. Rileggere non è una pausa; social e serie la allungano.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.att.15",
+   "sat": "aba-attenzione",
+   "passo": 1,
+   "tipo": "Attenzione e pause",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-medio",
+   "dati": {
+    "domanda": {
+     "valore": "Hai 2 ore di storia nel pomeriggio. Passo 1 fatto: 120 minuti. Continua tu: quale divisione in blocchi e pause è la migliore?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Tre blocchi da 30 minuti con due pause da 7–8 minuti, e qualche minuto di margine",
+      "Un solo blocco di 120 minuti",
+      "Sei blocchi da 20 minuti senza pause",
+      "Due blocchi da 55 minuti con una pausa di 10 minuti sui social"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "30 + 7 + 30 + 7 + 30 = 104 minuti: blocchi della durata utile, pause brevi e margine. Senza pause l'attenzione cala; una pausa sui social non stacca davvero.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.att.16",
+   "sat": "aba-attenzione",
+   "passo": 1,
+   "tipo": "Attenzione e pause",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "solo-consegna",
+   "dati": {
+    "domanda": {
+     "valore": "Sabato hai dalle 9:00 alle 12:30 per biologia e chimica. Quale piano è il migliore?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Blocchi di 40 minuti alternando le materie, pause di 10 minuti e una pausa di 20 minuti dopo il terzo blocco (fine alle 12:20)",
+      "9:00–12:30 tutto biologia, poi la chimica se avanza tempo",
+      "Biologia fino alle 10:45 senza pause, poi chimica fino alle 12:30",
+      "Blocchi di 10 minuti con 10 minuti di pausa"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "9:00–9:40, 9:50–10:30, 10:40–11:20, pausa lunga, 11:40–12:20: blocchi utili, pause brevi, una più lunga dopo tre blocchi, materie alternate. Blocchi da 10 minuti sono troppo corti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.miti.13",
+   "sat": "aba-miti",
+   "passo": 1,
+   "tipo": "Falsi miti",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "esempio",
+   "dati": {
+    "concetto": {
+     "valore": "Esempio svolto: «Se ascolti lezioni registrate mentre dormi, impari l'inglese.»\n1. Su quali prove si basa? Non ne cita nessuna.\n2. Promette troppo? Sì: imparare una lingua senza fatica, dormendo.\n3. Ti dice che sei «fatto in un modo»? No.\nConclusione: due segnali su tre, probabilmente è un mito. Quello che si sa: il sonno aiuta a fissare ciò che hai studiato da sveglio, ma non ci sono prove che si impari una lingua nuova dormendo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nell'esempio svolto, quale segnale mostra subito che l'affermazione promette troppo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Promette di imparare senza fatica, mentre dormi",
+      "Parla di inglese",
+      "Parla di registrazioni",
+      "Non dice quante ore ascoltare"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Senza fatica» e «mentre dormi» sono il segnale tipico: un risultato grande senza esercizio. Il resto dell'affermazione non è il problema.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.miti.14",
+   "sat": "aba-miti",
+   "passo": 1,
+   "tipo": "Falsi miti",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-alto",
+   "dati": {
+    "domanda": {
+     "valore": "«Chi è mancino è più creativo.» Domanda 1 fatta: nessuna prova citata. Domanda 2 fatta: non promette risultati. Domanda 3: ti dice che sei «fatto in un modo»? Che cosa concludi?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Sì, divide le persone in tipi fissi: senza prove è probabilmente un mito o un'esagerazione",
+      "È vera: lo si sente dire spesso",
+      "È vera solo per i bambini",
+      "No, quindi è sicuramente vera"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Dire che una caratteristica di nascita decide la creatività ti chiude in un tipo fisso; e mancano le prove. Che una frase sia diffusa non la rende vera.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Credere a una frase perché si sente spesso.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.miti.15",
+   "sat": "aba-miti",
+   "passo": 1,
+   "tipo": "Falsi miti",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-medio",
+   "dati": {
+    "domanda": {
+     "valore": "«Bastano 21 giorni per creare qualsiasi abitudine.» Domanda 1 fatta: nessuna prova citata. Continua tu con le altre due domande: che cosa concludi?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Promette troppo (qualsiasi abitudine, lo stesso numero per tutti): da prendere con sospetto, i tempi cambiano da persona a persona",
+      "È vera: 21 è un numero preciso",
+      "È vera se si comincia di lunedì",
+      "Vale solo per lo studio"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un numero preciso uguale per tutti e per «qualsiasi» abitudine è un segnale di promessa eccessiva: le ricerche mostrano tempi molto diversi. Un numero preciso non è una prova.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Fidarsi di un numero solo perché è preciso.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.miti.16",
+   "sat": "aba-miti",
+   "passo": 1,
+   "tipo": "Falsi miti",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "solo-consegna",
+   "dati": {
+    "domanda": {
+     "valore": "«Un caffè forte prima di dormire ti fa ricordare tutto quello che hai studiato la sera.» Come la valuti?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Probabilmente un mito: promette tutto senza prove, e il caffè la sera può peggiorare il sonno, che aiuta a fissare",
+      "Vera: il caffè aiuta sempre la memoria",
+      "Vera se il caffè è forte",
+      "Vera solo per chi beve caffè ogni giorno"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Le tre domande: nessuna prova, promette «tutto», e ignora il ruolo del sonno. Il caffè la sera rischia proprio di disturbare il sonno.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.calma.14",
+   "sat": "aba-calma",
+   "passo": 1,
+   "tipo": "Calma e ansia",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "esempio",
+   "dati": {
+    "concetto": {
+     "valore": "Esempio svolto: dieci minuti prima della prova Davide sente il cuore battere forte e le mani sudate.\n1. Nota il segnale del corpo, senza spaventarsi.\n2. Lo rilegge: «Sono attivato, il mio corpo si sta preparando.»\n3. Fa 3–4 cicli di respiro lento: 4 inspirando, 7 trattenendo, 8 espirando (se trattenere gli dà fastidio, accorcia i tempi).\n4. Durante la prova, alla domanda 12 si blocca: un respiro lento, rilegge la domanda una volta, sceglie e va avanti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nell'esempio svolto, perché Davide alla domanda 12 non resta lì finché non la risolve?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Perché il tempo serve anche alle altre domande: un respiro, una rilettura, poi decide e va avanti",
+      "Perché quella domanda non conta",
+      "Perché ha già finito il tempo",
+      "Perché la risposta non esiste"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Restare bloccati costa tempo a tutte le domande dopo. Il respiro lento serve a ritrovare la calma; poi una scelta e avanti.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.calma.15",
+   "sat": "aba-calma",
+   "passo": 1,
+   "tipo": "Calma e ansia",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-alto",
+   "dati": {
+    "domanda": {
+     "valore": "Prima di un'interrogazione di latino hai le mani sudate. Passi fatti: noti il segnale, ti dici «sono attivato», fai tre cicli di respiro lento. Ultimo passo: durante l'interrogazione ti sfugge una declinazione. Che cosa fai?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Fai un respiro lento e riparti da ciò che sai, per esempio da una parola che si declina così",
+      "Ti fermi in silenzio finché non ti torna",
+      "Dici subito che non hai studiato",
+      "Pensi a come andrà male il voto"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un respiro per ritrovare la calma, poi si riparte da un appiglio che conosci. Fermarsi o arrendersi aumenta il blocco.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.calma.16",
+   "sat": "aba-calma",
+   "passo": 1,
+   "tipo": "Calma e ansia",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-medio",
+   "dati": {
+    "domanda": {
+     "valore": "È la sera prima della prova e non riesci a calmarti. Passo 1 fatto: ti accorgi del pensiero «andrà male». Continua tu: che cosa fai?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Lo rileggi come attivazione, fai qualche ciclo di respiro lento o di rilassamento dei muscoli, prepari le cose e dormi all'ora solita",
+      "Studi tutta la notte per sentirti più sicuro",
+      "Cerchi di eliminare l'ansia del tutto prima di andare a letto, a ogni costo",
+      "Guardi video fino a tardi per distrarti"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Leggere il segnale in un altro modo, calmarsi con un esercizio breve e proteggere il sonno. Studiare di notte o fare tardi peggiora il giorno dopo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.calma.17",
+   "sat": "aba-calma",
+   "passo": 1,
+   "tipo": "Calma e ansia",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "solo-consegna",
+   "dati": {
+    "domanda": {
+     "valore": "Hai cinque minuti prima di una verifica di matematica in classe. Quale routine segue tutto quello che hai visto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Noti il segnale del corpo, ti dici «sono pronto», fai 3–4 respiri lenti e ti prepari a rileggere una volta le domande difficili prima di decidere",
+      "Ripassi in fretta tutte le formule chiacchierando",
+      "Ti convinci che non sei agitato",
+      "Ascolti musica ad alto volume fino all'inizio"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Notare, rileggere il segnale, respirare lentamente e avere un piano per i blocchi. Negare l'agitazione o caricarsi di stimoli non aiuta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sensi.14",
+   "sat": "aba-sensi",
+   "passo": 1,
+   "tipo": "Visualizzare",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "esempio",
+   "dati": {
+    "concetto": {
+     "valore": "Esempio svolto: rappresentarsi un globulo rosso con tutti i sensi.\n1. Com'è? Un dischetto rosso, schiacciato al centro come una ciambella senza buco.\n2. Che suono fa? Un piccolo «plop» quando scivola nel vaso.\n3. Che odore? Di ferro, come il sangue.\n4. Al tatto? Morbido ed elastico: si piega per passare nei vasi più stretti.\n5. Si muove? Rotola in una corrente veloce, portando bolle d'ossigeno.\nPiù sensi, più strade per ritrovarlo; e molti dettagli ricordano anche come funziona.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nell'esempio svolto del globulo rosso, quale dettaglio aggiunge il tatto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "È morbido ed elastico, si piega per passare nei vasi più stretti",
+      "Il colore rosso",
+      "Il «plop» mentre scivola",
+      "L'odore di ferro"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il rosso è vista, il «plop» udito, l'odore di ferro olfatto. Il tatto è la sensazione di morbido ed elastico: e ricorda anche come fa a passare nei capillari.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sensi.15",
+   "sat": "aba-sensi",
+   "passo": 1,
+   "tipo": "Visualizzare",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-alto",
+   "dati": {
+    "domanda": {
+     "valore": "Devi rappresentarti un mercato medievale. Passi fatti: bancarelle di legno con stoffe colorate (vista); le grida dei venditori (udito); odore di pane e di stalla (olfatto); ciottoli irregolari sotto i piedi (tatto). Manca il passo 5: si muove?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Un carretto trainato da un mulo si fa largo tra la folla e rovescia una cesta di mele che rotolano ovunque",
+      "Aggiungi l'anno del mercato",
+      "Aggiungi un'altra bancarella",
+      "Scrivi «mercato» sopra la scena"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il quinto passo chiede movimento: il carretto e le mele che rotolano danno azione alla scena. Un'altra bancarella è ancora ferma.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sensi.16",
+   "sat": "aba-sensi",
+   "passo": 1,
+   "tipo": "Visualizzare",
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-medio",
+   "dati": {
+    "domanda": {
+     "valore": "Devi rappresentarti il deserto del Sahara. Passo 1 fatto: dune color ocra a perdita d'occhio. Continua tu con gli altri sensi e il movimento:",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Il fruscio del vento sulla sabbia, l'aria secca che sa di polvere, la sabbia rovente sotto i piedi, una duna che ti scivola via sotto",
+      "Altre dune, più alte",
+      "La parola «Sahara» scritta sulla sabbia",
+      "Una cartina dell'Africa"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Udito, olfatto e gusto, tatto, movimento: tutti i passi della strategia. Le altre restano solo visive.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sensi.17",
+   "sat": "aba-sensi",
+   "passo": 1,
+   "tipo": "Visualizzare",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "modello",
+   "dati": {
+    "concetto": {
+     "valore": "Esempio modello: il neurone.\nUn albero minuscolo con i rami viola che si muovono come dita (i dendriti), un tronco lunghissimo come un cavo (l'assone) lungo cui corrono scintille che crepitano; odore di bruciato elettrico; se lo tocchi, vibra.\nLista di controllo per la tua immagine:\n1. È precisa: colore, forma, dimensione?\n2. Ha almeno due sensi oltre la vista?\n3. Si muove?\n4. Ha un dettaglio unico, che non confonderesti con un'altra immagine?\n5. A occhi chiusi la ritrovi in pochi secondi?\nSe un punto manca, aggiungilo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Usa la lista di controllo su questa immagine di un faro: «Una torre bianca e rossa con una luce che gira di notte e illumina il mare.» Quale punto manca?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Ha almeno due sensi oltre la vista: per esempio il fischio del vento e l'odore di salsedine",
+      "È precisa (colore, forma)",
+      "Si muove",
+      "Niente: è perfetta"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Colori e forma sono precisi, la luce che gira dà il movimento. È però solo visiva: mancano gli altri sensi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sensi.18",
+   "sat": "aba-sensi",
+   "passo": 1,
+   "tipo": "Visualizzare",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "solo-consegna",
+   "dati": {
+    "domanda": {
+     "valore": "Devi rappresentarti un ghiacciaio. Quale immagine supera tutta la lista di controllo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Un fiume di ghiaccio azzurro e crepato che scende lentissimo tra due montagne; scricchiola e rimbomba, l'aria pizzica il naso, il ghiaccio ti brucia le mani; un blocco si stacca e cade in acqua",
+      "Una montagna bianca",
+      "Il freddo",
+      "Un ghiacciaio enorme, azzurro, fermo e silenzioso"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Precisa (azzurro, crepato, tra due montagne), più sensi (udito, olfatto, tatto), movimento (scende, un blocco cade), un dettaglio unico. L'ultima è precisa ma ferma e solo visiva.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sce.17",
+   "sat": "aba-assurdo",
+   "passo": 1,
+   "tipo": "Scene assurde",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "esempio",
+   "ricordare": [
+    "litio, il metallo più leggero"
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Esempio svolto: ricordare che il litio è il metallo più leggero.\n1. Un'immagine per ogni parola. «Litio» non ne ha: dal suono, «lite», due vicini di casa che litigano. «Più leggero»: una piuma.\n2. Falle agire: i due si strappano di mano una pallina di metallo.\n3. Fuori misura e in movimento: la pallina è grande come un'anguria ma leggera come una piuma, e sale verso il cielo.\n4. Emozione: uno non la molla e viene sollevato in aria, scalciando, davanti a tutto il condominio.\n5. Tieni la scena davanti agli occhi per 10–20 secondi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nell'esempio svolto, perché si parte dal suono di «litio»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Perché «litio» non ha un'immagine propria, mentre «lite» ce l'ha già",
+      "Perché il litio è un metallo",
+      "Perché il suono è più corto",
+      "Perché così si capisce che cos'è il litio"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Le parole astratte si trasformano dal suono: «lite» si vede subito. Che cosa sia il litio si capisce studiando, non dall'immagine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sce.18",
+   "sat": "aba-assurdo",
+   "passo": 1,
+   "tipo": "Scene assurde",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-alto",
+   "ricordare": [
+    "Palazzo della Consulta, sede della Corte costituzionale"
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Devi ricordare che la Corte costituzionale ha sede nel Palazzo della Consulta, a Roma. Passi fatti: «Consulta» → un medico che consulta (visita) un paziente; la Corte → giudici in toga; il medico visita il palazzo con lo stetoscopio. Mancano dimensioni ed emozione. Quale scena le aggiunge?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Lo stetoscopio è grande come un tubo dell'acqua: il medico lo appoggia alla facciata, il palazzo tossisce e fa volare via le toghe dei giudici",
+      "Il medico visita il palazzo con calma",
+      "I giudici guardano il medico dalla finestra",
+      "Il medico scrive una ricetta per i giudici"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lo stetoscopio gigante dà la dimensione fuori misura, il palazzo che tossisce e le toghe che volano l'azione e la sorpresa. Le altre restano ferme o banali.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sce.19",
+   "sat": "aba-assurdo",
+   "passo": 1,
+   "tipo": "Scene assurde",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "modello",
+   "ricordare": [
+    "Lisbona capitale del Portogallo"
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Esempio modello: in inglese «squirrel» vuol dire scoiattolo.\n«Squirrel» suona come «squillo»: uno scoiattolo grande come un frigorifero tiene in mano un vecchio telefono che squilla senza sosta; a ogni squillo fa un salto fino al soffitto e le ghiande gli piovono in testa.\nLista di controllo per la tua scena:\n1. Ogni parola ha un'immagine precisa (le astratte, dal suono)?\n2. Le immagini agiscono una sull'altra, non stanno solo vicine?\n3. Qualcosa è fuori misura?\n4. Qualcosa si muove?\n5. Provi un'emozione: ridere, sorpresa, fastidio?\n6. Dalla scena torni alla parola giusta?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Usa la lista di controllo su questa scena per ricordare che Lisbona è la capitale del Portogallo: «Un portone (Portogallo) accanto a una lisca di pesce (Lisbona).» Che cosa manca soprattutto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Le immagini stanno solo vicine: non agiscono una sull'altra, e la scena è ferma e senza emozione",
+      "Un'immagine per «Lisbona»",
+      "Un'immagine per «Portogallo»",
+      "Niente: va bene così"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Le immagini dal suono ci sono (portone, lisca), ma il punto 2 della lista non è rispettato: per esempio, una lisca gigante che sfonda il portone a colpi di coda.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.sce.20",
+   "sat": "aba-assurdo",
+   "passo": 1,
+   "tipo": "Scene assurde",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "solo-consegna",
+   "ricordare": [
+    "Versailles"
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Devi ricordare che il trattato di pace con la Germania dopo la Prima guerra mondiale fu firmato a Versailles. Quale scena supera tutta la lista di controllo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Un soldato con un elmetto grande come una vasca «versa» un secchio d'inchiostro sul trattato appena firmato, l'inchiostro allaga la reggia e i diplomatici scivolano tutti",
+      "Una reggia con un trattato sul tavolo",
+      "La parola «Versailles» scritta in fondo a un trattato",
+      "Qualcuno che versa un bicchiere d'acqua"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "«Versailles» → «versa»; il soldato agisce sul trattato; elmetto e inchiostro fuori misura; azione ed emozione. La prima è ferma, la terza perde il trattato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.fle.14",
+   "sat": "aba-flessibile",
+   "passo": 1,
+   "tipo": "Brainstorming",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "esempio",
+   "dati": {
+    "concetto": {
+     "valore": "Esempio svolto: usi diversi di una bottiglia di plastica vuota, in 3 minuti.\n1. Timer di 3 minuti.\n2. Prime idee, le più ovvie: contenere acqua, vaso per i fiori, salvadanaio.\n3. Dopo un minuto, il blocco. Cambia punto di vista. Forma: mattarello per la pasta, birillo. Materiale che galleggia: galleggiante per pescare. Peso: piena di sabbia tiene ferma una tovaglia al vento. Chi la usa: un gatto, che la fa rotolare.\n4. Alla fine sono 8 idee: solo ora si scelgono le migliori.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nell'esempio svolto della bottiglia, che cosa fa ripartire le idee dopo il blocco?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Cambiare punto di vista: forma, materiale, peso, chi la usa",
+      "Fermarsi a scegliere le migliori",
+      "Ricominciare dalle idee ovvie",
+      "Cambiare oggetto"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Al blocco le idee facili sono finite; ogni nuovo punto di vista ne fa nascere altre. Si sceglie solo alla fine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.fle.15",
+   "sat": "aba-flessibile",
+   "passo": 1,
+   "tipo": "Brainstorming",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-alto",
+   "dati": {
+    "domanda": {
+     "valore": "Brainstorming sugli usi di un cucchiaio. Passi fatti: timer di 3 minuti; idee ovvie (mangiare, mescolare, misurare lo zucchero); al blocco hai cambiato punto di vista sulla forma (specchio curvo, catapulta per palline di carta). Restano 40 secondi e sei di nuovo bloccato. Che cosa fai?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Cambi un altro punto di vista: il materiale (freddo dal freezer, sugli occhi gonfi) o chi lo usa (un bambino: un tamburo)",
+      "Ti fermi: le idee sono finite",
+      "Scegli subito l'idea migliore",
+      "Riscrivi le idee ovvie con altre parole"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un nuovo blocco si supera con un nuovo punto di vista, finché suona il timer. La scelta viene dopo.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.fle.16",
+   "sat": "aba-flessibile",
+   "passo": 1,
+   "tipo": "Brainstorming",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-medio",
+   "dati": {
+    "domanda": {
+     "valore": "Devi trovare un'immagine per la parola astratta «democrazia». Passo 1 fatto: timer di 3 minuti. Continua tu: come prosegui?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Scrivi tutte le idee, dal suono e dal significato, senza giudicarle; al blocco cambi punto di vista; alla fine scegli la più vivida",
+      "Prendi la prima immagine che ti viene",
+      "Cerchi la definizione sul vocabolario",
+      "Scarti subito le idee strane"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Sono le regole del brainstorming applicate alle immagini: tante idee senza giudizio, il blocco superato cambiando punto di vista, la scelta alla fine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.fle.17",
+   "sat": "aba-flessibile",
+   "passo": 1,
+   "tipo": "Brainstorming",
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "solo-consegna",
+   "dati": {
+    "domanda": {
+     "valore": "Per la festa di classe avanzano 50 bicchieri di carta: dovete trovare modi per usarli. Come organizzi il brainstorming?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Timer, tutte le idee senza giudicarle, al blocco cambi punto di vista (forma, materiale, chi li usa), alla fine scegliete insieme",
+      "Discutete ogni idea appena viene proposta",
+      "Vi fermate alle prime tre idee",
+      "Scegliete subito l'idea più realistica"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Nessun giudizio, quantità prima della qualità, il blocco come momento che allena, la scelta alla fine. Discutere subito blocca il flusso delle idee.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cod.14",
+   "sat": "aba-codice",
+   "passo": 1,
+   "tipo": "Codice fonetico",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "esempio",
+   "ricordare": [
+    "1492"
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Esempio svolto: ricordare che Colombo arrivò in America nel 1492.\n1. Dividi in coppie: 14 | 92.\n2. Trova i suoni: 14 = T o D + R; 92 = P o B + N.\n3. Aggiungi vocali e scegli parole concrete: 14 → «toro» (l'immagine fissa del 14); 92 → «pane».\n4. Collega al dato con una scena: un toro sbarca da una caravella e divora un pane enorme sulla spiaggia, mentre Colombo prova a fermarlo.\n5. Controllo al contrario: toro = T-R = 14, pane = P-N = 92 → 1492.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nell'esempio svolto, perché «pane» va bene per 92?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Perché P = 9 e N = 2, e le vocali non contano",
+      "Perché comincia con P",
+      "Perché il pane è un'immagine concreta, qualunque numero dia",
+      "Perché ha quattro lettere"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Si guardano solo le consonanti: P = 9, N = 2. Che sia concreta aiuta, ma prima devono tornare le cifre giuste.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cod.15",
+   "sat": "aba-codice",
+   "passo": 1,
+   "tipo": "Codice fonetico",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-alto",
+   "ricordare": [
+    "1948"
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "La Costituzione italiana è entrata in vigore il 1° gennaio 1948. Passi fatti: coppie 19 | 48; 19 = T-P → «topo», l'immagine del 19. Ultimo passo: quale parola per 48?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Riva",
+      "Arpa",
+      "Rete",
+      "Vero"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "48 = R + F o V: riva (R-V). Arpa è R-P = 49, rete R-T = 41, vero V-R = 84: l'ordine dei suoni conta. Scena: un topo approda sulla riva stringendo la Costituzione.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Invertire l'ordine dei suoni (vero = 84).",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cod.16",
+   "sat": "aba-codice",
+   "passo": 1,
+   "tipo": "Codice fonetico",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-medio",
+   "ricordare": [
+    "1989"
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Il muro di Berlino cadde nel 1989. Passo 1 fatto: coppie 19 | 89. Continua tu: quali parole e quale scena?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Topo e fibbia: un topo che apre una breccia nel muro a colpi di una fibbia gigante",
+      "Topo e foca: un topo che cavalca una foca e sfonda il muro",
+      "Tela e fibbia: una tela strappata da una fibbia appesa al muro",
+      "Topo e pipa: un topo che fuma la pipa seduto sul muro"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "19 = T-P = topo; 89 = F-B = fibbia (la doppia vale uno). Foca è F-C dura = 87, pipa P-P = 99, tela T-L = 15.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cod.17",
+   "sat": "aba-codice",
+   "passo": 1,
+   "tipo": "Codice fonetico",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "modello",
+   "ricordare": [
+    "325"
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Esempio modello: il Concilio di Trento si aprì nel 1545.\n15 → «tela» (l'immagine fissa del 15); 45 = R-L → «rullo». Scena: un vescovo dipinge una tela enorme con un rullo da imbianchino che gocciola sugli altri vescovi, che lo rincorrono arrabbiati.\nLista di controllo per un numero:\n1. Ogni parola dà le cifre giuste (solo consonanti, doppie una volta, conta il suono)?\n2. Le parole sono concrete, si vedono?\n3. Hai usato le immagini fisse da 1 a 20 dove ci sono?\n4. Le parole sono in una scena con il dato, non da sole?\n5. Rifacendo il percorso al contrario, torna il numero esatto?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Usa la lista di controllo: per ricordare che il Concilio di Nicea fu nel 325, Marco usa «mulo» + «neo». Che cosa non va?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Al contrario dà 352, non 325: «mulo» vale 35. Meglio «mano» (32) + «leone» (5)",
+      "Niente: le parole sono concrete",
+      "«Neo» non è un'immagine fissa",
+      "Le date non si possono ricordare così"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Il punto 5 della lista (il percorso al contrario) scopre l'errore: mulo = M-L = 35, neo = 2 → 352. Mano = M-N = 32 e leone è l'immagine fissa del 5.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.cod.18",
+   "sat": "aba-codice",
+   "passo": 1,
+   "tipo": "Codice fonetico",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "solo-consegna",
+   "ricordare": [
+    "1861"
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "L'Unità d'Italia fu proclamata nel 1861. Quale soluzione supera tutta la lista di controllo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Tuffo e gita: una classe in gita si tuffa tutta insieme in un'enorme bandiera tricolore stesa come una piscina",
+      "Tuffo e gatto: una classe si tuffa su un gatto",
+      "Tetto e gita: una gita sul tetto",
+      "Tuffo e il numero 61 scritto in rosso"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "18 = tuffo (immagine fissa), 61 = G dolce + T = gita; la scena con il tricolore aggancia il dato. Gatto ha la G dura (71), tetto vale 11, il numero scritto non è un'immagine.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lis.18",
+   "sat": "aba-liste",
+   "passo": 1,
+   "tipo": "Liste e mappe",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "esempio",
+   "ricordare": [
+    "idrogeno, elio, litio, berillio (in ordine)"
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Esempio svolto: i primi quattro elementi della tavola periodica, in ordine.\n1. Numera: 1 idrogeno, 2 elio, 3 litio, 4 berillio.\n2. Immagini dei numeri: 1 tè, 2 neo, 3 «mio» (il tuo peluche), 4 re.\n3. Un'immagine per ogni elemento, dal suono: idrante, palloncino all'elio, lite, birillo.\n4. Le scene: un idrante spara tè bollente sulla folla; un neo gigante si gonfia come un palloncino e ti solleva; il tuo peluche litiga furiosamente con un altro peluche; un re gioca a bowling e abbatte i birilli con la corona.\n5. Verifica in ordine sparso: al 3? Il peluche litiga: litio.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nell'esempio svolto, ti chiedono l'elemento numero 4. Che cosa fai?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Pensi al re, l'immagine del 4, e rivedi i birilli: berillio",
+      "Ripeti la lista dall'inizio",
+      "Pensi al litio e vai avanti di uno",
+      "Indovini tra gli elementi che ricordi"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Ogni posizione ha la sua immagine fissa: il 4 richiama il re, il re la scena dei birilli, i birilli il berillio. Non serve ripartire dall'inizio.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lis.19",
+   "sat": "aba-liste",
+   "passo": 1,
+   "tipo": "Liste e mappe",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-alto",
+   "ricordare": [
+    "i re di Roma, in ordine"
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "I primi cinque re di Roma: Romolo, Numa Pompilio, Tullo Ostilio, Anco Marzio, Tarquinio Prisco. Le posizioni da 1 a 4 sono fatte. Manca la 5, Tarquinio Prisco («Tarquinio» suona un po' come «tacchino»). Quale scena usa il metodo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Un leone che insegue un tacchino con la corona e lo spenna a ogni salto",
+      "Un re che insegue un tacchino",
+      "Un tacchino da solo, con la corona",
+      "Una tazza di tè con dentro un tacchino"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "L'immagine del 5 è il leone. Il re è l'immagine del 4, il tè dell'1: posizione sbagliata. Senza l'immagine del numero la scena non ha posto.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "trappola": {
+     "valore": "Usare l'immagine di un altro numero.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lis.20",
+   "sat": "aba-liste",
+   "passo": 1,
+   "tipo": "Liste e mappe",
+   "ordine": [
+    1,
+    2,
+    3,
+    0
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "modello",
+   "ricordare": [
+    "profase, metafase, anafase, telofase (in ordine)"
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Esempio modello: le fasi della mitosi, in ordine: profase, metafase, anafase, telofase.\n1 tè: un professore (profase) rovescia una tazza di tè sul registro e ci scivola sopra.\n2 neo: un neo gigante taglia il traguardo, la meta (metafase), di una gara.\n3 «mio»: il tuo peluche cavalca un'anatra (anafase) che starnazza.\n4 re: un re urla al telefono (telofase) e lo lancia dalla finestra.\nLista di controllo per una lista:\n1. Ogni posizione usa l'immagine fissa del suo numero?\n2. Ogni elemento ha un'immagine precisa (dal suono, se è astratto)?\n3. Immagine del numero ed elemento agiscono uno sull'altro?\n4. Ogni scena regge da sola, senza quella prima?\n5. In ordine sparso, ogni numero ti restituisce l'elemento?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Usa la lista di controllo. Giulia memorizza parole di spagnolo: al 6 «la luna», una mano che saluta la luna (ciao, l'immagine del 6); al 7 «el mar», la luna cade nel mare. Che cosa non va?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "La 7 non usa l'immagine del 7 (il go-kart) e si appoggia alla scena del 6: se dimentica il 6, perde anche il 7",
+      "Niente: le scene sono vivide",
+      "La 6 non usa l'immagine del numero",
+      "Le parole spagnole non si possono ricordare così"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Punti 1 e 4 della lista: ogni posizione con la sua immagine fissa, ogni scena che regge da sola. Meglio un go-kart che sfreccia sulle onde del mare.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.lis.21",
+   "sat": "aba-liste",
+   "passo": 1,
+   "tipo": "Liste e mappe",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "solo-consegna",
+   "ricordare": [
+    "Mercurio, Venere, Terra (in ordine)"
+   ],
+   "dati": {
+    "domanda": {
+     "valore": "Devi ricordare l'ordine dei primi tre pianeti dal Sole: Mercurio, Venere, Terra. Quale soluzione supera tutta la lista di controllo?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Un termometro a mercurio bolle nel tè e scoppia; la dea Venere ha un neo gigante che le cresce sul naso; il tuo peluche fa rotolare un mappamondo pesantissimo giù dalle scale",
+      "Un termometro a mercurio, poi la dea Venere, poi un mappamondo, uno dopo l'altro",
+      "Un re con un termometro, un neo con Venere, un peluche con il mappamondo",
+      "Mercurio porta Venere, che porta la Terra, in una catena"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Ogni posizione ha la sua immagine fissa (tè, neo, peluche) in una scena che regge da sola. La seconda usa il re per l'1; la prima e l'ultima non usano i numeri o fanno una catena.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.rip.16",
+   "sat": "aba-ripasso",
+   "passo": 1,
+   "tipo": "Ripasso",
+   "ordine": [
+    1,
+    2,
+    0,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "esempio",
+   "ricordare": [
+    "i re di Roma, in ordine"
+   ],
+   "dati": {
+    "concetto": {
+     "valore": "Esempio svolto: martedì 10 marzo alle 17:00 Sara memorizza i primi cinque re di Roma con le immagini dei numeri.\n1. Segna subito nel diario: alle 17:10, mercoledì 11 marzo, martedì 17 marzo, venerdì 10 aprile.\n2. A ogni ripasso prima prova senza guardare: scrive i cinque nomi da 1 a 5, poi in ordine sparso. Poi controlla.\n3. Il 17 marzo non ritrova il 4, Anco Marzio: la scena del re era debole. La rende più assurda e vivida.\n4. Il ripasso di aprile dura due minuti: il ricordo ormai si ritrova in fretta.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "domanda": {
+     "valore": "Nell'esempio svolto, che cosa fa Sara quando non ritrova «Anco Marzio»?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Rende più assurda e vivida la scena del 4, poi controlla e segue lo schema",
+      "Rilegge tutta la lista cinque volte",
+      "Ricomincia lo schema dei ripassi da capo",
+      "Cancella la lista dal diario"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Un nome è un dato senza logica: se sfugge, era debole l'immagine. Si rafforza quella, senza rileggere tutto e senza ricominciare lo schema.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.rip.17",
+   "sat": "aba-ripasso",
+   "passo": 1,
+   "tipo": "Ripasso",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-alto",
+   "dati": {
+    "domanda": {
+     "valore": "Venerdì alle 18:00 memorizzi dieci parole di inglese. Date già segnate nel diario: venerdì alle 18:10, sabato, il venerdì dopo. Manca l'ultima: quando?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Circa un mese dopo",
+      "Domenica",
+      "Il giorno prima della prova, comunque sia",
+      "Non serve: tre ripassi bastano"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lo schema è 10 minuti, un giorno, una settimana, un mese: intervalli sempre più lunghi, ripassi sempre più brevi.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.rip.18",
+   "sat": "aba-ripasso",
+   "passo": 1,
+   "tipo": "Ripasso",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "aiuto-medio",
+   "dati": {
+    "domanda": {
+     "valore": "Lunedì studi la divisione dei poteri (si capisce) e tre date di trattati (dati da ricordare). Passo 1 fatto: hai segnato le date dei ripassi. Ora il ripasso del giorno dopo: come lo fai?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "A libro chiuso spieghi la divisione dei poteri e scrivi le tre date dalle immagini, poi controlli: se manca un passaggio torni a capire, se manca una data rafforzi l'immagine",
+      "Rileggi il capitolo dall'inizio",
+      "Riascolti la lezione mentre fai altro",
+      "Ripeti a voce le tre date dieci volte"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Richiamo a mente, poi controllo, con il rimedio giusto per ogni vuoto: capire di nuovo il ragionamento, rafforzare l'immagine del dato.",
+     "fonte": "AI",
+     "stato": "da verificare"
+    }
+   }
+  },
+  {
+   "id": "aba.rip.19",
+   "sat": "aba-ripasso",
+   "passo": 1,
+   "tipo": "Ripasso",
+   "ordine": [
+    1,
+    0,
+    2,
+    3
+   ],
+   "origine": "AI, fase 2 dei contenuti (19/12/2026)",
+   "forma": "solo-consegna",
+   "dati": {
+    "domanda": {
+     "valore": "Mancano tre settimane alla prova e hai appena finito il capitolo sulla Rivoluzione francese, con cinque date. Quale piano segue tutto il satellite?",
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "opzioni": {
+     "valore": [
+      "Ripassi a memoria dopo 10 minuti, domani, tra una settimana e nei giorni prima della prova: spiegazione a libro chiuso, date dalle immagini, controllo e immagini rafforzate dove mancano",
+      "Rileggere il capitolo ogni sera",
+      "Ripassare tutto l'ultimo giorno",
+      "Nessun ripasso: il capitolo è chiaro"
+     ],
+     "fonte": "AI",
+     "stato": "da verificare"
+    },
+    "spiegazione": {
+     "valore": "Lo schema a intervalli si adatta alla data della prova; ogni ripasso è un richiamo a mente seguito dal controllo. Rileggere ogni sera dà solo l'impressione di sapere.",
      "fonte": "AI",
      "stato": "da verificare"
     }

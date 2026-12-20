@@ -1,4 +1,4 @@
-# Controllo UX e UI di Dextera (19/12/2026, v0.271.0 → v0.272.0)
+# Controllo UX e UI di Dextera (19/12/2026, v0.272.0 → v0.273.0)
 
 Controllo fatto nella preview locale (server statico senza cache sulla porta 8791, Chrome del pannello del browser), con tocchi veri e
 screenshot. Formati: telefono piccolo 375×667, telefono grande 430×932, tablet 768×1024, computer 1280×800. Temi chiaro e scuro.
@@ -51,7 +51,7 @@ Livelli controllati e a posto: galassia con 4 sistemi (375, 430, 1280, scuro), s
 si apre con il secondo tocco su 🪐, ✕ e velo), negozio (375, scuro; vuoto da ospite), pagina d'accesso del gestionale (375), tablet.
 Nessuno scorrimento di lato, nessun testo fuori dallo schermo nelle viste viste.
 
-## Correzioni fatte (v0.272.0)
+## Correzioni fatte (v0.273.0)
 - `css/style.css`, blocco «controllo UX» in fondo: altezza della mappa sul computer (n. 5), 🎵 chiara nel tema scuro (n. 6), zona di tocco
   di 44 px per 🔔 🎵 ⚙️ ✓ senza cambiarne il disegno (n. 7), tasti zoom 44 px e Mappa/Elenco 42 px (n. 8), spazio fra i gruppi di Aspetto (n. 11).
 - `js/mappa-disegno.js` → `universeSvg`: nomi almeno 12,5 px e numeri almeno 11 px (n. 4); con la disposizione regolare i sistemi stanno

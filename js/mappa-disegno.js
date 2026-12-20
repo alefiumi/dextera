@@ -123,7 +123,7 @@ export function universeSvg(bw=ubox[0],bh=ubox[1]){
  // si rimpiccioliscono ma i nomi no
  const RM=Math.max(...L.map(Rout),48)+9;
  const wdOf=c=>{if(c.in_arrivo)return 'in arrivo';const pl=D.pianeti(c).length,ss=D.satelliti(null,c),lit=ss.filter(x=>D.lit(x)).length;return `${pl} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`;};
- const NL=L.map(c=>lines(c.nome,14)),WD=L.map(wdOf),fsOf=k=>Math.min(15,Math.max(12.5,9+4*k)),fwOf=fs=>Math.max(11,fs*.82); // v0.272.0: minimi 12,5 e 11 px (prima 10,5 e 8,6: sul telefono con 9 sistemi non si leggevano)
+ const NL=L.map(c=>lines(c.nome,14)),WD=L.map(wdOf),fsOf=k=>Math.min(15,Math.max(12.5,9+4*k)),fwOf=fs=>Math.max(11,fs*.82); // v0.273.0: minimi 12,5 e 11 px (prima 10,5 e 8,6: sul telefono con 9 sistemi non si leggevano)
  // ogni corso ha il suo ingombro (nome corto = meno largo): [w, h] per corso
  const foot=k=>{const fs=fsOf(k);return {fs,b:L.map((c,i)=>[Math.max(2*RM*k,...NL[i].map(l=>tw(l,fs,700)),tw(WD[i],fwOf(fs),400))+6,2*RM*k+6+NL[i].length*fs*1.15+fwOf(fs)*1.4])};};
  const W=Math.round(bw),seed=rnd(hash(D.percorsoId()||'base'));
@@ -132,7 +132,7 @@ export function universeSvg(bw=ubox[0],bh=ubox[1]){
   return Q.map(([x,y])=>[x1>x0?(x-x0)/(x1-x0):.5,y1>y0?(y-y0)/(y1-y0):.5]);};
  // girasole: angolo aureo da più punti di partenza (come i bracci di una galassia); e file sfalsate con piccoli scarti, per avere sempre una soluzione
  const cands=[];
- // v0.272.0: con la disposizione regolare (dispMappa) solo righe dritte e centrate, senza girasole né scarti
+ // v0.273.0: con la disposizione regolare (dispMappa) solo righe dritte e centrate, senza girasole né scarti
  if(dispMappa()==='regolare')for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols);cands.push({g:0,b:L.map((c,i)=>{const r=Math.floor(i/cols),inRow=r===rows-1?n-r*cols:cols;return [((cols-inRow)/2+i%cols+.5)/cols,n===1?.5:(r+.5)/rows];})});}
  else for(let v=0;v<8;v++){const th0=seed()*360;cands.push({g:1,b:norm(L.map((c,i)=>{const rr=Math.sqrt((i+.5)/n),a=(th0+i*137.508)*Math.PI/180;return [rr*Math.cos(a),rr*Math.sin(a)];}))});}
  if(dispMappa()!=='regolare')for(let cols=1;cols<=n;cols++)for(const [sg,jt] of [[.22,1],[.12,.5],[.06,.3]]){const rows=Math.ceil(n/cols);cands.push({g:0,b:norm(L.map((c,i)=>{const r=Math.floor(i/cols),inRow=r===rows-1?n-r*cols:cols,cc=i%cols;
@@ -180,7 +180,7 @@ export function universeSvg(bw=ubox[0],bh=ubox[1]){
  const P0=L.map((c,i)=>pos(i));const ci=L.indexOf(C);mapFocus=H>bh+1?(ci>=0?P0[ci]:[W/2,bh/2]):null;
  return `${svgOpen(H,'Galassia dei sistemi',W)}${galaxy(W,H,hash(D.percorsoId()||'base'),W/2,UTOP+(H-UTOP)/2,true)}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
 }
-/* v0.272.0 (controllo UX del 19/12/2026, proposta all'autore): disposizione delle mappe di sistema e pianeta.
+/* v0.273.0 (controllo UX del 19/12/2026, proposta all'autore): disposizione delle mappe di sistema e pianeta.
    'regolare' (di serie): corpi celesti a punti fissi, alla stessa distanza fra loro su un'orbita intorno al centro, come i satelliti; il
    disegno ha le misure del riquadro (1 unità = 1 px) e si vede tutto subito, con i nomi a grandezza vera (14–15 px).
    'galassia': orbite inclinate e posizioni sparse (fino alla v0.271.0); sul telefono si partiva ingranditi e si leggeva un nome solo.

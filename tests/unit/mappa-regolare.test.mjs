@@ -1,4 +1,4 @@
-// v0.272.0: disposizione regolare delle mappe di sistema e pianeta (js/mappa-disegno.js, anello/griglia).
+// v0.273.0: disposizione regolare delle mappe di sistema e pianeta (js/mappa-disegno.js, anello/griglia).
 // In Node non c'è il canvas: le larghezze delle scritte si stimano (0,6 × corpo × lettere), come fa tw() senza DOM.
 import test from 'node:test';
 import assert from 'node:assert/strict';

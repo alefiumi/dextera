@@ -702,7 +702,7 @@ function fitUniverse(){
  return ch;
 }
 /**
- * v0.272.0: come fitUniverse per le mappe di sistema e pianeta in disposizione regolare (dispMappa): misura il riquadro e, se è cambiato,
+ * v0.273.0: come fitUniverse per le mappe di sistema e pianeta in disposizione regolare (dispMappa): misura il riquadro e, se è cambiato,
  * aggiorna sbox e ridisegna l'SVG con disegna() (la vista ricordata resta: con data-fit si parte comunque da tutta in vista).
  * @param {()=>string} disegna restituisce l'SVG della mappa con le misure nuove.
  * @returns {boolean} true se ha ridisegnato. Effetti: setSbox, DOM di #panel.

@@ -21,7 +21,7 @@ import {openAcquisto} from './acquisti.js';
 import {NOMI} from './nomi.js';
 import {MODI,modo as dexModo,setModo as setDexModo} from './dex-voce.js';
 import {dexImg} from './dex.js';
-import {DISP_KEY,dispMappa} from './mappa-disegno.js'; // v0.272.0: disposizione delle mappe di sistema e pianeta
+import {DISP_KEY,dispMappa} from './mappa-disegno.js'; // v0.273.0: disposizione delle mappe di sistema e pianeta
 
 let HOOK={openLogin:()=>{}};
 export const setSetHooks=o=>{HOOK={...HOOK,...o};};
@@ -63,7 +63,7 @@ function accountSec(){
  return sec('acc','👤','Account',body,A.user?'Collegato: '+who:'Senza account');
 }
 /**
- * Riquadro «Aspetto»: sfondo (dextera-theme) e, dalla v0.272.0, disposizione delle mappe di sistema e pianeta (dextera-mappa-disp).
+ * Riquadro «Aspetto»: sfondo (dextera-theme) e, dalla v0.273.0, disposizione delle mappe di sistema e pianeta (dextera-mappa-disp).
  * @returns {string} HTML del riquadro.
  */
 function lookSec(){

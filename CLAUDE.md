@@ -1959,7 +1959,7 @@ Chiesto dall'autore (01/12/2026): pianeti e satelliti troppo piccoli e tutti in 
   bloccato). Nell'app (`scegli()` in `js/dex-battute.js`) vince l'ente, poi la galassia, poi le predefinite, momento per momento; contesto da
   `setContestoBattute` (main.js: galassia aperta ed `enteAttivo()` di `js/enti.js`: ente del dominio o dell'iscritto a cui appartiene la galassia),
   riapplicato in `renderPath()` e all'avvio del tour (`aggiornaContestoBattute()`). Le varianti si leggono anche senza account (come le battute).
-- **Controllo UX e disposizione regolare delle mappe** (v0.272.0, 19/12/2026, chiesto dall'autore: dal telefono i nomi di sistemi e pianeti
+- **Controllo UX e disposizione regolare delle mappe** (v0.273.0, 19/12/2026, chiesto dall'autore: dal telefono i nomi di sistemi e pianeti
   non si leggevano). Rapporto e screenshot in `docs/controllo-ux/rapporto.md`. Proposta: disposizione `regolare` di sistema e pianeta
   (`systemReg`, `planetReg`, `anello` in `js/mappa-disegno.js`): corpi a punti fissi su un'orbita intorno al centro, o griglia centrata quando
   l'anello non sta; il disegno ha le misure del riquadro (`sbox`, `fitMappa` in `js/path.js`, `data-fit` letto da `baseOf()` in `js/mapnav.js`)

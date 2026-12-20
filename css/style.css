@@ -1745,7 +1745,7 @@ body.gpin>nav #tab-path .gdn{display:none}
 .shop .shsez h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:17px}
 .shop .shsotto{margin:0 0 8px;font-size:13px}
 .vcard .vho{margin:10px 0 0;font-weight:700;color:var(--ok)}
-/* ===== v0.272.0 (controllo UX del 19/12/2026, docs/controllo-ux/rapporto.md) =====
+/* ===== v0.273.0 (controllo UX del 19/12/2026, docs/controllo-ux/rapporto.md) =====
    Computer e tablet in orizzontale: la barra in basso è alta 96 px (sul telefono meno) e copriva i tasti dello zoom sotto la mappa:
    la mappa si accorcia di quanto serve perché suggerimento e tasti restino sopra la barra. */
 @media (min-width:900px) and (min-aspect-ratio:5/4){

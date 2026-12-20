@@ -492,6 +492,9 @@ Generato da `ls supabase/migrations/`. Le date nel nome sono l'ordine di applica
 - `20270303100000_dextera_dati_ricordare` (`dr` e `ricordare` in `nodes`; se si riapplica `20270204…`–`20270226…` va rieseguito)
 - `20270303110000_dextera_immagini` (tabella `dextera_immagini`, RLS sulla persona)
 
+**Sicurezza** (da applicare: l'app non cambia, si può applicare quando si vuole)
+- `20270304_classi_docente_interno` (`dextera_classi_docente()` security definer passa in `interno`, in public il ponte security invoker: avviso 0029 del Security Advisor del 20/12/2026; prova `tests/sql/classi-docente.test.mjs`)
+
 (Nei nomi abbreviati qui sopra manca `090000_dextera`: il nome vero è per esempio `20261121090000_dextera_percorso.sql`.)
 
 Quali file sono applicati sul server: `CLAUDE.md` tiene lo stato («applicato dall'autore il …»). TODO / DA VERIFICARE: non c'è una tabella

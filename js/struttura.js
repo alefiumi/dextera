@@ -107,7 +107,7 @@ export function applica(mappa,PERC,righe,{quiz=false,Q=null,casi=null,cat=null}=
    const q={sat:st.par.id,p:st.n.n};for(const k of ['d','o','x','c','s','u'])if(d[k]!=null)q[k]=JSON.parse(JSON.stringify(d[k]));
    // tabella, trappola, tipo e ordine fisso (LUISS, ABA): dalla riga se li ha (v0.253.0, null = tolto), altrimenti quelli del quesito dei file;
    // l'ordine fisso vale solo se le opzioni sono ancora quante erano
-   // v0.273.0: anche «dr» (dato da ricordare: nome, data, sigla, formula, elenco; null = tolto)
+   // v0.275.0: anche «dr» (dato da ricordare: nome, data, sigla, formula, elenco; null = tolto)
    const old=Q[r.id]||{};for(const k of ['tb','t','ty','f','dr']){const v=k in d?d[k]:old[k];if(v!=null)q[k]=JSON.parse(JSON.stringify(v));}
    if(q.f&&!(Array.isArray(q.f)&&q.f.length===(q.o||[]).length))delete q.f;
    Q[r.id]=q;if(!gia)st.n.strutture.push(r.id);

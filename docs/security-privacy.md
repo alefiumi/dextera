@@ -189,7 +189,7 @@ Valutazione:
 
 ## 9. Dati personali e minori
 
-- **Immagini per ricordare** (v0.274.0): testo personale in `dextera_immagini`, RLS solo sulla persona (nessuno staff, nemmeno i
+- **Immagini per ricordare** (v0.276.0): testo personale in `dextera_immagini`, RLS solo sulla persona (nessuno staff, nemmeno i
   super amministratori dall'app); il testo non entra mai nel registro delle risposte (`dextera_eventi`, leggibile dallo staff dell'ente):
   lì va solo «scritta / modificata / cancellata». In «Scarica i miei dati» e cancellato con l'account. Informativa del 19/12/2026.
 

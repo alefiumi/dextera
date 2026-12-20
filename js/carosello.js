@@ -15,7 +15,7 @@
 import {traccia} from './eventi.js';
 import {esc,md} from './studia-testo.js';
 import {tipoD,sondHtml,risultatoS,MAX_APERTA} from './sondaggio.js'; // v0.241.0: Likert e aperte
-import {autoHtml} from './mente.js'; // v0.272.0: «Ricostruisci a mente»
+import {autoHtml} from './mente.js'; // v0.274.0: «Ricostruisci a mente»
 
 let dlg=null,cur=null,opener=null;
 const nTot=()=>cur.sl.length+1; // le schede (con video e domande) più la chiusura
@@ -24,7 +24,7 @@ const MIS={piccolo:1,grande:1};
 /* opt: {titolo (nome del satellite), kick, schede:[{titolo,testo,lunga,misura}] (misura: 'piccolo' | 'medio' | 'grande', v0.230.0), nota (es. «da verificare»), registrazione:{testo, url, nota},
    avvio:{testo, ok, nota} (pulsante finale), onAvvio(), fine() (arrivati in fondo, una volta), close(),
    v0.231.0: video(scheda) → stato del video, risposta(scheda, giusta) → XP dati (numero),
-   v0.272.0: mente (true = «Ricostruisci a mente»: di ogni scheda di testo prima solo il titolo, «Mostra la scheda», poi «Ci eri riuscito?»),
+   v0.274.0: mente (true = «Ricostruisci a mente»: di ogni scheda di testo prima solo il titolo, «Mostra la scheda», poi «Ci eri riuscito?»),
    autoval(scheda, n, esito) → chiamata alla prima autovalutazione di ogni scheda (n da 1; esito 'si' | 'parte' | 'no'; niente XP) } */
 // le schede da mostrare: dopo ogni video sbloccato con la domanda, la scheda della domanda (opzioni mescolate una volta)
 function slides(opt){
@@ -157,7 +157,7 @@ function onUp(e){
  else if(d.mv||Math.abs(dy)>10){skipClick=true;setTimeout(()=>{skipClick=false;},400);}
 }
 
-/* ---------- v0.272.0: «Ricostruisci a mente» ---------- */
+/* ---------- v0.274.0: «Ricostruisci a mente» ---------- */
 // mostra il testo della scheda dopo il tentativo a mente (il tempo passato a mente va nel registro con l'autovalutazione)
 function mostra(){const x=cur.sl[cur.i];if(!x||x.k!=='testo'||x.mv)return;x.mv=true;x.tm=Date.now()-(cur.t0||Date.now());
  const v=dlg.querySelector('.carv');v.innerHTML=slideHtml(cur.i);v.querySelector('.carb')?.setAttribute('tabindex','-1');v.querySelector('.carb')?.focus({preventScroll:true});}

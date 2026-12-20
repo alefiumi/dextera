@@ -1,4 +1,4 @@
-/* v0.272.0 «Capire prima di memorizzare», fase 1 (docs/capire-memorizzare/piano.md): «Prova a ricostruirlo a mente».
+/* v0.274.0 «Capire prima di memorizzare», fase 1 (docs/capire-memorizzare/piano.md): «Prova a ricostruirlo a mente».
    Prima di mostrare le risposte di un quesito o il testo di una scheda l'app chiede di provare a ricordare; dopo la soluzione lo studente
    dice da sé se ci era riuscito (Sì · In parte · No). La conferma non dà XP, non cambia la maestria né il ripasso: resta solo l'ultima
    autovalutazione per voce sul dispositivo (S.mente) e ogni conferma va nel registro (eventi.js). Senza dipendenze dal DOM né dall'app,

@@ -283,7 +283,7 @@ Approfondimento: `docs/multi-tenancy-domains.md`.
 | `dextera_reel` | reel verticali (tratto di YouTube, domanda, visto) | `id` | → `auth.users` | funzioni (`dextera_reel(galassia)` anche anon, sblocco sul server) | `20270213090000_dextera_reel.sql` |
 | `dextera_reel_conf` | reel accesi per galassia | `galassia` | → `auth.users` | funzioni | idem |
 
-**Capire prima di memorizzare** (v0.273.0–v0.274.0): `dr` dei quesiti (ambito `domande`) e `ricordare` del passo sono campi di `nodes`
+**Capire prima di memorizzare** (v0.275.0–v0.276.0): `dr` dei quesiti (ambito `domande`) e `ricordare` del passo sono campi di `nodes`
 (`20270303100000_dextera_dati_ricordare.sql`, controllo `private.dato_ricordare_ok`). L'immagine dello studente è in `dextera_immagini`:
 
 | Tabella | Scopo | Chiave | Relazioni | Chi legge/scrive | File |

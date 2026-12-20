@@ -25,7 +25,7 @@ import {graficoSvg,paramVal} from './grafici.js';
 import {lavagna,lavagnaNodo} from './lavagna.js';
 import {largo} from './stimolo.js';
 import {chiediMente,segnaMente,autoHtml} from './mente.js';
-import {immagine,scriviImmagine,IMM_MAX} from './immagini.js'; // v0.274.0
+import {immagine,scriviImmagine,IMM_MAX} from './immagini.js'; // v0.276.0
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let onExit=()=>{};export const setLessonExit=f=>{onExit=f;};
@@ -509,7 +509,7 @@ function renderLesson0(){
   const t=pickType(L,slot);
   if(t==='pres'){const k=P.key(slot.sid,slot.ps.aspetto);L.pres.add(k);L.presAt[k]=L.qn;L.cur={slotI:L.si,slot,t:'pres'};}
   else{L.cur={slotI:L.si,slot,t,t0:Date.now(),opts:t==='scelta'?options(slot):null,right:P.isQ(slot.sid)?'0':conn(slot)?goodBones(mu(slot.sid),slot.role)[0]:slot.sid};
-   // v0.272.0 (capire prima di memorizzare, fase 1): prima le risposte nascoste, si prova a ricostruire a mente (mente.js)
+   // v0.274.0 (capire prima di memorizzare, fase 1): prima le risposte nascoste, si prova a ricostruire a mente (mente.js)
    if(chiediMente({kind:L.kind,tipo:t,quesito:P.isQ(slot.sid),maestria:P.mastery(P.key(slot.sid,slot.ps.aspetto)),tempo:timed(L,L.cur),pacchetto:!!(L.pk||L.leggi),R:P.R()}))L.cur.mente=1;}
  }
  const q=L.cur;
@@ -519,7 +519,7 @@ function renderLesson0(){
  if(timed(L,q)){if(!q.end)q.end=Date.now()+secs(q)*1000;else if(Date.now()>=q.end)return timeout(L,q);}
  const body=prompt(q);
  let ans='';
- if(q.mente===1){ // v0.272.0: la domanda senza le risposte, poi «Mostra le risposte»
+ if(q.mente===1){ // v0.274.0: la domanda senza le risposte, poi «Mostra le risposte»
   $('panel').innerHTML=headHtml(L)+`<div class="q qz" id="lq" tabindex="-1"><small>${title(L)}</small><br>🧠 <b>Prova a ricostruire la risposta a mente</b>, prima di vedere le opzioni.<div class="qq">${qBody(P.qz(q.slot.sid))}</div>${pkImg(P.qz(q.slot.sid).pk)}</div>
    <p class="mut">Dilla a te stesso, o scrivila su un foglio: poi guarda le risposte e scegli.</p><button class="btn" data-l="mshow">Mostra le risposte</button>`+foot(q.slot);
   return focusQ();
@@ -645,8 +645,8 @@ function feedback(L,q){
 }
 
 /**
- * v0.273.0 (capire prima di memorizzare, fase 2): sotto la soluzione di un «dato da ricordare» (P.datoDaRicordare) ricorda che lì serve
- * la memoria e non la logica. v0.274.0 (fase 3): con l'immagine dello studente (immagini.js): «Scrivi la tua immagine», poi la si vede,
+ * v0.275.0 (capire prima di memorizzare, fase 2): sotto la soluzione di un «dato da ricordare» (P.datoDaRicordare) ricorda che lì serve
+ * la memoria e non la logica. v0.276.0 (fase 3): con l'immagine dello studente (immagini.js): «Scrivi la tua immagine», poi la si vede,
  * si modifica o si cancella; nel ripasso, dopo una risposta sbagliata, l'immagine torna davanti con l'invito a renderla più assurda e vivida.
  * Nessun effetto qui (le azioni sono in immClick).
  * @param {Object} L lezione. @param {Object} q domanda risposta (q.imEd: modulo aperto).
@@ -668,7 +668,7 @@ function drHtml(L,q){
  return `<div class="drbox${rinf?' rinf':''}"><p><b>🧩 Dato da ricordare</b> · ${esc(P.DR_TIPI[t])}: qui non c'è una logica da capire, serve la memoria. Un'immagine assurda e vivida, legata al significato, aiuta a fissarlo.</p>${corpo}</div>`;
 }
 /**
- * v0.274.0: azioni sull'immagine dello studente nella soluzione. Effetti: S.imm (scriviImmagine) e save(); un evento del registro
+ * v0.276.0: azioni sull'immagine dello studente nella soluzione. Effetti: S.imm (scriviImmagine) e save(); un evento del registro
  * senza il testo (attività «immagine»: il testo è personale); ridisegna la soluzione. Nessun XP.
  * @param {Object} L lezione. @param {Object} q domanda risposta. @param {string} a imed | imsave | imcancel | imdel.
  */
@@ -697,7 +697,7 @@ function rivedi(L,id){
 }
 
 /**
- * v0.272.0: autovalutazione dopo un quesito con il passo a mente. Effetti: S.mente (segnaMente) e save(), evento del registro (attività
+ * v0.274.0: autovalutazione dopo un quesito con il passo a mente. Effetti: S.mente (segnaMente) e save(), evento del registro (attività
  * «mente», verbo «risposto»), ridisegna la soluzione con il pulsante premuto. Nessun XP, maestria e ripasso invariati.
  * @param {Object} L lezione aperta. @param {Object} q domanda già risposta con q.mente. @param {string} k 'si' | 'parte' | 'no'.
  */

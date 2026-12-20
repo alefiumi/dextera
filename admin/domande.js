@@ -149,7 +149,7 @@ export function dqInput(t){
  if(['ford','tbon','vfg','dron'].includes(t.name)){const n=t.name;redraw(true);setTimeout(()=>document.querySelector(`#sxform [name=${n}]`)?.focus(),0);return true;}
  const p=document.getElementById('dqprev');if(p)p.innerHTML=anteprima(E);return true;
 }
-/* ---------- v0.273.0: dato da ricordare (capire prima di memorizzare, fase 2; file 20270303100000_dextera_dati_ricordare.sql) ----------
+/* ---------- v0.275.0: dato da ricordare (capire prima di memorizzare, fase 2; file 20270303100000_dextera_dati_ricordare.sql) ----------
    Un quesito senza una logica da capire (un nome, una data, una sigla, una formula, un elenco): nell'app la soluzione lo dice e lo
    studente può scrivere la sua immagine per ricordarlo. Vale in ogni corso. */
 export const DR=[['nome','Un nome'],['data','Una data'],['sigla','Una sigla'],['formula','Una formula'],['elenco','Un elenco']];
@@ -234,7 +234,7 @@ export function dqLeggi(form){
   if(el.ford){if(el.ford.checked){const pos=raw.map((t,i)=>t?{i,p:Number(v('pos'+i))||i+1}:null).filter(Boolean),idx=new Map(raw.map((t,i)=>[i,raw.slice(0,i).filter(Boolean).length]));
     f.f=pos.sort((a,b)=>a.p-b.p||a.i-b.i).map(x=>idx.get(x.i));}else f.f=null;}}
  if(el.ty){f.ty=v('ty')||null;f.t=v('t')||null;}
- if(el.dron)f.dr=el.dron.checked?(DR.some(d=>d[0]===v('drt'))?v('drt'):f.dr&&DR.some(d=>d[0]===f.dr)?f.dr:'nome'):null; // v0.273.0
+ if(el.dron)f.dr=el.dron.checked?(DR.some(d=>d[0]===v('drt'))?v('drt'):f.dr&&DR.some(d=>d[0]===f.dr)?f.dr:'nome'):null; // v0.275.0
  if(el.tbon){if(!el.tbon.checked)f.tb=null;else{const ls=String(el.tbd?.value??tbTesto(f.tb)).split('\n').map(l=>l.split('|').map(c=>c.trim())).filter(r=>r.some(Boolean));
    const col=ls[0]||['Voce','Valore'],n=col.length;f.tb={...(v('tbt')?{titolo:v('tbt')}:{}),colonne:col,righe:(ls.slice(1).length?ls.slice(1):[col.map(()=>'')]).map(r=>{const x=r.slice(0,n);while(x.length<n)x.push('');return x;})};}}
  // risposte scritte: un numero resta numero (confronto con la tolleranza), ma se nei file era scritto come testo resta testo
@@ -311,7 +311,7 @@ export async function dqSubmit(form){
   const fq=F.Q?.[id]||F.QD?.[id];
   // v0.253.0: tabella, trappola, tipo e ordine fisso; null = tolto (solo se il quesito dei file l'aveva)
   if(stileTest(c))for(const k of ['tb','t','ty','f']){if(f[k]!=null)dati[k]=f[k];else if(f[k]===null&&fq?.[k]!=null)dati[k]=null;}
-  // v0.273.0: dato da ricordare in ogni corso; null = tolto (solo se il quesito dei file l'aveva)
+  // v0.275.0: dato da ricordare in ogni corso; null = tolto (solo se il quesito dei file l'aveva)
   if(f.dr)dati.dr=f.dr;else if(f.dr===null&&fq?.dr!=null)dati.dr=null;
   if(dati.tb&&(!dati.tb.colonne.some(Boolean)||!dati.tb.righe.length))return bad(form,'tbd','La tabella vuole l\'intestazione e almeno una riga.');
   if(fq){const o={passo:fq.sat+'.'+fq.p,d:fq.d,o:fq.o,x:fq.x};for(const k of ['c','s','u','tb','t','ty','f','dr'])if(fq[k]!=null)o[k]=fq[k];const dd={...dati};for(const k in dd)if(dd[k]===null)delete dd[k];if(canon(o)===canon(dd))return same('domande',id);}
@@ -323,7 +323,7 @@ export async function dqSubmit(form){
  delete row.prima;
  H.say('Salvo…');
  const {error}=await rpcN('dextera_admin_nodo_salva',row);
- if(error&&/campo non ammesso|dextera_nodo_campo/.test((error.message||'')+' '+(error.hint||''))&&'dr' in row.p_dati){H.status('Sul server manca il file supabase/migrations/20270303100000_dextera_dati_ricordare.sql (v0.273.0): senza, «dato da ricordare» non si salva. Chiedi di applicarlo.',true);return;}
+ if(error&&/campo non ammesso|dextera_nodo_campo/.test((error.message||'')+' '+(error.hint||''))&&'dr' in row.p_dati){H.status('Sul server manca il file supabase/migrations/20270303100000_dextera_dati_ricordare.sql (v0.275.0): senza, «dato da ricordare» non si salva. Chiedi di applicarlo.',true);return;}
  if(error){H.status(/campo non ammesso|dextera_nodo_campo/.test((error.message||'')+' '+(error.hint||''))&&['tb','t','ty','f'].some(k=>k in row.p_dati)?'Sul server manca il file supabase/migrations/20270225090000_dextera_quesiti_campi.sql (v0.253.0): senza, tabella, trappola, tipo e ordine fisso non si salvano. Chiedi di applicarlo.':errS(error),true);return;}
  X.edit=null;await loadStruttura();H.say('Salvato nella bozza: ricordati di pubblicare.');
  document.querySelector(`[data-a="${row.p_ambito==='casi'?'sxdcedit':'sxdqedit'}"][data-id="${CSS.escape(row.p_id)}"]`)?.focus();

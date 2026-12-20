@@ -1,4 +1,4 @@
--- Dextera v0.273.0 – «Capire prima di memorizzare», fase 2 (docs/capire-memorizzare/piano.md): voci «dato da ricordare».
+-- Dextera v0.275.0 – «Capire prima di memorizzare», fase 2 (docs/capire-memorizzare/piano.md): voci «dato da ricordare».
 -- Dal gestionale si segna un quesito, o le strutture di un passo dell'anatomia, come dato senza una logica da capire (nome, data, sigla,
 -- formula, elenco): lì l'app ricorda che serve la memoria e (fase 3) lo studente può scrivere la sua immagine.
 -- 1. private.nodo_campi: copia di 20270226090000_dextera_satellite_attivita.sql con «dr» nei quesiti (ambito domande) e «ricordare» nel passo.
@@ -6,7 +6,7 @@
 -- Chi può chiamarle: nessuno direttamente (funzioni di private usate da dextera_admin_nodo_salva e dalle funzioni dell'ente e del corso,
 -- che fanno già i loro controlli di permesso). Tabelle scritte: nessuna (solo controlli). Hint d'errore: dextera_dato_ricordare.
 -- Se si riapplica 20270204…, 20270209…, 20270211…, 20270221…, 20270225… o 20270226… va rieseguito questo. Da applicare dopo la
--- pubblicazione dell'app 0.273.0 (le app di prima ignorano i campi nuovi). Si può rieseguire.
+-- pubblicazione dell'app 0.275.0 (le app di prima ignorano i campi nuovi). Si può rieseguire.
 begin;
 
 create or replace function private.nodo_campi(p_ambito text, p_tipo text) returns text[]
@@ -47,13 +47,13 @@ revoke all on function private.dato_ricordare_ok(text, jsonb) from public, anon,
 do $$
 declare d text;
   mq text := '    -- (coalesce: un campo che manca dà null';
-  cq text := '    -- v0.273.0: quesito «dato da ricordare» (capire prima di memorizzare)
+  cq text := '    -- v0.275.0: quesito «dato da ricordare» (capire prima di memorizzare)
     if not coalesce(p_tolto, false) and not private.dato_ricordare_ok(''dr'', p_dati -> ''dr'') then
       raise exception ''tipo di dato da ricordare non valido'' using errcode = ''P0001'', hint = ''dextera_dato_ricordare'';
     end if;
 ';
   mp text := '    if k = ''strutture'' and not';
-  cp text := '    -- v0.273.0: strutture del passo che sono dati da ricordare
+  cp text := '    -- v0.275.0: strutture del passo che sono dati da ricordare
     if k = ''ricordare'' and not private.dato_ricordare_ok(''ricordare'', v) then
       raise exception ''dati da ricordare del passo non validi'' using errcode = ''P0001'', hint = ''dextera_dato_ricordare'';
     end if;

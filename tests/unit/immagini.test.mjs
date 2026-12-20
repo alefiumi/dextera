@@ -1,4 +1,4 @@
-// v0.274.0 «Capire prima di memorizzare», fase 3: immagine dello studente sul dispositivo e sincronizzazione (js/immagini.js)
+// v0.276.0 «Capire prima di memorizzare», fase 3: immagine dello studente sul dispositivo e sincronizzazione (js/immagini.js)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {immagine,scriviImmagine,unisciImmagini,syncImmagini,IMM_MAX} from '../../js/immagini.js';

@@ -1,4 +1,4 @@
-// v0.272.0 «Capire prima di memorizzare», fase 1: quando si chiede di ricostruire a mente e come si salva l'autovalutazione (js/mente.js)
+// v0.274.0 «Capire prima di memorizzare», fase 1: quando si chiede di ricostruire a mente e come si salva l'autovalutazione (js/mente.js)
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {chiediMente,segnaMente,interruttori,autoHtml,ESITI,MENTE_MAX} from '../../js/mente.js';

@@ -8,7 +8,7 @@ Regole che valgono per tutte le fasi: XP e serie solo dalle risposte giuste; la 
 maestria; tutto si spegne e si regola dal gestionale; offline-first; mai il nome «P.A.V.» (si dice «immagini assurde»); RLS su ogni
 tabella; SQL applicato dall'autore dopo la pubblicazione, con l'app che funziona prima e dopo.
 
-## Fase 1 · «Prova a ricostruirlo a mente» (v0.272.0, niente SQL)
+## Fase 1 · «Prova a ricostruirlo a mente» (v0.274.0, niente SQL)
 
 Dove si chiede di ricostruire a mente e poi si conferma da sé:
 
@@ -27,7 +27,7 @@ registro (`traccia`, verbo `risposto`, attività `mente`, `risultato.autovalutaz
 (`ripasso`, `lezioni`, `schede`: 1 acceso, 0 spento), modificabili da «Regole e badge». Prove: `tests/unit/mente.test.mjs` (regola di
 quando si chiede), browser a 375×812 e 1280×800.
 
-## Fase 2 · Voci «dato da ricordare» (v0.273.0, SQL `20270303100000_dextera_dati_ricordare.sql`)
+## Fase 2 · Voci «dato da ricordare» (v0.275.0, SQL `20270303100000_dextera_dati_ricordare.sql`)
 
 - Quesiti e domande: campo `dr` (`nome`, `data`, `sigla`, `formula`, `elenco`; assente = non è un dato da ricordare). Gestionale:
   nell'editor dei quesiti «È un dato da ricordare (senza una logica da capire)» con il tipo. File: `dato` nella voce di `testi/` →
@@ -39,7 +39,7 @@ quando si chiede), browser a 375×812 e 1280×800.
 - SQL: `private.nodo_campi` con `dr` (domande) e `ricordare` (passo), controllo `private.dato_ricordare_ok` dentro
   `private.nodo_valido`. Senza il file il gestionale dice quale file manca.
 
-## Fase 3 · Immagine dello studente (v0.274.0, SQL `20270303110000_dextera_immagini.sql`)
+## Fase 3 · Immagine dello studente (v0.276.0, SQL `20270303110000_dextera_immagini.sql`)
 
 - Tabella `dextera_immagini` (`user_id`, `voce` = chiave della maestria, `testo` ≤ 500, `aggiornata_il`), RLS: si legge, si scrive e si
   cancella solo la propria riga; si cancella con l'account (`on delete cascade`).

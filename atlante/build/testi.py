@@ -528,7 +528,7 @@ def quiz(cid, tipi, id_re, qid, nomi, label, nopt=(5,), extra=None, piu=None, co
     print(label + ':', len(Q), 'quesiti in', len(passi), 'satelliti')
     return scrivi_versionato(os.path.join(ROOT, 'content', co['quiz']), {'quesiti': Q, 'passi': passi, **(extra or {})})
 
-DATO_TIPI = ('nome', 'data', 'sigla', 'formula', 'elenco')  # v0.273.0: «dato da ricordare» di un quesito (campo dato → dr)
+DATO_TIPI = ('nome', 'data', 'sigla', 'formula', 'elenco')  # v0.275.0: «dato da ricordare» di un quesito (campo dato → dr)
 
 def domande():
     """content/domande.json: domande scritte nel gestionale per i passi dell'anatomia (testi/domande.json, riportate da importa_struttura.py).

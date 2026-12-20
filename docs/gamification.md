@@ -108,7 +108,7 @@ Sezione «ripasso a intervalli» di `js/percorso.js`, numeri in `regole.json →
 - **Ripasso del giorno** (`daily()`): scelto una volta al giorno, al massimo `al_giorno` = 10, le più in ritardo prima; «Altre 10» (`altre`).
 - Sul server: `review_items` (vince il ripasso più recente, trigger).
 
-### 6.1 Capire prima di memorizzare (v0.272.0–v0.274.0, [piano](capire-memorizzare/piano.md))
+### 6.1 Capire prima di memorizzare (v0.274.0–v0.276.0, [piano](capire-memorizzare/piano.md))
 
 - **«Prova a ricostruirlo a mente»** (`js/mente.js`, `chiediMente()`): prima di un quesito mostrato a scelta l'app nasconde le risposte
   («Mostra le risposte»). Vale nel ripasso (sempre) e in lezione, quiz e Palestra con padronanza ≥ 1; mai a tempo (passo dei quesiti

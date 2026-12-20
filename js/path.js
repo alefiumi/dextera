@@ -26,7 +26,7 @@ import {wireMap,zoomBar,forgetMap} from './mapnav.js';
 import {usaFonte,sym,symIcon,lines,svgText,planetBody,glowTxt,sun,shortTxt,hash,rnd,onEll,ell,galaxy,moons,WIDEQ,wide,mapFocus,ubox,setUbox,universeSvg,systemSvg,planetSvg,sbox,setSbox,dispMappa} from './mappa-disegno.js'; // v0.242.0: disegno della mappa in comune con il gestionale
 import {pkGet} from './pacchetti.js'; // v0.254.0: blocco «🎮 Attività» del satellite
 import {openCarosello} from './carosello.js'; // v0.229.0: «Leggi e guarda» a schede
-import {interruttori,segnaMente} from './mente.js'; // v0.272.0: «Ricostruisci a mente»
+import {interruttori,segnaMente} from './mente.js'; // v0.274.0: «Ricostruisci a mente»
 import {videoInfo,refreshVideo,videoFresco} from './video.js'; // v0.231.0: video delle schede (id di YouTube dal server)
 import {reelInfo,refreshReel,reelFresco,openReel,setReelChange} from './reel.js'; // v0.232.0: reel verticali della galassia
 
@@ -460,7 +460,7 @@ const leggiHtml=sat=>{const L=sat.leggi;if(!L||!(L.sezioni||[]).length)return ''
  * Apre il carosello «Leggi e guarda» del satellite (openCarosello). Con schede video rilegge prima i video dal server (al massimo 2 s).
  * Arrivati in fondo segna S.visti[sat.id] = {g, t} e salva (va al server con la sincronizzazione); «Inizia il passo 1» apre la lezione.
  * Alla chiusura ridisegna il Percorso e rimette il fuoco sul pulsante.
- * v0.272.0: con mente=true il carosello chiede di ricostruire a mente ogni scheda di testo; l'autovalutazione va in S.mente
+ * v0.274.0: con mente=true il carosello chiede di ricostruire a mente ogni scheda di testo; l'autovalutazione va in S.mente
  * («<satellite>#<n>», segnaMente di mente.js) e nel registro; niente XP né maestria.
  * @param {Object} sat satellite.
  * @param {{mente?:boolean}} [o] mente: «Ricostruisci a mente».
@@ -479,7 +479,7 @@ async function apriLeggi(sat,{mente=false}={}){
  else if(L.registrazione)reg={testo:L.registrazione,url:null,nota:'Arriva dopo la lezione dal vivo.'};
  const ps=P.passi(sat)[0],okP=!!ps&&P.stepOpen(sat,ps)&&!P.passoCal(sat,ps)&&ps.tipo!=='progetto'&&P.usable(ps).length>0;
  const avvio=ps?{ok:okP,testo:`${P.stepDone(ps)?'Ripeti':'Inizia'} il passo 1: ${ps.nome}`,nota:P.passoCal(sat,ps)?`Il passo 1 si apre ${P.quandoApre(P.passoCal(sat,ps),sat)}.`:'Il passo 1 non è ancora disponibile.'}:null;
- // v0.272.0: «Ricostruisci a mente» (solo con il satellite già letto): autovalutazione in S.mente «<satellite>#<n>», niente XP
+ // v0.274.0: «Ricostruisci a mente» (solo con il satellite già letto): autovalutazione in S.mente «<satellite>#<n>», niente XP
  openCarosello({titolo:sat.nome,sat:sat.id,schede:L.sezioni,nota:'da verificare',registrazione:reg,avvio,video:statoVideo,risposta:rispostaVideo,
   ...(mente?{mente:true,kick:'🧠 Ricostruisci a mente',autoval:(z,n,k)=>{if(segnaMente(S,sat.id+'#'+n,k))save();}}:{}),
   fine:()=>{S.visti=S.visti||{};if(!S.visti[sat.id]){S.visti[sat.id]={g:P.percorsoId(),t:new Date().toISOString()};save();}},

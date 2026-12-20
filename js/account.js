@@ -2,7 +2,7 @@
    Con l'account i progressi locali si uniscono a quelli del server (si tiene il valore più alto) e le partite finite
    partono dalla coda locale (state.queue) quando c'è rete. La libreria si carica solo se serve.
    L'accesso si fa nella schermata di avvio (gate.js); qui ci sono le funzioni e il riquadro Account del profilo. */
-import {syncImmagini} from './immagini.js'; // v0.274.0: immagini per i dati da ricordare
+import {syncImmagini} from './immagini.js'; // v0.276.0: immagini per i dati da ricordare
 import {inviaEventi} from './eventi.js';
 import {S,save,head,onSave,queue,resetLocal} from './state.js';
 import {toast,notify} from './util.js';
@@ -345,7 +345,7 @@ export async function myData(){
   const isc=await sb.rpc('dextera_mie_iscrizioni'); // iscrizioni, rate e ricevute (senza il file: errore, campo vuoto)
   const ac=await sb.from('answer_counts').select('item_id,errori,giuste,aggiornato_il').eq('user_id',uid).limit(20000); // v0.214.0: risposte per voce (senza il file: errore, campo vuoto)
   const vi=await sb.from('dextera_visti').select('galassia,satellite,quando').eq('user_id',uid).order('quando'); // v0.234.0: «Leggi e guarda» visti (senza il file: errore, campo vuoto)
-  const im=await sb.from('dextera_immagini').select('voce,testo,aggiornata_il').eq('user_id',uid).order('voce'); // v0.274.0: immagini per i dati da ricordare (senza il file: errore, campo vuoto)
+  const im=await sb.from('dextera_immagini').select('voce,testo,aggiornata_il').eq('user_id',uid).order('voce'); // v0.276.0: immagini per i dati da ricordare (senza il file: errore, campo vuoto)
   // v0.237.0: registro delle risposte e delle azioni (a pagine da 1000; senza il file: errore, campo vuoto)
   const ev=await (async()=>{const out=[];for(let a=0;a<100000;a+=1000){const r=await sb.from('dextera_eventi').select('id,quando,sessione,verbo,attivita,oggetto,ente,galassia,corso,satellite,passo,risultato,contesto,app').eq('user_id',uid).order('quando').range(a,a+999);
    if(r.error)return out.length?{data:out}:{error:r.error};out.push(...(r.data||[]));if(!r.data||r.data.length<1000)break;}return {data:out};})();
@@ -542,7 +542,7 @@ export async function sync(full){
   try{await syncRisposte(sb,uid,full);}catch(e){}
   // v0.234.0 (Corso Standard ABA fase 10): «Leggi e guarda» visti (S.visti) ↔ dextera_visti; senza il file SQL restano qui, senza avvisi
   try{await syncVisti(sb,uid,full);}catch(e){}
-  // v0.274.0 (capire prima di memorizzare, fase 3): immagini per i dati da ricordare (S.imm) ↔ dextera_immagini; senza il file SQL
+  // v0.276.0 (capire prima di memorizzare, fase 3): immagini per i dati da ricordare (S.imm) ↔ dextera_immagini; senza il file SQL
   // restano su questo dispositivo, senza avvisi. Solo dell'utente (RLS): non vanno nel registro delle risposte.
   try{if(await syncImmagini(sb,uid,S,full))try{localStorage.setItem('dextera-v1',JSON.stringify(S));}catch(e){}}catch(e){}
   // v0.237.0: registro delle risposte e delle azioni (eventi.js) → dextera_eventi; senza il file SQL la coda resta qui (fino a 2000)

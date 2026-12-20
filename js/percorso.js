@@ -210,7 +210,7 @@ export const isTor=sid=>/^[cp]\./.test(String(sid));
 // Una sola maestria per quesito: la chiave è l'id stesso.
 export const isQ=sid=>String(sid).startsWith('q.');
 export const qz=sid=>app.UCBM?.[sid]||null;
-/** Tipi di «dato da ricordare» (v0.273.0, capire prima di memorizzare): nome, data, sigla, formula, elenco. */
+/** Tipi di «dato da ricordare» (v0.275.0, capire prima di memorizzare): nome, data, sigla, formula, elenco. */
 export const DR_TIPI={nome:'un nome',data:'una data',sigla:'una sigla',formula:'una formula',elenco:'un elenco'};
 /**
  * Dice se una voce è un «dato da ricordare» (senza una logica da capire): un quesito con il campo dr, oppure una struttura di un passo

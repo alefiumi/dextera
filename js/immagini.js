@@ -1,4 +1,4 @@
-/* v0.274.0 «Capire prima di memorizzare», fase 3 (docs/capire-memorizzare/piano.md): l'immagine dello studente per un «dato da ricordare».
+/* v0.276.0 «Capire prima di memorizzare», fase 3 (docs/capire-memorizzare/piano.md): l'immagine dello studente per un «dato da ricordare».
    Testo personale (al massimo 500 caratteri) legato alla voce (id del quesito o della struttura). Sta sul dispositivo in S.imm
    {voce: {t: testo ('' = cancellata, da togliere anche dal server), at: ISO della modifica, s: 1 se già sul server}}, così funziona offline,
    e va nella tabella dextera_immagini con la sincronizzazione (account.js → syncImmagini). La vede solo lo studente (RLS sul suo user_id);

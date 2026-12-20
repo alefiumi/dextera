@@ -1,4 +1,4 @@
--- Dextera v0.274.0 – «Capire prima di memorizzare», fase 3 (docs/capire-memorizzare/piano.md): immagine dello studente.
+-- Dextera v0.276.0 – «Capire prima di memorizzare», fase 3 (docs/capire-memorizzare/piano.md): immagine dello studente.
 -- Sulle voci «dato da ricordare» (fase 2) lo studente scrive la sua immagine per ricordarle; nel ripasso, quando sbaglia, gli torna davanti
 -- con l'invito a renderla più assurda e vivida. È un testo personale:
 --   - la vede solo lui: RLS sul suo user_id (lettura, scrittura, modifica e cancellazione solo delle proprie righe; nessuno staff la legge);
@@ -7,7 +7,7 @@
 -- Tabella dextera_immagini (persona, voce = chiave della maestria, testo ≤ 500 caratteri, aggiornata_il). Trigger private.immagini_controllo:
 -- testo ripulito (spazi in testa e in coda), vuoto rifiutato (per toglierla si cancella la riga), data nel futuro → adesso, al massimo
 -- 3000 immagini a persona (hint dextera_troppe). Nessuna funzione security definer chiamabile dall'app.
--- Da applicare dopo la pubblicazione dell'app 0.274.0 (senza il file l'app tiene le immagini solo sul dispositivo). Si può rieseguire.
+-- Da applicare dopo la pubblicazione dell'app 0.276.0 (senza il file l'app tiene le immagini solo sul dispositivo). Si può rieseguire.
 begin;
 
 create table if not exists public.dextera_immagini (

@@ -17,7 +17,7 @@ assurde e vivide, il codice dei numeri, le liste e il ripasso a intervalli.
 
 Come funziona:
 - **10 satelliti in 3 pianeti**, gli stessi contenuti del corso con docente. Un satellite si apre quando finisci quello prima.
-- **Un video breve per satellite** (3–8 minuti): il docente costruisce davvero un'immagine o una scena, ragionando ad alta voce.
+- **Un video breve per satellite** (3–8 minuti): si costruisce davvero un'immagine o una scena, ragionando ad alta voce.
 - **Esempi svolti ed esercizi** in cui l'aiuto cala fino a sparire, e per immagini e scene una lista di controllo per verificare la tua.
 - **«Ricostruisci a mente»**: provi a ricordare prima di guardare, e dici tu se ci eri riuscito.
 - **Dati da ricordare**: dove non c'è una logica da capire, scrivi la tua immagine e la ritrovi nei ripassi.
@@ -32,4 +32,10 @@ Dextera non è prodotta né approvata da LUISS.
 ## Da decidere (ABA / autore)
 - Canale del tutor e tempo di risposta promesso (vanno nell'offerta, non nell'app).
 - Prezzo e rate (si mettono nel gestionale, non in questo testo).
-- Chi gira i 10 video e quando: finché non ci sono, l'offerta non va messa in vendita (i satelliti mostrerebbero il segnaposto del video).
+- ~~Chi gira i 10 video~~ (deciso dall'autore il 20/12/2026): **per ora video fatti con l'AI**, poi sostituiti da video girati con i
+  docenti. Si caricano sul canale YouTube che l'autore ha già (consigliato «non in elenco») e si collegano ai satelliti dal gestionale come gli altri
+  video (l'id di YouTube resta sul server e si vede solo con l'accesso). Finché i 10 video non sono collegati, l'offerta non va messa in
+  vendita (i satelliti mostrerebbero «Il video non è ancora disponibile»).
+- Video fatti con l'AI: va detto chiaramente, nel video e nella descrizione dell'offerta (proposta di frase: «I video di questo livello
+  sono realizzati con l'intelligenza artificiale e verranno sostituiti da video dei docenti.»). Voce e volti non devono imitare persone
+  reali; i contenuti seguono i testi del Livello 1.

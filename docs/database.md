@@ -488,7 +488,7 @@ Generato da `ls supabase/migrations/`. Le date nel nome sono l'ordine di applica
 **Correzioni**
 - `20270302_eventi_ente_membri` (l'ente degli eventi solo per i membri; dopo `20270216` e `20270217`; applicato il 19/12/2026)
 
-**Capire prima di memorizzare** (TODO / DA VERIFICARE: da applicare dopo la pubblicazione dell'app)
+**Capire prima di memorizzare** (applicati dall'autore il 20/12/2026, dopo la pubblicazione della v0.276.0)
 - `20270303100000_dextera_dati_ricordare` (`dr` e `ricordare` in `nodes`; se si riapplica `20270204…`–`20270226…` va rieseguito)
 - `20270303110000_dextera_immagini` (tabella `dextera_immagini`, RLS sulla persona)
 

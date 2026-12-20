@@ -35,7 +35,8 @@ Dextera non è prodotta né approvata da LUISS.
 - ~~Chi gira i 10 video~~ (deciso dall'autore il 20/12/2026): **per ora video fatti con l'AI**, poi sostituiti da video girati con i
   docenti. Si caricano sul canale YouTube che l'autore ha già (consigliato «non in elenco») e si collegano ai satelliti dal gestionale come gli altri
   video (l'id di YouTube resta sul server e si vede solo con l'accesso). Finché i 10 video non sono collegati, l'offerta non va messa in
-  vendita (i satelliti mostrerebbero «Il video non è ancora disponibile»).
+  vendita (i satelliti mostrerebbero «Il video non è ancora disponibile»). Copioni, descrizioni, domande e passi per caricarli:
+  `docs/senza-docente/video.md`.
 - Video fatti con l'AI: va detto chiaramente, nel video e nella descrizione dell'offerta (proposta di frase: «I video di questo livello
   sono realizzati con l'intelligenza artificiale e verranno sostituiti da video dei docenti.»). Voce e volti non devono imitare persone
   reali; i contenuti seguono i testi del Livello 1.

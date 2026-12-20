@@ -476,7 +476,7 @@ Generato da `ls supabase/migrations/`. Le date nel nome sono l'ordine di applica
 
 **Pannello delle galassie e negozio**
 - `20270228_pannello` · `20270301_negozio` (dopo quello del pannello)
-- `20270303_sblocco_offerta` (Livello 1 senza docente: sblocco e frequenza per offerta o classe; **da applicare** dopo la pubblicazione della v0.272.0; `docs/senza-docente/piano.md`)
+- `20270303_sblocco_offerta` (Livello 1 senza docente: sblocco e frequenza per offerta o classe; applicato dall'autore il 20/12/2026, dopo la pubblicazione della v0.272.0; `docs/senza-docente/piano.md`)
 
 **Correzioni**
 - `20270302_eventi_ente_membri` (l'ente degli eventi solo per i membri; dopo `20270216` e `20270217`; applicato il 19/12/2026)

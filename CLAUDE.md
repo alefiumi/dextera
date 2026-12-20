@@ -183,9 +183,9 @@ pianeta, satellite. Scartata per ora «galassia = ente, costellazione = corso».
   «ammassi» dell'Universo (v0.260.0) diventerebbero gli universi. Si cambiano solo i testi, non gli identificatori.
 - **Livello 1 (metodo di memoria) anche senza docente**, proposta del 19/12/2026 mandata alla revisione: stessi contenuti e due offerte
   (con docente: live da calendario e registrazione; senza docente: video brevi girati apposta di 3–8 minuti per satellite, sblocco
-  all'avanzamento, ritmo consigliato con promemoria). Approvata dall'autore il 19/12/2026. **Fase di codice 1 fatta come v0.272.0** (numero
-  da sistemare al commit, sessioni in parallelo; nessun commit): tipo di sblocco e regola della frequenza per offerta o per classe, SQL
-  `20270303090000_dextera_sblocco_offerta.sql` **da applicare** dopo la pubblicazione; vedi la sezione «Sblocco per offerta o classe».
+  all'avanzamento, ritmo consigliato con promemoria). Approvata dall'autore il 19/12/2026. **Fase di codice 1 fatta come v0.272.0** (PR
+  alefiumi/dextera#2, unita in main il 20/12/2026): tipo di sblocco e regola della frequenza per offerta o per classe, SQL
+  `20270303090000_dextera_sblocco_offerta.sql` applicato dall'autore il 20/12/2026 (colonne e funzioni controllate nel database); vedi la sezione «Sblocco per offerta o classe».
   Prova sull'app vera (solo l'autore): gestionale → ente ABA → 🎓 Offerte → «Livello 1 senza docente» (stesso prodotto del Livello 1) →
   «Come si aprono i satelliti»: «Dopo il satellite precedente», frequenza «No»; con un account iscritto solo lì il 2° satellite del
   Livello 1 è chiuso («Si apre quando finisci «…»») finché il 1° non è acceso, e nel Profilo non c'è «Frequenza del corso».
@@ -3144,7 +3144,7 @@ gestionale (📦 Pacchetti → «Scrivi un'attività», blocco «🎮 Attività�
   «Torna al satellite», niente scorrimento di lato); editor con un H finto (scelta del passaggio sbagliato, controllo senza errori, giro senza
   perdite del pacchetto). Non su un telefono vero né con un lettore di schermo vero.
 
-## Sblocco per offerta o classe (v0.272.0, file SQL `20270303090000_dextera_sblocco_offerta.sql`, 19/12/2026)
+## Sblocco per offerta o classe (v0.272.0, file SQL `20270303090000_dextera_sblocco_offerta.sql` applicato il 20/12/2026)
 Livello 1 senza docente, fase di codice 1 (piano `docs/senza-docente/piano.md`, ADR `docs/adr/2026-12-19-sblocco-per-offerta.md`).
 - **Dati**: `dextera_offerte.sblocco` (`data` di serie = dopo la lezione dal vivo; `avanzamento` = dopo il satellite precedente) e
   `.frequenza` (di serie vero); `dextera_classi.sblocco`/`.frequenza` null = come l'offerta della classe. `private.regole_corso(u)` →

@@ -194,6 +194,12 @@ pianeta, satellite. Scartata per ora «galassia = ente, costellazione = corso».
   Prova sull'app vera (solo l'autore): gestionale → ente ABA → 🎓 Offerte → «Livello 1 senza docente» (stesso prodotto del Livello 1) →
   «Come si aprono i satelliti»: «Dopo il satellite precedente», frequenza «No»; con un account iscritto solo lì il 2° satellite del
   Livello 1 è chiuso («Si apre quando finisci «…»») finché il 1° non è acceso, e nel Profilo non c'è «Frequenza del corso».
+  **Fase di codice 5 fatta come v0.277.0** (20/12/2026, non ancora pubblicata): giorni e ora di studio, promemoria nella campanella, ritmo
+  consigliato di 2 satelliti a settimana; SQL `20270304090000_dextera_ritmo.sql` da applicare dopo la pubblicazione; informativa del
+  20/12/2026 (`PRIVACY_V='2026-12-20'`: tutti riaccettano). Vedi la sezione «Giorni e ora di studio, ritmo consigliato». Prova sull'app vera
+  (solo l'autore): con l'account iscritto a «Livello 1 senza docente», in Galassia «Quando studi?» → un giorno (oggi) e un'ora appena passata
+  → Salva; riaprendo l'app compare «È l'ora di studiare» nella campanella; il riquadro dice «questa settimana k su 2»; su un secondo
+  dispositivo la scelta c'è (dopo il file SQL); «Scarica i miei dati» ha `giorni_e_ora_di_studio`.
 
 ## Prove da fare (ricordarle all'autore all'inizio di ogni lavoro sui pagamenti)
 - **PayPal degli enti (v0.219.0, 17/12/2026): mai provato con PayPal vero.** L'autore ha scelto di non provarlo subito: va ricordato.
@@ -3182,6 +3188,22 @@ Livello 1 senza docente, fase di codice 1 (piano `docs/senza-docente/piano.md`, 
   🏅 Attestati: frequenza «Non richiesta» per chi ha la regola spenta (`freqDi()` in `admin/documenti.js`).
 - Prove: `tests/sql/sblocco.test.mjs` (PGlite, `make test-sql`), `tests/unit/sblocco.test.mjs`; browser `app.mjs` (22) e `gest.mjs` (19) nella
   cartella delle note `local_179cbc13-…/senza-docente`. Non provati: telefono vero, i moduli dell'ente in un browser (stessa funzione).
+
+## Giorni e ora di studio, ritmo consigliato (v0.277.0, file SQL `20270304090000_dextera_ritmo.sql`, 20/12/2026)
+Livello 1 senza docente, fase di codice 5 (piano `docs/senza-docente/promemoria.md`). Solo nelle galassie con lo sblocco `avanzamento`
+(`P.avanzamento()`); con docente, staff e nelle altre galassie non cambia niente.
+- Logica senza DOM in `js/ritmo-logica.js` (giorni 1–7 con lunedì = 1, ora 'HH:MM' locale; `prossimoPromemoria`, `promemoriaDovuto`,
+  `contaSettimana` da lunedì, `sceltaTesto`), prove `tests/unit/ritmo.test.mjs`. Stato in `js/ritmo.js`: `S.ritmo {giorni, ora, salta, at, s}`,
+  `syncRitmo()` da `sync()` di `js/account.js` (senza la tabella resta sul dispositivo, senza avvisi), «Scarica i miei dati».
+- Percorso (`ritmoCard()` in `js/path.js`, galassia e sistema): senza scelta «Quando studi?» in cima (7 caselle, ora, «Salva», «Non ora»);
+  poi «Ritmo consigliato: 2 satelliti a settimana · questa settimana k su 2» (k = satelliti della galassia accesi da lunedì, `P.accesoIl`),
+  il prossimo satellite, i promemoria e «Cambia giorni e ora». Solo consiglio: niente blocchi, penalità né XP.
+- Promemoria: `studio()` nei controlli del giorno di `js/notifiche.js` (notifica dell'app, chiave `studio:<data>`, una al giorno) se fra
+  `CAL.regole` c'è una galassia «avanzamento», il giorno e l'ora sono passati e oggi gli XP del giorno sono 0; `tick()` riparte ogni 5
+  minuti ad app aperta. Niente notifiche push (servirebbero un server di invio e chiavi: fuori dall'architettura, da decidere con l'autore).
+- `regole.json` v13 → `ritmo {acceso, satelliti_settimana}` (contenuti 63), modificabili da «Regole e badge». Tabella `dextera_ritmo`
+  (RLS solo proprietario); prova `tests/sql/ritmo.test.mjs`; prova nel browser `senza-docente/ritmo.mjs` nelle note `local_179cbc13-…` (24).
+  **Nelle prove Chrome con l'account i metadati finti vogliono `dx_privacy_v:'2026-12-20'`.**
 
 ## Pannello delle galassie (v0.270.0, file SQL `20270228090000_dextera_pannello.sql`, 19/12/2026)
 Specifica, sezione 7 («Pannello delle galassie e negozio»); piano e scelte in `docs/pannello-negozio/piano.md` (approvato dall'autore; la

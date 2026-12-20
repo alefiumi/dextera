@@ -121,6 +121,11 @@ Sezione «ripasso a intervalli» di `js/percorso.js`, numeri in `regole.json →
   strutture); `P.datoDaRicordare(sid, ps)`. Sotto la soluzione «🧩 Dato da ricordare» e l'immagine dello studente (`js/immagini.js`,
   `S.imm`): nel ripasso, dopo una risposta sbagliata su una voce che aveva già l'immagine, torna davanti con «rendila più assurda e
   vivida». Nessun XP.
+- **Ritmo consigliato** (v0.277.0, Livello 1 senza docente; `docs/senza-docente/promemoria.md`): solo nelle galassie con lo sblocco
+  `avanzamento`. «Ritmo consigliato: N satelliti a settimana · questa settimana k su N» (`regole.json → ritmo.satelliti_settimana`, 2;
+  k = satelliti della galassia accesi da lunedì, `fatto_il`). **Solo un consiglio: nessun blocco, nessuna penalità, nessun XP**, nessun
+  effetto su serie e Flotta. Promemoria di studio nella campanella nei giorni e all'ora scelti (`S.ritmo`, `dextera_ritmo`), solo se quel
+  giorno non si è ancora studiato. Interruttore `ritmo.acceso` (1/0) da «Regole e badge».
 
 ---
 

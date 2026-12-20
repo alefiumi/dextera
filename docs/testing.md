@@ -62,6 +62,10 @@ push e sulle pull request, più un controllo che `APP_VERSION` in `sw.js` salga 
   autovalutazione, immagine sul dispositivo e sincronizzazione con un Supabase finto).
 - `tests/sql/capire-memorizzare.test.mjs` (PGlite, `make test-sql`): `dr` e `ricordare` controllati; `dextera_immagini` letta e cambiata
   solo dalla persona (non da un altro studente, non da un amministratore, non da anonimo), cancellata con l'account.
+- `tests/unit/ritmo.test.mjs`: giorni e ora di studio (prossimo promemoria, promemoria dovuto oggi, satelliti accesi nella settimana).
+- `tests/sql/ritmo.test.mjs` (PGlite, `make test-sql`): `dextera_ritmo` letta e cambiata solo dalla persona, valori controllati,
+  cancellata con l'account. Prova nel browser (fuori dal repository, rilanciabile): `senza-docente/ritmo.mjs` nella cartella delle note
+  della sessione `local_179cbc13-…` (`node ritmo.mjs <cartella di Dextera> <cartella screenshot>`, finto Supabase, 375×812 e 1280×800).
 - `tests/e2e/pagina-pacchetti.html`: pagina che carica il componente dei pacchetti del gestionale per la prova e2e.
 - `docs/giochi-luiss/pacchetti/*.zip` (e le cartelle): pacchetti veri dei giochi LUISS, usati dall'e2e e dalle prove dei
   motori.

@@ -3,7 +3,8 @@
 Decisione dell'autore del 19/12/2026 (specifica, sezione 2, galassia ABA, «Livello 1 anche senza docente»): un solo contenuto e due offerte.
 **Con docente**: sblocco per data (calendario della classe) e frequenza all'80%, come oggi. **Senza docente**: un satellite si apre quando
 si finisce il satellite prima, nessuna regola di frequenza. «Il tipo di sblocco e la regola della frequenza si scelgono per offerta o per
-classe, non per galassia.» Video, promemoria e «capire prima di memorizzare» sono fasi successive o di altre sessioni.
+classe, non per galassia.» Video, promemoria e «capire prima di memorizzare» sono fasi successive o di altre sessioni (promemoria e ritmo: fase 5,
+`docs/senza-docente/promemoria.md`, v0.277.0).
 
 ## Modello dei dati (file `supabase/migrations/20270303090000_dextera_sblocco_offerta.sql`)
 - `dextera_offerte.sblocco` = `data` (dopo la lezione dal vivo, di serie) | `avanzamento` (dopo il satellite precedente);

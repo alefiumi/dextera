@@ -1,0 +1,229 @@
+1
+00:00:00,000 --> 00:00:06,025
+Questo video è realizzato con l'intelligenza
+artificiale e verrà sostituito da un
+
+2
+00:00:06,075 --> 00:00:07,375
+video dei docenti.
+
+3
+00:00:07,425 --> 00:00:12,475
+Oggi mettiamo al lavoro le immagini
+dei numeri: prima con una lista,
+
+4
+00:00:12,525 --> 00:00:14,950
+poi con un paragrafo da studiare.
+
+5
+00:00:15,000 --> 00:00:20,191
+Il metodo ha tre passi. Guardo
+la posizione dell'elemento.
+
+6
+00:00:20,241 --> 00:00:23,354
+Richiamo l'immagine di quel numero.
+
+7
+00:00:23,404 --> 00:00:29,950
+Collego immagine ed elemento con una
+scena assurda, dieci, venti secondi.
+
+8
+00:00:30,000 --> 00:00:36,342
+Immagina che siano gli elementi dal
+sesto al decimo di una lista più lunga:
+
+9
+00:00:36,392 --> 00:00:42,393
+così usiamo immagini nuove. Sei,
+latte. Sette, forbici. Otto, ombrello.
+
+10
+00:00:42,443 --> 00:00:44,950
+Nove, candela. Dieci, pallone.
+
+11
+00:00:45,000 --> 00:00:52,936
+Sei: l'immagine è una
+mano che saluta, «ciao».
+
+12
+00:00:52,986 --> 00:01:05,610
+Una mano gigante che saluta così forte
+da rovesciare un cartone di latte:
+
+13
+00:01:05,660 --> 00:01:09,950
+il latte schizza ovunque.
+
+14
+00:01:10,000 --> 00:01:22,450
+Sette: il go-kart. Al posto delle
+ruote davanti ha due forbici enormi,
+
+15
+00:01:22,500 --> 00:01:29,950
+e mentre corre taglia l'asfalto a strisce.
+
+16
+00:01:30,000 --> 00:01:43,985
+Otto: il fungo. Comincia a piovere e il
+fungo si apre di colpo come un ombrello,
+
+17
+00:01:44,035 --> 00:01:49,950
+con le stecche che scattano fuori.
+
+18
+00:01:50,000 --> 00:02:01,044
+Nove: il fiume Po. Sul Po galleggia
+una candela alta come un campanile,
+
+19
+00:02:01,094 --> 00:02:09,950
+e la fiamma resta accesa anche
+quando le onde la coprono.
+
+20
+00:02:10,000 --> 00:02:22,164
+Dieci: il tasso. Un tasso palleggia di
+testa con un pallone, sempre più in alto,
+
+21
+00:02:22,214 --> 00:02:29,950
+finché lo morde e il pallone
+si sgonfia fischiando.
+
+22
+00:02:30,000 --> 00:02:39,651
+Ora verifico, in ordine sparso. Metti in
+pausa e rispondi: che cosa c'era all'otto?
+
+23
+00:02:39,701 --> 00:02:40,703
+E al sei?
+
+24
+00:02:43,753 --> 00:02:52,586
+All'otto, il fungo che si apre: ombrello.
+Al sei, la mano che saluta: latte.
+
+25
+00:02:52,636 --> 00:02:59,950
+Ogni posizione è indipendente:
+non serve ripartire dall'inizio.
+
+26
+00:03:00,000 --> 00:03:06,961
+Ma nello studio vero non hai
+liste di oggetti: hai paragrafi.
+
+27
+00:03:07,011 --> 00:03:15,697
+Qui servono quattro passaggi. Capisci.
+Filtra i dati. Spiega a libro chiuso.
+
+28
+00:03:15,747 --> 00:03:19,950
+Nei giorni dopo ricostruisci a mente.
+
+29
+00:03:20,000 --> 00:03:26,517
+Ecco il paragrafo. Primo
+passaggio, capisco.
+
+30
+00:03:26,567 --> 00:03:32,935
+Perché cambiarla deve
+essere più difficile?
+
+31
+00:03:32,985 --> 00:03:40,099
+Perché è la regola che
+sta sopra tutte le altre:
+
+32
+00:03:40,149 --> 00:03:50,547
+se una maggioranza qualsiasi potesse
+cambiarla da un giorno all'altro,
+
+33
+00:03:50,597 --> 00:03:59,950
+non proteggerebbe nessuno. Questo
+si capisce. Nessuna immagine.
+
+34
+00:04:00,000 --> 00:04:03,817
+Secondo passaggio, filtro i dati.
+
+35
+00:04:03,867 --> 00:04:11,552
+Che cosa potrebbe essere diverso
+senza cambiare il senso? La data.
+
+36
+00:04:11,602 --> 00:04:14,950
+Solo a quella do un'immagine.
+
+37
+00:04:15,000 --> 00:04:26,617
+Millenovecentoquarantotto. Il secolo è
+chiaro, ma lo teniamo: diciannove, T-P, topo.
+
+38
+00:04:26,667 --> 00:04:38,283
+Quarantotto: R e V, riva. Primo gennaio:
+Capodanno. Un topo, sulla riva di un fiume,
+
+39
+00:04:38,333 --> 00:04:47,728
+stappa lo spumante di Capodanno e
+il tappo colpisce un libro enorme:
+
+40
+00:04:47,778 --> 00:04:49,950
+la Costituzione.
+
+41
+00:04:50,000 --> 00:04:58,521
+Terzo passaggio: chiudo il libro
+e lo spiego con parole mie.
+
+42
+00:04:58,571 --> 00:05:04,236
+E se l'argomento ha più parti collegate,
+
+43
+00:05:04,286 --> 00:05:13,950
+una mappa mentale mi dà la visione
+d'insieme: l'argomento al centro,
+
+44
+00:05:14,000 --> 00:05:19,950
+i rami intorno, parole chiave e non frasi.
+
+45
+00:05:20,000 --> 00:05:28,574
+Quale strumento usare? Un elenco in cui
+l'ordine conta: le immagini dei numeri.
+
+46
+00:05:28,624 --> 00:05:36,871
+Un argomento con parti collegate: la
+mappa mentale. Spesso si usano insieme.
+
+47
+00:05:36,921 --> 00:05:44,950
+Il quarto passaggio, ricostruire a
+mente, lo vedrai nell'ultimo satellite.
+
+48
+00:05:45,000 --> 00:05:50,096
+Ora torna nell'app: nel
+satellite trovi gli esempi,
+
+49
+00:05:50,146 --> 00:05:54,335
+gli esercizi e la domanda su questo video.

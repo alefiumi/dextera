@@ -21,6 +21,11 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 - **Formato**: orizzontale 16:9, 1080p. Ritmo della voce calmo, circa 130 parole al minuto (le durate qui sotto vengono da lì).
 - **Chiusura** uguale per tutti: «Ora torna nell'app: nel satellite trovi gli esempi, gli esercizi e la domanda su questo video.»
 
+## Kit di produzione
+
+Voce divisa per riga, richieste per le immagini, scaletta e sottotitoli `.srt` di ogni video stanno in [`kit/`](kit/README.md),
+generati da questo file con `python3 docs/senza-docente/build_kit.py` (da rilanciare se cambia un copione).
+
 ## Come si caricano e si collegano
 
 1. YouTube → Carica video → visibilità **Non in elenco** (non compare nelle ricerche né sul canale; nell'app l'id del video arriva dal server

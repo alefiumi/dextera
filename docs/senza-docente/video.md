@@ -40,7 +40,7 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 | 2 | Attenzione e pause (`aba-attenzione`) | Organizziamo un pomeriggio di studio | ~4 min |
 | 3 | Test di partenza e falsi miti (`aba-miti`) | Vero o mito? Tre domande per capirlo | ~4 min |
 | 4 | Calma prima della prova (`aba-calma`) | Da «agitato» a «attivato»: proviamo insieme | ~5 min |
-| 5 | Visualizzare con tutti i sensi (`aba-sensi`) | Un'immagine con cinque sensi | ~4 min |
+| 5 | Visualizzare con tutti i sensi (`aba-sensi`) | Un'immagine con tutti i sensi | ~4 min |
 | 6 | Immagini assurde e parole astratte (`aba-assurdo`) | Dal nome all'immagine: Volta e Canberra | ~6 min |
 | 7 | Pensare in modo flessibile (`aba-flessibile`) | Brainstorming dal vivo: oltre il blocco | ~4 min |
 | 8 | Codice fonetico e 100 immagini (`aba-codice`) | Dai numeri alle parole: 1492 | ~6 min |
@@ -110,10 +110,10 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 | 3:55 | Chiusura comune. | Ora torna nell'app: nel satellite trovi gli esempi, gli esercizi e la domanda su questo video. |
 
 **Domanda sul video**
-- Testo: Nel video, che cosa si fa a fine giornata con il piano di studio?
-- Giusta: Si guarda che cosa ha funzionato e si aggiusta la durata dei blocchi.
-- Sbagliate: Si allunga il blocco successivo per recuperare. · Si tiene sempre lo stesso piano, senza cambiarlo. · Si sostituiscono le pause con altri blocchi.
-- Spiegazione: Blocchi di 20–40 minuti sono un'indicazione: la durata giusta si trova provando e aggiustando.
+- Testo: Perché nel video la pausa non si fa con il telefono?
+- Giusta: I social catturano l'attenzione: la pausa si allunga e tornare a studiare è più difficile.
+- Sbagliate: Il telefono stanca la vista più dello studio. · Le pause devono durare almeno venti minuti. · Durante la pausa bisogna ripassare.
+- Spiegazione: Una pausa che riposa davvero è alzarsi, bere, guardare fuori: così si torna al blocco successivo senza fatica.
 
 ---
 
@@ -138,14 +138,14 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 | 2:15 | Fumetto: «Non sono creativo». | E una frase che diciamo di noi stessi: «Non sono creativo». Domanda tre di nuovo: «sono fatto così». In realtà la fantasia si allena come qualsiasi abilità. Spesso a scuola si allena meno della logica, e ci confrontiamo con chi si esercita da anni. |
 | 2:45 | Fumetto: «Le intelligenze multiple». Scritta: «modello utile, non misura dimostrata». | Attenzione però: non tutto quello che non è dimostrato va buttato. Il modello delle intelligenze multiple non è una misura dimostrata, ma è utile per ricordare che ognuno ha punti di forza diversi. Basta sapere che cos'è: un modo di pensare, non una legge. |
 | 3:10 | **[PAUSA]** Fumetto: «Si studia meglio la notte prima dell'esame». | Tocca a te. Metti in pausa e passa questa frase per le tre domande: «Si studia meglio la notte prima dell'esame». … È un mito: il sonno aiuta a fissare ciò che hai studiato. |
-| 3:35 | Ricordo del test di partenza: «Nessun voto, serve a vedere da dove parti». | Ultima cosa: all'inizio del percorso trovi il test di partenza. Non ha un voto e non conta per nulla: serve a vedere da dove parti, così più avanti vedi i tuoi progressi. |
+| 3:35 | Ricordo del test di partenza: «Nessun voto, serve a vedere da dove parti». | Ultima cosa: all'inizio del percorso trovi il test di partenza. Non ha un voto e non conta per l'esame: serve a vedere da dove parti, così più avanti vedi i tuoi progressi. |
 | 3:55 | Chiusura comune. | Ora torna nell'app: nel satellite trovi gli esempi, gli esercizi e la domanda su questo video. |
 
 **Domanda sul video**
-- Testo: Nel video, quale domanda fa scattare l'allarme sulla frase «La memoria è un dono: o ce l'hai o no»?
-- Giusta: Mi dice che sono fatto in un certo modo e non posso cambiare?
+- Testo: «Con questo integratore ricorderai tutto in una settimana»: quale delle tre domande del video fa scattare subito l'allarme?
+- Giusta: Promette troppo, tutto, subito, per sempre?
 - Sbagliate: È una frase troppo lunga? · L'ha detta una persona famosa? · Parla di numeri precisi?
-- Spiegazione: Le frasi che dicono «sei fatto così, non puoi cambiare» sono spesso miti: con metodo e ripassi la memoria migliora.
+- Spiegazione: Promettere tutto e subito è il segnale tipico di un mito.
 
 ---
 
@@ -155,7 +155,8 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 
 **Descrizione per YouTube**
 > L'ansia come attivazione del corpo, due modi di leggerla e un esercizio di respirazione lenta da fare insieme. Non è un trattamento: se
-> l'ansia ti blocca spesso, parlane con un professionista. Video del Livello 1 «Metodo di studio e memoria».
+> l'ansia ti blocca spesso o ti fa stare male, parlane con qualcuno di cui ti fidi o con un professionista, per esempio il medico di
+> base o lo sportello di ascolto della tua scuola o università. Video del Livello 1 «Metodo di studio e memoria».
 > Questo video è realizzato con l'intelligenza artificiale e verrà sostituito da un video dei docenti.
 
 **Copione**
@@ -169,9 +170,9 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 | 1:50 | Un cerchio che si gonfia (4 s), resta fermo (7 s), si sgonfia (8 s), con il conteggio. Tre cicli. | Mettiti comodo. Facciamo tre cicli. Inspira… due, tre, quattro. Trattieni… due, tre, quattro, cinque, sei, sette. Espira piano… due, tre, quattro, cinque, sei, sette, otto. (Ripetere per il secondo e il terzo ciclo, stesso ritmo.) |
 | 2:50 | Il cerchio si ferma. Scritta: «Sono attivato, sono pronto». | Bene. Ora, sottovoce o nella testa: «Sono attivato, sono pronto». |
 | 3:05 | Tre momenti: prima di studiare · prima della prova · quando ti blocchi. | Quando usarla? Prima di studiare, anche solo un paio di minuti. Prima della prova, tre o quattro cicli. E durante la prova, se ti blocchi: un respiro lento, rileggi la domanda una volta, poi decidi e vai avanti. |
-| 3:35 | Scritta: «Non garantisce un risultato: aiuta a ritrovare la calma». | Che cosa aspettarsi? È una delle tecniche di respirazione lenta che a molte persone aiuta a calmarsi. Non garantisce un voto migliore: è un modo per ritrovare la calma. Prova anche gli altri modi delle schede, come contrarre e rilasciare i muscoli, e tieni quello che funziona per te. |
-| 4:05 | Nota su schermo: «Se l'ansia ti blocca spesso, parlane con un professionista». | E se l'ansia ti blocca spesso, non restare da solo: parlane con un professionista. |
-| 4:20 | Una nota musicale, barrata a metà: musica calma sì, parole cantate no. | Un'ultima domanda frequente: la musica. Molti trovano utile una musica calma, senza parole, a basso volume. Le parole cantate disturbano la lettura. Non esiste una musica che attiva il cervello per imparare: conta ciò che aiuta te. |
+| 3:35 | Scritta: «Non garantisce un risultato: aiuta a ritrovare la calma». | Che cosa aspettarsi? È una delle tecniche di respirazione lenta che aiutano molte persone a calmarsi. Non garantisce un voto migliore: è un modo per ritrovare la calma. Prova anche gli altri modi delle schede, come contrarre e rilasciare i muscoli, e tieni quello che funziona per te. |
+| 4:05 | Nota su schermo: «Se l'ansia ti blocca spesso, parlane con qualcuno di cui ti fidi o con un professionista». | E se l'ansia ti blocca spesso o ti fa stare male, non restare da solo: parlane con qualcuno di cui ti fidi o con un professionista, per esempio il medico di base o lo sportello di ascolto della tua scuola o università. |
+| 4:20 | Una nota musicale, barrata a metà: musica calma sì, parole cantate no. | Un'ultima domanda frequente: la musica. Molti trovano utile una musica calma, senza parole, a basso volume. Le parole cantate di solito disturbano la lettura. Non esiste una musica che attiva il cervello per imparare: conta ciò che aiuta te. |
 | 4:45 | Chiusura comune. | Ora torna nell'app: nel satellite trovi gli esempi, gli esercizi e la domanda su questo video. |
 
 **Domanda sul video**
@@ -182,7 +183,7 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 
 ---
 
-## Video 5 – Un'immagine con cinque sensi
+## Video 5 – Un'immagine con tutti i sensi
 
 **Satellite**: Visualizzare con tutti i sensi (`aba-sensi`, pianeta «Immagini e associazioni») · **Durata**: circa 4 minuti · **Minuti**: 4
 
@@ -238,10 +239,10 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 | 2:10 | Scintille azzurre; i capelli della ballerina si rizzano; suono di scariche. | Vivida: a ogni giravolta parte una scarica, scintille azzurre ovunque, e i capelli della ballerina si rizzano come se avesse preso la scossa. Ora sì: la giravolta e la pila agiscono una sull'altra. |
 | 2:35 | Scritta: «10–20 secondi». La scena resta ferma. | Tengo la scena davanti agli occhi per dieci, venti secondi. Giravolta… Volta… la pila. |
 | 2:55 | Torna il canguro del video 1. | Ricordi Canberra del primo video? Era lo stesso metodo: dal suono, cane e birra, poi una scena fuori misura, in azione e vivida. |
-| 3:15 | Scritta: CAPIRE o ANCORARE? | Ora la parte più importante: quando non farlo. Le immagini assurde non servono per tutto. Ciò che ha una logica si capisce: perché succede, come funziona. L'immagine serve per i dati senza logica: un nome, una data, una sigla, una formula, un elenco. |
+| 3:15 | Scritta: CAPIRE o ANCORARE? | Ora la parte più importante: quando non farlo. Le immagini assurde non servono per tutto. Ciò che ha una logica si capisce: perché succede, come funziona. L'immagine serve per i dati senza logica: un nome, una data, una sigla, un elenco; di una formula, solo la forma esatta, dopo averla capita. |
 | 3:45 | Due esempi affiancati: «Perché la pila produce corrente» → capisci · «Chi l'ha inventata» → immagine. | Perché la pila produce corrente? Si capisce, e si spiega. Chi l'ha inventata? È un dato: immagine. Trasformare ogni frase in immagine stanca e fa perdere il filo. |
 | 4:10 | **[PAUSA]** Scritta: «Il fisico Enrico Fermi». | Tocca a te. Metti in pausa: devi ricordare il nome del fisico Enrico Fermi. Parti dal suono, trova una parola che si vede, poi i tre ingredienti. |
-| 4:30 | Esempio possibile: un vigile gigante con il fischietto che grida «Fermi!» e blocca un atomo che corre come un'auto. | Un esempio: «Fermi» suona proprio come il comando «fermi!». Un vigile gigante fischia e grida «Fermi!» a un atomo che sfreccia come un'auto da corsa, e l'atomo inchioda con una frenata fumante. La tua scena può essere diversa. |
+| 4:30 | Esempio possibile: un vigile gigante con il fischietto che grida «Fermi!» e blocca un neutrone che corre come un'auto, rallentandolo. | Un esempio: «Fermi» suona proprio come il comando «fermi!». Un vigile gigante fischia e grida «Fermi!» a un neutrone che sfreccia come un'auto da corsa, e il neutrone rallenta con una frenata fumante: Fermi studiò proprio i neutroni lenti. La tua scena può essere diversa. |
 | 5:00 | Nell'app: «🧩 Dato da ricordare», con un campo per scrivere la propria immagine. | Nell'app, accanto a questi dati trovi «Dato da ricordare»: puoi scrivere la tua immagine e la ritrovi nei ripassi. |
 | 5:20 | Riassunto: suono → immagine precisa → agiscono → fuori misura, in azione, vivida → 10–20 secondi. Solo per i dati. | Riassumendo: dal suono un'immagine precisa, falle agire, fuori misura, in azione, vivida, e tienila davanti agli occhi qualche secondo. Solo per i dati, dopo aver capito. |
 | 5:45 | Chiusura comune. | Ora torna nell'app: nel satellite trovi gli esempi, gli esercizi e la domanda su questo video. |
@@ -307,21 +308,21 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 | 1:10 | La parola PIZZA: si cancellano le vocali; restano P e ZZ. | Prima direzione: dalla parola al numero. Pizza. Tolgo le vocali: P, ZZ. La doppia vale una: P e Z. P è nove, Z è zero. Pizza vale novanta. |
 | 1:35 | CHIODO: CH e D. | Chiodo. CH è una C dura: sette. D: uno. Chiodo vale settantuno. Attenzione: la H non conta, ma qui ci dice che la C è dura. |
 | 1:55 | **[PAUSA]** La parola CIELO. | Tocca a te: cielo. Metti in pausa. … C dolce, sei. L, cinque. Cielo vale sessantacinque. |
-| 2:15 | L'altra direzione: il numero 32. | Ora la direzione opposta: dal numero alla parola. Trentadue. Tre è M, due è N. M… N… aggiungo vocali a piacere: mano, mina, muna. Scelgo «mano»: è concreta, si vede. |
+| 2:15 | L'altra direzione: il numero 32 → «mano» (barrata: è l'immagine del 6) → «mina», la mina della matita. | Ora la direzione opposta: dal numero alla parola. Trentadue. Tre è M, due è N. M… N… aggiungo vocali a piacere: mano, mina, menù. «Mano» la scarto: la mano che saluta è già l'immagine del sei. Scelgo «mina», la mina della matita: sottile, grigia, si spezza. |
 | 2:40 | Il numero 85: «F/V + L» → «villa», «fila», «vela». | Ottantacinque. Otto è F o V, cinque è L. Villa, fila, vela. Scelgo «vela»: la vedo subito, bianca, gonfia di vento. Una regola: tra le parole possibili scegli sempre quella che si vede meglio. |
 | 3:05 | Scritta: «Cristoforo Colombo arrivò in America nel 1492». | Ora usiamo il codice per ricordare una data. Cristoforo Colombo arrivò in America nel millequattrocentonovantadue. Divido il numero in due: quattordici e novantadue. |
 | 3:25 | 14 → T/D + R → «toro». 92 → P/B + N → «pane». | Quattordici: T o D, poi R. Toro. Ed è anche l'immagine del quattordici nelle cento immagini. Novantadue: P o B, poi N. Pane, panna, bene. Scelgo «pane». |
-| 3:50 | Colombo → «colomba». Scena: una colomba gigante cavalca un toro che nuota nell'oceano e sbrana una pagnotta enorme. | E Colombo? Dal suono: colomba. Ora la scena. Una colomba gigante cavalca un toro che attraversa l'oceano a nuoto, e il toro addenta una pagnotta enorme che galleggia davanti a lui. Colomba, Colombo. Toro, quattordici. Pane, novantadue. Millequattrocentonovantadue. |
-| 4:25 | La scena resta ferma; scritta «10–20 secondi». | Tengo la scena davanti agli occhi qualche secondo. Ora che ho capito perché quel viaggio conta nella storia, il numero ha un posto dove stare. |
+| 3:50 | Colombo → «colomba». Scena: una colomba gigante cavalca un toro che nuota nell'oceano e addenta una pagnotta enorme. | E Colombo? Dal suono: colomba. Ora la scena. Una colomba gigante cavalca un toro che attraversa l'oceano a nuoto, e il toro addenta una pagnotta enorme che galleggia davanti a lui. Colomba, Colombo. Toro, quattordici. Pane, novantadue. Millequattrocentonovantadue. |
+| 4:25 | La scena resta ferma; scritta «10–20 secondi». | Tengo la scena davanti agli occhi qualche secondo. Perché quel viaggio conta lo capisci studiando la storia; l'immagine serve solo al numero, che altrimenti non ha un posto dove stare. |
 | 4:45 | Le immagini da 1 a 10 in griglia, poi da 10 a 19 tutte con T. | Il codice serve anche per un'altra cosa: le cento immagini fisse, da uno a cento. Nelle schede trovi quelle da uno a venti. Lo schema aiuta: da dieci a diciannove cominciano tutte con T o D, perché la prima cifra è uno. |
 | 5:10 | Un calendario: «un po' per volta, 1–2 settimane». | Non impararle tutte insieme. Un po' per volta, in una o due settimane, nei due sensi: dal numero all'immagine e dall'immagine al numero. Le userai nel prossimo satellite per ricordare le liste in ordine. |
 | 5:35 | Chiusura comune. | Ora torna nell'app: nel satellite trovi gli esempi, gli esercizi e la domanda su questo video. |
 
 **Domanda sul video**
-- Testo: Nel video, quale parola trasforma il 92 nella scena di Colombo?
-- Giusta: Pane
-- Sbagliate: Toro · Vela · Mano
-- Spiegazione: 9 = P o B, 2 = N: P-N → «pane». «Toro» è il 14, «vela» l'85, «mano» il 32.
+- Testo: Con il codice del video, quale parola vale 95?
+- Giusta: Palla
+- Sbagliate: Tela · Vino · Muro
+- Spiegazione: 9 = P o B, 5 = L, la doppia vale una: P-L → 95. Tela è 15, vino 82, muro 34.
 
 ---
 
@@ -340,7 +341,7 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 |---|---|---|
 | 0:00 | Titolo; dichiarazione dell'AI. | Questo video è realizzato con l'intelligenza artificiale e verrà sostituito da un video dei docenti. Oggi mettiamo al lavoro le immagini dei numeri: prima con una lista, poi con un paragrafo da studiare. |
 | 0:15 | Il metodo: posizione → immagine del numero → scena. | Il metodo ha tre passi. Guardo la posizione dell'elemento. Richiamo l'immagine di quel numero. Collego immagine ed elemento con una scena assurda, dieci, venti secondi. |
-| 0:30 | La lista numerata da 6 a 10: 6 latte · 7 forbici · 8 ombrello · 9 candela · 10 pallone. | La lista è dal sei al dieci, così usiamo immagini nuove. Sei, latte. Sette, forbici. Otto, ombrello. Nove, candela. Dieci, pallone. |
+| 0:30 | La lista numerata da 6 a 10: 6 latte · 7 forbici · 8 ombrello · 9 candela · 10 pallone. | Immagina che siano gli elementi dal sesto al decimo di una lista più lunga: così usiamo immagini nuove. Sei, latte. Sette, forbici. Otto, ombrello. Nove, candela. Dieci, pallone. |
 | 0:45 | 6 = una mano che saluta (ciao). Scena: la mano saluta così forte che rovescia un cartone di latte, che schizza ovunque. | Sei: l'immagine è una mano che saluta, «ciao». Una mano gigante che saluta così forte da rovesciare un cartone di latte: il latte schizza ovunque. |
 | 1:10 | 7 = go-kart. Scena: un go-kart con due forbici enormi al posto delle ruote davanti, taglia la pista. | Sette: il go-kart. Al posto delle ruote davanti ha due forbici enormi, e mentre corre taglia l'asfalto a strisce. |
 | 1:30 | 8 = fungo. Scena: un fungo gigante si apre come un ombrello quando inizia a piovere. | Otto: il fungo. Comincia a piovere e il fungo si apre di colpo come un ombrello, con le stecche che scattano fuori. |
@@ -378,7 +379,7 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 |---|---|---|
 | 0:00 | Titolo; dichiarazione dell'AI. | Questo video è realizzato con l'intelligenza artificiale e verrà sostituito da un video dei docenti. Capire non è ricordare. Oggi vediamo come tenere nel tempo quello che hai studiato. |
 | 0:15 | **[PAUSA]** Scritta: «Video 9: che cosa c'era al 7? E al 9? E la data della Costituzione?» | Prima, una prova. Nel video precedente abbiamo memorizzato una lista e una data. Metti in pausa e, senza guardare niente, rispondi: che cosa c'era al sette? E al nove? E quando è entrata in vigore la Costituzione? |
-| 0:40 | Le risposte: 7 forbici (il go-kart) · 9 candela (sul Po) · 1° gennaio 1948 (il topo sulla riva). | Al sette le forbici, sul go-kart. Al nove la candela, sul Po. La Costituzione: il topo sulla riva a Capodanno, primo gennaio millenovecentoquarantotto. Quello che hai appena fatto è il modo migliore di ripassare: provare a ricordare prima di guardare. |
+| 0:40 | Le risposte: 7 forbici (il go-kart) · 9 candela (sul Po) · 1° gennaio 1948 (il topo sulla riva). | Al sette le forbici, sul go-kart. Al nove la candela, sul Po. La Costituzione: il topo sulla riva a Capodanno, primo gennaio millenovecentoquarantotto. Quello che hai appena fatto è uno dei modi più efficaci di ripassare: provare a ricordare prima di guardare. |
 | 1:10 | Una curva che scende in fretta e poi rallenta. Scritta: «quanto si perde cambia molto». | Senza ripassi si dimentica in fretta, soprattutto nelle prime ore e nei primi giorni; poi il calo rallenta. Quanto si perde cambia molto: dipende dal materiale e da quanto è chiaro e collegato. Numeri precisi, come «l'ottanta per cento in un giorno», sono solo indicativi. |
 | 1:40 | La curva con quattro ripassi: 10 minuti · 1 giorno · 1 settimana · 1 mese; ogni volta la curva risale e scende più piano. | L'idea è ripassare prima che il ricordo svanisca. Uno schema pratico: dopo dieci minuti, dopo un giorno, dopo una settimana, dopo un mese. Ogni ripasso rafforza il ricordo, e il successivo può essere più breve. |
 | 2:05 | Una pagina del diario: «Costituzione – studiata lunedì 15:00» e quattro date scritte a mano. | Facciamolo davvero. Ho studiato il paragrafo sulla Costituzione lunedì alle tre. Scrivo subito nel diario: lunedì, tre e dieci. Martedì. Il lunedì dopo. E tra un mese. Se ne salto uno, lo faccio appena posso e riprendo lo schema da lì. |
@@ -401,7 +402,7 @@ ripeterle. **Testi scritti dall'AI: da far rileggere al docente prima di produrr
 
 - Fatti negli esempi nuovi: Canberra capitale dell'Australia, Ottawa del Canada, Volta e la pila, Fermi fisico, Colombo nel 1492, Costituzione
   in vigore dal 1° gennaio 1948 e con una procedura di modifica più difficile di quella delle leggi ordinarie.
-- Codici dei numeri: pizza 90, chiodo 71, cielo 65, mano 32, vela 85, toro 14, pane 92, topo 19, riva 48 (controllati con la tabella del
+- Codici dei numeri: pizza 90, chiodo 71, cielo 65, mina 32 («mano» scartata perché è l'immagine del 6), vela 85, palla 95, toro 14, pane 92, topo 19, riva 48 (controllati con la tabella del
   satellite 8).
 - Immagini da 6 a 10 usate nel video 9 (mano che saluta, go-kart, fungo, fiume Po, tasso): sono quelle delle schede del satellite 8.
 - Il video 4 tocca l'ansia: la frase sul professionista resta; nessuna promessa di effetti.

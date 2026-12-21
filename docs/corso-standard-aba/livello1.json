@@ -290,7 +290,7 @@
      },
      {
       "titolo": "Modi semplici per rilassarsi",
-      "testo": "Respirare lentamente. Contrarre per qualche secondo un gruppo di muscoli e poi rilasciarlo, un gruppo alla volta. Stare qualche minuto in silenzio prima di cominciare. Sono esercizi brevi: provali e tieni quelli che ti aiutano."
+      "testo": "Respirare lentamente. Contrarre per qualche secondo un gruppo di muscoli e poi rilasciarlo, un gruppo alla volta. Stare qualche minuto in silenzio prima di cominciare. Provali e tieni quelli che ti aiutano.\nSe l'ansia ti blocca spesso o ti fa stare male, non restare da solo: parlane con qualcuno di cui ti fidi o con un professionista, come il medico di base o lo sportello di ascolto."
      },
      {
       "titolo": "E la musica?",
@@ -617,7 +617,7 @@
      },
      {
       "titolo": "Esempi svolti",
-      "testo": "CASA → C dura, S → 7 e 0 → 70.\nGATTO → G dura, TT → 7 e 1 → 71.\nGELO → G dolce, L → 6 e 5 → 65.\nDal numero alla parola: 14 → T o D + R → «toro»; 32 → M + N → «mano».\nLe vocali si aggiungono a piacere: scegli una parola concreta, che si vede.",
+      "testo": "CASA → C dura, S → 7 e 0 → 70.\nGATTO → G dura, TT → 7 e 1 → 71.\nGELO → G dolce, L → 6 e 5 → 65.\nDal numero alla parola: 14 → T o D + R → «toro»; 32 → M + N → «mina» (la mina della matita; «mano» no: la mano che saluta è già l'immagine del 6).\nLe vocali si aggiungono a piacere: scegli una parola concreta, che si vede.",
       "lunga": true
      },
      {
@@ -4389,7 +4389,7 @@
     },
     "opzioni": {
      "valore": [
-      "Mano",
+      "Mina",
       "Mare",
       "Nome",
       "Lama"
@@ -4398,7 +4398,7 @@
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "3 = M, 2 = N: mano. Mare è 34, nome 23, lama 53.",
+     "valore": "3 = M, 2 = N: mina. Mare è 34, nome 23, lama 53.",
      "fonte": "AI",
      "stato": "da verificare"
     }
@@ -6977,7 +6977,7 @@
     },
     "opzioni": {
      "valore": [
-      "Al contrario dà 352, non 325: «mulo» vale 35. Meglio «mano» (32) + «leone» (5)",
+      "Al contrario dà 352, non 325: «mulo» vale 35. Meglio «mina» (32) + «leone» (5)",
       "Niente: le parole sono concrete",
       "«Neo» non è un'immagine fissa",
       "Le date non si possono ricordare così"
@@ -6986,7 +6986,7 @@
      "stato": "da verificare"
     },
     "spiegazione": {
-     "valore": "Il punto 5 della lista (il percorso al contrario) scopre l'errore: mulo = M-L = 35, neo = 2 → 352. Mano = M-N = 32 e leone è l'immagine fissa del 5.",
+     "valore": "Il punto 5 della lista (il percorso al contrario) scopre l'errore: mulo = M-L = 35, neo = 2 → 352. Mina = M-N = 32 e leone è l'immagine fissa del 5.",
      "fonte": "AI",
      "stato": "da verificare"
     }

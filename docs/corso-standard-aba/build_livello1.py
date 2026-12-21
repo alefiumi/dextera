@@ -82,7 +82,7 @@ SCHEDE = {
  ],
  'aba-calma': [
   ("Perché parlarne in un corso di memoria", "Con molta tensione è più difficile concentrarsi, creare immagini nuove e richiamare ciò che sai: è il «vuoto» di molte verifiche. Le tecniche funzionano meglio in uno stato di calma vigile: attento, ma non agitato."),
-  ("Modi semplici per rilassarsi", "Respirare lentamente. Contrarre per qualche secondo un gruppo di muscoli e poi rilasciarlo, un gruppo alla volta. Stare qualche minuto in silenzio prima di cominciare. Sono esercizi brevi: provali e tieni quelli che ti aiutano."),
+  ("Modi semplici per rilassarsi", "Respirare lentamente. Contrarre per qualche secondo un gruppo di muscoli e poi rilasciarlo, un gruppo alla volta. Stare qualche minuto in silenzio prima di cominciare. Provali e tieni quelli che ti aiutano.\nSe l'ansia ti blocca spesso o ti fa stare male, non restare da solo: parlane con qualcuno di cui ti fidi o con un professionista, come il medico di base o lo sportello di ascolto."),
   ("E la musica?", "Molti trovano utile una musica calma, senza parole e a basso volume, quando leggono o ripetono. Le parole cantate disturbano la lettura, e per i calcoli di solito è meglio il silenzio. Non esiste una musica che «attiva» il cervello per imparare: conta ciò che aiuta te."),
   ("L'ansia è attivazione", "Cuore che batte forte, mani sudate, testa che sembra vuota: è il corpo che si prepara a qualcosa di importante per te. Il problema non è sentire l'ansia, ma come la leggi."),
   ("Due modi di leggere lo stesso segnale", "«Sono agitato, andrà male» porta al blocco. «Sono attivato, sono pronto» porta energia. Il segnale del corpo è lo stesso, cambia l'interpretazione. Non si tratta di eliminare l'ansia, ma di usarla e tenerla a un livello gestibile."),
@@ -123,7 +123,7 @@ SCHEDE = {
   ("Le 100 immagini dei numeri", "Ogni numero da 1 a 100 ha un'immagine fissa. Per ricordare il 7º elemento di una lista lo colleghi con una scena all'immagine del 7. Le immagini non si scelgono a caso: nascono da un codice che lega le cifre ai suoni."),
   ("Il codice fonetico", "Ogni cifra corrisponde a uno o più suoni consonantici:\n1 = T, D (tè, dado)\n2 = N, GN (neo, gnu)\n3 = M (amo)\n4 = R (re, oro)\n5 = L, GL (ali, aglio)\n6 = C e G dolci: ce, ci, ge, gi (ciao, gelo)\n7 = C e G duri: ca, co, cu, che, chi, ga, go, gu, ghe, ghi (chi, ago)\n8 = F, V (uva, via)\n9 = P, B (boa, ape)\n0 = S, Z, SC (sei, zio)", True),
   ("Tre regole", "1) Le vocali non contano: si guardano solo le consonanti. 2) Una doppia vale un solo suono: TUTA e TUTTA valgono tutte e due 11. 3) Conta il suono, non la lettera: la C di «casa» è dura (7), quella di «cena» è dolce (6); la H non si sente e non conta."),
-  ("Esempi svolti", "CASA → C dura, S → 7 e 0 → 70.\nGATTO → G dura, TT → 7 e 1 → 71.\nGELO → G dolce, L → 6 e 5 → 65.\nDal numero alla parola: 14 → T o D + R → «toro»; 32 → M + N → «mano».\nLe vocali si aggiungono a piacere: scegli una parola concreta, che si vede.", True),
+  ("Esempi svolti", "CASA → C dura, S → 7 e 0 → 70.\nGATTO → G dura, TT → 7 e 1 → 71.\nGELO → G dolce, L → 6 e 5 → 65.\nDal numero alla parola: 14 → T o D + R → «toro»; 32 → M + N → «mina» (la mina della matita; «mano» no: la mano che saluta è già l'immagine del 6).\nLe vocali si aggiungono a piacere: scegli una parola concreta, che si vede.", True),
   ("Le immagini da 1 a 20", "1 tè · 2 neo · 3 «mio» (il tuo peluche) · 4 re · 5 leone (Leo) · 6 una mano che saluta (ciao) · 7 un go-kart (ka) · 8 un fungo (fo) · 9 il fiume Po · 10 tasso\n11 tetti · 12 tonno · 13 tema · 14 toro · 15 tela · 16 un insegnante (teacher) · 17 tacco · 18 tuffo · 19 topo · 20 naso", True),
   ("Lo schema che aiuta", "Da 1 a 9 ogni immagine comincia con un suono diverso. Da 10 a 19 cominciano tutte con T o D, perché la prima cifra è 1; da 20 a 29 con N o GN, perché la prima cifra è 2. La prima cifra dà sempre il primo suono."),
   ("Come impararle", "Un po' per volta, in una o due settimane. Per ogni immagine chiudi gli occhi 30 secondi e fissala nei dettagli: colore, forma, dimensione. Poi esercitati nei due sensi, dal numero all'immagine e dall'immagine al numero, finché il richiamo è rapido."),
@@ -536,7 +536,7 @@ for p, dom, opz, g, sp, tr in [
     (2, "Quale numero corrisponde a PANE?", ["29", "92", "82", "920"], 1, "P = 9, N = 2: 92. Le vocali non contano.", None),
     (2, "Quale numero corrisponde a GELO?", ["75", "56", "65", "650"], 2, "La G di «gelo» è dolce: 6. L = 5: 65.", "Prendere la G dolce per dura."),
     (2, "Quale numero corrisponde a NAVE?", ["24", "82", "29", "28"], 3, "N = 2, V = 8: 28.", None),
-    (2, "Quale parola corrisponde al numero 32?", ["Mare", "Nome", "Lama", "Mano"], 3, "3 = M, 2 = N: mano. Mare è 34, nome 23, lama 53.", None),
+    (2, "Quale parola corrisponde al numero 32?", ["Mare", "Nome", "Lama", "Mina"], 3, "3 = M, 2 = N: mina. Mare è 34, nome 23, lama 53.", None),
     (2, "Perché le immagini da 10 a 19 cominciano tutte con T o D?",
      ["Per caso", "Perché la prima cifra è 1, che corrisponde ai suoni T e D", "Perché sono più facili", "Perché sono le prime dieci"], 1,
      "La prima cifra dà il primo suono: per questo da 20 a 29 cominciano con N.", None),
@@ -900,8 +900,8 @@ es(S, A, T, 'aiuto-medio', "Il muro di Berlino cadde nel 1989. Passo 1 fatto: co
     "Topo e pipa: un topo che fuma la pipa seduto sul muro", "Topo e fibbia: un topo che apre una breccia nel muro a colpi di una fibbia gigante"], 3,
    "19 = T-P = topo; 89 = F-B = fibbia (la doppia vale uno). Foca è F-C dura = 87, pipa P-P = 99, tela T-L = 15.", ricordare=["1989"])
 es(S, A, T, 'modello', "Usa la lista di controllo: per ricordare che il Concilio di Nicea fu nel 325, Marco usa «mulo» + «neo». Che cosa non va?",
-   ["Niente: le parole sono concrete", "Al contrario dà 352, non 325: «mulo» vale 35. Meglio «mano» (32) + «leone» (5)", "«Neo» non è un'immagine fissa", "Le date non si possono ricordare così"], 1,
-   "Il punto 5 della lista (il percorso al contrario) scopre l'errore: mulo = M-L = 35, neo = 2 → 352. Mano = M-N = 32 e leone è l'immagine fissa del 5.",
+   ["Niente: le parole sono concrete", "Al contrario dà 352, non 325: «mulo» vale 35. Meglio «mina» (32) + «leone» (5)", "«Neo» non è un'immagine fissa", "Le date non si possono ricordare così"], 1,
+   "Il punto 5 della lista (il percorso al contrario) scopre l'errore: mulo = M-L = 35, neo = 2 → 352. Mina = M-N = 32 e leone è l'immagine fissa del 5.",
    concetto="Esempio modello: il Concilio di Trento si aprì nel 1545.\n"
             "15 → «tela» (l'immagine fissa del 15); 45 = R-L → «rullo». Scena: un vescovo dipinge una tela enorme con un rullo da imbianchino che gocciola sugli altri vescovi, "
             "che lo rincorrono arrabbiati.\n"

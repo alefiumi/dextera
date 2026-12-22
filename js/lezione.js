@@ -23,7 +23,7 @@ import {pkGet,pkVerificato,fillPkImgs,pkPrepara} from './pacchetti.js';
 import {qId} from './pacchetto.js';
 import {graficoSvg,paramVal} from './grafici.js';
 import {lavagna,lavagnaNodo} from './lavagna.js';
-import {largo} from './stimolo.js';
+import {largo,suCambio} from './stimolo.js';
 import {chiediMente,segnaMente,autoHtml} from './mente.js';
 import {immagine,scriviImmagine,IMM_MAX} from './immagini.js'; // v0.276.0
 
@@ -329,7 +329,7 @@ function lavSync(){
 }
 // esce da un allenamento della Palestra: torna la lezione del percorso messa da parte (se c'era)
 export const leaveZone=()=>{if(app.L?.tab==='play'){stopTick();app.L=app.Lp||null;app.Lp=null;}};
-export const quitLesson=()=>{const pl=app.L?.tab==='play',sf=app.L?.sfida?.back;if(pl){lavagna(null);if(app.L?.pk||app.L?.leggi)document.body.classList.remove('pg');leaveZone();clearMarks();baseView();sf?sf():onPlayExit();return;}app.L=null;stopTick();clearMarks();baseView();onExit();};
+export const quitLesson=()=>{const pl=app.L?.tab==='play',sf=app.L?.sfida?.back;if(pl){lavagna(null);if(app.L?.pk||app.L?.leggi)document.body.classList.remove('pg');leaveZone();clearMarks();baseView();sf?sf():onPlayExit();return;}app.L=null;stopTick();lavagna(null);suCambio(null);clearMarks();baseView();onExit();}; // v0.279.0: le prove intere usano la lavagna
 
 /* ---------- cronometro dell'esame: scadenza per domanda (q.end); allo scadere la risposta conta come sbagliata ---------- */
 let TK=null;

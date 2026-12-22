@@ -12,6 +12,7 @@ import {$} from './util.js';
 import {app,S,save,head,queue} from './state.js';
 import * as P from './percorso.js';
 import {daTabella,graficoSvg} from './grafici.js';
+import {stimolo,suCambio} from './stimolo.js';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paras=t=>String(t||'').split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('');
@@ -111,39 +112,49 @@ export function ammRender(L){
  const opts=L.opts[L.i].map((o,j)=>`<button class="opt${a===o.id?' sel':''}" data-l="aopt" data-id="${esc(o.id)}" aria-pressed="${a===o.id}"><span class="ol" aria-hidden="true">${LET[j]||''}</span>${esc(o.label)}</button>`).join('');
  const nextTxt=last?'Vai al riepilogo ›':a===null?'Lascia in bianco e vai avanti ›':'Avanti ›';
  const back=Rs.solo_avanti?'':`<button class="btn alt" data-l="aprev"${L.i?'':' disabled'}>‹ Precedente</button>`;
- $('panel').innerHTML=headH(L)+timer(L)+`<p class="mut apace" id="apace" aria-live="off">${esc(paceTxt(L))}</p>
-  <div class="q qz" id="lq" tabindex="-1"><small>${esc(L.prova.nome)} · quesito ${L.i+1} di ${n}</small><div class="qq">${qBody(Q)}</div></div>
-  <div class="sopts" role="group" aria-label="Risposte">${opts}</div>
-  ${Rs.solo_avanti?`<p class="mut"><small>Solo in avanti: dopo «Avanti» non si torna a questo quesito.${a!==null?' Tocca di nuovo la risposta scelta per toglierla.':''}</small></p>`:''}
-  <div class="snav">${back}<button class="btn" data-l="anext">${nextTxt}</button></div>`+foot(L);
+ /* v0.279.0 (chiesto dall'autore il 22/12/2026: domande, risposte e pulsanti sempre negli stessi punti, tutto lo spazio sul computer):
+    il testo del quesito è lo stimolo dei giochi (stimolo.js): sul computer sulla lavagna a sinistra, a destra una colonna fissa con
+    intestazione, risposte e pulsanti; sul telefono sopra le risposte. Il pulsante «Avanti» sta sempre in fondo alla colonna (.amq, flex)
+    e sul telefono resta visibile mentre si scorre il brano (sticky). */
+ const st=stimolo(`<p class="amk2">${esc(L.prova.nome)} · quesito ${L.i+1} di ${n}</p><div class="qq">${qBody(Q)}</div>`,`Quesito ${L.i+1} di ${n}`);
+ suCambio(()=>{if(app.L===L&&L.screen==='q'&&app.tab==='path')ammRender(L);});
+ $('panel').innerHTML=`<div class="amq${st?'':' amlav'}">`+headH(L)+timer(L)+`<p class="mut apace" id="apace" aria-live="off">${esc(paceTxt(L))}</p>
+  <h2 class="amk" id="lq" tabindex="-1">Quesito ${L.i+1} <small>di ${n}</small><span class="mut">${Q.ty?esc(Q.ty):'&nbsp;'}</span></h2>
+  ${st}<div class="sopts" role="group" aria-label="Risposte">${opts}</div>
+  ${Rs.solo_avanti?`<p class="mut amh"><small>Solo in avanti: dopo «Avanti» non si torna a questo quesito.${a!==null?' Tocca di nuovo la risposta scelta per toglierla.':''}</small></p>`:''}
+  <div class="snav amnav">${back}<button class="btn" data-l="anext">${nextTxt}</button></div>`+foot(L)+`</div>`;
  try{$('lq').focus({preventScroll:true});}catch(e){}
  startT();
 }
+// schermate senza quesito (introduzione, riepilogo, resoconto): niente lavagna, colonna centrale
+const senzaLav=()=>{suCambio(null);stimolo(null);document.body.classList.add('pg');};
 function intro(L){
  const Rs=R(),p=L.prova,last=ultima(p.id),mm=s=>Math.round(s/60),part=p.id==='partenza';
  const ex=[0,...(Rs.extra||[])];
- $('panel').innerHTML=`<div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: torna alla galassia" title="Torna alla galassia"><span aria-hidden="true">‹</span> Indietro</button></div>
-  <div class="q" id="lq" tabindex="-1"><small>Galassia «${esc(galNome())}»</small><br><b>${esc(p.nome)}</b></div>
+ senzaLav();
+ $('panel').innerHTML=`<div class="ami"><div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: torna alla galassia" title="Torna alla galassia"><span aria-hidden="true">‹</span> Indietro</button></div>
+  <div class="amic"><div class="q" id="lq" tabindex="-1"><small>Galassia «${esc(galNome())}»</small><br><b>${esc(p.nome)}</b></div>
   ${part?'<p>Una fotografia del tuo punto di partenza, non un voto: alla fine vedi come vai in ogni area e da quale satellite conviene cominciare.</p>':''}
   <ul><li>${p.n} quesiti a risposta multipla (${opzTxt(p)}, una sola giusta), ${mm(p.sec)} minuti in tutto.</li>
   <li>Risposta giusta: +${num(Rs.giusta)} · sbagliata: ${num(Rs.sbagliata)} · non data: ${num(Rs.vuota)}.</li>
   ${Rs.solo_avanti?'<li>Solo in avanti: un quesito lasciato non si riprende. Prima dell\'invio vedi il riepilogo; a tempo scaduto la prova si invia da sola.</li>':'<li>Puoi tornare indietro ai quesiti già visti.</li>'}
   <li>Carta e penna sì, calcolatrice no.</li>
   <li>Risposte giuste, spiegazioni e trappole si vedono alla fine.</li></ul>
-  <fieldset class="pstudio aextra"><legend class="kick">Tempo</legend>${ex.map(e=>`<label class="popt"><input type="radio" name="aextra" data-l="aextra" value="${e}"${e===L.extra?' checked':''}><span><b>${e?`${mm(p.sec*(1+e/100))} minuti`:`${mm(p.sec)} minuti`}</b>${e?` <small class="mut">tempo aggiuntivo del ${e}%</small>`:' <small class="mut">tempo standard</small>'}</span></label>`).join('')}</fieldset>
+  <p class="mut">Quesiti scritti per Dextera, non ufficiali: da verificare con un docente.</p>${disclaimer()}</div>
+  <div class="amis"><fieldset class="pstudio aextra"><legend class="kick">Tempo</legend>${ex.map(e=>`<label class="popt"><input type="radio" name="aextra" data-l="aextra" value="${e}"${e===L.extra?' checked':''}><span><b>${e?`${mm(p.sec*(1+e/100))} minuti`:`${mm(p.sec)} minuti`}</b>${e?` <small class="mut">tempo aggiuntivo del ${e}%</small>`:' <small class="mut">tempo standard</small>'}</span></label>`).join('')}</fieldset>
   ${last?`<p class="pn">Ultima volta: ${num(last.pt)} punti su ${last.n} (${esc(P.itDate(last.d))})</p>`:''}
-  <p class="mut">Quesiti scritti per Dextera, non ufficiali: da verificare con un docente.</p>${disclaimer()}
-  <button class="btn" data-l="ago">Inizia la prova</button>`;
+  <button class="btn amgo" data-l="ago">Inizia la prova</button></div></div>`;
  try{$('lq').focus({preventScroll:true});}catch(e){}
 }
 function check(L){
  const Rs=R(),n=L.slots.length,d=L.ans.filter(a=>a!==null).length,left=L.end-Date.now();
  const bl=L.ans.map((a,j)=>a===null?j+1:0).filter(Boolean);
- $('panel').innerHTML=headH(L)+timer(L)+`<div class="q" id="lq" tabindex="-1"><small>Riepilogo</small><br><b>Hai finito i quesiti</b></div>
+ senzaLav();
+ $('panel').innerHTML=`<div class="amc">`+headH(L)+timer(L)+`<div class="q" id="lq" tabindex="-1"><small>Riepilogo</small><br><b>Hai finito i quesiti</b></div>
   <p>Hai risposto a ${d} quesiti su ${n}${bl.length?`; ${bl.length} ${bl.length===1?'è':'sono'} senza risposta (valgono ${num(Rs.vuota)})`:''}. Restano ${mmss(left)}.</p>
   ${bl.length?`<p class="mut">Senza risposta: ${bl.join(', ')}.</p>`:''}
   ${Rs.solo_avanti?'<p class="mut">Come nel test, i quesiti passati non si possono riaprire.</p>':''}
-  <button class="btn" data-l="adone">Invia tutto e termina</button>${Rs.solo_avanti?'':'<button class="btn alt" data-l="aback">Torna ai quesiti</button>'}`;
+  <div class="amnav"><button class="btn" data-l="adone">Invia tutto e termina</button>${Rs.solo_avanti?'':'<button class="btn alt" data-l="aback">Torna ai quesiti</button>'}</div></div>`;
  try{$('lq').focus({preventScroll:true});}catch(e){}
  startT();
 }
@@ -193,7 +204,8 @@ function results(L){
    ${Q.x?`<div class="qx">${paras(Q.x)}</div>`:''}${Q.t?`<p class="qtrap"><b>Trappola:</b> ${esc(Q.t)}</p>`:''}<p class="mut">${esc(areaOf(Q,x))}${Q.er?` · errore tipico: ${esc(Q.er)}`:''}</p></details></li>`;};
  const order=L.slots.map((x,j)=>j).sort((a,b)=>(L.res[a]==='ok')-(L.res[b]==='ok')||a-b);
  const bl=L.res.map((r,j)=>r==='b'?j+1:0).filter(Boolean);
- $('panel').innerHTML=`<div class="res"><div class="h" id="lq" tabindex="-1">${esc(L.prova.nome)}</div>
+ senzaLav();
+ $('panel').innerHTML=`<div class="res amr"><div class="h" id="lq" tabindex="-1">${esc(L.prova.nome)}</div>
   ${s.late?'<p class="party">⏱ Tempo scaduto: la prova è stata inviata così com\'era.</p>':''}
   <p class="big">${num(s.pt)} <small>punti su ${n}</small></p>
   <p class="mut">Punteggio grezzo (+${num(Rs.giusta)} / ${num(Rs.sbagliata)} / ${num(Rs.vuota)}): la conversione in centesimi della graduatoria non è pubblicata.${L.prova.id==='partenza'?' Questo test serve a vedere da dove parti: guarda soprattutto le aree.':''}</p>
@@ -205,7 +217,7 @@ function results(L){
   ${play.length||arr.length?`<div class="sub">Da dove ripartire</div>${play.map(t=>`<button class="btn alt" data-l="asat" data-id="${esc(t.id)}">Studia «${esc(t.nome)}»</button>`).join('')}${arr.length?`<p class="mut">In arrivo: ${esc(arr.map(t=>t.nome).join(', '))}.</p>`:''}`:''}
   <div class="sub">I quesiti, uno per uno</div><p class="mut">Prima quelli sbagliati e senza risposta, con il tempo che ci hai messo (lento: più del doppio di ${Math.round(per)} secondi). Quesiti da verificare con un docente.</p><ol class="srev">${order.map(j=>item(L.slots[j],j)).join('')}</ol>
   ${disclaimer()}
-  <button class="btn" data-l="aagain">Rifai la prova</button><button class="btn alt" data-l="quit">Torna alla galassia</button></div>`;
+  <div class="amnav"><button class="btn" data-l="aagain">Rifai la prova</button><button class="btn alt" data-l="quit">Torna alla galassia</button></div></div>`;
  try{$('lq').focus({preventScroll:true});}catch(e){}
 }
 
@@ -215,7 +227,7 @@ export function ammClick(L,a,b){
  if(a==='ago'){traccia({verbo:'iniziato',attivita:'prova',oggetto:'prova.'+L.prova.id,contesto:{prova:L.prova.id,extra:L.extra}});const sec=L.prova.sec*(1+L.extra/100);L.dur=sec*1000;L.end=Date.now()+L.dur;L.screen='q';L.i=0;L.at=0;}
  else if(L.screen==='end'){
   if(a==='aagain'){if(!startAmm(L.prova.id))return;}
-  else if(a==='asat'){const sat=P.satById(b.dataset.id);app.L=null;stopT();return exitTo(sat);}
+  else if(a==='asat'){const sat=P.satById(b.dataset.id);app.L=null;stopT();senzaLav();return exitTo(sat);}
   else return;
  }
  else if(a==='aopt'){L.ans[L.i]=L.ans[L.i]===b.dataset.id?null:b.dataset.id;} // si sceglie e poi «Avanti»; toccando di nuovo si toglie
@@ -226,4 +238,4 @@ export function ammClick(L,a,b){
  else return;
  ammRender(app.L);
 }
-export const ammStop=()=>stopT();
+export const ammStop=()=>{stopT();senzaLav();};

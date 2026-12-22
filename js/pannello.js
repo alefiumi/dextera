@@ -46,12 +46,17 @@ function nodi(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aperto&&!document.querySelector('dialog[open]')){e.preventDefault();chiudi(true);}});
  addEventListener('popstate',()=>{if(aperto){storia=false;chiudi(true);}});
  try{matchMedia(PIN).addEventListener('change',()=>panSync());}catch(e){}
- addEventListener('resize',()=>{if(aperto)misura();});
+ addEventListener('resize',()=>{if(aperto||fisso)misura();});
+ // v0.279.0: la barra in basso o l'intestazione cambiano altezza (finestra, avvio, lezioni): il pannello fisso non deve coprire la barra
+ try{const ro=new ResizeObserver(()=>{if(aperto||fisso)misura();});['header','body>nav'].forEach(q=>{const n=document.querySelector(q);if(n)ro.observe(n,{box:'border-box'});});}catch(e){}
 }
 // spazio fra l'intestazione e la barra in basso
 function misura(){
- const h=document.querySelector('header')?.getBoundingClientRect().bottom||0,n=document.querySelector('body>nav')?.getBoundingClientRect().top||innerHeight;
- document.body.style.setProperty('--gpt',Math.round(h)+'px');document.body.style.setProperty('--gpb',Math.round(innerHeight-n)+'px');
+ // v0.279.0: con la barra nascosta (avvio, cambio di scheda) la misura dava 0 e il pannello fisso scendeva sopra la barra, con l'icona
+ // del negozio sopra «Galassia»: si misura solo ciò che si vede, e si rimisura quando intestazione o barra cambiano (ResizeObserver in nodi)
+ const hr=document.querySelector('header')?.getBoundingClientRect(),nr=document.querySelector('body>nav')?.getBoundingClientRect();
+ if(hr&&hr.height>0)document.body.style.setProperty('--gpt',Math.round(hr.bottom)+'px');
+ if(nr&&nr.height>0)document.body.style.setProperty('--gpb',Math.round(innerHeight-nr.top)+'px');
 }
 
 function html(){
@@ -120,7 +125,7 @@ export function togglePannello(btn){if(aperto)chiudi(true);else apriPannello(btn
 /** Segno ▾ sul pulsante 🪐 della barra quando un secondo tocco apre il pannello. */
 function segno(){
  const b=document.getElementById('tab-path');if(!b)return;
- const on=app.tab==='path'&&!app.L;b.classList.toggle('gsec',on);
+ const on=app.tab==='path'&&!app.L;b.classList.toggle('gsec2',on); // v0.279.0: era «gsec», lo stesso nome dei titoli della Palestra (scritta più grande)
  if(!b.querySelector('.gdn'))b.insertAdjacentHTML('beforeend','<span class="gdn" aria-hidden="true">▾</span><span class="sr gdns"></span>');
  b.querySelector('.gdns').textContent=on&&!fisso?' (tocca di nuovo per cambiare galassia)':'';
 }

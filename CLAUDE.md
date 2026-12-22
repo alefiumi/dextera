@@ -2372,6 +2372,14 @@ Valutazioni (S3) pubblicato subito con il criterio rigoroso.
   trappola, tipo e ordine stanno solo nei file e `struttura.js` li tiene da lì (`f` solo se il numero di opzioni non cambia). Gestionale:
   `quizOpt(c)` in `admin/struttura.js` (3 o 4 opzioni da `c.opzioni`, altrimenti 5). Revisione: tipi `luiss-*`, tabella, trappola, ordine fisso.
   Nelle lezioni: secondi per quesito `regole.json` → `luiss.secondi` (90) nel passo 3 e nell'esame del pianeta.
+- **Prove intere, impaginazione** (v0.279.0, chiesta dall'autore il 22/12/2026: domande, risposte e pulsanti sempre negli stessi punti, tutto
+  lo spazio sul computer): il testo del quesito è lo stimolo dei giochi (`stimolo()` di `js/stimolo.js`): su computer e tablet in orizzontale
+  sulla lavagna a sinistra (`#lav`, come i giochi con i grafici), a destra la colonna `.amq` con Esci e avanzamento, tempo, ritmo, «Quesito N di 50»
+  con il tipo su una riga sua (`.amk`), risposte e il pulsante in fondo (`.amnav`, `margin-top:auto`); provato: in tutti i 50 quesiti del Test di
+  partenza le risposte partono alla stessa altezza e il pulsante sta nello stesso punto. Telefono: testo sopra le risposte e pulsante fermo in basso
+  (sticky). Introduzione (`.ami`): regole a sinistra, riquadro con tempo e «Inizia la prova» a destra (prima il pulsante, inline, finiva fuori dalla
+  colonna in basso a sinistra); riepilogo (`.amc`) e resoconto (`.amr`, 980 px) con i pulsanti larghi. `senzaLav()` toglie la lavagna e rimette
+  `pg` fuori dai quesiti; `quitLesson()` toglie la lavagna. La simulazione UCBM (`js/simulazione.js`) ha ancora la vecchia impaginazione.
 - **Prove intere** (`js/ammissione.js`, `L.kind='amm'`): riquadro «Da dove parti» nel sistema (`ammCard()` in `path.js`, `data-p="amm"`) con
   l'avviso che Dextera non è prodotta né approvata da LUISS e il link alla pagina ufficiale di preparazione. Regole in `regole.json` →
   `luiss.simulazione` (50 quesiti, 75 minuti in proporzione ai quesiti, +1 / −0,25 / 0 da verificare sul bando, `solo_avanti`, `extra` [30, 50],
@@ -3214,12 +3222,14 @@ proposta 2 cambiata: prima apertura com'è). Una casa per ogni funzione: pannell
 - **Pannello** (`js/pannello.js`, logica senza DOM in `js/pannello-logica.js`, prova `tests/unit/pannello.test.mjs`): si apre con «Nome
   galassia ▾» (`data-p="gpan"`: in cima alla mappa della galassia su ogni schermo, prima briciola su computer ai livelli più bassi) o con un
   secondo tocco su «🪐 Galassia» della barra quando si è già nella galassia, fuori dalle lezioni e senza finestre aperte (`puoiAprire()`;
-  click della barra in `js/ui.js`; segno ▾ `.gdn` sul pulsante, `gsec`). Contenuto: galassia attuale evidenziata (`.gcur`, tocco = mappa della
+  click della barra in `js/ui.js`; segno ▾ `.gdn` sul pulsante, classe `gsec2`: fino alla v0.278.0 era `gsec`, lo stesso nome dei titoli di sezione, e il pulsante «Galassia» usciva più grande e con una riga). Contenuto: galassia attuale evidenziata (`.gcur`, tocco = mappa della
   galassia), altre galassie di `percorsiCat()` (spente «in arrivo» o, offline, «serve la rete»), vetrina corta (`vetrinaCorta(3)` di
   `js/vetrina.js`) con «Vedi tutto nel negozio», icona 🛍 in basso a destra. Finestra (`#gpan` role=dialog aria-modal, velo `#gpanv`) fra
   intestazione e barra (`--gpt`/`--gpb`), il resto `inert` tranne la barra; si chiude con velo, swipe a sinistra (anche col mouse), Esc, ✕,
   Indietro (`history.pushState({gpan:1})`, `popstate`) e cambio di scheda. Da 1200 px nella scheda Galassia fuori dalle lezioni resta aperto
   di lato (`panSync()` all'inizio di `renderPath` e in `setTab`; `body.gpin`, `#pw` con margine di 280 px; role=navigation).
+  v0.279.0: `misura()` salta intestazione o barra nascoste (prima scriveva `--gpb` 0 e il pannello fisso scendeva sulla barra, con 🛍 sopra
+  «Galassia») e si rifà a ogni `resize` e quando intestazione o barra cambiano misura (ResizeObserver, `border-box`), anche con il pannello fisso.
 - **Cambio di galassia**: `cambiaGalassia(pid)` in `js/path.js` (mappa della galassia nuova, sistemi scelti tenuti se ci sono anche lì);
   alla prima apertura cambia solo la scelta in corso di «Cosa studi?». **«Cosa studi?» ora sceglie solo i sistemi**: niente più menu della
   galassia né vetrina dopo la prima apertura. Alla prima apertura (scelta dell'autore del 19/12/2026, «prima apertura com'è») resta l'elenco

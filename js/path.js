@@ -13,9 +13,9 @@ import {account,online} from './account.js';
 import {app,S,save,head} from './state.js';
 import * as P from './percorso.js';
 import {startLesson,startReview,startExam,renderLesson,lessonClick,lessonSubmit,setLessonExit,nomeStruttura} from './lezione.js';
-import {startSim,simInfo,setSimExit} from './simulazione.js';
+import {startSim,setSimExit} from './simulazione.js';
 import {traccia} from './eventi.js';
-import {startAmm,prove,ultima,setAmmExit,LINK_UFFICIALE} from './ammissione.js';
+import {startAmm,setAmmExit} from './ammissione.js';
 import * as ST from './studia.js';
 import {prezzoHtml,openAcquisto} from './acquisti.js'; // v0.217.0: prezzi e acquisto (sistemi a pagamento a parte)
 import {vetrinaHtml,vetrinaAzione} from './vetrina.js'; // v0.270.0: vetrina in un modulo a sé (pannello, negozio)
@@ -31,6 +31,7 @@ import {scegliRitmo} from './ritmo.js'; // v0.277.0: giorni e ora di studio (sen
 import {GIORNI,GIORNI_N,attiva as ritmoAttivo,prossimoPromemoria,contaSettimana,sceltaTesto,giornoSett,isoGiorno} from './ritmo-logica.js';
 import {videoInfo,refreshVideo,videoFresco} from './video.js'; // v0.231.0: video delle schede (id di YouTube dal server)
 import {reelInfo,refreshReel,reelFresco,openReel,setReelChange} from './reel.js'; // v0.232.0: reel verticali della galassia
+import * as SIMS from './simulazioni.js'; // v0.280.0: dove stanno Test di partenza, simulazioni complete e parziali
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /**
@@ -48,7 +49,7 @@ try{ui={...ui,...JSON.parse(localStorage.getItem(UK)||'{}')};}catch(e){}
 P.setCorso(ui.c); // corso aperto (ui.c, '' = quello del percorso pubblicato)
 export {sym};
 // fonte del disegno della mappa (mappa-disegno.js): percorso.js con il calendario e le scelte di «Cosa studi?»
-usaFonte({__proto__:P,apreTxt:(t,s)=>P.quandoApre(t,s),mieiCorsi:()=>S.studio?.corsi?.length,arr:()=>ui.arr,mappaCorsi:()=>app.MAPPA.corsi});
+usaFonte({__proto__:P,apreTxt:(t,s)=>P.quandoApre(t,s),mieiCorsi:()=>S.studio?.corsi?.length,arr:()=>ui.arr,mappaCorsi:()=>app.MAPPA.corsi,simSys:()=>SIMS.simSys()});
 /**
  * Salva ui in localStorage «dextera-percorso-ui» (errori ignorati).
  */
@@ -110,34 +111,9 @@ export const icoOf=c=>ICO[c?.modulo]||'🎓';
  */
 function simCard(C){
  if(!P.isUcbm(C))return '';
- const I=simInfo(),arr=P.pianetiArrivo(C),u=S.ucbm?.sim||[],last=u.at(-1);
- const ar=arr.length?`<div class="card info arrivo"><div class="kick">In arrivo</div><p class="mut">${esc(arr.map(p=>p.nome).join(' e '))}: le domande si stanno scrivendo. Il programma:</p>${arr.map(p=>`<details><summary><b>${esc(p.nome)}</b> · ${p.satelliti.length} argomenti</summary><ul>${p.satelliti.map(s=>`<li><b>${esc(s.nome)}</b>${s.programma?`: ${esc(s.programma)}`:''}</li>`).join('')}</ul></details>`).join('')}</div>`:'';
- if(!I||!I.n)return ar;
- const mm=Math.round(I.sec/60);
- return `<div class="card info exam"><div class="kick">Simulazione del test</div><h2>Prova come il giorno del test</h2>
-  <p class="mut">${I.n} domande a scelta tra 5, circa ${mm} minuti, +1 / −0,2 / 0.${I.parziale?' Parziale: solo le materie pronte, con il tempo in proporzione.':''} Sempre aperta: non serve aver finito i pianeti.</p>
-  ${last?`<p class="pn">Ultima: ${String(last.pt).replace('.',',')} punti su ${last.n} (${esc(P.itDate(last.d))})</p>`:''}
-  <button class="btn" data-p="sim">Inizia la simulazione</button></div>`+ar;
-}
-// galassia LUISS: prove intere (Test di partenza; poi le simulazioni complete) e avviso che Dextera non è di LUISS, nel sistema del corso
-/**
- * @param {Object} C corso aperto.
- * @returns {string} HTML dei riquadri delle prove intere (Test di partenza, simulazioni, prova finale con l'apertura per data) e
- * dell'avviso «non prodotta né approvata da LUISS»; '' se il corso non è in stile LUISS.
- */
-function ammCard(C){
- if(!P.stileLuiss(C))return '';
- const pr=prove(),Rs={minuti:75,domande:50,...(P.R().luiss?.simulazione||{})};
- // v0.236.0 (fase 11): simulazioni e prova finale del Corso Standard ABA si aprono alla fine della loro lezione dal vivo (p.apre)
- const cards=pr.map(p=>{const l=ultima(p.id),mm=Math.round(p.sec/60),part=p.id==='partenza',chiusa=!!p.apre;
-  const kick=part?'Da dove parti':p.id==='finale'?'Prova finale':'Simulazione';
-  const quando=p.lezione?(chiusa?(P.avanzamento()?` 🔒 Si apre quando finisci i satelliti fino alla lezione ${p.lezione}.`:` 🔒 Si apre alla fine della lezione dal vivo ${p.lezione}, ${esc(apreTxt(p.apre))}.`):` Sugli argomenti fino alla lezione ${p.lezione}.`):' Sempre aperta.'; // v0.272.0: sblocco per avanzamento
-  return `<div class="card info exam${chiusa?' chiusa':''}"><div class="kick">${kick}</div><h2>${chiusa?'<span aria-hidden="true">🔒</span> ':''}${esc(p.nome)}</h2>
-   <p class="mut">${p.n} quesiti, ${mm} minuti, ${Rs.solo_avanti===false?'':'solo in avanti, '}+1 / ${String(Rs.sbagliata??-.25).replace('.',',').replace('-','−')} / 0.${part?' Una fotografia per area, non un voto: fallo prima di cominciare i satelliti.':''}${quando}</p>
-   ${l?`<p class="pn">Ultima: ${String(l.pt).replace('.',',')} punti su ${l.n} (${esc(P.itDate(l.d))})</p>`:''}
-   ${chiusa?`<button class="btn" disabled aria-disabled="true">${esc(p.nome)}: non ancora aperta</button>`:`<button class="btn" data-p="amm" data-id="${esc(p.id)}">${l?'Rifai':'Inizia'} ${part?'il test':'la prova'}</button>`}</div>`;}).join('');
- const solo=pr.every(p=>p.id==='partenza');
- return cards+`<div class="card info"><p class="mut"><small>Preparazione di Dextera, non prodotta né approvata da LUISS.${solo?' Le simulazioni complete «stile LUISS» arriveranno qui.':''}${(()=>{const A=P.pianetiArrivo(C);return A.length?` In arrivo anche ${A.length===1?'il pianeta':'i pianeti'} ${esc(A.map(x=>x.nome).join(', '))}.`:'';})()} Materiali ufficiali: <a href="${LINK_UFFICIALE}" target="_blank" rel="noopener">pagina di preparazione al test</a>.</small></p></div>`;
+ // v0.280.0: la simulazione completa sta nel sistema «Simulazioni» e nella Palestra (simulazioni.js); qui restano le materie in arrivo
+ const arr=P.pianetiArrivo(C);
+ return arr.length?`<div class="card info arrivo"><div class="kick">In arrivo</div><p class="mut">${esc(arr.map(p=>p.nome).join(' e '))}: le domande si stanno scrivendo. Il programma:</p>${arr.map(p=>`<details><summary><b>${esc(p.nome)}</b> · ${p.satelliti.length} argomenti</summary><ul>${p.satelliti.map(s=>`<li><b>${esc(s.nome)}</b>${s.programma?`: ${esc(s.programma)}`:''}</li>`).join('')}</ul></details>`).join('')}</div>`:'';
 }
 // nome del percorso aperto (catalogo di index.json)
 const pName=()=>(P.percorsiCat().find(x=>x.id===P.percorsoId())||{nome:app.PERCORSO?.nome||'Percorso completo'}).nome;
@@ -215,7 +191,7 @@ export function renderPath(){
  // (CSS .pmain>.dxtalk): la mappa non si accorcia né scende. Nel satellite tutto resta nei riquadri a destra come prima.
  const dxAsk=V.parla()&&V.modo()==='copilota',dxBlock=dexGuida({...C,nome:ui.lvl==='universo'?galNome():ui.lvl==='pianeta'?curP.nome:ui.lvl==='satellite'?sat.nome:C.nome},dxAsk)+dxHtml,dxSide=ui.lvl==='satellite';
  $('panel').innerHTML=`<div class="path pv-${ui.lvl}"><section class="pmain" aria-label="Mappa della galassia"><div class="phead">${back}${bc}${home}${tog}</div>${dxSide?'':dxBlock}${mapBody}</section>
-  <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):(rt.prima?rt.html:'')+(lz.vicina?lz.html+topHtml(g)+(rt.prima?'':rt.html)+rc+side:topHtml(g)+(rt.prima?'':rt.html)+lz.html+rc+side)}${glossary()}</div></div>`;
+  <div class="pside">${dxSide?dxBlock:''}${ui.lvl==='satellite'?side+topHtml(g):SIMS.partenzaTop()+(rt.prima?rt.html:'')+(lz.vicina?lz.html+topHtml(g)+(rt.prima?'':rt.html)+rc+side:topHtml(g)+(rt.prima?'':rt.html)+lz.html+rc+side)}${glossary()}</div></div>`;
  $('panel').querySelectorAll('.dxtalk').forEach(dexPosa);dxVisto();
  // DEX fase 2: entrando nello studio di un sistema DEX prende per un attimo la sua forma (una volta per sistema finché non se ne apre un altro).
  // v0.137.0: in sistema e pianeta la riga sta sopra la mappa (sotto, sul telefono, restava fuori schermo); nel satellite in cima ai riquadri.
@@ -387,13 +363,13 @@ function infoHtml(g,pl){
    ${pbar(pl_lit,L.length)}<p class="pn">${pl_lit} accesi su ${L.length}</p>${glowHtml(pl)}
    <ul class="sl">${L.map(s=>srow(s,g)).join('')}</ul>${arrSats(pl)}${legend()}</div>${ST.studiaCard([[pl.id,'']])}${examCard(pl)}<div class="card info">${examHtml(pl)}</div>`;
  }
- if(ui.lvl==='universo')return (ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">${esc(window.dexMarchioAttivo?.()?.nome||'Galassia')}</div><h2>Cosa studi?</h2></div></div>
+ if(ui.lvl==='universo')return (ui.arr===SIMS.SIM_ID?SIMS.simsHtml():ui.arr?arrivoHtml(ui.arr):'')+`<div class="card info"><div class="dxhd">${dexImg('curioso',48)}<div><div class="kick">${esc(window.dexMarchioAttivo?.()?.nome||'Galassia')}</div><h2>Cosa studi?</h2></div></div>
   <p class="mut">Ogni galassia è un percorso di studio (Completo, MCB, Test UCBM…): è lo stesso universo visto con lenti diverse e i progressi valgono in tutte. Ogni sistema solare è una materia: i pianeti sono le sue unità, i satelliti gli argomenti da studiare. I sistemi che segni vengono prima e da loro partono Continua e il Ripasso del giorno. Per cambiare galassia tocca il suo nome in cima alla mappa.</p>
   ${studioForm(P.percorsoId(),S.studio?.corsi||[],false)}
   ${pbar(lit,all.length)}<p class="pn">${esc(C.nome)}: ${lit} satelliti accesi su ${all.length}</p></div>`;
  return `<div class="card info"><div class="kick">Sistema · ${esc(pName())}</div><h2>${esc(C.nome)}</h2>
   <p class="mut">${P.pianeti().length} pianeti e ${all.length} satelliti, tutti aperti: parti ${neuroC(C)||P.isQuizC(C)?'dall\'argomento':'dalla regione'} che stai studiando a lezione. Tocca un pianeta per vedere i suoi satelliti.</p>${P.corsi().length>1?`<button class="lnk" data-p="lvl" data-lvl="universo">Cambia sistema</button>`:''}
-  ${pbar(lit,all.length)}<p class="pn">${lit} satelliti accesi su ${all.length}</p>${legend()}</div>${ammCard(C)}${ST.studiaCard([[C.id,'']])}${simCard(C)}`;
+  ${pbar(lit,all.length)}<p class="pn">${lit} satelliti accesi su ${all.length}</p>${legend()}</div>${SIMS.parzCard(C)}${ST.studiaCard([[C.id,'']])}${simCard(C)}${SIMS.notaLuiss()}`; // v0.280.0: qui solo la simulazione parziale del sistema
 }
 // satelliti ancora senza domande di un pianeta pronto (galassia LUISS): solo il nome e il programma, fuori dai conti
 /**
@@ -723,6 +699,8 @@ function arrivoHtml(id){
   ${c.pianeti.map(pl=>`<h3 class="lp">🪐 ${esc(pl.nome)}${pl.domande_test?` <span class="mut">· ${pl.domande_test} domande nel test</span>`:''}</h3><ul class="sl arr">${pl.satelliti.map(s=>`<li><b>${esc(s.nome)}</b>${s.programma?`<br><small class="mut">${esc(s.programma)}</small>`:''}</li>`).join('')}</ul>`).join('')}
   <button class="lnk" data-p="arrx">Chiudi</button></div>`;
 }
+// v0.280.0 (deciso dall'autore il 22/12/2026): finito il primo tour, la prima cosa è il Test di partenza (la sua introduzione, con «Indietro»)
+addEventListener('dextera-tour-fine',()=>{const p=SIMS.partenza();if(!p||p.apre||app.L||app.tab!=='path'||!SIMS.partenzaTop())return;if(startAmm('partenza'))hooks.setTab('path');});
 // v0.180.0: arrivano i file delle animazioni di DEX (prima volta con la rete): si ridisegna per mostrarle subito
 addEventListener('dex-immagini',()=>{if(app.tab==='path'&&!app.L)renderPath();});
 try{matchMedia(WIDEQ).addEventListener('change',()=>{if(app.tab==='path'&&!app.L&&$('panel').querySelector('.map'))renderPath();});}catch(e){}
@@ -919,7 +897,7 @@ export function pathClick(e){
  else if(a==='cont'){const g=P.guide();ui.lvl='satellite';ui.s=g.sat.id;keep();if(P.stepOpen(g.sat,g.ps)&&(g.ps.tipo!=='progetto'||P.passi(g.sat).slice(0,-1).every(P.stepDone)))return go(g.sat,g.ps,g.ps.tipo==='progetto'?(P.casoOf(g.sat)?'caso':'quiz'):'lezione');}
  else if(a==='rip'){let ks=P.dailyLeft();if(!ks.length){ks=P.moreDaily();save();}keep();if(!startReview(P.slotsOf(ks),{daily:true})){toast('Niente da ripassare adesso.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='ripsat'){const sat=P.satById(ui.s);keep();if(!startReview(P.slotsOf(P.satReview(sat)),{sat})){toast('Niente da ripassare in questo satellite.');renderPath();return;}return hooks.setTab('path');}
- else if(a==='sim'){keep();if(!startSim()){toast('La simulazione non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
+ else if(a==='sim'){keep();if(!startSim(b.dataset.id||null)){toast('La simulazione non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='amm'){keep();if(!startAmm(b.dataset.id)){toast('La prova non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='esame'){const pl=P.pianeti().find(p=>p.id===ui.p);keep();if(!pl||!startExam(pl)){toast('L\'esame non è ancora disponibile.');renderPath();return;}return hooks.setTab('path');}
  else if(a==='3d'){const sat=P.satById(ui.s),ps=P.passi(sat).find(p=>p.id===b.dataset.id);if(sat&&ps){keep();return hooks.play3d(ps.tipo,sat.id);}}

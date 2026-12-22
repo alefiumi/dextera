@@ -101,7 +101,9 @@ export function runTour(come='rivisto'){
  if(old)come='novita';
  if(dex)steps=steps.map(conDex);
  if(dex)try{localStorage.setItem('dextera-dex-presentato','1');}catch(e){} // la presentazione di DEX è nel tour
- startTour({steps,label:come==='novita'?'Novità di Dextera':'Tour di Dextera',fallback:()=>$('panel')?.querySelector('[data-p="cont"]')||$('tab-path'),onEnd:why=>mark(come==='primo'||come==='novita'?(why==='done'?'finito':'saltato')+(come==='novita'?' novità':''):come)});
+ startTour({steps,label:come==='novita'?'Novità di Dextera':'Tour di Dextera',fallback:()=>$('panel')?.querySelector('[data-p="cont"]')||$('tab-path'),onEnd:why=>{mark(come==='primo'||come==='novita'?(why==='done'?'finito':'saltato')+(come==='novita'?' novità':''):come);
+  // v0.280.0: dopo il primo tour (finito o saltato) path.js apre il Test di partenza, se la galassia ce l'ha e non è ancora stato fatto
+  if(come==='primo')window.dispatchEvent(new CustomEvent('dextera-tour-fine'));}});
 }
 
 // prima apertura: si controlla ogni 1,5 s finché le condizioni ci sono (poi il controllo si ferma)

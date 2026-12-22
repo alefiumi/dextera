@@ -8,6 +8,7 @@
 import {$} from './util.js';
 import {app} from './state.js';
 import * as P from './percorso.js';
+import {simGym} from './simulazioni.js';
 import {AMBITI,ambitoDi,ancoraDi} from './pacchetto.js';
 import {graficoSvg,paramVal,daTabella} from './grafici.js';
 import {lavagna} from './lavagna.js';
@@ -49,7 +50,7 @@ export function gymAmbito(c){
  const t=(Q.length?`<button class="mode tile" data-mode="leggi"><span class="ti" aria-hidden="true">📊</span><b>Leggi il grafico</b><small>${Q.length} quesiti del test con un grafico</small></button>`:'')+
   (V.length?`<button class="mode tile" data-go="atlas"><span class="ti" aria-hidden="true">📐</span><b>Atlante dei grafici</b><small>${V.length} voci con formule e cursori, in ${esc(NOMI.atlante)}</small></button>`:'');
  $('panel').innerHTML=`<div class="gym"><div class="card ghead"><div class="ghero"><span class="gic" aria-hidden="true">🏋️</span><div><div class="kick">Palestra · ${esc(ambN(A))}</div><h2>Scegli una sfida</h2></div></div>
-  <p class="mut">Qui niente corpo umano: il riquadro dei grafici mostra il grafico e le formule del gioco che stai facendo.</p></div>`+
+  <p class="mut">Qui niente corpo umano: il riquadro dei grafici mostra il grafico e le formule del gioco che stai facendo.</p></div>`+simGym(c)+ // v0.280.0
   (t?`<h3 class="gsec gc-quiz"><span class="tag">Quiz</span>Grafici e formule</h3><div class="tiles gc-quiz">${t}</div>`:'')+
   pkMaterie(c)+'</div>';
  // sulla lavagna la voce del giorno dell'atlante

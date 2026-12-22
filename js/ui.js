@@ -20,6 +20,9 @@ import {openAcquisto} from './acquisti.js';
 import {ambitoDi,MOTORI3D,MOTORI_GX} from './pacchetto.js';
 import {startGioco,chiudiGioco,gxClick,setGxExit} from './giochi.js';
 import {gymAmbito,atlasGrafici,lab3dVuoto,haAmbito,voci,quesitiGrafico,modelliAmbito} from './ambiti.js';
+import {simGym} from './simulazioni.js';
+import {startAmm} from './ammissione.js';
+import {startSim} from './simulazione.js';
 import {lavagna} from './lavagna.js';
 import {showInstall,promptInstall,installNow} from './install.js';
 import * as P from './percorso.js';
@@ -138,7 +141,7 @@ function gymEmpty(){
   (ok.length?`<p class="mut">I giochi della Palestra sono di anatomia: li trovi ${ok.length<2?'nella galassia':'nelle galassie'} ${el(ok)}.</p>`:'')+
   `<button class="btn wide" data-go="path">🪐 Vai alla Galassia</button>`+
   // pacchetti del gestionale scritti per un sistema di questa galassia (dove.corsi): quiz e casi, senza figura (v0.154.0)
-  (pk?`<div class="gym pkgym">${pk}</div>`:'')+'</div>';
+  (pk?`<div class="gym pkgym">${pk}</div>`:'')+(()=>{const sg=simGym(P.ready()?P.corso():null);return sg?`<div class="gym">${sg}</div>`:'';})()+'</div>'; // v0.280.0: simulazioni anche qui (UCBM)
 }
 // fine di un allenamento della Palestra: il menu dei giochi, o la Palestra senza giochi nelle galassie dei test d'ammissione
 setPlayExit(()=>{if(giochiOk())renderMenu();else setTab('play');});
@@ -251,6 +254,8 @@ $('panel').addEventListener('click',e=>{
  const G=app.G;
  // corsi senza anatomia (ambiti.js): voce dell'atlante dei grafici, «Leggi il grafico», dal 3D vuoto ai grafici
  if(t.dataset.gvoce){atlasGrafici(P.corso(),t.dataset.gvoce);return;}
+ // v0.280.0: simulazioni della Palestra (simulazioni.js): si giocano nella scheda Galassia, come dalla mappa
+ if(t.dataset.sim){const [k,id]=t.dataset.sim.split(/:(.*)/);if(!(k==='amm'?startAmm(id):startSim(id||null))){toast('La prova non è ancora disponibile.');return;}setTab('path');return;}
  if(t.dataset.mode==='leggi'){if(!startLeggi(quesitiGrafico(P.corso())))toast('Nessun quesito con un grafico in questo corso.');return;}
  if(t.dataset.av3){setAv(t.dataset.av3);return;}
  if(t.dataset.go&&t.classList.contains('mode')){app.av='2d';setTab(t.dataset.go);return;}

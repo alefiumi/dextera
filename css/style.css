@@ -1816,7 +1816,7 @@ header #off::after{content:"";position:absolute;left:50%;top:50%;width:44px;heig
 .amq .stim .amk2{display:none}
 #lav .stim .amk2{display:block}
 #lav .stim .qq{font-weight:500}
-#lav .stim .qq p:last-child{font-weight:700}
+#lav .stim .qq p:last-child:not(:first-child){font-weight:700}
 .amq .sopts{display:grid;gap:8px}
 .amq .amh{margin:8px 0 0}
 .amq .amnav{margin-top:auto;padding-top:12px;position:sticky;bottom:-12px;z-index:2;background:linear-gradient(transparent,var(--card) 12px);padding-bottom:12px}
@@ -1836,3 +1836,13 @@ header #off::after{content:"";position:absolute;left:50%;top:50%;width:44px;heig
  .amq.amlav .sopts .opt{min-height:56px}
 }
 #lav .stim .qtw{margin:10px 0 14px}#lav .stim .qt{font-size:.95em}
+
+/* ---------- dove stanno le simulazioni (v0.280.0, js/simulazioni.js) ---------- */
+.sptop{border:2px solid var(--acc);box-shadow:0 6px 20px color-mix(in srgb,var(--acc) 22%,transparent)}
+.sptop .btn{display:block;width:100%;min-height:48px;font-weight:700;text-align:center}
+.simg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-items:stretch}
+.simg>.card{margin:0;display:flex;flex-direction:column}.simg>.card .btn{margin-top:auto}
+.gsec.gc-sim .tag{background:#b45309;color:#fff}
+/* simulazione UCBM (v0.280.0): i tre pulsanti di navigazione su una riga sopra «Consegna» */
+.amq .amnav .snav{display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 8px}
+.amq .amnav .snav .btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 0;width:auto;min-width:0;min-height:44px;font-size:14px;font-weight:600;padding:6px 4px;white-space:nowrap}

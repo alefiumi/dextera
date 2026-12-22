@@ -2379,7 +2379,18 @@ Valutazioni (S3) pubblicato subito con il criterio rigoroso.
   partenza le risposte partono alla stessa altezza e il pulsante sta nello stesso punto. Telefono: testo sopra le risposte e pulsante fermo in basso
   (sticky). Introduzione (`.ami`): regole a sinistra, riquadro con tempo e «Inizia la prova» a destra (prima il pulsante, inline, finiva fuori dalla
   colonna in basso a sinistra); riepilogo (`.amc`) e resoconto (`.amr`, 980 px) con i pulsanti larghi. `senzaLav()` toglie la lavagna e rimette
-  `pg` fuori dai quesiti; `quitLesson()` toglie la lavagna. La simulazione UCBM (`js/simulazione.js`) ha ancora la vecchia impaginazione.
+  `pg` fuori dai quesiti; `quitLesson()` toglie la lavagna. Dalla v0.280.0 anche la simulazione UCBM (`js/simulazione.js`) usa `.amq`, `.ami`,
+  `.amc`, `.amr` (Precedente / Lascia in bianco / Successiva su una riga, poi «Consegna»).
+- **Dove stanno le simulazioni** (v0.280.0, deciso dall'autore il 22/12/2026, `js/simulazioni.js`; registrato nel documento delle decisioni e nella
+  specifica): (1) il Test di partenza si apre da solo alla fine del primo tour (`tour.js` manda `dextera-tour-fine`, `path.js` lo ascolta: solo se non
+  è fatto, nessuna lezione aperta, scheda Galassia) e finché non è fatto è il primo riquadro della colonna a destra (`partenzaTop()`, `.sptop`);
+  (2) sistema a sé nella mappa, «🏁 Simulazioni» (`simSys()`, disegnato da `simS()` in `mappa-disegno.js`, `data-p="arrivo" data-id="__sim"`,
+  riquadro `simsHtml()`: partenza, prove complete, UCBM, avviso LUISS); (3) sezione «Simulazioni» in testa alla Palestra (`simGym()`, in
+  `gymAmbito` e in `gymEmpty` per UCBM; pulsanti `data-sim="amm:<id>"` o `"sim:<materia>"`, che aprono la prova nella scheda Galassia), con
+  «Complete» e la parziale del sistema aperto; (4) **simulazione parziale** dentro ogni sistema (`parzCard()`): `provaSistema(c)` in `ammissione.js`,
+  id `sys:<sistema>`, 20 quesiti (`regole.parziale`, se manca 20) con almeno 3 opzioni presi a turno dai satelliti (`poolSistema`, `startParz`, evita
+  quelli dell'ultima volta in `u.last`), opzioni mescolate, tempo proporzionale, solo nei sistemi in stile LUISS con almeno 5 quesiti; nella UCBM
+  la parziale è per materia (`startSim(materia)`, `simInfo(only)`). `ammCard()` in `path.js` non c'è più.
 - **Prove intere** (`js/ammissione.js`, `L.kind='amm'`): riquadro «Da dove parti» nel sistema (`ammCard()` in `path.js`, `data-p="amm"`) con
   l'avviso che Dextera non è prodotta né approvata da LUISS e il link alla pagina ufficiale di preparazione. Regole in `regole.json` →
   `luiss.simulazione` (50 quesiti, 75 minuti in proporzione ai quesiti, +1 / −0,25 / 0 da verificare sul bando, `solo_avanti`, `extra` [30, 50],

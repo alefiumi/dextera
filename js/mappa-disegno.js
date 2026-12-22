@@ -115,14 +115,15 @@ export let ubox=[360,480];export const setUbox=b=>{ubox=b;}; // misure dell'ulti
 let TWC=null;
 const tw=(t,fs,w)=>{try{TWC=TWC||document.createElement('canvas').getContext('2d');TWC.font=`${w} ${fs}px system-ui,sans-serif`;return TWC.measureText(t).width+3;}catch{return t.length*fs*.6;}};
 export function universeSvg(bw=ubox[0],bh=ubox[1]){
- const C=D.corso(),CS=D.corsi(),mine=CS.filter(D.isMine),rest=CS.filter(c=>!D.isMine(c)),AR=D.corsiArrivo();
- const L=[...mine,...rest,...AR],n=Math.max(1,L.length);
- const pls=c=>c.in_arrivo?c.pianeti:D.pianeti(c),R=i=>36+i*12,Rout=c=>R(Math.max(0,pls(c).length-1));
+ // v0.280.0: in fondo il sistema «🏁 Simulazioni» (simulazioni.js: c.sim, i «pianeti» sono le prove), si tocca come quelli in arrivo
+ const C=D.corso(),CS=D.corsi(),mine=CS.filter(D.isMine),rest=CS.filter(c=>!D.isMine(c)),AR=D.corsiArrivo(),SM=D.simSys?.()||null;
+ const L=[...mine,...rest,...AR,...(SM?[SM]:[])],n=Math.max(1,L.length);
+ const pls=c=>c.in_arrivo||c.sim?c.pianeti:D.pianeti(c),R=i=>36+i*12,Rout=c=>R(Math.max(0,pls(c).length-1));
  // ingombro di un sistema alla scala k: orbite (scalate) e sotto il nome con i numeri, a grandezza fissa (fs px, si legge sempre).
  // v0.109.0: il disegno sta sempre tutto nel riquadro (chiesto dall'autore: aprendo il percorso si vedono tutti i corsi); i sistemi
  // si rimpiccioliscono ma i nomi no
  const RM=Math.max(...L.map(Rout),48)+9;
- const wdOf=c=>{if(c.in_arrivo)return 'in arrivo';const pl=D.pianeti(c).length,ss=D.satelliti(null,c),lit=ss.filter(x=>D.lit(x)).length;return `${pl} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`;};
+ const wdOf=c=>{if(c.sim)return c.wd;if(c.in_arrivo)return 'in arrivo';const pl=D.pianeti(c).length,ss=D.satelliti(null,c),lit=ss.filter(x=>D.lit(x)).length;return `${pl} pianeti · ${ss.length} satelliti${lit?` · ${lit} accesi`:''}`;};
  const NL=L.map(c=>lines(c.nome,14)),WD=L.map(wdOf),fsOf=k=>Math.min(15,Math.max(12.5,9+4*k)),fwOf=fs=>Math.max(11,fs*.82); // v0.273.0: minimi 12,5 e 11 px (prima 10,5 e 8,6: sul telefono con 9 sistemi non si leggevano)
  // ogni corso ha il suo ingombro (nome corto = meno largo): [w, h] per corso
  const foot=k=>{const fs=fsOf(k);return {fs,b:L.map((c,i)=>[Math.max(2*RM*k,...NL[i].map(l=>tw(l,fs,700)),tw(WD[i],fwOf(fs),400))+6,2*RM*k+6+NL[i].length*fs*1.15+fwOf(fs)*1.4])};};
@@ -177,8 +178,12 @@ export function universeSvg(bw=ubox[0],bh=ubox[1]){
  // corso in arrivo: pianeti spenti (senza luce: non ha passi), si tocca per vedere il programma
  const arr=(c,p)=>`<a href="#" data-p="arrivo" data-id="${esc(c.id)}" role="button" aria-label="${esc(c.nome)}: in arrivo, ${c.pianeti.length} pianeti. Tocca per vedere il programma"${D.arr()===c.id?' aria-current="true"':''}>
   ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+9}" class="hit"/>${disc(c,false)}${sun(0,0,18,c)}<circle cx="0" cy="0" r="18" fill="#05071a" opacity=".35"/>`,c)}${lab(c,p,'lab big dim','in arrivo')}</a>`;
+ // sistema «Simulazioni»: pianeti accesi (le prove), 🏁 nel segno in alto a destra; il tocco apre il riquadro a destra (come «in arrivo»)
+ const simS=(c,p)=>{const [X,Y]=p,d=+(RM*k*.62).toFixed(1),r=+(Math.max(11,fs*1.05)).toFixed(1);
+  return `<a href="#" data-p="arrivo" data-id="${esc(c.id)}" class="usim" role="button" aria-label="Simulazioni: ${esc(c.wd)}. Tocca per vederle"${D.arr()===c.id?' aria-current="true"':''}>
+  ${g(p,`<circle cx="0" cy="0" r="${Rout(c)+9}" class="hit"/>${disc(c,false)}${sun(0,0,21,c)}`,c)}<g class="umark" aria-hidden="true"><circle cx="${+(X+d).toFixed(1)}" cy="${+(Y-d).toFixed(1)}" r="${r}"/><text x="${+(X+d).toFixed(1)}" y="${(Y-d+r*.36).toFixed(1)}" text-anchor="middle" style="font-size:${(r*1.05).toFixed(1)}px">🏁</text></g>${lab(c,p,'lab big',c.wd)}</a>`;};
  const P0=L.map((c,i)=>pos(i));const ci=L.indexOf(C);mapFocus=H>bh+1?(ci>=0?P0[ci]:[W/2,bh/2]):null;
- return `${svgOpen(H,'Galassia dei sistemi',W)}${galaxy(W,H,hash(D.percorsoId()||'base'),W/2,UTOP+(H-UTOP)/2,true)}<g class="enter">${L.map((c,i)=>c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
+ return `${svgOpen(H,'Galassia dei sistemi',W)}${galaxy(W,H,hash(D.percorsoId()||'base'),W/2,UTOP+(H-UTOP)/2,true)}<g class="enter">${L.map((c,i)=>c.sim?simS(c,P0[i]):c.in_arrivo?arr(c,P0[i]):sys(c,P0[i])).join('')}</g></svg>`;
 }
 /* v0.273.0 (controllo UX del 19/12/2026, proposta all'autore): disposizione delle mappe di sistema e pianeta.
    'regolare' (di serie): corpi celesti a punti fissi, alla stessa distanza fra loro su un'orbita intorno al centro, come i satelliti; il

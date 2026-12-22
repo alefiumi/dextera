@@ -8,7 +8,7 @@
    quesiti omessi, i due tipi più deboli, i satelliti da studiare. Effetti: niente maestria e niente ripasso (è una misura); XP per ogni
    giusta. Storico sul telefono in S.luiss {prove: {<id>: [{d, pt, n, ok, ko, bl, sec, extra}]}}. */
 import {traccia} from './eventi.js';
-import {$} from './util.js';
+import {$,shuffle} from './util.js';
 import {app,S,save,head,queue} from './state.js';
 import * as P from './percorso.js';
 import {daTabella,graficoSvg} from './grafici.js';
@@ -64,10 +64,37 @@ export function prove(){
    opz:[Math.min(...on),Math.max(...on)],n:ids.length,sec:ids.length*Rs.minuti*60/Rs.domande};}).filter(p=>p.n>0);
 }
 export const ultima=id=>(U().prove?.[id]||[]).at(-1)||null;
+/* v0.280.0 (chiesta dall'autore il 22/12/2026): simulazione parziale di un sistema, 20 quesiti (regole.json → luiss.simulazione.parziale)
+   presi dai passi dei suoi satelliti, a turno tra gli argomenti, senza ripetere quelli dell'ultima volta se ce ne sono abbastanza; tempo per
+   quesito e punteggio come le prove intere. Compare solo dentro il sistema (path.js) e nella Palestra del sistema aperto (ambiti.js).
+   id della prova: 'sys:<id del sistema>'. */
+export const PARZ='sys:';
+function poolSistema(c){
+ const out=[],seen=new Set();
+ for(const sat of P.satelliti(null,c))for(const ps of sat.passi||[])for(const sid of P.usable(ps))
+  if(P.isQ(sid)&&!seen.has(sid)&&(P.qz(sid).o||[]).length>=3){seen.add(sid);out.push({sid,sat});}
+ return out;
+}
+/** @param {Object} c sistema. @returns {{id,nome,n,sec,parziale:true,corso:Object}|null} la simulazione parziale del sistema (null se non ha quesiti) */
+export function provaSistema(c){
+ if(!c||!P.stileLuiss(c))return null;
+ const Rs=R(),n=Math.min(Rs.parziale||20,poolSistema(c).length);if(n<5)return null;
+ return {id:PARZ+c.id,nome:`Simulazione parziale · ${c.nome}`,n,sec:n*Rs.minuti*60/Rs.domande,parziale:true,corso:c,ids:[],sat:[],ar:[],opz:[3,5]};
+}
+function startParz(id){
+ const c=P.corsi().find(x=>PARZ+x.id===id),p=provaSistema(c);if(!p)return null;
+ const last=new Set(U().last?.[id]||[]),by=new Map();
+ for(const x of shuffle(poolSistema(c))){(by.get(x.sat)||by.set(x.sat,[]).get(x.sat)).push({...x,r:last.has(x.sid)?1:0});}
+ const groups=shuffle([...by.values()].map(g=>g.sort((a,b)=>a.r-b.r))),pick=[];
+ while(pick.length<p.n&&groups.some(g=>g.length))for(const g of groups){if(pick.length>=p.n)break;if(g.length)pick.push(g.shift());}
+ const on=pick.map(x=>(P.qz(x.sid).o||[]).length);
+ return {...p,ids:pick.map(x=>x.sid),sat:pick.map(x=>x.sat.id),ar:pick.map(()=>null),opz:[Math.min(...on),Math.max(...on)]};
+}
 export function startAmm(id){
- const p=prove().find(x=>x.id===id);if(!p||p.apre)return false;
+ const p=String(id).startsWith(PARZ)?startParz(id):prove().find(x=>x.id===id);if(!p||p.apre)return false;
  const slots=p.ids.map((sid,j)=>{const Q=P.qz(sid),si=p.sat[j]||Q.sat;return {sid,ps:{tipo:'test',id:'prova.'+id},sat:P.satById(si)||null,satId:si,ar:p.ar[j]||null};});
- const opts=slots.map(x=>{const Q=P.qz(x.sid),o=Q.o||[],f=Array.isArray(Q.f)&&Q.f.length===o.length?Q.f:o.map((_,i)=>i);return f.map(i=>({id:String(i),label:o[i]}));});
+ // ordine delle opzioni: quello della prova (f); i quesiti dei satelliti senza f si mescolano (la giusta è sempre la prima nei dati)
+ const opts=slots.map(x=>{const Q=P.qz(x.sid),o=Q.o||[],hasF=Array.isArray(Q.f)&&Q.f.length===o.length,f=hasF?Q.f:p.parziale?shuffle(o.map((_,i)=>i)):o.map((_,i)=>i);return f.map(i=>({id:String(i),label:o[i]}));});
  app.L={kind:'amm',screen:'intro',prova:p,slots,opts,ans:slots.map(()=>null),t:slots.map(()=>0),i:0,at:0,end:0,extra:0,xp0:S.xp,cur:null,tab:'path',
   si:0,pres:new Set(),presAt:{},wrong:[],up:[]};
  return true;
@@ -135,6 +162,7 @@ function intro(L){
  $('panel').innerHTML=`<div class="ami"><div class="lh"><button class="lback" data-l="quit" aria-label="Indietro: torna alla galassia" title="Torna alla galassia"><span aria-hidden="true">‹</span> Indietro</button></div>
   <div class="amic"><div class="q" id="lq" tabindex="-1"><small>Galassia «${esc(galNome())}»</small><br><b>${esc(p.nome)}</b></div>
   ${part?'<p>Una fotografia del tuo punto di partenza, non un voto: alla fine vedi come vai in ogni area e da quale satellite conviene cominciare.</p>':''}
+  ${p.parziale?`<p>Solo gli argomenti di «${esc(p.corso.nome)}», presi a turno da tutti i suoi satelliti: una prova breve, con il tempo e il punteggio del test.</p>`:''}
   <ul><li>${p.n} quesiti a risposta multipla (${opzTxt(p)}, una sola giusta), ${mm(p.sec)} minuti in tutto.</li>
   <li>Risposta giusta: +${num(Rs.giusta)} · sbagliata: ${num(Rs.sbagliata)} · non data: ${num(Rs.vuota)}.</li>
   ${Rs.solo_avanti?'<li>Solo in avanti: un quesito lasciato non si riprende. Prima dell\'invio vedi il riepilogo; a tempo scaduto la prova si invia da sola.</li>':'<li>Puoi tornare indietro ai quesiti già visti.</li>'}
@@ -183,7 +211,8 @@ function finish(L,late){
    secondi:sec,scaduto:!!late,aree:Object.fromEntries([...per.entries()].map(([k,v])=>[k,{giuste:v.ok,sbagliate:v.ko,bianche:v.b}]))},contesto:{prova:L.prova.id,tentativo:tent,extra:L.extra}});
  }catch(e){}
  if(ok)P.gain(ok*Rs.xp_giusta,false);
- const u=U(),h=u.prove[L.prova.id]||(u.prove[L.prova.id]=[]);h.push({d:P.today(),pt:Math.round(pt*100)/100,n:L.slots.length,ok,ko,bl,sec,extra:L.extra});u.prove[L.prova.id]=h.slice(-20);
+ const u=U(),h=u.prove[L.prova.id]||(u.prove[L.prova.id]=[]);
+ if(L.prova.parziale)(u.last||(u.last={}))[L.prova.id]=L.slots.map(x=>x.sid);h.push({d:P.today(),pt:Math.round(pt*100)/100,n:L.slots.length,ok,ko,bl,sec,extra:L.extra});u.prove[L.prova.id]=h.slice(-20);
  queue.add({module:'percorso',mode:'simulazione',score:ok,total:L.slots.length,xp:Math.max(0,S.xp-L.xp0)});
  save();head();
  L.gain=Math.max(0,S.xp-L.xp0);L.screen='end';L.cur=null;results(L);

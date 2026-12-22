@@ -3066,7 +3066,7 @@ gestionale (📦 Pacchetti → «Scrivi un'attività», blocco «🎮 Attività�
     classifica; nelle galassie in stile LUISS «nel test vero circa 90 secondi per domanda» (`luiss.simulazione`).
   - **Palestra**: `SENZA_GIOCHI` = solo `ucbm`; `giochiOk()` è falso anche nelle galassie con tutti i sistemi senza corpo (LUISS, ABA): lì la
     Palestra è quella degli ambiti (`gymAmbito`: «Leggi il grafico», atlante dei grafici, giochi dei pacchetti); `giochiAnatomia(pid)` per i
-    testi. Un gioco si chiude cambiando scheda (`chiudiGioco()` in `setTab`); aperto dal satellite (`data-sat`, evento `dextera-pk` con `sat`)
+    testi. v0.278.0 (chiesto dall'autore il 22/12/2026: nella galassia ABA vedeva un solo gioco): `pkMaterie()` in `ambiti.js` mostra prima i giochi del sistema aperto, poi quelli degli altri sistemi della galassia (solo i pacchetti che li nominano in `dove.corsi`, sistemi a pagamento chiusi esclusi), ciascuno sotto il suo nome (`.gmat`); un pacchetto di più sistemi compare una volta (`pkSecs(dove, senzaFigura, {corso, visti})`). Con un solo sistema (LUISS gratuita) non cambia nulla. Un gioco si chiude cambiando scheda (`chiudiGioco()` in `setTab`); aperto dal satellite (`data-sat`, evento `dextera-pk` con `sat`)
     alla fine torna al satellite (`setGxExit` in `ui.js`), dalla Palestra alla Palestra.
   - **Vero, falso o non ricavabile** (motore `vfn`): `brani:[{id, titolo?, testo, fonte?, frasi:[{id, f, r: vero|falso|nr, x, rif?, stato}]}]`
     (id ≤ 12 caratteri); fino a 3 brani per partita, i più deboli prima, frasi nell'ordine dell'autore; tre pulsanti fissi. Editor in

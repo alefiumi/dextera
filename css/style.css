@@ -834,6 +834,8 @@ button.mc:hover:not(:disabled),button.opt:hover:not(:disabled),button.mode:hover
 .gsec .tag{background:var(--tc,var(--acc));color:var(--tf,var(--on-acc));border-radius:8px;padding:3px 8px}
 .gsec::after{content:"";flex:1;height:1px;background:var(--line);margin-left:2px}
 .tiles{gap:12px}
+.gmat{margin:18px 2px 2px;font-size:19px;display:flex;flex-direction:column;gap:2px}.gmat .kick{font-size:11px}
+.gym>.gmat:first-of-type{margin-top:8px}
 button.mode.tile{position:relative;overflow:hidden;min-height:124px;padding:14px 14px 14px;gap:4px;border-radius:18px;
  background:linear-gradient(160deg,color-mix(in srgb,var(--tc,var(--acc)) 9%,var(--card)) 0%,var(--card) 62%);
  box-shadow:0 1px 2px #0000000a,0 6px 18px #0000000d;transition:transform .12s,border-color .15s,box-shadow .15s}

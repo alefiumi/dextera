@@ -32,6 +32,18 @@ export const haAmbito=c=>P.senzaCorpo(c)&&!!(voci(c).length||quesitiGrafico(c).l
 const vLav=(v,vals,kick)=>`<p class="lavk">${esc(kick)}</p><h2>${esc(v.n)}</h2>${(v.formule||[])[0]?`<div class="lavf">$$${v.formule[0]}$$</div>`:''}<div class="gfxbox">${graficoSvg(v.grafico,{vals})}</div>`;
 const oggi=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 
+/* Giochi dei pacchetti divisi per materia (v0.278.0, chiesto dall'autore il 22/12/2026): in una galassia con più sistemi (Corso Standard ABA)
+   prima i giochi del sistema aperto, poi quelli degli altri sistemi della galassia, ciascuno sotto il suo nome; un pacchetto di più sistemi
+   compare una volta, nel primo. Prima si vedevano solo i giochi del sistema aperto per ultimo. Sistemi a pagamento non sbloccati esclusi. */
+const pkTutti=o=>pkSecs('2D',false,o)+pkSecs('quiz',false,o)+pkSecs('3D',false,o);
+export function pkMaterie(c){
+ const visti=new Set(),qui=pkTutti({visti});
+ const altri=P.corsi().filter(x=>x.id!==c?.id&&!P.corsoChiuso(x)).map(x=>({x,h:pkTutti({corso:x,visti})})).filter(o=>o.h);
+ if(!altri.length)return qui;
+ const tit=(n,kick)=>`<h3 class="gmat"><span class="kick">${esc(kick)}</span>${esc(n)}</h3>`;
+ return (qui?tit(c?.nome||'',"La materia che stai studiando")+qui:'')+altri.map(o=>tit(o.x.nome,'Altra materia della galassia')+o.h).join('');
+}
+
 export function gymAmbito(c){
  const A=P.ambitiCorso(c),V=voci(c),Q=quesitiGrafico(c);
  const t=(Q.length?`<button class="mode tile" data-mode="leggi"><span class="ti" aria-hidden="true">📊</span><b>Leggi il grafico</b><small>${Q.length} quesiti del test con un grafico</small></button>`:'')+
@@ -39,7 +51,7 @@ export function gymAmbito(c){
  $('panel').innerHTML=`<div class="gym"><div class="card ghead"><div class="ghero"><span class="gic" aria-hidden="true">🏋️</span><div><div class="kick">Palestra · ${esc(ambN(A))}</div><h2>Scegli una sfida</h2></div></div>
   <p class="mut">Qui niente corpo umano: il riquadro dei grafici mostra il grafico e le formule del gioco che stai facendo.</p></div>`+
   (t?`<h3 class="gsec gc-quiz"><span class="tag">Quiz</span>Grafici e formule</h3><div class="tiles gc-quiz">${t}</div>`:'')+
-  pkSecs('2D')+pkSecs('quiz')+pkSecs('3D')+'</div>';
+  pkMaterie(c)+'</div>';
  // sulla lavagna la voce del giorno dell'atlante
  if(V.length){const v=V[oggi()%V.length];lavagna(vLav(v,{},'La formula del giorno · '+(AMBITI[v.ambito]?.n||''))+`<p class="mut small">Dall'atlante dei grafici: aprilo per muovere i cursori.</p>`);}
  else lavagna(null);

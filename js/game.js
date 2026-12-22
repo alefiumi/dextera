@@ -111,10 +111,13 @@ export function renderMenu(){
 // dopo i puzzle, «quiz» dopo i quiz), solo nei corsi di dove.corsi (vuoto = tutti) e solo le attività con qualcosa da giocare
 const PK_ICO={quiz:'❓',trova:'🎯',caso:'🩺',trova3d:'🧊',grafico:'📈',ricomponi3d:'🧩',ponte3d:'🌉',html:'🕹️',vfn:'⚖️',leggigrafico:'📊',seallora:'🔀',calcolo:'🧮',ordina:'🔢',errore:'🔍'};
 // senza figura (Palestra delle galassie senza giochi, gymEmpty in ui.js): solo i pacchetti scritti per il sistema aperto, solo quiz e casi
-export function pkSecs(dove,senzaFigura=false){
- const C=P.ready()?P.corso():null,c=C?.id||null,A=P.ambitiCorso(C);
+// opt (v0.278.0, Palestra per materia in ambiti.js): corso = un altro sistema della galassia (solo i pacchetti che lo nominano in dove.corsi),
+// visti = Set degli id già mostrati, così un pacchetto di più sistemi compare una volta sola
+export function pkSecs(dove,senzaFigura=false,opt={}){
+ const C=opt.corso||(P.ready()?P.corso():null),c=C?.id||null,A=P.ambitiCorso(C),V=opt.visti;
  // solo gli ambiti del corso (v0.160.0): niente anatomia nella LUISS, niente economia nei corsi del corpo; dove.corsi esplicito vale sempre
- const qui=m=>(!A||A.includes(ambitoDi(m))||(m.dove?.corsi||[]).includes(c))&&(m.dove?.palestra||(m.tipo==='modello3d'?'3D':'quiz'))===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c));
+ const qui=m=>(!A||A.includes(ambitoDi(m))||(m.dove?.corsi||[]).includes(c))&&(m.dove?.palestra||(m.tipo==='modello3d'?'3D':'quiz'))===dove&&(!senzaFigura||(m.dove?.corsi||[]).includes(c))
+  &&(!opt.corso||(m.dove?.corsi||[]).includes(c))&&!(V&&V.has(m.id))&&(!V||!!V.add(m.id));
  // pacchetti a pagamento non sbloccati (v0.162.0): titolo, descrizione e il prodotto, senza giochi
  // le tessere dei suoi giochi come le altre, coperte da un velo scuro con il lucchetto (v0.165.0: titoli, descrizioni e icone dal server,
  // file 20261228090000_dextera_pacchetti_vetrina.sql; senza quel file una sola tessera con il nome del pacchetto)
